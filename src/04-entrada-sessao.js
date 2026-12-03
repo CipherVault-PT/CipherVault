@@ -197,8 +197,6 @@ async function submitNewVault(){
 }
 // Keep old names as aliases for drag-drop compatibility
 async function newVault(){submitNewVault();}
-function loadFile(){startOpenVault();}
-async function onFileChosen(e){onFileSelected(e);}
 function handleFailedAttempt(){
   if(typeof avFailRecord==='function')avFailRecord('pw');
   failedAttempts++;const rem=MAX_ATTEMPTS-failedAttempts;
@@ -207,7 +205,8 @@ function handleFailedAttempt(){
 }
 function setLockError(msg){document.getElementById('lock-error').textContent=msg;setTimeout(()=>document.getElementById('lock-error').textContent='',4000);}
 
-function doUnlock(){
+function doUnlock(){return avHooked('unlock',doUnlockCore,this,arguments);}
+function doUnlockCore(){
   const lockScreen=document.getElementById('lock-screen');
   const app=document.getElementById('app');
   const reduce=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.getAttribute('data-motion')==='desligado';
@@ -255,7 +254,8 @@ function resetVaultState(){
   totpEnc=null;totpRecWrap=null;totpKey=null;totpUnlocked=false;session2faRaw=null;payloadExtras={};vaultReadOnly=false;
   pendingImportData=[];pendingDocFile=null;entryAttachment=null;entryAttachments=[];assetAttachments=[];entryFields=[];
 }
-function lockApp(){
+function lockApp(){return avHooked('lock',lockAppCore,this,arguments);}
+function lockAppCore(){
   if(presentationMode){exitPresentationMode();return;}
   try{closeGlobalSearch();}catch(e){}
   try{closeQrScanner();}catch(e){}
@@ -319,7 +319,6 @@ function stopAutoLock(){
   document.getElementById('autolock-badge').style.display='none';
   ['mousemove','keydown','click','touchstart'].forEach(ev=>document.removeEventListener(ev,resetAutoLock));
 }
-function updateAutoLockBadge(){const m=Math.floor(autoLockSecondsLeft/60),s=autoLockSecondsLeft%60;document.getElementById('autolock-badge').textContent=`🔒 ${m}:${s.toString().padStart(2,'0')}`;}
 function setTimeout2(mins){
   autoLockSeconds=mins*60;
   document.querySelectorAll('.timeout-btn').forEach(b=>b.classList.remove('active'));

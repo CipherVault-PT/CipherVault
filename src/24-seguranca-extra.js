@@ -68,10 +68,10 @@ function avBackupLine(){
     :(en?'⚠️ Drive copy checked '+ago+' — it did NOT open.':'⚠️ Cópia do Drive verificada '+ago+' — NÃO abriu.');
 }
 (function(){
-  if(typeof doUnlock==='function'){const d=doUnlock;doUnlock=function(){const r=d.apply(this,arguments);
+  avHook('unlock','after',()=>{
     setTimeout(()=>{try{avFailsReport();}catch(e){}},2200);
     setTimeout(()=>{try{avBackupCheck(false);}catch(e){}},25000);
-    return r;};}
+  });
   if(typeof renderDriveSettings==='function'){const r=renderDriveSettings;renderDriveSettings=function(){const x=r.apply(this,arguments);
     try{const box=document.getElementById('drive-state'),l=avBackupLine();if(box&&l&&driveOn())box.textContent+='\n'+l;}catch(e){}
     return x;};}

@@ -362,11 +362,6 @@ function folderPathLabel(id,arr,rootLabel){
   if(!p.length)return root;
   return p.map(f=>`${f.icon||'📁'} ${f.name}`).join(' / ');
 }
-function isDescendantFolder(candidateId,ancestorId){
-  let cur=folderById(candidateId),guard=0;
-  while(cur&&guard++<50){if(cur.id===ancestorId)return true;cur=cur.parentId?folderById(cur.parentId):null;}
-  return false;
-}
 function folderDirectCounts(id,arr,items){
   const list=arr||docFolders,its=items||documents;
   return{
@@ -498,11 +493,6 @@ function confirmMoveDoc(folderId){
 }
 
 // ══ MENU DA BARRA DE TOPO (telemóvel) ══
-function toggleTopMenu(ev){
-  if(ev)ev.stopPropagation();
-  const m=document.getElementById('tb-secondary');
-  if(m)m.classList.toggle('open');
-}
 function closeTopMenu(){
   const m=document.getElementById('tb-secondary');
   if(m)m.classList.remove('open');
@@ -1301,55 +1291,4 @@ document.addEventListener('keydown',e=>{
 });
 
 // ══ PARTICLES ══
-function launchParticles(){
-  const canvas=document.getElementById('particles-canvas');
-  canvas.style.display='block';
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  const ctx=canvas.getContext('2d');
-  const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#c9a84c';
-  const particles=[];
-  const cx=canvas.width/2,cy=canvas.height/2;
-  for(let i=0;i<80;i++){
-    const angle=Math.random()*Math.PI*2;
-    const speed=(Math.random()*4+2);
-    particles.push({
-      x:cx,y:cy,
-      vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-2,
-      size:Math.random()*5+2,
-      alpha:1,life:Math.random()*40+40,
-      color:Math.random()>0.5?accent:'#ffffff',
-      shape:Math.random()>0.5?'circle':'star'
-    });
-  }
-  let frame=0;
-  function draw(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    let alive=false;
-    particles.forEach(p=>{
-      if(p.life<=0)return;
-      alive=true;
-      p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;
-      p.life--;p.alpha=p.life/80;
-      ctx.save();ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;
-      if(p.shape==='star'){
-        ctx.beginPath();
-        for(let s=0;s<5;s++){
-          const a=((s*72)-90)*(Math.PI/180);
-          const a2=((s*72+36)-90)*(Math.PI/180);
-          if(s===0)ctx.moveTo(p.x+p.size*Math.cos(a),p.y+p.size*Math.sin(a));
-          else ctx.lineTo(p.x+p.size*Math.cos(a),p.y+p.size*Math.sin(a));
-          ctx.lineTo(p.x+(p.size/2)*Math.cos(a2),p.y+(p.size/2)*Math.sin(a2));
-        }
-        ctx.closePath();ctx.fill();
-      }else{
-        ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
-      }
-      ctx.restore();
-    });
-    frame++;
-    if(alive&&frame<120)requestAnimationFrame(draw);
-    else{ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';}
-  }
-  draw();
-}
 

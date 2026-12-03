@@ -124,7 +124,7 @@ function avDocRefreshFacts(){
   return n;
 }
 function avDocIndexPending(){try{if(!masterKey)return;avDocRefreshFacts();avDocIndexLater(documents.filter(d=>d.file&&!d.textAt&&!/^image\//.test(d.file.type||'')).map(d=>d.id),{ocr:false});}catch(e){}}
-(function(){if(typeof doUnlock!=='function')return;const du=doUnlock;doUnlock=function(){const r=du.apply(this,arguments);setTimeout(avDocIndexPending,4000);return r;};})();
+avHook('unlock','after',()=>{setTimeout(avDocIndexPending,4000);});
 
 /* ── depois de guardar pela Aurora: resumo do que leu + ações sugeridas ── */
 function avFactsLine(f){

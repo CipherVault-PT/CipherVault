@@ -37,3 +37,24 @@ test('ecrã de entrada, separadores e janelas sem problemas graves de acessibili
   }
   expect(found).toEqual([]);
 });
+
+// v12.7: a disposição «Nova» (Início, Cofre em lista e a folha da conta) e o painel da Aurora também
+test('disposição Nova, folha da conta e Aurora sem problemas graves de acessibilidade', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => { if (!sessionStorage.getItem('__nova')) { sessionStorage.setItem('__nova', '1'); localStorage.setItem('av_layout', 'nova'); } });
+  await openApp(page);
+  await page.evaluate(AXE);
+  await createVault(page);
+  await page.evaluate(() => {
+    const iso = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+    vault.push({ id: 'a1', name: 'Gmail', cat: 'email', user: 'ana@gmail.com', pw: 'Xk9!fA2#pQ', url: 'gmail.com' }, { id: 'a2', name: 'Banco', cat: 'banco', user: '1234', pw: '123456' });
+    documents.push({ id: 'd1', title: 'Cartão de Cidadão', cat: 'pessoal', expiry: iso(20) }); renderAll();
+  });
+  const found = [];
+  for (const t of ['dashboard', 'vault']) { await page.evaluate(t => switchTab(t), t); (await check(page, '#app')).forEach(v => found.push('aba ' + t + ' → ' + v)); }
+  await page.evaluate(() => avnOpen('a1'));
+  (await check(page, '#avn-sheet')).forEach(v => found.push('folha → ' + v));
+  await page.evaluate(() => { avnClose(); auroraOpen(); });
+  (await check(page, '#aurora-panel, .aurora-panel')).forEach(v => found.push('aurora → ' + v));
+  expect(found).toEqual([]);
+});

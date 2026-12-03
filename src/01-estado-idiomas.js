@@ -8,6 +8,24 @@
   }catch(e){}
 })();
 const APP_VERSION='12.7';
+/* ── Ganchos (v12.7): em vez de cada parte da app «reembrulhar» lockApp/doUnlock/switchTab (lockApp=function(){…}),
+   regista o que quer fazer antes ou depois. Mesma ordem de antes (os «antes» correm do último registado para o
+   primeiro, como faziam as camadas; os «depois» pela ordem de registo), mas cada gancho corre protegido:
+   uma limpeza que falhe já não impede, por exemplo, o cofre de bloquear. */
+const AV_HOOKS={};
+function avHook(name,when,fn){const h=AV_HOOKS[name]||(AV_HOOKS[name]={before:[],after:[]});h[when].push(fn);}
+function avRunHooks(name,when,ctx){
+  const h=AV_HOOKS[name];if(!h)return;
+  const L=when==='before'?h.before.slice().reverse():h.after.slice();
+  for(const f of L){try{f(ctx);}catch(e){try{console.warn('Gancho '+name+'/'+when+':',e);}catch(x){}}}
+}
+function avHooked(name,core,self,args){
+  const ctx={args:Array.prototype.slice.call(args)};
+  avRunHooks(name,'before',ctx);
+  const r=core.apply(self,args);ctx.result=r;
+  avRunHooks(name,'after',ctx);
+  return r;
+}
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
 let trash=[];
@@ -18,7 +36,7 @@ const KNOWN_KEYS=['savedAt','fmt','vault','notes','bankCards','activityLog','doc
 let payloadExtras={},vaultReadOnly=false;let currentDocSort='added';let lastSavedAt=null;let totpCounters={};
 let failedAttempts=0,lockedOut=false,autoLockCountdown=null,autoLockSeconds=300,autoLockSecondsLeft=300;
 let currentTheme='dark',currentLang='pt',currentView='normal',currentAccent='gold';
-let pendingImport=[],editingNoteId=null,entryTags=[],entryAttachment=null;
+let editingNoteId=null,entryTags=[],entryAttachment=null;
 let entryAttachments=[],assetAttachments=[];
 const MAX_ATTEMPTS=5;
 const CATS={all:{icon:'◈'},email:{icon:'📧'},banco:{icon:'🏦'},jogo:{icon:'🎮'},social:{icon:'💬'},trabalho:{icon:'💼'},outro:{icon:'📁'}};

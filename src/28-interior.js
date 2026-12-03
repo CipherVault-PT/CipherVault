@@ -53,11 +53,13 @@ document.addEventListener('click',e=>{
   const id=card.dataset.arg||card.id.replace(/^card-/,'');
   if(id){e.preventDefault();avnOpen(id);}
 });
-// teclado: cada linha do Cofre recebe foco e abre com Enter ou espaço
-if(typeof renderCards==='function'){const _avnRc=renderCards;renderCards=function(){const r=_avnRc.apply(this,arguments);try{if(avnOn())document.querySelectorAll('#cards-grid .entry-card').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');});}catch(e){}return r;};}
+// teclado: o nome de cada conta recebe foco e abre a folha com Enter ou espaço.
+// (era a linha inteira, mas a linha tem lá dentro o botão de copiar — um botão dentro de outro os leitores de ecrã não alcançam)
+if(typeof renderCards==='function'){const _avnRc=renderCards;renderCards=function(){const r=_avnRc.apply(this,arguments);try{if(avnOn()){const en=currentLang==='en';document.querySelectorAll('#cards-grid .entry-card .card-name').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(en?'Open ':'Abrir ')+n.textContent.trim());});}}catch(e){}return r;};}
 document.addEventListener('keydown',e=>{
-  if((e.key!=='Enter'&&e.key!==' ')||!avnOn()||!e.target.matches||!e.target.matches('#cards-grid .entry-card'))return;
-  e.preventDefault();avnOpen(e.target.dataset.arg||e.target.id.replace(/^card-/,''));
+  if((e.key!=='Enter'&&e.key!==' ')||!avnOn()||!e.target.matches||!e.target.matches('#cards-grid .entry-card .card-name'))return;
+  const card=e.target.closest('.entry-card');if(!card)return;
+  e.preventDefault();avnOpen(card.dataset.arg||card.id.replace(/^card-/,''));
 });
 function avnOpen(id){
   const x=typeof avEntry==='function'?avEntry(id):null;if(!x)return;
@@ -105,5 +107,5 @@ function avnDo(fn,id){
   setTimeout(()=>fn==='openMoveModal'?f(id,'vault'):f(id),30);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')avnClose();});
-if(typeof lockApp==='function'){const _avnLa=lockApp;lockApp=function(){try{avnClose();}catch(e){}return _avnLa.apply(this,arguments);};}
-if(typeof switchTab==='function'){const _avnSt=switchTab;switchTab=function(){try{avnClose();}catch(e){}return _avnSt.apply(this,arguments);};}
+avHook('lock','before',()=>avnClose());
+avHook('tab','before',()=>avnClose());

@@ -91,8 +91,10 @@ function auriBadge(){
   // manter o contador em dia
   if(typeof renderAll==='function'){const r=renderAll;renderAll=function(){const x=r.apply(this,arguments);auriBadge();return x;};}
   // ao abrir o cofre: um aviso discreto se houver algo urgente (uma vez por dia)
-  if(typeof doUnlock==='function'){const du=doUnlock;doUnlock=function(){const x=du.apply(this,arguments);setTimeout(()=>{auriBadge();try{
-    const u=aurInsights().filter(i=>i.sev>=3);if(!u.length||typeof toast!=='function')return;const day=new Date().toDateString();
+  avHook('unlock','after',()=>{setTimeout(()=>{auriBadge();try{
+    // os avisos escrevem-se na língua da app (a Aurora pode estar a falar noutra: «Bday em 5 dias» com a app em inglês)
+    const keep=AUR.lang;AUR.lang=aurAppLang();let u;try{u=aurInsights().filter(i=>i.sev>=3);}finally{AUR.lang=keep;}
+    if(!u.length||typeof toast!=='function')return;const day=new Date().toDateString();
     if(localStorage.getItem('av_aur_toast')===day)return;localStorage.setItem('av_aur_toast',day);
-    const en=aurAppLang()==='en';toast('✨ Aurora: '+u[0].text.replace(/<[^>]+>/g,'')+(u.length>1?(en?' (+'+(u.length-1)+' more)':' (+'+(u.length-1)+')'):''));}catch(e){}},2500);return x;};}
+    const en=aurAppLang()==='en';toast('✨ Aurora: '+u[0].text.replace(/<[^>]+>/g,'')+(u.length>1?(en?' (+'+(u.length-1)+' more)':' (+'+(u.length-1)+')'):''));}catch(e){}},2500);});
 })();

@@ -656,34 +656,6 @@ function closeGlobalSearch(){
   if(mainEl)mainEl.style.display='';
   window.scrollTo({top:0,behavior:'instant'});
 }
-function scrollToCard(id){
-  avFlushChunks();
-  const el=document.getElementById('card-'+id);
-  if(!el)return;
-  el.scrollIntoView({behavior:'smooth',block:'center'});
-  // Flash highlight
-  el.style.transition='box-shadow .1s';
-  el.style.boxShadow='0 0 0 3px var(--accent)';
-  setTimeout(()=>{el.style.boxShadow='';},1500);
-}
-function scrollToDoc(id){
-  renderDocs();
-  setTimeout(()=>{
-    // Find card by looking for the doc title
-    const d=documents.find(doc=>doc.id===id);
-    if(!d)return;
-    const cards=document.querySelectorAll('#docs-grid .doc-card');
-    cards.forEach(card=>{
-      const title=card.querySelector('.doc-card-title');
-      if(title&&title.textContent===d.title){
-        card.scrollIntoView({behavior:'smooth',block:'center'});
-        card.style.transition='box-shadow .1s';
-        card.style.boxShadow='0 0 0 3px var(--accent)';
-        setTimeout(()=>{card.style.boxShadow='';},1500);
-      }
-    });
-  },100);
-}
 
 // ══ ACTIVITY LOG ══
 

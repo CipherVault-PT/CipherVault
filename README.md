@@ -26,7 +26,7 @@ App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.g
 | `js/skin-boot.js` | Aplica o estilo, o ecrã de entrada e o movimento escolhidos antes de a página se desenhar |
 | `js/crypto.js` | Encriptação do cofre (AES-256-GCM, PBKDF2, formato do ficheiro) — testada à parte |
 | `js/actions.js` | Botões e campos sem código dentro do HTML (`data-act`, `data-input`…) |
-| `src/*.js` | A lógica da app, dividida por área (estado e idiomas, desbloqueio, 2FA, cofre, documentos, Drive, Aurora AI…) |
+| `src/*.js` | A lógica da app, dividida por área (estado e idiomas, desbloqueio, 2FA, cofre, documentos, Drive, Aurora AI…). Para fazer algo ao **bloquear**, **desbloquear** ou **trocar de separador**, regista um gancho — `avHook('lock'\|'unlock'\|'tab', 'before'\|'after', fn)` — em vez de reembrulhar `lockApp`/`doUnlock`/`switchTab`; cada gancho corre protegido |
 | `app.js` | **Gerado** a partir de `src/` com `npm run build` — é o que o browser carrega. Não editar à mão |
 | `sw.js` | Service worker: abre sem internet e guarda cada versão uma só vez |
 | `img/` | Fotografias do ecrã de entrada (só o estilo Clássico as usa) |

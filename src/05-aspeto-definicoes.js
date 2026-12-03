@@ -37,12 +37,6 @@ function darkenHex(hex, factor=0.6){
   const b=Math.round(parseInt(hex.slice(5,7),16)*factor);
   return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
 }
-function lightenHex(hex, factor=1.3){
-  const r=Math.min(255,Math.round(parseInt(hex.slice(1,3),16)*factor));
-  const g=Math.min(255,Math.round(parseInt(hex.slice(3,5),16)*factor));
-  const b=Math.min(255,Math.round(parseInt(hex.slice(5,7),16)*factor));
-  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
-}
 function saveThemeColors(){
   try{localStorage.setItem('cv_theme_colors',JSON.stringify(themeColors));}catch(e){}
 }
@@ -149,13 +143,6 @@ function setTheme(t2){
 }
 
 // ══ SETTINGS COLOR PICKER ══
-function switchSettingsTheme(theme){
-  settingsActiveTheme=theme;
-  setTheme(theme);
-  refreshColorPickers();
-  document.getElementById('s-tab-dark')?.classList.toggle('active',theme==='dark');
-  document.getElementById('s-tab-light')?.classList.toggle('active',theme==='light');
-}
 
 function livePreviewColor(type, value){
   // Just update the preview bar live
@@ -182,18 +169,19 @@ function updatePreviewBar(){
 
 const THEME_PRESETS=[
   {id:'aurora',name:'Aurora',emoji:'🌠',dark:true,bg:'#0a0e1a',accent:'#c9a84c',text:'#e8e4d8'},
-  {id:'meianoite',name:'Meia-noite',emoji:'🌙',dark:true,bg:'#080810',accent:'#4c8caf',text:'#c8d4e0'},
-  {id:'floresta',name:'Floresta',emoji:'🌲',dark:true,bg:'#0a1410',accent:'#4caf82',text:'#d0e0c8'},
-  {id:'oceano',name:'Oceano',emoji:'🌊',dark:true,bg:'#0a1018',accent:'#3a9bc7',text:'#c8dae0'},
-  {id:'porsol',name:'Pôr do sol',emoji:'🌅',dark:true,bg:'#160a0e',accent:'#e08840',text:'#e0d0c8'},
-  {id:'rubi',name:'Rubi',emoji:'💎',dark:true,bg:'#140a0e',accent:'#e05270',text:'#e0c8d0'},
-  {id:'ametista',name:'Ametista',emoji:'🔮',dark:true,bg:'#100a16',accent:'#9b6ec7',text:'#d4c8e0'},
-  {id:'esmeralda',name:'Esmeralda',emoji:'✨',dark:true,bg:'#081410',accent:'#2ec98a',text:'#c8e0d4'},
-  {id:'classico',name:'Clássico Claro',emoji:'☀️',dark:false,bg:'#f0ede8',accent:'#c9a84c',text:'#1e1c1a'},
-  {id:'papel',name:'Papel',emoji:'📄',dark:false,bg:'#faf8f2',accent:'#a0864c',text:'#2a2824'},
-  {id:'menta',name:'Menta',emoji:'🍃',dark:false,bg:'#eef5f0',accent:'#3a9b6e',text:'#1a3020'},
-  {id:'ceu',name:'Céu',emoji:'☁️',dark:false,bg:'#eef2f8',accent:'#4c7caf',text:'#1a2030'},
+  {id:'meianoite',name:'Meia-noite',en:'Midnight',emoji:'🌙',dark:true,bg:'#080810',accent:'#4c8caf',text:'#c8d4e0'},
+  {id:'floresta',name:'Floresta',en:'Forest',emoji:'🌲',dark:true,bg:'#0a1410',accent:'#4caf82',text:'#d0e0c8'},
+  {id:'oceano',name:'Oceano',en:'Ocean',emoji:'🌊',dark:true,bg:'#0a1018',accent:'#3a9bc7',text:'#c8dae0'},
+  {id:'porsol',name:'Pôr do sol',en:'Sunset',emoji:'🌅',dark:true,bg:'#160a0e',accent:'#e08840',text:'#e0d0c8'},
+  {id:'rubi',name:'Rubi',en:'Ruby',emoji:'💎',dark:true,bg:'#140a0e',accent:'#e05270',text:'#e0c8d0'},
+  {id:'ametista',name:'Ametista',en:'Amethyst',emoji:'🔮',dark:true,bg:'#100a16',accent:'#9b6ec7',text:'#d4c8e0'},
+  {id:'esmeralda',name:'Esmeralda',en:'Emerald',emoji:'✨',dark:true,bg:'#081410',accent:'#2ec98a',text:'#c8e0d4'},
+  {id:'classico',name:'Clássico Claro',en:'Classic Light',emoji:'☀️',dark:false,bg:'#f0ede8',accent:'#c9a84c',text:'#1e1c1a'},
+  {id:'papel',name:'Papel',en:'Paper',emoji:'📄',dark:false,bg:'#faf8f2',accent:'#a0864c',text:'#2a2824'},
+  {id:'menta',name:'Menta',en:'Mint',emoji:'🍃',dark:false,bg:'#eef5f0',accent:'#3a9b6e',text:'#1a3020'},
+  {id:'ceu',name:'Céu',en:'Sky',emoji:'☁️',dark:false,bg:'#eef2f8',accent:'#4c7caf',text:'#1a2030'},
 ];
+function themeName(th){return currentLang==='en'&&th.en?th.en:th.name;}
 function applyThemePreset(id){
   const th=THEME_PRESETS.find(t=>t.id===id);
   if(!th)return;
@@ -211,7 +199,7 @@ function applyThemePreset(id){
   refreshColorPickers();
   buildManifest();
   renderThemeGrid();
-  toast((currentLang==='en'?'Theme applied: ':'Tema aplicado: ')+th.emoji+' '+th.name);
+  toast((currentLang==='en'?'Theme applied: ':'Tema aplicado: ')+th.emoji+' '+themeName(th));
 }
 function renderThemeGrid(){
   const grid=document.getElementById('theme-grid');
@@ -221,7 +209,7 @@ function renderThemeGrid(){
     const active=curBg===th.bg.toLowerCase();
     return `<button class="theme-chip${active?' active':''}" data-act="applyThemePreset" data-arg="${esc(th.id)}" style="--tc-bg:${th.bg};--tc-accent:${th.accent}">
       <span class="theme-chip-preview"><span class="theme-chip-dot" style="background:${th.accent}"></span></span>
-      <span class="theme-chip-name">${th.emoji} ${th.name}</span>
+      <span class="theme-chip-name">${th.emoji} ${esc(themeName(th))}</span>
     </button>`;
   }).join('');
 }
@@ -267,26 +255,14 @@ function resetColors(){
 
 // Keep old setAccent as no-op for compatibility
 function setAccent(){}
-function setBg(){}
-function setAccentOld(name,color,dim,rgb){
-  const r=document.documentElement;
-  r.style.setProperty('--accent',color);r.style.setProperty('--accent-dim',dim);r.style.setProperty('--accent-rgb',rgb);
-}
 
 // ══ PROFILE EMOJI ══
 let profileEmoji='😊';
-const PROFILE_EMOJIS=['😊','😎','🤠','🧙','🦊','🐺','🦁','🐯','🦅','🐉','👾','🤖','👨‍💻','👩‍💻','🧑‍🚀','🥷','🦸','🧛','🎭','🔐','⚡','🌟','💎','🔥','🌊','🍀','🎯','🚀','🏆','💫'];
-function openProfilePicker(){
-  const grid=document.getElementById('profile-emoji-grid');
-  grid.innerHTML=PROFILE_EMOJIS.map(e=>`<div class="emoji-opt${e===profileEmoji?' selected':''}" data-act="selectProfileEmoji" data-arg="${esc(e)}">${e}</div>`).join('');
-  document.getElementById('profile-overlay').classList.add('open');
-}
 function selectProfileEmoji(e){
   profileEmoji=e;
 
   document.querySelectorAll('#profile-emoji-grid .emoji-opt').forEach(el=>el.classList.toggle('selected',el.textContent===e));
 }
-function closeProfilePicker(){document.getElementById('profile-overlay').classList.remove('open');}
 
 // ══ ENTRY EMOJI ══
 let entryEmoji='⭐';
@@ -520,17 +496,4 @@ if(window.matchMedia&&matchMedia('(hover:hover)').matches){
 }
 
 // ══ CONTAGEM ANIMADA DOS NÚMEROS ══
-function animateDashNums(){
-  document.querySelectorAll('#dash-stats .dash-card-num').forEach(el=>{
-    const target=parseInt(el.textContent,10);
-    if(isNaN(target)||target<=0)return;
-    const dur=450,start=performance.now();
-    function step(now){
-      const p=Math.min((now-start)/dur,1);
-      el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
-      if(p<1)requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  });
-}
 

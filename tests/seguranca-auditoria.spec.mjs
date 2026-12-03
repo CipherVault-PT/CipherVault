@@ -168,3 +168,52 @@ test.describe('Segurança — auditoria', () => {
     expect(csv).toContain(`"'@nota"`);
   });
 });
+
+// Gravar → fechar → abrir: cada tipo de dado volta exatamente igual (perder dados é o pior bug de um cofre)
+test('todos os tipos de dados sobrevivem a gravar, bloquear e voltar a abrir', async ({ page }) => {
+  await openApp(page);
+  await createVault(page, 'ida-e-volta-1');
+  const r = await page.evaluate(async () => {
+    const now = 1760000000000, iso = d => new Date(now + d * 864e5).toISOString().slice(0, 10);
+    vaultName = 'Ana Ñandú «teste»';
+    customCats.push({ key: 'cx', name: 'Casa 🏠', icon: '🏠', color: '#123456' });
+    vaultFolders.push({ id: 'vf', name: 'Trabalho' }); docFolders.push({ id: 'df', name: 'Papéis' });
+    vault.push({ id: 'v1', name: 'Gmail', user: 'ana@gmail.com', pw: 'pä$$wörd "1" \\ <x>', url: 'gmail.com', notes: 'linha 1\nlinha 2', tags: ['a', 'b'], icon: '📧', cat: 'cx', fields: [{ id: 'f', label: 'PIN', value: '0042' }], folderId: 'vf', fav: true, createdAt: now, pwUpdated: now, pwHistory: [{ pw: 'antiga', date: now - 1 }] });
+    notes.push({ id: 'n1', title: 'Nota', body: 'texto com emoji 🎉', createdAt: now });
+    bankCards.push({ id: 'b1', name: 'Visa', bank: 'CGD', holder: 'ANA', number: '4111111111111111', expiry: '12/27', cvv: '123', pin: '1234', color: '#1a237e' });
+    storeCards.push({ id: 's1', name: 'Lidl', number: '2600000012345', color: '#c9a84c' });
+    documents.push({ id: 'd1', title: 'CC', cat: 'pessoal', expiry: iso(10), folderId: 'df', file: { name: 'a.txt', type: 'text/plain', data: 'data:text/plain;base64,' + btoa('ola') } });
+    totp.push({ id: 't1', name: 'GitHub', account: 'ana', secret: 'JBSWY3DPEHPK3PXP', type: 'totp', digits: 6, period: 30, algorithm: 'SHA1' });
+    wifiNets.push({ id: 'w1', name: 'Casa', ssid: 'Casa', pw: 'x', sec: 'WPA' });
+    assets.push({ id: 'a1', kind: 'vehicle', name: 'Golf', plate: '12-AB-34', inspection: iso(20), fuel: [{ id: 'q', date: iso(-3), liters: 10, euros: 20, km: 1000 }] });
+    subscriptions.push({ id: 'u1', name: 'Netflix', amount: 9.99, cycle: 'monthly', renewDay: '9' });
+    personalInfo.push({ id: 'p1', name: 'Ana', fields: [{ id: 'pf', label: 'NIF', value: '123456789' }] });
+    // (a reciclagem apaga sozinha o que tem mais de 30 dias: este é de agora)
+    trash.unshift({ type: 'vault', data: { id: 'tv', name: 'Velha', user: 'u', pw: 'p', cat: 'outro' }, deletedAt: Date.now() });
+    const pick = () => JSON.stringify({ vaultName, customCats, vaultFolders, docFolders, vault, notes, bankCards, storeCards, documents, totp, wifiNets, assets, subscriptions, personalInfo, trash });
+    const before = pick();
+    const text = JSON.stringify(mkContainer(keySnap(), await encrypt(masterKey, vaultPayload())));
+    lockApp(); resetVaultState();
+    const emptied = vault.length === 0 && notes.length === 0;
+    pendingVaultText = text; document.getElementById('master-pw').value = 'ida-e-volta-1';
+    await submitOpenVault();
+    return { emptied, open: !!masterKey, same: pick() === before, diff: pick() === before ? '' : pick().slice(0, 300) };
+  });
+  expect(r).toEqual({ emptied: true, open: true, same: true, diff: '' });
+});
+
+// Ganchos (v12.7): uma limpeza que falhe ao bloquear já não deixa o cofre aberto (antes, uma camada com erro parava tudo)
+test('bloquear funciona mesmo que uma das limpezas dê erro', async ({ page }) => {
+  page.on('console', () => {});
+  await openApp(page);
+  await createVault(page);
+  const r = await page.evaluate(() => {
+    avHook('lock', 'before', () => { throw new Error('limpeza avariada'); });
+    avHook('tab', 'before', () => { throw new Error('outra avariada'); });
+    switchTab('vault');
+    const tabOk = avActiveTab() === 'vault';
+    lockApp();
+    return { tabOk, locked: !masterKey, emptied: vault.length === 0 };
+  });
+  expect(r).toEqual({ tabOk: true, locked: true, emptied: true });
+});

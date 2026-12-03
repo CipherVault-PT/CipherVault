@@ -1137,7 +1137,6 @@ window.addEventListener('appinstalled',()=>{
 });
 
 // (Packs de tema antigos removidos — substituídos pelos Temas Predefinidos)
-function renderPackChips(){}
 
 // ══ MODO PRIVACIDADE ══
 let privacyOn=false;
@@ -1171,10 +1170,6 @@ function togglePrivacy(){
 // ══ BLOQUEAR AO MINIMIZAR ══
 let lockHideOn=false,lockHideTimer=null;
 try{lockHideOn=localStorage.getItem('cv_lockhide')==='1';}catch(e){}
-function setLockHide(v){
-  lockHideOn=!!v;
-  try{localStorage.setItem('cv_lockhide',lockHideOn?'1':'0');}catch(e){}
-}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     if(masterKey&&!presentationMode)document.body.classList.add('bg-blur');

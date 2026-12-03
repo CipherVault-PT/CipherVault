@@ -905,6 +905,7 @@ function closeSubsScreen(){document.getElementById('subsscreen-overlay').classLi
 
 // ══ SUBSCRIÇÕES ══
 const SUB_PRESETS=['Netflix','Spotify','Disney+','HBO Max','Amazon Prime','YouTube Premium','iCloud','Google One','Ginásio','Seguro Auto','Seguro Saúde','PlayStation Plus','Xbox Game Pass'];
+const SUB_PRESETS_EN={'Ginásio':'Gym','Seguro Auto':'Car insurance','Seguro Saúde':'Health insurance'};
 function subMonthly(s){
   // Devolve o custo mensal equivalente (anuais divididos por 12)
   const v=parseFloat(s.amount)||0;
@@ -1011,7 +1012,7 @@ function updateSubCycleUI(){
 }
 function renderSubPresets(){
   const box=document.getElementById('sub-presets');
-  if(box)box.innerHTML=SUB_PRESETS.map(p=>`<button type="button" class="im-preset" data-act="fillField" data-arg="sub-name" data-arg2="${esc(p)}">${p}</button>`).join('');
+  if(box)box.innerHTML=SUB_PRESETS.map(p=>{const l=currentLang==='en'&&SUB_PRESETS_EN[p]||p;return `<button type="button" class="im-preset" data-act="fillField" data-arg="sub-name" data-arg2="${esc(l)}">${esc(l)}</button>`;}).join('');
 }
 let selectedSubColor='#c9a84c';
 function renderSubColors(){

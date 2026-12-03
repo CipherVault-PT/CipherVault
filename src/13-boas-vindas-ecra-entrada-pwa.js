@@ -587,7 +587,6 @@ if('serviceWorker' in navigator){
     .then(()=>navigator.serviceWorker.ready).then(avSwPrecache).catch(()=>{});
   if(document.readyState==='complete')setTimeout(avSwRegister,800);
   else addEventListener('load',()=>setTimeout(avSwRegister,800),{once:true});
-  const _origLockApp=lockApp;
-  lockApp=function(){_origLockApp();if(window.__cvUpdateReady)setTimeout(()=>location.reload(),300);};
+  avHook('lock','after',()=>{if(window.__cvUpdateReady)setTimeout(()=>location.reload(),300);});
 }
 
