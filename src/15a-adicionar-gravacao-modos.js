@@ -95,8 +95,8 @@ function avRenderSaveState(){
 }
 function avSaveClick(){clearTimeout(_avAsT);saveFile();}
 (function(){
-  if(typeof markUnsaved==='function'){const mu=markUnsaved;markUnsaved=function(){const r=mu.apply(this,arguments);if(!presentationMode){avSeq++;avRenderSaveState();avScheduleAutoSave();}return r;};}
-  if(typeof markSaved==='function'){const ms=markSaved;markSaved=function(){const r=ms.apply(this,arguments);avRenderSaveState();setTimeout(()=>{try{avOnboardRender();}catch(e){}},50);return r;};}
+  avHook('markUnsaved','after',()=>{if(!presentationMode){avSeq++;avRenderSaveState();avScheduleAutoSave();}});
+  avHook('markSaved','after',()=>{avRenderSaveState();setTimeout(()=>{try{avOnboardRender();}catch(e){}},50);});
 })();
 
 /* ── modo simples / completo ── */
@@ -190,9 +190,9 @@ async function avOnboardRender(){
 /* ── ligações à app existente ── */
 (function(){
   avHook('tab','after',ctx=>{avCurTab=ctx.args[0];avAddLabel();try{avChunkResume();}catch(e){}});
-  if(typeof renderGreeting==='function'){const rg=renderGreeting;renderGreeting=function(){const r=rg.apply(this,arguments);try{avApplyMode();avOnboardRender();}catch(e){}return r;};}
-  if(typeof setLang==='function'){const sl=setLang;setLang=function(){const r=sl.apply(this,arguments);try{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();}catch(e){}return r;};}
-  if(typeof openSettings==='function'){const os=openSettings;openSettings=function(){const r=os.apply(this,arguments);try{avRenderSettings();}catch(e){}return r;};}
+  avHook('renderGreeting','after',()=>{avApplyMode();avOnboardRender();});
+  avHook('setLang','after',()=>{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();});
+  avHook('openSettings','after',()=>avRenderSettings());
   if(typeof importCSV==='function'){const ic=importCSV;importCSV=function(){try{localStorage.setItem('av_imp_done','1');}catch(e){}return ic.apply(this,arguments);};}
   const fab=document.createElement('button');fab.id='av-fab-add';fab.type='button';fab.textContent='＋';fab.setAttribute('aria-label','Adicionar');let _lp=0,_lpDone=false;fab.addEventListener('pointerdown',()=>{_lpDone=false;clearTimeout(_lp);_lp=setTimeout(()=>{_lpDone=true;avAddMenu();try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}},550);});['pointerup','pointerleave','pointercancel'].forEach(ev=>fab.addEventListener(ev,()=>clearTimeout(_lp)));fab.onclick=e=>{if(_lpDone){_lpDone=false;e.stopPropagation();return;}avAddMain(e);};fab.oncontextmenu=e=>e.preventDefault();document.body.appendChild(fab);
   setInterval(()=>{const on=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode&&document.getElementById('app')&&document.getElementById('app').classList.contains('visible');document.body.classList.toggle('av-app-on',!!on);},800);

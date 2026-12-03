@@ -49,8 +49,8 @@ async function avHideLockToggle(){const on=avHideLock(),en=avEn();
   try{localStorage.setItem('av_hide_lock',on?'0':'1');}catch(e){}avTabsRender();}
 document.addEventListener('click',e=>{const p=document.getElementById('av-tabs-pop');if(p&&p.classList.contains('open')&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest('#grp-gear')))avTabsClose();});
 (function(){
-  if(typeof renderTabNav==='function'){const rt=renderTabNav;renderTabNav=function(){const r=rt.apply(this,arguments);try{const hid=avHiddenTabs();Object.keys(TAB_GROUPS).forEach(g=>{const b=document.getElementById('grp-btn-'+g);if(b)b.classList.toggle('av-hid',hid.includes(g));});}catch(e){}return r;};}
-  if(typeof setLang==='function'){const sl=setLang;setLang=function(){const r=sl.apply(this,arguments);try{const g=document.getElementById('grp-gear');if(g){const l=avEn()?'Show / hide tabs':'Mostrar / esconder abas';g.title=l;g.setAttribute('aria-label',l);}avTabsRender();}catch(e){}return r;};}
+  avHook('renderTabNav','after',()=>{const hid=avHiddenTabs();Object.keys(TAB_GROUPS).forEach(g=>{const b=document.getElementById('grp-btn-'+g);if(b)b.classList.toggle('av-hid',hid.includes(g));});});
+  avHook('setLang','after',()=>{const g=document.getElementById('grp-gear');if(g){const l=avEn()?'Show / hide tabs':'Mostrar / esconder abas';g.title=l;g.setAttribute('aria-label',l);}avTabsRender();});
   setTimeout(avApplyHidden,0);
 })();
 

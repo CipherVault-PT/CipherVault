@@ -20,7 +20,8 @@ let avDataVer=0;const AV_ONCE={};
 function avTabKey(k){const el=document.getElementById('tab-'+k);let ui='';if(el)el.querySelectorAll('input,select').forEach(i=>{if(i.type!=='file'&&i.type!=='password')ui+=(i.id||i.name||'')+'='+(i.type==='checkbox'?i.checked:i.value)+';';});
   return avDataVer+'|'+currentLang+'|'+(typeof currentFolderId!=='undefined'?currentFolderId:'')+'|'+(typeof currentVaultFolderId!=='undefined'?currentVaultFolderId:'')+'|'+(typeof privacyOn!=='undefined'?privacyOn:'')+'|'+avMode()+'|'+JSON.stringify(avHiddenTabs())+'|'+ui+'|'+(k==='dashboard'?new Date().toDateString()+' '+new Date().getHours():'');}
 function avOnce(k,fn,arg){const key=avTabKey(k);if(AV_ONCE[k]===key)return;AV_ONCE[k]=key;fn(arg);}
-(function(){if(typeof markUnsaved==='function'){const mu=markUnsaved;markUnsaved=function(){avDataVer++;return mu.apply(this,arguments);};}
-  if(typeof renderAll==='function'){const ra=renderAll;renderAll=function(){avDataVer++;const r=ra.apply(this,arguments);try{const c=avActiveTab();if(c!=='totp')AV_ONCE[c]=avTabKey(c);}catch(e){}  /* só a aba à vista foi desenhada; as outras ficam por desenhar até serem abertas */return r;};}})();
+avHook('markUnsaved','before',()=>{avDataVer++;});
+avHook('renderAll','before',()=>{avDataVer++;});
+avHook('renderAll','after',()=>{const c=avActiveTab();if(c!=='totp')AV_ONCE[c]=avTabKey(c);});  /* só a aba à vista foi desenhada; as outras ficam por desenhar até serem abertas */
 
 

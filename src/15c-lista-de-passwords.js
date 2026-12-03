@@ -52,7 +52,7 @@ function avHintText(t,en,desk){
 }
 (function(){
   avHook('tab','after',()=>{requestAnimationFrame(()=>{try{avEnhanceEmpty();}catch(e){}});});
-  if(typeof renderAll==='function'){const ra=renderAll;renderAll=function(){const r=ra.apply(this,arguments);requestAnimationFrame(()=>{try{avEnhanceEmpty();}catch(e){}});return r;};}
+  avHook('renderAll','after',()=>{requestAnimationFrame(()=>{try{avEnhanceEmpty();}catch(e){}});});
 })();
 
 

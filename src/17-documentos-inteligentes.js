@@ -102,20 +102,18 @@ async function avDocIndexRun(){
   return done;
 }
 // guardar/editar um documento pela janela: lê o ficheiro novo
-(function(){
-  if(typeof saveDoc!=='function')return;const orig=saveDoc;
-  saveDoc=function(){
-    const prev=typeof editingDocId!=='undefined'&&editingDocId?documents.find(d=>d.id===editingDocId):null;
-    const prevData=prev&&prev.file?prev.file.data:null,before=new Set(documents.map(d=>d.id));
-    const r=orig.apply(this,arguments);
-    documents.forEach(d=>{
-      const isNew=!before.has(d.id),changed=prev&&d.id===prev.id&&((d.file&&d.file.data)||null)!==prevData;
-      if(changed){delete d.text;delete d.facts;delete d.textAt;delete d.textSrc;}
-      if((isNew||changed)&&d.file)avDocIndexLater([d.id]);
-    });
-    return r;
-  };
-})();
+avHook('saveDoc','before',ctx=>{
+  ctx.prev17=typeof editingDocId!=='undefined'&&editingDocId?documents.find(d=>d.id===editingDocId):null;
+  ctx.prevData17=ctx.prev17&&ctx.prev17.file?ctx.prev17.file.data:null;ctx.before17=new Set(documents.map(d=>d.id));
+});
+avHook('saveDoc','after',ctx=>{
+  const prev=ctx.prev17,prevData=ctx.prevData17,before=ctx.before17;
+  documents.forEach(d=>{
+    const isNew=!before.has(d.id),changed=prev&&d.id===prev.id&&((d.file&&d.file.data)||null)!==prevData;
+    if(changed){delete d.text;delete d.facts;delete d.textAt;delete d.textSrc;}
+    if((isNew||changed)&&d.file)avDocIndexLater([d.id]);
+  });
+});
 // ao abrir o cofre: lê em segundo plano os PDFs ainda por ler (as fotos só a pedido — o OCR é mais pesado)
 function avDocRefreshFacts(){
   let n=0;

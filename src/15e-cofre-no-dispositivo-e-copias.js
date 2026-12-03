@@ -65,7 +65,7 @@ async function avRenderDiag(){
 }
 (function(){
   if(typeof switchSettingsTab==='function'){const sst=switchSettingsTab;switchSettingsTab=function(t){const r=sst.apply(this,arguments);if(t==='sobre')avRenderDiag();return r;};}
-  if(typeof openSettings==='function'){const os=openSettings;openSettings=function(){const r=os.apply(this,arguments);try{avRenderDiag();}catch(e){}return r;};}
+  avHook('openSettings','after',()=>avRenderDiag());
   // lembrete de cópia quando o cofre só vive neste dispositivo e o Drive está desligado
   if(typeof aurAlerts==='function'){const aa=aurAlerts;aurAlerts=function(){const out=aa.apply(this,arguments);try{
     if(!FSA_OK&&!(typeof driveOn==='function'&&driveOn())&&Date.now()-(+localStorage.getItem('av_last_export')||0)>14*864e5){
@@ -112,7 +112,7 @@ function avDevHint(show){
       if(AV_MIGR&&FSA_OK){AV_MIGR=false;try{toast(avEn()?'Your browser can now save to a file — tap “Not saved” / Save to choose where to create the vault file.':'O teu browser já consegue guardar num ficheiro — toca em «Por gravar» / Guardar para escolheres onde criar o ficheiro do cofre.');hasUnsaved=true;avRenderSaveState();}catch(e){}}
     },2500);});
   avHook('lock','before',()=>avAutoBackupMaybe());
-  if(typeof markSaved==='function'){const ms=markSaved;markSaved=function(){const r=ms.apply(this,arguments);try{if(vaultFileHandle&&FSA_OK)localStorage.removeItem('av_dev_mode');}catch(e){}return r;};}
+  avHook('markSaved','after',()=>{if(vaultFileHandle&&FSA_OK)localStorage.removeItem('av_dev_mode');});
 })();
 
 

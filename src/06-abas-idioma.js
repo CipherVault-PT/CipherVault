@@ -34,7 +34,8 @@ function switchGroup(g){
   if(!TAB_GROUPS[g])return;
   switchTab(lastLeafOf[g]||TAB_GROUPS[g][0]);
 }
-function renderTabNav(tab){
+function renderTabNav(tab){return avHooked('renderTabNav',renderTabNavCore,this,arguments);}
+function renderTabNavCore(tab){
   const g=groupOfTab(tab);
   currentGroup=g;lastLeafOf[g]=tab;
   for(const gg in TAB_GROUPS){
@@ -67,7 +68,8 @@ function switchTabCore(tab){
 }
 
 // ══ LANGUAGE ══
-function setLang(lang){
+function setLang(lang){return avHooked('setLang',setLangCore,this,arguments);}
+function setLangCore(lang){
   currentLang=lang;
   ['lang-pt','lang-pt-lock'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',lang==='pt');});
   ['lang-en','lang-en-lock'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',lang==='en');});
@@ -334,7 +336,8 @@ function avTabDraw(tab){
   if(AV_TAB_RENDER[tab])return AV_TAB_RENDER[tab]();
   if(AV_ASSET_TABS.includes(tab))renderAssets(tab);
 }
-function renderAll(){renderWifiBar();avTabDraw(avActiveTab());renderHowTo();}
+function renderAll(){return avHooked('renderAll',renderAllCore,this,arguments);}
+function renderAllCore(){renderWifiBar();avTabDraw(avActiveTab());renderHowTo();}
 
 // ══ HOW TO ══
 function renderHowTo(){

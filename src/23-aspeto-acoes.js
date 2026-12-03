@@ -119,7 +119,7 @@ function avDriveTidy(){
 }
 (function(){
   if(typeof avDriveQuickRender==='function'){const r=avDriveQuickRender;avDriveQuickRender=function(){const x=r.apply(this,arguments);try{avDriveTidy();}catch(e){}return x;};}
-  if(typeof renderDriveSettings==='function'){const r=renderDriveSettings;renderDriveSettings=function(){const x=r.apply(this,arguments);try{avDriveTidy();}catch(e){}return x;};}
+  avHook('renderDriveSettings','after',()=>avDriveTidy());
   if(typeof avRenderSettings==='function'){const r=avRenderSettings;avRenderSettings=function(){const x=r.apply(this,arguments);
     try{const en=avEn(),on=autoSaveOn(),a=document.getElementById('s-autosave-on'),b=document.getElementById('s-autosave-off');
       if(a){a.textContent=en?'On':'Ligada';a.classList.toggle('on',on);}if(b){b.textContent=en?'Off':'Desligada';b.classList.toggle('on',!on);}}catch(e){}

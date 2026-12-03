@@ -1,4 +1,5 @@
 import { test, expect, openApp, createVault } from './fixtures.mjs';
+import { test as rawTest, expect as rawExpect } from '@playwright/test';
 
 // Auditoria de segurança (v12.7): o que um ataque real tentou e não pode voltar a passar.
 
@@ -216,4 +217,60 @@ test('bloquear funciona mesmo que uma das limpezas dê erro', async ({ page }) =
     return { tabOk, locked: !masterKey, emptied: vault.length === 0 };
   });
   expect(r).toEqual({ tabOk: true, locked: true, emptied: true });
+});
+
+// Depois de bloquear, nada do cofre fica no HTML da página (campos, ficha aberta, editor de notas, renovações…);
+// e a palavra-passe mestra não fica nos campos do ecrã de entrada enquanto o cofre está aberto
+test('bloquear não deixa dados do cofre escondidos na página', async ({ page }) => {
+  page.on('dialog', d => d.dismiss().catch(() => {}));
+  await openApp(page);
+  await createVault(page, 'SEGREDOmestre-123');
+  const r = await page.evaluate(async () => {
+    const M = k => 'ZQX' + k + 'ZQX', now = Date.now(), wait = ms => new Promise(r => setTimeout(r, ms));
+    const pwFieldsWhileOpen = ['new-pw1', 'new-pw2', 'master-pw'].map(id => document.getElementById(id).value).join('');
+    vault.push({ id: 'v1', name: M('nome'), user: M('user'), pw: M('pw'), notes: M('notas'), cat: 'outro', fav: true });
+    notes.push({ id: 'n1', title: M('notaT'), body: M('notaB'), createdAt: now });
+    bankCards.push({ id: 'b1', name: M('cartao'), bank: 'CGD', holder: M('titular'), number: '4111111111119999', expiry: '12/27', cvv: '987', pin: '4321' });
+    documents.push({ id: 'd1', title: M('doc'), cat: 'pessoal', expiry: new Date(now + 5 * 864e5).toISOString().slice(0, 10) });
+    renderAll();
+    for (const t of ['dashboard', 'vault', 'cards', 'notes']) { switchTab(t); await wait(80); }
+    openReadMode('v1'); await wait(80); editEntry('v1'); await wait(80); openCardModal('b1'); await wait(80);
+    try { selectNote('n1'); } catch (e) {}
+    lockApp(); await wait(300);
+    const all = document.documentElement.outerHTML + ' ' + [...document.querySelectorAll('input,textarea')].map(e => e.value).join(' ');
+    return { pwFieldsWhileOpen, locked: !masterKey, leaks: [...new Set(all.match(/ZQX\w+?ZQX|SEGREDOmestre-123|4111111111119999/g) || [])] };
+  });
+  expect(r).toEqual({ pwFieldsWhileOpen: '', locked: true, leaks: [] });
+});
+
+// Clickjacking: dentro de uma moldura de outro site a app esconde-se (ou salta para a janela inteira).
+// O «site atacante» é a mesma máquina por outro nome (127.0.0.1), por isso usa o teste base (sem o filtro de servidores externos).
+rawTest('a app não funciona escondida dentro de outro site (moldura)', async ({ page }, testInfo) => {
+  const base = testInfo.project.use.baseURL, evil = base.replace('localhost', '127.0.0.1');
+  await page.goto(evil + '/sw.js');
+  await page.evaluate(src => { document.documentElement.innerHTML = '<body><iframe id="f" src="' + src + '" width="900" height="700"></iframe></body>'; }, base + '/index.html');
+  await page.waitForTimeout(2000);
+  if (/localhost.*index\.html/.test(page.url())) return;   // saltou para a janela inteira: também serve
+  const fr = page.frames().find(f => /localhost.*index\.html/.test(f.url()));
+  rawExpect(fr).toBeTruthy();
+  rawExpect(await fr.evaluate(() => getComputedStyle(document.documentElement).display)).toBe('none');
+});
+
+// Campos do cofre: sem corretor (o do Chrome pode enviar o texto à Google), sem histórico do browser e, nos de
+// passwords, sem correção nem maiúsculas automáticas (o teclado do telemóvel aprendia a password)
+test('campos de passwords e dados fora do corretor e do preenchimento automático', async ({ page }) => {
+  await openApp(page);
+  await createVault(page);
+  const r = await page.evaluate(() => {
+    openModal();
+    const pw = document.getElementById('f-pw'), name = document.getElementById('f-name'), num = document.getElementById('card-number');
+    const extra = document.createElement('input'); extra.id = 'campo-novo-pw'; document.body.appendChild(extra); extra.focus();
+    const a = el => ({ spell: el.spellcheck, auto: el.getAttribute('autocomplete'), corr: el.getAttribute('autocorrect'), cap: el.getAttribute('autocapitalize') });
+    return { pw: a(pw), name: a(name), num: a(num), extra: a(extra) };
+  });
+  expect(r.pw).toEqual({ spell: false, auto: 'off', corr: 'off', cap: 'off' });
+  expect(r.num).toEqual({ spell: false, auto: 'off', corr: 'off', cap: 'off' });
+  expect(r.name.spell).toBe(false);
+  expect(r.name.auto).toBe('off');
+  expect(r.extra).toEqual({ spell: false, auto: 'off', corr: 'off', cap: 'off' });
 });

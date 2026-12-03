@@ -801,7 +801,8 @@ function renderDriveChip(state){
 }
 
 // ── definições ──
-function renderDriveSettings(){
+function renderDriveSettings(){return avHooked('renderDriveSettings',renderDriveSettingsCore,this,arguments);}
+function renderDriveSettingsCore(){
   const box=document.getElementById('drive-state');if(!box)return;
   const en=currentLang==='en';
   const cid=dCfg('cid'),fid=dCfg('fid');

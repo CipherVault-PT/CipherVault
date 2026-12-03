@@ -289,7 +289,8 @@ function clearDocFile(){
   document.getElementById('doc-file-preview').style.display='none';
 }
 
-function saveDoc(){
+function saveDoc(){return avHooked('saveDoc',saveDocCore,this,arguments);}
+function saveDocCore(){
   const title=document.getElementById('doc-title-input').value.trim();
   if(!title){toast(currentLang==='en'?'Title is required!':'Título obrigatório!');return;}
   const prev=editingDocId?documents.find(d=>d.id===editingDocId):null;
@@ -761,7 +762,8 @@ function showBarcode(id){
 function closeBarcode(){document.getElementById('barcode-overlay').classList.remove('open');}
 
 // ══ ECRÃS CARTEIRA (abrir/fechar) ══
-function renderGreeting(){
+function renderGreeting(){return avHooked('renderGreeting',renderGreetingCore,this,arguments);}
+function renderGreetingCore(){
   const box=document.getElementById('dash-greeting');
   if(!box)return;
   const en=currentLang==='en';

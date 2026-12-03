@@ -515,7 +515,7 @@ function aurCore(raw){
  ['seguranca.mesmaPw',aurSamePw],['seguranca.antigas',aurOld],['veiculo.datas',aurVehicleDate],['conta.categoria',aurCatAccount],['docs.sobre',aurDocsAbout]]
   .forEach(([name,fn],i)=>aurIntent(name,500+i*10,F=>fn(F)));
 // qualquer alteração aos dados (gravar, redesenhar) invalida o índice guardado
-['markUnsaved','renderAll'].forEach(nm=>{const f=typeof window!=='undefined'&&window[nm];if(typeof f!=='function')return;window[nm]=function(){AUR_DATA_VER++;return f.apply(this,arguments);};});
+['markUnsaved','renderAll'].forEach(nm=>avHook(nm,'before',()=>{AUR_DATA_VER++;}));
 // no motor base, a primeira função de resposta chamada diz o caminho (ex.: core:aurExpiry)
 ['aur2fa','aurExpiry','aurSummary','aurAudit','aurGenerate','aurChangePw','aurChangeUser','aurRename','aurInfoSet','aurSchedule','aurTheme','aurPriv','aurLang',
  'aurEmptyTrash','aurRestore','aurArchive','aurDelete','aurAdd','aurCopyCmd','aurInfo','aurExport','aurSettings','aurList','aurEmails','aurFuel','aurSubs','aurCount','aurCal','aurWifi','aurOpenEnt','aurChoose','aurGoTab','aurSmall']
@@ -1356,7 +1356,7 @@ function aurAlertsRender(){
   const en=aurAppLang()==='en';
   box.innerHTML='<div class="aur-al-h">✨ Aurora · '+(en?'Heads-up':'Avisos')+'</div>'+list.map((a,i)=>'<div class="aur-al-row" role="button" tabindex="0" data-act="aurAlertGo" data-enter="aurAlertGo" data-args="['+i+']"><span class="aur-al-ic">'+a.ic+'</span><span class="aur-al-tx">'+a.html+'</span><button class="aur-al-x" title="'+(en?'Dismiss until tomorrow':'Dispensar até amanhã')+'" data-act="aurAlertDismiss" data-arg="'+esc(a.k)+'" data-ev-last>✕</button></div>').join('');
 }
-(function(){if(typeof renderGreeting!=='function')return;const _rg=renderGreeting;renderGreeting=function(){const r=_rg.apply(this,arguments);try{aurAlertsRender();}catch(e){}return r;};})();
+avHook('renderGreeting','after',()=>aurAlertsRender());
 
 
 

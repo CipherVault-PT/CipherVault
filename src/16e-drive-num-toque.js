@@ -34,5 +34,5 @@ async function avDriveQuick(){
   try{renderDriveSettings();}catch(e){}
 }
 function avDriveConsole(){window.open('https://console.cloud.google.com/apis/credentials','_blank','noopener');}
-(function(){if(typeof renderDriveSettings!=='function')return;const r=renderDriveSettings;renderDriveSettings=function(){const x=r.apply(this,arguments);try{avDriveQuickRender();}catch(e){}return x;};})();
+avHook('renderDriveSettings','after',()=>avDriveQuickRender());
 

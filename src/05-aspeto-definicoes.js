@@ -319,7 +319,8 @@ function switchSettingsTab(tab){
   if(modal)modal.scrollTop=0;
   if(want==='heranca'){const h=document.getElementById('s-heranca-title');if(h&&modal)setTimeout(()=>h.scrollIntoView({block:'start'}),60);}
 }
-function openSettings(){
+function openSettings(){return avHooked('openSettings',openSettingsCore,this,arguments);}
+function openSettingsCore(){
   try{setTimeout(()=>renderDriveSettings(),60);}catch(e){}
   applySettingsLang();
   switchSettingsTab('geral');

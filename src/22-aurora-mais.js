@@ -22,7 +22,7 @@ function aurUndo(){
   return aurSay(aurL('↩️ Desfiz: «','↩️ Undone: “')+aurEsc(s.label)+aurL('».','”.')+(AURU.stack.length?'<span class="a-dim"> '+aurL('(posso desfazer mais '+AURU.stack.length+')','(I can undo '+AURU.stack.length+' more)')+'</span>':''));
 }
 (function(){
-  if(typeof markUnsaved==='function'){const mu=markUnsaved;markUnsaved=function(){if(AURU.op&&!AURU.op.pushed&&AURU.op.snap){AURU.stack.push(AURU.op.snap);if(AURU.stack.length>10)AURU.stack.shift();AURU.op.pushed=true;}return mu.apply(this,arguments);};}
+  avHook('markUnsaved','before',()=>{if(AURU.op&&!AURU.op.pushed&&AURU.op.snap){AURU.stack.push(AURU.op.snap);if(AURU.stack.length>10)AURU.stack.shift();AURU.op.pushed=true;}});
   aurStage('desfazer',10,(raw,h)=>{
     const n=aurCanon(raw||'');
     if(/^(desfaz|desfazer|desfaz isso|desfaz o que fizeste|desfaz a ultima( acao| alteracao)?|anula( isso)?|anular|volta atras|undo|undo that|undo it|revert( that)?)$/.test(n)){const dl=aurDetectLang(raw,new Set());if(dl)AUR.lang=dl;return aurUndo();}

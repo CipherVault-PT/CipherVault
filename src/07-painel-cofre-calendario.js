@@ -584,13 +584,15 @@ function getServiceIcon(name){
 
 // ══ UNSAVED STATE ══
 let hasUnsaved=false;
-function markUnsaved(){
+function markUnsaved(){return avHooked('markUnsaved',markUnsavedCore,this,arguments);}
+function markUnsavedCore(){
   if(presentationMode)return;
   hasUnsaved=true;
   const btn=document.querySelector('.btn-save-file');
   if(btn)btn.classList.add('has-changes');
 }
-function markSaved(){
+function markSaved(){return avHooked('markSaved',markSavedCore,this,arguments);}
+function markSavedCore(){
   hasUnsaved=false;
   const btn=document.querySelector('.btn-save-file');
   if(btn)btn.classList.remove('has-changes');

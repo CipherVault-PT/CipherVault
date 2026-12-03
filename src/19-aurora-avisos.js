@@ -89,7 +89,7 @@ function auriBadge(){
     aurSay(aurL('📌 <b>Tenho '+L.length+(L.length===1?' aviso':' avisos')+' para ti:</b>\n','📌 <b>I have '+L.length+(L.length===1?' alert':' alerts')+' for you:</b>\n')+top.map(auriLine).join('\n'),
       (top[0].chips||[]).slice(0,1).concat(L.length>1?[{label:aurL('Ver todos','See all'),fn:aurInsightsSay}]:[]));}catch(e){}};
   // manter o contador em dia
-  if(typeof renderAll==='function'){const r=renderAll;renderAll=function(){const x=r.apply(this,arguments);auriBadge();return x;};}
+  avHook('renderAll','after',()=>auriBadge());
   // ao abrir o cofre: um aviso discreto se houver algo urgente (uma vez por dia)
   avHook('unlock','after',()=>{setTimeout(()=>{auriBadge();try{
     // os avisos escrevem-se na língua da app (a Aurora pode estar a falar noutra: «Bday em 5 dias» com a app em inglês)

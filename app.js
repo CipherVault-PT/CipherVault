@@ -1874,7 +1874,8 @@ function switchSettingsTab(tab){
   if(modal)modal.scrollTop=0;
   if(want==='heranca'){const h=document.getElementById('s-heranca-title');if(h&&modal)setTimeout(()=>h.scrollIntoView({block:'start'}),60);}
 }
-function openSettings(){
+function openSettings(){return avHooked('openSettings',openSettingsCore,this,arguments);}
+function openSettingsCore(){
   try{setTimeout(()=>renderDriveSettings(),60);}catch(e){}
   applySettingsLang();
   switchSettingsTab('geral');
@@ -2088,7 +2089,8 @@ function switchGroup(g){
   if(!TAB_GROUPS[g])return;
   switchTab(lastLeafOf[g]||TAB_GROUPS[g][0]);
 }
-function renderTabNav(tab){
+function renderTabNav(tab){return avHooked('renderTabNav',renderTabNavCore,this,arguments);}
+function renderTabNavCore(tab){
   const g=groupOfTab(tab);
   currentGroup=g;lastLeafOf[g]=tab;
   for(const gg in TAB_GROUPS){
@@ -2121,7 +2123,8 @@ function switchTabCore(tab){
 }
 
 // ══ LANGUAGE ══
-function setLang(lang){
+function setLang(lang){return avHooked('setLang',setLangCore,this,arguments);}
+function setLangCore(lang){
   currentLang=lang;
   ['lang-pt','lang-pt-lock'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',lang==='pt');});
   ['lang-en','lang-en-lock'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',lang==='en');});
@@ -2388,7 +2391,8 @@ function avTabDraw(tab){
   if(AV_TAB_RENDER[tab])return AV_TAB_RENDER[tab]();
   if(AV_ASSET_TABS.includes(tab))renderAssets(tab);
 }
-function renderAll(){renderWifiBar();avTabDraw(avActiveTab());renderHowTo();}
+function renderAll(){return avHooked('renderAll',renderAllCore,this,arguments);}
+function renderAllCore(){renderWifiBar();avTabDraw(avActiveTab());renderHowTo();}
 
 // ══ HOW TO ══
 function renderHowTo(){
@@ -2998,13 +3002,15 @@ function getServiceIcon(name){
 
 // ══ UNSAVED STATE ══
 let hasUnsaved=false;
-function markUnsaved(){
+function markUnsaved(){return avHooked('markUnsaved',markUnsavedCore,this,arguments);}
+function markUnsavedCore(){
   if(presentationMode)return;
   hasUnsaved=true;
   const btn=document.querySelector('.btn-save-file');
   if(btn)btn.classList.add('has-changes');
 }
-function markSaved(){
+function markSaved(){return avHooked('markSaved',markSavedCore,this,arguments);}
+function markSavedCore(){
   hasUnsaved=false;
   const btn=document.querySelector('.btn-save-file');
   if(btn)btn.classList.remove('has-changes');
@@ -5009,7 +5015,8 @@ function renderDriveChip(state){
 }
 
 // ── definições ──
-function renderDriveSettings(){
+function renderDriveSettings(){return avHooked('renderDriveSettings',renderDriveSettingsCore,this,arguments);}
+function renderDriveSettingsCore(){
   const box=document.getElementById('drive-state');if(!box)return;
   const en=currentLang==='en';
   const cid=dCfg('cid'),fid=dCfg('fid');
@@ -5570,7 +5577,8 @@ function clearDocFile(){
   document.getElementById('doc-file-preview').style.display='none';
 }
 
-function saveDoc(){
+function saveDoc(){return avHooked('saveDoc',saveDocCore,this,arguments);}
+function saveDocCore(){
   const title=document.getElementById('doc-title-input').value.trim();
   if(!title){toast(currentLang==='en'?'Title is required!':'Título obrigatório!');return;}
   const prev=editingDocId?documents.find(d=>d.id===editingDocId):null;
@@ -6042,7 +6050,8 @@ function showBarcode(id){
 function closeBarcode(){document.getElementById('barcode-overlay').classList.remove('open');}
 
 // ══ ECRÃS CARTEIRA (abrir/fechar) ══
-function renderGreeting(){
+function renderGreeting(){return avHooked('renderGreeting',renderGreetingCore,this,arguments);}
+function renderGreetingCore(){
   const box=document.getElementById('dash-greeting');
   if(!box)return;
   const en=currentLang==='en';
@@ -10099,7 +10108,7 @@ function aurCore(raw){
  ['seguranca.mesmaPw',aurSamePw],['seguranca.antigas',aurOld],['veiculo.datas',aurVehicleDate],['conta.categoria',aurCatAccount],['docs.sobre',aurDocsAbout]]
   .forEach(([name,fn],i)=>aurIntent(name,500+i*10,F=>fn(F)));
 // qualquer alteração aos dados (gravar, redesenhar) invalida o índice guardado
-['markUnsaved','renderAll'].forEach(nm=>{const f=typeof window!=='undefined'&&window[nm];if(typeof f!=='function')return;window[nm]=function(){AUR_DATA_VER++;return f.apply(this,arguments);};});
+['markUnsaved','renderAll'].forEach(nm=>avHook(nm,'before',()=>{AUR_DATA_VER++;}));
 // no motor base, a primeira função de resposta chamada diz o caminho (ex.: core:aurExpiry)
 ['aur2fa','aurExpiry','aurSummary','aurAudit','aurGenerate','aurChangePw','aurChangeUser','aurRename','aurInfoSet','aurSchedule','aurTheme','aurPriv','aurLang',
  'aurEmptyTrash','aurRestore','aurArchive','aurDelete','aurAdd','aurCopyCmd','aurInfo','aurExport','aurSettings','aurList','aurEmails','aurFuel','aurSubs','aurCount','aurCal','aurWifi','aurOpenEnt','aurChoose','aurGoTab','aurSmall']
@@ -10940,7 +10949,7 @@ function aurAlertsRender(){
   const en=aurAppLang()==='en';
   box.innerHTML='<div class="aur-al-h">✨ Aurora · '+(en?'Heads-up':'Avisos')+'</div>'+list.map((a,i)=>'<div class="aur-al-row" role="button" tabindex="0" data-act="aurAlertGo" data-enter="aurAlertGo" data-args="['+i+']"><span class="aur-al-ic">'+a.ic+'</span><span class="aur-al-tx">'+a.html+'</span><button class="aur-al-x" title="'+(en?'Dismiss until tomorrow':'Dispensar até amanhã')+'" data-act="aurAlertDismiss" data-arg="'+esc(a.k)+'" data-ev-last>✕</button></div>').join('');
 }
-(function(){if(typeof renderGreeting!=='function')return;const _rg=renderGreeting;renderGreeting=function(){const r=_rg.apply(this,arguments);try{aurAlertsRender();}catch(e){}return r;};})();
+avHook('renderGreeting','after',()=>aurAlertsRender());
 
 
 
@@ -11195,8 +11204,8 @@ function avRenderSaveState(){
 }
 function avSaveClick(){clearTimeout(_avAsT);saveFile();}
 (function(){
-  if(typeof markUnsaved==='function'){const mu=markUnsaved;markUnsaved=function(){const r=mu.apply(this,arguments);if(!presentationMode){avSeq++;avRenderSaveState();avScheduleAutoSave();}return r;};}
-  if(typeof markSaved==='function'){const ms=markSaved;markSaved=function(){const r=ms.apply(this,arguments);avRenderSaveState();setTimeout(()=>{try{avOnboardRender();}catch(e){}},50);return r;};}
+  avHook('markUnsaved','after',()=>{if(!presentationMode){avSeq++;avRenderSaveState();avScheduleAutoSave();}});
+  avHook('markSaved','after',()=>{avRenderSaveState();setTimeout(()=>{try{avOnboardRender();}catch(e){}},50);});
 })();
 
 /* ── modo simples / completo ── */
@@ -11290,9 +11299,9 @@ async function avOnboardRender(){
 /* ── ligações à app existente ── */
 (function(){
   avHook('tab','after',ctx=>{avCurTab=ctx.args[0];avAddLabel();try{avChunkResume();}catch(e){}});
-  if(typeof renderGreeting==='function'){const rg=renderGreeting;renderGreeting=function(){const r=rg.apply(this,arguments);try{avApplyMode();avOnboardRender();}catch(e){}return r;};}
-  if(typeof setLang==='function'){const sl=setLang;setLang=function(){const r=sl.apply(this,arguments);try{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();}catch(e){}return r;};}
-  if(typeof openSettings==='function'){const os=openSettings;openSettings=function(){const r=os.apply(this,arguments);try{avRenderSettings();}catch(e){}return r;};}
+  avHook('renderGreeting','after',()=>{avApplyMode();avOnboardRender();});
+  avHook('setLang','after',()=>{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();});
+  avHook('openSettings','after',()=>avRenderSettings());
   if(typeof importCSV==='function'){const ic=importCSV;importCSV=function(){try{localStorage.setItem('av_imp_done','1');}catch(e){}return ic.apply(this,arguments);};}
   const fab=document.createElement('button');fab.id='av-fab-add';fab.type='button';fab.textContent='＋';fab.setAttribute('aria-label','Adicionar');let _lp=0,_lpDone=false;fab.addEventListener('pointerdown',()=>{_lpDone=false;clearTimeout(_lp);_lp=setTimeout(()=>{_lpDone=true;avAddMenu();try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}},550);});['pointerup','pointerleave','pointercancel'].forEach(ev=>fab.addEventListener(ev,()=>clearTimeout(_lp)));fab.onclick=e=>{if(_lpDone){_lpDone=false;e.stopPropagation();return;}avAddMain(e);};fab.oncontextmenu=e=>e.preventDefault();document.body.appendChild(fab);
   setInterval(()=>{const on=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode&&document.getElementById('app')&&document.getElementById('app').classList.contains('visible');document.body.classList.toggle('av-app-on',!!on);},800);
@@ -11502,7 +11511,7 @@ function avHintText(t,en,desk){
 }
 (function(){
   avHook('tab','after',()=>{requestAnimationFrame(()=>{try{avEnhanceEmpty();}catch(e){}});});
-  if(typeof renderAll==='function'){const ra=renderAll;renderAll=function(){const r=ra.apply(this,arguments);requestAnimationFrame(()=>{try{avEnhanceEmpty();}catch(e){}});return r;};}
+  avHook('renderAll','after',()=>{requestAnimationFrame(()=>{try{avEnhanceEmpty();}catch(e){}});});
 })();
 
 
@@ -11856,7 +11865,7 @@ async function avRenderDiag(){
 }
 (function(){
   if(typeof switchSettingsTab==='function'){const sst=switchSettingsTab;switchSettingsTab=function(t){const r=sst.apply(this,arguments);if(t==='sobre')avRenderDiag();return r;};}
-  if(typeof openSettings==='function'){const os=openSettings;openSettings=function(){const r=os.apply(this,arguments);try{avRenderDiag();}catch(e){}return r;};}
+  avHook('openSettings','after',()=>avRenderDiag());
   // lembrete de cópia quando o cofre só vive neste dispositivo e o Drive está desligado
   if(typeof aurAlerts==='function'){const aa=aurAlerts;aurAlerts=function(){const out=aa.apply(this,arguments);try{
     if(!FSA_OK&&!(typeof driveOn==='function'&&driveOn())&&Date.now()-(+localStorage.getItem('av_last_export')||0)>14*864e5){
@@ -11903,7 +11912,7 @@ function avDevHint(show){
       if(AV_MIGR&&FSA_OK){AV_MIGR=false;try{toast(avEn()?'Your browser can now save to a file — tap “Not saved” / Save to choose where to create the vault file.':'O teu browser já consegue guardar num ficheiro — toca em «Por gravar» / Guardar para escolheres onde criar o ficheiro do cofre.');hasUnsaved=true;avRenderSaveState();}catch(e){}}
     },2500);});
   avHook('lock','before',()=>avAutoBackupMaybe());
-  if(typeof markSaved==='function'){const ms=markSaved;markSaved=function(){const r=ms.apply(this,arguments);try{if(vaultFileHandle&&FSA_OK)localStorage.removeItem('av_dev_mode');}catch(e){}return r;};}
+  avHook('markSaved','after',()=>{if(vaultFileHandle&&FSA_OK)localStorage.removeItem('av_dev_mode');});
 })();
 
 
@@ -11926,9 +11935,8 @@ function avWifiCard(){
    +(nets.length>4?'<button class="av-wifi-n" data-act="openWifiManager"><b style="font-weight:500;color:var(--text-muted)">+'+(nets.length-4)+(en?' more':' mais')+'</b></button>':'');
 }
 (function(){
-  if(typeof renderGreeting==='function'){const rg=renderGreeting;renderGreeting=function(){const r=rg.apply(this,arguments);try{avWifiCard();}catch(e){}return r;};}
+  avHook('renderGreeting','after',()=>avWifiCard());
   if(typeof renderWifiBar==='function'){const rw=renderWifiBar;renderWifiBar=function(){const r=rw.apply(this,arguments);try{avWifiCard();}catch(e){}return r;};}
-  if(typeof aurAlertsRender==='function'){const ar=aurAlertsRender;aurAlertsRender=function(){const r=ar.apply(this,arguments);try{avWifiCard();}catch(e){}return r;};}
 })();
 
 
@@ -12017,7 +12025,8 @@ function avSuggestDoc(d){
 }
 (function(){
   if(typeof saveEntry==='function'){const se=saveEntry;saveEntry=function(){const ids=new Set((vault||[]).map(v=>v.id));const r=se.apply(this,arguments);setTimeout(()=>{try{const nw=vault.find(v=>!ids.has(v.id));if(nw)avSuggestEntry(nw);}catch(e){}},450);return r;};}
-  if(typeof saveDoc==='function'){const sd=saveDoc;saveDoc=function(){const ids=new Set((documents||[]).map(v=>v.id));const r=sd.apply(this,arguments);setTimeout(()=>{try{const nw=documents.find(v=>!ids.has(v.id));if(nw)avSuggestDoc(nw);}catch(e){}},450);return r;};}
+  avHook('saveDoc','before',ctx=>{ctx.ids15=new Set((documents||[]).map(v=>v.id));});
+  avHook('saveDoc','after',ctx=>{const ids=ctx.ids15;setTimeout(()=>{try{const nw=documents.find(v=>!ids.has(v.id));if(nw)avSuggestDoc(nw);}catch(e){}},450);});
 })();
 
 /* ── alcunhas: «quando eu disser banco, é o Millennium» ── */
@@ -12395,8 +12404,8 @@ async function avHideLockToggle(){const on=avHideLock(),en=avEn();
   try{localStorage.setItem('av_hide_lock',on?'0':'1');}catch(e){}avTabsRender();}
 document.addEventListener('click',e=>{const p=document.getElementById('av-tabs-pop');if(p&&p.classList.contains('open')&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest('#grp-gear')))avTabsClose();});
 (function(){
-  if(typeof renderTabNav==='function'){const rt=renderTabNav;renderTabNav=function(){const r=rt.apply(this,arguments);try{const hid=avHiddenTabs();Object.keys(TAB_GROUPS).forEach(g=>{const b=document.getElementById('grp-btn-'+g);if(b)b.classList.toggle('av-hid',hid.includes(g));});}catch(e){}return r;};}
-  if(typeof setLang==='function'){const sl=setLang;setLang=function(){const r=sl.apply(this,arguments);try{const g=document.getElementById('grp-gear');if(g){const l=avEn()?'Show / hide tabs':'Mostrar / esconder abas';g.title=l;g.setAttribute('aria-label',l);}avTabsRender();}catch(e){}return r;};}
+  avHook('renderTabNav','after',()=>{const hid=avHiddenTabs();Object.keys(TAB_GROUPS).forEach(g=>{const b=document.getElementById('grp-btn-'+g);if(b)b.classList.toggle('av-hid',hid.includes(g));});});
+  avHook('setLang','after',()=>{const g=document.getElementById('grp-gear');if(g){const l=avEn()?'Show / hide tabs':'Mostrar / esconder abas';g.title=l;g.setAttribute('aria-label',l);}avTabsRender();});
   setTimeout(avApplyHidden,0);
 })();
 
@@ -12569,8 +12578,9 @@ let avDataVer=0;const AV_ONCE={};
 function avTabKey(k){const el=document.getElementById('tab-'+k);let ui='';if(el)el.querySelectorAll('input,select').forEach(i=>{if(i.type!=='file'&&i.type!=='password')ui+=(i.id||i.name||'')+'='+(i.type==='checkbox'?i.checked:i.value)+';';});
   return avDataVer+'|'+currentLang+'|'+(typeof currentFolderId!=='undefined'?currentFolderId:'')+'|'+(typeof currentVaultFolderId!=='undefined'?currentVaultFolderId:'')+'|'+(typeof privacyOn!=='undefined'?privacyOn:'')+'|'+avMode()+'|'+JSON.stringify(avHiddenTabs())+'|'+ui+'|'+(k==='dashboard'?new Date().toDateString()+' '+new Date().getHours():'');}
 function avOnce(k,fn,arg){const key=avTabKey(k);if(AV_ONCE[k]===key)return;AV_ONCE[k]=key;fn(arg);}
-(function(){if(typeof markUnsaved==='function'){const mu=markUnsaved;markUnsaved=function(){avDataVer++;return mu.apply(this,arguments);};}
-  if(typeof renderAll==='function'){const ra=renderAll;renderAll=function(){avDataVer++;const r=ra.apply(this,arguments);try{const c=avActiveTab();if(c!=='totp')AV_ONCE[c]=avTabKey(c);}catch(e){}  /* só a aba à vista foi desenhada; as outras ficam por desenhar até serem abertas */return r;};}})();
+avHook('markUnsaved','before',()=>{avDataVer++;});
+avHook('renderAll','before',()=>{avDataVer++;});
+avHook('renderAll','after',()=>{const c=avActiveTab();if(c!=='totp')AV_ONCE[c]=avTabKey(c);});  /* só a aba à vista foi desenhada; as outras ficam por desenhar até serem abertas */
 
 
 /* ══ v9.92 — AVISO DE NOVA VERSÃO ══
@@ -12673,7 +12683,7 @@ async function avDriveQuick(){
   try{renderDriveSettings();}catch(e){}
 }
 function avDriveConsole(){window.open('https://console.cloud.google.com/apis/credentials','_blank','noopener');}
-(function(){if(typeof renderDriveSettings!=='function')return;const r=renderDriveSettings;renderDriveSettings=function(){const x=r.apply(this,arguments);try{avDriveQuickRender();}catch(e){}return x;};})();
+avHook('renderDriveSettings','after',()=>avDriveQuickRender());
 
 /* ══ v9.95 — LEITOR DE QR HÍBRIDO: o do browser quando existe; a jsQR (incluída, funciona sem internet) nos outros (Chrome no Windows, iPhone…) ══ */
 function avQrCanvasDetect(src){
@@ -12967,20 +12977,18 @@ async function avDocIndexRun(){
   return done;
 }
 // guardar/editar um documento pela janela: lê o ficheiro novo
-(function(){
-  if(typeof saveDoc!=='function')return;const orig=saveDoc;
-  saveDoc=function(){
-    const prev=typeof editingDocId!=='undefined'&&editingDocId?documents.find(d=>d.id===editingDocId):null;
-    const prevData=prev&&prev.file?prev.file.data:null,before=new Set(documents.map(d=>d.id));
-    const r=orig.apply(this,arguments);
-    documents.forEach(d=>{
-      const isNew=!before.has(d.id),changed=prev&&d.id===prev.id&&((d.file&&d.file.data)||null)!==prevData;
-      if(changed){delete d.text;delete d.facts;delete d.textAt;delete d.textSrc;}
-      if((isNew||changed)&&d.file)avDocIndexLater([d.id]);
-    });
-    return r;
-  };
-})();
+avHook('saveDoc','before',ctx=>{
+  ctx.prev17=typeof editingDocId!=='undefined'&&editingDocId?documents.find(d=>d.id===editingDocId):null;
+  ctx.prevData17=ctx.prev17&&ctx.prev17.file?ctx.prev17.file.data:null;ctx.before17=new Set(documents.map(d=>d.id));
+});
+avHook('saveDoc','after',ctx=>{
+  const prev=ctx.prev17,prevData=ctx.prevData17,before=ctx.before17;
+  documents.forEach(d=>{
+    const isNew=!before.has(d.id),changed=prev&&d.id===prev.id&&((d.file&&d.file.data)||null)!==prevData;
+    if(changed){delete d.text;delete d.facts;delete d.textAt;delete d.textSrc;}
+    if((isNew||changed)&&d.file)avDocIndexLater([d.id]);
+  });
+});
 // ao abrir o cofre: lê em segundo plano os PDFs ainda por ler (as fotos só a pedido — o OCR é mais pesado)
 function avDocRefreshFacts(){
   let n=0;
@@ -13445,7 +13453,7 @@ function auriBadge(){
     aurSay(aurL('📌 <b>Tenho '+L.length+(L.length===1?' aviso':' avisos')+' para ti:</b>\n','📌 <b>I have '+L.length+(L.length===1?' alert':' alerts')+' for you:</b>\n')+top.map(auriLine).join('\n'),
       (top[0].chips||[]).slice(0,1).concat(L.length>1?[{label:aurL('Ver todos','See all'),fn:aurInsightsSay}]:[]));}catch(e){}};
   // manter o contador em dia
-  if(typeof renderAll==='function'){const r=renderAll;renderAll=function(){const x=r.apply(this,arguments);auriBadge();return x;};}
+  avHook('renderAll','after',()=>auriBadge());
   // ao abrir o cofre: um aviso discreto se houver algo urgente (uma vez por dia)
   avHook('unlock','after',()=>{setTimeout(()=>{auriBadge();try{
     // os avisos escrevem-se na língua da app (a Aurora pode estar a falar noutra: «Bday em 5 dias» com a app em inglês)
@@ -14061,7 +14069,7 @@ function aurUndo(){
   return aurSay(aurL('↩️ Desfiz: «','↩️ Undone: “')+aurEsc(s.label)+aurL('».','”.')+(AURU.stack.length?'<span class="a-dim"> '+aurL('(posso desfazer mais '+AURU.stack.length+')','(I can undo '+AURU.stack.length+' more)')+'</span>':''));
 }
 (function(){
-  if(typeof markUnsaved==='function'){const mu=markUnsaved;markUnsaved=function(){if(AURU.op&&!AURU.op.pushed&&AURU.op.snap){AURU.stack.push(AURU.op.snap);if(AURU.stack.length>10)AURU.stack.shift();AURU.op.pushed=true;}return mu.apply(this,arguments);};}
+  avHook('markUnsaved','before',()=>{if(AURU.op&&!AURU.op.pushed&&AURU.op.snap){AURU.stack.push(AURU.op.snap);if(AURU.stack.length>10)AURU.stack.shift();AURU.op.pushed=true;}});
   aurStage('desfazer',10,(raw,h)=>{
     const n=aurCanon(raw||'');
     if(/^(desfaz|desfazer|desfaz isso|desfaz o que fizeste|desfaz a ultima( acao| alteracao)?|anula( isso)?|anular|volta atras|undo|undo that|undo it|revert( that)?)$/.test(n)){const dl=aurDetectLang(raw,new Set());if(dl)AUR.lang=dl;return aurUndo();}
@@ -14356,7 +14364,7 @@ function avDriveTidy(){
 }
 (function(){
   if(typeof avDriveQuickRender==='function'){const r=avDriveQuickRender;avDriveQuickRender=function(){const x=r.apply(this,arguments);try{avDriveTidy();}catch(e){}return x;};}
-  if(typeof renderDriveSettings==='function'){const r=renderDriveSettings;renderDriveSettings=function(){const x=r.apply(this,arguments);try{avDriveTidy();}catch(e){}return x;};}
+  avHook('renderDriveSettings','after',()=>avDriveTidy());
   if(typeof avRenderSettings==='function'){const r=avRenderSettings;avRenderSettings=function(){const x=r.apply(this,arguments);
     try{const en=avEn(),on=autoSaveOn(),a=document.getElementById('s-autosave-on'),b=document.getElementById('s-autosave-off');
       if(a){a.textContent=en?'On':'Ligada';a.classList.toggle('on',on);}if(b){b.textContent=en?'Off':'Desligada';b.classList.toggle('on',!on);}}catch(e){}
@@ -14451,10 +14459,49 @@ function avBackupLine(){
     setTimeout(()=>{try{avFailsReport();}catch(e){}},2200);
     setTimeout(()=>{try{avBackupCheck(false);}catch(e){}},25000);
   });
-  if(typeof renderDriveSettings==='function'){const r=renderDriveSettings;renderDriveSettings=function(){const x=r.apply(this,arguments);
-    try{const box=document.getElementById('drive-state'),l=avBackupLine();if(box&&l&&driveOn())box.textContent+='\n'+l;}catch(e){}
-    return x;};}
+  avHook('renderDriveSettings','after',()=>{const box=document.getElementById('drive-state'),l=avBackupLine();if(box&&l&&driveOn())box.textContent+='\n'+l;});
 })();
+
+/* ══ v12.7 — Nada do cofre fica escondido na página depois de bloquear ══
+   Um teste que enche o cofre com marcas e bloqueia encontrou, no HTML da página, a ficha aberta, o formulário de
+   edição (com a password), o editor de notas, o titular do cartão e as renovações — e a palavra-passe mestra nos
+   campos do ecrã de criação durante toda a sessão. Quem abrisse as ferramentas do browser lia tudo. */
+const AV_WIPE_KEEP=new Set(['drive-cid']);   // configuração, não dados do cofre
+const AV_WIPE_HTML=['read-content','read-actions','dash-renewals','docview-body'];
+function avWipeInputs(root){
+  (root||document).querySelectorAll('input,textarea').forEach(el=>{
+    const t=(el.type||'').toLowerCase();
+    if(['checkbox','radio','range','color','button','submit','reset','hidden','image'].includes(t)||AV_WIPE_KEEP.has(el.id))return;
+    try{el.value='';}catch(e){}
+  });
+}
+function avWipeDom(){
+  document.querySelectorAll('.modal-overlay.open').forEach(o=>o.classList.remove('open'));
+  avWipeInputs(document);
+  AV_WIPE_HTML.forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='';});
+}
+avHook('lock','before',ctx=>{ctx.wasOpen=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode;});
+avHook('lock','after',ctx=>{if(ctx.wasOpen&&!masterKey)avWipeDom();});
+// a palavra-passe mestra não fica nos campos do ecrã de entrada depois de abrir o cofre
+avHook('unlock','after',()=>['new-pw1','new-pw2','master-pw'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';}));
+
+/* ══ v12.7 — Campos do cofre fora do corretor, do teclado e do preenchimento automático do browser ══
+   O campo da password na edição de uma conta era um campo de texto normal: o teclado do telemóvel aprendia-a (e
+   sugeria-a noutras apps), o corretor avançado do Chrome podia enviá-la à Google e o browser podia guardá-la no
+   histórico de formulários — tudo fora do cofre encriptado. Agora nenhum campo da app usa corretor nem histórico, e
+   os de passwords, códigos e números de cartão também não têm correção nem maiúsculas automáticas. */
+const AV_SECRET_FIELD=/(^|-)(pw|pass|secret|pin|cvv|number|key|code|recovery|value|iban)\d*$|pw|secret|cvv/i;
+function avHardenField(el){
+  if(!el||el.__avh)return;el.__avh=1;
+  const t=(el.type||'text').toLowerCase();
+  if(['checkbox','radio','range','color','button','submit','reset','file','hidden','image'].includes(t))return;
+  el.spellcheck=false;
+  if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','off');
+  if(t==='password'||AV_SECRET_FIELD.test(el.id||'')||AV_SECRET_FIELD.test(el.name||'')){el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','off');}
+}
+document.querySelectorAll('input,textarea').forEach(avHardenField);
+// os campos criados depois (campos personalizados, janelas desenhadas na hora) ficam iguais assim que recebem o foco
+document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.matches&&el.matches('input,textarea'))avHardenField(el);},true);
 
 /* ══ v10.28 — kit para a pen: a app (versão atual), uma cópia encriptada do cofre e um LEIA-ME, num ZIP feito aqui ══
    Funciona num computador, sem internet e sem servidor: abre-se «ABRIR-AQUI.html», que leva o estilo, o código, as fontes e
@@ -14661,7 +14708,7 @@ function skRenderSettings(){
     :m==='completo'?(en?'Gentle ambient movement, even when you are not touching.':'Movimento ambiente suave, mesmo sem tocares.'):(en?'Discreet: it reacts when you touch or type.':'Discreto: reage quando tocas ou escreves.')}</small>
   ${s!=='classico'?`<small class="sk-note">${en?'Custom colours and animated backgrounds belong to the Classic style.':'As cores personalizadas e os fundos animados são do estilo Clássico.'}</small>`:''}`;
 }
-if(typeof openSettings==='function'){const _skOs=openSettings;openSettings=function(){const r=_skOs.apply(this,arguments);try{skRenderSettings();}catch(e){}return r;};}
+avHook('openSettings','after',()=>skRenderSettings());
 
 /* ── Assinatura do cofre (Constelação): vem do salt do cofre aberto (público, está no ficheiro) e fica neste browser.
    Uma página falsa noutro endereço não consegue ler isto — por isso não sabe desenhar as tuas estrelas. ── */
@@ -14952,8 +14999,8 @@ function skNavSync(cur){
   const k=tab==='totp'?'totp':g==='dashboard'?'dashboard':g==='cofre'?'cofre':'more';
   nav.querySelectorAll('.sk-bn').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
 }
-if(typeof renderTabNav==='function'){const _skRtn=renderTabNav;renderTabNav=function(tab){const r=_skRtn.apply(this,arguments);try{skNavSync(tab);}catch(e){}return r;};}
-if(typeof setLang==='function'){const _skSl=setLang;setLang=function(){const r=_skSl.apply(this,arguments);try{skDecorate();skArtBuild();skRenderSettings();}catch(e){}return r;};}
+avHook('renderTabNav','after',ctx=>skNavSync(ctx.args[0]));
+avHook('setLang','after',()=>{skDecorate();skArtBuild();skRenderSettings();});
 
 // «Mais»: as outras áreas e atalhos, numa folha que sobe de baixo
 function skMoreOpen(){
