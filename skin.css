@@ -457,7 +457,7 @@ html[data-skin="safira"] #lock-screen.sk-opening .sk-seal{animation-name:skSealO
 @keyframes skStarOnS{to{fill:#f4f7ff;transform:scale(1.8)}}
 @keyframes skSealOnS{to{box-shadow:0 0 0 5px var(--sk-seal-bg),0 0 0 6px #e9eefb,0 0 70px 24px rgba(92,122,240,.5)}}
 /* modo claro (Madrepérola): texto branco sobre o azul-safira */
-html[data-skin="safira"][data-theme="light"] :is(.view-btn.active,.timeout-btn.active,.theme-mode-tab.active,#tb-more-menu .tbm-seg button.on,.aur-launch-go,.aurora-msg.me,.aurora-in button,.av-step.next .sb){color:#fff}
+html[data-skin="safira"][data-theme="light"] :is(.view-btn.active,.timeout-btn.active,.theme-mode-tab.active,#tb-more-menu .tbm-seg button.on,.av-seg button.on,.aur-launch-go,.aurora-msg.me,.aurora-in button,.av-step.next .sb){color:#fff}
 html[data-skin="safira"][data-theme="light"].sk-new .modal-overlay{background:rgba(18,26,58,.38)}
 html[data-skin="safira"][data-theme="light"] .sk-bn-aur svg{stroke:#4f46d8}
 
@@ -486,7 +486,7 @@ html[data-skin="safira"][data-theme="light"] .sk-bn-aur svg{stroke:#4f46d8}
 .sk-seg{display:flex;border:1px solid var(--border);border-radius:var(--sk-pill,4px);overflow:hidden;max-width:420px}
 .sk-seg button{flex:1;min-height:42px;border:0;background:transparent;color:var(--text-muted);font:500 .74rem var(--f-body);letter-spacing:.5px;cursor:pointer}
 .sk-seg button+button{border-left:1px solid var(--border)}
-.sk-seg button.on{background:var(--sk-gold,var(--accent));color:var(--sk-on-gold,#0d0f14);font-weight:600}
+.sk-seg button.on{background:var(--sk-gold,var(--accent-solid,var(--accent)));color:var(--sk-on-gold,var(--on-accent,#0d0f14));font-weight:600}
 .sk-note{display:block;font-size:.66rem;color:var(--text-muted);margin-top:8px;line-height:1.5}
 @media(max-width:560px){.sk-3{grid-template-columns:1fr}.sk-3 .sk-opt{flex-direction:row;align-items:center;flex-wrap:wrap}.sk-3 .sk-thumb{width:64px;height:44px;flex:none}.sk-3 .sk-opt small{flex-basis:100%}}
 

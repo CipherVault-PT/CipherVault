@@ -48,7 +48,7 @@ function accentInk(accent,bgs){
   const[h,s,l]=hexToHslArr(accent),dark=relLum(bgs[0])<.4;
   for(let i=0;i<=34;i++){
     const rgb=hslToRgbArr(h,s,dark?Math.min(1,l+i*.02):Math.max(0,l-i*.02));
-    if(bgs.every(b=>contrastRatio(rgb,b)>=4.5))return`rgb(${rgb.join(',')})`;
+    if(bgs.every(b=>contrastRatio(rgb,b)>=4.8))return`rgb(${rgb.join(',')})`;   // folga para fundos com um toque de cor
   }
   return dark?'#ffffff':'#000000';
 }
@@ -70,6 +70,21 @@ function avSkinPal(theme){
     :{bg:'#f3f1ea',panel:'#fbfaf6',card:'#ffffff',border:'#dbe2da',text:'#1b2a26',muted:'#52665f',accent:'#b8792c',ink:'#80521a',red:'#b0402e',green:'#1f7a52',shadow:'rgba(20,40,30,.12)'};
   return null;
 }
+// texto sobre a cor de destaque (botões ativos, botão dourado…): preto ou branco, o que tiver mais contraste com ela
+// (o preto fixo ficava em 4,4:1 sobre o azul do tema «Céu»)
+function avOnAccent(hex){try{const a=hexToRgb(hex).split(',').map(Number);return contrastRatio(a,[13,15,20])>=contrastRatio(a,[255,255,255])?'#0d0f14':'#ffffff';}catch(e){return '#0d0f14';}}
+// fundo dos botões ativos: a cor de destaque, ou — se nem preto nem branco chegarem a 4,6:1 sobre ela (azul médio do «Céu») —
+// a mesma cor um pouco mais escura, só o necessário para o texto branco ficar legível
+function avAccentSolid(hex){
+  try{
+    const a=hexToRgb(hex).split(',').map(Number);
+    if(Math.max(contrastRatio(a,[13,15,20]),contrastRatio(a,[255,255,255]))>=4.6)return hex;
+    const[h,s,l]=hexToHslArr(hex);
+    for(let i=1;i<=30;i++){const c=hslToRgbArr(h,s,Math.max(0,l-i*.01));if(contrastRatio(c,[255,255,255])>=4.6)return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');}
+  }catch(e){}
+  return hex;
+}
+function avSetAccentText(set,hex){const solid=avAccentSolid(hex);set('--accent-solid',solid);set('--on-accent',avOnAccent(solid));}
 function applySkinColors(sp){
   const root=document.documentElement,set=(k,v)=>root.style.setProperty(k,v),rgb=h=>hexToRgb(h);
   set('--bg',sp.bg);set('--panel',sp.panel);set('--card',sp.card);set('--border',sp.border);
@@ -77,7 +92,7 @@ function applySkinColors(sp){
   set('--text',sp.text);set('--text-muted',sp.muted);
   set('--accent',sp.accent);set('--accent-dim',darkenHex(sp.accent,0.65));set('--accent-rgb',rgb(sp.accent));set('--accent-ink',sp.ink);
   try{const[h2,s2,l2]=hexToHslArr(sp.accent);const[r2,g2,b2]=hslToRgbArr(h2+42,s2,l2);set('--accent2-rgb',`${r2},${g2},${b2}`);}catch(e){}
-  set('--red',sp.red);set('--green',sp.green);set('--shadow',sp.shadow);
+  set('--red',sp.red);set('--green',sp.green);set('--shadow',sp.shadow);avSetAccentText(set,sp.accent);
 }
 function applyThemeColors(theme){
   {const sp=avSkinPal(theme);if(sp){applySkinColors(sp);return;}}
@@ -111,19 +126,25 @@ function applyThemeColors(theme){
   const textR=parseInt(c.text.slice(1,3),16);
   const textG=parseInt(c.text.slice(3,5),16);
   const textB=parseInt(c.text.slice(5,7),16);
-  const mix=(t,b)=>Math.round(b+(t-b)*0.6);
-  const mutedR=mix(textR,bgR),mutedG=mix(textG,bgG),mutedB=mix(textB,bgB);
+  // e, se ainda assim não chegar a 4,6:1 contra o fundo, os cartões, os painéis e um painel um pouco mais escuro
+  // (no Clássico claro ficava em 3,8:1 nos painéis), aproxima-se mais do texto até chegar
+  // (inclui um painel um pouco mais escuro e um um pouco mais claro: balões da Aurora, filtros, cartões realçados)
+  const surfaces=[[bgR,bgG,bgB],[cardR,cardG,cardB],[panelR,panelG,panelB],[panelR*.96,panelG*.96,panelB*.96].map(Math.round),[panelR*1.4,panelG*1.4,panelB*1.4].map(v=>Math.min(255,Math.round(v)))];
+  let f=0.6,mutedR,mutedG,mutedB;
+  do{const mix=(t,b)=>Math.round(b+(t-b)*f);mutedR=mix(textR,bgR);mutedG=mix(textG,bgG);mutedB=mix(textB,bgB);f+=0.03;}
+  while(f<0.95&&!surfaces.every(s=>contrastRatio([mutedR,mutedG,mutedB],s)>=4.6));
   root.style.setProperty('--text-muted',`rgb(${mutedR},${mutedG},${mutedB})`);
   // Accent
   root.style.setProperty('--accent',c.accent);
   root.style.setProperty('--accent-dim',darkenHex(c.accent,0.65));
   root.style.setProperty('--accent-rgb',hexToRgb(c.accent));
+  avSetAccentText((k,v)=>root.style.setProperty(k,v),c.accent);
   try{const[h2,s2,l2]=hexToHslArr(c.accent);const[r2,g2,b2]=hslToRgbArr(h2+42,s2,l2);root.style.setProperty('--accent2-rgb',`${r2},${g2},${b2}`);}catch(e){}
   try{root.style.setProperty('--accent-ink',accentInk(c.accent,[[bgR,bgG,bgB],[cardR,cardG,cardB],[panelR,panelG,panelB]]));}catch(e){}
   // Fixed vars
   const isDarkTheme=theme==='dark';
-  root.style.setProperty('--red',isDarkTheme?'#e05252':'#b03020');
-  root.style.setProperty('--green',isDarkTheme?'#4caf82':'#2a8a50');
+  root.style.setProperty('--red',isDarkTheme?'#ea6a6a':'#b03020');   // escuro: um pouco mais claro (4,5:1 também sobre os verdes e vermelhos escuros)
+  root.style.setProperty('--green',isDarkTheme?'#4caf82':'#1d6a3d');
   root.style.setProperty('--shadow',isDarkTheme?'rgba(0,0,0,.5)':'rgba(0,0,0,.15)');
 }
 
