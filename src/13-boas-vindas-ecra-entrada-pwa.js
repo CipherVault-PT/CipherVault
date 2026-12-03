@@ -64,7 +64,7 @@ function openReadMode(id){
   const entry=vault.find(v=>v.id===id);if(!entry)return;
   const content=document.getElementById('read-content');
   const catLabel=getCatLabel(entry.cat);
-  const userIcon2=entry.icon&&entry.icon!=='⭐'?entry.icon:null;
+  const userIcon2=avEntryIcon(entry);
   const brandSvg=userIcon2?null:getBrandIcon(entry);
   const brandBadge=userIcon2?`<div class="read-brand-emoji">${userIcon2}</div>`:(brandSvg?`<div class="read-brand-logo">${brandSvg}</div>`:`<div class="read-brand-emoji">${getServiceIcon(entry.name)||'🔐'}</div>`);
   let html=`

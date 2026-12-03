@@ -335,8 +335,9 @@ function previewDoc(id){
   document.getElementById('docview-sub').textContent=[name,formatFileSize(docFileBytes(d.file))].filter(Boolean).join(' · ');
   document.getElementById('docview-dl-txt').textContent=en?'Download':'Transferir';
   const body=document.getElementById('docview-body');
-  const isImg=type.startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext);
-  const isPdf=type==='application/pdf'||ext==='pdf';
+  const dat=String(d.file.data||'');
+  const isImg=(type.startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext))&&/^data:image\//i.test(dat);
+  const isPdf=(type==='application/pdf'||ext==='pdf')&&/^data:application\/pdf[;,]/i.test(dat);
   const isText=type.startsWith('text/')||['txt','csv','md','json','log'].includes(ext);
   if(isImg){
     body.innerHTML=`<img src="${esc(d.file.data)}" alt="${esc(name)}">`;
@@ -679,9 +680,9 @@ function renderStoreCards(){
     box.innerHTML=html;return;
   }
   html+=`<div class="store-list">`+storeCards.map(sc=>{
-    return `<div class="store-card" style="border-color:${sc.color||'var(--accent-dim)'}">
+    return `<div class="store-card" style="border-color:${avSafeColor(sc.color,'var(--accent-dim)')}">
       <div class="store-card-head">
-        <span class="store-card-name" style="color:${sc.color||'var(--accent)'}">${esc(sc.name||'')}</span>
+        <span class="store-card-name" style="color:${avSafeColor(sc.color,'var(--accent)')}">${esc(sc.name||'')}</span>
         <div class="store-card-actions">
           <button class="card-btn" data-act="showBarcode" data-arg="${esc(sc.id)}" title="${en?'Show barcode':'Mostrar código'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14"/></svg></button>
           <button class="card-btn" data-act="editStoreCard" data-arg="${esc(sc.id)}" title="${en?'Edit':'Editar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
@@ -712,7 +713,7 @@ function editStoreCard(id){
   document.getElementById('store-modal-title').textContent=en?'Edit store card':'Editar cartão';
   document.getElementById('sc-name').value=sc.name||'';
   document.getElementById('sc-number').value=sc.number||'';
-  selectedStoreColor=sc.color||'#c9a84c';
+  selectedStoreColor=avSafeColor(sc.color,'#c9a84c');
   renderStorePresets();renderStoreColors();
   document.getElementById('store-overlay').classList.add('open');
 }
@@ -819,7 +820,7 @@ function renderSubsSection(){
     const daysLeft=next?Math.ceil((next-new Date().setHours(0,0,0,0))/86400000):null;
     const soon=daysLeft!==null&&daysLeft<=7;
     return `<button class="sub-chip" data-act="openSubsScreen" title="${esc(s.name)} · ${fmtMoney(m)}${en?'/mo':'/mês'}">
-      <span class="sub-chip-dot" style="background:${s.color||'var(--accent)'}"></span>
+      <span class="sub-chip-dot" style="background:${avSafeColor(s.color,'var(--accent)')}"></span>
       <span class="sub-chip-name">${esc(s.name||'')}</span>
       <span class="sub-chip-price">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></span>
       <span class="sub-chip-next ${soon?'soon':''}">${en?'renews':'renova'} ${nextTxt}</span>
@@ -961,7 +962,7 @@ function renderSubs(){
     const daysLeft=next?Math.ceil((next-new Date().setHours(0,0,0,0))/86400000):null;
     const soon=daysLeft!==null&&daysLeft<=7;
     return `<div class="sub-row">
-      <div class="sub-color" style="background:${s.color||'var(--accent)'}"></div>
+      <div class="sub-color" style="background:${avSafeColor(s.color,'var(--accent)')}"></div>
       <div style="flex:1;min-width:0">
         <div class="sub-name">${esc(s.name||'')}</div>
         <div class="sub-meta">${fmtMoney(parseFloat(s.amount)||0)} · ${cycleTxt} · <span class="${soon?'sub-soon':''}">${en?'next':'próx.'} ${nextTxt}</span></div>
@@ -999,7 +1000,7 @@ function editSub(id){
   document.getElementById('sub-cycle').value=s.cycle||'monthly';
   document.getElementById('sub-renew-day').value=s.renewDay||'1';
   document.getElementById('sub-renew-date').value=s.renewDate||'';
-  selectedSubColor=s.color||'#c9a84c';
+  selectedSubColor=avSafeColor(s.color,'#c9a84c');
   renderSubPresets();renderSubColors();updateSubCycleUI();
   document.getElementById('sub-overlay').classList.add('open');
 }

@@ -328,7 +328,7 @@ function driveAuth(interactive){
     if(driveToken&&Date.now()<driveTokenExp-60000)return resolve(driveToken);
     if(!interactive)return reject(new Error('sem-token'));
     const redirect=location.origin+location.pathname;
-    const state=Math.random().toString(36).slice(2);
+    const state=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
     const url='https://accounts.google.com/o/oauth2/v2/auth'+
       '?client_id='+encodeURIComponent(cid)+
       '&redirect_uri='+encodeURIComponent(redirect)+

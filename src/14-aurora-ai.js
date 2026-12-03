@@ -1320,7 +1320,7 @@ function aurLaunchIdeas(){
 
 /* ══ AURORA · AVISOS PROATIVOS (resumo no Dashboard; tocar abre a Aurora com o assunto resolvido) ══ */
 function aurAlertsDismissed(){try{return JSON.parse(localStorage.getItem('av_alerts_off')||'{}');}catch(e){return {};}}
-function aurAlertDismiss(k,ev){if(ev)ev.stopPropagation();const d=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);Object.keys(d).forEach(x=>{if(d[x]!==day)delete d[x];});d[k]=day;try{localStorage.setItem('av_alerts_off',JSON.stringify(d));}catch(e){}aurAlertsRender();}
+function aurAlertDismiss(k,ev){if(ev)ev.stopPropagation();const d=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);Object.keys(d).forEach(x=>{if(d[x]!==day)delete d[x];});d[avHashKey(k)]=day;try{localStorage.setItem('av_alerts_off',JSON.stringify(d));}catch(e){}aurAlertsRender();}
 function aurAlerts(){
   const keep=AUR.lang;AUR.lang=aurAppLang();const en=AUR.lang==='en',out=[];
   try{
@@ -1339,7 +1339,7 @@ function aurAlerts(){
   AUR.lang=keep;
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
   out.forEach(a=>{a.k=a.k.replace(/['"\\<>]/g,'');});
-  return out.filter(a=>off[a.k]!==day).slice(0,4);
+  return out.filter(a=>off[avHashKey(a.k)]!==day).slice(0,4);
 }
 let AUR_ALERT_RUN=[];
 function aurAlertGo(i){const a=AUR_ALERT_RUN[i];if(!a)return;auroraOpen();setTimeout(()=>{AUR.lang=aurAppLang();try{a.run();}catch(e){}},260);}

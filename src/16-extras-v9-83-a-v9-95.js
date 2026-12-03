@@ -676,7 +676,7 @@ function avAlertsModel(){
   try{const de=findDuplicateEntries();if(de.length)out.push({k:'dupe:'+de.length,sev:1,n:99,ic:'👥',t:'<b>'+de.length+'</b> '+(en?(de.length===1?'duplicated entry':'duplicated entries'):(de.length===1?'entrada duplicada':'entradas duplicadas')),s:de.map(g=>g.name).slice(0,3).join(', '),go:()=>openDedupeModal()});}catch(e){}
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
   out.forEach(a=>{a.k=a.k.replace(/['"\\<>]/g,'');});
-  return out.filter(a=>off[a.k]!==day).sort((a,b)=>b.sev-a.sev||a.n-b.n);
+  return out.filter(a=>off[avHashKey(a.k)]!==day).sort((a,b)=>b.sev-a.sev||a.n-b.n);
 }
 function avAlGo(i){const a=AV_AL_RUN[i];if(a&&a.go)try{a.go();}catch(e){}}
 function avAlX(i,ev){if(ev)ev.stopPropagation();const a=AV_AL_RUN[i];if(!a)return;try{aurAlertDismiss(a.k);}catch(e){}aurAlertsRender();}

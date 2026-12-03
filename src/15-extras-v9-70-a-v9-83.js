@@ -761,7 +761,7 @@ async function avRenderDiag(){
   if(typeof aurAlerts==='function'){const aa=aurAlerts;aurAlerts=function(){const out=aa.apply(this,arguments);try{
     if(!FSA_OK&&!(typeof driveOn==='function'&&driveOn())&&Date.now()-(+localStorage.getItem('av_last_export')||0)>14*864e5){
       const k='devbk:'+new Date().toISOString().slice(0,10);const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
-      if(off[k]!==day)out.unshift({k,ic:'💾',html:avEn()?'Your vault only lives <b>on this device</b> — export a copy or connect Google Drive':'O teu cofre só está <b>neste dispositivo</b> — exporta uma cópia ou liga o Google Drive',run:()=>avExportVault()});
+      if(off[avHashKey(k)]!==day)out.unshift({k,ic:'💾',html:avEn()?'Your vault only lives <b>on this device</b> — export a copy or connect Google Drive':'O teu cofre só está <b>neste dispositivo</b> — exporta uma cópia ou liga o Google Drive',run:()=>avExportVault()});
     }}catch(e){}return out.slice(0,4);};}
 })();
 
@@ -1060,7 +1060,7 @@ renderBankCards=function(){
   const TL=t('cardTypeLabels')||{};
   const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
   grid.innerHTML=activeCards.map(card=>{
-    const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=card.color||'#1a3a6b';
+    const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=avSafeColor(card.color,'#1a3a6b');
     return '<div class="bank-card-wrap av-cc" id="cc-'+card.id+'">'
      +'<div class="av-cc-scene" data-act="avCardSceneTap" data-arg="'+esc(card.id)+'"><div class="av-cc-card">'
      +'<div class="av-cc-face av-cc-front" style="background:linear-gradient(135deg,'+col+','+col+'cc)">'

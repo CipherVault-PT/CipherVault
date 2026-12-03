@@ -320,9 +320,12 @@ async function exportCSV(){
   if(!await avPlainExportOk('CSV'))return;
   const active=vault.filter(e=>!e.archived);
   const headers=['Name','Category','Username','Password','URL','Notes','Tags'];
+  // Excel/Sheets tratam «=…», «+…», «-…», «@…» como fórmulas: nos campos de texto vão com um ' à frente.
+  // A password fica exatamente como está (alterá-la estragava a importação noutro gestor).
+  const noFx=v=>/^[=+\-@\t\r]/.test(v)?"'"+v:v;
   const rows=active.map(e=>[
-    e.name||'',getCatLabel(e.cat)||'',e.user||'',e.pw||'',e.url||'',
-    (e.notes||'').replace(/\n/g,' '),(e.tags||[]).join(';')
+    noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),e.pw||'',noFx(e.url||''),
+    noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');

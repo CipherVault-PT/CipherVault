@@ -303,7 +303,7 @@ function renderDashboard(){
     favsWrap.style.display=favList.length?'block':'none';
     const favsEl=document.getElementById('dash-favs');
     if(favsEl)favsEl.innerHTML=favList.map(e=>{
-      const ic=e.icon&&e.icon!=='⭐'?e.icon:(getServiceIcon(e.name)||'🔐');
+      const ic=avEntryIcon(e)||getServiceIcon(e.name)||'🔐';
       return `<div class="fav-quick" data-act="openReadMode" data-arg="${esc(e.id)}">
         <span class="fav-quick-icon">${ic}</span>
         <div class="fav-quick-name">${esc(e.name)}</div>
@@ -322,7 +322,7 @@ function renderDashboard(){
     const max=Math.max(...catEntries.map(c=>c.count));
     chartEl.innerHTML=catEntries.map(c=>`
       <div class="cat-bar-row">
-        <div class="cat-bar-label">${c.icon} ${c.label}</div>
+        <div class="cat-bar-label">${c.icon} ${esc(c.label)}</div>
         <div class="cat-bar-track">
           <div class="cat-bar-fill" style="width:${Math.round((c.count/max)*100)}%;background:${c.color}"></div>
         </div>
@@ -387,7 +387,7 @@ const BUILTIN_CAT_COLORS={email:'#4c8caf',banco:'#4caf82',jogo:'#af7a4c',social:
 function vaultCatInfo(key){
   if(CATS[key]&&key!=='all')return{key,icon:CATS[key].icon,label:getCatLabel(key),color:BUILTIN_CAT_COLORS[key]||'#888888',custom:false};
   const cu=customCats.find(x=>x.key===key);
-  if(cu)return{key,icon:cu.icon||'📁',label:cu.name,color:cu.color||'#888888',custom:true};
+  if(cu)return{key,icon:avSafeIcon(cu.icon||'📁'),label:cu.name,color:avSafeColor(cu.color,'#888888'),custom:true};
   return{key:'outro',icon:'📁',label:getCatLabel('outro'),color:'#888888',custom:false};
 }
 function allEntryCats(){return Object.keys(CATS).filter(k=>k!=='all').map(k=>vaultCatInfo(k)).concat(customCats.map(cu=>vaultCatInfo(cu.key)));}
@@ -480,7 +480,7 @@ function renderCards(){
     const isWeak=entry.pw&&getPwScore(entry.pw)<2;
     const weakBadge=isWeak?`<span class="pw-age-badge weak" title="${currentLang==='en'?'Weak password':'Password fraca'}">⚠️ ${currentLang==='en'?'Weak':'Fraca'}</span>`:'';
     const tagsHtml=(entry.tags||[]).map(tag=>`<span class="card-tag">${esc(tag)}</span>`).join('');
-    const userIcon=entry.icon&&entry.icon!=='⭐'?entry.icon:null;
+    const userIcon=avEntryIcon(entry);
     const brandSvg=userIcon?null:getBrandIcon(entry);
     const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:getServiceIcon(entry.name));
     const ci=vaultCatInfo(entry.cat);
@@ -901,7 +901,7 @@ function checkNotifs(){
     if(days<0||days>30)return;
     // avisa a 30, 7, 2 e 0 dias
     if(![30,7,2,0].includes(days))return;
-    const key=e.type+'|'+e.label+'|'+d.toISOString().slice(0,10)+'|'+days;
+    const key=avHashKey(e.type+'|'+e.label+'|'+d.toISOString().slice(0,10)+'|'+days);
     if(seen[key]===todayKey)return;
     if(sent>=3)return;
     const when=days===0?(en?'today':'hoje'):days===1?(en?'tomorrow':'amanhã'):(en?`in ${days} days`:`em ${days} dias`);
@@ -1094,4 +1094,13 @@ async function avPlainExportOk(kind){
   return avAuth(en?`Export passwords to ${kind}`:`Exportar passwords para ${kind}`);
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+/* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer
+   marcação. Um ícone com <meta http-equiv="refresh"> chegava para levar a app para uma página falsa (o CSP não trava isso). */
+function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}
+function avSafeColor(c,def){c=String(c==null?'':c).trim();return /^#[0-9a-f]{3,8}$/i.test(c)||/^(?:rgb|hsl)a?\([\d\s.,%+-]+\)$/i.test(c)?c:def;}
+// Guardar no navegador só um resumo (hash) de nomes: o localStorage fica fora do cofre encriptado e antes guardava
+// coisas como «soon:Cartão de Cidadão:15/12/2026» à vista de quem abrisse as ferramentas do browser
+function avHashKey(s){let h=0x811c9dc5;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return 'h'+(h>>>0).toString(36);}
+// ícone escolhido para a entrada (já seguro) ou null
+function avEntryIcon(e){return e&&e.icon&&e.icon!=='⭐'?avSafeIcon(e.icon):null;}
 

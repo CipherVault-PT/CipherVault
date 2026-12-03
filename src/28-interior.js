@@ -18,7 +18,7 @@ if(typeof setSkin==='function'){const _avnSs=setSkin;setSkin=function(){const wa
 try{localStorage.removeItem('av_recent');}catch(e){}
 
 function avnIcon(e){
-  const userIcon=e.icon&&e.icon!=='⭐'?e.icon:null;
+  const userIcon=avEntryIcon(e);
   const brand=userIcon?null:(typeof getBrandIcon==='function'?getBrandIcon(e):null);
   const svc=userIcon?userIcon:(brand?`<span class="brand-logo">${brand}</span>`:getServiceIcon(e.name));
   return svc?`<span class="service-icon">${svc}</span>`:avMono(e.name);

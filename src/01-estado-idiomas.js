@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='12.6';
+const APP_VERSION='12.7';
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
 let trash=[];
@@ -77,7 +77,7 @@ const T={
     settingsTitle:'⚙️ Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'🌙 Escuro',sLight:'☀️ Claro',sClose:'Fechar',
     cpTitle:'🔑 Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
     cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Alterar e Guardar',
-    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 4 caracteres!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova password é igual à atual!',
+    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 8 caracteres (de preferência 12 ou mais)!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova password é igual à atual!',
     pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Password Gerada',pwgenUse:'Usar esta password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Importar do Chrome',importConfirm:'Importar tudo',
@@ -88,7 +88,7 @@ const T={
     confirmDelete:'Apagar esta entrada?',confirmDeleteNote:'Apagar esta nota?',
     lockErr:'Palavra-passe incorreta ou ficheiro inválido.',lockErrTooMany:'Demasiadas tentativas! Cofre bloqueado.',
     lockErrReload:'🔒 Recarrega a página para tentar novamente.',lockErrRemaining:'tentativa(s) restante(s).',
-    lockMinChars:'Mínimo 4 caracteres!',lockFirstRequired:'Insere a palavra-passe primeiro!',
+    lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 8 caracteres (de preferência 12 ou mais).',lockFirstRequired:'Insere a palavra-passe primeiro!',
     sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
     userCopied:'Utilizador copiado!',pwCopied:'Password copiada!',
     pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
@@ -162,7 +162,7 @@ const T={
     settingsTitle:'⚙️ Settings',sTheme:'Theme',sAccent:'Accent Colour',sTimeout:'Auto-lock (minutes of inactivity)',sDark:'🌙 Dark',sLight:'☀️ Light',sClose:'Close',
     cpTitle:'🔑 Change Master Password',cpInfo:'A new <strong style="color:var(--accent-ink)">ciphervault.vault</strong> will be generated. Replace the old one on your drive!',
     cpCur:'Current password',cpNew:'New password',cpConf:'Confirm new',cpSave:'Change & Save',
-    cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 4 characters!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
+    cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 8 characters (ideally 12 or more)!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
     pwgenTitle:'⚙️ Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Import from Chrome',importConfirm:'Import all',
@@ -173,7 +173,7 @@ const T={
     confirmDelete:'Delete this entry?',confirmDeleteNote:'Delete this note?',
     lockErr:'Incorrect password or invalid file.',lockErrTooMany:'Too many attempts! Vault locked.',
     lockErrReload:'🔒 Reload the page to try again.',lockErrRemaining:'attempt(s) remaining.',
-    lockMinChars:'Minimum 4 characters!',lockFirstRequired:'Enter your password first!',
+    lockMinChars:'Minimum 4 characters!',newMinChars:'The master password must have at least 8 characters (ideally 12 or more).',lockFirstRequired:'Enter your password first!',
     sbCats:'Categories',sbTags:'Tags',tagAll:'All Tags',
     userCopied:'Username copied!',pwCopied:'Password copied!',
     pwaTitle:'📲 Install Aurora Vault',pwaSub:'Install as an app!',pwaInstall:'Install',pwaDismiss:'Not now',

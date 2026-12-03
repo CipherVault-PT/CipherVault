@@ -383,7 +383,7 @@ async function doSelectiveExport(){
   const err=document.getElementById('export-err');
   const pw=document.getElementById('export-pw').value;
   if(!exportSelection.size){err.textContent=en?'Select at least one entry.':'Seleciona pelo menos uma entrada.';return;}
-  if(pw.length<4){err.textContent=en?'Choose a password (4+ characters).':'Escolhe uma palavra-passe (4+ caracteres).';return;}
+  if(pw.length<8){err.textContent=en?'Choose a password (8+ characters).':'Escolhe uma palavra-passe (8+ caracteres).';return;}
   err.textContent='';
   const chosen=vault.filter(e=>exportSelection.has(e.id)).map(e=>{
     const{id,name,cat,user,pw,url,notes,tags,fields,icon}=e;
@@ -596,7 +596,7 @@ function openCardModal(id=null){
     document.getElementById('card-pin').value=c.pin||'';
     {const cv=document.getElementById('card-cvv');if(cv)cv.value=c.cvv||'';}
     document.getElementById('card-notes').value=c.notes||'';
-    selectedCardColor=c.color||'#1a237e';
+    selectedCardColor=avSafeColor(c.color,'#1a237e');
   }else{
     ['card-bank','card-holder','card-number','card-expiry','card-pin','card-cvv','card-notes'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
     document.getElementById('card-type').value='debito';
@@ -658,7 +658,7 @@ function renderBankCards(){
     const typeLabels=t('cardTypeLabels');
     const maskedNum=card.number?card.number.replace(/\d(?=\d{4})/g,'•'):'•••• •••• •••• ••••';
     return `<div class="bank-card-wrap">
-      <div class="bank-card" style="background:linear-gradient(135deg,${card.color},${card.color}dd)">
+      <div class="bank-card" style="background:linear-gradient(135deg,${avSafeColor(card.color,'#1a237e')},${avSafeColor(card.color,'#1a237e')}dd)">
         <div class="bank-card-top">
           <span class="bank-card-bank">${esc(card.bank)}</span>
           <span class="bank-card-type-badge">${typeLabels[card.type]||card.type}</span>
@@ -703,7 +703,7 @@ function openChangePwModal(){
 function closeChangePwModal(){document.getElementById('changepw-overlay').classList.remove('open');}
 async function changeMasterPw(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');
-  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<4){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
+  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<8){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
   const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(np,salt,KDF_ITER);
   if(totpUnlocked)totpEnc=await encryptTotpArray();
   const payload=await encrypt(key,vaultPayload());downloadVault(mkContainer({salt,iter:KDF_ITER},payload));

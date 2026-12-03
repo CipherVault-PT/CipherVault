@@ -172,7 +172,8 @@ async function submitNewVault(){
   if(lockedOut)return;
   const p1=document.getElementById('new-pw1').value;
   const p2=document.getElementById('new-pw2').value;
-  if(p1.length<4){setLockError(t('lockMinChars'));return;}
+  // o ficheiro do cofre também vai para o Drive: uma palavra-passe curta descobre-se por tentativa e erro
+  if(p1.length<8){setLockError(t('newMinChars'));return;}
   if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As passwords não coincidem!');return;}
   // O cofre novo não pode herdar o destino de gravação do anterior (ficheiro memorizado, cópia no dispositivo, Drive)
   if(!FSA_OK||driveOn()){
@@ -296,14 +297,23 @@ function lockReady(){
 }
 
 // ══ AUTO-LOCK ══
+// Conta pelo relógio, não pelos «tiques»: com o PC a dormir ou o separador em segundo plano o browser pára os
+// temporizadores e o contador ficava parado — ao voltar, o cofre continuava aberto horas depois.
+let _alLast=0;
 function startAutoLock(){
   stopAutoLock();
   if(autoLockSeconds===0){document.getElementById('autolock-badge').style.display='none';return;}
-  autoLockSecondsLeft=autoLockSeconds;
-  autoLockCountdown=setInterval(()=>{autoLockSecondsLeft--;if(autoLockSecondsLeft<=0){stopAutoLock();lockApp();toast(t('toastLocked'));}},1000);
+  _alLast=Date.now();autoLockSecondsLeft=autoLockSeconds;
+  autoLockCountdown=setInterval(autoLockTick,1000);
   ['mousemove','keydown','click','touchstart'].forEach(ev=>document.addEventListener(ev,resetAutoLock,{passive:true}));
 }
-function resetAutoLock(){autoLockSecondsLeft=autoLockSeconds;}
+function autoLockTick(){
+  autoLockSecondsLeft=autoLockSeconds-Math.floor((Date.now()-_alLast)/1000);
+  if(autoLockSecondsLeft<=0){stopAutoLock();lockApp();toast(t('toastLocked'));}
+}
+function resetAutoLock(){_alLast=Date.now();autoLockSecondsLeft=autoLockSeconds;}
+// ao voltar (separador, janela ou PC acordado) confirma logo o tempo que passou, sem esperar pelo próximo segundo
+['visibilitychange','focus','pageshow'].forEach(ev=>(ev==='visibilitychange'?document:window).addEventListener(ev,()=>{if(autoLockCountdown&&!document.hidden)autoLockTick();}));
 function stopAutoLock(){
   clearInterval(autoLockCountdown);autoLockCountdown=null;
   document.getElementById('autolock-badge').style.display='none';

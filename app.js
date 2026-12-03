@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='12.6';
+const APP_VERSION='12.7';
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
 let trash=[];
@@ -77,7 +77,7 @@ const T={
     settingsTitle:'⚙️ Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'🌙 Escuro',sLight:'☀️ Claro',sClose:'Fechar',
     cpTitle:'🔑 Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
     cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Alterar e Guardar',
-    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 4 caracteres!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova password é igual à atual!',
+    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 8 caracteres (de preferência 12 ou mais)!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova password é igual à atual!',
     pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Password Gerada',pwgenUse:'Usar esta password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Importar do Chrome',importConfirm:'Importar tudo',
@@ -88,7 +88,7 @@ const T={
     confirmDelete:'Apagar esta entrada?',confirmDeleteNote:'Apagar esta nota?',
     lockErr:'Palavra-passe incorreta ou ficheiro inválido.',lockErrTooMany:'Demasiadas tentativas! Cofre bloqueado.',
     lockErrReload:'🔒 Recarrega a página para tentar novamente.',lockErrRemaining:'tentativa(s) restante(s).',
-    lockMinChars:'Mínimo 4 caracteres!',lockFirstRequired:'Insere a palavra-passe primeiro!',
+    lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 8 caracteres (de preferência 12 ou mais).',lockFirstRequired:'Insere a palavra-passe primeiro!',
     sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
     userCopied:'Utilizador copiado!',pwCopied:'Password copiada!',
     pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
@@ -162,7 +162,7 @@ const T={
     settingsTitle:'⚙️ Settings',sTheme:'Theme',sAccent:'Accent Colour',sTimeout:'Auto-lock (minutes of inactivity)',sDark:'🌙 Dark',sLight:'☀️ Light',sClose:'Close',
     cpTitle:'🔑 Change Master Password',cpInfo:'A new <strong style="color:var(--accent-ink)">ciphervault.vault</strong> will be generated. Replace the old one on your drive!',
     cpCur:'Current password',cpNew:'New password',cpConf:'Confirm new',cpSave:'Change & Save',
-    cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 4 characters!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
+    cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 8 characters (ideally 12 or more)!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
     pwgenTitle:'⚙️ Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Import from Chrome',importConfirm:'Import all',
@@ -173,7 +173,7 @@ const T={
     confirmDelete:'Delete this entry?',confirmDeleteNote:'Delete this note?',
     lockErr:'Incorrect password or invalid file.',lockErrTooMany:'Too many attempts! Vault locked.',
     lockErrReload:'🔒 Reload the page to try again.',lockErrRemaining:'attempt(s) remaining.',
-    lockMinChars:'Minimum 4 characters!',lockFirstRequired:'Enter your password first!',
+    lockMinChars:'Minimum 4 characters!',newMinChars:'The master password must have at least 8 characters (ideally 12 or more).',lockFirstRequired:'Enter your password first!',
     sbCats:'Categories',sbTags:'Tags',tagAll:'All Tags',
     userCopied:'Username copied!',pwCopied:'Password copied!',
     pwaTitle:'📲 Install Aurora Vault',pwaSub:'Install as an app!',pwaInstall:'Install',pwaDismiss:'Not now',
@@ -1380,7 +1380,8 @@ async function submitNewVault(){
   if(lockedOut)return;
   const p1=document.getElementById('new-pw1').value;
   const p2=document.getElementById('new-pw2').value;
-  if(p1.length<4){setLockError(t('lockMinChars'));return;}
+  // o ficheiro do cofre também vai para o Drive: uma palavra-passe curta descobre-se por tentativa e erro
+  if(p1.length<8){setLockError(t('newMinChars'));return;}
   if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As passwords não coincidem!');return;}
   // O cofre novo não pode herdar o destino de gravação do anterior (ficheiro memorizado, cópia no dispositivo, Drive)
   if(!FSA_OK||driveOn()){
@@ -1504,14 +1505,23 @@ function lockReady(){
 }
 
 // ══ AUTO-LOCK ══
+// Conta pelo relógio, não pelos «tiques»: com o PC a dormir ou o separador em segundo plano o browser pára os
+// temporizadores e o contador ficava parado — ao voltar, o cofre continuava aberto horas depois.
+let _alLast=0;
 function startAutoLock(){
   stopAutoLock();
   if(autoLockSeconds===0){document.getElementById('autolock-badge').style.display='none';return;}
-  autoLockSecondsLeft=autoLockSeconds;
-  autoLockCountdown=setInterval(()=>{autoLockSecondsLeft--;if(autoLockSecondsLeft<=0){stopAutoLock();lockApp();toast(t('toastLocked'));}},1000);
+  _alLast=Date.now();autoLockSecondsLeft=autoLockSeconds;
+  autoLockCountdown=setInterval(autoLockTick,1000);
   ['mousemove','keydown','click','touchstart'].forEach(ev=>document.addEventListener(ev,resetAutoLock,{passive:true}));
 }
-function resetAutoLock(){autoLockSecondsLeft=autoLockSeconds;}
+function autoLockTick(){
+  autoLockSecondsLeft=autoLockSeconds-Math.floor((Date.now()-_alLast)/1000);
+  if(autoLockSecondsLeft<=0){stopAutoLock();lockApp();toast(t('toastLocked'));}
+}
+function resetAutoLock(){_alLast=Date.now();autoLockSecondsLeft=autoLockSeconds;}
+// ao voltar (separador, janela ou PC acordado) confirma logo o tempo que passou, sem esperar pelo próximo segundo
+['visibilitychange','focus','pageshow'].forEach(ev=>(ev==='visibilitychange'?document:window).addEventListener(ev,()=>{if(autoLockCountdown&&!document.hidden)autoLockTick();}));
 function stopAutoLock(){
   clearInterval(autoLockCountdown);autoLockCountdown=null;
   document.getElementById('autolock-badge').style.display='none';
@@ -1848,9 +1858,12 @@ async function exportCSV(){
   if(!await avPlainExportOk('CSV'))return;
   const active=vault.filter(e=>!e.archived);
   const headers=['Name','Category','Username','Password','URL','Notes','Tags'];
+  // Excel/Sheets tratam «=…», «+…», «-…», «@…» como fórmulas: nos campos de texto vão com um ' à frente.
+  // A password fica exatamente como está (alterá-la estragava a importação noutro gestor).
+  const noFx=v=>/^[=+\-@\t\r]/.test(v)?"'"+v:v;
   const rows=active.map(e=>[
-    e.name||'',getCatLabel(e.cat)||'',e.user||'',e.pw||'',e.url||'',
-    (e.notes||'').replace(/\n/g,' '),(e.tags||[]).join(';')
+    noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),e.pw||'',noFx(e.url||''),
+    noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
@@ -2716,7 +2729,7 @@ function renderDashboard(){
     favsWrap.style.display=favList.length?'block':'none';
     const favsEl=document.getElementById('dash-favs');
     if(favsEl)favsEl.innerHTML=favList.map(e=>{
-      const ic=e.icon&&e.icon!=='⭐'?e.icon:(getServiceIcon(e.name)||'🔐');
+      const ic=avEntryIcon(e)||getServiceIcon(e.name)||'🔐';
       return `<div class="fav-quick" data-act="openReadMode" data-arg="${esc(e.id)}">
         <span class="fav-quick-icon">${ic}</span>
         <div class="fav-quick-name">${esc(e.name)}</div>
@@ -2735,7 +2748,7 @@ function renderDashboard(){
     const max=Math.max(...catEntries.map(c=>c.count));
     chartEl.innerHTML=catEntries.map(c=>`
       <div class="cat-bar-row">
-        <div class="cat-bar-label">${c.icon} ${c.label}</div>
+        <div class="cat-bar-label">${c.icon} ${esc(c.label)}</div>
         <div class="cat-bar-track">
           <div class="cat-bar-fill" style="width:${Math.round((c.count/max)*100)}%;background:${c.color}"></div>
         </div>
@@ -2800,7 +2813,7 @@ const BUILTIN_CAT_COLORS={email:'#4c8caf',banco:'#4caf82',jogo:'#af7a4c',social:
 function vaultCatInfo(key){
   if(CATS[key]&&key!=='all')return{key,icon:CATS[key].icon,label:getCatLabel(key),color:BUILTIN_CAT_COLORS[key]||'#888888',custom:false};
   const cu=customCats.find(x=>x.key===key);
-  if(cu)return{key,icon:cu.icon||'📁',label:cu.name,color:cu.color||'#888888',custom:true};
+  if(cu)return{key,icon:avSafeIcon(cu.icon||'📁'),label:cu.name,color:avSafeColor(cu.color,'#888888'),custom:true};
   return{key:'outro',icon:'📁',label:getCatLabel('outro'),color:'#888888',custom:false};
 }
 function allEntryCats(){return Object.keys(CATS).filter(k=>k!=='all').map(k=>vaultCatInfo(k)).concat(customCats.map(cu=>vaultCatInfo(cu.key)));}
@@ -2893,7 +2906,7 @@ function renderCards(){
     const isWeak=entry.pw&&getPwScore(entry.pw)<2;
     const weakBadge=isWeak?`<span class="pw-age-badge weak" title="${currentLang==='en'?'Weak password':'Password fraca'}">⚠️ ${currentLang==='en'?'Weak':'Fraca'}</span>`:'';
     const tagsHtml=(entry.tags||[]).map(tag=>`<span class="card-tag">${esc(tag)}</span>`).join('');
-    const userIcon=entry.icon&&entry.icon!=='⭐'?entry.icon:null;
+    const userIcon=avEntryIcon(entry);
     const brandSvg=userIcon?null:getBrandIcon(entry);
     const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:getServiceIcon(entry.name));
     const ci=vaultCatInfo(entry.cat);
@@ -3314,7 +3327,7 @@ function checkNotifs(){
     if(days<0||days>30)return;
     // avisa a 30, 7, 2 e 0 dias
     if(![30,7,2,0].includes(days))return;
-    const key=e.type+'|'+e.label+'|'+d.toISOString().slice(0,10)+'|'+days;
+    const key=avHashKey(e.type+'|'+e.label+'|'+d.toISOString().slice(0,10)+'|'+days);
     if(seen[key]===todayKey)return;
     if(sent>=3)return;
     const when=days===0?(en?'today':'hoje'):days===1?(en?'tomorrow':'amanhã'):(en?`in ${days} days`:`em ${days} dias`);
@@ -3507,6 +3520,15 @@ async function avPlainExportOk(kind){
   return avAuth(en?`Export passwords to ${kind}`:`Exportar passwords para ${kind}`);
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+/* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer
+   marcação. Um ícone com <meta http-equiv="refresh"> chegava para levar a app para uma página falsa (o CSP não trava isso). */
+function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}
+function avSafeColor(c,def){c=String(c==null?'':c).trim();return /^#[0-9a-f]{3,8}$/i.test(c)||/^(?:rgb|hsl)a?\([\d\s.,%+-]+\)$/i.test(c)?c:def;}
+// Guardar no navegador só um resumo (hash) de nomes: o localStorage fica fora do cofre encriptado e antes guardava
+// coisas como «soon:Cartão de Cidadão:15/12/2026» à vista de quem abrisse as ferramentas do browser
+function avHashKey(s){let h=0x811c9dc5;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return 'h'+(h>>>0).toString(36);}
+// ícone escolhido para a entrada (já seguro) ou null
+function avEntryIcon(e){return e&&e.icon&&e.icon!=='⭐'?avSafeIcon(e.icon):null;}
 
 // ══ ARCHIVE ══
 function renderArchive(){
@@ -3893,7 +3915,7 @@ async function doSelectiveExport(){
   const err=document.getElementById('export-err');
   const pw=document.getElementById('export-pw').value;
   if(!exportSelection.size){err.textContent=en?'Select at least one entry.':'Seleciona pelo menos uma entrada.';return;}
-  if(pw.length<4){err.textContent=en?'Choose a password (4+ characters).':'Escolhe uma palavra-passe (4+ caracteres).';return;}
+  if(pw.length<8){err.textContent=en?'Choose a password (8+ characters).':'Escolhe uma palavra-passe (8+ caracteres).';return;}
   err.textContent='';
   const chosen=vault.filter(e=>exportSelection.has(e.id)).map(e=>{
     const{id,name,cat,user,pw,url,notes,tags,fields,icon}=e;
@@ -4106,7 +4128,7 @@ function openCardModal(id=null){
     document.getElementById('card-pin').value=c.pin||'';
     {const cv=document.getElementById('card-cvv');if(cv)cv.value=c.cvv||'';}
     document.getElementById('card-notes').value=c.notes||'';
-    selectedCardColor=c.color||'#1a237e';
+    selectedCardColor=avSafeColor(c.color,'#1a237e');
   }else{
     ['card-bank','card-holder','card-number','card-expiry','card-pin','card-cvv','card-notes'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
     document.getElementById('card-type').value='debito';
@@ -4168,7 +4190,7 @@ function renderBankCards(){
     const typeLabels=t('cardTypeLabels');
     const maskedNum=card.number?card.number.replace(/\d(?=\d{4})/g,'•'):'•••• •••• •••• ••••';
     return `<div class="bank-card-wrap">
-      <div class="bank-card" style="background:linear-gradient(135deg,${card.color},${card.color}dd)">
+      <div class="bank-card" style="background:linear-gradient(135deg,${avSafeColor(card.color,'#1a237e')},${avSafeColor(card.color,'#1a237e')}dd)">
         <div class="bank-card-top">
           <span class="bank-card-bank">${esc(card.bank)}</span>
           <span class="bank-card-type-badge">${typeLabels[card.type]||card.type}</span>
@@ -4213,7 +4235,7 @@ function openChangePwModal(){
 function closeChangePwModal(){document.getElementById('changepw-overlay').classList.remove('open');}
 async function changeMasterPw(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');
-  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<4){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
+  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<8){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
   const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(np,salt,KDF_ITER);
   if(totpUnlocked)totpEnc=await encryptTotpArray();
   const payload=await encrypt(key,vaultPayload());downloadVault(mkContainer({salt,iter:KDF_ITER},payload));
@@ -4554,7 +4576,7 @@ function driveAuth(interactive){
     if(driveToken&&Date.now()<driveTokenExp-60000)return resolve(driveToken);
     if(!interactive)return reject(new Error('sem-token'));
     const redirect=location.origin+location.pathname;
-    const state=Math.random().toString(36).slice(2);
+    const state=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
     const url='https://accounts.google.com/o/oauth2/v2/auth'+
       '?client_id='+encodeURIComponent(cid)+
       '&redirect_uri='+encodeURIComponent(redirect)+
@@ -5634,8 +5656,9 @@ function previewDoc(id){
   document.getElementById('docview-sub').textContent=[name,formatFileSize(docFileBytes(d.file))].filter(Boolean).join(' · ');
   document.getElementById('docview-dl-txt').textContent=en?'Download':'Transferir';
   const body=document.getElementById('docview-body');
-  const isImg=type.startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext);
-  const isPdf=type==='application/pdf'||ext==='pdf';
+  const dat=String(d.file.data||'');
+  const isImg=(type.startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext))&&/^data:image\//i.test(dat);
+  const isPdf=(type==='application/pdf'||ext==='pdf')&&/^data:application\/pdf[;,]/i.test(dat);
   const isText=type.startsWith('text/')||['txt','csv','md','json','log'].includes(ext);
   if(isImg){
     body.innerHTML=`<img src="${esc(d.file.data)}" alt="${esc(name)}">`;
@@ -5978,9 +6001,9 @@ function renderStoreCards(){
     box.innerHTML=html;return;
   }
   html+=`<div class="store-list">`+storeCards.map(sc=>{
-    return `<div class="store-card" style="border-color:${sc.color||'var(--accent-dim)'}">
+    return `<div class="store-card" style="border-color:${avSafeColor(sc.color,'var(--accent-dim)')}">
       <div class="store-card-head">
-        <span class="store-card-name" style="color:${sc.color||'var(--accent)'}">${esc(sc.name||'')}</span>
+        <span class="store-card-name" style="color:${avSafeColor(sc.color,'var(--accent)')}">${esc(sc.name||'')}</span>
         <div class="store-card-actions">
           <button class="card-btn" data-act="showBarcode" data-arg="${esc(sc.id)}" title="${en?'Show barcode':'Mostrar código'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14"/></svg></button>
           <button class="card-btn" data-act="editStoreCard" data-arg="${esc(sc.id)}" title="${en?'Edit':'Editar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
@@ -6011,7 +6034,7 @@ function editStoreCard(id){
   document.getElementById('store-modal-title').textContent=en?'Edit store card':'Editar cartão';
   document.getElementById('sc-name').value=sc.name||'';
   document.getElementById('sc-number').value=sc.number||'';
-  selectedStoreColor=sc.color||'#c9a84c';
+  selectedStoreColor=avSafeColor(sc.color,'#c9a84c');
   renderStorePresets();renderStoreColors();
   document.getElementById('store-overlay').classList.add('open');
 }
@@ -6118,7 +6141,7 @@ function renderSubsSection(){
     const daysLeft=next?Math.ceil((next-new Date().setHours(0,0,0,0))/86400000):null;
     const soon=daysLeft!==null&&daysLeft<=7;
     return `<button class="sub-chip" data-act="openSubsScreen" title="${esc(s.name)} · ${fmtMoney(m)}${en?'/mo':'/mês'}">
-      <span class="sub-chip-dot" style="background:${s.color||'var(--accent)'}"></span>
+      <span class="sub-chip-dot" style="background:${avSafeColor(s.color,'var(--accent)')}"></span>
       <span class="sub-chip-name">${esc(s.name||'')}</span>
       <span class="sub-chip-price">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></span>
       <span class="sub-chip-next ${soon?'soon':''}">${en?'renews':'renova'} ${nextTxt}</span>
@@ -6260,7 +6283,7 @@ function renderSubs(){
     const daysLeft=next?Math.ceil((next-new Date().setHours(0,0,0,0))/86400000):null;
     const soon=daysLeft!==null&&daysLeft<=7;
     return `<div class="sub-row">
-      <div class="sub-color" style="background:${s.color||'var(--accent)'}"></div>
+      <div class="sub-color" style="background:${avSafeColor(s.color,'var(--accent)')}"></div>
       <div style="flex:1;min-width:0">
         <div class="sub-name">${esc(s.name||'')}</div>
         <div class="sub-meta">${fmtMoney(parseFloat(s.amount)||0)} · ${cycleTxt} · <span class="${soon?'sub-soon':''}">${en?'next':'próx.'} ${nextTxt}</span></div>
@@ -6298,7 +6321,7 @@ function editSub(id){
   document.getElementById('sub-cycle').value=s.cycle||'monthly';
   document.getElementById('sub-renew-day').value=s.renewDay||'1';
   document.getElementById('sub-renew-date').value=s.renewDate||'';
-  selectedSubColor=s.color||'#c9a84c';
+  selectedSubColor=avSafeColor(s.color,'#c9a84c');
   renderSubPresets();renderSubColors();updateSubCycleUI();
   document.getElementById('sub-overlay').classList.add('open');
 }
@@ -7531,8 +7554,8 @@ function renderCatManager(){
   list.innerHTML=customCats.map(cu=>{
     const count=vault.filter(e=>e.cat===cu.key).length;
     return `<div class="catmgr-row">
-      <span class="catmgr-dot" style="background:${cu.color}"></span>
-      <span style="font-size:1rem">${cu.icon}</span>
+      <span class="catmgr-dot" style="background:${avSafeColor(cu.color,'#888888')}"></span>
+      <span style="font-size:1rem">${avSafeIcon(cu.icon||'📁')}</span>
       <span style="flex:1;color:var(--text)">${esc(cu.name)}</span>
       <span style="color:var(--text-muted);font-size:.68rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
       <button class="card-btn danger" data-act="deleteCustomCat" data-arg="${esc(cu.key)}" style="padding:5px 9px">✕</button>
@@ -7757,10 +7780,15 @@ function buildManifest(){
 
 // ══ PARTILHA POR QR ENCRIPTADO ══
 let shareEntryId=null,pendingSharePayload=null;
-async function deriveShareKey(pw,salt){
+/* Partilha por QR: quem fotografar o QR só fica com a entrada se adivinhar a palavra-passe temporária.
+   CVSHARE2 (v12.7): 600 000 iterações e código gerado pela app (12 caracteres aleatórios). CVSHARE1 (100 000) continua a ler-se. */
+const SHARE_ITER={'CVSHARE1:':100000,'CVSHARE2:':600000};
+async function deriveShareKey(pw,salt,iter){
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),{name:'PBKDF2'},false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter||100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
+// código fácil de ditar: sem letras/números que se confundem (0/O, 1/I/L)
+function shareCode(){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',r=crypto.getRandomValues(new Uint8Array(12));let s='';r.forEach((b,i)=>{s+=(i&&i%4===0?'-':'')+A[b%A.length];});return s;}
 function openShareModal(id){
   shareEntryId=id;
   const en=currentLang==='en';
@@ -7777,26 +7805,26 @@ function openShareModal(id){
     :'No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a password temporária.';
   document.getElementById('share-step-pw').style.display='block';
   document.getElementById('share-step-qr').style.display='none';
-  document.getElementById('share-pw').value='';
+  document.getElementById('share-pw').value=shareCode();
   document.getElementById('share-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('share-pw').focus(),100);
+  setTimeout(()=>{const i=document.getElementById('share-pw');i.focus();i.select();},100);
 }
 function closeShareModal(){document.getElementById('share-overlay').classList.remove('open');shareEntryId=null;}
 async function generateShareQR(){
   const en=currentLang==='en';
   const pw=document.getElementById('share-pw').value.trim();
-  if(pw.length<4){toast(en?'Password: at least 4 characters.':'Password: mínimo 4 caracteres.');return;}
+  if(pw.length<8){toast(en?'Password: at least 8 characters (the suggested code is best).':'Password: mínimo 8 caracteres (o código sugerido é o melhor).');return;}
   const e=vault.find(v=>v.id===shareEntryId);if(!e)return;
   const lite={name:e.name,user:e.user||'',pw:e.pw||'',url:e.url||'',notes:e.notes||'',tags:e.tags||[],icon:e.icon||'',cat:e.cat||'outro',fields:e.fields||[]};
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const key=await deriveShareKey(pw,salt);
+  const key=await deriveShareKey(pw,salt,SHARE_ITER['CVSHARE2:']);
   let bytes=new TextEncoder().encode(JSON.stringify(lite));
   const gz=await gzipBytes(bytes);if(gz&&gz.length<bytes.length)bytes=gz;
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));
   const packed=new Uint8Array(16+12+ct.length);
   packed.set(salt,0);packed.set(iv,16);packed.set(ct,28);
-  const payload='CVSHARE1:'+await u8ToB64(packed);
+  const payload='CVSHARE2:'+await u8ToB64(packed);
   const m=CVQR.matrix(payload);
   if(!m){toast(en?'Entry too large for a QR (long notes?).':'Entrada demasiado grande para QR (notas longas?).');return;}
   const canvas=document.getElementById('share-canvas');
@@ -7835,13 +7863,14 @@ async function confirmShareImport(){
   const errEl=document.getElementById('shimport-err');
   if(!pw||!pendingSharePayload)return;
   try{
+    const iter=SHARE_ITER[pendingSharePayload.slice(0,9)];if(!iter)throw new Error('formato');
     const packed=await b64ToU8(pendingSharePayload.slice(9));
     const salt=packed.slice(0,16),iv=packed.slice(16,28),ct=packed.slice(28);
-    const key=await deriveShareKey(pw,salt);
+    const key=await deriveShareKey(pw,salt,iter);
     let dec=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
     if(dec.length>2&&dec[0]===0x1f&&dec[1]===0x8b)dec=await gunzipBytes(dec);
     const lite=JSON.parse(new TextDecoder().decode(dec));
-    const entry={id:Date.now().toString(36),name:lite.name||'...',user:lite.user||'',pw:lite.pw||'',url:lite.url||'',notes:lite.notes||'',tags:lite.tags||[],icon:lite.icon||'',cat:(CATS[lite.cat]||customCats.some(x=>x.key===lite.cat))?lite.cat:'outro',fields:lite.fields||[],createdAt:Date.now(),pwChangedAt:Date.now()};
+    const entry={id:Date.now().toString(36),name:lite.name||'...',user:lite.user||'',pw:lite.pw||'',url:lite.url||'',notes:lite.notes||'',tags:lite.tags||[],icon:typeof lite.icon==='string'?lite.icon.slice(0,16):'',cat:(CATS[lite.cat]||customCats.some(x=>x.key===lite.cat))?lite.cat:'outro',fields:lite.fields||[],createdAt:Date.now(),pwChangedAt:Date.now()};
     vault.push(entry);
     logActivity('add',entry.name,'📥');
     closeShareImport();
@@ -7907,7 +7936,7 @@ async function scanQrFromFile(ev){
 function handleScannedQr(raw){
   const en=currentLang==='en';
   if(qrScanMode==='share'){
-    if(!raw||!raw.startsWith('CVSHARE1:')){
+    if(!raw||!SHARE_ITER[raw.slice(0,9)]){
       document.getElementById('qrscan-status').textContent=en
         ?'That QR is not a Aurora Vault share. Keep trying or cancel.'
         :'Esse QR não é uma partilha Aurora Vault. Tenta outro ou cancela.';
@@ -9132,7 +9161,7 @@ function openReadMode(id){
   const entry=vault.find(v=>v.id===id);if(!entry)return;
   const content=document.getElementById('read-content');
   const catLabel=getCatLabel(entry.cat);
-  const userIcon2=entry.icon&&entry.icon!=='⭐'?entry.icon:null;
+  const userIcon2=avEntryIcon(entry);
   const brandSvg=userIcon2?null:getBrandIcon(entry);
   const brandBadge=userIcon2?`<div class="read-brand-emoji">${userIcon2}</div>`:(brandSvg?`<div class="read-brand-logo">${brandSvg}</div>`:`<div class="read-brand-emoji">${getServiceIcon(entry.name)||'🔐'}</div>`);
   let html=`
@@ -10981,7 +11010,7 @@ function aurLaunchIdeas(){
 
 /* ══ AURORA · AVISOS PROATIVOS (resumo no Dashboard; tocar abre a Aurora com o assunto resolvido) ══ */
 function aurAlertsDismissed(){try{return JSON.parse(localStorage.getItem('av_alerts_off')||'{}');}catch(e){return {};}}
-function aurAlertDismiss(k,ev){if(ev)ev.stopPropagation();const d=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);Object.keys(d).forEach(x=>{if(d[x]!==day)delete d[x];});d[k]=day;try{localStorage.setItem('av_alerts_off',JSON.stringify(d));}catch(e){}aurAlertsRender();}
+function aurAlertDismiss(k,ev){if(ev)ev.stopPropagation();const d=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);Object.keys(d).forEach(x=>{if(d[x]!==day)delete d[x];});d[avHashKey(k)]=day;try{localStorage.setItem('av_alerts_off',JSON.stringify(d));}catch(e){}aurAlertsRender();}
 function aurAlerts(){
   const keep=AUR.lang;AUR.lang=aurAppLang();const en=AUR.lang==='en',out=[];
   try{
@@ -11000,7 +11029,7 @@ function aurAlerts(){
   AUR.lang=keep;
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
   out.forEach(a=>{a.k=a.k.replace(/['"\\<>]/g,'');});
-  return out.filter(a=>off[a.k]!==day).slice(0,4);
+  return out.filter(a=>off[avHashKey(a.k)]!==day).slice(0,4);
 }
 let AUR_ALERT_RUN=[];
 function aurAlertGo(i){const a=AUR_ALERT_RUN[i];if(!a)return;auroraOpen();setTimeout(()=>{AUR.lang=aurAppLang();try{a.run();}catch(e){}},260);}
@@ -11938,7 +11967,7 @@ async function avRenderDiag(){
   if(typeof aurAlerts==='function'){const aa=aurAlerts;aurAlerts=function(){const out=aa.apply(this,arguments);try{
     if(!FSA_OK&&!(typeof driveOn==='function'&&driveOn())&&Date.now()-(+localStorage.getItem('av_last_export')||0)>14*864e5){
       const k='devbk:'+new Date().toISOString().slice(0,10);const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
-      if(off[k]!==day)out.unshift({k,ic:'💾',html:avEn()?'Your vault only lives <b>on this device</b> — export a copy or connect Google Drive':'O teu cofre só está <b>neste dispositivo</b> — exporta uma cópia ou liga o Google Drive',run:()=>avExportVault()});
+      if(off[avHashKey(k)]!==day)out.unshift({k,ic:'💾',html:avEn()?'Your vault only lives <b>on this device</b> — export a copy or connect Google Drive':'O teu cofre só está <b>neste dispositivo</b> — exporta uma cópia ou liga o Google Drive',run:()=>avExportVault()});
     }}catch(e){}return out.slice(0,4);};}
 })();
 
@@ -12237,7 +12266,7 @@ renderBankCards=function(){
   const TL=t('cardTypeLabels')||{};
   const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
   grid.innerHTML=activeCards.map(card=>{
-    const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=card.color||'#1a3a6b';
+    const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=avSafeColor(card.color,'#1a3a6b');
     return '<div class="bank-card-wrap av-cc" id="cc-'+card.id+'">'
      +'<div class="av-cc-scene" data-act="avCardSceneTap" data-arg="'+esc(card.id)+'"><div class="av-cc-card">'
      +'<div class="av-cc-face av-cc-front" style="background:linear-gradient(135deg,'+col+','+col+'cc)">'
@@ -13014,7 +13043,7 @@ function avAlertsModel(){
   try{const de=findDuplicateEntries();if(de.length)out.push({k:'dupe:'+de.length,sev:1,n:99,ic:'👥',t:'<b>'+de.length+'</b> '+(en?(de.length===1?'duplicated entry':'duplicated entries'):(de.length===1?'entrada duplicada':'entradas duplicadas')),s:de.map(g=>g.name).slice(0,3).join(', '),go:()=>openDedupeModal()});}catch(e){}
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
   out.forEach(a=>{a.k=a.k.replace(/['"\\<>]/g,'');});
-  return out.filter(a=>off[a.k]!==day).sort((a,b)=>b.sev-a.sev||a.n-b.n);
+  return out.filter(a=>off[avHashKey(a.k)]!==day).sort((a,b)=>b.sev-a.sev||a.n-b.n);
 }
 function avAlGo(i){const a=AV_AL_RUN[i];if(a&&a.go)try{a.go();}catch(e){}}
 function avAlX(i,ev){if(ev)ev.stopPropagation();const a=AV_AL_RUN[i];if(!a)return;try{aurAlertDismiss(a.k);}catch(e){}aurAlertsRender();}
@@ -15176,7 +15205,7 @@ if(typeof setSkin==='function'){const _avnSs=setSkin;setSkin=function(){const wa
 try{localStorage.removeItem('av_recent');}catch(e){}
 
 function avnIcon(e){
-  const userIcon=e.icon&&e.icon!=='⭐'?e.icon:null;
+  const userIcon=avEntryIcon(e);
   const brand=userIcon?null:(typeof getBrandIcon==='function'?getBrandIcon(e):null);
   const svc=userIcon?userIcon:(brand?`<span class="brand-logo">${brand}</span>`:getServiceIcon(e.name));
   return svc?`<span class="service-icon">${svc}</span>`:avMono(e.name);
