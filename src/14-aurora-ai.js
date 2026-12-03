@@ -515,7 +515,7 @@ function aurCore(raw){
  ['seguranca.mesmaPw',aurSamePw],['seguranca.antigas',aurOld],['veiculo.datas',aurVehicleDate],['conta.categoria',aurCatAccount],['docs.sobre',aurDocsAbout]]
   .forEach(([name,fn],i)=>aurIntent(name,500+i*10,F=>fn(F)));
 // qualquer alteração aos dados (gravar, redesenhar) invalida o índice guardado
-['markUnsaved','renderAll'].forEach(nm=>{const f=typeof window!=='undefined'&&window[nm];if(typeof f!=='function')return;window[nm]=function(){AUR_DATA_VER++;return f.apply(this,arguments);};});
+['markUnsaved','renderAll'].forEach(nm=>avHook(nm,'before',()=>{AUR_DATA_VER++;}));
 // no motor base, a primeira função de resposta chamada diz o caminho (ex.: core:aurExpiry)
 ['aur2fa','aurExpiry','aurSummary','aurAudit','aurGenerate','aurChangePw','aurChangeUser','aurRename','aurInfoSet','aurSchedule','aurTheme','aurPriv','aurLang',
  'aurEmptyTrash','aurRestore','aurArchive','aurDelete','aurAdd','aurCopyCmd','aurInfo','aurExport','aurSettings','aurList','aurEmails','aurFuel','aurSubs','aurCount','aurCal','aurWifi','aurOpenEnt','aurChoose','aurGoTab','aurSmall']
@@ -1152,6 +1152,7 @@ function aurUILang(){
   set('#aurora-input','placeholder',en?'Ask me anything about your vault…':'Pede-me qualquer coisa do cofre…');
   const T=[['.a-hbtn[data-k="reset"]',en?'New conversation':'Nova conversa'],['.a-hbtn[data-k="min"]',en?'Minimise':'Minimizar'],['.a-hbtn[data-k="close"]',en?'Close':'Fechar'],['#aurora-send',en?'Send':'Enviar'],['#aurora-fab',en?'Open Aurora AI':'Abrir a Aurora AI']];
   T.forEach(([sel,t])=>{const el=document.querySelector(sel);if(el){el.title=t;el.setAttribute('aria-label',t);}});
+  const log=document.getElementById('aurora-msgs');if(log)log.setAttribute('aria-label',en?'Conversation with Aurora':'Conversa com a Aurora');
 }
 function auroraOpen(){
   if(typeof masterKey==='undefined'||!masterKey){if(typeof toast==='function')toast(aurAppLang()==='en'?'Unlock the vault first.':'Desbloqueia o cofre primeiro.');return;}
@@ -1265,7 +1266,7 @@ function aurLaunchIdeas(){
   +'.a-btn{display:inline-block;padding:6px 12px;border:1px solid var(--accent);border-radius:20px;color:var(--accent-ink);cursor:pointer;font-size:.75rem;line-height:1.3;transition:background .2s}'
   +'.a-btn:hover{background:rgba(201,168,76,.12)}.a-btn.danger{border-color:#e05270;color:#e05270}'
   +'.a-code{display:inline-block;font-family:var(--f-mono);font-size:1.05rem;letter-spacing:1.5px;color:var(--accent-ink);background:rgba(0,0,0,.25);padding:4px 10px;border-radius:8px;margin:3px 0;word-break:break-all}'
-  +'.a-dim{opacity:.6;font-size:.77rem}'
+  +'.a-dim{color:var(--text-muted);font-size:.77rem}'
   +'.a-typing{display:inline-flex;gap:4px;padding:3px 2px}.a-typing i{width:6px;height:6px;border-radius:50%;background:#5ef2c9;animation:aurDot 1.1s ease-in-out infinite}.a-typing i:nth-child(2){animation-delay:.15s;background:#1fb6ff}.a-typing i:nth-child(3){animation-delay:.3s;background:#7b5cff}'
   +'.aurora-in{padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}'
   +'.aurora-in-box{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:14.5px;padding:5px 5px 5px 14px}'
@@ -1297,7 +1298,7 @@ function aurLaunchIdeas(){
    +'<button class="a-hbtn min-only" data-k="min" title="Minimizar" data-act="auroraToggleMin" data-stop>'+AUR_SVG.chev+'</button>'
    +'<button class="a-hbtn" data-k="close" title="Fechar" data-act="auroraClose" data-stop>'+AUR_SVG.x+'</button>'
    +'</div>'
-   +'<div class="aurora-msgs" id="aurora-msgs"></div>'
+   +'<div class="aurora-msgs" id="aurora-msgs" tabindex="0" role="log" aria-label="Conversa com a Aurora"></div>'
    +'<div class="aurora-in"><div class="aur-ring"><div class="aurora-in-box"><input id="aurora-input" placeholder="Pede-me qualquer coisa do cofre…" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button id="aurora-send" data-act="auroraSend" title="Enviar">'+AUR_SVG.send+'</button></div></div></div>';
   document.body.appendChild(panel);
   aurUILang();
@@ -1320,7 +1321,7 @@ function aurLaunchIdeas(){
 
 /* ══ AURORA · AVISOS PROATIVOS (resumo no Dashboard; tocar abre a Aurora com o assunto resolvido) ══ */
 function aurAlertsDismissed(){try{return JSON.parse(localStorage.getItem('av_alerts_off')||'{}');}catch(e){return {};}}
-function aurAlertDismiss(k,ev){if(ev)ev.stopPropagation();const d=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);Object.keys(d).forEach(x=>{if(d[x]!==day)delete d[x];});d[k]=day;try{localStorage.setItem('av_alerts_off',JSON.stringify(d));}catch(e){}aurAlertsRender();}
+function aurAlertDismiss(k,ev){if(ev)ev.stopPropagation();const d=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);Object.keys(d).forEach(x=>{if(d[x]!==day)delete d[x];});d[avHashKey(k)]=day;try{localStorage.setItem('av_alerts_off',JSON.stringify(d));}catch(e){}aurAlertsRender();}
 function aurAlerts(){
   const keep=AUR.lang;AUR.lang=aurAppLang();const en=AUR.lang==='en',out=[];
   try{
@@ -1339,7 +1340,7 @@ function aurAlerts(){
   AUR.lang=keep;
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
   out.forEach(a=>{a.k=a.k.replace(/['"\\<>]/g,'');});
-  return out.filter(a=>off[a.k]!==day).slice(0,4);
+  return out.filter(a=>off[avHashKey(a.k)]!==day).slice(0,4);
 }
 let AUR_ALERT_RUN=[];
 function aurAlertGo(i){const a=AUR_ALERT_RUN[i];if(!a)return;auroraOpen();setTimeout(()=>{AUR.lang=aurAppLang();try{a.run();}catch(e){}},260);}
@@ -1356,7 +1357,7 @@ function aurAlertsRender(){
   const en=aurAppLang()==='en';
   box.innerHTML='<div class="aur-al-h">✨ Aurora · '+(en?'Heads-up':'Avisos')+'</div>'+list.map((a,i)=>'<div class="aur-al-row" role="button" tabindex="0" data-act="aurAlertGo" data-enter="aurAlertGo" data-args="['+i+']"><span class="aur-al-ic">'+a.ic+'</span><span class="aur-al-tx">'+a.html+'</span><button class="aur-al-x" title="'+(en?'Dismiss until tomorrow':'Dispensar até amanhã')+'" data-act="aurAlertDismiss" data-arg="'+esc(a.k)+'" data-ev-last>✕</button></div>').join('');
 }
-(function(){if(typeof renderGreeting!=='function')return;const _rg=renderGreeting;renderGreeting=function(){const r=_rg.apply(this,arguments);try{aurAlertsRender();}catch(e){}return r;};})();
+avHook('renderGreeting','after',()=>aurAlertsRender());
 
 
 

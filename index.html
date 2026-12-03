@@ -16,12 +16,12 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="12.6">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='12.6' -->
+<meta name="app-version" content="12.7">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='12.7' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=12.6"></script>
-<link rel="stylesheet" href="styles.css?v=12.6">
-<link rel="stylesheet" href="skin.css?v=12.6">
+<script src="js/skin-boot.js?v=12.7"></script>
+<link rel="stylesheet" href="styles.css?v=12.7">
+<link rel="stylesheet" href="skin.css?v=12.7">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -381,7 +381,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong>Carlos Silva</strong></span>
       <span style="color:var(--border)">·</span>
-      <span>Aurora Vault © 2026 · v12.6</span>
+      <span>Aurora Vault © 2026 · v12.7</span>
     </div>
   </div>
 </div>
@@ -794,7 +794,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
       <span style="color:var(--border)">·</span>
-      <span>Aurora Vault © 2026 · v12.6</span>
+      <span>Aurora Vault © 2026 · v12.7</span>
     </div>
   </div>
   </div>
@@ -1242,7 +1242,7 @@
       <div style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px" id="share-explain">Define uma password temporária. No outro dispositivo vais lê-la o QR e escrever esta password para importar a entrada.</div>
       <div class="form-group" style="text-align:left">
         <label id="share-pw-lbl">Password temporária</label>
-        <input type="text" id="share-pw" placeholder="ex: banana42" autocomplete="off" spellcheck="false">
+        <input type="text" id="share-pw" placeholder="ex: K7RM-2QXP-9FHT" autocomplete="off" spellcheck="false">
       </div>
       <div class="modal-actions">
         <button class="btn btn-gold" id="share-gen-btn" data-act="generateShareQR">Gerar QR</button>
@@ -1307,7 +1307,7 @@
     </div>
     <div class="form-group">
       <label id="tf-account-lbl">Conta <span style="font-size:.56rem;color:var(--text-muted)">(opcional)</span></label>
-      <input type="text" id="tf-account" placeholder="ex: carlos@gmail.com">
+      <input type="text" id="tf-account" placeholder="ex: nome@gmail.com">
     </div>
     <div class="form-group">
       <label id="tf-secret-lbl">Segredo</label>
@@ -1876,7 +1876,7 @@
     <div class="form-group">
       <label id="card-pin-lbl">PIN <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">(encriptado)</span></label>
       <div class="lock-input-wrap">
-        <input type="password" id="card-pin" placeholder="••••" maxlength="8" style="letter-spacing:6px">
+        <input type="password" id="card-pin" placeholder="••••" maxlength="8" autocomplete="off" style="letter-spacing:6px">
         <button class="toggle-pw" data-act="toggleField" data-arg="card-pin">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -1909,8 +1909,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv" style="position:fixed;top:-999px;left:-999px;opacity:0;width:1px;height:1px">
 <div class="toast" id="toast"></div>
-<script src="js/actions.js?v=12.6"></script>
-<script src="js/crypto.js?v=12.6"></script>
-<script src="app.js?v=12.6"></script>
+<script src="js/actions.js?v=12.7"></script>
+<script src="js/crypto.js?v=12.7"></script>
+<script src="app.js?v=12.7"></script>
 </body>
 </html>

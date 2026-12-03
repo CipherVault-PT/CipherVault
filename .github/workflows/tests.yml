@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   playwright:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # o Playwright 1.56 ainda não suporta o Ubuntu 26.04 (ubuntu-latest)
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

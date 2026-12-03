@@ -83,7 +83,7 @@ function skRenderSettings(){
     :m==='completo'?(en?'Gentle ambient movement, even when you are not touching.':'Movimento ambiente suave, mesmo sem tocares.'):(en?'Discreet: it reacts when you touch or type.':'Discreto: reage quando tocas ou escreves.')}</small>
   ${s!=='classico'?`<small class="sk-note">${en?'Custom colours and animated backgrounds belong to the Classic style.':'As cores personalizadas e os fundos animados são do estilo Clássico.'}</small>`:''}`;
 }
-if(typeof openSettings==='function'){const _skOs=openSettings;openSettings=function(){const r=_skOs.apply(this,arguments);try{skRenderSettings();}catch(e){}return r;};}
+avHook('openSettings','after',()=>skRenderSettings());
 
 /* ── Assinatura do cofre (Constelação): vem do salt do cofre aberto (público, está no ficheiro) e fica neste browser.
    Uma página falsa noutro endereço não consegue ler isto — por isso não sabe desenhar as tuas estrelas. ── */
@@ -307,7 +307,7 @@ document.addEventListener('input',e=>{
 // Atualiza o selo quando o modo de desbloqueio muda
 if(typeof applyUnlockMode==='function'){const _skAum=applyUnlockMode;applyUnlockMode=function(){const r=_skAum.apply(this,arguments);try{skTyped=0;skTypeFx();skSealState();}catch(e){}return r;};}
 if(typeof lockShowPwStep==='function'){const _skSps=lockShowPwStep;lockShowPwStep=function(){const r=_skSps.apply(this,arguments);try{skTyped=0;skTypeFx();skSealState();}catch(e){}return r;};}
-if(typeof lockApp==='function'){const _skLa=lockApp;lockApp=function(){const r=_skLa.apply(this,arguments);try{if(typeof avNudgeClose==='function')avNudgeClose();skTyped=0;skArtBuild();}catch(e){}return r;};} // a sugestão aberta não fica por cima do ecrã de entrada
+avHook('lock','after',()=>{if(typeof avNudgeClose==='function')avNudgeClose();skTyped=0;skArtBuild();}); // a sugestão aberta não fica por cima do ecrã de entrada
 // Uma vez por dispositivo, depois da atualização: onde se escolhe o aspeto (o Clássico continua lá)
 function skIntro(){
   if(skGet('av_skin_intro','')==='2'||(typeof presentationMode!=='undefined'&&presentationMode))return;
@@ -334,7 +334,7 @@ function skInvite(tries){
       [{label:en?'Try it':'Experimentar',fn:()=>{setEntryStyle('joia');setSkin('safira');}}],16000);
   }catch(e){}
 }
-if(typeof doUnlock==='function'){const _skDu=doUnlock;doUnlock=function(){try{skSaveSig();skIntro();skGemOpen();}catch(e){}return _skDu.apply(this,arguments);};}
+avHook('unlock','before',()=>{skSaveSig();skIntro();skGemOpen();});
 
 /* ── Interior: menu lateral no PC, barra de baixo no telemóvel (com a Aurora ao centro) ── */
 function skDecorate(){
@@ -374,8 +374,8 @@ function skNavSync(cur){
   const k=tab==='totp'?'totp':g==='dashboard'?'dashboard':g==='cofre'?'cofre':'more';
   nav.querySelectorAll('.sk-bn').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
 }
-if(typeof renderTabNav==='function'){const _skRtn=renderTabNav;renderTabNav=function(tab){const r=_skRtn.apply(this,arguments);try{skNavSync(tab);}catch(e){}return r;};}
-if(typeof setLang==='function'){const _skSl=setLang;setLang=function(){const r=_skSl.apply(this,arguments);try{skDecorate();skArtBuild();skRenderSettings();}catch(e){}return r;};}
+avHook('renderTabNav','after',ctx=>skNavSync(ctx.args[0]));
+avHook('setLang','after',()=>{skDecorate();skArtBuild();skRenderSettings();});
 
 // «Mais»: as outras áreas e atalhos, numa folha que sobe de baixo
 function skMoreOpen(){

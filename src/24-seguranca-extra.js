@@ -68,11 +68,50 @@ function avBackupLine(){
     :(en?'⚠️ Drive copy checked '+ago+' — it did NOT open.':'⚠️ Cópia do Drive verificada '+ago+' — NÃO abriu.');
 }
 (function(){
-  if(typeof doUnlock==='function'){const d=doUnlock;doUnlock=function(){const r=d.apply(this,arguments);
+  avHook('unlock','after',()=>{
     setTimeout(()=>{try{avFailsReport();}catch(e){}},2200);
     setTimeout(()=>{try{avBackupCheck(false);}catch(e){}},25000);
-    return r;};}
-  if(typeof renderDriveSettings==='function'){const r=renderDriveSettings;renderDriveSettings=function(){const x=r.apply(this,arguments);
-    try{const box=document.getElementById('drive-state'),l=avBackupLine();if(box&&l&&driveOn())box.textContent+='\n'+l;}catch(e){}
-    return x;};}
+  });
+  avHook('renderDriveSettings','after',()=>{const box=document.getElementById('drive-state'),l=avBackupLine();if(box&&l&&driveOn())box.textContent+='\n'+l;});
 })();
+
+/* ══ v12.7 — Nada do cofre fica escondido na página depois de bloquear ══
+   Um teste que enche o cofre com marcas e bloqueia encontrou, no HTML da página, a ficha aberta, o formulário de
+   edição (com a password), o editor de notas, o titular do cartão e as renovações — e a palavra-passe mestra nos
+   campos do ecrã de criação durante toda a sessão. Quem abrisse as ferramentas do browser lia tudo. */
+const AV_WIPE_KEEP=new Set(['drive-cid']);   // configuração, não dados do cofre
+const AV_WIPE_HTML=['read-content','read-actions','dash-renewals','docview-body'];
+function avWipeInputs(root){
+  (root||document).querySelectorAll('input,textarea').forEach(el=>{
+    const t=(el.type||'').toLowerCase();
+    if(['checkbox','radio','range','color','button','submit','reset','hidden','image'].includes(t)||AV_WIPE_KEEP.has(el.id))return;
+    try{el.value='';}catch(e){}
+  });
+}
+function avWipeDom(){
+  document.querySelectorAll('.modal-overlay.open').forEach(o=>o.classList.remove('open'));
+  avWipeInputs(document);
+  AV_WIPE_HTML.forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='';});
+}
+avHook('lock','before',ctx=>{ctx.wasOpen=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode;});
+avHook('lock','after',ctx=>{if(ctx.wasOpen&&!masterKey)avWipeDom();});
+// a palavra-passe mestra não fica nos campos do ecrã de entrada depois de abrir o cofre
+avHook('unlock','after',()=>['new-pw1','new-pw2','master-pw'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';}));
+
+/* ══ v12.7 — Campos do cofre fora do corretor, do teclado e do preenchimento automático do browser ══
+   O campo da password na edição de uma conta era um campo de texto normal: o teclado do telemóvel aprendia-a (e
+   sugeria-a noutras apps), o corretor avançado do Chrome podia enviá-la à Google e o browser podia guardá-la no
+   histórico de formulários — tudo fora do cofre encriptado. Agora nenhum campo da app usa corretor nem histórico, e
+   os de passwords, códigos e números de cartão também não têm correção nem maiúsculas automáticas. */
+const AV_SECRET_FIELD=/(^|-)(pw|pass|secret|pin|cvv|number|key|code|recovery|value|iban)\d*$|pw|secret|cvv/i;
+function avHardenField(el){
+  if(!el||el.__avh)return;el.__avh=1;
+  const t=(el.type||'text').toLowerCase();
+  if(['checkbox','radio','range','color','button','submit','reset','file','hidden','image'].includes(t))return;
+  el.spellcheck=false;
+  if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','off');
+  if(t==='password'||AV_SECRET_FIELD.test(el.id||'')||AV_SECRET_FIELD.test(el.name||'')){el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','off');}
+}
+document.querySelectorAll('input,textarea').forEach(avHardenField);
+// os campos criados depois (campos personalizados, janelas desenhadas na hora) ficam iguais assim que recebem o foco
+document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.matches&&el.matches('input,textarea'))avHardenField(el);},true);

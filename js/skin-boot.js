@@ -1,5 +1,13 @@
 /* Aspeto: aplica o estilo (Safira & Platina, Ónix & Ouro, Nórdico ou Clássico), o ecrã de entrada e o movimento antes de a página
    se desenhar — assim não pisca o aspeto antigo. As escolhas ficam neste browser (Definições → Aspeto). */
+/* Segurança: a app nunca corre dentro de outro site. Se alguém a puser numa moldura (iframe) para enganar cliques
+   (botões falsos por cima dos verdadeiros), ela salta para a janela inteira ou, se não puder, fica em branco.
+   Num site estático não há cabeçalhos HTTP (frame-ancestors); esta é a proteção possível. */
+(function () {
+  if (window.top === window.self) return;
+  document.documentElement.style.display = 'none';
+  try { window.top.location = window.self.location.href; } catch (e) {}
+})();
 (function () {
   var d = document.documentElement;
   var get = function (k, v) { try { return localStorage.getItem(k) || v; } catch (e) { return v; } };

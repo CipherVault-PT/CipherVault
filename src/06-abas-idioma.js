@@ -34,7 +34,8 @@ function switchGroup(g){
   if(!TAB_GROUPS[g])return;
   switchTab(lastLeafOf[g]||TAB_GROUPS[g][0]);
 }
-function renderTabNav(tab){
+function renderTabNav(tab){return avHooked('renderTabNav',renderTabNavCore,this,arguments);}
+function renderTabNavCore(tab){
   const g=groupOfTab(tab);
   currentGroup=g;lastLeafOf[g]=tab;
   for(const gg in TAB_GROUPS){
@@ -49,7 +50,8 @@ function renderTabNav(tab){
     if(b){b.style.display=leaves.includes(id)?'':'none';b.classList.toggle('active',id===tab);}
   });
 }
-function switchTab(tab){
+function switchTab(tab){return avHooked('tab',switchTabCore,this,arguments);}
+function switchTabCore(tab){
   const same=avActiveTab()===tab;
   ['dashboard','vault','notes','cards','store','info','archive','docs','totp','trash','warranty','license','vehicle','dates'].forEach(id=>{
     const tabEl=document.getElementById('tab-'+id);
@@ -66,12 +68,14 @@ function switchTab(tab){
 }
 
 // ══ LANGUAGE ══
-function setLang(lang){
+function setLang(lang){return avHooked('setLang',setLangCore,this,arguments);}
+function setLangCore(lang){
   currentLang=lang;
   ['lang-pt','lang-pt-lock'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',lang==='pt');});
   ['lang-en','lang-en-lock'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',lang==='en');});
   document.documentElement.lang=lang;
   applyLangStatic();
+  if(typeof aurUILang==='function')try{aurUILang();}catch(e){}   // o painel da Aurora também (antes só ao abri-lo)
   if(vault.length>=0){renderAll();}
 }
 // Atributos (textos de ajuda, títulos, nomes para leitores de ecrã) que ficavam em português com a app em inglês
@@ -81,13 +85,20 @@ const AV_LANG_ATTRS=[
   ['#vault-newfolder-btn','title','Nova pasta','New folder'],['#vault-newfolder-btn','aria-label','Nova pasta','New folder'],
   ['.docview-close','title','Fechar','Close'],
   ['#doc-desc','placeholder','Sobre o que é, onde foi emitido, notas importantes...','What it is, where it was issued, important notes...'],
-  ['#tf-account','placeholder','ex: carlos@gmail.com','e.g. carlos@gmail.com'],
+
   ['#tf-recovery','placeholder','Cola aqui os códigos de recuperação que o serviço te deu (um por linha)','Paste the recovery codes the service gave you (one per line)'],
   ['.tb-lock-btn','aria-label','Bloquear','Lock'],['#sort-select,#doc-sort','aria-label','Ordenar','Sort'],['.sidebar','aria-label','Categorias','Categories'],
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.lk-eye','aria-label','Mostrar','Show']];
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.lk-eye','aria-label','Mostrar','Show'],
+  // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
+  ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
+  ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
+  ['.pw-gen-btn[data-act="openPwGen"]','title','Gerador avançado','Advanced generator'],['#f-url-go','title','Abrir site','Open site'],
+  ['#doc-title-input','placeholder','ex: CV 2026, Passaporte, Certidão...','e.g. CV 2026, Passport, Certificate...'],
+  ['#sub-name','placeholder','Ex: Netflix, Ginásio...','e.g. Netflix, Gym...'],
+  ['#tb-search-btn','title','Pesquisar','Search'],['#tb-search-btn','aria-label','Pesquisar','Search'],['#tf-account','placeholder','ex: nome@gmail.com','e.g. name@gmail.com']];
 function avLangAttrs(){
   const en=currentLang==='en';
   AV_LANG_ATTRS.forEach(([sel,a,pt,enT])=>document.querySelectorAll(sel).forEach(el=>{if(a==='text')el.textContent=en?enT:pt;else el.setAttribute(a,en?enT:pt);}));
@@ -95,6 +106,7 @@ function avLangAttrs(){
 }
 function applyLangStatic(){
   avLangAttrs();
+  {const ct=document.getElementById('content-title');if(ct&&currentCat==='all'&&!currentTag)ct.textContent=t('allEntries');}
   const s=(id,key)=>{const el=document.getElementById(id);if(el)el.textContent=t(key);};
   const h=(id,key)=>{const el=document.getElementById(id);if(el)el.innerHTML=t(key);};
   s('l-sub','sub');
@@ -324,7 +336,8 @@ function avTabDraw(tab){
   if(AV_TAB_RENDER[tab])return AV_TAB_RENDER[tab]();
   if(AV_ASSET_TABS.includes(tab))renderAssets(tab);
 }
-function renderAll(){renderWifiBar();avTabDraw(avActiveTab());renderHowTo();}
+function renderAll(){return avHooked('renderAll',renderAllCore,this,arguments);}
+function renderAllCore(){renderWifiBar();avTabDraw(avActiveTab());renderHowTo();}
 
 // ══ HOW TO ══
 function renderHowTo(){
@@ -347,6 +360,4 @@ function closeLoginModal(){
   const home=document.getElementById('lnav-home');if(home)home.classList.add('active');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLoginModal();});
-function toggleLockHowTo(){const b=document.getElementById('lock-how-body'),a=document.getElementById('lock-how-arrow'),h=b&&b.style.display==='none';if(b){b.style.display=h?'block':'none';}if(a)a.textContent=h?'▲':'▼';}
-function toggleSecurityInfo(){const b=document.getElementById('security-info-body'),a=document.getElementById('security-arrow'),h=b&&b.style.display==='none';if(b){b.style.display=h?'block':'none';}if(a)a.textContent=h?'▲':'▼';}
 

@@ -64,7 +64,7 @@ function openReadMode(id){
   const entry=vault.find(v=>v.id===id);if(!entry)return;
   const content=document.getElementById('read-content');
   const catLabel=getCatLabel(entry.cat);
-  const userIcon2=entry.icon&&entry.icon!=='⭐'?entry.icon:null;
+  const userIcon2=avEntryIcon(entry);
   const brandSvg=userIcon2?null:getBrandIcon(entry);
   const brandBadge=userIcon2?`<div class="read-brand-emoji">${userIcon2}</div>`:(brandSvg?`<div class="read-brand-logo">${brandSvg}</div>`:`<div class="read-brand-emoji">${getServiceIcon(entry.name)||'🔐'}</div>`);
   let html=`
@@ -587,7 +587,6 @@ if('serviceWorker' in navigator){
     .then(()=>navigator.serviceWorker.ready).then(avSwPrecache).catch(()=>{});
   if(document.readyState==='complete')setTimeout(avSwRegister,800);
   else addEventListener('load',()=>setTimeout(avSwRegister,800),{once:true});
-  const _origLockApp=lockApp;
-  lockApp=function(){_origLockApp();if(window.__cvUpdateReady)setTimeout(()=>location.reload(),300);};
+  avHook('lock','after',()=>{if(window.__cvUpdateReady)setTimeout(()=>location.reload(),300);});
 }
 

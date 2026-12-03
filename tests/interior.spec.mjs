@@ -76,12 +76,12 @@ test.describe('Disposição Nova', () => {
     await expect(page.locator('#avn-sheet')).not.toHaveClass(/open/);
 
     // teclado: Enter abre a folha da linha com foco, Escape fecha e o foco volta à linha
-    await card.focus();
+    await card.locator('.card-name').focus();
     await page.keyboard.press('Enter');
     await expect(sheet).toContainText('jogador_um');
     await page.keyboard.press('Escape');
     await expect(page.locator('#avn-sheet')).not.toHaveClass(/open/);
-    expect(await page.evaluate(() => document.activeElement?.id)).toBe('card-n2');
+    expect(await page.evaluate(() => document.activeElement?.closest('.entry-card')?.id)).toBe('card-n2');
 
     await card.locator('.card-name').click();
     await sheet.locator('.avn-a[data-arg="editEntry"]').click();

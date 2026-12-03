@@ -37,12 +37,6 @@ function darkenHex(hex, factor=0.6){
   const b=Math.round(parseInt(hex.slice(5,7),16)*factor);
   return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
 }
-function lightenHex(hex, factor=1.3){
-  const r=Math.min(255,Math.round(parseInt(hex.slice(1,3),16)*factor));
-  const g=Math.min(255,Math.round(parseInt(hex.slice(3,5),16)*factor));
-  const b=Math.min(255,Math.round(parseInt(hex.slice(5,7),16)*factor));
-  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
-}
 function saveThemeColors(){
   try{localStorage.setItem('cv_theme_colors',JSON.stringify(themeColors));}catch(e){}
 }
@@ -54,7 +48,7 @@ function accentInk(accent,bgs){
   const[h,s,l]=hexToHslArr(accent),dark=relLum(bgs[0])<.4;
   for(let i=0;i<=34;i++){
     const rgb=hslToRgbArr(h,s,dark?Math.min(1,l+i*.02):Math.max(0,l-i*.02));
-    if(bgs.every(b=>contrastRatio(rgb,b)>=4.5))return`rgb(${rgb.join(',')})`;
+    if(bgs.every(b=>contrastRatio(rgb,b)>=4.8))return`rgb(${rgb.join(',')})`;   // folga para fundos com um toque de cor
   }
   return dark?'#ffffff':'#000000';
 }
@@ -76,6 +70,21 @@ function avSkinPal(theme){
     :{bg:'#f3f1ea',panel:'#fbfaf6',card:'#ffffff',border:'#dbe2da',text:'#1b2a26',muted:'#52665f',accent:'#b8792c',ink:'#80521a',red:'#b0402e',green:'#1f7a52',shadow:'rgba(20,40,30,.12)'};
   return null;
 }
+// texto sobre a cor de destaque (botões ativos, botão dourado…): preto ou branco, o que tiver mais contraste com ela
+// (o preto fixo ficava em 4,4:1 sobre o azul do tema «Céu»)
+function avOnAccent(hex){try{const a=hexToRgb(hex).split(',').map(Number);return contrastRatio(a,[13,15,20])>=contrastRatio(a,[255,255,255])?'#0d0f14':'#ffffff';}catch(e){return '#0d0f14';}}
+// fundo dos botões ativos: a cor de destaque, ou — se nem preto nem branco chegarem a 4,6:1 sobre ela (azul médio do «Céu») —
+// a mesma cor um pouco mais escura, só o necessário para o texto branco ficar legível
+function avAccentSolid(hex){
+  try{
+    const a=hexToRgb(hex).split(',').map(Number);
+    if(Math.max(contrastRatio(a,[13,15,20]),contrastRatio(a,[255,255,255]))>=4.6)return hex;
+    const[h,s,l]=hexToHslArr(hex);
+    for(let i=1;i<=30;i++){const c=hslToRgbArr(h,s,Math.max(0,l-i*.01));if(contrastRatio(c,[255,255,255])>=4.6)return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');}
+  }catch(e){}
+  return hex;
+}
+function avSetAccentText(set,hex){const solid=avAccentSolid(hex);set('--accent-solid',solid);set('--on-accent',avOnAccent(solid));}
 function applySkinColors(sp){
   const root=document.documentElement,set=(k,v)=>root.style.setProperty(k,v),rgb=h=>hexToRgb(h);
   set('--bg',sp.bg);set('--panel',sp.panel);set('--card',sp.card);set('--border',sp.border);
@@ -83,7 +92,7 @@ function applySkinColors(sp){
   set('--text',sp.text);set('--text-muted',sp.muted);
   set('--accent',sp.accent);set('--accent-dim',darkenHex(sp.accent,0.65));set('--accent-rgb',rgb(sp.accent));set('--accent-ink',sp.ink);
   try{const[h2,s2,l2]=hexToHslArr(sp.accent);const[r2,g2,b2]=hslToRgbArr(h2+42,s2,l2);set('--accent2-rgb',`${r2},${g2},${b2}`);}catch(e){}
-  set('--red',sp.red);set('--green',sp.green);set('--shadow',sp.shadow);
+  set('--red',sp.red);set('--green',sp.green);set('--shadow',sp.shadow);avSetAccentText(set,sp.accent);
 }
 function applyThemeColors(theme){
   {const sp=avSkinPal(theme);if(sp){applySkinColors(sp);return;}}
@@ -117,19 +126,25 @@ function applyThemeColors(theme){
   const textR=parseInt(c.text.slice(1,3),16);
   const textG=parseInt(c.text.slice(3,5),16);
   const textB=parseInt(c.text.slice(5,7),16);
-  const mix=(t,b)=>Math.round(b+(t-b)*0.6);
-  const mutedR=mix(textR,bgR),mutedG=mix(textG,bgG),mutedB=mix(textB,bgB);
+  // e, se ainda assim não chegar a 4,6:1 contra o fundo, os cartões, os painéis e um painel um pouco mais escuro
+  // (no Clássico claro ficava em 3,8:1 nos painéis), aproxima-se mais do texto até chegar
+  // (inclui um painel um pouco mais escuro e um um pouco mais claro: balões da Aurora, filtros, cartões realçados)
+  const surfaces=[[bgR,bgG,bgB],[cardR,cardG,cardB],[panelR,panelG,panelB],[panelR*.96,panelG*.96,panelB*.96].map(Math.round),[panelR*1.4,panelG*1.4,panelB*1.4].map(v=>Math.min(255,Math.round(v)))];
+  let f=0.6,mutedR,mutedG,mutedB;
+  do{const mix=(t,b)=>Math.round(b+(t-b)*f);mutedR=mix(textR,bgR);mutedG=mix(textG,bgG);mutedB=mix(textB,bgB);f+=0.03;}
+  while(f<0.95&&!surfaces.every(s=>contrastRatio([mutedR,mutedG,mutedB],s)>=4.6));
   root.style.setProperty('--text-muted',`rgb(${mutedR},${mutedG},${mutedB})`);
   // Accent
   root.style.setProperty('--accent',c.accent);
   root.style.setProperty('--accent-dim',darkenHex(c.accent,0.65));
   root.style.setProperty('--accent-rgb',hexToRgb(c.accent));
+  avSetAccentText((k,v)=>root.style.setProperty(k,v),c.accent);
   try{const[h2,s2,l2]=hexToHslArr(c.accent);const[r2,g2,b2]=hslToRgbArr(h2+42,s2,l2);root.style.setProperty('--accent2-rgb',`${r2},${g2},${b2}`);}catch(e){}
   try{root.style.setProperty('--accent-ink',accentInk(c.accent,[[bgR,bgG,bgB],[cardR,cardG,cardB],[panelR,panelG,panelB]]));}catch(e){}
   // Fixed vars
   const isDarkTheme=theme==='dark';
-  root.style.setProperty('--red',isDarkTheme?'#e05252':'#b03020');
-  root.style.setProperty('--green',isDarkTheme?'#4caf82':'#2a8a50');
+  root.style.setProperty('--red',isDarkTheme?'#ea6a6a':'#b03020');   // escuro: um pouco mais claro (4,5:1 também sobre os verdes e vermelhos escuros)
+  root.style.setProperty('--green',isDarkTheme?'#4caf82':'#1d6a3d');
   root.style.setProperty('--shadow',isDarkTheme?'rgba(0,0,0,.5)':'rgba(0,0,0,.15)');
 }
 
@@ -149,13 +164,6 @@ function setTheme(t2){
 }
 
 // ══ SETTINGS COLOR PICKER ══
-function switchSettingsTheme(theme){
-  settingsActiveTheme=theme;
-  setTheme(theme);
-  refreshColorPickers();
-  document.getElementById('s-tab-dark')?.classList.toggle('active',theme==='dark');
-  document.getElementById('s-tab-light')?.classList.toggle('active',theme==='light');
-}
 
 function livePreviewColor(type, value){
   // Just update the preview bar live
@@ -182,18 +190,19 @@ function updatePreviewBar(){
 
 const THEME_PRESETS=[
   {id:'aurora',name:'Aurora',emoji:'🌠',dark:true,bg:'#0a0e1a',accent:'#c9a84c',text:'#e8e4d8'},
-  {id:'meianoite',name:'Meia-noite',emoji:'🌙',dark:true,bg:'#080810',accent:'#4c8caf',text:'#c8d4e0'},
-  {id:'floresta',name:'Floresta',emoji:'🌲',dark:true,bg:'#0a1410',accent:'#4caf82',text:'#d0e0c8'},
-  {id:'oceano',name:'Oceano',emoji:'🌊',dark:true,bg:'#0a1018',accent:'#3a9bc7',text:'#c8dae0'},
-  {id:'porsol',name:'Pôr do sol',emoji:'🌅',dark:true,bg:'#160a0e',accent:'#e08840',text:'#e0d0c8'},
-  {id:'rubi',name:'Rubi',emoji:'💎',dark:true,bg:'#140a0e',accent:'#e05270',text:'#e0c8d0'},
-  {id:'ametista',name:'Ametista',emoji:'🔮',dark:true,bg:'#100a16',accent:'#9b6ec7',text:'#d4c8e0'},
-  {id:'esmeralda',name:'Esmeralda',emoji:'✨',dark:true,bg:'#081410',accent:'#2ec98a',text:'#c8e0d4'},
-  {id:'classico',name:'Clássico Claro',emoji:'☀️',dark:false,bg:'#f0ede8',accent:'#c9a84c',text:'#1e1c1a'},
-  {id:'papel',name:'Papel',emoji:'📄',dark:false,bg:'#faf8f2',accent:'#a0864c',text:'#2a2824'},
-  {id:'menta',name:'Menta',emoji:'🍃',dark:false,bg:'#eef5f0',accent:'#3a9b6e',text:'#1a3020'},
-  {id:'ceu',name:'Céu',emoji:'☁️',dark:false,bg:'#eef2f8',accent:'#4c7caf',text:'#1a2030'},
+  {id:'meianoite',name:'Meia-noite',en:'Midnight',emoji:'🌙',dark:true,bg:'#080810',accent:'#4c8caf',text:'#c8d4e0'},
+  {id:'floresta',name:'Floresta',en:'Forest',emoji:'🌲',dark:true,bg:'#0a1410',accent:'#4caf82',text:'#d0e0c8'},
+  {id:'oceano',name:'Oceano',en:'Ocean',emoji:'🌊',dark:true,bg:'#0a1018',accent:'#3a9bc7',text:'#c8dae0'},
+  {id:'porsol',name:'Pôr do sol',en:'Sunset',emoji:'🌅',dark:true,bg:'#160a0e',accent:'#e08840',text:'#e0d0c8'},
+  {id:'rubi',name:'Rubi',en:'Ruby',emoji:'💎',dark:true,bg:'#140a0e',accent:'#e05270',text:'#e0c8d0'},
+  {id:'ametista',name:'Ametista',en:'Amethyst',emoji:'🔮',dark:true,bg:'#100a16',accent:'#9b6ec7',text:'#d4c8e0'},
+  {id:'esmeralda',name:'Esmeralda',en:'Emerald',emoji:'✨',dark:true,bg:'#081410',accent:'#2ec98a',text:'#c8e0d4'},
+  {id:'classico',name:'Clássico Claro',en:'Classic Light',emoji:'☀️',dark:false,bg:'#f0ede8',accent:'#c9a84c',text:'#1e1c1a'},
+  {id:'papel',name:'Papel',en:'Paper',emoji:'📄',dark:false,bg:'#faf8f2',accent:'#a0864c',text:'#2a2824'},
+  {id:'menta',name:'Menta',en:'Mint',emoji:'🍃',dark:false,bg:'#eef5f0',accent:'#3a9b6e',text:'#1a3020'},
+  {id:'ceu',name:'Céu',en:'Sky',emoji:'☁️',dark:false,bg:'#eef2f8',accent:'#4c7caf',text:'#1a2030'},
 ];
+function themeName(th){return currentLang==='en'&&th.en?th.en:th.name;}
 function applyThemePreset(id){
   const th=THEME_PRESETS.find(t=>t.id===id);
   if(!th)return;
@@ -211,7 +220,7 @@ function applyThemePreset(id){
   refreshColorPickers();
   buildManifest();
   renderThemeGrid();
-  toast((currentLang==='en'?'Theme applied: ':'Tema aplicado: ')+th.emoji+' '+th.name);
+  toast((currentLang==='en'?'Theme applied: ':'Tema aplicado: ')+th.emoji+' '+themeName(th));
 }
 function renderThemeGrid(){
   const grid=document.getElementById('theme-grid');
@@ -221,7 +230,7 @@ function renderThemeGrid(){
     const active=curBg===th.bg.toLowerCase();
     return `<button class="theme-chip${active?' active':''}" data-act="applyThemePreset" data-arg="${esc(th.id)}" style="--tc-bg:${th.bg};--tc-accent:${th.accent}">
       <span class="theme-chip-preview"><span class="theme-chip-dot" style="background:${th.accent}"></span></span>
-      <span class="theme-chip-name">${th.emoji} ${th.name}</span>
+      <span class="theme-chip-name">${th.emoji} ${esc(themeName(th))}</span>
     </button>`;
   }).join('');
 }
@@ -267,26 +276,14 @@ function resetColors(){
 
 // Keep old setAccent as no-op for compatibility
 function setAccent(){}
-function setBg(){}
-function setAccentOld(name,color,dim,rgb){
-  const r=document.documentElement;
-  r.style.setProperty('--accent',color);r.style.setProperty('--accent-dim',dim);r.style.setProperty('--accent-rgb',rgb);
-}
 
 // ══ PROFILE EMOJI ══
 let profileEmoji='😊';
-const PROFILE_EMOJIS=['😊','😎','🤠','🧙','🦊','🐺','🦁','🐯','🦅','🐉','👾','🤖','👨‍💻','👩‍💻','🧑‍🚀','🥷','🦸','🧛','🎭','🔐','⚡','🌟','💎','🔥','🌊','🍀','🎯','🚀','🏆','💫'];
-function openProfilePicker(){
-  const grid=document.getElementById('profile-emoji-grid');
-  grid.innerHTML=PROFILE_EMOJIS.map(e=>`<div class="emoji-opt${e===profileEmoji?' selected':''}" data-act="selectProfileEmoji" data-arg="${esc(e)}">${e}</div>`).join('');
-  document.getElementById('profile-overlay').classList.add('open');
-}
 function selectProfileEmoji(e){
   profileEmoji=e;
 
   document.querySelectorAll('#profile-emoji-grid .emoji-opt').forEach(el=>el.classList.toggle('selected',el.textContent===e));
 }
-function closeProfilePicker(){document.getElementById('profile-overlay').classList.remove('open');}
 
 // ══ ENTRY EMOJI ══
 let entryEmoji='⭐';
@@ -320,9 +317,12 @@ async function exportCSV(){
   if(!await avPlainExportOk('CSV'))return;
   const active=vault.filter(e=>!e.archived);
   const headers=['Name','Category','Username','Password','URL','Notes','Tags'];
+  // Excel/Sheets tratam «=…», «+…», «-…», «@…» como fórmulas: nos campos de texto vão com um ' à frente.
+  // A password fica exatamente como está (alterá-la estragava a importação noutro gestor).
+  const noFx=v=>/^[=+\-@\t\r]/.test(v)?"'"+v:v;
   const rows=active.map(e=>[
-    e.name||'',getCatLabel(e.cat)||'',e.user||'',e.pw||'',e.url||'',
-    (e.notes||'').replace(/\n/g,' '),(e.tags||[]).join(';')
+    noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),e.pw||'',noFx(e.url||''),
+    noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
@@ -340,7 +340,8 @@ function switchSettingsTab(tab){
   if(modal)modal.scrollTop=0;
   if(want==='heranca'){const h=document.getElementById('s-heranca-title');if(h&&modal)setTimeout(()=>h.scrollIntoView({block:'start'}),60);}
 }
-function openSettings(){
+function openSettings(){return avHooked('openSettings',openSettingsCore,this,arguments);}
+function openSettingsCore(){
   try{setTimeout(()=>renderDriveSettings(),60);}catch(e){}
   applySettingsLang();
   switchSettingsTab('geral');
@@ -517,17 +518,4 @@ if(window.matchMedia&&matchMedia('(hover:hover)').matches){
 }
 
 // ══ CONTAGEM ANIMADA DOS NÚMEROS ══
-function animateDashNums(){
-  document.querySelectorAll('#dash-stats .dash-card-num').forEach(el=>{
-    const target=parseInt(el.textContent,10);
-    if(isNaN(target)||target<=0)return;
-    const dur=450,start=performance.now();
-    function step(now){
-      const p=Math.min((now-start)/dur,1);
-      el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
-      if(p<1)requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  });
-}
 

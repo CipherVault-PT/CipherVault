@@ -9,4 +9,5 @@ function avTabsClear(){
   [...Object.keys(AV_TAB_RENDER),'totp',...AV_ASSET_TABS].forEach(t=>{try{avTabDraw(t);}catch(e){}});
   for(const k in AV_ONCE)delete AV_ONCE[k];
 }
-if(typeof lockApp==='function'){const _fl=lockApp;lockApp=function(){const demo=typeof presentationMode!=='undefined'&&presentationMode;const r=_fl.apply(this,arguments);if(!demo)try{avTabsClear();}catch(e){}return r;};}
+avHook('lock','before',ctx=>{ctx.demo=typeof presentationMode!=='undefined'&&presentationMode;});
+avHook('lock','after',ctx=>{if(!ctx.demo)avTabsClear();});

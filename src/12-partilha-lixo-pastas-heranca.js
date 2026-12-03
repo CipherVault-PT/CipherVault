@@ -38,10 +38,15 @@ function buildManifest(){
 
 // ══ PARTILHA POR QR ENCRIPTADO ══
 let shareEntryId=null,pendingSharePayload=null;
-async function deriveShareKey(pw,salt){
+/* Partilha por QR: quem fotografar o QR só fica com a entrada se adivinhar a palavra-passe temporária.
+   CVSHARE2 (v12.7): 600 000 iterações e código gerado pela app (12 caracteres aleatórios). CVSHARE1 (100 000) continua a ler-se. */
+const SHARE_ITER={'CVSHARE1:':100000,'CVSHARE2:':600000};
+async function deriveShareKey(pw,salt,iter){
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),{name:'PBKDF2'},false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter||100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
+// código fácil de ditar: sem letras/números que se confundem (0/O, 1/I/L)
+function shareCode(){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',r=crypto.getRandomValues(new Uint8Array(12));let s='';r.forEach((b,i)=>{s+=(i&&i%4===0?'-':'')+A[b%A.length];});return s;}
 function openShareModal(id){
   shareEntryId=id;
   const en=currentLang==='en';
@@ -58,26 +63,26 @@ function openShareModal(id){
     :'No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a password temporária.';
   document.getElementById('share-step-pw').style.display='block';
   document.getElementById('share-step-qr').style.display='none';
-  document.getElementById('share-pw').value='';
+  document.getElementById('share-pw').value=shareCode();
   document.getElementById('share-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('share-pw').focus(),100);
+  setTimeout(()=>{const i=document.getElementById('share-pw');i.focus();i.select();},100);
 }
 function closeShareModal(){document.getElementById('share-overlay').classList.remove('open');shareEntryId=null;}
 async function generateShareQR(){
   const en=currentLang==='en';
   const pw=document.getElementById('share-pw').value.trim();
-  if(pw.length<4){toast(en?'Password: at least 4 characters.':'Password: mínimo 4 caracteres.');return;}
+  if(pw.length<8){toast(en?'Password: at least 8 characters (the suggested code is best).':'Password: mínimo 8 caracteres (o código sugerido é o melhor).');return;}
   const e=vault.find(v=>v.id===shareEntryId);if(!e)return;
   const lite={name:e.name,user:e.user||'',pw:e.pw||'',url:e.url||'',notes:e.notes||'',tags:e.tags||[],icon:e.icon||'',cat:e.cat||'outro',fields:e.fields||[]};
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const key=await deriveShareKey(pw,salt);
+  const key=await deriveShareKey(pw,salt,SHARE_ITER['CVSHARE2:']);
   let bytes=new TextEncoder().encode(JSON.stringify(lite));
   const gz=await gzipBytes(bytes);if(gz&&gz.length<bytes.length)bytes=gz;
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));
   const packed=new Uint8Array(16+12+ct.length);
   packed.set(salt,0);packed.set(iv,16);packed.set(ct,28);
-  const payload='CVSHARE1:'+await u8ToB64(packed);
+  const payload='CVSHARE2:'+await u8ToB64(packed);
   const m=CVQR.matrix(payload);
   if(!m){toast(en?'Entry too large for a QR (long notes?).':'Entrada demasiado grande para QR (notas longas?).');return;}
   const canvas=document.getElementById('share-canvas');
@@ -116,13 +121,14 @@ async function confirmShareImport(){
   const errEl=document.getElementById('shimport-err');
   if(!pw||!pendingSharePayload)return;
   try{
+    const iter=SHARE_ITER[pendingSharePayload.slice(0,9)];if(!iter)throw new Error('formato');
     const packed=await b64ToU8(pendingSharePayload.slice(9));
     const salt=packed.slice(0,16),iv=packed.slice(16,28),ct=packed.slice(28);
-    const key=await deriveShareKey(pw,salt);
+    const key=await deriveShareKey(pw,salt,iter);
     let dec=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
     if(dec.length>2&&dec[0]===0x1f&&dec[1]===0x8b)dec=await gunzipBytes(dec);
     const lite=JSON.parse(new TextDecoder().decode(dec));
-    const entry={id:Date.now().toString(36),name:lite.name||'...',user:lite.user||'',pw:lite.pw||'',url:lite.url||'',notes:lite.notes||'',tags:lite.tags||[],icon:lite.icon||'',cat:(CATS[lite.cat]||customCats.some(x=>x.key===lite.cat))?lite.cat:'outro',fields:lite.fields||[],createdAt:Date.now(),pwChangedAt:Date.now()};
+    const entry={id:Date.now().toString(36),name:lite.name||'...',user:lite.user||'',pw:lite.pw||'',url:lite.url||'',notes:lite.notes||'',tags:lite.tags||[],icon:typeof lite.icon==='string'?lite.icon.slice(0,16):'',cat:(CATS[lite.cat]||customCats.some(x=>x.key===lite.cat))?lite.cat:'outro',fields:lite.fields||[],createdAt:Date.now(),pwChangedAt:Date.now()};
     vault.push(entry);
     logActivity('add',entry.name,'📥');
     closeShareImport();
@@ -188,7 +194,7 @@ async function scanQrFromFile(ev){
 function handleScannedQr(raw){
   const en=currentLang==='en';
   if(qrScanMode==='share'){
-    if(!raw||!raw.startsWith('CVSHARE1:')){
+    if(!raw||!SHARE_ITER[raw.slice(0,9)]){
       document.getElementById('qrscan-status').textContent=en
         ?'That QR is not a Aurora Vault share. Keep trying or cancel.'
         :'Esse QR não é uma partilha Aurora Vault. Tenta outro ou cancela.';
@@ -356,11 +362,6 @@ function folderPathLabel(id,arr,rootLabel){
   if(!p.length)return root;
   return p.map(f=>`${f.icon||'📁'} ${f.name}`).join(' / ');
 }
-function isDescendantFolder(candidateId,ancestorId){
-  let cur=folderById(candidateId),guard=0;
-  while(cur&&guard++<50){if(cur.id===ancestorId)return true;cur=cur.parentId?folderById(cur.parentId):null;}
-  return false;
-}
 function folderDirectCounts(id,arr,items){
   const list=arr||docFolders,its=items||documents;
   return{
@@ -492,11 +493,6 @@ function confirmMoveDoc(folderId){
 }
 
 // ══ MENU DA BARRA DE TOPO (telemóvel) ══
-function toggleTopMenu(ev){
-  if(ev)ev.stopPropagation();
-  const m=document.getElementById('tb-secondary');
-  if(m)m.classList.toggle('open');
-}
 function closeTopMenu(){
   const m=document.getElementById('tb-secondary');
   if(m)m.classList.remove('open');
@@ -1295,55 +1291,4 @@ document.addEventListener('keydown',e=>{
 });
 
 // ══ PARTICLES ══
-function launchParticles(){
-  const canvas=document.getElementById('particles-canvas');
-  canvas.style.display='block';
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  const ctx=canvas.getContext('2d');
-  const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#c9a84c';
-  const particles=[];
-  const cx=canvas.width/2,cy=canvas.height/2;
-  for(let i=0;i<80;i++){
-    const angle=Math.random()*Math.PI*2;
-    const speed=(Math.random()*4+2);
-    particles.push({
-      x:cx,y:cy,
-      vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-2,
-      size:Math.random()*5+2,
-      alpha:1,life:Math.random()*40+40,
-      color:Math.random()>0.5?accent:'#ffffff',
-      shape:Math.random()>0.5?'circle':'star'
-    });
-  }
-  let frame=0;
-  function draw(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    let alive=false;
-    particles.forEach(p=>{
-      if(p.life<=0)return;
-      alive=true;
-      p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;
-      p.life--;p.alpha=p.life/80;
-      ctx.save();ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;
-      if(p.shape==='star'){
-        ctx.beginPath();
-        for(let s=0;s<5;s++){
-          const a=((s*72)-90)*(Math.PI/180);
-          const a2=((s*72+36)-90)*(Math.PI/180);
-          if(s===0)ctx.moveTo(p.x+p.size*Math.cos(a),p.y+p.size*Math.sin(a));
-          else ctx.lineTo(p.x+p.size*Math.cos(a),p.y+p.size*Math.sin(a));
-          ctx.lineTo(p.x+(p.size/2)*Math.cos(a2),p.y+(p.size/2)*Math.sin(a2));
-        }
-        ctx.closePath();ctx.fill();
-      }else{
-        ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
-      }
-      ctx.restore();
-    });
-    frame++;
-    if(alive&&frame<120)requestAnimationFrame(draw);
-    else{ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';}
-  }
-  draw();
-}
 

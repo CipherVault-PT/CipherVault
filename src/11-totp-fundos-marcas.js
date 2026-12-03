@@ -1015,8 +1015,8 @@ function renderCatManager(){
   list.innerHTML=customCats.map(cu=>{
     const count=vault.filter(e=>e.cat===cu.key).length;
     return `<div class="catmgr-row">
-      <span class="catmgr-dot" style="background:${cu.color}"></span>
-      <span style="font-size:1rem">${cu.icon}</span>
+      <span class="catmgr-dot" style="background:${avSafeColor(cu.color,'#888888')}"></span>
+      <span style="font-size:1rem">${avSafeIcon(cu.icon||'📁')}</span>
       <span style="flex:1;color:var(--text)">${esc(cu.name)}</span>
       <span style="color:var(--text-muted);font-size:.68rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
       <button class="card-btn danger" data-act="deleteCustomCat" data-arg="${esc(cu.key)}" style="padding:5px 9px">✕</button>
@@ -1137,7 +1137,6 @@ window.addEventListener('appinstalled',()=>{
 });
 
 // (Packs de tema antigos removidos — substituídos pelos Temas Predefinidos)
-function renderPackChips(){}
 
 // ══ MODO PRIVACIDADE ══
 let privacyOn=false;
@@ -1171,10 +1170,6 @@ function togglePrivacy(){
 // ══ BLOQUEAR AO MINIMIZAR ══
 let lockHideOn=false,lockHideTimer=null;
 try{lockHideOn=localStorage.getItem('cv_lockhide')==='1';}catch(e){}
-function setLockHide(v){
-  lockHideOn=!!v;
-  try{localStorage.setItem('cv_lockhide',lockHideOn?'1':'0');}catch(e){}
-}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     if(masterKey&&!presentationMode)document.body.classList.add('bg-blur');
