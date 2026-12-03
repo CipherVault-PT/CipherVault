@@ -1152,6 +1152,7 @@ function aurUILang(){
   set('#aurora-input','placeholder',en?'Ask me anything about your vault…':'Pede-me qualquer coisa do cofre…');
   const T=[['.a-hbtn[data-k="reset"]',en?'New conversation':'Nova conversa'],['.a-hbtn[data-k="min"]',en?'Minimise':'Minimizar'],['.a-hbtn[data-k="close"]',en?'Close':'Fechar'],['#aurora-send',en?'Send':'Enviar'],['#aurora-fab',en?'Open Aurora AI':'Abrir a Aurora AI']];
   T.forEach(([sel,t])=>{const el=document.querySelector(sel);if(el){el.title=t;el.setAttribute('aria-label',t);}});
+  const log=document.getElementById('aurora-msgs');if(log)log.setAttribute('aria-label',en?'Conversation with Aurora':'Conversa com a Aurora');
 }
 function auroraOpen(){
   if(typeof masterKey==='undefined'||!masterKey){if(typeof toast==='function')toast(aurAppLang()==='en'?'Unlock the vault first.':'Desbloqueia o cofre primeiro.');return;}

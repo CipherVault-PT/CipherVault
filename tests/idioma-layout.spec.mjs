@@ -20,6 +20,7 @@ test.describe('Idioma e disposição', () => {
         search: a('#tb-search-btn').getAttribute('aria-label'),
         logo: a('.topbar-logo').getAttribute('aria-label'),
         aurora: a('#aurora-input') ? a('#aurora-input').placeholder : 'Ask me anything about your vault…',
+        auroraLog: a('#aurora-msgs') ? a('#aurora-msgs').getAttribute('aria-label') : 'Conversation with Aurora',
         name: a('#s-name-input').placeholder,
         themes, presets,
       };
@@ -28,6 +29,7 @@ test.describe('Idioma e disposição', () => {
     expect(r.search).toBe('Search');
     expect(r.logo).toBe('Go to the dashboard');
     expect(r.aurora).toMatch(/^Ask me/);
+    expect(r.auroraLog).toBe('Conversation with Aurora');
     expect(r.name).toBe('Your name');
     expect(r.themes).not.toMatch(/Clássico|Céu|Floresta|Meia-noite/);
     expect(r.presets).toEqual(expect.arrayContaining(['Gym', 'Health insurance']));
