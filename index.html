@@ -16,12 +16,12 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="12.7">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='12.7' -->
+<meta name="app-version" content="12.8">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='12.8' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=12.7"></script>
-<link rel="stylesheet" href="styles.css?v=12.7">
-<link rel="stylesheet" href="skin.css?v=12.7">
+<script src="js/skin-boot.js?v=12.8"></script>
+<link rel="stylesheet" href="styles.css?v=12.8">
+<link rel="stylesheet" href="skin.css?v=12.8">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -380,8 +380,8 @@
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong>Carlos Silva</strong></span>
-      <span style="color:var(--border)">·</span>
-      <span>Aurora Vault © 2026 · v12.7</span>
+      <span style="color:var(--text-muted)" aria-hidden="true">·</span>
+      <span>Aurora Vault © 2026 · v12.8</span>
     </div>
   </div>
 </div>
@@ -793,8 +793,8 @@
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
-      <span style="color:var(--border)">·</span>
-      <span>Aurora Vault © 2026 · v12.7</span>
+      <span style="color:var(--text-muted)" aria-hidden="true">·</span>
+      <span>Aurora Vault © 2026 · v12.8</span>
     </div>
   </div>
   </div>
@@ -1109,6 +1109,7 @@
         <button class="timeout-btn" id="to-30" data-act="setTimeout2" data-args='[30]'>30 min</button>
         <button class="timeout-btn" id="to-0" data-act="setTimeout2" data-args='[0]'>∞ Nunca</button>
       </div>
+      <div class="av-set-row av-app-only" style="margin-top:14px"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes.</small></div><div class="av-seg"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
     </div>
 
     <div class="settings-section">
@@ -1909,8 +1910,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv" style="position:fixed;top:-999px;left:-999px;opacity:0;width:1px;height:1px">
 <div class="toast" id="toast"></div>
-<script src="js/actions.js?v=12.7"></script>
-<script src="js/crypto.js?v=12.7"></script>
-<script src="app.js?v=12.7"></script>
+<script src="js/actions.js?v=12.8"></script>
+<script src="js/crypto.js?v=12.8"></script>
+<script src="app.js?v=12.8"></script>
 </body>
 </html>

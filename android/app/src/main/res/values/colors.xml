@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- o mesmo fundo escuro da app: sem clarão branco ao abrir -->
+    <color name="av_background">#0A0E1A</color>
+    <color name="av_gold">#C9A84C</color>
+</resources>

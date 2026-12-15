@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ícone temático (Android 13+): o escudo «AV» numa só cor, na mesma zona segura do ícone adaptativo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="17.08" android:translateY="17.61" android:scaleX="0.5274" android:scaleY="0.5274">
+        <path android:pathData="M70,26 L104,40 V70 C104,92 89,106 70,112 C51,106 36,92 36,70 V40 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.8" android:strokeLineJoin="round" />
+        <path android:pathData="M52,82 L60,52 L68,82" android:strokeColor="#FFFFFFFF" android:strokeWidth="5.4" android:strokeLineJoin="round" android:strokeLineCap="round" />
+        <path android:pathData="M55.5,71 H64.5" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" />
+        <path android:pathData="M72,52 L80,82 L88,52" android:strokeColor="#FFFFFFFF" android:strokeWidth="5.4" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+</vector>

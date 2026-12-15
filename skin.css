@@ -287,7 +287,7 @@ html[data-theme="light"] .sk-joia::after{background:radial-gradient(circle,rgba(
 
 /* telemóveis mais baixos: o ecrã de entrada cabe todo, sem deslizar (joia e espaços medidos pela altura) */
 @media(max-width:860px) and (max-height:780px){
-  html.sk-new #lock-screen.aurora .login-nav{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+  html.sk-new #lock-screen.aurora .login-nav{padding-top:calc(var(--sa-top) + 6px)}
   html.sk-new #lock-screen.aurora .lc-left{padding-top:2px}
   html.sk-new .sk-art{gap:6px}
   .sk-joia{width:min(250px,62vw,30vh)}
@@ -310,7 +310,10 @@ html[data-skin="nordico"]{--sk-bar-rgb:14,26,23}
 html[data-skin="nordico"][data-theme="light"]{--sk-bar-rgb:243,241,234}
 html.sk-new .topbar-logo{font-weight:500;letter-spacing:5px;font-size:1.15rem;background:var(--sk-foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 html.sk-new .topbar-actions button{font-size:.66rem;letter-spacing:1.5px;font-weight:500;border-radius:var(--sk-pill)}
-html.sk-new .tb-add-main{background:var(--sk-gold)!important;color:var(--sk-on-gold)!important;border:0!important}
+/* «＋ Adicionar» e a seta ▾ formam uma só peça na cor do estilo (antes o botão tinha uma cor e a seta outra, dentro de uma caixa) */
+html.sk-new .tb-add{background:var(--sk-gold);border:0;box-shadow:0 8px 20px -12px rgba(0,0,0,.6)}
+html.sk-new .tb-add button{color:var(--sk-on-gold)!important}
+html.sk-new .tb-add .tb-add-chev{border-left:1px solid color-mix(in srgb,var(--sk-on-gold) 24%,transparent)!important}
 html.sk-new .search-wrap input{border-radius:var(--sk-pill);font-size:.84rem}
 html.sk-new .tab-btn{font-size:0;letter-spacing:0;display:inline-flex;align-items:center;gap:10px}
 html.sk-new .tab-btn>span{font-size:.7rem;letter-spacing:2.5px;font-weight:500}
@@ -341,8 +344,8 @@ html.sk-new .subtab-btn.active{background:transparent;border-color:var(--sk-line
 .sk-bnav{display:none}
 @media(max-width:768px){
   html.sk-new #app>.tabs{display:none}
-  html.sk-new body.av-app-on #app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-  html.sk-new .sk-bnav{position:fixed;left:0;right:0;bottom:0;z-index:130;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;height:calc(70px + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--border)}
+  html.sk-new body.av-app-on #app{padding-bottom:calc(76px + var(--sa-bottom))}
+  html.sk-new .sk-bnav{position:fixed;left:0;right:0;bottom:0;z-index:130;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;height:calc(70px + var(--sa-bottom));padding:0 4px var(--sa-bottom);background:var(--bg);border-top:1px solid var(--border)}
   html.sk-new .sk-bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;border:0;background:none;color:var(--text-muted);font:500 .58rem/1 var(--f-body);letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
   html.sk-new .sk-bn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
   html.sk-new .sk-bn.on{color:var(--accent-ink)}
@@ -351,13 +354,13 @@ html.sk-new .subtab-btn.active{background:transparent;border-color:var(--sk-line
   html.sk-new .sk-bn-aur svg{width:23px;height:23px;fill:none;stroke:#d9ccff;stroke-width:1.6;stroke-linejoin:round}
   html[data-theme="light"].sk-new .sk-bn-aur svg{stroke:#6b4fe0}
   html.sk-new #aurora-fab{display:none!important}
-  html.sk-new body.av-app-on #av-fab-add{bottom:calc(env(safe-area-inset-bottom,0px) + 86px);background:var(--sk-gold);color:var(--sk-on-gold);border:0;width:54px;height:54px;font-size:1.7rem}
-  html.sk-new .clipboard-toast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
-  html.sk-new .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+  html.sk-new body.av-app-on #av-fab-add{bottom:calc(var(--sa-bottom) + 86px);background:var(--sk-gold);color:var(--sk-on-gold);border:0;width:54px;height:54px;font-size:1.7rem}
+  html.sk-new .clipboard-toast{bottom:calc(var(--sa-bottom) + 92px)}
+  html.sk-new .toast{bottom:calc(var(--sa-bottom) + 150px)}
 }
 /* «Mais» (telemóvel) */
 .sk-more{align-items:flex-end!important}
-.sk-more .sk-more-sheet{width:100%;max-width:560px;border-radius:var(--sk-r2) var(--sk-r2) 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--border);border-bottom:0}
+.sk-more .sk-more-sheet{width:100%;max-width:560px;border-radius:var(--sk-r2) var(--sk-r2) 0 0;padding:22px 18px calc(18px + var(--sa-bottom));background:var(--panel);border:1px solid var(--border);border-bottom:0}
 .sk-more-h{font-family:var(--f-display);font-size:1.5rem;margin-bottom:14px;color:var(--text)}
 .sk-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .sk-more-2{padding-top:10px;border-top:1px solid var(--border)}
@@ -434,9 +437,9 @@ html[data-skin="safira"] .sk-brand span{font-weight:400;letter-spacing:9px}
 html[data-skin="safira"] .modal-title,html[data-skin="safira"] .t2-lock-title,html[data-skin="safira"] .sk-more-h{letter-spacing:.8px}
 html[data-skin="safira"] .totp-code{font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:5px}
 /* botões principais com os cantos cortados, como uma pedra lapidada */
-html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add-main,#t2-bio-btn,#t2-setup-btn){clip-path:polygon(var(--sk-ch) 0,calc(100% - var(--sk-ch)) 0,100% var(--sk-ch),100% calc(100% - var(--sk-ch)),calc(100% - var(--sk-ch)) 100%,var(--sk-ch) 100%,0 calc(100% - var(--sk-ch)),0 var(--sk-ch));box-shadow:none}
-html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add-main,#t2-bio-btn,#t2-setup-btn):focus-visible{outline:2px solid var(--sk-on-gold);outline-offset:-5px}
-html[data-skin="safira"] .btn-gold,html[data-skin="safira"] .tb-add-main{--sk-ch:7px}
+html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add,#t2-bio-btn,#t2-setup-btn){clip-path:polygon(var(--sk-ch) 0,calc(100% - var(--sk-ch)) 0,100% var(--sk-ch),100% calc(100% - var(--sk-ch)),calc(100% - var(--sk-ch)) 100%,var(--sk-ch) 100%,0 calc(100% - var(--sk-ch)),0 var(--sk-ch));box-shadow:none}
+html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add-main,.tb-add-chev,#t2-bio-btn,#t2-setup-btn):focus-visible{outline:2px solid var(--sk-on-gold);outline-offset:-5px}
+html[data-skin="safira"] .btn-gold,html[data-skin="safira"] .tb-add{--sk-ch:7px}
 html[data-skin="safira"] #lock-screen .lock-choice.gold .lock-choice-sub{color:rgba(10,16,36,.74)}
 html[data-skin="safira"][data-theme="light"] #lock-screen .lock-choice.gold .lock-choice-sub{color:rgba(255,255,255,.9)}
 @media(max-width:768px){html[data-skin="safira"] body.av-app-on #av-fab-add{border-radius:0;box-shadow:none;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}}
@@ -547,7 +550,7 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:ca
 
 /* folha de detalhes (de baixo no telemóvel; janela ao centro no computador) */
 .avn-sheet-ov{align-items:flex-end!important}
-.avn-sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:calc(var(--sk-r2) + 20px) calc(var(--sk-r2) + 20px) 0 0;padding:12px 22px calc(18px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--border);border-bottom:0}
+.avn-sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:calc(var(--sk-r2) + 20px) calc(var(--sk-r2) + 20px) 0 0;padding:12px 22px calc(18px + var(--sa-bottom));background:var(--panel);border:1px solid var(--border);border-bottom:0}
 @media(min-width:769px){.avn-sheet-ov{align-items:center!important}.avn-sheet{border-radius:calc(var(--sk-r2) + 18px);border-bottom:1px solid var(--border);max-width:460px}.avn-grab{display:none}}
 .avn-grab{width:40px;height:4px;border-radius:4px;background:var(--border);margin:0 auto 14px}
 .avn-sh-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -569,3 +572,7 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:ca
 .avn-a{min-height:42px;border-radius:var(--sk-r);border:1px solid var(--border);background:transparent;color:var(--text);font:500 .8rem var(--f-body);cursor:pointer;padding:0 6px}
 .avn-a:hover{border-color:rgba(var(--accent-rgb),.45)}
 .avn-a[data-arg="deleteEntry"]{color:var(--red)}
+/* botões ao lado dos campos (👤, Gerar, ⚙, 🌐), ícone da entrada e tempos de bloqueio com os mesmos cantos dos campos
+   (no Nórdico os campos são arredondados e estes botões ficavam quadrados) */
+html.sk-new :is(.pw-gen-btn,.timeout-btn,#f-icon-btn){border-radius:var(--sk-pill)}
+html.sk-new #f-icon-preview{border-radius:var(--sk-pill)!important}

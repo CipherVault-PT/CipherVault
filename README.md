@@ -34,7 +34,10 @@ App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.g
 | `vendor/tesseract-5.1.1/` | OCR (ler validades e documentos em fotos), com os dicionários PT e EN — só descarregado quando se usa |
 | `vendor/pdfjs-3.11.174/` | Leitura de PDFs anexados — só descarregado quando se usa |
 | `vendor/fonts/` | Fontes Playfair Display, JetBrains Mono, Marcellus, Jost, Bodoni Moda, Inter, Fraunces e Manrope (licença OFL) — cada estilo só descarrega as suas |
-| `tests/` | Testes automáticos (Playwright) |
+| `tests/` | Testes automáticos (Playwright); `tests/android/smoke.mjs` corre no emulador Android do GitHub |
+| `android/` | App Android (Capacitor): `MainActivity` (sem capturas, botão «voltar») e `AuroraNativePlugin` (impressão digital e PIN com chaves no chip do telemóvel, ficheiros, notificações, Google Drive, atualizações) |
+| `src/30-app-android.js` | Liga a app web ao Android — só corre dentro do APK (`avIsApp()`) |
+| `capacitor.config.json`, `scripts/build-android-web.mjs`, `scripts/android-icons.mjs` | Configuração do Capacitor, cópia da app web para o APK e ícones gerados a partir do SVG |
 
 Não há passo de compilação: os ficheiros são publicados tal como estão.
 
@@ -64,6 +67,21 @@ Mudar o número (ex.: `10.0` → `10.1`) **em todos estes sítios**, senão os t
 2. `src/01-estado-idiomas.js` — `const APP_VERSION` (e depois `npm run build`).
 
 O teste `tests/version.spec.mjs` falha se algum ficar esquecido.
+
+## App Android (APK)
+
+A mesma app, dentro de um APK feito com o [Capacitor](https://capacitorjs.com). O GitHub compila-a, testa-a num emulador
+(Android 14) e, quando a versão muda no `main`, publica `AuroraVault-<versão>.apk` nos **Releases**. A app instalada vê lá
+as versões novas e atualiza com um toque (o Android confirma que a assinatura é a mesma).
+
+- **Assinatura:** o segredo `ANDROID_KEYSTORE_PASSWORD` (Settings → Secrets and variables → Actions), com 20+ caracteres
+  aleatórios guardados no próprio cofre. No primeiro build do `main` o GitHub cria `android/keystore/release.p12`
+  (cifrada com esse segredo) e as impressões digitais em `android/keystore/FINGERPRINTS.txt`. Sem o segredo, o APK é
+  compilado e testado mas não é publicado. **Não perder a palavra-passe:** sem ela não há atualizações.
+- **Google Drive no Android:** precisa de uma credencial OAuth do tipo **Android** no mesmo projeto da Google Cloud da
+  credencial web, com o pacote `pt.ciphervault.auroravault` e o SHA-1 de `FINGERPRINTS.txt`.
+- **Compilar no computador:** `node scripts/build-android-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug`
+  (precisa do Android SDK e do Java 21).
 
 ## Código novo: sem `onclick` no HTML
 

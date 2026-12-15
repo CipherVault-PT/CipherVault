@@ -9,7 +9,9 @@ const SEED = () => {
     { id: 's', name: 'Santander', cat: 'banco', user: '123456', pw: '1234', url: 'santander.pt', createdAt: Date.now() - 20 * day },
     { id: 'f', name: 'Facebook', cat: 'social', user: 'carlitos', pw: 'fb-pass-99!Zq', url: 'facebook.com', createdAt: Date.now() - 10 * day },
     { id: 'w', name: 'Intranet Empresa', cat: 'trabalho', user: 'c.silva', pw: 'Tr@b-2026-xyz', createdAt: Date.now() - 5 * day });
-  documents.push({ id: 'd', title: 'Cartão de Cidadão', cat: 'pessoal', expiry: iso(20) }, { id: 'd2', title: 'Escritura da casa', cat: 'casa' },
+  // expira em breve e ainda este ano (em dezembro, «daqui a 20 dias» já era no ano seguinte e «expiram este ano» falhava)
+  const soon = Math.min(20, Math.round((new Date(new Date().getFullYear(), 11, 31) - new Date(new Date().toDateString())) / day));
+  documents.push({ id: 'd', title: 'Cartão de Cidadão', cat: 'pessoal', expiry: iso(soon) }, { id: 'd2', title: 'Escritura da casa', cat: 'casa' },
     { id: 'd3', title: 'Livrete', cat: 'outro', folderId: 'fc' });
   docFolders.push({ id: 'fc', name: 'Carro' });
   bankCards.push({ id: 'b', bank: 'CGD', number: '4111111111111111', expiry: '12/28', pin: '4321', cvv: '987' });
@@ -60,7 +62,7 @@ const CASES = [
   ['diz-me o pin do meu cartão', /PIN do cartão CGD/],
   ['qual o cvv do cartão', /CVV do cartão CGD/],
   // documentos e validades
-  ['quando expira o meu cartão de cidadão', /expira a[\s\S]*em 20 dias/],
+  ['quando expira o meu cartão de cidadão', /expira a[\s\S]*(em \d+ dias|amanhã|hoje)/],
   ['que documentos tenho da casa', /Escritura da casa/],
   ['documentos do carro', /Livrete/],
   ['tenho documentos sobre o barco?', /Não encontrei documentos sobre/],

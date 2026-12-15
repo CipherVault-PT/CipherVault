@@ -176,6 +176,8 @@ async function exportPDF(){
 </div>
 </body></html>`;
 
+  // app Android: abre logo a impressão do Android («Guardar como PDF»), sem ficheiro intermédio nas Transferências
+  if(avIsApp()){avMarkExternal(10*60e3);avNative('printHtml',{html,name:'Aurora Vault'}).catch(()=>toast(currentLang==='en'?'Printing isn’t available.':'Impressão indisponível.'));return;}
   downloadBlob(new Blob([html],{type:'text/html;charset=utf-8'}),`ciphervault_${userName.replace(/[\s\\/:*?"<>|]+/g,'_')}_${now.toISOString().slice(0,10)}.html`);
   toast(currentLang==='en'?'PDF ready! Open in browser → Print → Save as PDF':'PDF pronto! Abre no browser → Imprimir → Guardar como PDF');
 }
@@ -364,8 +366,8 @@ function docNoPreview(ext,en){
     <div class="dnp-icon">${icon}</div>
     <div class="dnp-title">${en?'Preview not available':'Pré-visualização indisponível'}</div>
     <div class="dnp-text">${en
-      ?`Files of type <b>.${esc(ext)}</b> can't be shown in the browser. Download it to open with the right app.`
-      :`Ficheiros do tipo <b>.${esc(ext)}</b> não podem ser mostrados no browser. Transfere-o para abrir na app certa.`}</div>
+      ?`Files of type <b>.${esc(ext)}</b> can't be shown here. Download it to open with the right app.`
+      :`Ficheiros do tipo <b>.${esc(ext)}</b> não podem ser mostrados aqui. Transfere-o para abrir na app certa.`}</div>
     <button class="btn btn-gold" data-act="downloadDocFromPreview" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       ${en?'Download':'Transferir'}

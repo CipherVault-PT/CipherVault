@@ -565,7 +565,7 @@ try{applyPrivacy();}catch(e){}
 
 // ══ PWA ══
 try{buildManifest();}catch(e){console.warn('buildManifest:',e);}
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator&&!avIsApp()){   // na app Android os ficheiros já vêm dentro do APK
   const hadController=!!navigator.serviceWorker.controller;
   let swReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{

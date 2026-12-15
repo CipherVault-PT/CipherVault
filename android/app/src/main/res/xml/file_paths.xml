@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- só estas pastas privadas podem ser entregues a outras apps (anexo aberto noutra app, instalador da atualização) -->
+<paths>
+    <cache-path name="view" path="view/" />
+    <cache-path name="updates" path="updates/" />
+</paths>

@@ -1,0 +1,17 @@
+{
+  "appId": "pt.ciphervault.auroravault",
+  "appName": "Aurora Vault",
+  "webDir": "dist-android",
+  "backgroundColor": "#0a0e1a",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "initialFocus": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
+  }
+}

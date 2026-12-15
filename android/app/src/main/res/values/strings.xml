@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Aurora Vault</string>
+    <string name="title_activity_main">Aurora Vault</string>
+    <string name="package_name">pt.ciphervault.auroravault</string>
+    <string name="custom_url_scheme">pt.ciphervault.auroravault</string>
+    <string name="notif_channel">Avisos de validades e renovações</string>
+    <string name="notif_public_title">Aurora Vault</string>
+    <string name="notif_public_text">Tens um aviso novo — abre a app para ver.</string>
+</resources>

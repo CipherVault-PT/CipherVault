@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ecrã de arranque no Android 10 e 11 (do 12 em diante é o próprio sistema que o desenha com o ícone) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/av_background" />
+    <item android:width="120dp" android:height="120dp" android:gravity="center" android:drawable="@mipmap/ic_launcher" />
+</layer-list>

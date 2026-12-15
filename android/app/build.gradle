@@ -1,0 +1,77 @@
+apply plugin: 'com.android.application'
+
+// A versão do APK é a mesma da app web (APP_VERSION em src/01-estado-idiomas.js): 12.7 → versionCode 120700
+def avVersionName = {
+    def m = (rootProject.file('../src/01-estado-idiomas.js').text =~ /const APP_VERSION='([\d.]+)'/)
+    if (!m.find()) throw new GradleException('APP_VERSION não encontrado em src/01-estado-idiomas.js')
+    return m.group(1)
+}()
+def avVersionCode = {
+    def p = avVersionName.tokenize('.').collect { it as int }
+    while (p.size() < 3) p << 0
+    return p[0] * 10000 + p[1] * 100 + p[2]
+}()
+
+// Assinatura: só no GitHub (variáveis do workflow). Sem elas sai um APK por assinar — serve para testar, não para instalar.
+def avKeystore = System.getenv('AV_KEYSTORE_FILE')
+
+android {
+    namespace = "pt.ciphervault.auroravault"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "pt.ciphervault.auroravault"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode avVersionCode
+        versionName avVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (avKeystore) {
+                storeFile file(avKeystore)
+                storePassword System.getenv('AV_KEYSTORE_PASSWORD')
+                keyAlias 'aurora'
+                keyPassword System.getenv('AV_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (avKeystore) signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    // sem metadados de dependências escondidos dentro do APK
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+repositories {
+    flatDir {
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.biometric:biometric:$androidxBiometricVersion"
+    implementation "com.google.android.gms:play-services-auth:$playServicesAuthVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
