@@ -2271,3 +2271,5 @@ html[data-theme="light"] .cat-item.active .cat-count{background:rgba(var(--accen
 html[data-theme="light"] .doc-expiry-badge.soon{background:rgba(var(--accent-rgb),.1);color:color-mix(in srgb,var(--accent-ink) 78%,#000)}
 html[data-theme="light"] .doc-expiry-badge.expired{color:color-mix(in srgb,var(--red) 82%,#000)}
 html[data-theme="light"] .doc-expiry-badge.ok{color:color-mix(in srgb,var(--green) 82%,#000)}
+/* app Android: a autorização da Drive é do próprio Android — sem guia de credencial própria nem avisos sobre ela */
+html.av-app #drive-quick :is(.dq-guide,.dq-ok,.dq-warn){display:none!important}

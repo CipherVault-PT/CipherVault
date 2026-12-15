@@ -143,6 +143,10 @@ function avAppSheet(){
   if(!avIsApp())return;
   const en=()=>avEn();
 
+  // Google Drive: no Android quem autoriza é o próprio Android (credencial «Android» da Google Cloud); a credencial web
+  // não serve para nada aqui, mas a app conta com uma para ligar a Drive — fica a do Aurora Vault, sem pedir para colar
+  try{if(!dCfg('cid'))dCfg('cid',AV_BUILTIN_CID);}catch(e){}
+
   // estado inicial (versão, capturas)
   avNative('info').then(r=>{AV_APP.secure=r.secure!==false;AV_APP.version=r.versionName||null;avAppRenderSecure();}).catch(()=>{});
 

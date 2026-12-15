@@ -114,7 +114,7 @@ function avDriveTidy(){
   show('drive-link-btn',!fid);
   show('drive-toggle-btn',!!fid);
   show('drive-hist-btn',!!fid);
-  show('drive-forget-btn',!!(cid||fid));
+  show('drive-forget-btn',!!(fid||(cid&&!avIsApp())));   // na app Android a credencial vem preenchida: «Esquecer» só depois de ligar
   if(guide&&!guide._avx){guide._avx=1;guide.addEventListener('toggle',avDriveTidy);}
 }
 (function(){
