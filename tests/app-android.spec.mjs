@@ -236,6 +236,22 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await expect(page.locator('#toast')).toContainText('credencial «Android»');
   });
 
+  test('Google Drive na app: sem colar credencial — «usar ficheiro existente» vai logo à Drive', async ({ page }) => {
+    await page.route('https://www.googleapis.com/drive/v3/files**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ files: [] }) }));
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { openSettings(); switchSettingsTab('dados'); });
+    expect(await page.evaluate(() => dCfg('cid'))).toBe(await page.evaluate(() => AV_BUILTIN_CID));
+    await expect(page.locator('#dq-go')).toBeVisible();                 // «Ligar a minha Google Drive»
+    await expect(page.locator('#drive-quick .dq-guide')).toBeHidden();  // sem guia de credencial própria
+    await expect(page.locator('#drive-cid')).toBeHidden();
+    await expect(page.locator('#drive-forget-btn')).toBeHidden();
+    await page.evaluate(() => driveOpenLinkPicker());
+    await expect(page.locator('#drive-link-list')).toContainText(/Não foi encontrado|ciphervault/);
+    expect((await calls(page, 'driveToken')).length).toBeGreaterThan(0);
+    await expect(page.locator('#toast')).not.toContainText('Cola a credencial');
+  });
+
   test('versão nova: aviso e instalação pelo Android', async ({ page }) => {
     await openApp(page);
     await createVault(page);

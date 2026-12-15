@@ -41,9 +41,13 @@ page = await webview.page();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { timeout: 60_000 });
-await page.evaluate(() => { try { localStorage.setItem('cv_welcomed', '1'); localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); } catch (e) {} });
-await page.reload();
-await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { timeout: 60_000 });
+// sem recarregar a página: o emulador do GitHub desenha por software e ia abaixo quando o céu animado (WebGL) recomeçava.
+// Fecham-se as boas-vindas e desligam-se as animações pela própria app (num telemóvel real nada disto é preciso).
+await page.evaluate(() => {
+  try { localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); } catch (e) {}
+  try { skipWelcome(); } catch (e) {}
+  try { setMotion('desligado'); } catch (e) {}
+});
 await sleep(1500);
 
 const base = await page.evaluate(async () => ({

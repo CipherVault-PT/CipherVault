@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='12.8';
+const APP_VERSION='12.9';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -14415,7 +14415,7 @@ function avDriveTidy(){
   show('drive-link-btn',!fid);
   show('drive-toggle-btn',!!fid);
   show('drive-hist-btn',!!fid);
-  show('drive-forget-btn',!!(cid||fid));
+  show('drive-forget-btn',!!(fid||(cid&&!avIsApp())));   // na app Android a credencial vem preenchida: «Esquecer» só depois de ligar
   if(guide&&!guide._avx){guide._avx=1;guide.addEventListener('toggle',avDriveTidy);}
 }
 (function(){
@@ -15550,6 +15550,10 @@ function avAppSheet(){
 (function(){
   if(!avIsApp())return;
   const en=()=>avEn();
+
+  // Google Drive: no Android quem autoriza é o próprio Android (credencial «Android» da Google Cloud); a credencial web
+  // não serve para nada aqui, mas a app conta com uma para ligar a Drive — fica a do Aurora Vault, sem pedir para colar
+  try{if(!dCfg('cid'))dCfg('cid',AV_BUILTIN_CID);}catch(e){}
 
   // estado inicial (versão, capturas)
   avNative('info').then(r=>{AV_APP.secure=r.secure!==false;AV_APP.version=r.versionName||null;avAppRenderSecure();}).catch(()=>{});
