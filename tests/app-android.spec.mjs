@@ -112,9 +112,28 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
     await expect(page.locator('#s-secure-on')).toBeVisible();
     await expect(page.locator('#s-secure-on')).toHaveClass(/\bon\b/);
+    // desligar pede que confirmes quem és: cancelar deixa tudo como estava
     await page.locator('#s-secure-off').click();
-    expect((await calls(page, 'setSecure')).at(-1)).toEqual({ on: false });
+    await expect(page.locator('#av-auth.open')).toBeVisible();
+    await page.locator('#av-auth .av-auth-x').click();
+    await expect(page.locator('#s-secure-on')).toHaveClass(/\bon\b/);
+    expect((await calls(page, 'setSecure')).length).toBe(0);
+    // palavra-passe errada não passa; a certa desliga
+    await page.locator('#s-secure-off').click();
+    await page.locator('#av-auth-in').fill('errada-123');
+    await page.locator('#av-auth-go').click();
+    await expect(page.locator('#av-auth-err')).toContainText('errada');
+    expect((await calls(page, 'setSecure')).length).toBe(0);
+    await page.locator('#av-auth-in').fill('test-pass-1');
+    await page.locator('#av-auth-go').click();
+    await expect.poll(async () => (await calls(page, 'setSecure')).at(-1)).toEqual({ on: false });
     await expect(page.locator('#s-secure-off')).toHaveClass(/\bon\b/);
+    // ligar outra vez não pede nada; e ao bloquear o cofre volta a ligar-se sozinho
+    await page.locator('#s-secure-on').click();
+    await expect.poll(async () => (await calls(page, 'setSecure')).at(-1)).toEqual({ on: true });
+    await page.evaluate(() => { AV_APP.secure = false; lockApp(); });
+    await expect.poll(async () => (await calls(page, 'setSecure')).at(-1)).toEqual({ on: true });
+    expect(await page.evaluate(() => AV_APP.secure)).toBe(true);
   });
 
   test('impressão digital: ativar, desbloquear, cancelar e impressões digitais mudadas', async ({ page }) => {

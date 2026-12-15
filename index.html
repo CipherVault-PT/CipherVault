@@ -16,12 +16,12 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.3">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.3' -->
+<meta name="app-version" content="13.4">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.4' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.3"></script>
-<link rel="stylesheet" href="styles.css?v=13.3">
-<link rel="stylesheet" href="skin.css?v=13.3">
+<script src="js/skin-boot.js?v=13.4"></script>
+<link rel="stylesheet" href="styles.css?v=13.4">
+<link rel="stylesheet" href="skin.css?v=13.4">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -381,7 +381,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong>Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.3</span>
+      <span>Aurora Vault © 2026 · v13.4</span>
     </div>
   </div>
 </div>
@@ -794,7 +794,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.3</span>
+      <span>Aurora Vault © 2026 · v13.4</span>
     </div>
   </div>
   </div>
@@ -1109,13 +1109,13 @@
         <button class="timeout-btn" id="to-30" data-act="setTimeout2" data-args='[30]'>30 min</button>
         <button class="timeout-btn" id="to-0" data-act="setTimeout2" data-args='[0]'>∞ Nunca</button>
       </div>
-      <div class="av-set-row av-app-only" style="margin-top:14px"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes.</small></div><div class="av-seg"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
+      <div class="av-set-row av-app-only" style="margin-top:14px"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe e só dura até o cofre bloquear.</small></div><div class="av-seg"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
       <div class="av-set-row av-app-only" id="s-af-row"><div><b id="s-af-lbl">Preenchimento automático</b><small id="s-af-desc">As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere passwords fortes nas contas novas.</small><small id="s-af-state" class="av-af-state" hidden></small></div><div class="av-seg"><button id="s-af-on" data-act="avAfSet" data-args='[true]'>Ligado</button><button id="s-af-off" data-act="avAfSet" data-args='[false]'>Desligado</button></div></div>
       <div class="av-af-more av-app-only" id="s-af-more" hidden>
         <button class="btn btn-gold av-af-pick" id="s-af-pick" data-act="avAfPick" hidden>⚙️ <span id="s-af-pick-txt">Escolher o Aurora Vault no Android</span></button>
         <div class="av-set-row"><div><b id="s-afsave-lbl">Oferecer para guardar contas novas</b><small id="s-afsave-desc">Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar — um toque e ela entra no cofre.</small></div><div class="av-seg"><button id="s-afsave-on" data-act="avAfSaveSet" data-args='[true]'>Ligado</button><button id="s-afsave-off" data-act="avAfSaveSet" data-args='[false]'>Desligado</button></div></div>
         <small class="av-af-tip av-af-diag" id="s-af-diag"></small>
-        <small class="av-af-tip" id="s-af-chrome">Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Samsung Internet e o Firefox funcionam logo.</small>
+        <small class="av-af-tip" id="s-af-chrome">Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a password na app.</small>
       </div>
       <div class="av-set-row av-app-only"><div><b id="s-tile-lbl">Botão «Bloquear» nas definições rápidas</b><small id="s-tile-desc">Puxa a barra de cima e bloqueia o cofre num toque.</small></div><button class="btn btn-ghost av-set-btn" id="s-tile-add" data-act="avTileAdd">Adicionar</button></div>
     </div>
@@ -1918,8 +1918,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv" style="position:fixed;top:-999px;left:-999px;opacity:0;width:1px;height:1px">
 <div class="toast" id="toast"></div>
-<script src="js/actions.js?v=13.3"></script>
-<script src="js/crypto.js?v=13.3"></script>
-<script src="app.js?v=13.3"></script>
+<script src="js/actions.js?v=13.4"></script>
+<script src="js/crypto.js?v=13.4"></script>
+<script src="app.js?v=13.4"></script>
 </body>
 </html>

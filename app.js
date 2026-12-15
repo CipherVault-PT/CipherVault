@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.3';
+const APP_VERSION='13.4';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -15504,17 +15504,20 @@ async function avAppUpdInstall(){
 }
 
 // ── sem capturas de ecrã ──
+// Ligar é livre; desligar (deixar fotografar o cofre) pede a impressão digital, o PIN ou a palavra-passe mestra — quem
+// apanhar o telemóvel com o cofre aberto não o consegue fazer. E volta a ligar-se sozinho quando o cofre bloqueia.
 async function avSetSecure(on){
-  const en=avEn();
-  try{await avNative('setSecure',{on:!!on});AV_APP.secure=!!on;}catch(e){}
+  const en=avEn();on=!!on;
+  if(!on&&AV_APP.secure&&!(await avAuth(en?'Allow screenshots of the vault until it locks':'Permitir capturas de ecrã do cofre até ele bloquear'))){avAppRenderSecure();return;}
+  try{await avNative('setSecure',{on});AV_APP.secure=on;}catch(e){}
   avAppRenderSecure();
-  toast(on?(en?'Screenshots blocked.':'Capturas de ecrã bloqueadas.'):(en?'Screenshots allowed.':'Capturas de ecrã permitidas.'));
+  toast(on?(en?'Screenshots blocked.':'Capturas de ecrã bloqueadas.'):(en?'Screenshots allowed until the vault locks.':'Capturas de ecrã permitidas até o cofre bloquear.'));
 }
 function avAppRenderSecure(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-secure-lbl',en?'Block screenshots':'Bloquear capturas de ecrã');
-  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list.'
-    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes.');
+  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list. Turning it off asks for your fingerprint or password and only lasts until the vault locks.'
+    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe e só dura até o cofre bloquear.');
   const a=document.getElementById('s-secure-on'),b=document.getElementById('s-secure-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',AV_APP.secure);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!AV_APP.secure);}
@@ -15657,8 +15660,8 @@ async function avAfRender(){
   if(c){c.textContent=en?'On':'Ligado';c.classList.toggle('on',st.save!==false);}
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
   s('s-af-diag',avAfDiagText(st.diag,en));
-  s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Samsung Internet and Firefox work straight away.'
-    :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Samsung Internet e o Firefox funcionam logo.');
+  s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Firefox works straight away. Samsung Internet only fills in with password managers approved by Samsung (Aurora Vault isn’t one yet): there, copy the password in the app.'
+    :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a password na app.');
   // botão «Bloquear» nas definições rápidas
   s('s-tile-lbl',en?'«Lock» button in quick settings':'Botão «Bloquear» nas definições rápidas');
   s('s-tile-desc',AV_APP.sdk>=33
@@ -15959,6 +15962,8 @@ function avAppGen(){
   // ao bloquear: apaga anexos abertos noutras apps e fecha a folha de impressão
   avHook('lock','after',()=>{
     avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();
+    // capturas de ecrã permitidas só até bloquear
+    if(!AV_APP.secure){AV_APP.secure=true;avNative('setSecure',{on:true}).catch(()=>{});avAppRenderSecure();}
     avNative('appState',{unlocked:false}).catch(()=>{});
   });
   avHook('openSettings','after',()=>{avAppRenderSecure();avAfRender();});
