@@ -385,6 +385,10 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await expect.poll(async () => (await calls(page, 'afInbox')).length).toBe(1);
     const pub = (await calls(page, 'afInbox'))[0].pub;
     expect(pub).toBe(await page.evaluate(() => payloadExtras.afInbox.pub));
+    // gravar outra vez ou a abertura atrasada do cofre não voltam a entregar a mesma chave
+    await page.evaluate(async () => { await avAfInboxEnsure(); hasUnsaved = false; markSaved(); });
+    await page.waitForTimeout(100);
+    expect((await calls(page, 'afInbox')).length).toBe(1);
     // duas contas guardadas noutras apps/sites: uma nova, e a do PayPal com password nova
     const nova = await sealInbox(pub, { user: 'eu@loja.pt', password: 'N0va!Pw', domain: 'www.loja.pt', pkg: 'com.android.chrome', label: 'www.loja.pt', browser: true, at: 1 })(page);
     const pp = await sealInbox(pub, { user: 'ana@x.pt', password: 'Outra#2', domain: 'login.paypal.com', pkg: 'com.android.chrome', label: 'login.paypal.com', browser: true, at: 2 })(page);

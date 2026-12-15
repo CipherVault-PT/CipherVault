@@ -144,7 +144,7 @@ function avAppSheet(){
 }
 
 // ── preenchimento automático: as contas também noutras apps e nos browsers (com a impressão digital) ──
-const AV_AF={st:null,last:'',t:0,pend:null,inboxPending:false,inboxDone:[],importing:false};
+const AV_AF={st:null,last:'',t:0,pend:null,inboxPending:false,inboxDone:[],inboxSent:'',importing:false};
 function avAfOn(){try{return localStorage.getItem('av_af')==='1';}catch(e){return false;}}
 function avAfHost(u){
   u=String(u||'').trim();if(!u)return '';
@@ -310,7 +310,7 @@ function avAfInboxRec(){try{const r=typeof payloadExtras!=='undefined'&&payloadE
 async function avAfInboxEnsure(){
   if(!avIsApp()||!avAfOn()||typeof masterKey==='undefined'||!masterKey||presentationMode||vaultReadOnly)return;
   const rec=avAfInboxRec();
-  if(rec){if(!AV_AF.inboxPending)avNative('afInbox',{pub:rec.pub}).catch(()=>{});return;}
+  if(rec){if(!AV_AF.inboxPending)avAfInboxSend(rec.pub);return;}
   try{
     const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
     const pub=b64e(new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey)));
@@ -321,6 +321,12 @@ async function avAfInboxEnsure(){
     AV_AF.inboxPending=true;
     markUnsaved();
   }catch(e){}
+}
+// entrega a chave pública ao telemóvel uma vez por sessão (gravação automática e abertura do cofre podiam repetir)
+function avAfInboxSend(pub){
+  if(!pub||AV_AF.inboxSent===pub)return;
+  AV_AF.inboxSent=pub;
+  avNative('afInbox',{pub}).catch(()=>{if(AV_AF.inboxSent===pub)AV_AF.inboxSent='';});
 }
 async function avAfInboxKey(){
   const rec=avAfInboxRec();if(!rec)return null;
@@ -543,13 +549,13 @@ function avAppGen(){
     avNative('appState',{unlocked:true}).catch(()=>{});
     setTimeout(avAppPending,900);
     setTimeout(()=>avAfPush(true),2500);
-    AV_AF.inboxPending=false;AV_AF.inboxDone=[];
+    AV_AF.inboxPending=false;AV_AF.inboxDone=[];AV_AF.inboxSent='';
     setTimeout(()=>{avAfInboxEnsure();avAfInboxImport();},1200);
     avAppAskNotifs();
   });
   avHook('markSaved','after',()=>setTimeout(()=>{
     if(hasUnsaved)return;   // alguma coisa mudou durante a gravação: espera pela próxima
-    if(AV_AF.inboxPending&&avAfInboxRec()){AV_AF.inboxPending=false;avNative('afInbox',{pub:avAfInboxRec().pub}).catch(()=>{});}
+    if(AV_AF.inboxPending&&avAfInboxRec()){AV_AF.inboxPending=false;avAfInboxSend(avAfInboxRec().pub);}
     avAfInboxFlush();
   },0));
   // o cofre mudou: atualiza o índice e os avisos (só quando acalma)
