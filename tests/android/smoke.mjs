@@ -4,6 +4,7 @@
 // Tira capturas de alguns ecrãs para o relatório. Uso: node tests/android/smoke.mjs (com o emulador ligado e o APK instalado)
 import { _android as android } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { freemem, totalmem, loadavg } from 'node:os';
 
 const PKG = 'pt.ciphervault.auroravault';
 const OUT = 'android-shots';
@@ -23,10 +24,20 @@ const shot = async name => {
 const [device] = await android.devices();
 if (!device) throw new Error('Sem emulador');
 // se algo falhar, o registo do Android diz porquê (fica nas capturas do workflow)
+// registo do Android em contínuo: se o próprio emulador for abaixo, fica o que aconteceu até ao fim
+let live = '';
+try {
+  const sock = await device.open('shell:logcat -v time');
+  sock.on('data', d => { live += d.toString(); if (live.length > 4_000_000) live = live.slice(-2_000_000); });
+} catch (e) { console.log('sem logcat contínuo:', e.message); }
+const hostMem = () => `memória livre do computador: ${Math.round(freemem() / 1048576)} / ${Math.round(totalmem() / 1048576)} MB · carga ${loadavg().map(x => x.toFixed(1)).join(' ')}`;
 const dumpLog = async why => {
-  const log = String(await device.shell('logcat -d -t 1500').catch(e => 'sem logcat: ' + e.message));
-  writeFileSync(`${OUT}/logcat.txt`, log);
-  console.error('\n── ' + why + ' — excerto do logcat ──\n' + log.split('\n').filter(l => /AndroidRuntime|FATAL|Capacitor|chromium|AuroraNative|pt\.ciphervault|WebView|System\.err/i.test(l)).slice(-80).join('\n'));
+  const log = String(await device.shell('logcat -d -t 1500').catch(() => '')) || live;
+  writeFileSync(`${OUT}/logcat.txt`, log || live);
+  const lines = (log || live).split('\n');
+  console.error('\n── ' + why + ' — ' + hostMem() + ' ──');
+  console.error('── excerto do logcat (app, WebView, erros) ──\n' + lines.filter(l => /AndroidRuntime|FATAL|Capacitor|chromium|AuroraNative|pt\.ciphervault|WebView|System\.err|lowmemorykiller|lmkd|ActivityManager: (Kill|Process)|ANR/i.test(l)).slice(-120).join('\n'));
+  console.error('── últimas linhas do logcat ──\n' + lines.slice(-60).join('\n'));
 };
 process.on('uncaughtException', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
 process.on('unhandledRejection', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
@@ -36,12 +47,17 @@ await device.shell(`am force-stop ${PKG}`);
 console.log(String(await device.shell(`am start -W -n ${PKG}/.MainActivity`)).trim());
 await sleep(4000);
 console.log('processo:', String(await device.shell(`pidof ${PKG}`)).trim() || '(não está a correr)');
+console.log(hostMem());
+const memT = setInterval(() => console.log('  ' + hostMem()), 5000);
 console.log('sockets de depuração:', String(await device.shell('cat /proc/net/unix')).split('\n').filter(l => /devtools_remote/.test(l)).map(l => l.trim().split(/\s+/).pop()).join(' ') || '(nenhum)');
 const webview = await device.webView({ pkg: PKG }, { timeout: 90_000 });
 page = await webview.page();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
+const t0 = Date.now();
 await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { timeout: 60_000 });
+clearInterval(memT);
+console.log(`página pronta em ${((Date.now() - t0) / 1000).toFixed(1)} s · ${hostMem()}`);
 // sem recarregar a página: o emulador do GitHub desenha por software e ia abaixo quando o céu animado (WebGL) recomeçava.
 // Fecham-se as boas-vindas e desligam-se as animações pela própria app (num telemóvel real nada disto é preciso).
 await page.evaluate(() => {
