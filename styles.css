@@ -2262,7 +2262,12 @@ html.sk-new .tb-add{border-radius:var(--sk-pill)}
 /* telemóvel: espaço no fim da página para o botão «＋» não tapar o rodapé nem o último item das listas */
 @media(max-width:768px){body.av-app-on #app>.app-footer{padding-bottom:92px!important}}
 /* cartão de avisos nos temas claros (todos os estilos; antes só os novos): rosa-claro sobre rosa-claro tinha ~2:1 */
-html[data-theme="light"] :is(.avw-h b,.avw-chips span){color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent)}
+html[data-theme="light"] :is(.avw-h b,.avw-chips span){color:color-mix(in srgb,var(--red) 80%,#000);background:color-mix(in srgb,var(--red) 9%,transparent)}
 html[data-theme="light"] .avw-ok{color:var(--green)}
 html[data-theme="light"] .avw-row:not(.s2):not(.s3){border-left-color:color-mix(in srgb,var(--text) 22%,transparent)}
 html[data-theme="light"] .avw-row.s3{border-left-color:var(--red)}
+/* etiquetas translúcidas nos temas claros: o texto um pouco mais escuro para passar 4,5:1 sobre o próprio tom (Clássico claro ficava a 3,9–4,4) */
+html[data-theme="light"] .cat-item.active .cat-count{background:rgba(var(--accent-rgb),.12);color:color-mix(in srgb,var(--accent-ink) 72%,#000)}
+html[data-theme="light"] .doc-expiry-badge.soon{background:rgba(var(--accent-rgb),.1);color:color-mix(in srgb,var(--accent-ink) 78%,#000)}
+html[data-theme="light"] .doc-expiry-badge.expired{color:color-mix(in srgb,var(--red) 82%,#000)}
+html[data-theme="light"] .doc-expiry-badge.ok{color:color-mix(in srgb,var(--green) 82%,#000)}
