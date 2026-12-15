@@ -25,9 +25,9 @@ const [device] = await android.devices();
 if (!device) throw new Error('Sem emulador');
 // se algo falhar, o registo do Android diz porquê (fica nas capturas do workflow)
 // registo do Android em contínuo: se o próprio emulador for abaixo, fica o que aconteceu até ao fim
-let live = '';
+let live = '', sock = null;
 try {
-  const sock = await device.open('shell:logcat -v time');
+  sock = await device.open('shell:logcat -v time');
   sock.on('data', d => { live += d.toString(); if (live.length > 4_000_000) live = live.slice(-2_000_000); });
 } catch (e) { console.log('sem logcat contínuo:', e.message); }
 const hostMem = () => `memória livre do computador: ${Math.round(freemem() / 1048576)} / ${Math.round(totalmem() / 1048576)} MB · carga ${loadavg().map(x => x.toFixed(1)).join(' ')}`;
@@ -206,6 +206,10 @@ await device.shell('cmd statusbar collapse').catch(() => {});
 check('botão rápido bloqueia o cofre', await page.evaluate(() => !masterKey));
 
 check('sem erros de JavaScript', errors.length === 0, errors);
-if (fails.length) { console.error('\nFalharam: ' + fails.join(' · ')); await dumpLog('falhas'); await device.close(); process.exit(1); }
+// o registo em contínuo fica aberto até se fechar: sem isto o teste nunca terminava
+const stopLive = async () => { try { if (sock) await sock.close(); } catch (e) {} };
+if (fails.length) { console.error('\nFalharam: ' + fails.join(' · ')); await dumpLog('falhas'); await stopLive(); await device.close(); process.exit(1); }
+await stopLive();
 await device.close();
 console.log('\nTudo certo no emulador.');
+process.exit(0);
