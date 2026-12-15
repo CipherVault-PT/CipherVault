@@ -41,7 +41,30 @@ const fakeNative = () => {
     driveToken: async o => { if (N.fail.drive) throw err(N.fail.drive); return { token: 'tok-' + N.calls.filter(c => c.m === 'driveToken').length, expiresIn: 3300 }; },
     checkUpdate: async () => ({ available: true, version: '99.0', current: '12.8', url: 'https://github.com/CipherVault-PT/CipherVault/releases/download/v99.0/AuroraVault-99.0.apk' }),
     installUpdate: async () => ({ started: true }),
+    // v13.0 — preenchimento automático, avisos com a app fechada, atalhos, partilhas, definições rápidas
+    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false }),
+    afEnable: async () => { if (N.afBio === false) throw err('nobio'); N.afKey = true; return {}; },
+    afUpdate: async o => { if (!N.afKey) throw err('nokey'); N.afIdx = JSON.parse(o.data); return {}; },
+    afDisable: async () => { N.afKey = false; N.afIdx = null; N.afSel = false; return {}; },
+    afSettings: async () => { N.afSel = true; return { selected: true }; },
+    afSetSave: async o => { N.afSave = o.on; return {}; },
+    afTakeSave: async () => { const v = N.save; N.save = null; return v || {}; },
+    afLink: async o => { (N.links = N.links || {})[o.key] = o.id; return {}; },
+    takeLaunch: async () => { const r = { go: N.go || '', save: !!N.save, share: !!N.share }; N.go = ''; return r; },
+    takeShare: async () => {
+      const v = N.share; N.share = null; N.sharing = v;
+      return v ? { title: v.title, text: v.text, skipped: v.skipped || 0, files: (v.files || []).map(f => ({ name: f.name, type: f.type, size: f.data.length })) } : {};
+    },
+    shareFile: async o => ({ data: btoa(N.sharing.files[o.i].data) }),
+    shareDone: async () => { N.sharing = null; return {}; },
+    appState: async o => { N.unlocked = o.unlocked; return {}; },
+    tileAdd: async () => ({ result: 2, added: true }),
+    remindSet: async o => { N.rem = o.items; return { count: o.items.length }; },
+    notifySettings: async () => ({}),
   };
+  // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece. O anúncio único do aspeto novo
+  // também não (aparecia 1,8 s depois de abrir o cofre por cima das mensagens que os testes confirmam)
+  try { if (!localStorage.getItem('av_notif_ask')) localStorage.setItem('av_notif_ask', JSON.stringify({ n: 3, at: Date.now() })); localStorage.setItem('av_skin_intro', '2'); } catch (e) {}
   window.Capacitor = {
     isNativePlatform: () => true,
     nativePromise: async (plugin, m, o) => {
@@ -197,9 +220,134 @@ test.describe('App Android (ponte nativa simulada)', () => {
       return { on: notifsOn, perm: Notification.permission };
     });
     expect(n).toEqual({ on: true, perm: 'granted' });
-    const sent = await calls(page, 'notification');
-    expect(sent.length).toBeGreaterThan(0);
-    expect(sent[0].body).toContain('Passaporte');
+    // v13.0: na app os avisos ficam marcados no telemóvel (aparecem também com a app fechada)
+    await expect.poll(async () => ((await calls(page, 'remindSet')).at(-1)?.items || []).map(i => i.b).join('|')).toContain('Passaporte · em 7 dias');
+    expect((await calls(page, 'notification')).length).toBe(0);
+  });
+
+  test('preenchimento automático: ligar, índice só com contas, escolher no Android, atualizar e desligar', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => {
+      vault.push(
+        { id: 'g1', name: 'Gmail', user: 'ana@gmail.com', pw: 'Pw1!', url: 'https://accounts.google.com/x' },
+        { id: 'w1', name: 'Casa', user: '', pw: 'wifi123', isWifi: true },
+        { id: 'a1', name: 'Velha', user: 'x', pw: 'y', archived: true },
+        { id: 'v1', name: 'Sem nada', user: '', pw: '' },
+        { id: 'b1', name: 'Banco', user: '123', pw: '456', url: 'cgd.pt', fields: [{ k: 'Site 2', v: 'https://www.caixadirecta.cgd.pt' }, { k: 'PIN', v: '1234' }] },
+      );
+      openSettings(); switchSettingsTab('seguranca');
+    });
+    await expect(page.locator('#s-af-row')).toBeVisible();
+    await expect(page.locator('#s-af-off')).toHaveClass(/\bon\b/);
+    await expect(page.locator('#s-af-more')).toBeHidden();
+    await page.locator('#s-af-on').click();
+    await expect.poll(async () => (await calls(page, 'afSettings')).length).toBe(1);   // escolher o Aurora Vault no Android
+    const idx = await page.evaluate(() => window.__nat.afIdx);
+    expect(idx.v).toBe(1);
+    expect(idx.e.map(x => x.i).sort()).toEqual(['b1', 'g1']);   // sem Wi-Fi, arquivadas nem vazias
+    expect(idx.e.find(x => x.i === 'g1')).toEqual({ i: 'g1', n: 'Gmail', u: 'ana@gmail.com', p: 'Pw1!', h: ['accounts.google.com'] });
+    expect(idx.e.find(x => x.i === 'b1').h).toEqual(['cgd.pt', 'www.caixadirecta.cgd.pt']);
+    await expect(page.locator('#s-af-state')).toHaveText('✓ Ativo');
+    await expect(page.locator('#s-af-more')).toBeVisible();
+    await expect(page.locator('#s-af-pick')).toBeHidden();
+    // o cofre muda → o índice acompanha
+    await page.evaluate(() => { vault.push({ id: 'n1', name: 'Netflix', user: 'eu', pw: 'z', url: 'netflix.com' }); markUnsaved(); });
+    await expect.poll(() => page.evaluate(() => window.__nat.afIdx.e.length)).toBe(3);
+    await page.locator('#s-afsave-off').click();
+    await expect.poll(async () => (await calls(page, 'afSetSave')).at(-1)).toEqual({ on: false });
+    await expect(page.locator('#s-afsave-off')).toHaveClass(/\bon\b/);
+    // impressões digitais novas no telemóvel apagam a chave; ao abrir o cofre cria-se outra
+    await page.evaluate(() => { window.__nat.afKey = false; });
+    await page.evaluate(() => avAfPush(true));
+    expect(await page.evaluate(() => window.__nat.afKey && window.__nat.afIdx.e.length)).toBe(3);
+    await page.locator('#s-af-off').click();
+    await expect.poll(async () => (await calls(page, 'afDisable')).length).toBe(1);
+    await expect(page.locator('#s-af-more')).toBeHidden();
+    // desligado: nada vai para o telemóvel
+    const n = (await calls(page, 'afUpdate')).length;
+    await page.evaluate(() => { vault.push({ id: 'z1', name: 'Z', user: 'z', pw: 'z' }); markUnsaved(); });
+    await page.waitForTimeout(1800);
+    expect((await calls(page, 'afUpdate')).length).toBe(n);
+  });
+
+  test('preenchimento automático sem impressão digital no telemóvel: explica e não liga', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__nat.afBio = false; openSettings(); switchSettingsTab('seguranca'); });
+    await page.locator('#s-af-on').click();
+    await expect(page.locator('#toast')).toContainText('impressão digital');
+    expect((await calls(page, 'afEnable')).length).toBe(0);
+    await expect(page.locator('#s-af-off')).toHaveClass(/\bon\b/);
+  });
+
+  test('conta nova vinda do preenchimento automático: formulário preenchido, password nova e app lembrada', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { vault.push({ id: 'p1', name: 'PayPal', user: 'ana@x.pt', pw: 'velha', url: 'https://www.paypal.com' }); renderAll(); });
+    // site novo, num browser
+    await page.evaluate(() => { window.__nat.save = { user: 'eu@x.pt', password: 'N0va!Pw', domain: 'www.loja.pt', pkg: 'com.android.chrome', label: 'www.loja.pt', browser: true }; avNativeGo(); });
+    await expect(page.locator('#f-pw')).toHaveValue('N0va!Pw');
+    await expect(page.locator('#f-name')).toHaveValue('loja.pt');
+    await expect(page.locator('#f-user')).toHaveValue('eu@x.pt');
+    await expect(page.locator('#f-url')).toHaveValue('https://loja.pt');
+    await expect(page.locator('#toast')).toContainText('Conta nova de loja.pt');
+    await page.evaluate(() => closeModal());
+    // password mudada numa conta que já existe (mesmo site, mesmo utilizador)
+    await page.evaluate(() => { window.__nat.save = { user: 'ana@x.pt', password: 'Outra#2', domain: 'login.paypal.com', pkg: 'com.android.chrome', label: 'login.paypal.com', browser: true }; avNativeGo(); });
+    await expect(page.locator('#f-pw')).toHaveValue('Outra#2');
+    await expect(page.locator('#f-name')).toHaveValue('PayPal');
+    await page.evaluate(() => closeModal());
+    // numa app: ao guardar, fica lembrado «esta app → esta conta»
+    await page.evaluate(() => { window.__nat.save = { user: '123', password: '456', domain: '', pkg: 'pt.cgd.caixadirecta', label: 'Caixadirecta', browser: false }; avNativeGo(); });
+    await expect(page.locator('#f-name')).toHaveValue('Caixadirecta');
+    await page.evaluate(() => saveEntry());
+    await expect.poll(async () => (await calls(page, 'afLink')).length).toBe(1);
+    const link = (await calls(page, 'afLink'))[0];
+    expect(link.key).toBe('app:pt.cgd.caixadirecta');
+    expect(await page.evaluate(id => vault.find(v => v.id === id)?.user, link.id)).toBe('123');
+    // a mesma conta outra vez: já está no cofre
+    await page.evaluate(() => { window.__nat.save = { user: '123', password: '456', domain: '', pkg: 'pt.cgd.caixadirecta', label: 'Caixadirecta', browser: false }; avNativeGo(); });
+    await expect(page.locator('#toast')).toContainText('já está no cofre');
+    // com o cofre fechado fica à espera
+    await page.evaluate(() => { lockApp(); window.__nat.save = { user: 'a', password: 'b', domain: 'x.pt', pkg: 'com.android.chrome', label: 'x.pt', browser: true }; avNativeGo(); });
+    await expect(page.locator('#toast')).toContainText('Desbloqueia o cofre');
+  });
+
+  test('atalhos do ícone e partilhas de outras apps', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    expect((await calls(page, 'appState')).at(-1)).toEqual({ unlocked: true });
+    // «Gerar password»: o gerador sozinho copia a password
+    await page.evaluate(() => { window.__nat.go = 'gen'; avNativeGo(); });
+    await expect(page.locator('#pwgen-overlay')).toHaveClass(/open/);
+    await expect(page.locator('#pwgen-use-btn')).toContainText('Copiar');
+    await page.locator('#pwgen-use-btn').click();
+    await expect.poll(async () => (await calls(page, 'copy')).length).toBeGreaterThan(0);
+    expect((await calls(page, 'copy'))[0].text.length).toBeGreaterThanOrEqual(8);
+    await expect(page.locator('#pwgen-overlay')).not.toHaveClass(/open/);
+    await expect(page.locator('#pwgen-use-btn')).toContainText('Usar');
+    // «Códigos 2FA»
+    await page.evaluate(() => { window.__nat.go = 'totp'; avNativeGo(); });
+    await expect.poll(() => page.evaluate(() => avCurTab)).toBe('totp');
+    // partilhar um PDF → Documentos (um ficheiro de cada vez pela ponte)
+    await page.evaluate(() => { window.__nat.share = { title: '', text: '', files: [{ name: 'fatura.pdf', type: 'application/pdf', data: '%PDF-1.4 teste' }], skipped: 1 }; avNativeGo(); });
+    await expect.poll(() => page.evaluate(() => documents.length)).toBe(1);
+    expect(await page.evaluate(() => ({ t: documents[0].title, type: documents[0].file.type, size: documents[0].file.size }))).toEqual({ t: 'fatura', type: 'application/pdf', size: 14 });
+    await expect.poll(async () => (await calls(page, 'shareDone')).length).toBe(1);
+    await expect(page.locator('#toast')).toContainText('ficaram de fora', { timeout: 9000 });
+    // partilhar texto → nota
+    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); window.__nat.share = { title: 'Receita', text: 'Bolo de laranja', files: [] }; avNativeGo(); });
+    await expect.poll(() => page.evaluate(() => notes.some(n => n.title === 'Receita' && n.body === 'Bolo de laranja'))).toBe(true);
+    // botão das definições rápidas
+    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); openSettings(); switchSettingsTab('seguranca'); });
+    await page.locator('#s-tile-add').click();
+    await expect(page.locator('#toast')).toContainText('definições rápidas');
+    // bloquear avisa o Android (o botão rápido passa a «Bloqueado»); um atalho com o cofre fechado fica à espera
+    await page.evaluate(() => lockApp());
+    expect((await calls(page, 'appState')).at(-1)).toEqual({ unlocked: false });
+    await page.evaluate(() => { window.__nat.go = 'cal'; return avNativeGo(); });
+    expect(await page.evaluate(() => pendingGo)).toBe('cal');
   });
 
   test('botão «voltar» do Android: fecha janelas, volta ao início, 2.º toque sai', async ({ page }) => {
@@ -276,5 +424,34 @@ test('no browser nada disto aparece (opção de capturas escondida, sem ponte)',
   await createVault(page);
   await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
   await expect(page.locator('#s-secure-on')).toBeHidden();
+  await expect(page.locator('#s-af-row')).toBeHidden();
+  await expect(page.locator('#s-tile-add')).toBeHidden();
   expect(await page.evaluate(() => ({ app: avIsApp(), cls: document.documentElement.classList.contains('av-app') }))).toEqual({ app: false, cls: false });
 });
+
+test.describe('App Android: avisos com a app fechada', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(fakeNative);
+    await page.addInitScript(() => { try { localStorage.removeItem('av_notif_ask'); } catch (e) {} });
+  });
+
+  test('a app pergunta se queres avisos; a lista fica marcada no telemóvel e sai ao desligar', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await expect(page.locator('#av-nudge')).toContainText('avisos no telemóvel', { timeout: 10000 });
+    await page.locator('#av-nudge button', { hasText: 'Ativar' }).click();
+    await expect.poll(() => page.evaluate(() => notifsOn)).toBe(true);
+    await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 10); documents.push({ id: 'd1', title: 'Passaporte', cat: 'pessoal', expiry: d.toISOString().slice(0, 10) }); markUnsaved(); });
+    await expect.poll(async () => ((await calls(page, 'remindSet')).at(-1)?.items || []).length, { timeout: 8000 }).toBe(3);
+    const items = (await calls(page, 'remindSet')).at(-1).items;
+    expect(items.map(i => i.b)).toEqual(['Passaporte · em 7 dias', 'Passaporte · em 2 dias', 'Passaporte · hoje']);
+    expect(items[0].t).toBe('Aurora Vault — Validade de documento');
+    expect(items.every(i => new Date(i.at).getHours() === 9 && i.k)).toBe(true);
+    expect(new Set(items.map(i => i.k)).size).toBe(3);
+    // só pergunta uma vez por agora
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('av_notif_ask')).n)).toBe(1);
+    await page.evaluate(() => toggleNotifs());
+    await expect.poll(async () => (await calls(page, 'remindSet')).at(-1).items.length).toBe(0);
+  });
+});
+

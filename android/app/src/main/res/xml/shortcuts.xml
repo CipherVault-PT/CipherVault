@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tocar e manter o ícone da app: atalhos (abrem depois de desbloquear o cofre) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_gen"
+        android:shortcutId="gen"
+        android:shortcutLongLabel="@string/sc_gen_long"
+        android:shortcutShortLabel="@string/sc_gen_short">
+        <intent
+            android:action="pt.ciphervault.auroravault.GO"
+            android:targetClass="pt.ciphervault.auroravault.MainActivity"
+            android:targetPackage="pt.ciphervault.auroravault">
+            <extra android:name="go" android:value="gen" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_totp"
+        android:shortcutId="totp"
+        android:shortcutLongLabel="@string/sc_totp_long"
+        android:shortcutShortLabel="@string/sc_totp_short">
+        <intent
+            android:action="pt.ciphervault.auroravault.GO"
+            android:targetClass="pt.ciphervault.auroravault.MainActivity"
+            android:targetPackage="pt.ciphervault.auroravault">
+            <extra android:name="go" android:value="totp" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_add"
+        android:shortcutId="add"
+        android:shortcutLongLabel="@string/sc_add_long"
+        android:shortcutShortLabel="@string/sc_add_short">
+        <intent
+            android:action="pt.ciphervault.auroravault.GO"
+            android:targetClass="pt.ciphervault.auroravault.MainActivity"
+            android:targetPackage="pt.ciphervault.auroravault">
+            <extra android:name="go" android:value="add" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_search"
+        android:shortcutId="search"
+        android:shortcutLongLabel="@string/sc_search_long"
+        android:shortcutShortLabel="@string/sc_search_short">
+        <intent
+            android:action="pt.ciphervault.auroravault.GO"
+            android:targetClass="pt.ciphervault.auroravault.MainActivity"
+            android:targetPackage="pt.ciphervault.auroravault">
+            <extra android:name="go" android:value="search" />
+        </intent>
+    </shortcut>
+</shortcuts>

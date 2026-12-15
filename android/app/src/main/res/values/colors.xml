@@ -3,4 +3,11 @@
     <!-- o mesmo fundo escuro da app: sem clarão branco ao abrir -->
     <color name="av_background">#0A0E1A</color>
     <color name="av_gold">#C9A84C</color>
+    <!-- folha do preenchimento automático (sempre escura, como o cofre) -->
+    <color name="af_sheet">#121827</color>
+    <color name="af_field">#1B2236</color>
+    <color name="af_line">#2A3352</color>
+    <color name="af_text">#F1EDE4</color>
+    <color name="af_muted">#A3ABBE</color>
+    <color name="af_on_gold">#1B1407</color>
 </resources>

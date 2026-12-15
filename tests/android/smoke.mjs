@@ -1,5 +1,6 @@
 // Teste no emulador Android (workflow android.yml): instala o APK de depuração e confirma, dentro do WebView verdadeiro,
-// que a ponte nativa, as chaves do Keystore, as Transferências, o «voltar» e as margens do ecrã funcionam.
+// que a ponte nativa, as chaves do Keystore, as Transferências, o «voltar» e as margens do ecrã funcionam — e (v13.0)
+// o serviço de preenchimento automático, os avisos com a app fechada, os atalhos, as partilhas e o botão rápido.
 // Tira capturas de alguns ecrãs para o relatório. Uso: node tests/android/smoke.mjs (com o emulador ligado e o APK instalado)
 import { _android as android } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -44,7 +45,7 @@ await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { 
 // sem recarregar a página: o emulador do GitHub desenha por software e ia abaixo quando o céu animado (WebGL) recomeçava.
 // Fecham-se as boas-vindas e desligam-se as animações pela própria app (num telemóvel real nada disto é preciso).
 await page.evaluate(() => {
-  try { localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); } catch (e) {}
+  try { localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); localStorage.setItem('av_notif_ask', JSON.stringify({ n: 3, at: Date.now() })); } catch (e) {}
   try { skipWelcome(); } catch (e) {}
   try { setMotion('desligado'); } catch (e) {}
 });
@@ -116,6 +117,77 @@ await shot('04-seguranca');
 await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); applyThemePreset('papel'); });
 await sleep(600);
 await shot('05-tema-claro');
+
+// ── v13.0 ──
+const closeAll = () => page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); });
+await closeAll();
+await page.evaluate(() => { try { applyThemePreset('aurora'); } catch (e) {} });
+// alarmes marcados desta app: entradas «RTC_WAKEUP #0: Alarm{… pt.ciphervault.auroravault}» (o resto do «dumpsys alarm»
+// guarda o histórico, também o dos alarmes já cancelados, noutro formato)
+const pendingAlarms = async () => String(await device.shell('dumpsys alarm')).split('\n').filter(l => /#\d+: Alarm\{[^}]*\bpt\.ciphervault\.auroravault\}/.test(l)).map(l => l.trim());
+const pkgDump = String(await device.shell(`dumpsys package ${PKG}`));
+check('serviço de preenchimento automático registado', /AuroraAutofillService/.test(pkgDump) && /BIND_AUTOFILL_SERVICE/.test(pkgDump));
+check('botão das definições rápidas e avisos registados', /LockTileService/.test(pkgDump) && /ReminderReceiver/.test(pkgDump));
+// o Android aceita o Aurora Vault como serviço de preenchimento (o XML do serviço é válido)
+await device.shell(`settings put secure autofill_service ${PKG}/.AuroraAutofillService`);
+await sleep(800);
+const af = await page.evaluate(async () => {
+  const st = await avNative('afStatus');
+  let en; try { await avNative('afEnable'); en = 'ok'; } catch (e) { en = e.code; }
+  return { st, en };
+});
+check('preenchimento automático escolhido no Android', af.st.supported === true && af.st.selected === true, af.st);
+check('sem impressão digital no telemóvel o preenchimento não liga', af.st.bio === false && af.en === 'nobio', af);
+await device.shell('settings delete secure autofill_service').catch(() => {});
+
+// avisos: um já devido aparece como notificação; o seguinte fica com alarme marcado
+await page.evaluate(() => avNative('remindSet', { items: [
+  { k: 'teste-emulador', at: Date.now() - 60_000, t: 'Aurora Vault — Validade de documento', b: 'Passaporte · hoje' },
+  { k: 'teste-futuro', at: Date.now() + 3 * 3600_000, t: 'Aurora Vault — Renovação', b: 'Netflix · amanhã' },
+] }));
+await sleep(1500);
+const nd = String(await device.shell('dumpsys notification --noredact'));
+check('aviso aparece como notificação do Android', /pt\.ciphervault\.auroravault\|2\|teste-emulador/.test(nd));
+const marked = await pendingAlarms();
+check('próximo aviso com alarme marcado', marked.length > 0,
+  marked.length ? marked : String(await device.shell('dumpsys alarm')).split('\n').filter(l => /ciphervault/.test(l)).map(l => l.trim()).slice(0, 12));
+await device.shell('cmd statusbar expand-notifications').catch(() => {});
+await sleep(1200);
+await device.screenshot({ path: `${OUT}/06-aviso.png` }).catch(() => {});
+await device.shell('cmd statusbar collapse').catch(() => {});
+await page.evaluate(() => avNative('remindSet', { items: [] }));
+await sleep(600);
+const left = await pendingAlarms();
+check('desligar os avisos tira o alarme', left.length === 0, left);
+
+// atalho do ícone «Gerar password» com a app aberta
+await device.shell(`am start -n ${PKG}/.MainActivity -a pt.ciphervault.auroravault.GO --es go gen`);
+await sleep(2500);
+const gen = await page.evaluate(() => ({ open: document.getElementById('pwgen-overlay').classList.contains('open'), btn: document.getElementById('pwgen-use-btn').textContent }));
+check('atalho «Gerar password» abre o gerador', gen.open && /Copiar/.test(gen.btn), gen);
+await shot('07-atalho-gerar');
+await page.evaluate(() => closePwGen());
+
+// «Partilhar → Aurora Vault» com texto vindo de outra app
+await device.shell(`am start -n ${PKG}/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT Partilhado-do-emulador`);
+await sleep(3500);
+check('texto partilhado vira nota', await page.evaluate(() => notes.some(n => n.body === 'Partilhado-do-emulador')));
+await closeAll();
+
+// definições: preenchimento automático e botão rápido
+await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); document.getElementById('s-af-row')?.scrollIntoView({ block: 'center' }); });
+await sleep(800);
+check('opção do preenchimento automático visível', await page.evaluate(() => { const r = document.getElementById('s-af-row'); return !!r && r.offsetParent !== null; }));
+await shot('08-preenchimento');
+await closeAll();
+
+// botão «Aurora Vault» nas definições rápidas: bloqueia o cofre aberto
+await device.shell(`cmd statusbar add-tile ${PKG}/.LockTileService`).catch(() => {});
+await sleep(1000);
+await device.shell(`cmd statusbar click-tile ${PKG}/.LockTileService`).catch(() => {});
+await sleep(2500);
+await device.shell('cmd statusbar collapse').catch(() => {});
+check('botão rápido bloqueia o cofre', await page.evaluate(() => !masterKey));
 
 check('sem erros de JavaScript', errors.length === 0, errors);
 if (fails.length) { console.error('\nFalharam: ' + fails.join(' · ')); await dumpLog('falhas'); await device.close(); process.exit(1); }

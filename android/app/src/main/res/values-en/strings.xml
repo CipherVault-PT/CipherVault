@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notif_channel">Expiry and renewal reminders</string>
+    <string name="notif_public_text">You have a new reminder — open the app to see it.</string>
+    <string name="notif_many">Aurora Vault — %1$d reminders</string>
+
+    <string name="af_unlock_sub">Fill in with your fingerprint</string>
+    <string name="af_gen_title">Strong password</string>
+    <string name="af_gen_sub">Suggested by Aurora Vault · save it at the end</string>
+    <string name="af_where">Fill in on %1$s</string>
+    <string name="af_search_hint">Search the vault</string>
+    <string name="af_suggested">For this site or app</string>
+    <string name="af_all">All accounts</string>
+    <string name="af_no_results">Nothing found.</string>
+    <string name="af_none">There are no accounts to fill in yet. Open Aurora Vault and unlock the vault once.</string>
+    <string name="af_not_ready">Autofill isn’t on yet. Open Aurora Vault → Settings → Security → Autofill.</string>
+    <string name="af_changed">Your phone’s fingerprints changed. For safety, open Aurora Vault to turn autofill on again.</string>
+    <string name="af_error">Could not open the accounts. Open Aurora Vault and try again.</string>
+    <string name="af_lockout">Too many fingerprint attempts. Try again in a moment.</string>
+    <string name="af_open_app">Open Aurora Vault</string>
+    <string name="af_close">Close</string>
+    <string name="af_cancel">Cancel</string>
+    <string name="af_bio_sub">Fill in on %1$s</string>
+    <string name="af_mismatch_title">This is a different site</string>
+    <string name="af_mismatch">This account belongs to %1$s, but you’re on %2$s. If you’re not sure this site is genuine, don’t fill it in.</string>
+    <string name="af_mismatch_nosite">“%1$s” has no saved website and you’re on %2$s. Only fill it in if you’re sure it’s the right site.</string>
+    <string name="af_mismatch_go">Fill in anyway</string>
+    <string name="af_empty_account">This account has no username or password.</string>
+    <string name="af_save_failed">Could not save to Aurora Vault.</string>
+
+    <string name="tile_open">Open · tap to lock</string>
+    <string name="tile_closed">Locked</string>
+    <string name="tile_open_desc">Vault open. Tap to lock.</string>
+    <string name="tile_closed_desc">Vault locked. Tap to open the app.</string>
+
+    <string name="sc_gen_short">Generate password</string>
+    <string name="sc_gen_long">Generate a strong password</string>
+    <string name="sc_totp_short">2FA codes</string>
+    <string name="sc_totp_long">Show the 2FA codes</string>
+    <string name="sc_add_short">Add</string>
+    <string name="sc_add_long">Add to the vault</string>
+    <string name="sc_search_short">Search</string>
+    <string name="sc_search_long">Search the vault</string>
+</resources>

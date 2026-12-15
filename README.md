@@ -83,6 +83,19 @@ as versões novas e atualiza com um toque (o Android confirma que a assinatura �
 - **Compilar no computador:** `node scripts/build-android-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug`
   (precisa do Android SDK e do Java 21).
 
+O que o APK faz a mais do que a versão web (v13.0):
+
+| | Como funciona | Código |
+|---|---|---|
+| **Preenchimento automático** | Por baixo dos campos de entrada das outras apps e dos browsers aparece «Aurora Vault»; impressão digital → lista das contas (as do site/app primeiro) → preenche. As contas vão para um índice cifrado (AES-256-GCM, com a chave cifrada por uma chave RSA do chip que só trabalha depois da impressão digital e é invalidada se registares outra). Num browser só sugere contas do domínio verdadeiro da página; outra conta pede confirmação. Em registos novos sugere uma password forte e oferece-se para guardar a conta. | `AuroraAutofillService`, `AutofillPickerActivity`, `AutofillVault`, `Envelope`, `Domains`, `FieldRules`, `Accounts` |
+| **Avisos com a app fechada** | Ao abrir o cofre, a app calcula os avisos (30, 7, 2 e 0 dias antes, às 9h) e entrega-os ao Android, selados com a chave do chip; um alarme acorda a app à hora certa, também depois de reiniciar. | `Reminders`, `ReminderReceiver` |
+| **Atalhos no ícone** | Tocar e manter: gerar password, códigos 2FA, adicionar, procurar. | `res/xml/shortcuts.xml`, `Launch` |
+| **Partilhar → Aurora Vault** | Fotos e PDF vão para Documentos; texto vira uma nota (depois de desbloquear). | `ShareIn`, `avShareApply` |
+| **Botão «Bloquear»** | Nas definições rápidas (barra de cima): bloqueia o cofre num toque. | `LockTileService` |
+
+Os testes do código Java correm na JVM (`android/app/src/test`, `./gradlew testDebugUnitTest`); o resto é testado no emulador
+(`tests/android/smoke.mjs`) e com a ponte simulada (`tests/app-android.spec.mjs`).
+
 ## Código novo: sem `onclick` no HTML
 
 A política de segurança **não aceita código dentro do HTML** (`script-src` sem `'unsafe-inline'`): um `onclick="…"` ou `<script>` metido no HTML é bloqueado pelo browser — é isto que trava ataques por injeção. Botões e campos usam atributos:

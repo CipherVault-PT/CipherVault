@@ -839,11 +839,15 @@ let notifsOn=false;try{notifsOn=localStorage.getItem('av_notifs')==='1';}catch(e
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 async function toggleNotifs(){
   const en=currentLang==='en';
-  if(notifsOn){notifsOn=false;lsSet('av_notifs','0');renderNotifBtn();toast(en?'Notifications off.':'Notificações desligadas.');return;}
+  if(notifsOn){notifsOn=false;lsSet('av_notifs','0');renderNotifBtn();try{if(avIsApp())avAppRemind();}catch(e){}toast(en?'Notifications off.':'Notificações desligadas.');return;}
   if(!('Notification' in window)){toast(en?'Not supported on this device.':'Não suportado neste dispositivo.');return;}
   let p=Notification.permission;
   if(p!=='granted')p=await Notification.requestPermission();
-  if(p!=='granted'){toast(en?'Permission denied.':'Permissão negada.');return;}
+  if(p!=='granted'){
+    // app Android: depois de recusar, só nas definições do Android se volta a autorizar
+    if(avIsApp()){toast(en?'Allow notifications for Aurora Vault in Android settings.':'Autoriza as notificações do Aurora Vault nas definições do Android.');avMarkExternal(5*60e3);avNative('notifySettings').catch(()=>{});return;}
+    toast(en?'Permission denied.':'Permissão negada.');return;
+  }
   notifsOn=true;lsSet('av_notifs','1');renderNotifBtn();
   toast(en?'Notifications on.':'Notificações ligadas.');
   checkNotifs();
@@ -855,6 +859,7 @@ function renderNotifBtn(){
   el.style.color=notifsOn?'var(--green)':'var(--text-muted)';
 }
 function checkNotifs(){
+  if(avIsApp()){avAppRemind();return;}   // app Android: avisos marcados no telemóvel, também com a app fechada
   if(!notifsOn||!('Notification' in window)||Notification.permission!=='granted')return;
   if(typeof calAllEvents!=='function')return;
   const en=currentLang==='en';
