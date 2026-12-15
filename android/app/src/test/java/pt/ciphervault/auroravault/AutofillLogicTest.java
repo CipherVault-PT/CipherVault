@@ -125,6 +125,10 @@ public class AutofillLogicTest {
         assertEquals(FieldRules.USER, FieldRules.classify(app(0x01, "x", null, "emailAddress")));
         assertEquals(FieldRules.NEW_PASS, FieldRules.classify(app(0x81, "x", null, "newPassword")));
         assertEquals(FieldRules.NONE, FieldRules.classify(app(0x01, "x", null, "smsOTPCode")));
+        // modo de compatibilidade (Samsung Internet): a barra de endereço nunca é escolhida como «utilizador»
+        assertEquals(FieldRules.NONE, FieldRules.classify(app(0x11, "location_bar_edit_text", "Pesquisar ou escrever URL")));
+        assertEquals(FieldRules.NONE, FieldRules.classify(app(0x01, "url_bar", null)));
+        assertEquals(FieldRules.NONE, FieldRules.classify(app(0x01, "omnibox_text", null)));
     }
 
     @Test
@@ -138,6 +142,9 @@ public class AutofillLogicTest {
         r = FieldRules.pick(new int[] { T, NP, NP });
         assertEquals(Arrays.asList(0), r.get(0));
         assertEquals(Arrays.asList(1, 2), r.get(2));
+        // barra de endereço (NONE) antes de uma página só com password: não há utilizador
+        r = FieldRules.pick(new int[] { N, P });
+        assertTrue(r.get(0).isEmpty());
         r = FieldRules.pick(new int[] { P });
         assertTrue(r.get(0).isEmpty());
         r = FieldRules.pick(new int[] { T, T });
@@ -247,5 +254,30 @@ public class AutofillLogicTest {
         }
         assertEquals(200, vistas.size());
         assertEquals(8, Passwords.generate(r, 3).length());
+    }
+
+    // ── conta escolhida há instantes (o browser perdeu o preenchimento) ──
+
+    @Test
+    public void contaEscolhidaHaInstantes() throws Exception {
+        AutofillRecent.clear();
+        Accounts.Account a = Accounts.parse(IDX).get(0);
+        String k = AutofillRecent.key("com.android.chrome", "login.paypal.com");
+        assertEquals("com.android.chrome|paypal.com", k);
+        AutofillRecent.put(k, a, 1000);
+        assertEquals(a, AutofillRecent.get(AutofillRecent.key("com.android.chrome", "www.paypal.com"), 1000 + 60_000));
+        // outro site, outro browser ou outra app: nada
+        assertEquals(null, AutofillRecent.get(AutofillRecent.key("com.android.chrome", "paypal.com.evil.io"), 2000));
+        assertEquals(null, AutofillRecent.get(AutofillRecent.key("com.sec.android.app.sbrowser", "paypal.com"), 2000));
+        // passado o prazo, esquece
+        assertEquals(null, AutofillRecent.get(k, 1000 + AutofillRecent.TTL + 1));
+        assertEquals(null, AutofillRecent.get(k, 1000));
+        // numa app conta o pacote; num browser sem domínio não se guarda
+        AutofillRecent.put(AutofillRecent.key("pt.cgd.caixadirecta", ""), a, 5000);
+        assertEquals(a, AutofillRecent.get("pt.cgd.caixadirecta", 5001));
+        AutofillRecent.clear();
+        assertEquals(null, AutofillRecent.get("pt.cgd.caixadirecta", 5002));
+        AutofillRecent.put(AutofillRecent.key("com.android.chrome", ""), a, 6000);
+        assertEquals(null, AutofillRecent.get("com.android.chrome|", 6001));
     }
 }

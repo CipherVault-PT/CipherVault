@@ -102,6 +102,7 @@ final class AutofillVault {
     }
 
     static void clear(Context c) {
+        AutofillRecent.clear();
         try {
             ks().deleteEntry(ALIAS);
         } catch (Exception ignored) {}

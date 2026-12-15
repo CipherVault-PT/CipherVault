@@ -37,6 +37,9 @@
     <string name="af_mismatch_nosite">«%1$s» não tem site guardado e estás em %2$s. Preenche só se tens a certeza de que é o site certo.</string>
     <string name="af_mismatch_go">Preencher mesmo assim</string>
     <string name="af_empty_account">Esta conta não tem utilizador nem password.</string>
+    <string name="af_hint">Toca para preencher · mantém premido para copiar a password</string>
+    <string name="af_copied">Password copiada — apaga-se da área de transferência daqui a 45 s.</string>
+    <string name="af_recent_sub">Escolhida agora · toca para preencher</string>
     <string name="af_save_failed">Não foi possível guardar no Aurora Vault.</string>
 
     <!-- definições rápidas -->
