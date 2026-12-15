@@ -608,6 +608,7 @@ public class AuroraNativePlugin extends Plugin {
     public void afDisable(PluginCall call) {
         AutofillVault.clear(getContext());
         prefs().edit().remove("af_diag").apply();
+        Inbox.clear(getContext());
         try {
             AutofillManager am = getContext().getSystemService(AutofillManager.class);
             if (am != null && am.hasEnabledAutofillServices()) am.disableAutofillServices();
@@ -644,6 +645,41 @@ public class AuroraNativePlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("selected", AuroraAutofillService.isSelected(getContext()));
         call.resolve(r);
+    }
+
+    /** Chave pública da caixa de entrada (a privada está dentro do cofre). Vazia: esquece-a. */
+    @PluginMethod
+    public void afInbox(PluginCall call) {
+        try {
+            Inbox.setPub(getContext(), call.getString("pub", ""));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Chave inválida", "bad");
+        }
+    }
+
+    /** Contas novas à espera ({items:[{name,data}]}); só se apagam com afInboxDone, depois de entrarem no cofre. */
+    @PluginMethod
+    public void afInboxTake(PluginCall call) {
+        io.execute(() -> {
+            JSONArray a = Inbox.take(getContext());
+            JSArray items = new JSArray();
+            for (int i = 0; i < a.length(); i++) items.put(a.optJSONObject(i));
+            JSObject r = new JSObject();
+            r.put("items", items);
+            call.resolve(r);
+        });
+    }
+
+    @PluginMethod
+    public void afInboxDone(PluginCall call) {
+        JSArray names = call.getArray("names", new JSArray());
+        java.util.List<String> l = new java.util.ArrayList<>();
+        for (int i = 0; i < names.length(); i++) l.add(names.optString(i, ""));
+        io.execute(() -> {
+            Inbox.done(getContext(), l);
+            call.resolve();
+        });
     }
 
     /** «Esta app/este site → esta conta» (depois de guardares uma conta vinda do preenchimento automático). */
@@ -684,6 +720,7 @@ public class AuroraNativePlugin extends Plugin {
         r.put("go", t.optString("go", ""));
         r.put("save", t.optBoolean("save", false));
         r.put("share", t.optBoolean("share", false));
+        r.put("inbox", Inbox.count(getContext()));
         call.resolve(r);
     }
 

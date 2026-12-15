@@ -41,6 +41,7 @@
     <string name="af_copied">Password copiada — apaga-se da área de transferência daqui a 45 s.</string>
     <string name="af_recent_sub">Escolhida agora · toca para preencher</string>
     <string name="af_chrome_retap">Se os campos ficarem vazios, toca outra vez no campo: a conta já aparece pronta.</string>
+    <string name="af_saved_inbox">Guardado no Aurora Vault: %1$s. Entra no cofre quando o abrires.</string>
     <string name="af_save_failed">Não foi possível guardar no Aurora Vault.</string>
 
     <!-- definições rápidas -->

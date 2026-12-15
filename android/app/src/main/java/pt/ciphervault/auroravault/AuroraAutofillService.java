@@ -17,6 +17,7 @@ import android.service.autofill.SaveRequest;
 import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
 import android.widget.RemoteViews;
+import android.widget.Toast;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,7 +30,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Preenchimento automático do Android. Por baixo dos campos de entrada (noutras apps e nos browsers) aparece
  * «Aurora Vault»: ao tocar, pede a impressão digital e mostra as contas desse site/app. Nada sai do telemóvel e o
  * serviço nunca vê as passwords sem a impressão digital — só o ecrã de escolha (AutofillPickerActivity) as abre.
- * Em registos novos sugere uma password forte; quando escreves uma conta nova, oferece-se para a guardar no cofre.
+ * Em registos novos sugere uma password forte; quando escreves uma conta nova, oferece-se para a guardar no cofre
+ * (um toque: fica cifrada na caixa de entrada e entra no cofre quando ele abrir — ver Inbox).
  */
 public class AuroraAutofillService extends AutofillService {
 
@@ -163,6 +165,15 @@ public class AuroraAutofillService extends AutofillService {
                 return;
             }
             s.label = Domains.isBrowser(s.pkg) && !s.domain.isEmpty() ? s.domain : AutofillUi.appLabel(this, s.pkg);
+            if (Inbox.ready(this)) {
+                // um toque: fica na caixa de entrada cifrada e entra sozinha no cofre quando ele abrir (ou já, se está aberto)
+                Inbox.put(this, s);
+                Toast.makeText(getApplicationContext(), getString(R.string.af_saved_inbox, s.label), Toast.LENGTH_LONG).show();
+                MainActivity.pokeIfAlive();
+                callback.onSuccess();
+                return;
+            }
+            // cofre ainda sem caixa de entrada: abre a app com o formulário já preenchido
             Launch.putSave(s);
             callback.onSuccess(MainActivity.saveSender(this));
         } catch (Exception e) {

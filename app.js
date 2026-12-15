@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.2';
+const APP_VERSION='13.3';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -15564,7 +15564,7 @@ function avAppSheet(){
 }
 
 // ── preenchimento automático: as contas também noutras apps e nos browsers (com a impressão digital) ──
-const AV_AF={st:null,last:'',t:0,pend:null};
+const AV_AF={st:null,last:'',t:0,pend:null,inboxPending:false,inboxDone:[],importing:false};
 function avAfOn(){try{return localStorage.getItem('av_af')==='1';}catch(e){return false;}}
 function avAfHost(u){
   u=String(u||'').trim();if(!u)return '';
@@ -15612,6 +15612,7 @@ async function avAfSet(on){
   try{await avNative('afEnable');}catch(e){toast(en?'Could not turn it on: there’s no fingerprint on this phone.':'Não foi possível ligar: não há impressão digital registada no telemóvel.');return;}
   try{localStorage.setItem('av_af','1');}catch(e){}
   await avAfPush(true);
+  await avAfInboxEnsure();
   const s2=await avAfStatus();
   if(s2&&!s2.selected)await avAfPick();
   else{await avAfRender();toast(en?'✓ Autofill on.':'✓ Preenchimento automático ligado.');}
@@ -15650,8 +15651,8 @@ async function avAfRender(){
   const pick=document.getElementById('s-af-pick');if(pick)pick.hidden=!(on&&st.supported!==false&&!st.selected);
   s('s-af-pick-txt',en?'Choose Aurora Vault in Android':'Escolher o Aurora Vault no Android');
   s('s-afsave-lbl',en?'Offer to save new accounts':'Oferecer para guardar contas novas');
-  s('s-afsave-desc',en?'When you create or sign in to an account the vault doesn’t have, Android asks if it should be saved here.'
-    :'Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar aqui.');
+  s('s-afsave-desc',en?'When you create or sign in to an account the vault doesn’t have, Android asks if it should be saved here — one tap and it goes into the vault.'
+    :'Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar — um toque e ela entra no cofre.');
   const c=document.getElementById('s-afsave-on'),d=document.getElementById('s-afsave-off');
   if(c){c.textContent=en?'On':'Ligado';c.classList.toggle('on',st.save!==false);}
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
@@ -15721,6 +15722,93 @@ async function avAfSaveFlow(){
   },350);
 }
 
+// ── caixa de entrada: «Guardar no Aurora Vault?» → Guardar, e a conta entra sozinha no cofre ──
+// O Android cifra cada conta nova com a chave pública do cofre (RSA-OAEP SHA-256 + AES-256-GCM, ver InboxCrypto.java);
+// a chave privada vive aqui dentro do cofre (encriptada com a palavra-passe mestra), por isso só o cofre aberto as lê.
+const AV_AF_INBOX_AAD='AuroraVault/inbox/v1';
+function avAfInboxRec(){try{const r=typeof payloadExtras!=='undefined'&&payloadExtras&&payloadExtras.afInbox;return r&&r.pub&&r.priv?r:null;}catch(e){return null;}}
+async function avAfInboxEnsure(){
+  if(!avIsApp()||!avAfOn()||typeof masterKey==='undefined'||!masterKey||presentationMode||vaultReadOnly)return;
+  const rec=avAfInboxRec();
+  if(rec){if(!AV_AF.inboxPending)avNative('afInbox',{pub:rec.pub}).catch(()=>{});return;}
+  try{
+    const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+    const pub=b64e(new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey)));
+    const priv=b64e(new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey)));
+    if(!masterKey||avAfInboxRec())return;
+    payloadExtras.afInbox={v:1,pub,priv,at:Date.now()};
+    // o telemóvel só recebe a chave pública depois de o cofre a ter gravado (senão podia guardar contas que nunca abririam)
+    AV_AF.inboxPending=true;
+    markUnsaved();
+  }catch(e){}
+}
+async function avAfInboxKey(){
+  const rec=avAfInboxRec();if(!rec)return null;
+  try{return await crypto.subtle.importKey('pkcs8',b64d(rec.priv),{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);}catch(e){return null;}
+}
+async function avAfInboxOpen(key,data){
+  const o=JSON.parse(data);if(!o||o.v!==1)throw new Error('formato');
+  const raw=new Uint8Array(await crypto.subtle.decrypt({name:'RSA-OAEP'},key,b64d(o.k)));
+  const aes=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);raw.fill(0);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv),additionalData:new TextEncoder().encode(AV_AF_INBOX_AAD)},aes,b64d(o.d));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+// Junta uma conta vinda da caixa de entrada: a mesma conta (site/app + utilizador) com outra password é atualizada
+// (a anterior fica no histórico); se não existir, é criada
+function avAfApplySaved(s){
+  const str=(x,n)=>String(x==null?'':x).slice(0,n),lc=x=>String(x||'').trim().toLowerCase();
+  const user=str(s&&s.user,300),pw=str(s&&s.password,1000),pkg=str(s&&s.pkg,200),label=str(s&&s.label,120);
+  if(!pw)return null;
+  const host=s.browser?avAfHost(s.domain).replace(/^www\./,''):'';
+  const same=(vault||[]).filter(v=>v&&!v.archived&&(host?avAfSameSite(v,host):lc(v.name)===lc(label))).find(v=>lc(v.user)===lc(user));
+  const link=!host&&pkg?'app:'+pkg:'';
+  if(same){
+    if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
+    if(same.pw===pw)return{kind:'same',e:same};
+    same.pwHistory=[same.pw,...(same.pwHistory||[])].filter(Boolean).slice(0,3);
+    same.pw=pw;same.pwUpdated=Date.now();
+    return{kind:'updated',e:same};
+  }
+  const now=Date.now();
+  const e={id:now.toString(36)+Math.random().toString(36).slice(2,6),name:host||label||pkg||'Conta',cat:'outro',user,pw,url:host?'https://'+host:'',
+    notes:'',tags:[],flag:'',fields:[],folderId:null,isWifi:false,attachments:[],fav:false,archived:false,icon:'⭐',
+    createdAt:now,order:vault.length,pwUpdated:now,pwHistory:null,reviewedAt:null};
+  vault.push(e);
+  if(link)avNative('afLink',{key:link,id:e.id}).catch(()=>{});
+  return{kind:'added',e};
+}
+async function avAfInboxImport(){
+  if(!avIsApp()||typeof masterKey==='undefined'||!masterKey||presentationMode||vaultReadOnly||AV_AF.importing)return;
+  const key=await avAfInboxKey();if(!key)return;
+  AV_AF.importing=true;
+  try{
+    let r;try{r=await avNative('afInboxTake');}catch(e){return;}
+    const items=(r&&r.items)||[],done=[],added=[],updated=[];
+    for(const it of items){
+      let s;try{s=await avAfInboxOpen(key,it.data);}catch(e){continue;}   // de outro cofre: fica à espera (apaga-se ao fim de 30 dias)
+      done.push(it.name);
+      const res=avAfApplySaved(s);
+      if(res&&res.kind==='added')added.push(res.e);else if(res&&res.kind==='updated')updated.push(res.e);
+    }
+    if(!done.length)return;
+    AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(done);   // só se apagam do telemóvel depois de o cofre estar gravado
+    if(!added.length&&!updated.length){avAfInboxFlush();return;}
+    const en=avEn(),all=added.concat(updated);
+    try{all.forEach(e=>logActivity(added.includes(e)?'add':'edit',e.name,'🔐'));}catch(e){}
+    markUnsaved();renderAll();
+    const nm=e=>'<b>'+esc(e.name)+'</b>';
+    const msg=added.length===1&&!updated.length?(en?'Saved the new account '+nm(added[0])+' 🔐':'Guardei a conta nova '+nm(added[0])+' 🔐')
+      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history) 🔐':'Atualizei a password de '+nm(updated[0])+' (a anterior fica no histórico) 🔐')
+      :(en?'Saved '+all.length+' accounts from autofill 🔐':'Guardei '+all.length+' contas do preenchimento automático 🔐');
+    setTimeout(()=>avNudge(msg,[{label:en?'View':'Ver',fn:()=>{try{switchTab('vault');editEntry(all[0].id);}catch(e){}}}],15000),400);
+  }finally{AV_AF.importing=false;}
+}
+function avAfInboxFlush(){
+  const n=AV_AF.inboxDone||[];if(!n.length||hasUnsaved)return;
+  AV_AF.inboxDone=[];
+  avNative('afInboxDone',{names:n}).catch(()=>{AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(n);});
+}
+
 // ── avisos de validades com a app fechada: a lista dos próximos avisos fica marcada no telemóvel ──
 let _avRemT=0;
 function avAppRemind(){if(!avIsApp())return;clearTimeout(_avRemT);_avRemT=setTimeout(avAppRemindNow,400);}
@@ -15765,13 +15853,14 @@ function avAppAskNotifs(){
 }
 
 // ── atalhos do ícone, avisos tocados, contas novas e partilhas: o que ficou à espera de o cofre abrir ──
-const AV_PEND={save:false,share:false};
+const AV_PEND={save:false,share:false,inbox:false};
 async function avNativeGo(){
   let r;try{r=await avNative('takeLaunch');}catch(e){return;}
   if(!r)return;
   if(r.go)pendingGo=r.go;
   if(r.save)AV_PEND.save=true;
   if(r.share)AV_PEND.share=true;
+  if(r.inbox)AV_PEND.inbox=true;
   const open=typeof masterKey!=='undefined'&&!!masterKey;
   if(open){avAppPending();return;}
   if(r.save||r.share)toast(avEn()?(r.save?'Unlock the vault to save the new account.':'Unlock the vault to save what you shared.')
@@ -15781,6 +15870,7 @@ function avAppPending(){
   if(pendingGo)applyPendingGo();
   if(AV_PEND.save){AV_PEND.save=false;setTimeout(avAfSaveFlow,800);}
   if(AV_PEND.share){AV_PEND.share=false;setTimeout(avAppShareIn,900);}
+  if(AV_PEND.inbox){AV_PEND.inbox=false;setTimeout(avAfInboxImport,700);}
 }
 async function avAppShareIn(){
   if(typeof masterKey==='undefined'||!masterKey||presentationMode)return;
@@ -15873,8 +15963,15 @@ function avAppGen(){
     avNative('appState',{unlocked:true}).catch(()=>{});
     setTimeout(avAppPending,900);
     setTimeout(()=>avAfPush(true),2500);
+    AV_AF.inboxPending=false;AV_AF.inboxDone=[];
+    setTimeout(()=>{avAfInboxEnsure();avAfInboxImport();},1200);
     avAppAskNotifs();
   });
+  avHook('markSaved','after',()=>setTimeout(()=>{
+    if(hasUnsaved)return;   // alguma coisa mudou durante a gravação: espera pela próxima
+    if(AV_AF.inboxPending&&avAfInboxRec()){AV_AF.inboxPending=false;avNative('afInbox',{pub:avAfInboxRec().pub}).catch(()=>{});}
+    avAfInboxFlush();
+  },0));
   // o cofre mudou: atualiza o índice e os avisos (só quando acalma)
   let remT=0;
   const changed=()=>{avAfSoon();clearTimeout(remT);remT=setTimeout(avAppRemind,3000);};
