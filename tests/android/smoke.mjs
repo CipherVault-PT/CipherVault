@@ -119,8 +119,18 @@ await sleep(600);
 await shot('05-tema-claro');
 
 // ── v13.0 ──
-const closeAll = () => page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); try { applyThemePreset('aurora'); } catch (e) {} });
+const closeAll = () => page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); });
 await closeAll();
+await page.evaluate(() => { try { applyThemePreset('aurora'); } catch (e) {} });
+// só os alarmes marcados (o resto do «dumpsys alarm» guarda o histórico, também dos já cancelados)
+const pendingAlarms = async () => {
+  const d = String(await device.shell('dumpsys alarm'));
+  const a = d.indexOf('Pending alarms:');
+  if (a < 0) return d;
+  const ends = ['Pending user blocked', 'App Alarm history', 'Past-due', 'Removal history', 'Top Alarms:', 'Alarm Stats:', 'Temporary Quota']
+    .map(k => d.indexOf(k, a + 15)).filter(i => i > a);
+  return d.slice(a, ends.length ? Math.min(...ends) : d.length);
+};
 const pkgDump = String(await device.shell(`dumpsys package ${PKG}`));
 check('serviço de preenchimento automático registado', /AuroraAutofillService/.test(pkgDump) && /BIND_AUTOFILL_SERVICE/.test(pkgDump));
 check('botão das definições rápidas e avisos registados', /LockTileService/.test(pkgDump) && /ReminderReceiver/.test(pkgDump));
@@ -144,14 +154,15 @@ await page.evaluate(() => avNative('remindSet', { items: [
 await sleep(1500);
 const nd = String(await device.shell('dumpsys notification --noredact'));
 check('aviso aparece como notificação do Android', /pt\.ciphervault\.auroravault\|2\|teste-emulador/.test(nd));
-check('próximo aviso com alarme marcado', /pt\.ciphervault\.auroravault\.REMIND/.test(String(await device.shell('dumpsys alarm'))));
+check('próximo aviso com alarme marcado', /pt\.ciphervault\.auroravault\.REMIND/.test(await pendingAlarms()));
 await device.shell('cmd statusbar expand-notifications').catch(() => {});
 await sleep(1200);
 await device.screenshot({ path: `${OUT}/06-aviso.png` }).catch(() => {});
 await device.shell('cmd statusbar collapse').catch(() => {});
 await page.evaluate(() => avNative('remindSet', { items: [] }));
 await sleep(600);
-check('desligar os avisos tira o alarme', !/pt\.ciphervault\.auroravault\.REMIND/.test(String(await device.shell('dumpsys alarm'))));
+const left = (await pendingAlarms()).split('\n').filter(l => /ciphervault/.test(l)).map(l => l.trim());
+check('desligar os avisos tira o alarme', !left.some(l => /\.REMIND/.test(l)), left);
 
 // atalho do ícone «Gerar password» com a app aberta
 await device.shell(`am start -n ${PKG}/.MainActivity -a pt.ciphervault.auroravault.GO --es go gen`);

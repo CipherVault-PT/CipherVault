@@ -152,8 +152,12 @@ final class Reminders {
         if (am == null) return;
         PendingIntent pi = PendingIntent.getBroadcast(
             c, 0, new Intent(c, ReminderReceiver.class).setAction(ACTION_ALARM), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        if (at == Long.MAX_VALUE) am.cancel(pi);
-        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); // sem hora exata: o Android junta com outros alarmes (poupa bateria)
+        if (at == Long.MAX_VALUE) {
+            am.cancel(pi);
+            pi.cancel();
+        } else {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); // sem hora exata: o Android junta com outros alarmes (poupa bateria)
+        }
     }
 
     private static JSONArray load(Context c) {
