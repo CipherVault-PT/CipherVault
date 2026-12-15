@@ -5,6 +5,7 @@ const AV_UPD={last:0,snooze:0,ver:null,busy:false};
 function avVerCmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
 async function avUpdSig(){try{const r=await fetch('./index.html',{method:'HEAD',cache:'no-store'});if(!r.ok)return null;return (r.headers.get('ETag')||'')+'|'+(r.headers.get('Last-Modified')||'')+'|'+(r.headers.get('Content-Length')||'');}catch(e){return null;}}
 async function avUpdCheck(force){
+  if(avIsApp())return avAppUpdCheck(force);   // app Android: versões novas vêm dos lançamentos no GitHub
   if(AV_UPD.busy||!navigator.onLine||location.protocol==='file:')return;
   if(!force&&Date.now()-AV_UPD.last<30*60e3)return;
   AV_UPD.busy=true;AV_UPD.last=Date.now();
@@ -30,6 +31,7 @@ function avUpdShowWhenFree(tries){  // não atropela outro aviso (ex.: resumo da
   if(typeof AVT!=='undefined'&&AVT.on){setTimeout(()=>avUpdShowWhenFree(tries+1),4000);return;}
   if(!(typeof masterKey!=='undefined'&&masterKey))return;avUpdShow();}
 async function avUpdApply(){
+  if(avIsApp())return avAppUpdInstall();
   toast(avEn()?'Updating…':'A atualizar…');
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro
   try{avFlushNow();}catch(e){}

@@ -1106,7 +1106,7 @@ setInterval(()=>{
 },1900);
 let deferredInstall=null;
 function isStandaloneMode(){
-  return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  return avIsApp()||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
 }
 function showInstallBtn(){
   const b=document.getElementById('pwa-install-btn');

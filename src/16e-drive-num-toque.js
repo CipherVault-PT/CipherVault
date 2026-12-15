@@ -3,7 +3,7 @@
    (encriptado) vai para a SUA Drive; o acesso é só ao ficheiro que a app cria (drive.file). Só funciona neste endereço. */
 const AV_BUILTIN_CID='303044981135-58639c5nk2rrpv1njjoq4o5ht4vojde4.apps.googleusercontent.com';
 const AV_BUILTIN_ORIGIN='https://ciphervault-pt.github.io';
-function avBuiltinOk(){return location.origin===AV_BUILTIN_ORIGIN;}
+function avBuiltinOk(){return avIsApp()||location.origin===AV_BUILTIN_ORIGIN;}
 function avDriveQuickRender(){
   const box=document.getElementById('drive-quick');if(!box)return;
   const en=avEn(),cid=(dCfg('cid')||'').trim(),fid=dCfg('fid'),official=avBuiltinOk(),tail=s=>'…'+s.replace('.apps.googleusercontent.com','').slice(-6);

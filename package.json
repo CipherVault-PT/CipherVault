@@ -9,6 +9,9 @@
     "serve": "node tests/serve.mjs"
   },
   "devDependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
     "@playwright/test": "1.56.1",
     "axe-core": "^4.13.0"
   }

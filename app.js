@@ -8,6 +8,12 @@
   }catch(e){}
 })();
 const APP_VERSION='12.7';
+/* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
+   no browser nada disto corre. */
+const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
+function avIsApp(){return AV_IS_APP;}
+function avNative(method,opts){return window.Capacitor.nativePromise('AuroraNative',method,opts||{});}
+if(AV_IS_APP)try{document.documentElement.classList.add('av-app');}catch(e){}
 /* ── Ganchos (v12.7): em vez de cada parte da app «reembrulhar» lockApp/doUnlock/switchTab (lockApp=function(){…}),
    regista o que quer fazer antes ou depois. Mesma ordem de antes (os «antes» correm do último registado para o
    primeiro, como faziam as camadas; os «depois» pela ordem de registo), mas cada gancho corre protegido:
@@ -376,13 +382,18 @@ function parseQuickSecret(txt){
   if(!txt.startsWith('AVQ2:'))return{pw:txt};
   const o=JSON.parse(txt.slice(5));return{pw:o.pw,qk:o};
 }
+/* App Android: o registo do PIN (já encriptado com o PIN) vai selado outra vez com uma chave que só existe no chip deste
+   telemóvel — quem copiar os dados da app não consegue tentar PINs noutro computador. No browser fica como sempre. */
+async function pinSeal(w){if(!avIsApp())return{iv:w.iv,wrapped:w.wrapped};const r=await avNative('ksSeal',{data:JSON.stringify({iv:w.iv,wrapped:w.wrapped})});return{ks:r.sealed};}
+async function pinOpen(rec){if(!rec.ks)return rec;const r=await avNative('ksOpen',{sealed:rec.ks});return JSON.parse(r.data);}
+function pinPut(rec,sealed){delete rec.iv;delete rec.wrapped;delete rec.ks;return Object.assign(rec,sealed);}
 function quickFresh(qk){return !!(qk&&masterKey&&window._salt&&qk.i===curIter()&&qk.s===b64e(window._salt));}
 const refreshQuickSecrets=pinSerial(async function(){
   if(!masterPwRaw||!masterKey)return;
   const sec=quickSecret();
   try{
     const kp=_quKeys.pin,rec=kp&&await getPinRec();
-    if(rec&&sameBytes(rec.salt,kp.salt)){const w=await wrapSecret(kp.key,sec);rec.iv=w.iv;rec.wrapped=w.wrapped;await idbSet('qu_pin',rec);}
+    if(rec&&sameBytes(rec.salt,kp.salt)){const w=await wrapSecret(kp.key,sec);pinPut(rec,await pinSeal(w));await idbSet('qu_pin',rec);}
   }catch(e){}
   try{
     const kb=_quKeys.bio,rec=kb&&await idbGet('qu_bio');
@@ -394,7 +405,8 @@ const savePinUnlock=pinSerial(async function(pin){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await pinKeyFrom(pin,salt);
   const w=await wrapSecret(key,quickSecret());
-  await idbSet('qu_pin',{salt:bytesToArr(salt),iv:w.iv,wrapped:w.wrapped,expiresAt:pinExpiryFromNow(),tries:0,len:pin.length});
+  let sealed;try{sealed=await pinSeal(w);}catch(e){return false;}
+  await idbSet('qu_pin',pinPut({salt:bytesToArr(salt),expiresAt:pinExpiryFromNow(),tries:0,len:pin.length},sealed));
   _quKeys.pin={key,salt:bytesToArr(salt)};
   pinEnabledFlag(true);
   return true;
@@ -411,9 +423,11 @@ const tryPin=pinSerial(tryPinRun);
 async function tryPinRun(pin){
   const rec=await getPinRec();
   if(!rec)return{gone:true};
+  let inner;
+  try{inner=await pinOpen(rec);}catch(e){await idbDel('qu_pin');return{gone:true};}   // chave do chip perdida: não é PIN errado
   try{
     const key=await pinKeyFrom(pin,arrToBytes(rec.salt));
-    const q=parseQuickSecret(await unwrapSecret(key,rec));
+    const q=parseQuickSecret(await unwrapSecret(key,inner));
     rec.tries=0;rec.expiresAt=pinExpiryFromNow();await idbSet('qu_pin',rec);
     _quKeys.pin={key,salt:rec.salt};
     return{...q,len:rec.len||4};
@@ -430,10 +444,12 @@ const clearPinUnlock=pinSerial(async function(keepFlag){
 });
 // ── Biometria ──
 async function bioSupported(){
+  if(avIsApp()){try{return !!(await avNative('bioAvailable')).available;}catch(e){return false;}}
   if(!window.PublicKeyCredential||!window.isSecureContext)return false;
   try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(e){return false;}
 }
 async function prfEval(credIdArr,saltArr){
+  if(avIsApp())return avAppPrf(credIdArr,saltArr);
   const assertion=await navigator.credentials.get({publicKey:{
     challenge:crypto.getRandomValues(new Uint8Array(32)),
     allowCredentials:[{type:'public-key',id:arrToBytes(credIdArr)}],
@@ -447,15 +463,16 @@ async function prfEval(credIdArr,saltArr){
 async function prfToKey(bytes){
   return crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['encrypt','decrypt']);
 }
-async function saveBioUnlock(){
-  if(!masterPwRaw)return{err:'nopw'};
-  if(!await bioSupported())return{err:'unsupported'};
+// Cria a credencial da biometria. No browser é uma passkey com PRF; na app Android, uma chave HMAC no chip do telemóvel
+// que só trabalha depois da impressão digital (faz o mesmo papel que o PRF).
+async function bioCreateCred(rpName,userName){
+  if(avIsApp()){try{const r=await avNative('bioCreate');return{credId:bytesToArr(b64d(r.id))};}catch(e){return{err:'create'};}}
   let cred;
   try{
     cred=await navigator.credentials.create({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
-      rp:{name:'Aurora Vault',id:location.hostname},
-      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Aurora Vault',displayName:'Aurora Vault'},
+      rp:{name:rpName,id:location.hostname},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:userName,displayName:rpName},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
       timeout:60000,extensions:{prf:{}}
@@ -464,11 +481,22 @@ async function saveBioUnlock(){
   if(!cred)return{err:'create'};
   const ext=cred.getClientExtensionResults?.();
   if(ext&&ext.prf&&ext.prf.enabled===false)return{err:'noprf'};
-  const credId=bytesToArr(new Uint8Array(cred.rawId));
+  return{credId:bytesToArr(new Uint8Array(cred.rawId))};
+}
+// 1.ª leitura logo a seguir a criar: cancelar não é «dispositivo sem suporte»; e a chave que ficou por usar é apagada
+async function bioFirstPrf(credId,salt){
+  try{const prf=await prfEval(credId,salt);if(prf)return{prf};}
+  catch(e){bioKeyDel(credId);return{err:e&&e.name==='NotAllowedError'?'cancelled':'noprf'};}
+  bioKeyDel(credId);return{err:'noprf'};
+}
+async function saveBioUnlock(){
+  if(!masterPwRaw)return{err:'nopw'};
+  if(!await bioSupported())return{err:'unsupported'};
+  const c=await bioCreateCred('Aurora Vault','Aurora Vault');if(c.err)return c;
+  const credId=c.credId;
   const salt=bytesToArr(crypto.getRandomValues(new Uint8Array(32)));
-  let prf;
-  try{prf=await prfEval(credId,salt);}catch(e){return{err:'noprf'};}
-  if(!prf)return{err:'noprf'};
+  const f=await bioFirstPrf(credId,salt);if(f.err)return f;
+  const prf=f.prf;
   const key=await prfToKey(prf);
   const w=await wrapSecret(key,quickSecret());
   await pinSerial(()=>idbSet('qu_bio',{credId,salt,iv:w.iv,wrapped:w.wrapped}))();
@@ -481,7 +509,10 @@ async function tryBio(){
   if(!rec)return{gone:true};
   let prf;
   try{prf=await prfEval(rec.credId,rec.salt);}
-  catch(e){return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};}
+  catch(e){
+    if(e&&e.avGone){await clearBioUnlock();return{gone:true};}   // app Android: impressões digitais mudaram → volta a ativar
+    return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};
+  }
   if(!prf)return{err:'failed'};
   try{
     const key=await prfToKey(prf);
@@ -505,7 +536,10 @@ async function setPinDuration(v){
   const en=currentLang==='en';
   toast((en?'PIN validity: ':'Validade do PIN: ')+pinDurationLabel(v));
 }
-const clearBioUnlock=pinSerial(async function(){try{await idbDel('qu_bio');}catch(e){}});
+// apaga o registo da biometria e, na app Android, a chave dele no chip do telemóvel
+function bioKeyDel(credId){if(avIsApp()&&credId)avNative('bioDelete',{id:b64e(arrToBytes(credId))}).catch(()=>{});}
+async function bioRecDel(k){try{const r=await idbGet(k);if(r)bioKeyDel(r.credId);}catch(e){}try{await idbDel(k);}catch(e){}}
+const clearBioUnlock=pinSerial(async function(){await bioRecDel('qu_bio');});
 async function clearQuickUnlock(){_quKeys={};await clearPinUnlock();await clearBioUnlock();}
 
 // ── UI do ecrã de login ──
@@ -795,9 +829,10 @@ async function set2faPin(pin,rawB64){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await derive2faPinKey(pin,salt);
   const w=await wrapSecret(key,rawB64);
-  await idbSet('t2_pin',{salt:bytesToArr(salt),iv:w.iv,wrapped:w.wrapped,tries:0,len:pin.length});
+  let sealed;try{sealed=await pinSeal(w);}catch(e){return false;}
+  await idbSet('t2_pin',pinPut({salt:bytesToArr(salt),tries:0,len:pin.length},sealed));
   const check=await idbGet('t2_pin');
-  return !!(check&&check.wrapped);
+  return !!(check&&(check.wrapped||check.ks));
 }
 let session2faRaw=null;
 // ── Abrir ──
@@ -805,11 +840,12 @@ const open2faWithPin=pinSerial(open2faWithPinRun);
 async function open2faWithPinRun(pin){
   let rec;try{rec=await idbGet('t2_pin');}catch(e){rec=null;}
   if(!rec)return{gone:true};
-  let rawB64=null;
+  let rawB64=null,inner;
+  try{inner=await pinOpen(rec);}catch(e){try{await idbDel('t2_pin');}catch(x){}return{gone:true};}
   // Fase 1 — só validar o PIN. Um erro AQUI é mesmo PIN errado.
   try{
     const key=await derive2faPinKey(pin,arrToBytes(rec.salt));
-    rawB64=await unwrapSecret(key,rec);
+    rawB64=await unwrapSecret(key,inner);
   }catch(e){
     rec.tries=(rec.tries||0)+1;
     if(rec.tries>=T2_MAX_TRIES){await idbDel('t2_pin');return{blocked:true};}
@@ -839,7 +875,10 @@ async function open2faWithBio(){
   if(!rec)return{gone:true};
   let prf;
   try{prf=await prfEval(rec.credId,rec.salt);}
-  catch(e){return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};}
+  catch(e){
+    if(e&&e.avGone){await bioRecDel('t2_bio');return{gone:true};}
+    return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};
+  }
   if(!prf)return{err:'failed'};
   try{
     const key=await prfToKey(prf);
@@ -850,25 +889,11 @@ async function open2faWithBio(){
 async function set2faBio(){
   if(!session2faRaw)return{err:'locked'};
   if(!await bioSupported())return{err:'unsupported'};
-  let cred;
-  try{
-    cred=await navigator.credentials.create({publicKey:{
-      challenge:crypto.getRandomValues(new Uint8Array(32)),
-      rp:{name:'Aurora Vault 2FA',id:location.hostname},
-      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Aurora Vault-2FA',displayName:'Aurora Vault 2FA'},
-      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
-      timeout:60000,extensions:{prf:{}}
-    }});
-  }catch(e){return{err:e&&e.name==='NotAllowedError'?'cancelled':'create'};}
-  if(!cred)return{err:'create'};
-  const ext=cred.getClientExtensionResults?.();
-  if(ext&&ext.prf&&ext.prf.enabled===false)return{err:'noprf'};
-  const credId=bytesToArr(new Uint8Array(cred.rawId));
+  const c=await bioCreateCred('Aurora Vault 2FA','Aurora Vault-2FA');if(c.err)return c;
+  const credId=c.credId;
   const salt=bytesToArr(crypto.getRandomValues(new Uint8Array(32)));
-  let prf;
-  try{prf=await prfEval(credId,salt);}catch(e){return{err:'noprf'};}
-  if(!prf)return{err:'noprf'};
+  const f=await bioFirstPrf(credId,salt);if(f.err)return f;
+  const prf=f.prf;
   const key=await prfToKey(prf);
   const w=await wrapSecret(key,session2faRaw);
   await idbSet('t2_bio',{credId,salt,iv:w.iv,wrapped:w.wrapped});
@@ -887,7 +912,7 @@ function lock2faVault(){
 }
 async function clear2faDevice(){
   try{await idbDel('t2_pin');}catch(e){}
-  try{await idbDel('t2_bio');}catch(e){}
+  await bioRecDel('t2_bio');
 }
 async function check2faMismatch(){
   try{
@@ -1202,14 +1227,14 @@ async function toggle2faBio(){
   const en=currentLang==='en';
   if(await has2faBio()){
     if(!confirm(en?'Remove biometric access to the 2FA vault on this device?':'Remover o acesso por biometria ao cofre 2FA neste dispositivo?'))return;
-    try{await idbDel('t2_bio');}catch(e){}
+    await bioRecDel('t2_bio');
     render2faManager();toast(en?'Biometrics removed.':'Biometria removida.');return;
   }
   toast(en?'Confirm with your biometrics...':'Confirma com a tua biometria...');
   const res=await set2faBio();
   if(res.ok){render2faManager();toast(en?'Biometrics enabled ✓':'Biometria ativada ✓');return;}
   if(res.err==='cancelled')return;
-  if(res.err==='noprf'){toast(en?'This device cannot encrypt via biometrics.':'Este dispositivo não consegue encriptar por biometria.');try{await idbDel('t2_bio');}catch(e){}return;}
+  if(res.err==='noprf'){toast(en?'This device cannot encrypt via biometrics.':'Este dispositivo não consegue encriptar por biometria.');await bioRecDel('t2_bio');return;}
   toast(en?'Could not enable biometrics.':'Não foi possível ativar a biometria.');
 }
 async function disable2faProtection(){
@@ -4557,7 +4582,8 @@ async function localVaultLink(json){
 async function localVaultGet(){try{return await idbGet('av_local');}catch(e){return null;}}
 
 // ── autorização (sem carregar scripts da Google) ──
-function driveAuth(interactive){
+function driveAuth(interactive,stale){
+  if(avIsApp())return avAppDriveAuth(interactive,stale);   // app Android: autorização pelo próprio Android
   return new Promise((resolve,reject)=>{
     const cid=dCfg('cid');
     if(!cid)return reject(new Error('sem-id'));
@@ -4597,7 +4623,7 @@ async function dApi(url,opts,interactive){
   const tok=await driveAuth(interactive!==false);
   opts=opts||{};opts.headers=Object.assign({},opts.headers,{Authorization:'Bearer '+tok});
   const r=await fetch(url,opts);
-  if(r.status===401){driveToken=null;const t2=await driveAuth(true);opts.headers.Authorization='Bearer '+t2;return fetch(url,opts);}
+  if(r.status===401){driveToken=null;const t2=await driveAuth(true,tok);opts.headers.Authorization='Bearer '+t2;return fetch(url,opts);}
   return r;
 }
 async function driveCaptureHint(){
@@ -7637,7 +7663,7 @@ setInterval(()=>{
 },1900);
 let deferredInstall=null;
 function isStandaloneMode(){
-  return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  return avIsApp()||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
 }
 function showInstallBtn(){
   const b=document.getElementById('pwa-install-btn');
@@ -9588,7 +9614,7 @@ try{applyPrivacy();}catch(e){}
 
 // ══ PWA ══
 try{buildManifest();}catch(e){console.warn('buildManifest:',e);}
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator&&!avIsApp()){   // na app Android os ficheiros já vêm dentro do APK
   const hadController=!!navigator.serviceWorker.controller;
   let swReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
@@ -10850,7 +10876,7 @@ function aurLaunchIdeas(){
   +'.aur-launch-go svg{width:17px;height:17px}.aur-launch:hover .aur-launch-go{transform:translateX(3px)}'
   +'@media(max-width:760px){.aur-launch{flex-basis:100%;max-width:none}}'
   /* botão flutuante (fora do Dashboard) */
-  +'#aurora-fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:140;width:56px;height:56px;border-radius:50%;border:none;padding:0;cursor:pointer;display:none;align-items:center;justify-content:center;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurFlow 9s steps(180) infinite;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px rgba(94,242,201,.35);transition:transform .2s}'
+  +'#aurora-fab{position:fixed;right:18px;bottom:calc(20px + var(--sa-bottom));z-index:140;width:56px;height:56px;border-radius:50%;border:none;padding:0;cursor:pointer;display:none;align-items:center;justify-content:center;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurFlow 9s steps(180) infinite;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px rgba(94,242,201,.35);transition:transform .2s}'
   +'#aurora-fab span{position:absolute;inset:2px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;color:#5ef2c9}'
   +'#aurora-fab svg{width:24px;height:24px;animation:aurSpark 3.4s ease-in-out infinite}#aurora-fab:hover{transform:scale(1.07)}'
   /* painel lateral */
@@ -10863,7 +10889,7 @@ function aurLaunchIdeas(){
   +'@media(min-width:1100px){body.aur-docked #app{margin-right:var(--aur-w)}}'
   +'.aurora-grab{display:none}'
   +'@media(min-width:761px){body.aur-docked .toast,body.aur-docked .clipboard-toast{right:calc(var(--aur-w) + 20px)}}'
-  +'.aurora-head{display:flex;align-items:center;gap:11px;padding:14px 14px 14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--border)}'
+  +'.aurora-head{display:flex;align-items:center;gap:11px;padding:14px 14px 14px 16px;padding-top:calc(14px + var(--sa-top));border-bottom:1px solid var(--border)}'
   +'.a-logo{position:relative;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#5ef2c9;background:linear-gradient(135deg,rgba(0,230,168,.2),rgba(123,92,255,.28));box-shadow:inset 0 0 0 1px rgba(94,242,201,.28),0 0 18px rgba(94,242,201,.18)}'
   +'.a-logo svg{width:21px;height:21px;animation:aurSpark 3.4s ease-in-out infinite}'
   +'.a-ttl{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}'
@@ -10883,7 +10909,7 @@ function aurLaunchIdeas(){
   +'.a-code{display:inline-block;font-family:var(--f-mono);font-size:1.05rem;letter-spacing:1.5px;color:var(--accent-ink);background:rgba(0,0,0,.25);padding:4px 10px;border-radius:8px;margin:3px 0;word-break:break-all}'
   +'.a-dim{color:var(--text-muted);font-size:.77rem}'
   +'.a-typing{display:inline-flex;gap:4px;padding:3px 2px}.a-typing i{width:6px;height:6px;border-radius:50%;background:#5ef2c9;animation:aurDot 1.1s ease-in-out infinite}.a-typing i:nth-child(2){animation-delay:.15s;background:#1fb6ff}.a-typing i:nth-child(3){animation-delay:.3s;background:#7b5cff}'
-  +'.aurora-in{padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}'
+  +'.aurora-in{padding:12px 14px calc(14px + var(--sa-bottom));border-top:1px solid var(--border)}'
   +'.aurora-in-box{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:14.5px;padding:5px 5px 5px 14px}'
   +'.aurora-in input,.aurora-in input:focus{flex:1;min-width:0;width:auto!important;height:auto!important;margin:0!important;background:transparent!important;border:0 solid transparent!important;box-shadow:none!important;outline:none!important;border-radius:0!important;color:var(--text);font:inherit;font-size:.9rem;padding:9px 0!important}'
   +'.aurora-in button{width:38px;height:38px;border-radius:11px;border:none;background:var(--accent);color:#0a0e1a;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}'
@@ -10894,7 +10920,7 @@ function aurLaunchIdeas(){
   +'#aurora-panel.open{transform:none}#aurora-panel.open.min{transform:translateY(calc(100% - 74px))}'
   +'#aurora-panel::before{left:18px;right:18px;top:-1px;bottom:auto;width:auto;height:2px;border-radius:2px;background:linear-gradient(90deg,'+G+');background-size:300% 100%;animation:aurFlow 7s steps(140) infinite}'
   +'.aurora-grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--border);margin:9px auto 0}'
-  +'body.aur-docked .toast,body.aur-docked .clipboard-toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));right:14px;left:14px;text-align:center}'
+  +'body.aur-docked .toast,body.aur-docked .clipboard-toast{bottom:auto;top:calc(14px + var(--sa-top));right:14px;left:14px;text-align:center}'
   +'.a-sub2{display:none}'
   +'.aurora-head{padding-top:8px;cursor:pointer}.a-hbtn.min-only{display:flex}'
   +'#aurora-panel.min .a-hbtn.min-only svg{transform:rotate(180deg)}'
@@ -11384,7 +11410,7 @@ async function avScanStore(){
   let det;try{det=new BarcodeDetector({formats});}catch(e){toast(en?'Barcode reading unavailable.':'Leitura de códigos indisponível.');return;}
   const o=document.createElement('div');o.id='av-scan';
   o.style.cssText='position:fixed;inset:0;z-index:400;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center';
-  o.innerHTML='<video playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:8%;right:8%;top:38%;height:24%;border:2px solid rgba(201,168,76,.9);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)"></div><div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 18px);left:0;right:0;text-align:center;color:#fff;font:600 .9rem system-ui;text-shadow:0 1px 6px #000">'+(en?'Point the camera at the card’s barcode':'Aponta a câmara ao código de barras do cartão')+'</div><button type="button" data-act="avScanClose" style="position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);padding:12px 26px;border-radius:30px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font:600 .9rem system-ui">'+(en?'Cancel':'Cancelar')+'</button>';
+  o.innerHTML='<video playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:8%;right:8%;top:38%;height:24%;border:2px solid rgba(201,168,76,.9);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)"></div><div style="position:absolute;top:calc(var(--sa-top) + 18px);left:0;right:0;text-align:center;color:#fff;font:600 .9rem system-ui;text-shadow:0 1px 6px #000">'+(en?'Point the camera at the card’s barcode':'Aponta a câmara ao código de barras do cartão')+'</div><button type="button" data-act="avScanClose" style="position:absolute;bottom:calc(var(--sa-bottom) + 26px);padding:12px 26px;border-radius:30px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font:600 .9rem system-ui">'+(en?'Cancel':'Cancelar')+'</button>';
   document.body.appendChild(o);
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});}
@@ -11868,11 +11894,11 @@ async function avRenderDiag(){
   const ua=navigator.userAgent||'',br=avBrowser();
   const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'?';
   let persisted=null;try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted();}catch(e){}
-  const inst=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const inst=avIsApp()||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   const Y=en?'yes':'sim',N=en?'no':'não';
   const where=FSA_OK?(vaultFileHandle?(en?'file «':'ficheiro «')+esc(vaultFileHandle.name)+'»':(en?'file (chosen when opening)':'ficheiro (escolhido ao abrir)')):(en?'app storage on this device':'armazenamento da app neste dispositivo');
   const rows=[
-    [en?'Browser':'Browser',esc(br.n)+(br.v?' '+br.v:'')+' · '+os+(inst?(en?' · installed app':' · app instalada'):'')],
+    [en?'Browser':'Browser',avIsApp()?(en?'Android app (APK)':'App Android (APK)'):esc(br.n)+(br.v?' '+br.v:'')+' · '+os+(inst?(en?' · installed app':' · app instalada'):'')],
     [en?'Direct file access':'Acesso direto a ficheiros',FSA_OK?'✅ '+Y:'❌ '+N],
     [en?'Where the vault lives':'Onde está o cofre',where],
     [en?'Persistent storage':'Armazenamento persistente',persisted===null?'—':(persisted?'✅ '+Y:'⚠️ '+N)],
@@ -12613,6 +12639,7 @@ const AV_UPD={last:0,snooze:0,ver:null,busy:false};
 function avVerCmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
 async function avUpdSig(){try{const r=await fetch('./index.html',{method:'HEAD',cache:'no-store'});if(!r.ok)return null;return (r.headers.get('ETag')||'')+'|'+(r.headers.get('Last-Modified')||'')+'|'+(r.headers.get('Content-Length')||'');}catch(e){return null;}}
 async function avUpdCheck(force){
+  if(avIsApp())return avAppUpdCheck(force);   // app Android: versões novas vêm dos lançamentos no GitHub
   if(AV_UPD.busy||!navigator.onLine||location.protocol==='file:')return;
   if(!force&&Date.now()-AV_UPD.last<30*60e3)return;
   AV_UPD.busy=true;AV_UPD.last=Date.now();
@@ -12638,6 +12665,7 @@ function avUpdShowWhenFree(tries){  // não atropela outro aviso (ex.: resumo da
   if(typeof AVT!=='undefined'&&AVT.on){setTimeout(()=>avUpdShowWhenFree(tries+1),4000);return;}
   if(!(typeof masterKey!=='undefined'&&masterKey))return;avUpdShow();}
 async function avUpdApply(){
+  if(avIsApp())return avAppUpdInstall();
   toast(avEn()?'Updating…':'A atualizar…');
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro
   try{avFlushNow();}catch(e){}
@@ -12675,7 +12703,7 @@ function avUpdAfter(){  // depois de recarregar: confirma se a versão nova cheg
    (encriptado) vai para a SUA Drive; o acesso é só ao ficheiro que a app cria (drive.file). Só funciona neste endereço. */
 const AV_BUILTIN_CID='303044981135-58639c5nk2rrpv1njjoq4o5ht4vojde4.apps.googleusercontent.com';
 const AV_BUILTIN_ORIGIN='https://ciphervault-pt.github.io';
-function avBuiltinOk(){return location.origin===AV_BUILTIN_ORIGIN;}
+function avBuiltinOk(){return avIsApp()||location.origin===AV_BUILTIN_ORIGIN;}
 function avDriveQuickRender(){
   const box=document.getElementById('drive-quick');if(!box)return;
   const en=avEn(),cid=(dCfg('cid')||'').trim(),fid=dCfg('fid'),official=avBuiltinOk(),tail=s=>'…'+s.replace('.apps.googleusercontent.com','').slice(-6);
@@ -15373,3 +15401,223 @@ aurStage('registar',25,(raw,next)=>{
   AUR.trace='registar:'+P.type;
   return r;
 });
+/* ══ v12.8 — APP ANDROID (APK) ══
+   A mesma app, dentro de um APK feito com o Capacitor. Este ficheiro liga-a ao Android e só faz alguma coisa lá
+   (avIsApp()); no browser fica tudo como sempre.
+   · impressão digital e PIN com chaves no chip do telemóvel (ver 02 e 03: bioCreateCred, prfEval, pinSeal/pinOpen)
+   · ficheiros: cópias e exportações vão para Transferências/Aurora Vault; anexos abrem noutra app
+   · imprimir / guardar em PDF (folhas de recuperação e herança); links abrem no browser
+   · área de transferência marcada como sensível; notificações nativas; botão «voltar»; cor da barra de estado
+   · Google Drive pela autorização do Android; versões novas a partir dos lançamentos no GitHub
+   · sem capturas de ecrã (opção em Definições → Segurança) */
+
+const AV_APP={secure:true,version:null};
+
+// ── impressão digital: o mesmo papel do WebAuthn PRF (chave HMAC no chip, só depois da impressão digital) ──
+async function avAppPrf(credIdArr,saltArr){
+  const en=avEn();
+  try{
+    const r=await avNative('bioPrf',{id:b64e(arrToBytes(credIdArr)),salt:b64e(arrToBytes(saltArr)),title:'Aurora Vault',
+      subtitle:en?'Confirm with your fingerprint':'Confirma com a tua impressão digital',cancel:en?'Cancel':'Cancelar'});
+    return b64d(r.out);
+  }catch(e){
+    const code=e&&e.code,err=new Error(code||'failed');
+    if(code==='cancelled')err.name='NotAllowedError';
+    if(code==='invalidated'||code==='gone'){
+      err.avGone=true;
+      toast(en?'Your phone’s fingerprints changed — turn biometrics on again in Settings.':'As impressões digitais do telemóvel mudaram — volta a ativar a biometria nas Definições.');
+    }
+    if(code==='lockout')toast(en?'Too many attempts — use the PIN or the password.':'Demasiadas tentativas — usa o PIN ou a palavra-passe.');
+    throw err;
+  }
+}
+
+// ── Google Drive: a Google não deixa entrar com a conta dentro de uma página; pede-se a autorização ao Android ──
+async function avAppDriveAuth(interactive,stale){
+  if(!dCfg('cid'))throw new Error('sem-id');
+  if(!stale&&driveToken&&Date.now()<driveTokenExp-60000)return driveToken;
+  if(interactive)avMarkExternal(5*60e3);   // a janela da Google tapa a app: não bloquear por isso
+  try{
+    const r=await avNative('driveToken',{interactive:!!interactive,invalidate:stale||'',account:dCfg('hint')||''});
+    driveToken=r.token;driveTokenExp=Date.now()+(r.expiresIn||3300)*1000;
+    return driveToken;
+  }catch(e){
+    const code=e&&e.code;
+    if(code==='config')toast(avEn()
+      ?'Google Drive isn’t enabled for the Android app yet (an «Android» credential is missing in Google Cloud).'
+      :'A Google Drive ainda não está ativada na app Android (falta a credencial «Android» na Google Cloud).');
+    throw new Error(code==='interaction'?'sem-token':code==='cancelled'?'cancelado':(code||'falhou'));
+  }
+}
+
+// ── versões novas: lançamentos do GitHub (o Android confirma a assinatura antes de instalar) ──
+const AV_APPUPD={last:0,info:null,busy:false,retry:false};
+async function avAppUpdCheck(force){
+  if(AV_APPUPD.busy||!navigator.onLine)return;
+  if(Date.now()-AV_APPUPD.last<(force?30*60e3:6*3600e3))return;
+  AV_APPUPD.busy=true;AV_APPUPD.last=Date.now();
+  try{
+    const r=await avNative('checkUpdate');
+    AV_APPUPD.info=r&&r.available&&r.url?r:null;
+    AV_UPD.ver=AV_APPUPD.info?AV_APPUPD.info.version:null;
+    if(AV_UPD.ver&&Date.now()>AV_UPD.snooze&&typeof masterKey!=='undefined'&&masterKey)avUpdShowWhenFree(0);
+  }catch(e){}finally{AV_APPUPD.busy=false;}
+}
+async function avAppUpdInstall(){
+  const i=AV_APPUPD.info,en=avEn();if(!i||!i.url)return;
+  try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro
+  try{avFlushNow();}catch(e){}
+  toast(en?'Downloading the update…':'A descarregar a atualização…');
+  avMarkExternal(10*60e3);
+  try{
+    const r=await avNative('installUpdate',{url:i.url});
+    if(r&&r.needsPermission){
+      AV_APPUPD.retry=true;
+      toast(en?'Allow «Install unknown apps» for Aurora Vault, then come back.':'Autoriza «Instalar apps desconhecidas» para o Aurora Vault e volta à app.');
+    }
+  }catch(e){
+    toast(e&&e.code==='invalid'
+      ?(en?'The downloaded file isn’t an official Aurora Vault — it was not installed.':'O ficheiro descarregado não é uma versão oficial do Aurora Vault — não foi instalado.')
+      :(en?'Could not download the update. Try again later.':'Não foi possível descarregar a atualização. Tenta mais tarde.'));
+  }
+}
+
+// ── sem capturas de ecrã ──
+async function avSetSecure(on){
+  const en=avEn();
+  try{await avNative('setSecure',{on:!!on});AV_APP.secure=!!on;}catch(e){}
+  avAppRenderSecure();
+  toast(on?(en?'Screenshots blocked.':'Capturas de ecrã bloqueadas.'):(en?'Screenshots allowed.':'Capturas de ecrã permitidas.'));
+}
+function avAppRenderSecure(){
+  const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+  s('s-secure-lbl',en?'Block screenshots':'Bloquear capturas de ecrã');
+  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list.'
+    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes.');
+  const a=document.getElementById('s-secure-on'),b=document.getElementById('s-secure-off');
+  if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',AV_APP.secure);}
+  if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!AV_APP.secure);}
+}
+
+// ── ficheiros ──
+function avBlobB64(b){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+}
+const AV_EXT={'application/pdf':'.pdf','image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp','image/gif':'.gif','text/plain':'.txt','text/html':'.html','text/calendar':'.ics','text/csv':'.csv'};
+async function avAppSaveHref(href,name){
+  const en=avEn();
+  try{
+    const b=await (await fetch(href)).blob();
+    const r=await avNative('saveDownload',{name,mime:(b.type||'').split(';')[0],data:await avBlobB64(b)});
+    toast('📥 '+(en?'Saved in ':'Guardado em ')+(r&&r.folder?r.folder.replace(/^Download\b/,en?'Downloads':'Transferências'):'Transferências')+' ✓');
+  }catch(e){toast(en?'Could not save the file.':'Não foi possível guardar o ficheiro.');}
+}
+async function avAppOpenHref(href){
+  try{
+    const b=await (await fetch(href)).blob(),mime=(b.type||'application/octet-stream').split(';')[0];
+    avMarkExternal(10*60e3);
+    await avNative('openFile',{name:'anexo'+(AV_EXT[mime]||''),mime,data:await avBlobB64(b)});
+  }catch(e){toast(e&&e.code==='noapp'?(avEn()?'No app on this phone can open this file.':'Nenhuma app deste telemóvel abre este ficheiro.'):(avEn()?'Could not open the file.':'Não foi possível abrir o ficheiro.'));}
+}
+// Folha para imprimir / guardar em PDF (a app abria-a numa janela nova do browser)
+function avAppSheet(){
+  const en=avEn();
+  let ov=document.getElementById('av-sheet-ov');if(ov)ov.remove();
+  ov=document.createElement('div');ov.id='av-sheet-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML='<div class="av-sheet-bar"><button type="button" class="av-sheet-x">✕ '+(en?'Close':'Fechar')+'</button>'
+    +'<button type="button" class="av-sheet-p">🖨️ '+(en?'Print / save PDF':'Imprimir / guardar PDF')+'</button></div>'
+    +'<iframe class="av-sheet-fr" title="'+(en?'Document':'Documento')+'"></iframe>';
+  document.body.appendChild(ov);
+  const w=ov.querySelector('iframe').contentWindow;
+  const print=()=>{
+    try{
+      avMarkExternal(10*60e3);
+      avNative('printHtml',{html:'<!doctype html>'+w.document.documentElement.outerHTML,name:'Aurora Vault'})
+        .catch(()=>toast(en?'Printing isn’t available.':'Impressão indisponível.'));
+    }catch(e){}
+  };
+  try{w.print=print;}catch(e){}
+  ov.querySelector('.av-sheet-x').addEventListener('click',()=>ov.remove());
+  ov.querySelector('.av-sheet-p').addEventListener('click',print);
+  return w;
+}
+
+(function(){
+  if(!avIsApp())return;
+  const en=()=>avEn();
+
+  // estado inicial (versão, capturas)
+  avNative('info').then(r=>{AV_APP.secure=r.secure!==false;AV_APP.version=r.versionName||null;avAppRenderSecure();}).catch(()=>{});
+
+  // janelas novas: links → browser; anexos → outra app; folhas → sobreposição com «Imprimir / guardar PDF»
+  window.open=function(url){
+    url=url==null?'':String(url);
+    if(!url||url==='about:blank')return avAppSheet();
+    if(/^(blob|data):/i.test(url)){avAppOpenHref(url);return null;}
+    if(/^https?:/i.test(url))avNative('openUrl',{url}).catch(()=>toast(en()?'Could not open the link.':'Não foi possível abrir o link.'));
+    return null;
+  };
+
+  // descarregar (exportações, cópias de segurança, anexos): Transferências/Aurora Vault, sem janelas
+  document.addEventListener('click',e=>{
+    const a=e.target&&e.target.closest&&e.target.closest('a[download]');if(!a)return;
+    const href=a.getAttribute('href')||'';if(!/^(blob|data):/i.test(href))return;
+    e.preventDefault();e.stopPropagation();
+    avAppSaveHref(href,a.getAttribute('download')||'ficheiro');
+  },true);
+
+  // área de transferência: marcada como sensível (o teclado e a pré-visualização do Android não a mostram)
+  try{
+    const writeText=t=>avNative('copy',{text:String(t==null?'':t)});
+    if(navigator.clipboard)Object.defineProperty(navigator.clipboard,'writeText',{value:writeText,configurable:true});
+    else Object.defineProperty(navigator,'clipboard',{value:{writeText,readText:()=>Promise.reject(new Error('indisponível'))},configurable:true});
+  }catch(e){}
+
+  // notificações (validades e renovações): o código da app continua a usar «new Notification(…)»
+  let perm='default';
+  function AvNotification(title,opts){
+    opts=opts||{};
+    avNative('notification',{title:String(title||'Aurora Vault'),body:String(opts.body||''),tag:String(opts.tag||'aviso')}).catch(()=>{});
+  }
+  Object.defineProperty(AvNotification,'permission',{get:()=>perm});
+  AvNotification.requestPermission=async()=>{try{perm=(await avNative('notifyPermission')).permission||perm;}catch(e){}return perm;};
+  try{window.Notification=AvNotification;}catch(e){}
+  avNative('notifyState').then(r=>{perm=r.permission||perm;}).catch(()=>{});
+
+  // «voltar» do Android (MainActivity pergunta aqui antes de fechar a app)
+  window.avNativeBack=function(){
+    const sh=document.getElementById('av-sheet-ov');if(sh){sh.remove();return true;}
+    if(!avAppOpen()){const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}return false;}
+    if(avBackHandle())return true;
+    if(Date.now()-_avBackAt<2200){_avBackAt=0;return false;}
+    _avBackAt=Date.now();toast(en()?'Press back again to exit':'Toca outra vez em «voltar» para sair');return true;
+  };
+
+  // ao bloquear: apaga anexos abertos noutras apps e fecha a folha de impressão
+  avHook('lock','after',()=>{avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();});
+  avHook('openSettings','after',()=>avAppRenderSecure());
+  avHook('setLang','after',()=>avAppRenderSecure());
+
+  // depois de autorizar «Instalar apps desconhecidas», volta a mostrar o aviso da versão nova
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden||!AV_APPUPD.retry||!AV_APPUPD.info)return;
+    AV_APPUPD.retry=false;if(typeof masterKey!=='undefined'&&masterKey)setTimeout(()=>avUpdShowWhenFree(0),600);
+  });
+
+  // barra de estado e de gestos: ícones claros em temas escuros e escuros em temas claros
+  let lastStyle='';
+  const barStyle=()=>{
+    try{
+      const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+      const hx=bg.match(/^#([0-9a-f]{6})$/i),m=hx?[0,2,4].map(i=>parseInt(hx[1].substr(i,2),16)):(getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g)||[]).map(Number);
+      if(m.length<3)return;
+      const [r,g,b]=m,lum=(0.2126*r+0.7152*g+0.0722*b)/255;
+      const st=lum<0.5?'DARK':'LIGHT';if(st===lastStyle)return;lastStyle=st;
+      window.Capacitor.nativePromise('SystemBars','setStyle',{style:st}).catch(()=>{});
+    }catch(e){}
+  };
+  let barT=0;const barSoon=()=>{clearTimeout(barT);barT=setTimeout(barStyle,120);};
+  new MutationObserver(barSoon).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme','data-skin']});
+  document.addEventListener('DOMContentLoaded',()=>{barStyle();try{new MutationObserver(barSoon).observe(document.body,{attributes:true,attributeFilter:['class','style']});}catch(e){}});
+  if(document.body)barStyle();
+})();

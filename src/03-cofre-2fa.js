@@ -64,9 +64,10 @@ async function set2faPin(pin,rawB64){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await derive2faPinKey(pin,salt);
   const w=await wrapSecret(key,rawB64);
-  await idbSet('t2_pin',{salt:bytesToArr(salt),iv:w.iv,wrapped:w.wrapped,tries:0,len:pin.length});
+  let sealed;try{sealed=await pinSeal(w);}catch(e){return false;}
+  await idbSet('t2_pin',pinPut({salt:bytesToArr(salt),tries:0,len:pin.length},sealed));
   const check=await idbGet('t2_pin');
-  return !!(check&&check.wrapped);
+  return !!(check&&(check.wrapped||check.ks));
 }
 let session2faRaw=null;
 // ── Abrir ──
@@ -74,11 +75,12 @@ const open2faWithPin=pinSerial(open2faWithPinRun);
 async function open2faWithPinRun(pin){
   let rec;try{rec=await idbGet('t2_pin');}catch(e){rec=null;}
   if(!rec)return{gone:true};
-  let rawB64=null;
+  let rawB64=null,inner;
+  try{inner=await pinOpen(rec);}catch(e){try{await idbDel('t2_pin');}catch(x){}return{gone:true};}
   // Fase 1 — só validar o PIN. Um erro AQUI é mesmo PIN errado.
   try{
     const key=await derive2faPinKey(pin,arrToBytes(rec.salt));
-    rawB64=await unwrapSecret(key,rec);
+    rawB64=await unwrapSecret(key,inner);
   }catch(e){
     rec.tries=(rec.tries||0)+1;
     if(rec.tries>=T2_MAX_TRIES){await idbDel('t2_pin');return{blocked:true};}
@@ -108,7 +110,10 @@ async function open2faWithBio(){
   if(!rec)return{gone:true};
   let prf;
   try{prf=await prfEval(rec.credId,rec.salt);}
-  catch(e){return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};}
+  catch(e){
+    if(e&&e.avGone){await bioRecDel('t2_bio');return{gone:true};}
+    return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};
+  }
   if(!prf)return{err:'failed'};
   try{
     const key=await prfToKey(prf);
@@ -119,25 +124,11 @@ async function open2faWithBio(){
 async function set2faBio(){
   if(!session2faRaw)return{err:'locked'};
   if(!await bioSupported())return{err:'unsupported'};
-  let cred;
-  try{
-    cred=await navigator.credentials.create({publicKey:{
-      challenge:crypto.getRandomValues(new Uint8Array(32)),
-      rp:{name:'Aurora Vault 2FA',id:location.hostname},
-      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Aurora Vault-2FA',displayName:'Aurora Vault 2FA'},
-      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
-      timeout:60000,extensions:{prf:{}}
-    }});
-  }catch(e){return{err:e&&e.name==='NotAllowedError'?'cancelled':'create'};}
-  if(!cred)return{err:'create'};
-  const ext=cred.getClientExtensionResults?.();
-  if(ext&&ext.prf&&ext.prf.enabled===false)return{err:'noprf'};
-  const credId=bytesToArr(new Uint8Array(cred.rawId));
+  const c=await bioCreateCred('Aurora Vault 2FA','Aurora Vault-2FA');if(c.err)return c;
+  const credId=c.credId;
   const salt=bytesToArr(crypto.getRandomValues(new Uint8Array(32)));
-  let prf;
-  try{prf=await prfEval(credId,salt);}catch(e){return{err:'noprf'};}
-  if(!prf)return{err:'noprf'};
+  const f=await bioFirstPrf(credId,salt);if(f.err)return f;
+  const prf=f.prf;
   const key=await prfToKey(prf);
   const w=await wrapSecret(key,session2faRaw);
   await idbSet('t2_bio',{credId,salt,iv:w.iv,wrapped:w.wrapped});
@@ -156,7 +147,7 @@ function lock2faVault(){
 }
 async function clear2faDevice(){
   try{await idbDel('t2_pin');}catch(e){}
-  try{await idbDel('t2_bio');}catch(e){}
+  await bioRecDel('t2_bio');
 }
 async function check2faMismatch(){
   try{
@@ -471,14 +462,14 @@ async function toggle2faBio(){
   const en=currentLang==='en';
   if(await has2faBio()){
     if(!confirm(en?'Remove biometric access to the 2FA vault on this device?':'Remover o acesso por biometria ao cofre 2FA neste dispositivo?'))return;
-    try{await idbDel('t2_bio');}catch(e){}
+    await bioRecDel('t2_bio');
     render2faManager();toast(en?'Biometrics removed.':'Biometria removida.');return;
   }
   toast(en?'Confirm with your biometrics...':'Confirma com a tua biometria...');
   const res=await set2faBio();
   if(res.ok){render2faManager();toast(en?'Biometrics enabled ✓':'Biometria ativada ✓');return;}
   if(res.err==='cancelled')return;
-  if(res.err==='noprf'){toast(en?'This device cannot encrypt via biometrics.':'Este dispositivo não consegue encriptar por biometria.');try{await idbDel('t2_bio');}catch(e){}return;}
+  if(res.err==='noprf'){toast(en?'This device cannot encrypt via biometrics.':'Este dispositivo não consegue encriptar por biometria.');await bioRecDel('t2_bio');return;}
   toast(en?'Could not enable biometrics.':'Não foi possível ativar a biometria.');
 }
 async function disable2faProtection(){

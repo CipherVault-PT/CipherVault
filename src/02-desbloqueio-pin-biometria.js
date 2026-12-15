@@ -158,13 +158,18 @@ function parseQuickSecret(txt){
   if(!txt.startsWith('AVQ2:'))return{pw:txt};
   const o=JSON.parse(txt.slice(5));return{pw:o.pw,qk:o};
 }
+/* App Android: o registo do PIN (já encriptado com o PIN) vai selado outra vez com uma chave que só existe no chip deste
+   telemóvel — quem copiar os dados da app não consegue tentar PINs noutro computador. No browser fica como sempre. */
+async function pinSeal(w){if(!avIsApp())return{iv:w.iv,wrapped:w.wrapped};const r=await avNative('ksSeal',{data:JSON.stringify({iv:w.iv,wrapped:w.wrapped})});return{ks:r.sealed};}
+async function pinOpen(rec){if(!rec.ks)return rec;const r=await avNative('ksOpen',{sealed:rec.ks});return JSON.parse(r.data);}
+function pinPut(rec,sealed){delete rec.iv;delete rec.wrapped;delete rec.ks;return Object.assign(rec,sealed);}
 function quickFresh(qk){return !!(qk&&masterKey&&window._salt&&qk.i===curIter()&&qk.s===b64e(window._salt));}
 const refreshQuickSecrets=pinSerial(async function(){
   if(!masterPwRaw||!masterKey)return;
   const sec=quickSecret();
   try{
     const kp=_quKeys.pin,rec=kp&&await getPinRec();
-    if(rec&&sameBytes(rec.salt,kp.salt)){const w=await wrapSecret(kp.key,sec);rec.iv=w.iv;rec.wrapped=w.wrapped;await idbSet('qu_pin',rec);}
+    if(rec&&sameBytes(rec.salt,kp.salt)){const w=await wrapSecret(kp.key,sec);pinPut(rec,await pinSeal(w));await idbSet('qu_pin',rec);}
   }catch(e){}
   try{
     const kb=_quKeys.bio,rec=kb&&await idbGet('qu_bio');
@@ -176,7 +181,8 @@ const savePinUnlock=pinSerial(async function(pin){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await pinKeyFrom(pin,salt);
   const w=await wrapSecret(key,quickSecret());
-  await idbSet('qu_pin',{salt:bytesToArr(salt),iv:w.iv,wrapped:w.wrapped,expiresAt:pinExpiryFromNow(),tries:0,len:pin.length});
+  let sealed;try{sealed=await pinSeal(w);}catch(e){return false;}
+  await idbSet('qu_pin',pinPut({salt:bytesToArr(salt),expiresAt:pinExpiryFromNow(),tries:0,len:pin.length},sealed));
   _quKeys.pin={key,salt:bytesToArr(salt)};
   pinEnabledFlag(true);
   return true;
@@ -193,9 +199,11 @@ const tryPin=pinSerial(tryPinRun);
 async function tryPinRun(pin){
   const rec=await getPinRec();
   if(!rec)return{gone:true};
+  let inner;
+  try{inner=await pinOpen(rec);}catch(e){await idbDel('qu_pin');return{gone:true};}   // chave do chip perdida: não é PIN errado
   try{
     const key=await pinKeyFrom(pin,arrToBytes(rec.salt));
-    const q=parseQuickSecret(await unwrapSecret(key,rec));
+    const q=parseQuickSecret(await unwrapSecret(key,inner));
     rec.tries=0;rec.expiresAt=pinExpiryFromNow();await idbSet('qu_pin',rec);
     _quKeys.pin={key,salt:rec.salt};
     return{...q,len:rec.len||4};
@@ -212,10 +220,12 @@ const clearPinUnlock=pinSerial(async function(keepFlag){
 });
 // ── Biometria ──
 async function bioSupported(){
+  if(avIsApp()){try{return !!(await avNative('bioAvailable')).available;}catch(e){return false;}}
   if(!window.PublicKeyCredential||!window.isSecureContext)return false;
   try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(e){return false;}
 }
 async function prfEval(credIdArr,saltArr){
+  if(avIsApp())return avAppPrf(credIdArr,saltArr);
   const assertion=await navigator.credentials.get({publicKey:{
     challenge:crypto.getRandomValues(new Uint8Array(32)),
     allowCredentials:[{type:'public-key',id:arrToBytes(credIdArr)}],
@@ -229,15 +239,16 @@ async function prfEval(credIdArr,saltArr){
 async function prfToKey(bytes){
   return crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['encrypt','decrypt']);
 }
-async function saveBioUnlock(){
-  if(!masterPwRaw)return{err:'nopw'};
-  if(!await bioSupported())return{err:'unsupported'};
+// Cria a credencial da biometria. No browser é uma passkey com PRF; na app Android, uma chave HMAC no chip do telemóvel
+// que só trabalha depois da impressão digital (faz o mesmo papel que o PRF).
+async function bioCreateCred(rpName,userName){
+  if(avIsApp()){try{const r=await avNative('bioCreate');return{credId:bytesToArr(b64d(r.id))};}catch(e){return{err:'create'};}}
   let cred;
   try{
     cred=await navigator.credentials.create({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
-      rp:{name:'Aurora Vault',id:location.hostname},
-      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Aurora Vault',displayName:'Aurora Vault'},
+      rp:{name:rpName,id:location.hostname},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:userName,displayName:rpName},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
       timeout:60000,extensions:{prf:{}}
@@ -246,11 +257,22 @@ async function saveBioUnlock(){
   if(!cred)return{err:'create'};
   const ext=cred.getClientExtensionResults?.();
   if(ext&&ext.prf&&ext.prf.enabled===false)return{err:'noprf'};
-  const credId=bytesToArr(new Uint8Array(cred.rawId));
+  return{credId:bytesToArr(new Uint8Array(cred.rawId))};
+}
+// 1.ª leitura logo a seguir a criar: cancelar não é «dispositivo sem suporte»; e a chave que ficou por usar é apagada
+async function bioFirstPrf(credId,salt){
+  try{const prf=await prfEval(credId,salt);if(prf)return{prf};}
+  catch(e){bioKeyDel(credId);return{err:e&&e.name==='NotAllowedError'?'cancelled':'noprf'};}
+  bioKeyDel(credId);return{err:'noprf'};
+}
+async function saveBioUnlock(){
+  if(!masterPwRaw)return{err:'nopw'};
+  if(!await bioSupported())return{err:'unsupported'};
+  const c=await bioCreateCred('Aurora Vault','Aurora Vault');if(c.err)return c;
+  const credId=c.credId;
   const salt=bytesToArr(crypto.getRandomValues(new Uint8Array(32)));
-  let prf;
-  try{prf=await prfEval(credId,salt);}catch(e){return{err:'noprf'};}
-  if(!prf)return{err:'noprf'};
+  const f=await bioFirstPrf(credId,salt);if(f.err)return f;
+  const prf=f.prf;
   const key=await prfToKey(prf);
   const w=await wrapSecret(key,quickSecret());
   await pinSerial(()=>idbSet('qu_bio',{credId,salt,iv:w.iv,wrapped:w.wrapped}))();
@@ -263,7 +285,10 @@ async function tryBio(){
   if(!rec)return{gone:true};
   let prf;
   try{prf=await prfEval(rec.credId,rec.salt);}
-  catch(e){return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};}
+  catch(e){
+    if(e&&e.avGone){await clearBioUnlock();return{gone:true};}   // app Android: impressões digitais mudaram → volta a ativar
+    return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};
+  }
   if(!prf)return{err:'failed'};
   try{
     const key=await prfToKey(prf);
@@ -287,7 +312,10 @@ async function setPinDuration(v){
   const en=currentLang==='en';
   toast((en?'PIN validity: ':'Validade do PIN: ')+pinDurationLabel(v));
 }
-const clearBioUnlock=pinSerial(async function(){try{await idbDel('qu_bio');}catch(e){}});
+// apaga o registo da biometria e, na app Android, a chave dele no chip do telemóvel
+function bioKeyDel(credId){if(avIsApp()&&credId)avNative('bioDelete',{id:b64e(arrToBytes(credId))}).catch(()=>{});}
+async function bioRecDel(k){try{const r=await idbGet(k);if(r)bioKeyDel(r.credId);}catch(e){}try{await idbDel(k);}catch(e){}}
+const clearBioUnlock=pinSerial(async function(){await bioRecDel('qu_bio');});
 async function clearQuickUnlock(){_quKeys={};await clearPinUnlock();await clearBioUnlock();}
 
 // ── UI do ecrã de login ──

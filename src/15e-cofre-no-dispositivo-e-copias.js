@@ -45,11 +45,11 @@ async function avRenderDiag(){
   const ua=navigator.userAgent||'',br=avBrowser();
   const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'?';
   let persisted=null;try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted();}catch(e){}
-  const inst=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const inst=avIsApp()||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   const Y=en?'yes':'sim',N=en?'no':'não';
   const where=FSA_OK?(vaultFileHandle?(en?'file «':'ficheiro «')+esc(vaultFileHandle.name)+'»':(en?'file (chosen when opening)':'ficheiro (escolhido ao abrir)')):(en?'app storage on this device':'armazenamento da app neste dispositivo');
   const rows=[
-    [en?'Browser':'Browser',esc(br.n)+(br.v?' '+br.v:'')+' · '+os+(inst?(en?' · installed app':' · app instalada'):'')],
+    [en?'Browser':'Browser',avIsApp()?(en?'Android app (APK)':'App Android (APK)'):esc(br.n)+(br.v?' '+br.v:'')+' · '+os+(inst?(en?' · installed app':' · app instalada'):'')],
     [en?'Direct file access':'Acesso direto a ficheiros',FSA_OK?'✅ '+Y:'❌ '+N],
     [en?'Where the vault lives':'Onde está o cofre',where],
     [en?'Persistent storage':'Armazenamento persistente',persisted===null?'—':(persisted?'✅ '+Y:'⚠️ '+N)],

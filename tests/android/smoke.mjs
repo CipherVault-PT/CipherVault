@@ -1,0 +1,98 @@
+// Teste no emulador Android (workflow android.yml): instala o APK de depuração e confirma, dentro do WebView verdadeiro,
+// que a ponte nativa, as chaves do Keystore, as Transferências, o «voltar» e as margens do ecrã funcionam.
+// Tira capturas de alguns ecrãs para o relatório. Uso: node tests/android/smoke.mjs (com o emulador ligado e o APK instalado)
+import { _android as android } from '@playwright/test';
+import { mkdirSync, readFileSync } from 'node:fs';
+
+const PKG = 'pt.ciphervault.auroravault';
+const OUT = 'android-shots';
+const VERSION = readFileSync(new URL('../../src/01-estado-idiomas.js', import.meta.url), 'utf8').match(/const APP_VERSION='([\d.]+)'/)[1];
+mkdirSync(OUT, { recursive: true });
+
+const fails = [];
+const check = (name, ok, detail) => { console.log((ok ? '✔ ' : '✘ ') + name + (detail !== undefined ? ' — ' + JSON.stringify(detail) : '')); if (!ok) fails.push(name); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const [device] = await android.devices();
+if (!device) throw new Error('Sem emulador');
+await device.shell(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`).catch(() => {});
+await device.shell(`am force-stop ${PKG}`);
+await device.shell(`am start -W -n ${PKG}/.MainActivity`);
+const webview = await device.webView({ pkg: PKG }, { timeout: 90_000 });
+const page = await webview.page();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { timeout: 60_000 });
+await page.evaluate(() => { try { localStorage.setItem('cv_welcomed', '1'); localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); } catch (e) {} });
+await page.reload();
+await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { timeout: 60_000 });
+await sleep(1500);
+
+const base = await page.evaluate(async () => ({
+  native: !!(window.Capacitor && Capacitor.isNativePlatform()), app: avIsApp(), cls: document.documentElement.classList.contains('av-app'),
+  sw: navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).length : 0,
+  info: await avNative('info'), version: APP_VERSION,
+  top: (() => { const d = document.createElement('div'); d.style.height = 'var(--sa-top)'; document.body.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return h; })(),
+}));
+check('ponte nativa ativa (CSP não bloqueou o Capacitor)', base.native && base.app && base.cls, base);
+check('versão do APK = versão da app', base.info.versionName === VERSION && base.version === VERSION, base.info);
+check('sem service worker no APK', base.sw === 0);
+check('margem da barra de estado aplicada', base.top > 0, base.top);
+await page.screenshot({ path: `${OUT}/01-entrada.png` });
+
+const r = await page.evaluate(async () => {
+  const out = {};
+  startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'emulador-pass-1';
+  await submitNewVault();
+  out.open = !!masterKey;
+  const s = await avNative('ksSeal', { data: 'olá chip' });
+  out.seal = (await avNative('ksOpen', { sealed: s.sealed })).data;
+  out.pinSaved = await savePinUnlock('482913');
+  const rec = await idbGet('qu_pin');
+  out.pinSealed = !!rec.ks && !rec.wrapped;
+  out.pinWrong = (await tryPin('000000')).left;
+  out.pinRight = (await tryPin('482913')).pw;
+  out.bio = await avNative('bioAvailable');
+  const dl = await avNative('saveDownload', { name: 'teste-aurora.txt', mime: 'text/plain', data: btoa('ok') });
+  out.download = dl.folder;
+  await avNative('copy', { text: 'S3gredo' }); await avNative('copy', { text: '' }); out.copy = true;
+  out.notif = (await avNative('notifyState')).permission;
+  try { const u = await avNative('checkUpdate'); out.update = typeof u.available; } catch (e) { out.update = 'rede: ' + e.code; }
+  return out;
+});
+check('cofre criado e aberto', r.open);
+check('Keystore: selar e abrir', r.seal === 'olá chip');
+check('PIN selado no chip, errado conta, certo abre', r.pinSaved && r.pinSealed && r.pinWrong === 4 && r.pinRight === 'emulador-pass-1', r);
+check('biometria responde (o emulador não tem impressão digital registada)', typeof r.bio.available === 'boolean', r.bio);
+check('Transferências/Aurora Vault', /Aurora Vault$/.test(r.download || ''), r.download);
+check('área de transferência', r.copy);
+check('notificações', r.notif === 'granted', r.notif);
+check('verificação de atualizações responde', r.update === 'boolean' || /^rede/.test(r.update), r.update);
+await sleep(800);
+await page.screenshot({ path: `${OUT}/02-inicio.png` });
+
+// botão «voltar» do Android: fecha a janela aberta em vez de sair da app
+await page.evaluate(() => { switchTab('vault'); openModal(); });
+await sleep(600);
+await page.screenshot({ path: `${OUT}/03-nova-entrada.png` });
+await device.shell('input keyevent 4');
+await sleep(800);
+const back = await page.evaluate(() => ({ modal: !!document.querySelector('.modal-overlay.open'), tab: avCurTab }));
+check('«voltar» fecha a janela', !back.modal, back);
+await device.shell('input keyevent 4');
+await sleep(800);
+check('«voltar» volta ao início', (await page.evaluate(() => avCurTab)) === 'dashboard');
+
+await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+await sleep(600);
+const sec = await page.evaluate(() => { const b = document.getElementById('s-secure-on'); return !!b && b.offsetParent !== null && b.classList.contains('on'); });
+check('opção «Bloquear capturas» visível e ligada', sec);
+await page.screenshot({ path: `${OUT}/04-seguranca.png` });
+await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); applyThemePreset('papel'); });
+await sleep(600);
+await page.screenshot({ path: `${OUT}/05-tema-claro.png` });
+
+check('sem erros de JavaScript', errors.length === 0, errors);
+await device.close();
+if (fails.length) { console.error('\nFalharam: ' + fails.join(' · ')); process.exit(1); }
+console.log('\nTudo certo no emulador.');

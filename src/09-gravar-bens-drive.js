@@ -321,7 +321,8 @@ async function localVaultLink(json){
 async function localVaultGet(){try{return await idbGet('av_local');}catch(e){return null;}}
 
 // ── autorização (sem carregar scripts da Google) ──
-function driveAuth(interactive){
+function driveAuth(interactive,stale){
+  if(avIsApp())return avAppDriveAuth(interactive,stale);   // app Android: autorização pelo próprio Android
   return new Promise((resolve,reject)=>{
     const cid=dCfg('cid');
     if(!cid)return reject(new Error('sem-id'));
@@ -361,7 +362,7 @@ async function dApi(url,opts,interactive){
   const tok=await driveAuth(interactive!==false);
   opts=opts||{};opts.headers=Object.assign({},opts.headers,{Authorization:'Bearer '+tok});
   const r=await fetch(url,opts);
-  if(r.status===401){driveToken=null;const t2=await driveAuth(true);opts.headers.Authorization='Bearer '+t2;return fetch(url,opts);}
+  if(r.status===401){driveToken=null;const t2=await driveAuth(true,tok);opts.headers.Authorization='Bearer '+t2;return fetch(url,opts);}
   return r;
 }
 async function driveCaptureHint(){
