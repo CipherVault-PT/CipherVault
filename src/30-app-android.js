@@ -6,9 +6,13 @@
    · imprimir / guardar em PDF (folhas de recuperação e herança); links abrem no browser
    · área de transferência marcada como sensível; notificações nativas; botão «voltar»; cor da barra de estado
    · Google Drive pela autorização do Android; versões novas a partir dos lançamentos no GitHub
-   · sem capturas de ecrã (opção em Definições → Segurança) */
+   · sem capturas de ecrã (opção em Definições → Segurança)
+   v13.0
+   · preenchimento automático noutras apps e nos browsers (índice das contas que só abre com a impressão digital)
+   · avisos de validades com a app fechada (marcados no telemóvel)
+   · atalhos no ícone (tocar e manter), «Partilhar → Aurora Vault», botão «Bloquear» nas definições rápidas */
 
-const AV_APP={secure:true,version:null};
+const AV_APP={secure:true,version:null,sdk:0,genAlone:false};
 
 // ── impressão digital: o mesmo papel do WebAuthn PRF (chave HMAC no chip, só depois da impressão digital) ──
 async function avAppPrf(credIdArr,saltArr){
@@ -139,6 +143,233 @@ function avAppSheet(){
   return w;
 }
 
+// ── preenchimento automático: as contas também noutras apps e nos browsers (com a impressão digital) ──
+const AV_AF={st:null,last:'',t:0,pend:null};
+function avAfOn(){try{return localStorage.getItem('av_af')==='1';}catch(e){return false;}}
+function avAfHost(u){
+  u=String(u||'').trim();if(!u)return '';
+  try{const h=siteHref(u);return /^https?:/i.test(h)?new URL(h).hostname.toLowerCase():'';}catch(e){return '';}
+}
+// Só o necessário para preencher: nome, utilizador, password e sites. O Android cifra-o logo (ver AutofillVault).
+function avAfIndex(){
+  const e=[];
+  (typeof vault!=='undefined'?vault:[]).forEach(v=>{
+    if(!v||v.archived||v.isWifi===true||(!v.url&&typeof isWifiEntry==='function'&&isWifiEntry(v)))return;   // redes Wi-Fi não são contas
+    const u=String(v.user||''),p=String(v.pw||'');if(!u&&!p)return;
+    const h=[],add=x=>{const s=avAfHost(x);if(s&&!h.includes(s))h.push(s);};
+    add(v.url);
+    (v.fields||[]).forEach(f=>{if(f&&f.v&&(/url|site|link|web|endere|login/i.test(f.k||'')||/^https?:\/\//i.test(f.v)))add(f.v);});
+    e.push({i:String(v.id),n:String(v.name||''),u,p,h});
+  });
+  return JSON.stringify({v:1,e});
+}
+async function avAfPush(force){
+  if(!avIsApp()||!avAfOn()||typeof masterKey==='undefined'||!masterKey||presentationMode)return;
+  const data=avAfIndex();if(!force&&data===AV_AF.last)return;
+  AV_AF.last=data;
+  try{await avNative('afUpdate',{data});}
+  catch(e){
+    // a chave foi apagada (impressões digitais novas no telemóvel): o cofre acabou de ser aberto por ti, cria-se outra
+    if(e&&e.code==='nokey'){try{await avNative('afEnable');await avNative('afUpdate',{data});return;}catch(_){}}
+    AV_AF.last='';
+  }
+}
+function avAfSoon(){if(!avAfOn())return;clearTimeout(AV_AF.t);AV_AF.t=setTimeout(()=>avAfPush(false),1500);}
+async function avAfStatus(){try{AV_AF.st=await avNative('afStatus');}catch(e){AV_AF.st=null;}return AV_AF.st;}
+async function avAfSet(on){
+  const en=avEn();
+  if(!on){
+    try{localStorage.setItem('av_af','0');}catch(e){}
+    AV_AF.last='';
+    try{await avNative('afDisable');}catch(e){}
+    await avAfRender();
+    toast(en?'Autofill off — the accounts were removed from it.':'Preenchimento automático desligado — as contas saíram dele.');
+    return;
+  }
+  const st=await avAfStatus();
+  if(st&&st.supported===false){toast(en?'This phone has no autofill.':'Este telemóvel não tem preenchimento automático.');return;}
+  if(st&&st.bio===false){toast(en?'Register a fingerprint in Android settings first.':'Regista primeiro uma impressão digital nas definições do Android.');return;}
+  try{await avNative('afEnable');}catch(e){toast(en?'Could not turn it on: there’s no fingerprint on this phone.':'Não foi possível ligar: não há impressão digital registada no telemóvel.');return;}
+  try{localStorage.setItem('av_af','1');}catch(e){}
+  await avAfPush(true);
+  const s2=await avAfStatus();
+  if(s2&&!s2.selected)await avAfPick();
+  else{await avAfRender();toast(en?'✓ Autofill on.':'✓ Preenchimento automático ligado.');}
+}
+// Escolher o Aurora Vault como serviço de preenchimento (janela do próprio Android)
+async function avAfPick(){
+  const en=avEn();
+  avMarkExternal(5*60e3);
+  try{
+    const r=await avNative('afSettings');
+    toast(r&&r.selected
+      ?(en?'✓ Ready! In other apps, tap «Aurora Vault» under the login field.':'✓ Pronto! Nas outras apps, toca em «Aurora Vault» por baixo do campo de entrada.')
+      :(en?'Choose «Aurora Vault» as the autofill service.':'Escolhe «Aurora Vault» como serviço de preenchimento automático.'));
+  }catch(e){}
+  await avAfRender();
+}
+async function avAfSaveSet(on){try{await avNative('afSetSave',{on:!!on});}catch(e){}await avAfRender();}
+async function avAfRender(){
+  if(!avIsApp()||!document.getElementById('s-af-row'))return;
+  const en=avEn(),st=(await avAfStatus())||{},on=avAfOn();
+  const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+  s('s-af-lbl',en?'Autofill':'Preenchimento automático');
+  s('s-af-desc',en?'Your accounts in other apps and in the browser: tap «Aurora Vault» under the login field and confirm with your fingerprint. Strong passwords for new accounts, too.'
+    :'As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere passwords fortes nas contas novas.');
+  let txt='',cls='';
+  if(st.supported===false)txt=en?'Not available on this phone.':'Indisponível neste telemóvel.';
+  else if(on&&st.ready&&st.selected){txt=en?'✓ On':'✓ Ativo';cls='ok';}
+  else if(on&&!st.selected){txt=en?'One step missing: choose Aurora Vault in Android.':'Falta um passo: escolher o Aurora Vault no Android.';cls='warn';}
+  else if(on)txt=en?'Getting ready…':'A preparar…';
+  const state=document.getElementById('s-af-state');
+  if(state){state.textContent=txt;state.className='av-af-state'+(cls?' '+cls:'');state.hidden=!txt;}
+  const a=document.getElementById('s-af-on'),b=document.getElementById('s-af-off');
+  if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',on);}
+  if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!on);}
+  const more=document.getElementById('s-af-more');if(more)more.hidden=!on;
+  const pick=document.getElementById('s-af-pick');if(pick)pick.hidden=!(on&&st.supported!==false&&!st.selected);
+  s('s-af-pick-txt',en?'Choose Aurora Vault in Android':'Escolher o Aurora Vault no Android');
+  s('s-afsave-lbl',en?'Offer to save new accounts':'Oferecer para guardar contas novas');
+  s('s-afsave-desc',en?'When you create or sign in to an account the vault doesn’t have, Android asks if it should be saved here.'
+    :'Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar aqui.');
+  const c=document.getElementById('s-afsave-on'),d=document.getElementById('s-afsave-off');
+  if(c){c.textContent=en?'On':'Ligado';c.classList.toggle('on',st.save!==false);}
+  if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
+  s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Samsung Internet and Firefox work straight away.'
+    :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Samsung Internet e o Firefox funcionam logo.');
+  // botão «Bloquear» nas definições rápidas
+  s('s-tile-lbl',en?'«Lock» button in quick settings':'Botão «Bloquear» nas definições rápidas');
+  s('s-tile-desc',AV_APP.sdk>=33
+    ?(en?'Pull down the top bar and lock the vault with one tap.':'Puxa a barra de cima e bloqueia o cofre num toque.')
+    :(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».'));
+  const tb=document.getElementById('s-tile-add');if(tb){tb.hidden=AV_APP.sdk<33;tb.textContent=en?'Add':'Adicionar';}
+}
+async function avTileAdd(){
+  const en=avEn();
+  try{
+    const r=await avNative('tileAdd');
+    toast(r&&r.result===1?(en?'The button is already in quick settings.':'O botão já está nas definições rápidas.')
+      :r&&r.added?(en?'✓ Button added to quick settings.':'✓ Botão adicionado às definições rápidas.')
+      :(en?'Not added.':'Não foi adicionado.'));
+  }catch(e){toast(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».');}
+}
+
+// ── conta nova escrita noutra app («Guardar no Aurora Vault?»): abre o formulário já preenchido para confirmares ──
+function avAfSameSite(v,host){
+  const a=avAfHost(v&&v.url).replace(/^www\./,''),b=String(host||'').replace(/^www\./,'');
+  return !!a&&!!b&&(a===b||a.endsWith('.'+b)||b.endsWith('.'+a));
+}
+function avAfField(id,v){const el=document.getElementById(id);if(!el)return;el.value=v;try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
+async function avAfSaveFlow(){
+  if(typeof masterKey==='undefined'||!masterKey||presentationMode)return;
+  let s;try{s=await avNative('afTakeSave');}catch(e){return;}
+  if(!s||!s.password)return;
+  const en=avEn(),host=s.browser?String(s.domain||'').replace(/^www\./,''):'',where=host||s.label||s.pkg||'';
+  const lc=x=>String(x||'').trim().toLowerCase();
+  const same=(vault||[]).filter(v=>v&&!v.archived&&(host?avAfSameSite(v,host):lc(v.name)===lc(s.label))).find(v=>lc(v.user)===lc(s.user));
+  const link=!host&&s.pkg?'app:'+s.pkg:'';
+  if(same&&same.pw===s.password){
+    if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
+    toast(en?'This account is already in the vault ✓':'Esta conta já está no cofre ✓');return;
+  }
+  AV_AF.pend=link?{key:link,at:Date.now()}:null;
+  if(same){
+    openModal(same.id);
+    setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Password nova de '+where+' — confirma e guarda.');},350);
+    return;
+  }
+  openModal();
+  setTimeout(()=>{
+    avAfField('f-name',where);avAfField('f-user',s.user||'');avAfField('f-pw',s.password);
+    if(host)avAfField('f-url','https://'+host);
+    toast(en?'New account from '+where+' — check and save.':'Conta nova de '+where+' — confirma e guarda.');
+  },350);
+}
+
+// ── avisos de validades com a app fechada: a lista dos próximos avisos fica marcada no telemóvel ──
+let _avRemT=0;
+function avAppRemind(){if(!avIsApp())return;clearTimeout(_avRemT);_avRemT=setTimeout(avAppRemindNow,400);}
+function avAppRemindItems(){
+  const en=avEn(),today=new Date();today.setHours(0,0,0,0);
+  let ev=[];try{ev=calCollectEvents();}catch(e){return null;}
+  const items=[];
+  ev.forEach(e=>{
+    if(!e||e.type==='holiday')return;
+    const d=new Date(e.date);if(isNaN(d))return;d.setHours(0,0,0,0);
+    const ymd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    [30,7,2,0].forEach(n=>{   // como na app: 30, 7, 2 e 0 dias antes, às 9h
+      const day=new Date(d);day.setDate(day.getDate()-n);if(day<today)return;
+      day.setHours(9,0,0,0);
+      const when=n===0?(en?'today':'hoje'):n===1?(en?'tomorrow':'amanhã'):(en?'in '+n+' days':'em '+n+' dias');
+      items.push({k:avHashKey(e.type+'|'+e.label+'|'+ymd+'|'+n),at:day.getTime(),t:'Aurora Vault — '+calTypeLabel(e.type),b:e.label+' · '+when});
+    });
+  });
+  return items.sort((a,b)=>a.at-b.at).slice(0,400);
+}
+function avAppRemindNow(){
+  if(!notifsOn){avNative('remindSet',{items:[]}).catch(()=>{});return;}
+  if(typeof masterKey==='undefined'||!masterKey||presentationMode)return;
+  const items=avAppRemindItems();if(!items)return;
+  avNative('remindSet',{items}).catch(()=>{});
+}
+// a app pergunta uma vez (e mais duas, com semanas de intervalo) se queres os avisos no telemóvel
+function avAppAskNotifs(){
+  if(notifsOn||presentationMode)return;
+  let a={};try{a=JSON.parse(localStorage.getItem('av_notif_ask')||'{}')||{};}catch(e){}
+  if((a.n||0)>=3||Date.now()-(a.at||0)<21*864e5)return;
+  setTimeout(()=>{
+    if(notifsOn||typeof masterKey==='undefined'||!masterKey||presentationMode)return;
+    const cur=document.getElementById('av-nudge');if(cur&&cur.classList.contains('show'))return;   // não atropela outro aviso
+    if(document.querySelector('.modal-overlay.open'))return;
+    const en=avEn();
+    try{localStorage.setItem('av_notif_ask',JSON.stringify({n:(a.n||0)+1,at:Date.now()}));}catch(e){}
+    avNudge(en?'Want reminders on your phone when a document, card or subscription is about to expire? They work even with the app closed.'
+      :'Queres avisos no telemóvel quando um documento, cartão ou subscrição estiver a expirar? Funcionam mesmo com a app fechada.',
+      [{label:en?'🔔 Turn on':'🔔 Ativar avisos',fn:()=>{if(!notifsOn)toggleNotifs();}},{label:en?'Not now':'Agora não',fn:()=>{}}],20000);
+  },5000);
+}
+
+// ── atalhos do ícone, avisos tocados, contas novas e partilhas: o que ficou à espera de o cofre abrir ──
+const AV_PEND={save:false,share:false};
+async function avNativeGo(){
+  let r;try{r=await avNative('takeLaunch');}catch(e){return;}
+  if(!r)return;
+  if(r.go)pendingGo=r.go;
+  if(r.save)AV_PEND.save=true;
+  if(r.share)AV_PEND.share=true;
+  const open=typeof masterKey!=='undefined'&&!!masterKey;
+  if(open){avAppPending();return;}
+  if(r.save||r.share)toast(avEn()?(r.save?'Unlock the vault to save the new account.':'Unlock the vault to save what you shared.')
+    :(r.save?'Desbloqueia o cofre para guardar a conta nova.':'Desbloqueia o cofre para guardar o que partilhaste.'));
+}
+function avAppPending(){
+  if(pendingGo)applyPendingGo();
+  if(AV_PEND.save){AV_PEND.save=false;setTimeout(avAfSaveFlow,800);}
+  if(AV_PEND.share){AV_PEND.share=false;setTimeout(avAppShareIn,900);}
+}
+async function avAppShareIn(){
+  if(typeof masterKey==='undefined'||!masterKey||presentationMode)return;
+  let m;try{m=await avNative('takeShare');}catch(e){return;}
+  if(!m)return;
+  const en=avEn(),files=[];
+  for(let i=0;i<(m.files||[]).length;i++){
+    const f=m.files[i];
+    try{const r=await avNative('shareFile',{i});files.push(new File([await b64ToU8(r.data)],f.name||'ficheiro',{type:f.type||''}));}catch(e){}
+  }
+  avNative('shareDone').catch(()=>{});
+  const text=String(m.text||'').trim(),url=/^https?:\/\/\S+$/i.test(text)?text:'';
+  if(files.length||text)await avShareApply({title:m.title||'',text:url?'':text,url},files);
+  if(m.skipped)setTimeout(()=>toast(en?m.skipped+' file(s) left out (too big or unreadable).':m.skipped+' ficheiro(s) ficaram de fora (grandes demais ou ilegíveis).'),2800);
+}
+// «Gerar password» no ícone: o gerador sozinho, com «Copiar» em vez de «Usar esta password»
+function avAppGen(){
+  if(typeof openPwGen!=='function')return;
+  openPwGen();
+  const formOpen=document.getElementById('modal-overlay')?.classList.contains('open');
+  AV_APP.genAlone=!formOpen;
+  const b=document.getElementById('pwgen-use-btn');if(b&&AV_APP.genAlone)b.textContent=avEn()?'📋 Copy':'📋 Copiar';
+}
+
 (function(){
   if(!avIsApp())return;
   const en=()=>avEn();
@@ -148,7 +379,7 @@ function avAppSheet(){
   try{if(!dCfg('cid'))dCfg('cid',AV_BUILTIN_CID);}catch(e){}
 
   // estado inicial (versão, capturas)
-  avNative('info').then(r=>{AV_APP.secure=r.secure!==false;AV_APP.version=r.versionName||null;avAppRenderSecure();}).catch(()=>{});
+  avNative('info').then(r=>{AV_APP.secure=r.secure!==false;AV_APP.version=r.versionName||null;AV_APP.sdk=r.sdk||0;avAppRenderSecure();}).catch(()=>{});
 
   // janelas novas: links → browser; anexos → outra app; folhas → sobreposição com «Imprimir / guardar PDF»
   window.open=function(url){
@@ -195,12 +426,70 @@ function avAppSheet(){
   };
 
   // ao bloquear: apaga anexos abertos noutras apps e fecha a folha de impressão
-  avHook('lock','after',()=>{avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();});
-  avHook('openSettings','after',()=>avAppRenderSecure());
-  avHook('setLang','after',()=>avAppRenderSecure());
+  avHook('lock','after',()=>{
+    avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();
+    avNative('appState',{unlocked:false}).catch(()=>{});
+  });
+  avHook('openSettings','after',()=>{avAppRenderSecure();avAfRender();});
+  avHook('setLang','after',()=>{avAppRenderSecure();avAfRender();avAppRemind();});
+
+  // cofre aberto: botão das definições rápidas, o que ficou à espera, índice do preenchimento, avisos
+  avHook('unlock','after',()=>{
+    avNative('appState',{unlocked:true}).catch(()=>{});
+    setTimeout(avAppPending,900);
+    setTimeout(()=>avAfPush(true),2500);
+    avAppAskNotifs();
+  });
+  // o cofre mudou: atualiza o índice e os avisos (só quando acalma)
+  let remT=0;
+  const changed=()=>{avAfSoon();clearTimeout(remT);remT=setTimeout(avAppRemind,3000);};
+  avHook('markUnsaved','after',changed);
+  avHook('renderAll','after',avAfSoon);
+
+  // conta guardada a partir do preenchimento automático numa app: lembra «esta app → esta conta»
+  if(typeof saveEntry==='function'){
+    const se0=saveEntry;
+    saveEntry=function(){
+      const p=AV_AF.pend,ed=editingId,ids=new Set((vault||[]).map(v=>v.id));
+      const r=se0.apply(this,arguments);
+      try{
+        const closed=!document.getElementById('modal-overlay').classList.contains('open');
+        if(p&&closed&&Date.now()-p.at<30*60e3){
+          const nw=ed?vault.find(v=>v.id===ed):vault.find(v=>!ids.has(v.id));
+          if(nw)avNative('afLink',{key:p.key,id:nw.id}).catch(()=>{});
+          AV_AF.pend=null;
+        }
+      }catch(e){}
+      return r;
+    };
+  }
+  // gerador aberto pelo atalho do ícone: copia em vez de «usar» (não há formulário aberto)
+  if(typeof usePwGen==='function'){
+    const use0=usePwGen;
+    usePwGen=function(){
+      if(!AV_APP.genAlone)return use0.apply(this,arguments);
+      const v=(document.getElementById('pwgen-result')||{}).value||'';
+      if(v)copyText(v,t('pwCopied'));
+      closePwGen();
+    };
+  }
+  if(typeof closePwGen==='function'){
+    const close0=closePwGen;
+    closePwGen=function(){
+      const r=close0.apply(this,arguments);
+      if(AV_APP.genAlone){AV_APP.genAlone=false;const b=document.getElementById('pwgen-use-btn');if(b)b.textContent=t('pwgenUse');}
+      return r;
+    };
+  }
+
+  // atalho, aviso ou partilha que abriu a app (o Android avisa também quando a app já está aberta)
+  window.avNativeGo=avNativeGo;
+  avNativeGo();
 
   // depois de autorizar «Instalar apps desconhecidas», volta a mostrar o aviso da versão nova
   document.addEventListener('visibilitychange',()=>{
+    // de volta das definições do Android (preenchimento automático): atualiza o estado
+    if(!document.hidden&&document.getElementById('settings-overlay')?.classList.contains('open'))avAfRender();
     if(document.hidden||!AV_APPUPD.retry||!AV_APPUPD.info)return;
     AV_APPUPD.retry=false;if(typeof masterKey!=='undefined'&&masterKey)setTimeout(()=>avUpdShowWhenFree(0),600);
   });

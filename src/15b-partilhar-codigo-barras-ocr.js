@@ -6,7 +6,7 @@ async function avSharePurgeOld(){
 }
 if(typeof caches!=='undefined')avSharePurgeOld();
 async function avShareImport(){
-  const en=avEn();let c;
+  let c;
   try{c=await caches.open('av-share');}catch(e){return;}
   const mr=await c.match('./__share/meta');
   try{history.replaceState(null,'',location.pathname);}catch(e){}
@@ -15,6 +15,12 @@ async function avShareImport(){
   const files=[];
   if(meta&&Array.isArray(meta.files))for(const f of meta.files){try{const r=await c.match(f.key);if(r){const bl=await r.blob();files.push(new File([bl],f.name||'ficheiro',{type:f.type||bl.type||''}));}}catch(e){}}
   try{for(const k of await c.keys())await c.delete(k);}catch(e){}
+  await avShareApply(meta,files);
+}
+/* O que chegou de «Partilhar → Aurora Vault» (browser: service worker; app Android: ver 30-app-android):
+   ficheiros vão para Documentos; só texto vira uma nota. */
+async function avShareApply(meta,files){
+  const en=avEn();files=files||[];
   if(files.length){
     const made=[];
     for(const f of files){

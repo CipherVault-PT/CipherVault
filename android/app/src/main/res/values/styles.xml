@@ -20,4 +20,25 @@
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
+
+    <!-- escolher a conta do preenchimento automático: janela transparente por cima da outra app, folha escura em baixo -->
+    <style name="AppTheme.Autofill" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/af_sheet</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorAccent">@color/av_gold</item>
+        <item name="colorControlActivated">@color/av_gold</item>
+        <item name="alertDialogTheme">@style/AppTheme.Autofill.Dialog</item>
+    </style>
+
+    <style name="AppTheme.Autofill.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/av_gold</item>
+        <item name="android:windowBackground">@drawable/af_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/af_text</item>
+        <item name="android:textColorSecondary">@color/af_muted</item>
+    </style>
 </resources>

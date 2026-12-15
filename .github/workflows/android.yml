@@ -89,11 +89,11 @@ jobs:
             "  repositories { maven { url espelho } }" \
             "}" > ~/.gradle/init.d/espelho-maven-central.gradle
           cat ~/.gradle/init.d/espelho-maven-central.gradle
-      - name: Compilar (depuração e versão final)
+      - name: Compilar (testes do código Java, depuração e versão final)
         working-directory: android
         env:
           AV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon --stacktrace assembleDebug assembleRelease
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug assembleRelease
       - name: Juntar os APK
         env:
           VER: ${{ steps.ver.outputs.version }}

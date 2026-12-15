@@ -4,14 +4,13 @@ import android.Manifest;
 import android.accounts.Account;
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.StatusBarManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -21,6 +20,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.content.pm.SigningInfo;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -33,6 +33,7 @@ import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import android.view.autofill.AutofillManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.activity.result.ActivityResult;
@@ -41,15 +42,16 @@ import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
-import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
@@ -76,11 +78,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.GCMParameterSpec;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -96,9 +95,7 @@ public class AuroraNativePlugin extends Plugin {
 
     static final String PREFS = "aurora_native";
     private static final String KS = "AndroidKeyStore";
-    private static final String SEAL_ALIAS = "av_seal_v1";
     private static final String BIO_PREFIX = "av_bio_";
-    private static final String CHANNEL = "avisos";
     private static final String DRIVE_FILE = "https://www.googleapis.com/auth/drive.file";
     private static final String RELEASES = "https://api.github.com/repos/CipherVault-PT/CipherVault/releases/latest";
     private static final String DL_PREFIX = "https://github.com/CipherVault-PT/CipherVault/releases/download/";
@@ -113,10 +110,7 @@ public class AuroraNativePlugin extends Plugin {
     @Override
     public void load() {
         driveLauncher = getActivity().registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), this::onDriveResult);
-        NotificationChannel ch = new NotificationChannel(CHANNEL, getContext().getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
-        NotificationManager nm = getContext().getSystemService(NotificationManager.class);
-        if (nm != null) nm.createNotificationChannel(ch);
+        Reminders.channel(getContext());
         io.execute(() -> clearDir(new File(getContext().getCacheDir(), "view")));
     }
 
@@ -281,15 +275,8 @@ public class AuroraNativePlugin extends Plugin {
     @PluginMethod
     public void ksSeal(PluginCall call) {
         try {
-            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.ENCRYPT_MODE, sealKey(true));
-            byte[] ct = c.doFinal(call.getString("data", "").getBytes(StandardCharsets.UTF_8));
-            byte[] iv = c.getIV();
-            byte[] out = new byte[iv.length + ct.length];
-            System.arraycopy(iv, 0, out, 0, iv.length);
-            System.arraycopy(ct, 0, out, iv.length, ct.length);
             JSObject r = new JSObject();
-            r.put("sealed", b64(out));
+            r.put("sealed", b64(Seal.seal(call.getString("data", "").getBytes(StandardCharsets.UTF_8))));
             call.resolve(r);
         } catch (Exception e) {
             call.reject("Não foi possível proteger o PIN", "seal", e);
@@ -299,34 +286,12 @@ public class AuroraNativePlugin extends Plugin {
     @PluginMethod
     public void ksOpen(PluginCall call) {
         try {
-            byte[] in = Base64.decode(call.getString("sealed", ""), Base64.DEFAULT);
-            SecretKey key = sealKey(false);
-            if (key == null || in.length < 13) {
-                call.reject("Registo do PIN indisponível", "gone");
-                return;
-            }
-            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, in, 0, 12));
             JSObject r = new JSObject();
-            r.put("data", new String(c.doFinal(in, 12, in.length - 12), StandardCharsets.UTF_8));
+            r.put("data", new String(Seal.open(Base64.decode(call.getString("sealed", ""), Base64.DEFAULT)), StandardCharsets.UTF_8));
             call.resolve(r);
         } catch (Exception e) {
             call.reject("Registo do PIN indisponível", "gone");
         }
-    }
-
-    private synchronized SecretKey sealKey(boolean create) throws Exception {
-        Key k = keyStore().getKey(SEAL_ALIAS, null);
-        if (k != null || !create) return (SecretKey) k;
-        KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KS);
-        kg.init(
-            new KeyGenParameterSpec.Builder(SEAL_ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .build()
-        );
-        return kg.generateKey();
     }
 
     // ───────────────────────── área de transferência ─────────────────────────
@@ -540,30 +505,248 @@ public class AuroraNativePlugin extends Plugin {
         String title = call.getString("title", "Aurora Vault");
         String body = call.getString("body", "");
         String tag = call.getString("tag", "aviso");
-        Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
-        PendingIntent pi = open == null ? null : PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        // no ecrã bloqueado aparece só «Tens um aviso novo» — o nome do documento/cartão fica escondido
-        Notification pub = new NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_aurora)
-            .setContentTitle(ctx.getString(R.string.notif_public_title))
-            .setContentText(ctx.getString(R.string.notif_public_text))
-            .build();
-        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_aurora)
-            .setColor(0xFFC9A84C)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(pub)
-            .setAutoCancel(true);
-        if (pi != null) b.setContentIntent(pi);
+        PendingIntent pi = PendingIntent.getActivity(ctx, 4, MainActivity.goIntent(ctx, "cal"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         try {
-            NotificationManagerCompat.from(ctx).notify(tag, 1, b.build());
+            NotificationManagerCompat.from(ctx).notify(tag, 1, Reminders.build(ctx, title, body, pi));
             call.resolve();
         } catch (SecurityException e) {
             call.reject("Notificações desligadas", "denied");
         }
+    }
+
+    /** Avisos de validades com a app fechada: a lista toda (calculada pela app), selada no telemóvel. */
+    @PluginMethod
+    public void remindSet(PluginCall call) {
+        final JSArray items = call.getArray("items", new JSArray());
+        io.execute(() -> {
+            try {
+                Reminders.set(getContext(), items);
+                JSObject r = new JSObject();
+                r.put("count", Reminders.count(getContext()));
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Não foi possível marcar os avisos", "failed", e);
+            }
+        });
+    }
+
+    /** Definições de notificações do Android para esta app (quando foram recusadas de vez). */
+    @PluginMethod
+    public void notifySettings(PluginCall call) {
+        try {
+            getActivity().startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName()));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Definições indisponíveis", "noapp");
+        }
+    }
+
+    // ───────────────────────── preenchimento automático ─────────────────────────
+    // As contas vão para um índice que só abre com a impressão digital (AutofillVault); o serviço (AuroraAutofillService)
+    // mostra «Aurora Vault» por baixo dos campos das outras apps e o ecrã de escolha (AutofillPickerActivity) preenche.
+
+    @PluginMethod
+    public void afStatus(PluginCall call) {
+        Context c = getContext();
+        AutofillManager am = c.getSystemService(AutofillManager.class);
+        JSObject r = new JSObject();
+        r.put("supported", am != null && am.isAutofillSupported());
+        r.put("selected", AuroraAutofillService.isSelected(c));
+        r.put("key", AutofillVault.hasKey());
+        r.put("ready", AutofillVault.ready(c));
+        r.put("bio", BiometricManager.from(c).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS);
+        r.put("save", AutofillVault.offerSave(c));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void afEnable(PluginCall call) {
+        io.execute(() -> {
+            try {
+                AutofillVault.createKey();
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Sem impressão digital registada no telemóvel", "nobio", e);
+            }
+        });
+    }
+
+    /** data: {"v":1,"e":[{"i","n","u","p","h":[…]}]} — cifrado aqui, sem passar pelo disco em claro. */
+    @PluginMethod
+    public void afUpdate(PluginCall call) {
+        final String data = call.getString("data", "");
+        io.execute(() -> {
+            try {
+                if (!AutofillVault.hasKey()) {
+                    call.reject("Preenchimento automático desligado", "nokey");
+                    return;
+                }
+                AutofillVault.write(getContext(), data);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Não foi possível atualizar o preenchimento automático", "failed", e);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void afDisable(PluginCall call) {
+        AutofillVault.clear(getContext());
+        try {
+            AutofillManager am = getContext().getSystemService(AutofillManager.class);
+            if (am != null && am.hasEnabledAutofillServices()) am.disableAutofillServices();
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void afSetSave(PluginCall call) {
+        prefs().edit().putBoolean("af_save", !Boolean.FALSE.equals(call.getBoolean("on", true))).apply();
+        call.resolve();
+    }
+
+    /** Escolher o Aurora Vault como serviço de preenchimento (janela do próprio Android). */
+    @PluginMethod
+    public void afSettings(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:" + getContext().getPackageName()));
+        try {
+            startActivityForResult(call, i, "afSettingsResult");
+        } catch (Exception e) {
+            try {
+                getActivity().startActivity(new Intent(Settings.ACTION_SETTINGS));
+            } catch (Exception ignored) {}
+            JSObject r = new JSObject();
+            r.put("selected", AuroraAutofillService.isSelected(getContext()));
+            r.put("fallback", true);
+            call.resolve(r);
+        }
+    }
+
+    @ActivityCallback
+    private void afSettingsResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        r.put("selected", AuroraAutofillService.isSelected(getContext()));
+        call.resolve(r);
+    }
+
+    /** «Esta app/este site → esta conta» (depois de guardares uma conta vinda do preenchimento automático). */
+    @PluginMethod
+    public void afLink(PluginCall call) {
+        String key = call.getString("key", ""), id = call.getString("id", "");
+        if (key == null || !(key.startsWith("app:") || key.startsWith("web:")) || key.length() > 300 || id == null || id.isEmpty() || id.length() > 100) {
+            call.reject("Pedido inválido", "bad");
+            return;
+        }
+        AutofillVault.link(getContext(), key, id);
+        call.resolve();
+    }
+
+    /** Conta nova escrita noutra app (o Android perguntou «Guardar no Aurora Vault?»). Só uma vez. */
+    @PluginMethod
+    public void afTakeSave(PluginCall call) {
+        AutofillForm.Saved s = Launch.takeSave();
+        JSObject r = new JSObject();
+        if (s != null) {
+            r.put("user", s.user);
+            r.put("password", s.password);
+            r.put("domain", s.domain);
+            r.put("pkg", s.pkg);
+            r.put("label", s.label);
+            r.put("browser", Domains.isBrowser(s.pkg));
+        }
+        call.resolve(r);
+    }
+
+    // ───────────────────────── atalhos, partilhas, definições rápidas ─────────────────────────
+
+    /** O que está à espera desde que a app abriu: {go, save, share}. */
+    @PluginMethod
+    public void takeLaunch(PluginCall call) {
+        JSONObject t = Launch.take();
+        JSObject r = new JSObject();
+        r.put("go", t.optString("go", ""));
+        r.put("save", t.optBoolean("save", false));
+        r.put("share", t.optBoolean("share", false));
+        call.resolve(r);
+    }
+
+    private ShareIn.Payload sharing;
+
+    @PluginMethod
+    public void takeShare(PluginCall call) {
+        ShareIn.Payload p = Launch.takeShare();
+        sharing = p;
+        JSObject r = new JSObject();
+        if (p != null) {
+            r.put("title", p.title);
+            r.put("text", p.text);
+            r.put("skipped", p.skipped);
+            JSArray files = new JSArray();
+            for (int i = 0; i < p.data.size(); i++) {
+                JSObject f = new JSObject();
+                f.put("name", p.names.get(i));
+                f.put("type", p.types.get(i));
+                f.put("size", p.data.get(i).length);
+                files.put(f);
+            }
+            r.put("files", files);
+        }
+        call.resolve(r);
+    }
+
+    /** Um ficheiro partilhado de cada vez (não passa tudo pela ponte de uma só vez). */
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        int i = call.getInt("i", -1);
+        ShareIn.Payload p = sharing;
+        if (p == null || i < 0 || i >= p.data.size()) {
+            call.reject("Ficheiro indisponível", "gone");
+            return;
+        }
+        JSObject r = new JSObject();
+        r.put("data", b64(p.data.get(i)));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void shareDone(PluginCall call) {
+        sharing = null;
+        call.resolve();
+    }
+
+    /** A app avisa quando o cofre abre/fecha (botão das definições rápidas). */
+    @PluginMethod
+    public void appState(PluginCall call) {
+        MainActivity.unlocked = Boolean.TRUE.equals(call.getBoolean("unlocked", false));
+        LockTileService.refresh(getContext());
+        call.resolve();
+    }
+
+    /** Android 13+: pede para pôr o botão «Aurora Vault» nas definições rápidas (janela do próprio Android). */
+    @PluginMethod
+    public void tileAdd(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 33) {
+            call.reject("Só no Android 13 ou mais recente", "unsupported");
+            return;
+        }
+        StatusBarManager sbm = getContext().getSystemService(StatusBarManager.class);
+        if (sbm == null) {
+            call.reject("Indisponível", "unsupported");
+            return;
+        }
+        sbm.requestAddTileService(
+            new ComponentName(getContext(), LockTileService.class),
+            getContext().getString(R.string.tile_label),
+            Icon.createWithResource(getContext(), R.drawable.ic_tile_lock),
+            ContextCompat.getMainExecutor(getContext()),
+            code -> {
+                JSObject r = new JSObject();
+                r.put("result", code);
+                r.put("added", code == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED || code == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED);
+                call.resolve(r);
+            }
+        );
     }
 
     // ───────────────────────── Google Drive ─────────────────────────

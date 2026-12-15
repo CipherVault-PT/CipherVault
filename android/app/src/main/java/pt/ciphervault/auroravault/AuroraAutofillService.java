@@ -1,0 +1,139 @@
+package pt.ciphervault.auroravault;
+
+import android.app.assist.AssistStructure;
+import android.content.Context;
+import android.os.Build;
+import android.os.CancellationSignal;
+import android.service.autofill.AutofillService;
+import android.service.autofill.Dataset;
+import android.service.autofill.FillCallback;
+import android.service.autofill.FillContext;
+import android.service.autofill.FillRequest;
+import android.service.autofill.FillResponse;
+import android.service.autofill.InlinePresentation;
+import android.service.autofill.SaveCallback;
+import android.service.autofill.SaveInfo;
+import android.service.autofill.SaveRequest;
+import android.view.autofill.AutofillId;
+import android.view.autofill.AutofillValue;
+import android.widget.RemoteViews;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Preenchimento automático do Android. Por baixo dos campos de entrada (noutras apps e nos browsers) aparece
+ * «Aurora Vault»: ao tocar, pede a impressão digital e mostra as contas desse site/app. Nada sai do telemóvel e o
+ * serviço nunca vê as passwords sem a impressão digital — só o ecrã de escolha (AutofillPickerActivity) as abre.
+ * Em registos novos sugere uma password forte; quando escreves uma conta nova, oferece-se para a guardar no cofre.
+ */
+public class AuroraAutofillService extends AutofillService {
+
+    private static final AtomicInteger REQ = new AtomicInteger(100);
+    private static final SecureRandom RNG = new SecureRandom();
+    /** Ecrãs do próprio sistema onde não faz sentido aparecer. */
+    private static final Set<String> SKIP = new HashSet<>(Arrays.asList(
+        "android", "com.android.systemui", "com.android.settings", "com.samsung.android.honeyboard",
+        "com.google.android.inputmethod.latin", "com.android.vending"
+    ));
+
+    @Override
+    public void onFillRequest(FillRequest request, CancellationSignal cancel, FillCallback callback) {
+        FillResponse r = null;
+        try {
+            r = build(request);
+        } catch (Exception ignored) {
+            // nunca deixa a outra app à espera; e não regista nada (podia conter dados do ecrã)
+        }
+        callback.onSuccess(r);
+    }
+
+    private FillResponse build(FillRequest request) {
+        List<FillContext> ctxs = request.getFillContexts();
+        if (ctxs == null || ctxs.isEmpty()) return null;
+        AssistStructure st = ctxs.get(ctxs.size() - 1).getStructure();
+        AutofillForm f = AutofillForm.parse(st);
+        if (f.pkg.isEmpty() || f.pkg.equals(getPackageName()) || SKIP.contains(f.pkg)) return null;
+        boolean fill = f.fillable(), gen = !f.newPass.isEmpty();
+        boolean save = AutofillVault.offerSave(this) && (!f.pass.isEmpty() || gen);
+        if (!fill && !gen && !save) return null;
+
+        FillResponse.Builder rb = new FillResponse.Builder();
+        int inlineIdx = 0;
+        if (fill) {
+            String title = getString(R.string.af_unlock_title), sub = getString(R.string.af_unlock_sub);
+            RemoteViews pres = AutofillUi.chip(this, title, sub);
+            InlinePresentation inl = Build.VERSION.SDK_INT >= 30
+                ? AutofillUi.inline(this, request, inlineIdx++, title, sub, R.mipmap.ic_launcher_round) : null;
+            @SuppressWarnings("deprecation")
+            Dataset.Builder db = new Dataset.Builder(pres);
+            List<AutofillId> ids = new ArrayList<>(f.user);
+            ids.addAll(f.pass);
+            for (AutofillId id : ids) setNull(db, id, pres, inl);
+            db.setAuthentication(AutofillPickerActivity.sender(this, REQ.getAndIncrement(), f));
+            rb.addDataset(db.build());
+        }
+        if (gen) {
+            // registo novo: password forte já escrita nos campos «password» e «confirmar»; ao continuar, o Android
+            // pergunta se a queres guardar no Aurora Vault
+            String pw = Passwords.generate(RNG, 20);
+            String title = getString(R.string.af_gen_title), sub = getString(R.string.af_gen_sub);
+            RemoteViews pres = AutofillUi.chip(this, title, sub);
+            InlinePresentation inl = Build.VERSION.SDK_INT >= 30
+                ? AutofillUi.inline(this, request, inlineIdx, title, sub, R.drawable.ic_af_key) : null;
+            @SuppressWarnings("deprecation")
+            Dataset.Builder db = new Dataset.Builder(pres);
+            for (AutofillId id : f.newPass) setText(db, id, pw, pres, inl);
+            rb.addDataset(db.build());
+        }
+        if (save) {
+            List<AutofillId> required = gen ? f.newPass : f.pass;
+            List<AutofillId> optional = new ArrayList<>(f.user);
+            if (gen) optional.addAll(f.pass);
+            int type = SaveInfo.SAVE_DATA_TYPE_PASSWORD | (f.user.isEmpty() ? 0 : SaveInfo.SAVE_DATA_TYPE_USERNAME);
+            SaveInfo.Builder sb = new SaveInfo.Builder(type, required.toArray(new AutofillId[0]))
+                .setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE);
+            if (!optional.isEmpty()) sb.setOptionalIds(optional.toArray(new AutofillId[0]));
+            rb.setSaveInfo(sb.build());
+        }
+        return rb.build();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setNull(Dataset.Builder db, AutofillId id, RemoteViews pres, InlinePresentation inl) {
+        if (inl != null && Build.VERSION.SDK_INT >= 30) db.setValue(id, null, pres, inl);
+        else db.setValue(id, null, pres);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setText(Dataset.Builder db, AutofillId id, String v, RemoteViews pres, InlinePresentation inl) {
+        if (inl != null && Build.VERSION.SDK_INT >= 30) db.setValue(id, AutofillValue.forText(v), pres, inl);
+        else db.setValue(id, AutofillValue.forText(v), pres);
+    }
+
+    /** Conta nova escrita noutra app: abre o Aurora Vault com o formulário já preenchido (confirmas e guardas). */
+    @Override
+    public void onSaveRequest(SaveRequest request, SaveCallback callback) {
+        try {
+            AutofillForm.Saved s = AutofillForm.collect(request.getFillContexts());
+            if (s.password.isEmpty() || s.pkg.equals(getPackageName())) {
+                callback.onSuccess();
+                return;
+            }
+            s.label = Domains.isBrowser(s.pkg) && !s.domain.isEmpty() ? s.domain : AutofillUi.appLabel(this, s.pkg);
+            Launch.putSave(s);
+            callback.onSuccess(MainActivity.saveSender(this));
+        } catch (Exception e) {
+            callback.onFailure(getString(R.string.af_save_failed));
+        }
+    }
+
+    static boolean isSelected(Context c) {
+        android.view.autofill.AutofillManager m = c.getSystemService(android.view.autofill.AutofillManager.class);
+        return m != null && m.isAutofillSupported() && m.hasEnabledAutofillServices();
+    }
+}

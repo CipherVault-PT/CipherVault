@@ -1,6 +1,10 @@
 package pt.ciphervault.auroravault;
 
 import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentSender;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -8,14 +12,27 @@ import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
+import java.lang.ref.WeakReference;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
+
+    /** Conta nova vinda do preenchimento automático (ver AuroraAutofillService.onSaveRequest). */
+    static final String ACTION_SAVE = "pt.ciphervault.auroravault.AF_SAVE";
+
+    private static WeakReference<MainActivity> current = new WeakReference<>(null);
+    /** O cofre está aberto nesta janela (a app avisa ao abrir e ao bloquear) — o botão das definições rápidas usa isto. */
+    static volatile boolean unlocked;
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
         registerPlugin(AuroraNativePlugin.class);
         super.onCreate(savedInstanceState);
+        current = new WeakReference<>(this);
 
         // Sem capturas de ecrã e conteúdo escondido na lista de apps recentes (desligável em Definições → Segurança)
         applySecure(this, getSharedPreferences(AuroraNativePlugin.PREFS, MODE_PRIVATE).getBoolean("secure", true));
@@ -24,7 +41,7 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+                WebView wv = webView();
                 if (wv == null) {
                     finish();
                     return;
@@ -37,6 +54,82 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         });
+
+        // atalho do ícone, aviso tocado, partilha ou conta nova (ao recriar a janela, o pedido já foi tratado)
+        if (savedInstanceState == null) handle(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handle(intent);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (current.get() == this) {
+            current = new WeakReference<>(null);
+            unlocked = false; // o cofre vivia nesta janela
+            LockTileService.refresh(this);
+        }
+        io.shutdown();
+        super.onDestroy();
+    }
+
+    private void handle(Intent i) {
+        if (i == null) return;
+        String a = i.getAction();
+        if (Launch.ACTION_GO.equals(a)) {
+            Launch.go(i.getStringExtra("go"));
+            poke();
+        } else if (ACTION_SAVE.equals(a)) {
+            poke();
+        } else if (ShareIn.isShare(i)) {
+            final Context ctx = getApplicationContext();
+            io.execute(() -> {
+                ShareIn.Payload p;
+                try {
+                    p = ShareIn.read(ctx, i);
+                } catch (Exception e) {
+                    p = null;
+                }
+                if (p != null) Launch.putShare(p);
+                runOnUiThread(this::poke);
+            });
+        }
+    }
+
+    /** Avisa a página de que há alguma coisa à espera (se ainda não carregou, ela própria pergunta ao arrancar). */
+    private void poke() {
+        WebView wv = webView();
+        if (wv != null) wv.evaluateJavascript("try{window.avNativeGo&&window.avNativeGo()}catch(e){}", null);
+    }
+
+    private WebView webView() {
+        return getBridge() != null ? getBridge().getWebView() : null;
+    }
+
+    /** Botão «Bloquear» das definições rápidas. */
+    static boolean lockNow() {
+        MainActivity a = current.get();
+        if (a == null) return false;
+        a.runOnUiThread(() -> {
+            WebView wv = a.webView();
+            if (wv != null) wv.evaluateJavascript("try{if(typeof masterKey!=='undefined'&&masterKey)lockApp()}catch(e){}", null);
+        });
+        return true;
+    }
+
+    static IntentSender saveSender(Context c) {
+        Intent i = new Intent(c, MainActivity.class).setAction(ACTION_SAVE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, 3, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender();
+    }
+
+    /** Abre a app num separador/ação (atalhos e notificações). */
+    static Intent goIntent(Context c, String go) {
+        return new Intent(c, MainActivity.class).setAction(Launch.ACTION_GO).putExtra("go", go)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     }
 
     static void applySecure(Activity a, boolean on) {

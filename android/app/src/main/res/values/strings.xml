@@ -1,10 +1,58 @@
 <?xml version='1.0' encoding='utf-8'?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Aurora Vault</string>
     <string name="title_activity_main">Aurora Vault</string>
     <string name="package_name">pt.ciphervault.auroravault</string>
     <string name="custom_url_scheme">pt.ciphervault.auroravault</string>
+
+    <!-- avisos -->
     <string name="notif_channel">Avisos de validades e renovações</string>
     <string name="notif_public_title">Aurora Vault</string>
     <string name="notif_public_text">Tens um aviso novo — abre a app para ver.</string>
+    <string name="notif_many">Aurora Vault — %1$d avisos</string>
+
+    <!-- preenchimento automático -->
+    <string name="af_service">Aurora Vault</string>
+    <string name="af_unlock_title">Aurora Vault</string>
+    <string name="af_unlock_sub">Preencher com a impressão digital</string>
+    <string name="af_gen_title">Password forte</string>
+    <string name="af_gen_sub">Aurora Vault sugere · guarda-a no fim</string>
+    <string name="af_where">Preencher em %1$s</string>
+    <string name="af_search_hint">Procurar no cofre</string>
+    <string name="af_suggested">Para este site ou app</string>
+    <string name="af_all">Todas as contas</string>
+    <string name="af_no_results">Nada encontrado.</string>
+    <string name="af_none">Ainda não há contas para preencher. Abre o Aurora Vault e desbloqueia o cofre uma vez.</string>
+    <string name="af_not_ready">O preenchimento automático ainda não está ativo. Abre o Aurora Vault → Definições → Segurança → Preenchimento automático.</string>
+    <string name="af_changed">As impressões digitais do telemóvel mudaram. Por segurança, abre o Aurora Vault para voltar a ativar o preenchimento automático.</string>
+    <string name="af_error">Não foi possível abrir as contas. Abre o Aurora Vault e tenta outra vez.</string>
+    <string name="af_lockout">Demasiadas tentativas com a impressão digital. Tenta daqui a pouco.</string>
+    <string name="af_open_app">Abrir o Aurora Vault</string>
+    <string name="af_close">Fechar</string>
+    <string name="af_cancel">Cancelar</string>
+    <string name="af_bio_title">Aurora Vault</string>
+    <string name="af_bio_sub">Preencher em %1$s</string>
+    <string name="af_mismatch_title">Este site é outro</string>
+    <string name="af_mismatch">Esta conta é de %1$s, mas estás em %2$s. Se não tens a certeza de que o site é verdadeiro, não preenchas.</string>
+    <string name="af_mismatch_nosite">«%1$s» não tem site guardado e estás em %2$s. Preenche só se tens a certeza de que é o site certo.</string>
+    <string name="af_mismatch_go">Preencher mesmo assim</string>
+    <string name="af_empty_account">Esta conta não tem utilizador nem password.</string>
+    <string name="af_save_failed">Não foi possível guardar no Aurora Vault.</string>
+
+    <!-- definições rápidas -->
+    <string name="tile_label">Aurora Vault</string>
+    <string name="tile_open">Aberto · toca para bloquear</string>
+    <string name="tile_closed">Bloqueado</string>
+    <string name="tile_open_desc">Cofre aberto. Toca para bloquear.</string>
+    <string name="tile_closed_desc">Cofre bloqueado. Toca para abrir a app.</string>
+
+    <!-- atalhos do ícone (tocar e manter) -->
+    <string name="sc_gen_short">Gerar password</string>
+    <string name="sc_gen_long">Gerar uma password forte</string>
+    <string name="sc_totp_short">Códigos 2FA</string>
+    <string name="sc_totp_long">Ver os códigos 2FA</string>
+    <string name="sc_add_short">Adicionar</string>
+    <string name="sc_add_long">Adicionar ao cofre</string>
+    <string name="sc_search_short">Procurar</string>
+    <string name="sc_search_long">Procurar no cofre</string>
 </resources>

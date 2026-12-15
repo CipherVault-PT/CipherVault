@@ -67,8 +67,12 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.biometric:biometric:$androidxBiometricVersion"
     implementation "com.google.android.gms:play-services-auth:$playServicesAuthVersion"
+    // sugestões do preenchimento automático na barra do teclado (Android 11+)
+    implementation "androidx.autofill:autofill:$androidxAutofillVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    // o org.json do Android só existe no telemóvel; nos testes na JVM usa-se o original
+    testImplementation "org.json:json:$orgJsonVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

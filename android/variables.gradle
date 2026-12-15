@@ -15,4 +15,6 @@ ext {
     cordovaAndroidVersion = '14.0.1'
     androidxBiometricVersion = '1.1.0'
     playServicesAuthVersion = '21.2.0'
+    androidxAutofillVersion = '1.1.0'
+    orgJsonVersion = '20240303'
 }

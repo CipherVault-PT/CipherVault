@@ -24,6 +24,7 @@ function applyPendingGo(){
       if(g==='cal'){if(typeof openCalendar==='function')openCalendar();}
       else if(g==='add'){if(typeof avAddMenu==='function')avAddMenu();}
       else if(g==='note'){if(typeof avAddType==='function')avAddType('note');}
+      else if(g==='gen'){if(typeof avAppGen==='function')avAppGen();else if(typeof openPwGen==='function')openPwGen();}
       else if(g==='share'){if(typeof avShareImport==='function')avShareImport();}
       else if(g==='search'){const si=document.getElementById('search-input');if(window.matchMedia&&matchMedia('(max-width:768px)').matches&&typeof tbToggleSearch==='function')tbToggleSearch();else if(si)si.focus();}
       else if(['vault','totp','store','cards','docs','notes','info','warranty','license','vehicle','dates'].includes(g))switchTab(g);
