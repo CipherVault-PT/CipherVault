@@ -2,7 +2,7 @@
 // que a ponte nativa, as chaves do Keystore, as Transferências, o «voltar» e as margens do ecrã funcionam.
 // Tira capturas de alguns ecrãs para o relatório. Uso: node tests/android/smoke.mjs (com o emulador ligado e o APK instalado)
 import { _android as android } from '@playwright/test';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const PKG = 'pt.ciphervault.auroravault';
 const OUT = 'android-shots';
@@ -15,9 +15,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const [device] = await android.devices();
 if (!device) throw new Error('Sem emulador');
+// se algo falhar, o registo do Android diz porquê (fica nas capturas do workflow)
+const dumpLog = async why => {
+  const log = String(await device.shell('logcat -d -t 1500').catch(e => 'sem logcat: ' + e.message));
+  writeFileSync(`${OUT}/logcat.txt`, log);
+  console.error('\n── ' + why + ' — excerto do logcat ──\n' + log.split('\n').filter(l => /AndroidRuntime|FATAL|Capacitor|chromium|AuroraNative|pt\.ciphervault|WebView|System\.err/i.test(l)).slice(-80).join('\n'));
+};
+process.on('uncaughtException', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
+process.on('unhandledRejection', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
 await device.shell(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`).catch(() => {});
+await device.shell('logcat -c').catch(() => {});
 await device.shell(`am force-stop ${PKG}`);
-await device.shell(`am start -W -n ${PKG}/.MainActivity`);
+console.log(String(await device.shell(`am start -W -n ${PKG}/.MainActivity`)).trim());
+await sleep(4000);
+console.log('processo:', String(await device.shell(`pidof ${PKG}`)).trim() || '(não está a correr)');
+console.log('sockets de depuração:', String(await device.shell('cat /proc/net/unix')).split('\n').filter(l => /devtools_remote/.test(l)).map(l => l.trim().split(/\s+/).pop()).join(' ') || '(nenhum)');
 const webview = await device.webView({ pkg: PKG }, { timeout: 90_000 });
 const page = await webview.page();
 const errors = [];
@@ -93,6 +105,6 @@ await sleep(600);
 await page.screenshot({ path: `${OUT}/05-tema-claro.png` });
 
 check('sem erros de JavaScript', errors.length === 0, errors);
+if (fails.length) { console.error('\nFalharam: ' + fails.join(' · ')); await dumpLog('falhas'); await device.close(); process.exit(1); }
 await device.close();
-if (fails.length) { console.error('\nFalharam: ' + fails.join(' · ')); process.exit(1); }
 console.log('\nTudo certo no emulador.');

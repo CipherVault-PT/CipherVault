@@ -310,7 +310,10 @@ html[data-skin="nordico"]{--sk-bar-rgb:14,26,23}
 html[data-skin="nordico"][data-theme="light"]{--sk-bar-rgb:243,241,234}
 html.sk-new .topbar-logo{font-weight:500;letter-spacing:5px;font-size:1.15rem;background:var(--sk-foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 html.sk-new .topbar-actions button{font-size:.66rem;letter-spacing:1.5px;font-weight:500;border-radius:var(--sk-pill)}
-html.sk-new .tb-add-main{background:var(--sk-gold)!important;color:var(--sk-on-gold)!important;border:0!important}
+/* «＋ Adicionar» e a seta ▾ formam uma só peça na cor do estilo (antes o botão tinha uma cor e a seta outra, dentro de uma caixa) */
+html.sk-new .tb-add{background:var(--sk-gold);border:0;box-shadow:0 8px 20px -12px rgba(0,0,0,.6)}
+html.sk-new .tb-add button{color:var(--sk-on-gold)!important}
+html.sk-new .tb-add .tb-add-chev{border-left:1px solid color-mix(in srgb,var(--sk-on-gold) 24%,transparent)!important}
 html.sk-new .search-wrap input{border-radius:var(--sk-pill);font-size:.84rem}
 html.sk-new .tab-btn{font-size:0;letter-spacing:0;display:inline-flex;align-items:center;gap:10px}
 html.sk-new .tab-btn>span{font-size:.7rem;letter-spacing:2.5px;font-weight:500}
@@ -434,9 +437,9 @@ html[data-skin="safira"] .sk-brand span{font-weight:400;letter-spacing:9px}
 html[data-skin="safira"] .modal-title,html[data-skin="safira"] .t2-lock-title,html[data-skin="safira"] .sk-more-h{letter-spacing:.8px}
 html[data-skin="safira"] .totp-code{font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:5px}
 /* botões principais com os cantos cortados, como uma pedra lapidada */
-html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add-main,#t2-bio-btn,#t2-setup-btn){clip-path:polygon(var(--sk-ch) 0,calc(100% - var(--sk-ch)) 0,100% var(--sk-ch),100% calc(100% - var(--sk-ch)),calc(100% - var(--sk-ch)) 100%,var(--sk-ch) 100%,0 calc(100% - var(--sk-ch)),0 var(--sk-ch));box-shadow:none}
-html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add-main,#t2-bio-btn,#t2-setup-btn):focus-visible{outline:2px solid var(--sk-on-gold);outline-offset:-5px}
-html[data-skin="safira"] .btn-gold,html[data-skin="safira"] .tb-add-main{--sk-ch:7px}
+html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add,#t2-bio-btn,#t2-setup-btn){clip-path:polygon(var(--sk-ch) 0,calc(100% - var(--sk-ch)) 0,100% var(--sk-ch),100% calc(100% - var(--sk-ch)),calc(100% - var(--sk-ch)) 100%,var(--sk-ch) 100%,0 calc(100% - var(--sk-ch)),0 var(--sk-ch));box-shadow:none}
+html[data-skin="safira"] :is(.lk-enter,#lock-screen .btn-gold,#lock-screen #bio-btn,#lock-screen .lock-choice.gold,.btn-gold,.tb-add-main,.tb-add-chev,#t2-bio-btn,#t2-setup-btn):focus-visible{outline:2px solid var(--sk-on-gold);outline-offset:-5px}
+html[data-skin="safira"] .btn-gold,html[data-skin="safira"] .tb-add{--sk-ch:7px}
 html[data-skin="safira"] #lock-screen .lock-choice.gold .lock-choice-sub{color:rgba(10,16,36,.74)}
 html[data-skin="safira"][data-theme="light"] #lock-screen .lock-choice.gold .lock-choice-sub{color:rgba(255,255,255,.9)}
 @media(max-width:768px){html[data-skin="safira"] body.av-app-on #av-fab-add{border-radius:0;box-shadow:none;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}}
@@ -569,3 +572,7 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:ca
 .avn-a{min-height:42px;border-radius:var(--sk-r);border:1px solid var(--border);background:transparent;color:var(--text);font:500 .8rem var(--f-body);cursor:pointer;padding:0 6px}
 .avn-a:hover{border-color:rgba(var(--accent-rgb),.45)}
 .avn-a[data-arg="deleteEntry"]{color:var(--red)}
+/* botões ao lado dos campos (👤, Gerar, ⚙, 🌐), ícone da entrada e tempos de bloqueio com os mesmos cantos dos campos
+   (no Nórdico os campos são arredondados e estes botões ficavam quadrados) */
+html.sk-new :is(.pw-gen-btn,.timeout-btn,#f-icon-btn){border-radius:var(--sk-pill)}
+html.sk-new #f-icon-preview{border-radius:var(--sk-pill)!important}
