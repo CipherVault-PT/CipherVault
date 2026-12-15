@@ -41,6 +41,14 @@ const dumpLog = async why => {
 };
 process.on('uncaughtException', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
 process.on('unhandledRejection', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
+// Logo depois de arrancar, o Android do emulador ainda está a atualizar os serviços da Google; abrir a app (WebView a
+// desenhar por software) nesse pico chegava a congelar o emulador até ele ir abaixo. Espera-se que acalme.
+{
+  const t = Date.now();
+  await Promise.race([device.shell('am wait-for-broadcast-idle').catch(() => {}), sleep(90_000)]);
+  await sleep(10_000);
+  console.log(`sistema calmo ao fim de ${((Date.now() - t) / 1000).toFixed(0)} s · ${hostMem()}`);
+}
 await device.shell(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`).catch(() => {});
 await device.shell('logcat -c').catch(() => {});
 await device.shell(`am force-stop ${PKG}`);
