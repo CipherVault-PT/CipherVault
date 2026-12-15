@@ -62,8 +62,9 @@ const fakeNative = () => {
     remindSet: async o => { N.rem = o.items; return { count: o.items.length }; },
     notifySettings: async () => ({}),
   };
-  // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece
-  try { if (!localStorage.getItem('av_notif_ask')) localStorage.setItem('av_notif_ask', JSON.stringify({ n: 3, at: Date.now() })); } catch (e) {}
+  // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece. O anúncio único do aspeto novo
+  // também não (aparecia 1,8 s depois de abrir o cofre por cima das mensagens que os testes confirmam)
+  try { if (!localStorage.getItem('av_notif_ask')) localStorage.setItem('av_notif_ask', JSON.stringify({ n: 3, at: Date.now() })); localStorage.setItem('av_skin_intro', '2'); } catch (e) {}
   window.Capacitor = {
     isNativePlatform: () => true,
     nativePromise: async (plugin, m, o) => {
