@@ -79,6 +79,16 @@ jobs:
           echo "AV_KEYSTORE_FILE=$GITHUB_WORKSPACE/$KS" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
           { echo "### Chave de assinatura"; echo '```'; cat android/keystore/FINGERPRINTS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Espelho do Maven Central (o principal limita os pedidos dos runners do GitHub — «429 Too Many Requests»)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          printf '%s\n' \
+            "def espelho = 'https://maven-central.storage-download.googleapis.com/maven2/'" \
+            "allprojects {" \
+            "  buildscript { repositories { maven { url espelho } } }" \
+            "  repositories { maven { url espelho } }" \
+            "}" > ~/.gradle/init.d/espelho-maven-central.gradle
+          cat ~/.gradle/init.d/espelho-maven-central.gradle
       - name: Compilar (depuração e versão final)
         working-directory: android
         env:
