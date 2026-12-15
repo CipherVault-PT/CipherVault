@@ -476,6 +476,7 @@ public class AuroraNativePlugin extends Plugin {
             wv.getSettings().setJavaScriptEnabled(false);
             wv.getSettings().setAllowFileAccess(false);
             wv.getSettings().setAllowContentAccess(false);
+            wv.getSettings().setBlockNetworkLoads(true); // a folha é toda local: nada sai para a internet
             final boolean[] started = { false };
             wv.setWebViewClient(new WebViewClient() {
                 @Override
