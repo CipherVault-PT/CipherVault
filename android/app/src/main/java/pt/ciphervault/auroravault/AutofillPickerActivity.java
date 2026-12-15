@@ -291,6 +291,10 @@ public class AutofillPickerActivity extends AppCompatActivity {
         }
         if (Accounts.remember(a, browser)) AutofillVault.link(this, Accounts.linkKey(pkg, domain, browser), a.id);
         AutofillRecent.put(AutofillRecent.key(pkg, domain), a, System.currentTimeMillis());
+        // o Chrome às vezes perde o preenchimento enquanto este ecrã está aberto; no 2.º toque a conta já está pronta
+        if (pkg.startsWith("com.android.chrome") || pkg.startsWith("com.chrome.") || pkg.equals("org.chromium.chrome")) {
+            Toast.makeText(getApplicationContext(), R.string.af_chrome_retap, Toast.LENGTH_LONG).show();
+        }
         setResult(RESULT_OK, new Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, b.build()));
         finish();
     }

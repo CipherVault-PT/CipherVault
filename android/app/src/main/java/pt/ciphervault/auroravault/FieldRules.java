@@ -73,6 +73,12 @@ final class FieldRules {
         } else if (cls == 2) {
             if (var == 0x10) return NEW_RX.matcher(text).find() ? NEW_PASS : PASS;
             return NONE;
+        } else if (cls == 0) {
+            // modo de compatibilidade (Samsung Internet e outros browsers lidos pela acessibilidade): o Android só marca
+            // «password» (sem a classe «texto») ou não marca nada — decide a variação e, depois, o nome/dica do campo
+            if (var == 0x80 || var == 0xe0 || var == 0x90) return NEW_RX.matcher(text).find() ? NEW_PASS : PASS;
+            if (var == 0x10) return NONE;
+            if (PASS_RX.matcher(text).find() && !SKIP_RX.matcher(text).find()) return NEW_RX.matcher(text).find() ? NEW_PASS : PASS;
         } else if (cls != 3) {
             return NONE;
         }

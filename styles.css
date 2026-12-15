@@ -1812,6 +1812,7 @@ button[data-act="openAssetModal"][data-arg="warranty"]:not([data-arg2]),button[d
 .av-af-more .av-set-row{border-top:none;padding-top:6px}
 .av-af-pick{width:100%;padding:11px;margin:4px 0 6px}
 .av-af-tip{display:block;font-size:.64rem;color:var(--text-muted);line-height:1.55;margin-top:2px}
+.av-af-diag{margin:2px 0 6px;font-family:var(--f-mono,monospace);font-size:.6rem;opacity:.9}
 .av-set-btn{flex-shrink:0;padding:8px 16px;font-size:.7rem}
 :is(.av-af-state,.av-af-more,.av-af-pick,.av-set-btn)[hidden]{display:none!important}
 body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tabs-wifi,body.av-simple .dash-cards,body.av-simple #dash-subs-section.av-empty{display:none!important}

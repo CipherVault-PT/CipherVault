@@ -556,6 +556,21 @@ public class AuroraNativePlugin extends Plugin {
         r.put("ready", AutofillVault.ready(c));
         r.put("bio", BiometricManager.from(c).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS);
         r.put("save", AutofillVault.offerSave(c));
+        try {
+            String d = prefs().getString("af_diag", null);
+            if (d != null) {
+                JSONObject o = new JSONObject(d);
+                JSObject diag = new JSObject();
+                diag.put("app", AutofillUi.appLabel(c, o.optString("pkg", "")));
+                diag.put("at", o.optLong("at", 0));
+                diag.put("compat", o.optBoolean("compat", false));
+                diag.put("seen", o.optInt("seen", 0));
+                diag.put("user", o.optInt("user", 0));
+                diag.put("pass", o.optInt("pass", 0));
+                diag.put("neu", o.optInt("neu", 0));
+                r.put("diag", diag);
+            }
+        } catch (Exception ignored) {}
         call.resolve(r);
     }
 
@@ -592,6 +607,7 @@ public class AuroraNativePlugin extends Plugin {
     @PluginMethod
     public void afDisable(PluginCall call) {
         AutofillVault.clear(getContext());
+        prefs().edit().remove("af_diag").apply();
         try {
             AutofillManager am = getContext().getSystemService(AutofillManager.class);
             if (am != null && am.hasEnabledAutofillServices()) am.disableAutofillServices();

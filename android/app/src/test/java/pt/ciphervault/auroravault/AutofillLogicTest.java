@@ -125,6 +125,13 @@ public class AutofillLogicTest {
         assertEquals(FieldRules.USER, FieldRules.classify(app(0x01, "x", null, "emailAddress")));
         assertEquals(FieldRules.NEW_PASS, FieldRules.classify(app(0x81, "x", null, "newPassword")));
         assertEquals(FieldRules.NONE, FieldRules.classify(app(0x01, "x", null, "smsOTPCode")));
+        // modo de compatibilidade (Samsung Internet): o Android marca só «password» (sem a classe) ou nada
+        assertEquals(FieldRules.PASS, FieldRules.classify(app(0x80, null, "Palavra-passe")));
+        assertEquals(FieldRules.PASS, FieldRules.classify(app(0x00, null, "Palavra-passe")));
+        assertEquals(FieldRules.USER, FieldRules.classify(app(0x00, null, "Nome de utilizador")));
+        assertEquals(FieldRules.TEXT, FieldRules.classify(app(0x00, null, null)));
+        assertEquals(FieldRules.NEW_PASS, FieldRules.classify(app(0x80, null, "Confirmar palavra-passe")));
+        assertEquals(FieldRules.NONE, FieldRules.classify(app(0x10, "location_bar_edit_text", null)));
         // modo de compatibilidade (Samsung Internet): a barra de endereço nunca é escolhida como «utilizador»
         assertEquals(FieldRules.NONE, FieldRules.classify(app(0x11, "location_bar_edit_text", "Pesquisar ou escrever URL")));
         assertEquals(FieldRules.NONE, FieldRules.classify(app(0x01, "url_bar", null)));

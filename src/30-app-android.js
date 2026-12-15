@@ -235,6 +235,7 @@ async function avAfRender(){
   const c=document.getElementById('s-afsave-on'),d=document.getElementById('s-afsave-off');
   if(c){c.textContent=en?'On':'Ligado';c.classList.toggle('on',st.save!==false);}
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
+  s('s-af-diag',avAfDiagText(st.diag,en));
   s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Samsung Internet and Firefox work straight away.'
     :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Samsung Internet e o Firefox funcionam logo.');
   // botão «Bloquear» nas definições rápidas
@@ -243,6 +244,20 @@ async function avAfRender(){
     ?(en?'Pull down the top bar and lock the vault with one tap.':'Puxa a barra de cima e bloqueia o cofre num toque.')
     :(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».'));
   const tb=document.getElementById('s-tile-add');if(tb){tb.hidden=AV_APP.sdk<33;tb.textContent=en?'Add':'Adicionar';}
+}
+// Diagnóstico: o último pedido que o Android fez ao Aurora Vault (que app e quantos campos reconheceu) — para perceber
+// porque é que num site não aparece nada sem adivinhar
+function avAfDiagText(d,en){
+  if(!d||!d.at)return en?'Last request: none yet — tap a login field in another app.':'Último pedido: ainda nenhum — toca num campo de entrada noutra app.';
+  const min=Math.max(0,Math.round((Date.now()-d.at)/60000));
+  const ago=min<1?(en?'just now':'agora mesmo'):min<60?(en?min+' min ago':'há '+min+' min'):(en?Math.round(min/60)+' h ago':'há '+Math.round(min/60)+' h');
+  const found=[];
+  if(d.user)found.push(d.user+(en?' username':' utilizador'));
+  if(d.pass)found.push(d.pass+(en?' password':' password'));
+  if(d.neu)found.push(d.neu+(en?' new password':' password nova'));
+  const what=found.length?(en?'found ':'encontrei ')+found.join(', ')
+    :(en?'no login field recognised ('+(d.seen||0)+' text fields)':'nenhum campo de entrada reconhecido ('+(d.seen||0)+' campos de texto)');
+  return (en?'Last request: ':'Último pedido: ')+(d.app||'?')+' · '+ago+' · '+what+(d.compat?(en?' · compatibility mode':' · modo de compatibilidade'):'');
 }
 async function avTileAdd(){
   const en=avEn();

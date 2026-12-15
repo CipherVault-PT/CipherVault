@@ -29,6 +29,7 @@
     <string name="af_hint">Tap to fill in · press and hold to copy the password</string>
     <string name="af_copied">Password copied — it’s cleared from the clipboard in 45 s.</string>
     <string name="af_recent_sub">Just chosen · tap to fill in</string>
+    <string name="af_chrome_retap">If the fields stay empty, tap the field again: the account will be ready.</string>
     <string name="af_save_failed">Could not save to Aurora Vault.</string>
 
     <string name="tile_open">Open · tap to lock</string>

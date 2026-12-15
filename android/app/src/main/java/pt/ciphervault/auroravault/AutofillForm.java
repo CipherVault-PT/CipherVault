@@ -19,6 +19,8 @@ final class AutofillForm {
     final List<AutofillId> user = new ArrayList<>(), pass = new ArrayList<>(), newPass = new ArrayList<>();
     private final List<ViewNode> userNodes = new ArrayList<>(), passNodes = new ArrayList<>(), newPassNodes = new ArrayList<>();
     String pkg = "", domain = "", scheme = "";
+    /** Campos de texto vistos (diagnóstico: o Android entregou campos, mas nenhum parecia de entrada?). */
+    int seen;
 
     boolean fillable() {
         return !user.isEmpty() || !pass.isEmpty();
@@ -52,7 +54,8 @@ final class AutofillForm {
             if (Build.VERSION.SDK_INT >= 28 && n.getWebScheme() != null) f.scheme = n.getWebScheme().toLowerCase(Locale.ROOT);
         }
         if (n.getVisibility() != View.VISIBLE) return;
-        if (n.getAutofillId() != null && n.getAutofillType() == View.AUTOFILL_TYPE_TEXT && n.isEnabled()) {
+        if (n.getAutofillId() != null && n.isEnabled() && textField(n)) {
+            f.seen++;
             int kind = FieldRules.classify(describe(n));
             if (kind != FieldRules.NONE) {
                 nodes.add(n);
@@ -60,6 +63,17 @@ final class AutofillForm {
             }
         }
         for (int i = 0; i < n.getChildCount(); i++) walk(n.getChildAt(i), f, nodes, kinds, depth + 1);
+    }
+
+    /**
+     * Campo de texto preenchível. No modo de compatibilidade (browsers lidos pela acessibilidade) um campo vazio pode
+     * chegar sem a marca «texto»: conta também quem é um EditText ou declara um tipo de teclado.
+     */
+    private static boolean textField(ViewNode n) {
+        if (n.getAutofillType() == View.AUTOFILL_TYPE_TEXT) return true;
+        if (n.getAutofillType() != View.AUTOFILL_TYPE_NONE) return false;
+        String cls = n.getClassName();
+        return (cls != null && cls.endsWith("EditText")) || n.getInputType() != 0;
     }
 
     private static FieldRules.In describe(ViewNode n) {

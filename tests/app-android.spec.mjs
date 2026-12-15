@@ -42,7 +42,7 @@ const fakeNative = () => {
     checkUpdate: async () => ({ available: true, version: '99.0', current: '12.8', url: 'https://github.com/CipherVault-PT/CipherVault/releases/download/v99.0/AuroraVault-99.0.apk' }),
     installUpdate: async () => ({ started: true }),
     // v13.0 — preenchimento automático, avisos com a app fechada, atalhos, partilhas, definições rápidas
-    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false }),
+    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false, diag: N.diag }),
     afEnable: async () => { if (N.afBio === false) throw err('nobio'); N.afKey = true; return {}; },
     afUpdate: async o => { if (!N.afKey) throw err('nokey'); N.afIdx = JSON.parse(o.data); return {}; },
     afDisable: async () => { N.afKey = false; N.afIdx = null; N.afSel = false; return {}; },
@@ -251,6 +251,12 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await expect(page.locator('#s-af-state')).toHaveText('✓ Ativo');
     await expect(page.locator('#s-af-more')).toBeVisible();
     await expect(page.locator('#s-af-pick')).toBeHidden();
+    await expect(page.locator('#s-af-diag')).toContainText('ainda nenhum');
+    // diagnóstico do último pedido (que app e quantos campos reconheceu)
+    await page.evaluate(() => { window.__nat.diag = { app: 'Samsung Internet', at: Date.now() - 3 * 60e3, compat: true, seen: 3, user: 1, pass: 1, neu: 0 }; return avAfRender(); });
+    await expect(page.locator('#s-af-diag')).toHaveText('Último pedido: Samsung Internet · há 3 min · encontrei 1 utilizador, 1 password · modo de compatibilidade');
+    await page.evaluate(() => { window.__nat.diag = { app: 'Chrome', at: Date.now(), compat: false, seen: 2, user: 0, pass: 0, neu: 0 }; return avAfRender(); });
+    await expect(page.locator('#s-af-diag')).toHaveText('Último pedido: Chrome · agora mesmo · nenhum campo de entrada reconhecido (2 campos de texto)');
     // o cofre muda → o índice acompanha
     await page.evaluate(() => { vault.push({ id: 'n1', name: 'Netflix', user: 'eu', pw: 'z', url: 'netflix.com' }); markUnsaved(); });
     await expect.poll(() => page.evaluate(() => window.__nat.afIdx.e.length)).toBe(3);

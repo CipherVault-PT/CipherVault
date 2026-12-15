@@ -58,6 +58,7 @@ public class AuroraAutofillService extends AutofillService {
         AssistStructure st = ctxs.get(ctxs.size() - 1).getStructure();
         AutofillForm f = AutofillForm.parse(st);
         if (f.pkg.isEmpty() || f.pkg.equals(getPackageName()) || SKIP.contains(f.pkg)) return null;
+        diag(f, (request.getFlags() & FillRequest.FLAG_COMPATIBILITY_MODE_REQUEST) != 0);
         boolean fill = f.fillable(), gen = !f.newPass.isEmpty();
         boolean save = AutofillVault.offerSave(this) && (!f.pass.isEmpty() || gen);
         if (!fill && !gen && !save) return null;
@@ -125,6 +126,19 @@ public class AuroraAutofillService extends AutofillService {
             rb.setSaveInfo(sb.build());
         }
         return rb.build();
+    }
+
+    /**
+     * Diagnóstico (Definições → Segurança): só o último pedido — que app, se veio pelo modo de compatibilidade e
+     * quantos campos se reconheceram. Sem o site, sem o conteúdo dos campos.
+     */
+    private void diag(AutofillForm f, boolean compat) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject()
+                .put("pkg", f.pkg).put("at", System.currentTimeMillis()).put("compat", compat)
+                .put("seen", f.seen).put("user", f.user.size()).put("pass", f.pass.size()).put("neu", f.newPass.size());
+            getSharedPreferences(AuroraNativePlugin.PREFS, MODE_PRIVATE).edit().putString("af_diag", o.toString()).apply();
+        } catch (Exception ignored) {}
     }
 
     @SuppressWarnings("deprecation")
