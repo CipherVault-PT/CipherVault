@@ -125,6 +125,13 @@ public class AutofillLogicTest {
         assertEquals(FieldRules.USER, FieldRules.classify(app(0x01, "x", null, "emailAddress")));
         assertEquals(FieldRules.NEW_PASS, FieldRules.classify(app(0x81, "x", null, "newPassword")));
         assertEquals(FieldRules.NONE, FieldRules.classify(app(0x01, "x", null, "smsOTPCode")));
+        // modo de compatibilidade (Samsung Internet): o Android marca só «password» (sem a classe) ou nada
+        assertEquals(FieldRules.PASS, FieldRules.classify(app(0x80, null, "Palavra-passe")));
+        assertEquals(FieldRules.PASS, FieldRules.classify(app(0x00, null, "Palavra-passe")));
+        assertEquals(FieldRules.USER, FieldRules.classify(app(0x00, null, "Nome de utilizador")));
+        assertEquals(FieldRules.TEXT, FieldRules.classify(app(0x00, null, null)));
+        assertEquals(FieldRules.NEW_PASS, FieldRules.classify(app(0x80, null, "Confirmar palavra-passe")));
+        assertEquals(FieldRules.NONE, FieldRules.classify(app(0x10, "location_bar_edit_text", null)));
         // modo de compatibilidade (Samsung Internet): a barra de endereço nunca é escolhida como «utilizador»
         assertEquals(FieldRules.NONE, FieldRules.classify(app(0x11, "location_bar_edit_text", "Pesquisar ou escrever URL")));
         assertEquals(FieldRules.NONE, FieldRules.classify(app(0x01, "url_bar", null)));
@@ -279,5 +286,34 @@ public class AutofillLogicTest {
         assertEquals(null, AutofillRecent.get("pt.cgd.caixadirecta", 5002));
         AutofillRecent.put(AutofillRecent.key("com.android.chrome", ""), a, 6000);
         assertEquals(null, AutofillRecent.get("com.android.chrome|", 6001));
+    }
+
+    // ── caixa de entrada (contas novas cifradas para o cofre) ──
+
+    @Test
+    public void caixaDeEntrada() throws Exception {
+        KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");
+        g.initialize(2048);
+        KeyPair kp = g.generateKeyPair();
+        String spki = java.util.Base64.getEncoder().encodeToString(kp.getPublic().getEncoded());
+        String env = InboxCrypto.seal(InboxCrypto.publicKey(spki), "{\"user\":\"eu\"}".getBytes(StandardCharsets.UTF_8));
+        org.json.JSONObject o = new org.json.JSONObject(env);
+        assertEquals(1, o.getInt("v"));
+        java.util.Base64.Decoder d = java.util.Base64.getDecoder();
+        Cipher rsa = Cipher.getInstance(InboxCrypto.RSA);
+        rsa.init(Cipher.DECRYPT_MODE, kp.getPrivate(), InboxCrypto.OAEP);
+        byte[] k = rsa.doFinal(d.decode(o.getString("k")));
+        assertEquals(32, k.length);
+        Cipher aes = Cipher.getInstance("AES/GCM/NoPadding");
+        aes.init(Cipher.DECRYPT_MODE, new javax.crypto.spec.SecretKeySpec(k, "AES"), new javax.crypto.spec.GCMParameterSpec(128, d.decode(o.getString("iv"))));
+        aes.updateAAD(InboxCrypto.AAD);
+        assertEquals("{\"user\":\"eu\"}", new String(aes.doFinal(d.decode(o.getString("d"))), StandardCharsets.UTF_8));
+        // chaves que não servem
+        KeyPairGenerator small = KeyPairGenerator.getInstance("RSA");
+        small.initialize(1024);
+        String curta = java.util.Base64.getEncoder().encodeToString(small.generateKeyPair().getPublic().getEncoded());
+        assertThrows(Exception.class, () -> InboxCrypto.publicKey(curta));
+        assertThrows(Exception.class, () -> InboxCrypto.publicKey("não é base64!"));
+        assertThrows(Exception.class, () -> InboxCrypto.publicKey(""));
     }
 }

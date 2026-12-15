@@ -42,7 +42,7 @@ const fakeNative = () => {
     checkUpdate: async () => ({ available: true, version: '99.0', current: '12.8', url: 'https://github.com/CipherVault-PT/CipherVault/releases/download/v99.0/AuroraVault-99.0.apk' }),
     installUpdate: async () => ({ started: true }),
     // v13.0 — preenchimento automático, avisos com a app fechada, atalhos, partilhas, definições rápidas
-    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false }),
+    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false, diag: N.diag }),
     afEnable: async () => { if (N.afBio === false) throw err('nobio'); N.afKey = true; return {}; },
     afUpdate: async o => { if (!N.afKey) throw err('nokey'); N.afIdx = JSON.parse(o.data); return {}; },
     afDisable: async () => { N.afKey = false; N.afIdx = null; N.afSel = false; return {}; },
@@ -50,7 +50,7 @@ const fakeNative = () => {
     afSetSave: async o => { N.afSave = o.on; return {}; },
     afTakeSave: async () => { const v = N.save; N.save = null; return v || {}; },
     afLink: async o => { (N.links = N.links || {})[o.key] = o.id; return {}; },
-    takeLaunch: async () => { const r = { go: N.go || '', save: !!N.save, share: !!N.share }; N.go = ''; return r; },
+    takeLaunch: async () => { const r = { go: N.go || '', save: !!N.save, share: !!N.share, inbox: (N.inbox || []).length }; N.go = ''; return r; },
     takeShare: async () => {
       const v = N.share; N.share = null; N.sharing = v;
       return v ? { title: v.title, text: v.text, skipped: v.skipped || 0, files: (v.files || []).map(f => ({ name: f.name, type: f.type, size: f.data.length })) } : {};
@@ -61,6 +61,9 @@ const fakeNative = () => {
     tileAdd: async () => ({ result: 2, added: true }),
     remindSet: async o => { N.rem = o.items; return { count: o.items.length }; },
     notifySettings: async () => ({}),
+    afInbox: async o => { N.inboxPub = o.pub; return {}; },
+    afInboxTake: async () => ({ items: (N.inbox || []).slice() }),
+    afInboxDone: async o => { N.inbox = (N.inbox || []).filter(i => !o.names.includes(i.name)); N.inboxDone = (N.inboxDone || []).concat(o.names); return {}; },
   };
   // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece. O anúncio único do aspeto novo
   // também não (aparecia 1,8 s depois de abrir o cofre por cima das mensagens que os testes confirmam)
@@ -75,6 +78,20 @@ const fakeNative = () => {
     },
   };
 };
+// Conta cifrada pelo código Java (InboxCrypto.seal) com uma chave de teste: o cofre (WebCrypto) tem de a abrir
+const INBOX_VEC = {
+  priv: 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDNL7MAxHtOvpkbbdrE5l36sOoGLCeXMNeAm9+SEDcGC69yfTwkDW5BScKFHfnHD72LsxcEG/id9jRm/Yr7P56C7hx5Ft7cK5CISMt/DUhnyX/Z0gxrbjCAbyUxYKEzsxtAbcH2/hz1O+3Pq3VjyfiUt9KpkTk1EmQHn8egCEMty2fZ7lwjztwNv+88FlJ6eb74jF7/yk4qLjQCqoq1YZbArMjh5Fq2iIApCtDX97irZhYsqMDZXu+LDpqLXc9z29wqzh/pRuOT42qh1C2esrMkvS+0EkLmzW3D2egrvF4h5SNyaikx0odLu/DUoTsTCw1GaNIgq6qb3o+eGxV2/b43AgMBAAECggEATsx5OZu7YS/YW8zR/dkckWh8z3cIk0sqD9WMxCre/r7hF55ZyNyxkXgysG2lHZoBaJOUDLtzPLKvSDgptjil9tFb9PLgDnzaikQuhnIC8vzS0UOWCnHsRX6psW9TKSgpGJKuMV1AoLttplnKANMxWGfKCt3fMu8HpFfr0Z0qs3xgrmERRApnJ51UHLNKTW7J2bOMqEvExA8MFKp0tqmnrwZZnfiX4TipUlfZt3pR5mruNINcJ7aju6x2LOO3uH66BTxnPwozJDHUVSs78e4WIrUM7o39OnXeCz4nhbjrBHArjW7D0AsLI8oGvFTB/FCjyTNQrP1jIF7dvKzNLVngiQKBgQDiT3YVcs31ApXp3HrGjx1DDL468nexV+wfgUQAgzNTimqUC+pT79r5XXUz4gMPs35p94w1aOfoqsea5FjMUaKL4ZIyltgfIacNqxewOtCXTY0gVmSAZeNw2Hq04pKWKSWMvWhNyj4g8kwdD/g9XYXyi2mfbiPruQ9gIZiUMDSybwKBgQDoGsuF2ZNhJtC9JAJPArBEudLjImYQmXunddhs9krm3RM2fuBe2j4AVXOWyyTK5I+D+ZKBnOqPTCIjjIjDB/TnyPfGAT6o4Kre2mnI3Z6ufAEBaN4+gl4YT1w49Scb05cXWCI3CoXJYqU3hWDoa2OhEPw4FH7yN/hFnnd9phn0uQKBgD4/MPGRVEjx3x4mALcgoiHRHXnFO1rSHiZEPdoOPE3cIph59ogDzy0LobMVlVX6PukSp8QBCNicMK7P5AS+54CmGLpFd0iIzxQZXTih1MHpGMouORJ/8+EUChw6vasDwkpFxqyu1gvl2T2dKOBoGvGtmu25M7QggLQmSXtpDvWNAoGAa5GHg1gL0rmvggj/POjtElzgnL2jecv4H+sgy5b1rbsFnXr9t1gD5hm0QU2SlqmIzcxLluBHYPQS2lDWTTURzp44Hr8S8Cd3aWLmJd54HTuBJ8sXPPckbrXQ8uDDKEVOv9XrvYCV8nhSQ8H/4JdsjAgYLFFraAyCdplznXruipkCgYEAimUyO/sz7V2SjK4AxDWkPlyz5oAG8VCx5ARDmpeRrdTN0pFCwKwHPcU0a5/RPAaWNh1ZwULvbgfCWo6QieKh5r/T7TsgXEDtR8CIYkNXAh93NwsmEYLXCRkvKdmt4ldQTc2Y0Y/QfSYOhdrKZSJknU9c52zQyHpaS9jVkPbpUNA=',
+  item: '{"v":1,"k":"KyG9Zj4n6a2IE3S1je81v22urpna73M2irzbaT+7kZJPMFTSbfqrZoxuApxROnQCCWselp/IsYSz168DlmqUE+bYLJb6HCDkB7xspBibJ2C+xfBmaIyKBt2bMEpu92vyNHEbIlghByc6UwT+iyY8mTSajDVNR8epBkQDMaS1pyjkywO94NTlYzyCsxFJLZDvnk5XDXh27dc51UJGKw/qeuplTj7ZcgCYqcEcrwrA8AQghlGwf2qDcVPsAuZhJeK8t5js9FcfbxXBBuMohM5hXW77nSJQRRvbHkUNKnHAfU8tfThatuU/fV7yWCGACYMrCOW6GRbW6DAUnltYWJi7OQ==","iv":"BsAbQlqiRUuzB9YY","d":"Vou0tT9FTaC6SFPeWMi+qhWNtqKCpn3dLnZPzDeMfHqEbs6RsOsDubNqaDyv/MhdnIueFZYXK98Buebdn1+esssDj7RixpQnGegKApC81p0QEpNY1HzOngYEbtGl07ODG2cGfD7Ws0WsDiYegUnkdvz4i7KAQXJZH1sBua8d6dwpOGtbFmqI6+LR16nNEoaACbFlracKLV8J/Zpqg6M="}',
+};
+// O mesmo formato que o Android escreve (RSA-OAEP SHA-256 + AES-256-GCM), para os testes simularem contas novas
+const sealInbox = (pubB64, obj) => page => page.evaluate(async ([pubB64, obj]) => {
+  const b64e = u8 => btoa(String.fromCharCode(...new Uint8Array(u8))), b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const pub = await crypto.subtle.importKey('spki', b64d(pubB64), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+  const k = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const aes = await crypto.subtle.importKey('raw', k, { name: 'AES-GCM' }, false, ['encrypt']);
+  const d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('AuroraVault/inbox/v1') }, aes, new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({ v: 1, k: b64e(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, k)), iv: b64e(iv), d: b64e(d) });
+}, [pubB64, obj]);
 const calls = (page, m) => page.evaluate(m => window.__nat.calls.filter(c => c.m === m).map(c => c.o), m);
 
 test.describe('App Android (ponte nativa simulada)', () => {
@@ -251,6 +268,12 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await expect(page.locator('#s-af-state')).toHaveText('✓ Ativo');
     await expect(page.locator('#s-af-more')).toBeVisible();
     await expect(page.locator('#s-af-pick')).toBeHidden();
+    await expect(page.locator('#s-af-diag')).toContainText('ainda nenhum');
+    // diagnóstico do último pedido (que app e quantos campos reconheceu)
+    await page.evaluate(() => { window.__nat.diag = { app: 'Samsung Internet', at: Date.now() - 3 * 60e3, compat: true, seen: 3, user: 1, pass: 1, neu: 0 }; return avAfRender(); });
+    await expect(page.locator('#s-af-diag')).toHaveText('Último pedido: Samsung Internet · há 3 min · encontrei 1 utilizador, 1 password · modo de compatibilidade');
+    await page.evaluate(() => { window.__nat.diag = { app: 'Chrome', at: Date.now(), compat: false, seen: 2, user: 0, pass: 0, neu: 0 }; return avAfRender(); });
+    await expect(page.locator('#s-af-diag')).toHaveText('Último pedido: Chrome · agora mesmo · nenhum campo de entrada reconhecido (2 campos de texto)');
     // o cofre muda → o índice acompanha
     await page.evaluate(() => { vault.push({ id: 'n1', name: 'Netflix', user: 'eu', pw: 'z', url: 'netflix.com' }); markUnsaved(); });
     await expect.poll(() => page.evaluate(() => window.__nat.afIdx.e.length)).toBe(3);
@@ -348,6 +371,60 @@ test.describe('App Android (ponte nativa simulada)', () => {
     expect((await calls(page, 'appState')).at(-1)).toEqual({ unlocked: false });
     await page.evaluate(() => { window.__nat.go = 'cal'; return avNativeGo(); });
     expect(await page.evaluate(() => pendingGo)).toBe('cal');
+  });
+
+  test('caixa de entrada: um toque em «Guardar» e a conta entra sozinha no cofre', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { vault.push({ id: 'p1', name: 'PayPal', user: 'ana@x.pt', pw: 'velha', url: 'https://www.paypal.com' }); openSettings(); switchSettingsTab('seguranca'); });
+    await page.locator('#s-af-on').click();
+    // a chave privada fica dentro do cofre; a pública só vai para o telemóvel depois de o cofre estar gravado
+    await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub && payloadExtras.afInbox.priv))).toBe(true);
+    expect(await page.evaluate(() => vaultPayload().afInbox.priv.length > 1000)).toBe(true);
+    await page.evaluate(() => { hasUnsaved = false; markSaved(); });
+    await expect.poll(async () => (await calls(page, 'afInbox')).length).toBe(1);
+    const pub = (await calls(page, 'afInbox'))[0].pub;
+    expect(pub).toBe(await page.evaluate(() => payloadExtras.afInbox.pub));
+    // gravar outra vez ou a abertura atrasada do cofre não voltam a entregar a mesma chave
+    await page.evaluate(async () => { await avAfInboxEnsure(); hasUnsaved = false; markSaved(); });
+    await page.waitForTimeout(100);
+    expect((await calls(page, 'afInbox')).length).toBe(1);
+    // duas contas guardadas noutras apps/sites: uma nova, e a do PayPal com password nova
+    const nova = await sealInbox(pub, { user: 'eu@loja.pt', password: 'N0va!Pw', domain: 'www.loja.pt', pkg: 'com.android.chrome', label: 'www.loja.pt', browser: true, at: 1 })(page);
+    const pp = await sealInbox(pub, { user: 'ana@x.pt', password: 'Outra#2', domain: 'login.paypal.com', pkg: 'com.android.chrome', label: 'login.paypal.com', browser: true, at: 2 })(page);
+    const app = await sealInbox(pub, { user: '123', password: '456', domain: '', pkg: 'pt.cgd.caixadirecta', label: 'Caixadirecta', browser: false, at: 3 })(page);
+    await page.evaluate(([a, b, c]) => {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      window.__nat.inbox = [{ name: '1765000000001-0000000a.json', data: a }, { name: '1765000000002-0000000b.json', data: b }, { name: '1765000000003-0000000c.json', data: c }, { name: '1765000000004-0000000d.json', data: '{"v":1,"k":"AA==","iv":"AA==","d":"AA=="}' }];
+      avNativeGo();
+    }, [nova, pp, app]);
+    await expect.poll(() => page.evaluate(() => vault.length)).toBe(3);
+    const r = await page.evaluate(() => ({
+      loja: vault.find(v => v.name === 'loja.pt'), pp: vault.find(v => v.id === 'p1'), cgd: vault.find(v => v.name === 'Caixadirecta'),
+    }));
+    expect(r.loja).toMatchObject({ user: 'eu@loja.pt', pw: 'N0va!Pw', url: 'https://loja.pt', cat: 'outro', archived: false });
+    expect(r.pp).toMatchObject({ pw: 'Outra#2', pwHistory: ['velha'] });
+    expect(r.cgd).toMatchObject({ user: '123', pw: '456', url: '' });
+    expect((await calls(page, 'afLink')).map(c => c.key)).toEqual(['app:pt.cgd.caixadirecta']);
+    await expect(page.locator('#av-nudge')).toContainText('Guardei 3 contas');
+    // só saem do telemóvel depois de o cofre estar gravado; a que não abre (de outro cofre) fica à espera
+    expect(await page.evaluate(() => (window.__nat.inboxDone || []).length)).toBe(0);
+    await page.evaluate(() => { hasUnsaved = false; markSaved(); });
+    await expect.poll(() => page.evaluate(() => (window.__nat.inbox || []).map(i => i.name))).toEqual(['1765000000004-0000000d.json']);
+    // outra vez a mesma conta: não duplica
+    const again = await sealInbox(pub, { user: 'eu@loja.pt', password: 'N0va!Pw', domain: 'loja.pt', pkg: 'com.android.chrome', label: 'loja.pt', browser: true, at: 5 })(page);
+    await page.evaluate(d => { window.__nat.inbox = [{ name: '1765000000005-0000000e.json', data: d }]; avNativeGo(); }, again);
+    await expect.poll(() => page.evaluate(() => (window.__nat.inbox || []).length)).toBe(0);
+    expect(await page.evaluate(() => vault.length)).toBe(3);
+  });
+
+  test('caixa de entrada: o cofre abre o que o código Java cifrou (mesmo formato dos dois lados)', async ({ page }) => {
+    await openApp(page);
+    const out = await page.evaluate(async v => {
+      const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(v.priv), c => c.charCodeAt(0)), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+      return avAfInboxOpen(key, v.item);
+    }, INBOX_VEC);
+    expect(out).toEqual({ user: 'ana@loja.pt', password: 'N0va!Pw çã', domain: 'www.loja.pt', pkg: 'com.android.chrome', label: 'www.loja.pt', browser: true, at: 1 });
   });
 
   test('botão «voltar» do Android: fecha janelas, volta ao início, 2.º toque sai', async ({ page }) => {

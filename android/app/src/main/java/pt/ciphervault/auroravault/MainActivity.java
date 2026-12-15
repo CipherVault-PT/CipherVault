@@ -110,6 +110,12 @@ public class MainActivity extends BridgeActivity {
         return getBridge() != null ? getBridge().getWebView() : null;
     }
 
+    /** Há novidades para a página (ex.: conta nova na caixa de entrada) — se a app estiver aberta, ela vê já. */
+    static void pokeIfAlive() {
+        MainActivity a = current.get();
+        if (a != null) a.runOnUiThread(a::poke);
+    }
+
     /** Botão «Bloquear» das definições rápidas. */
     static boolean lockNow() {
         MainActivity a = current.get();
