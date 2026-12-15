@@ -157,6 +157,16 @@ test.describe('App Android (ponte nativa simulada)', () => {
     expect((await calls(page, 'openUrl'))[0]).toEqual({ url: 'https://example.invalid/x' });
   });
 
+  test('exportar em PDF abre logo a impressão do Android (sem ficheiro nas Transferências)', async ({ page }) => {
+    await page.addInitScript(() => { window.prompt = () => 'Ana'; });
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(async () => { vault.push({ id: 'a1', name: 'Gmail', cat: 'email', user: 'ana@gmail.com', pw: 'Xk9!fA2#pQ' }); window.avPlainExportOk = async () => true; await exportPDF(); });
+    await expect.poll(async () => (await calls(page, 'printHtml')).length).toBe(1);
+    expect((await calls(page, 'printHtml'))[0].html).toContain('Gmail');
+    expect((await calls(page, 'saveDownload')).length).toBe(0);
+  });
+
   test('folha de recuperação/herança: abre na app, imprime pelo Android, «voltar» fecha', async ({ page }) => {
     await openApp(page);
     await createVault(page);

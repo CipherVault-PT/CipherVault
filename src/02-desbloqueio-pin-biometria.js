@@ -528,8 +528,10 @@ async function renderQuickSettings(){
   if(durLbl)durLbl.textContent=en?'PIN validity':'Validade do PIN';
   const durRow=document.getElementById('pin-dur-row');
   if(durRow)durRow.style.display=pinRec?'flex':'none';
-  document.getElementById('quick-note').textContent=en
-    ?'Stored only in this browser, encrypted. The master password is always required on new devices and after the PIN expires.'
+  document.getElementById('quick-note').textContent=avIsApp()
+    ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
+        :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
+    :en?'Stored only in this browser, encrypted. The master password is always required on new devices and after the PIN expires.'
     :'Guardado só neste browser, encriptado. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
 }
 async function maybePromptPinRenew(){

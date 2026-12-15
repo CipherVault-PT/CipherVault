@@ -752,8 +752,10 @@ async function renderQuickSettings(){
   if(durLbl)durLbl.textContent=en?'PIN validity':'Validade do PIN';
   const durRow=document.getElementById('pin-dur-row');
   if(durRow)durRow.style.display=pinRec?'flex':'none';
-  document.getElementById('quick-note').textContent=en
-    ?'Stored only in this browser, encrypted. The master password is always required on new devices and after the PIN expires.'
+  document.getElementById('quick-note').textContent=avIsApp()
+    ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
+        :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
+    :en?'Stored only in this browser, encrypted. The master password is always required on new devices and after the PIN expires.'
     :'Guardado só neste browser, encriptado. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
 }
 async function maybePromptPinRenew(){
@@ -1114,7 +1116,7 @@ async function confirm2faSetup(){
     t2SetupMode='new';
     close2faSetup();
     if(ok)toast(en?'PIN saved on this device ✓':'PIN guardado neste dispositivo ✓');
-    else alert(en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
+    else alert(avIsApp()?(en?'The PIN could NOT be saved on this phone. Try again.':'O PIN NÃO ficou guardado neste telemóvel. Tenta outra vez.'):en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
     return;
   }
   const code=await setup2faVault(p1);
@@ -5512,6 +5514,8 @@ async function exportPDF(){
 </div>
 </body></html>`;
 
+  // app Android: abre logo a impressão do Android («Guardar como PDF»), sem ficheiro intermédio nas Transferências
+  if(avIsApp()){avMarkExternal(10*60e3);avNative('printHtml',{html,name:'Aurora Vault'}).catch(()=>toast(currentLang==='en'?'Printing isn’t available.':'Impressão indisponível.'));return;}
   downloadBlob(new Blob([html],{type:'text/html;charset=utf-8'}),`ciphervault_${userName.replace(/[\s\\/:*?"<>|]+/g,'_')}_${now.toISOString().slice(0,10)}.html`);
   toast(currentLang==='en'?'PDF ready! Open in browser → Print → Save as PDF':'PDF pronto! Abre no browser → Imprimir → Guardar como PDF');
 }
@@ -5700,8 +5704,8 @@ function docNoPreview(ext,en){
     <div class="dnp-icon">${icon}</div>
     <div class="dnp-title">${en?'Preview not available':'Pré-visualização indisponível'}</div>
     <div class="dnp-text">${en
-      ?`Files of type <b>.${esc(ext)}</b> can't be shown in the browser. Download it to open with the right app.`
-      :`Ficheiros do tipo <b>.${esc(ext)}</b> não podem ser mostrados no browser. Transfere-o para abrir na app certa.`}</div>
+      ?`Files of type <b>.${esc(ext)}</b> can't be shown here. Download it to open with the right app.`
+      :`Ficheiros do tipo <b>.${esc(ext)}</b> não podem ser mostrados aqui. Transfere-o para abrir na app certa.`}</div>
     <button class="btn btn-gold" data-act="downloadDocFromPreview" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       ${en?'Download':'Transferir'}
@@ -11953,6 +11957,7 @@ function avDevHint(show){
   if(!show){if(el)el.style.display='none';return;}
   if(!el){const init=document.getElementById('login-state-initial');if(!init)return;el=document.createElement('div');el.id='l-dev-hint';el.style.cssText='margin-top:14px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(var(--accent-rgb),.45);font-size:.66rem;line-height:1.6;color:var(--text-muted);text-align:left';init.appendChild(el);}
   const en=avEn();el.style.display='block';
+  if(avIsApp()){el.innerHTML=en?'💡 The vault is kept inside the app on this phone. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in <i>Downloads/Aurora Vault</i>.':'💡 O cofre fica guardado dentro da app neste telemóvel. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente em <i>Transferências/Aurora Vault</i>.';return;}
   el.innerHTML=en?'💡 In this browser the vault is kept inside the app. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in Downloads (<i>ciphervault_backup_YYYY-MM-DD.vault</i>).':'💡 Neste browser o cofre fica guardado na app. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente nas Transferências (<i>ciphervault_backup_AAAA-MM-DD.vault</i>).';
 }
 (function(){
@@ -14924,7 +14929,7 @@ function skArtBuild(){
   skGemSensors(live);if(live)skGemAmbient();
 }
 function skHint(kind,bio){
-  const en=skEn(),touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
+  const en=skEn(),touch=(typeof avIsApp==='function'&&avIsApp())||!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   if(kind==='lanterna')return bio?(en?'Tap the seal to unlock.':'Toca no selo para entrar.'):touch?(en?'Run your finger over the engraving.':'Passa o dedo pela gravura.'):(en?'Move the mouse over the engraving.':'Passa o rato pela gravura.');
   if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return bio?(en?'This is your vault’s jewel.<br>Tap it to unlock.':'Esta é a joia do teu cofre.<br>Toca-lhe para entrar.'):(en?'This is your vault’s jewel.<br>If you don’t recognise it, don’t type anything.':'Esta é a joia do teu cofre.<br>Se não a reconheceres, não escrevas nada.');
   return bio?(en?'Tap the jewel to unlock.':'Toca na joia para entrar.'):touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')

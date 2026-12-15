@@ -349,7 +349,7 @@ async function confirm2faSetup(){
     t2SetupMode='new';
     close2faSetup();
     if(ok)toast(en?'PIN saved on this device ✓':'PIN guardado neste dispositivo ✓');
-    else alert(en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
+    else alert(avIsApp()?(en?'The PIN could NOT be saved on this phone. Try again.':'O PIN NÃO ficou guardado neste telemóvel. Tenta outra vez.'):en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
     return;
   }
   const code=await setup2faVault(p1);
