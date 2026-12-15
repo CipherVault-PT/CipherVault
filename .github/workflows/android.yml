@@ -33,11 +33,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false   # guarda as bibliotecas também nos PR (o Maven Central às vezes responde «429 Too Many Requests»)
       - run: npm ci
       - name: Versão
         id: ver
@@ -127,9 +129,10 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          ram-size: 2048M
+          cores: 3
+          ram-size: 3072M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: adb install -r out/AuroraVault-debug.apk && node tests/android/smoke.mjs
       - name: Guardar as capturas
         if: always()

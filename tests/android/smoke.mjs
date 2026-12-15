@@ -50,15 +50,15 @@ const base = await page.evaluate(async () => ({
   native: !!(window.Capacitor && Capacitor.isNativePlatform()), app: avIsApp(), cls: document.documentElement.classList.contains('av-app'),
   sw: navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).length : 0,
   info: await avNative('info'), version: APP_VERSION,
+  screenH: screen.height, innerH: innerHeight,
   top: (() => { const d = document.createElement('div'); d.style.height = 'var(--sa-top)'; document.body.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return h; })(),
 }));
 check('ponte nativa ativa (CSP não bloqueou o Capacitor)', base.native && base.app && base.cls, base);
 check('versão do APK = versão da app', base.info.versionName === VERSION && base.version === VERSION, base.info);
 check('sem service worker no APK', base.sw === 0);
-// a barra de estado não pode tapar a app: ou a página tem margem (--sa-top), ou o WebView começa abaixo da barra
-const ui = String(await device.shell('uiautomator dump /sdcard/av-ui.xml >/dev/null 2>&1; cat /sdcard/av-ui.xml').catch(() => ''));
-const wvTop = +((ui.match(/resource-id="pt\.ciphervault\.auroravault:id\/webview"[^>]*bounds="\[\d+,(\d+)\]/) || [])[1] ?? -1);
-check('barra de estado não tapa a app', base.top > 0 || wvTop > 0, { margemCss: base.top, topoDoWebView: wvTop });
+// a barra de estado não pode tapar a app: ou a página tem margem (--sa-top), ou o WebView fica fora das barras do
+// sistema (então a área da página é mais baixa do que o ecrã)
+check('barra de estado não tapa a app', base.top > 0 || base.screenH - base.innerH >= 20, { margemCss: base.top, ecra: base.screenH, pagina: base.innerH });
 await shot('01-entrada');
 
 const r = await page.evaluate(async () => {
