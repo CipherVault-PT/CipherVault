@@ -12,6 +12,12 @@ mkdirSync(OUT, { recursive: true });
 const fails = [];
 const check = (name, ok, detail) => { console.log((ok ? '✔ ' : '✘ ') + name + (detail !== undefined ? ' — ' + JSON.stringify(detail) : '')); if (!ok) fails.push(name); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let page;
+const shot = async name => {
+  await page.screenshot({ path: `${OUT}/${name}.png` });
+  const jpg = await page.screenshot({ type: 'jpeg', quality: 55, scale: 'css' });
+  console.log(`AVSHOT ${name} ${jpg.toString('base64')}`);
+};
 
 const [device] = await android.devices();
 if (!device) throw new Error('Sem emulador');
@@ -31,7 +37,7 @@ await sleep(4000);
 console.log('processo:', String(await device.shell(`pidof ${PKG}`)).trim() || '(não está a correr)');
 console.log('sockets de depuração:', String(await device.shell('cat /proc/net/unix')).split('\n').filter(l => /devtools_remote/.test(l)).map(l => l.trim().split(/\s+/).pop()).join(' ') || '(nenhum)');
 const webview = await device.webView({ pkg: PKG }, { timeout: 90_000 });
-const page = await webview.page();
+page = await webview.page();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { timeout: 60_000 });
@@ -49,8 +55,11 @@ const base = await page.evaluate(async () => ({
 check('ponte nativa ativa (CSP não bloqueou o Capacitor)', base.native && base.app && base.cls, base);
 check('versão do APK = versão da app', base.info.versionName === VERSION && base.version === VERSION, base.info);
 check('sem service worker no APK', base.sw === 0);
-check('margem da barra de estado aplicada', base.top > 0, base.top);
-await page.screenshot({ path: `${OUT}/01-entrada.png` });
+// a barra de estado não pode tapar a app: ou a página tem margem (--sa-top), ou o WebView começa abaixo da barra
+const ui = String(await device.shell('uiautomator dump /sdcard/av-ui.xml >/dev/null 2>&1; cat /sdcard/av-ui.xml').catch(() => ''));
+const wvTop = +((ui.match(/resource-id="pt\.ciphervault\.auroravault:id\/webview"[^>]*bounds="\[\d+,(\d+)\]/) || [])[1] ?? -1);
+check('barra de estado não tapa a app', base.top > 0 || wvTop > 0, { margemCss: base.top, topoDoWebView: wvTop });
+await shot('01-entrada');
 
 const r = await page.evaluate(async () => {
   const out = {};
@@ -81,12 +90,12 @@ check('área de transferência', r.copy);
 check('notificações', r.notif === 'granted', r.notif);
 check('verificação de atualizações responde', r.update === 'boolean' || /^rede/.test(r.update), r.update);
 await sleep(800);
-await page.screenshot({ path: `${OUT}/02-inicio.png` });
+await shot('02-inicio');
 
 // botão «voltar» do Android: fecha a janela aberta em vez de sair da app
 await page.evaluate(() => { switchTab('vault'); openModal(); });
 await sleep(600);
-await page.screenshot({ path: `${OUT}/03-nova-entrada.png` });
+await shot('03-nova-entrada');
 await device.shell('input keyevent 4');
 await sleep(800);
 const back = await page.evaluate(() => ({ modal: !!document.querySelector('.modal-overlay.open'), tab: avCurTab }));
@@ -99,10 +108,10 @@ await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
 await sleep(600);
 const sec = await page.evaluate(() => { const b = document.getElementById('s-secure-on'); return !!b && b.offsetParent !== null && b.classList.contains('on'); });
 check('opção «Bloquear capturas» visível e ligada', sec);
-await page.screenshot({ path: `${OUT}/04-seguranca.png` });
+await shot('04-seguranca');
 await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); applyThemePreset('papel'); });
 await sleep(600);
-await page.screenshot({ path: `${OUT}/05-tema-claro.png` });
+await shot('05-tema-claro');
 
 check('sem erros de JavaScript', errors.length === 0, errors);
 if (fails.length) { console.error('\nFalharam: ' + fails.join(' · ')); await dumpLog('falhas'); await device.close(); process.exit(1); }
