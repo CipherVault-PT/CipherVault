@@ -31,7 +31,7 @@ final class FieldRules {
     private static final Pattern USER_RX = Pattern.compile(
         "user|login|logon|sign[ _-]?in|e-?mail|\\bmail\\b|utilizador|usu[aá]rio|ades[aã]o|contribuinte|\\bnif\\b|identifica|account[ _-]?(id|name)|benutzer|identifiant|courriel");
     private static final Pattern SKIP_RX = Pattern.compile(
-        "search|pesquis|procur|query|\\bq\\b|otp|one[ _-]?time|2fa|totp|token|captcha|coupon|cup[aã]o|promo|cvv|cvc|card|cart[aã]o|iban|"
+        "url_bar|location_bar|omnibox|address_bar|search_box|search|pesquis|procur|query|\\bq\\b|otp|one[ _-]?time|2fa|totp|token|captcha|coupon|cup[aã]o|promo|cvv|cvc|card|cart[aã]o|iban|"
             + "zip|postal|morada|address|city|cidade|first[ _-]?name|last[ _-]?name|apelido|birth|nascimento|c[oó]digo|\\bcode\\b|amount|valor|quantia");
 
     static int classify(In f) {
@@ -65,6 +65,7 @@ final class FieldRules {
         // 3) apps (inputType)
         int cls = f.inputType & 0x0f, var = f.inputType & 0xff0;
         if (cls == 1) {
+            if (var == 0x10) return NONE; // endereço (barra do browser, no modo de compatibilidade): nunca é o utilizador
             if (var == 0x80 || var == 0xe0) return NEW_RX.matcher(text).find() ? NEW_PASS : PASS;
             if (var == 0x90) return PASS_RX.matcher(text).find() ? (NEW_RX.matcher(text).find() ? NEW_PASS : PASS) : TEXT;
             if (var == 0x20 || var == 0xd0) return USER;

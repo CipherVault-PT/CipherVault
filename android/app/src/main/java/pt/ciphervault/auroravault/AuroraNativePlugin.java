@@ -719,6 +719,7 @@ public class AuroraNativePlugin extends Plugin {
     @PluginMethod
     public void appState(PluginCall call) {
         MainActivity.unlocked = Boolean.TRUE.equals(call.getBoolean("unlocked", false));
+        if (!MainActivity.unlocked) AutofillRecent.clear(); // cofre bloqueado: esquece também a conta escolhida há instantes
         LockTileService.refresh(getContext());
         call.resolve();
     }

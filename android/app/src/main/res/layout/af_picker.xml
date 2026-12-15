@@ -97,6 +97,18 @@
             android:visibility="gone" />
 
         <TextView
+            android:id="@+id/af_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/af_hint"
+            android:textColor="@color/af_muted"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/af_msg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

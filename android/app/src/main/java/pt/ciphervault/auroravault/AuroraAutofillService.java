@@ -64,6 +64,30 @@ public class AuroraAutofillService extends AutofillService {
 
         FillResponse.Builder rb = new FillResponse.Builder();
         int inlineIdx = 0;
+        // conta escolhida há instantes neste site/app (o browser perdeu o preenchimento): já pronta, sem nova impressão digital
+        Accounts.Account recent = fill ? AutofillRecent.get(AutofillRecent.key(f.pkg, f.domain), System.currentTimeMillis()) : null;
+        if (recent != null) {
+            String title = recent.name.isEmpty() ? getString(R.string.af_unlock_title) : recent.name;
+            String sub = recent.user.isEmpty() ? getString(R.string.af_recent_sub) : recent.user;
+            RemoteViews pres = AutofillUi.chip(this, title, sub);
+            InlinePresentation inl = Build.VERSION.SDK_INT >= 30
+                ? AutofillUi.inline(this, request, inlineIdx, title, sub, R.mipmap.ic_launcher_round) : null;
+            @SuppressWarnings("deprecation")
+            Dataset.Builder db = new Dataset.Builder(pres);
+            int n = 0;
+            if (!recent.user.isEmpty()) for (AutofillId id : f.user) {
+                setText(db, id, recent.user, pres, inl);
+                n++;
+            }
+            if (!recent.pw.isEmpty()) for (AutofillId id : f.pass) {
+                setText(db, id, recent.pw, pres, inl);
+                n++;
+            }
+            if (n > 0) {
+                rb.addDataset(db.build());
+                if (inl != null) inlineIdx++;
+            }
+        }
         if (fill) {
             String title = getString(R.string.af_unlock_title), sub = getString(R.string.af_unlock_sub);
             RemoteViews pres = AutofillUi.chip(this, title, sub);

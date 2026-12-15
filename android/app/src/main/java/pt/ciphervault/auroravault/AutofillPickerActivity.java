@@ -1,13 +1,19 @@
 package pt.ciphervault.auroravault;
 
 import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Parcelable;
+import android.os.PersistableBundle;
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.service.autofill.Dataset;
 import android.text.Editable;
@@ -42,7 +48,7 @@ import javax.crypto.Cipher;
  */
 public class AutofillPickerActivity extends AppCompatActivity {
 
-    private static final String X_USER = "u", X_PASS = "p", X_PKG = "pkg", X_DOMAIN = "dom";
+    private static final String X_USER = "u", X_PASS = "p", X_PKG = "pkg", X_DOMAIN = "dom", CLIP_LABEL = "Aurora Vault";
 
     private final List<AutofillId> userIds = new ArrayList<>(), passIds = new ArrayList<>();
     private final List<Object> rows = new ArrayList<>();
@@ -50,7 +56,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
     private String pkg = "", domain = "", where = "";
     private boolean browser;
     private View root, sheet;
-    private TextView msg;
+    private TextView msg, hint;
     private Button action;
     private EditText search;
     private ListView list;
@@ -77,6 +83,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
         root = findViewById(R.id.af_root);
         sheet = findViewById(R.id.af_sheet);
         msg = findViewById(R.id.af_msg);
+        hint = findViewById(R.id.af_hint);
         action = findViewById(R.id.af_action);
         search = findViewById(R.id.af_search);
         list = findViewById(R.id.af_list);
@@ -192,6 +199,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
             return;
         }
         search.setVisibility(View.VISIBLE);
+        hint.setVisibility(View.VISIBLE);
         list.setVisibility(View.VISIBLE);
         msg.setVisibility(View.GONE);
         action.setVisibility(View.GONE);
@@ -199,6 +207,13 @@ public class AutofillPickerActivity extends AppCompatActivity {
         list.setOnItemClickListener((p, v, pos, id) -> {
             Object o = rows.get(pos);
             if (o instanceof Accounts.Account) pick((Accounts.Account) o);
+        });
+        // bancos com teclado próprio no ecrã (não deixam preencher): manter premido copia a password
+        list.setOnItemLongClickListener((p, v, pos, id) -> {
+            Object o = rows.get(pos);
+            if (!(o instanceof Accounts.Account)) return false;
+            copy((Accounts.Account) o);
+            return true;
         });
         search.addTextChangedListener(new TextWatcher() {
             @Override
@@ -275,8 +290,34 @@ public class AutofillPickerActivity extends AppCompatActivity {
             return;
         }
         if (Accounts.remember(a, browser)) AutofillVault.link(this, Accounts.linkKey(pkg, domain, browser), a.id);
+        AutofillRecent.put(AutofillRecent.key(pkg, domain), a, System.currentTimeMillis());
         setResult(RESULT_OK, new Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, b.build()));
         finish();
+    }
+
+    /** Copia a password (marcada como sensível) e apaga-a da área de transferência passados 45 segundos. */
+    private void copy(Accounts.Account a) {
+        if (a.pw.isEmpty()) {
+            Toast.makeText(this, R.string.af_empty_account, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ClipboardManager cm = getSystemService(ClipboardManager.class);
+        if (cm == null) return;
+        ClipData clip = ClipData.newPlainText(CLIP_LABEL, a.pw);
+        PersistableBundle extras = new PersistableBundle();
+        extras.putBoolean(Build.VERSION.SDK_INT >= 33 ? ClipDescription.EXTRA_IS_SENSITIVE : "android.content.extra.IS_SENSITIVE", true);
+        clip.getDescription().setExtras(extras);
+        cm.setPrimaryClip(clip);
+        final ClipboardManager app = getApplicationContext().getSystemService(ClipboardManager.class);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                ClipDescription d = app.getPrimaryClipDescription();
+                // só apaga se ainda lá estiver o que o Aurora Vault copiou
+                if (d == null || CLIP_LABEL.contentEquals(d.getLabel() == null ? "" : d.getLabel())) app.clearPrimaryClip();
+            } catch (Exception ignored) {}
+        }, 45_000);
+        Toast.makeText(this, R.string.af_copied, Toast.LENGTH_LONG).show();
+        cancel();
     }
 
     @SuppressWarnings("deprecation")
@@ -286,6 +327,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
 
     private void info(String text, boolean openApp) {
         search.setVisibility(View.GONE);
+        hint.setVisibility(View.GONE);
         list.setVisibility(View.GONE);
         msg.setVisibility(View.VISIBLE);
         msg.setText(text);
