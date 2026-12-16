@@ -210,3 +210,53 @@ test.describe('Aurora percebe o dia a dia', () => {
     expect(r).toEqual({ n: before, pending: false, dates: 1, unlocked: true, trash: 0, santander: true });
   });
 });
+
+// nomes de contas com palavras que a Aurora conhece («Assinatura» = subscrição, «Segurança Social» = NISS):
+// o nome ganha — a palavra só conta como pedido se vier de fora do nome
+test.describe('Aurora: nomes de contas com palavras-chave', () => {
+  const NAMED = [
+    ['password de Assinatura APK (GitHub)', /Assinatura APK \(GitHub\)[\s\S]*android/],
+    ['qual a password da assinatura apk', /Assinatura APK \(GitHub\)[\s\S]*android/],
+    ['assinatura apk', /Assinatura APK \(GitHub\)/],
+    ['password do github', /GitHub[\s\S]*carlos[\s\S]*github\.com/],
+    ['assinaturas', /Subscrições \(2\)/],
+    ['quanto pago de assinaturas', /Gastas €31,97\/mês/],
+    ['password da segurança social', /Segurança Social[\s\S]*11223344/],
+    ['segurança social', /Segurança Social[\s\S]*11223344/],
+    ['password do banco ctt', /Banco CTT[\s\S]*bancoctt\.pt/],
+    ['as minhas passwords são seguras?', /Pontuação/],
+  ];
+  const WITH_INFO = [
+    ['qual o meu numero da segurança social', /Nº Segurança Social de Carlos Silva[\s\S]*11122233344/],
+    ['password da segurança social', /Segurança Social[\s\S]*11223344[\s\S]*seg-social\.pt/],
+  ];
+  const ask = (page, cases) => page.evaluate(async cases => {
+    const out = [];
+    for (const [q, reSrc] of cases) {
+      const box = document.getElementById('aurora-msgs'), before = box.children.length;
+      AUR.pending = null; aurQuick(q);
+      await new Promise(r => setTimeout(r, 30));
+      document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open'));
+      const txt = [...box.children].slice(before + 1).map(m => m.innerText.replace(/\s+/g, ' ')).join(' ‖ ');
+      if (!new RegExp(reSrc).test(txt)) out.push(q + '  →  ' + txt.slice(0, 160) + `  [trace=${AUR.trace}]`);
+    }
+    return out;
+  }, cases.map(([q, re]) => [q, re.source]));
+
+  test('o nome da conta ganha às palavras-chave', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => {
+      vault.push({ id: 'a', name: 'Assinatura APK (GitHub)', cat: 'outro', user: 'android', pw: 'Kp#9xQ2zLm', url: '' },
+        { id: 'g', name: 'GitHub', cat: 'outro', user: 'carlos', pw: 'Gh!1234abcd', url: 'github.com' },
+        { id: 'ss', name: 'Segurança Social', cat: 'outro', user: '11223344', pw: 'Ss!1234abcd', url: 'seg-social.pt' },
+        { id: 'bc', name: 'Banco CTT', cat: 'banco', user: 'carlos', pw: 'Bc!1234abcd', url: 'bancoctt.pt' });
+      subscriptions.push({ id: 'u1', name: 'Netflix', amount: 22.98, cycle: 'monthly', renewDay: '9' }, { id: 'u2', name: 'Spotify', amount: 8.99, cycle: 'monthly', renewDay: '3' });
+      renderAll();
+      window.avAuth = () => new Promise(() => {}); window.openReadMode = () => {}; auroraOpen();
+    });
+    expect(await ask(page, NAMED)).toEqual([]);
+    await page.evaluate(() => { personalInfo.push({ id: 'p', name: 'Carlos Silva', fields: [{ id: 'f1', label: 'Nº Segurança Social', value: '11122233344' }] }); renderAll(); });
+    expect(await ask(page, WITH_INFO)).toEqual([]);
+  });
+});

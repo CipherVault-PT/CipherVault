@@ -345,6 +345,7 @@ function aurHandles(e){
 }
 
 /* ── frame: compreensão do pedido ── */
+const AUR_TYPE_DOM={vault:['D_PW','D_VAULT','D_EMAIL'],doc:['D_DOC'],bank:['D_BANK','D_CARD'],store:['D_STORE','D_CARD'],totp:['D_2FA','D_2FAW'],wifi:['D_WIFI'],note:['D_NOTE'],asset:['D_WARRANTY','D_VEHICLE','D_LICENSE','D_DATES','D_ASSETS'],sub:['D_SUBS','D_MONEY'],person:['D_INFO','D_FIELD'],theme:['D_THEME']};
 function aurFrame(raw){
   const r=(raw||'').trim().replace(/^\s*aurora\s*[,:!\-]?\s+/i,'');
   const n=aurCanon(r);
@@ -366,12 +367,22 @@ function aurFrame(raw){
   let fields=AUR_FIELDS.filter(f=>f.q.test(' '+n+' '));
   if(fields.some(f=>f.k==='valcc'))fields=fields.filter(f=>f.k!=='cc');
   if(fields.some(f=>f.k==='cc'||f.k==='carta'))c.delete('D_CARD');
-  if(c.has('D_SEC')&&!c.has('OPEN')&&!c.has('D_SETTINGS')&&!c.has('D_MASTER'))c.add('D_AUDIT');
   const Q=toks.filter(t=>!AUR_STOP.has(t));
   const Qset=new Set(Q);
   const allowTheme=c.has('D_THEME')||c.has('APPLY');
   let cands=E.filter(e=>e.type!=='theme'||allowTheme).map(e=>Object.assign({},e,{score:aurMatchEnt(e,Q,Qset)})).filter(e=>e.score>=0.34);
-  cands.forEach(e=>{const d={vault:['D_PW','D_VAULT','D_EMAIL'],doc:['D_DOC'],bank:['D_BANK','D_CARD'],store:['D_STORE','D_CARD'],totp:['D_2FA','D_2FAW'],wifi:['D_WIFI'],note:['D_NOTE'],asset:['D_WARRANTY','D_VEHICLE','D_LICENSE','D_DATES','D_ASSETS'],sub:['D_SUBS','D_MONEY'],person:['D_INFO','D_FIELD'],theme:['D_THEME']}[e.type];if(d&&d.some(x=>c.has(x)))e.score+=0.15;if(e.archived)e.score-=0.05;});
+  // palavras do nome de um item não são pedidos: «a password da Assinatura APK» não é sobre subscrições,
+  // «a password da Segurança Social» não é uma auditoria (só se o item for de outro tipo e a palavra não vier também de fora do nome)
+  const named=cands.filter(e=>e.score>=0.5&&e.toks.some(t=>!AUR_VOCAB[t]&&Qset.has(t)));
+  if(named.length)[...conceptTok].forEach(t=>{
+    const own=named.filter(e=>e.toks.includes(t)),ks=AUR_VOCAB[t]||[];if(!own.length)return;
+    const drop=ks.filter(x=>x.indexOf('D_')===0&&!own.some(e=>(AUR_TYPE_DOM[e.type]||[]).includes(x))
+      &&!toks.some(u=>u!==t&&!own.some(e=>e.toks.includes(u))&&(AUR_VOCAB[u]||[]).includes(x)));
+    drop.forEach(x=>c.delete(x));
+    if(drop.length&&drop.length===ks.length)conceptTok.delete(t);
+  });
+  if(c.has('D_SEC')&&!c.has('OPEN')&&!c.has('D_SETTINGS')&&!c.has('D_MASTER'))c.add('D_AUDIT');
+  cands.forEach(e=>{const d=AUR_TYPE_DOM[e.type];if(d&&d.some(x=>c.has(x)))e.score+=0.15;if(e.archived)e.score-=0.05;});
   // contas também pelo utilizador, email ou site (ex.: «a password do junkiequaresma», «a conta do carlos@gmail.com»)
   E.forEach(e=>{
     if(e.type!=='vault')return;
@@ -381,6 +392,8 @@ function aurFrame(raw){
     if(c0)c0.score=Math.max(c0.score,0.95);else cands.push(Object.assign({},e,{score:0.95,byHandle:true}));
   });
   if(c.has('D_PW')||c.has('D_EMAIL'))cands.forEach(e=>{if(e.type==='vault')e.score+=0.2;});
+  // um nome dito por inteiro que contém outro (ex.: «Assinatura APK (GitHub)» e «GitHub»): ganha o mais completo
+  cands.forEach(a=>{if(!a.toks.every(t=>Qset.has(t)))return;cands.forEach(b=>{if(b!==a&&b.toks.length<a.toks.length&&b.toks.every(t=>a.toks.includes(t)))b.score=Math.min(b.score,a.score-0.2);});});
   cands.sort((a,b)=>b.score-a.score);
   const best=cands[0]||null,second=cands[1]||null;
   const confident=!!best&&best.score>=0.5&&(!second||best.score-second.score>=0.15);
@@ -783,16 +796,20 @@ function aurInfo(F,quiet){
   const P=aurA(typeof personalInfo!=='undefined'?personalInfo:[]).filter(p=>p&&Array.isArray(p.fields));
   const docEnt=F.cands.find(e=>e.type==='doc'&&e.score>=0.9);
   const docLike=F.fields.some(f=>['cc','carta','passaporte'].includes(f.k));
+  // uma conta com o nome de um dado pessoal (ex.: «Segurança Social»): a password é da conta; sem esse dado na Info, abre-se a conta
+  const acct=F.confident&&F.best&&F.best.type==='vault'&&!F.persons.length?F.best:null;
+  if(acct&&c.has('D_PW'))return AUR_PASS;
   if(docEnt&&docLike&&c.has('OPEN')&&!c.has('NUM')&&!c.has('COPY')&&!c.has('D_INFO')&&!c.has('GET'))return AUR_PASS;
   if(!F.fields.length&&!F.labelHits.length&&!c.has('D_INFO')&&!(F.best&&F.best.type==='person'))return AUR_PASS;
   if(!F.fields.length&&!F.labelHits.length&&!c.has('D_INFO')&&F.best&&F.best.type==='person'&&F.confident===false&&F.cands.filter(e=>e.score>=0.5).length>1)return AUR_PASS;
-  if(!P.length){if(quiet)return AUR_PASS;return aurSay(aurL('Ainda não tens pessoas na aba Info.','You don’t have anyone in the Info tab yet.'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);}
+  if(!P.length){if(quiet||acct)return AUR_PASS;return aurSay(aurL('Ainda não tens pessoas na aba Info.','You don’t have anyone in the Info tab yet.'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);}
   let persons=F.persons.map(e=>e.obj);
   if(!persons.length&&c.has('MINE')){const o=aurOwner();if(o)persons=[o];}
   const all=c.has('ALL')||(!F.fields.length&&!F.labelHits.length);
   if(!persons.length)persons=all?[aurOwner()||P[0]]:P;
   const rows=aurFieldRows(persons,F,all);
   if(!rows.length){
+    if(acct)return AUR_PASS;
     if(F.fields.some(f=>f.k==='matricula')){const V=aurA(typeof assets!=='undefined'?assets:[]).filter(a=>a.kind==='vehicle'&&a.plate);if(V.length)return aurSay('🚗 '+aurL('Matrícula','Licence plate')+(V.length>1?'s':'')+':\n'+V.map(v=>'• '+aurEsc(v.name)+': <b>'+aurEsc(v.plate)+'</b>').join('\n'),V.map(v=>({label:aurL('Copiar ','Copy ')+v.name,fn:()=>aurCopy(v.plate,aurL('Matrícula copiada ✓','Plate copied ✓'))})));}
     if(quiet)return AUR_PASS;
     const labels=[...new Set([].concat(...persons.map(p=>aurA(p.fields).map(f=>f.label))).filter(Boolean))];
