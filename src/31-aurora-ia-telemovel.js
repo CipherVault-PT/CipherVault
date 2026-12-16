@@ -1,0 +1,109 @@
+/* ═══════════ AURORA + IA DO TELEMÓVEL (Gemini Nano, corre no aparelho) ═══════════
+   Só no APK, com «Aurora com IA do telemóvel» ligado (Definições → Sobre). A Aurora responde primeiro, como sempre;
+   quando não percebe o pedido (nada encontrado, pedido vago, «querias dizer…?»), a IA do telemóvel traduz a frase numa
+   das ações de AUR_NANO_ACTS e a Aurora executa essa ação com os dados do cofre.
+   Regras: para a IA só vai a frase escrita (nunca dados do cofre); a resposta só é aceite se for uma ação da lista e o
+   item estiver escrito na própria frase; nenhuma ação da lista apaga, muda ou exporta dados (e a frase final é
+   verificada outra vez). Se algo falhar, aparece a resposta normal da Aurora. */
+const AUR_NANO={busy:false,depth:0,last:null,hinted:false,seq:0};
+const AUR_NANO_WEAK=new Set(['vague','find:near','find:none','suggest']);
+// conceitos que mudam dados: uma frase vinda da IA nunca os pode ter
+const AUR_NANO_UNSAFE=['ADD','CHANGE','DELETE','ARCHIVE','RESTORE','EMPTY','APPLY','ON','OFF','SCHEDULE','EXPORT','SYNC','SAVE'];
+const AUR_NANO_ACTS={
+  VER_PASSWORD:{need:1,pt:i=>'password de '+i,en:i=>'password for '+i},
+  CODIGO_2FA:{pt:i=>i?'codigo 2fa do '+i:'codigos 2fa',en:i=>i?'2fa code for '+i:'2fa codes'},
+  ABRIR:{need:1,pt:i=>'abre '+i,en:i=>'open '+i},
+  PROCURAR:{need:1,pt:i=>'procura '+i,en:i=>'search '+i},
+  SUBSCRICOES:{pt:()=>'subscrições',en:()=>'subscriptions'},
+  GASTOS:{pt:()=>'quanto pago de subscrições',en:()=>'how much do i spend on subscriptions'},
+  EXPIRA:{pt:()=>'o que expira nos proximos 3 meses',en:()=>'what expires in the next 3 months'},
+  // «resumo» logo a seguir a abrir um documento seria o resumo desse documento: aqui vai direto ao do cofre
+  RESUMO:{pt:()=>'ponto de situação do cofre',en:()=>'vault status overview',run:()=>aurSummary()},
+  SEGURANCA:{pt:()=>'tenho passwords fracas',en:()=>'any weak passwords'},
+  GERAR_PASSWORD:{pt:()=>'gera uma password forte',en:()=>'generate a strong password'},
+  CARTOES:{pt:()=>'que cartoes tenho',en:()=>'what cards do i have'},
+  DOCUMENTOS:{pt:()=>'mostra os documentos',en:()=>'show my documents'},
+  NOTAS:{pt:()=>'mostra as minhas notas',en:()=>'show my notes'},
+  WIFI:{pt:i=>i?'password do wifi '+i:'redes wifi',en:i=>i?'wifi password for '+i:'wifi networks'},
+  DADO_PESSOAL:{need:1,pt:i=>'qual o meu '+i,en:i=>'what is my '+i},
+  CALENDARIO:{pt:()=>'o que tenho esta semana',en:()=>'what do i have this week'},
+  AJUDA:{pt:()=>'ajuda',en:()=>'help'}
+};
+
+// «AÇÃO|ITEM» → {id,item}, ou null. O item tem de estar escrito no pedido: a IA não inventa nomes nem acrescenta ordens.
+function aurNanoParse(ans,raw){
+  if(!ans)return null;
+  const lines=String(ans).split('\n').map(l=>l.replace(/^[\s`*>-]+/,'').trim()).filter(Boolean);
+  const line=lines.find(l=>/^[A-Za-z0-9_]{3,20}\s*\|/.test(l))||lines[0]||'';
+  const m=line.match(/^([A-Za-z0-9_]{3,20})\s*\|\s*(.*)$/)||line.match(/^([A-Z0-9_]{3,20})$/);
+  if(!m)return null;
+  const id=m[1].toUpperCase(),a=AUR_NANO_ACTS[id];
+  if(!a)return null;
+  let item=String(m[2]||'').replace(/^[\s"'«»“”`]+|[\s"'«»“”`.?!,;:]+$/g,'').trim();
+  if(item.length>60)return null;
+  if(item){
+    const nr=' '+aurNorm(raw).replace(/[^a-z0-9@.\s-]/g,' ').replace(/\s+/g,' ')+' ';
+    const words=aurNorm(item).replace(/[^a-z0-9@.\s-]/g,' ').split(/\s+/).filter(Boolean);
+    if(!words.length||!words.every(w=>nr.indexOf(w)>=0)){if(a.need)return null;item='';}
+  }
+  if(a.need&&!item)return null;
+  return {id,item};
+}
+function aurNanoPhrase(act,lang){const a=AUR_NANO_ACTS[act.id];return a?a[lang==='en'?'en':'pt'](act.item):'';}
+function aurNanoUnsafe(phrase){try{const F=aurFrame(phrase);return AUR_NANO_UNSAFE.some(k=>F.c.has(k));}catch(e){return true;}}
+function aurNanoCan(raw){
+  if(typeof avIsApp!=='function'||!avIsApp()||typeof avNanoOn!=='function'||!avNanoOn())return false;
+  if(typeof AV_AI!=='undefined'&&AV_AI.status&&AV_AI.status!=='available')return false;
+  if(AUR_NANO.busy||AUR_NANO.depth)return false;
+  const t=String(raw||'').trim();return t.length>=3&&t.length<=300;
+}
+// corre fn guardando o que a Aurora diria, para decidir depois se aparece
+function aurNanoCapture(fn){
+  const out=AUR.out,buf=[];
+  AUR.out=(h,cls)=>{buf.push([h,cls]);return null;};
+  let r;try{r=fn();}finally{AUR.out=out;}
+  return {r,trace:AUR.trace,flush:()=>{buf.forEach(([h,cls])=>AUR.out(h,cls));return r;}};
+}
+function aurNanoHint(){
+  // telemóvel compatível com a opção desligada: a Aurora diz uma vez por sessão que pode perceber melhor
+  if(AUR_NANO.hinted||typeof avIsApp!=='function'||!avIsApp()||avNanoOn()||typeof AV_AI==='undefined'||AV_AI.status!=='available')return;
+  AUR_NANO.hinted=true;
+  aurSay('<span class="a-dim">💡 '+aurL('Neste telemóvel posso usar a IA do próprio aparelho para perceber melhor pedidos como este — sem enviar nada do cofre.','On this phone I can use the device’s own AI to understand requests like this one better — without sending anything from your vault.')+'</span>',
+    [{label:aurL('Ligar em Definições','Turn on in Settings'),fn:()=>{aurClose();if(typeof openSettings==='function'){openSettings();switchSettingsTab('sobre');}}}]);
+}
+function aurNanoAsk(raw,first){
+  AUR_NANO.busy=true;
+  const my=AUR_NANO.seq,lang=AUR.lang,typing=AUR.out('<span class="a-typing"><i></i><i></i><i></i></span>','ai typing');
+  const done=()=>{AUR_NANO.busy=false;if(typing&&typing.remove)typing.remove();};
+  return avNative('aiTranslate',{text:String(raw).slice(0,300)}).then(r=>{
+    done();
+    // entretanto já se pediu outra coisa: esta resposta ficaria fora de ordem
+    if(my!==AUR_NANO.seq)return true;
+    const act=r&&!r.err?aurNanoParse(r.answer,raw):null;
+    AUR_NANO.last={raw,answer:r&&r.answer,err:r&&r.err,ms:r&&r.ms,act};
+    if(!act){AUR.trace=first.trace;return first.flush();}
+    AUR.lang=lang;
+    const phrase=aurNanoPhrase(act,lang);
+    if(!phrase||aurNanoUnsafe(phrase)){AUR.trace=first.trace;return first.flush();}
+    AUR_NANO.depth++;
+    const run=AUR_NANO_ACTS[act.id].run;
+    let second;try{second=aurNanoCapture(()=>{if(run){AUR.trace='core:direct';return run();}return aurCoreBase(phrase);});}finally{AUR_NANO.depth--;}
+    // nem assim percebeu: fica a resposta original
+    if(AUR_NANO_WEAK.has(second.trace)){AUR.trace=first.trace;return first.flush();}
+    AUR.lang=lang;
+    aurSay('<span class="a-dim">✨ '+aurL('Percebi: «','I understood: «')+aurEsc(phrase)+'»</span>');
+    AUR.trace='nano:'+act.id+'>'+second.trace;
+    return second.flush();
+  },()=>{done();AUR_NANO.last={raw,err:'bridge'};if(my!==AUR_NANO.seq)return true;AUR.trace=first.trace;return first.flush();});
+}
+// a Aurora de sempre continua a ser aurCoreBase; aurCore passa a ver o resultado antes de o mostrar
+const aurCoreBase=aurCore;
+aurCore=function(raw){
+  if(AUR_NANO.depth)return aurCoreBase(raw);
+  AUR_NANO.seq++;
+  const first=aurNanoCapture(()=>aurCoreBase(raw));
+  if(!AUR_NANO_WEAK.has(first.trace))return first.flush();
+  if(aurNanoCan(raw)){aurNanoAsk(raw,first);return true;}
+  first.flush();aurNanoHint();
+  return first.r;
+};

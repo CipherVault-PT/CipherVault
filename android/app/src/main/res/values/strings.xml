@@ -9,6 +9,8 @@
     <string name="notif_channel">Avisos de validades e renovações</string>
     <string name="notif_public_title">Aurora Vault</string>
     <string name="notif_public_text">Tens um aviso novo — abre a app para ver.</string>
+    <string name="ai_ready_title">IA do telemóvel pronta</string>
+    <string name="ai_ready_text">O modelo foi descarregado. Toca para ver o resultado do teste.</string>
     <string name="notif_many">Aurora Vault — %1$d avisos</string>
 
     <!-- preenchimento automático -->

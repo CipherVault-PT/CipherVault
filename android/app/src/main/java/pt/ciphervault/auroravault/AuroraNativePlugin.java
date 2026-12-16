@@ -4,6 +4,7 @@ import android.Manifest;
 import android.accounts.Account;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.PendingIntent;
 import android.app.StatusBarManager;
 import android.content.ActivityNotFoundException;
@@ -557,13 +558,53 @@ public class AuroraNativePlugin extends Plugin {
         }
     }
 
-    /** Pede ao Android (AICore) que descarregue o modelo; quem descarrega é o sistema, não a app. */
+    /** Pede ao Android (AICore) que descarregue o modelo; quem descarrega é o sistema, não a app. No fim avisa,
+     *  com uma notificação, se a app não estiver à frente (o download pode demorar muitos minutos). */
     @PluginMethod
     public void aiDownload(PluginCall call) {
+        Context c = getContext().getApplicationContext();
         try {
-            NanoProbe.download(r -> resolveJson(call, r));
+            NanoProbe.download(r -> {
+                if (r.optBoolean("ok") && !inForeground()) aiReadyNotice(c);
+                resolveJson(call, r);
+            });
         } catch (Throwable t) {
             call.reject("IA do telemóvel indisponível", "unavailable");
+        }
+    }
+
+    /** Progresso do download do modelo, em bytes. */
+    @PluginMethod
+    public void aiDlState(PluginCall call) {
+        resolveJson(call, NanoProbe.dlState());
+    }
+
+    /** A Aurora não percebeu um pedido: o modelo do telemóvel escolhe uma ação. Só vai a frase escrita pela pessoa. */
+    @PluginMethod
+    public void aiTranslate(PluginCall call) {
+        String text = call.getString("text", "");
+        try {
+            NanoProbe.translate(text == null ? "" : text, r -> resolveJson(call, r));
+        } catch (Throwable t) {
+            JSObject o = new JSObject();
+            o.put("err", t.getClass().getSimpleName());
+            call.resolve(o);
+        }
+    }
+
+    private static boolean inForeground() {
+        ActivityManager.RunningAppProcessInfo info = new ActivityManager.RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(info);
+        return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+    }
+
+    private static void aiReadyNotice(Context c) {
+        try {
+            Reminders.channel(c);
+            PendingIntent open = PendingIntent.getActivity(c, 7, MainActivity.goIntent(c, "ai"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            NotificationManagerCompat.from(c).notify("ia", 3, Reminders.build(c, c.getString(R.string.ai_ready_title), c.getString(R.string.ai_ready_text), open));
+        } catch (Exception e) {
+            // sem autorização para notificações: a app mostra o resultado quando for aberta
         }
     }
 

@@ -13,7 +13,7 @@ final class Launch {
 
     /** Ação dos atalhos do ícone e das notificações (só valores desta lista; vindos de fora não fazem mais nada). */
     static final String ACTION_GO = "pt.ciphervault.auroravault.GO";
-    private static final Set<String> GO = new HashSet<>(Arrays.asList("gen", "totp", "add", "search", "cal"));
+    private static final Set<String> GO = new HashSet<>(Arrays.asList("gen", "totp", "add", "search", "cal", "ai"));
     private static final long SAVE_TTL = 15 * 60_000L, SHARE_TTL = 60 * 60_000L;
 
     private static String go;

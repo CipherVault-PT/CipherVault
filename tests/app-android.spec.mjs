@@ -66,7 +66,10 @@ const fakeNative = () => {
     afInboxDone: async o => { N.inbox = (N.inbox || []).filter(i => !o.names.includes(i.name)); N.inboxDone = (N.inboxDone || []).concat(o.names); return {}; },
     // v13.5 — teste da IA do telemóvel (Gemini Nano)
     aiProbe: async () => Object.assign({}, N.ai || { status: 'unavailable' }),
-    aiDownload: async () => { if (N.aiHold) await new Promise(r => (N.aiRelease = r)); N.ai = { status: 'available', model: 'nano-v2', ms: 1840, answer: 'ver_password', right: true }; return { ok: true }; },
+    aiDownload: async () => { if (N.aiHold) await new Promise(r => (N.aiRelease = r)); N.ai = { status: 'available', model: 'nano-v2', ms: 1840, answer: 'ver_password', right: true }; return { ok: true, total: N.dlTotal || 0 }; },
+    aiDlState: async () => N.dlState || { active: false, total: 0, done: 0 },
+    // v13.6 — Aurora com IA do telemóvel: N.nano é a resposta do modelo (ou uma função da frase)
+    aiTranslate: async o => (typeof N.nano === 'function' ? N.nano(o.text) : (N.nano || { answer: 'NENHUMA|' })),
   };
   // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece. O anúncio único do aspeto novo
   // também não (aparecia 1,8 s depois de abrir o cofre por cima das mensagens que os testes confirmam)
@@ -586,7 +589,10 @@ test.describe('App Android: IA do telemóvel', () => {
     await expect(page.locator('#s-ai-dl')).toBeHidden();
     // a pergunta é fixa (do lado nativo): para a IA só vai {ask:true}, nunca dados do cofre
     const sent = JSON.stringify([await calls(page, 'aiProbe'), await calls(page, 'aiDownload')]);
-    expect(await calls(page, 'aiProbe')).toEqual([{ ask: true }, { ask: true }]);
+    const probes = await calls(page, 'aiProbe');
+    expect(probes.filter(o => o.ask === true).length).toBe(2);
+    // além do teste, só consultas de estado (ask:false); nada mais segue para o modelo
+    expect(probes.every(o => Object.keys(o).length === 1 && typeof o.ask === 'boolean')).toBe(true);
     expect(sent).not.toContain('NaoSaiDaqui');
     // copiar o resultado para mo enviares
     await page.locator('#s-ai-copy').click();
@@ -619,7 +625,7 @@ test.describe('App Android: IA do telemóvel', () => {
     // «Testar» não fica preso à espera do download
     await page.evaluate(() => { window.__nat.ai = { status: 'downloading' }; });
     await page.locator('#s-ai-test').click();
-    await expect.poll(async () => (await calls(page, 'aiProbe')).length).toBe(2);
+    await expect.poll(async () => (await calls(page, 'aiProbe')).filter(o => o.ask).length).toBe(2);
     await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
     // o cofre bloqueia e volta a abrir: continua a mostrar que está a descarregar
     await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); openSettings(); switchSettingsTab('sobre'); });
@@ -628,5 +634,138 @@ test.describe('App Android: IA do telemóvel', () => {
     await page.evaluate(() => window.__nat.aiRelease());
     await expect(page.locator('#s-ai-out')).toContainText('Percebeu o pedido');
     await expect(page.locator('#s-ai-copy')).toBeVisible();
+  });
+});
+
+test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
+  test.beforeEach(async ({ page }) => { await page.addInitScript(fakeNative); });
+  const SEED = () => {
+    vault.push({ id: 'g', name: 'Gmail', user: 'eu@gmail.com', pw: 'Gm#2024abcXY!q', url: 'gmail.com' },
+      { id: 's', name: 'Santander', user: '123456', pw: '1234', url: 'santander.pt' });
+    subscriptions.push({ id: 'u1', name: 'Spotify', amount: 7.99, cycle: 'monthly', renewDay: '9' });
+    renderAll();
+    window.openReadMode = () => {}; auroraOpen();
+  };
+  const ask = (page, q) => page.evaluate(async q => {
+    const box = document.getElementById('aurora-msgs'), before = box.children.length;
+    AUR.pending = null; aurQuick(q);
+    for (let i = 0; i < 40 && AUR_NANO.busy; i++) await new Promise(r => setTimeout(r, 25));
+    await new Promise(r => setTimeout(r, 40));
+    return { txt: [...box.children].slice(before + 1).map(m => m.innerText.replace(/\s+/g, ' ')).join(' ‖ '), trace: AUR.trace };
+  }, q);
+
+  test('interruptor: desligado de início, só aparece com o modelo pronto', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; openSettings(); switchSettingsTab('sobre'); });
+    await expect(page.locator('#s-ainano-row')).toBeVisible();
+    await expect(page.locator('#s-ainano-off')).toHaveClass(/on/);
+    await page.locator('#s-ainano-on').click();
+    await expect(page.locator('#s-ainano-on')).toHaveClass(/on/);
+    expect(await page.evaluate(() => localStorage.getItem('av_aur_nano'))).toBe('1');
+    // telemóvel sem o modelo: não aparece
+    await page.evaluate(() => { AV_AI.status = 'unavailable'; avAiRender(); });
+    await expect(page.locator('#s-ainano-row')).toBeHidden();
+  });
+
+  test('a IA percebe o que a Aurora não percebeu — e só recebe a frase', async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('av_aur_nano', '1'); } catch (e) {} });
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; window.__nat.nano = { answer: 'SEGURANCA|', ms: 700 }; });
+    await page.evaluate(SEED);
+    const r = await ask(page, 'a minha caixa forte está segura');
+    expect(r.txt).toContain('✨ Percebi: «tenho passwords fracas»');
+    expect(r.txt).toMatch(/password fraca[\s\S]*Santander/);
+    expect(r.trace).toBe('nano:SEGURANCA>core:aurAudit');
+    // para a IA foi só a frase escrita — nem nomes, nem utilizadores, nem passwords do cofre
+    expect(await calls(page, 'aiTranslate')).toEqual([{ text: 'a minha caixa forte está segura' }]);
+    // o que a Aurora já percebe não passa pela IA
+    await ask(page, 'password do gmail');
+    expect((await calls(page, 'aiTranslate')).length).toBe(1);
+    // ponto de situação vai direto ao do cofre
+    await page.evaluate(() => { window.__nat.nano = { answer: 'RESUMO|' }; });
+    const s = await ask(page, 'blorp zzk estado geral');
+    expect(s.txt).toContain('Percebi');
+    expect(s.trace).toBe('nano:RESUMO>core:direct');
+  });
+
+  test('resposta inválida, nome inventado, ação perigosa ou erro: fica a resposta normal', async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('av_aur_nano', '1'); } catch (e) {} });
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; });
+    await page.evaluate(SEED);
+    for (const answer of ['VER_PASSWORD|santander', 'APAGAR|tudo', 'Claro! Aqui está a resposta.', 'ABRIR|', 'NENHUMA|']) {
+      await page.evaluate(a => { window.__nat.nano = { answer: a }; }, answer);
+      const r = await ask(page, 'zzk blorp');
+      expect(r.txt, answer).not.toContain('Percebi');
+      expect(r.txt, answer).toMatch(/Não encontrei «zzk blorp»/);
+    }
+    await page.evaluate(() => { window.__nat.nano = { err: 'GenAiException: busy' }; });
+    expect((await ask(page, 'zzk blorp')).txt).toMatch(/Não encontrei/);
+    // um pedido novo enquanto a IA pensa: a resposta antiga já não aparece (ficaria fora de ordem)
+    await page.evaluate(() => { window.__nat.nano = () => new Promise(r => setTimeout(() => r({ answer: 'SUBSCRICOES|' }), 300)); });
+    const late = await page.evaluate(async () => {
+      const box = document.getElementById('aurora-msgs'), before = box.children.length;
+      aurQuick('zzk blorp'); aurQuick('password do gmail');
+      await new Promise(r => setTimeout(r, 600));
+      return [...box.children].slice(before).map(m => m.innerText.replace(/\s+/g, ' ')).join(' ‖ ');
+    });
+    expect(late).toContain('Gmail');
+    expect(late).not.toContain('Subscrições');
+    // regras do tradutor
+    const t = await page.evaluate(() => ({
+      ok: aurNanoParse('VER_PASSWORD|Netflix', 'preciso da pass do netflix'),
+      quoted: aurNanoParse('```\nCODIGO_2FA | «Google»\n```', 'código do google'),
+      invented: aurNanoParse('VER_PASSWORD|santander', 'a pass do banco vermelho'),
+      optional: aurNanoParse('WIFI|vizinho', 'qual é a net'),
+      long: aurNanoParse('PROCURAR|' + 'a'.repeat(80), 'a'.repeat(80)),
+      lower: aurNanoParse('gastos|', 'mensalidades'),
+      unsafe: [aurNanoUnsafe('abre apaga tudo'), aurNanoUnsafe('password de netflix'), aurNanoUnsafe('exporta o cofre')],
+    }));
+    expect(t.ok).toEqual({ id: 'VER_PASSWORD', item: 'Netflix' });
+    expect(t.quoted).toEqual({ id: 'CODIGO_2FA', item: 'Google' });
+    expect(t.invented).toBeNull();
+    expect(t.optional).toEqual({ id: 'WIFI', item: '' });
+    expect(t.long).toBeNull();
+    expect(t.lower).toEqual({ id: 'GASTOS', item: '' });
+    expect(t.unsafe).toEqual([true, false, true]);
+  });
+
+  test('opção desligada: a Aurora de sempre, com uma dica (uma vez) se o telemóvel tiver o modelo', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; AV_AI.status = 'available'; });
+    await page.evaluate(SEED);
+    const a = await ask(page, 'zzk blorp');
+    expect(a.txt).toMatch(/Não encontrei[\s\S]*IA do próprio aparelho/);
+    const b = await ask(page, 'blorp zzk outra vez');
+    expect(b.txt).not.toContain('IA do próprio aparelho');
+    expect((await calls(page, 'aiTranslate')).length).toBe(0);
+  });
+
+  test('download: progresso em MB, tamanho do modelo e acompanha um download já começado', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => {
+      window.confirm = () => true;
+      Object.assign(window.__nat, { ai: { status: 'downloading' }, aiHold: true, dlTotal: 1468006400, dlState: { active: true, total: 1468006400, done: 734003200 } });
+      openSettings(); switchSettingsTab('sobre');
+    });
+    // o Android já estava a descarregar (app fechada e aberta): «Testar» passa a acompanhar, sem perguntar outra vez
+    await page.locator('#s-ai-test').click();
+    await expect.poll(async () => (await calls(page, 'aiDownload')).length).toBe(1);
+    await expect(page.locator('#s-ai-out')).toContainText('700 de 1400 MB (50 %)'.replace('1400', (1400).toLocaleString('pt-PT')));
+    await page.evaluate(() => window.__nat.aiRelease());
+    await expect(page.locator('#s-ai-out')).toContainText('Percebeu o pedido');
+    await expect(page.locator('#s-ai-out')).toContainText('Tamanho do modelo: ' + (1400).toLocaleString('pt-PT') + ' MB');
+  });
+
+  test('aviso «IA do telemóvel pronta» abre as definições na IA', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(async () => { window.__nat.go = 'ai'; await avNativeGo(); });
+    await expect(page.locator('#s-ai-sec')).toBeVisible({ timeout: 5000 });
   });
 });

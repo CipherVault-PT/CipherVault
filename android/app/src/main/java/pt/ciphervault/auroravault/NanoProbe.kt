@@ -3,18 +3,27 @@ package pt.ciphervault.auroravault
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.GenerativeModel
+import com.google.mlkit.genai.prompt.TextPart
+import com.google.mlkit.genai.prompt.generateContentRequest
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
 /**
- * Teste da IA do próprio telemóvel: o Gemini Nano, que corre no aparelho através do AICore do Android.
- * Só recebe a frase fixa de [PROMPT] — nunca dados do cofre. Serve para saber se este telemóvel deixa
- * o Aurora Vault usar a IA, quanto demora e se percebe um pedido em português.
+ * IA do próprio telemóvel: o Gemini Nano, que corre no aparelho através do AICore do Android.
+ * - [probe]: teste com a frase fixa de [PROMPT].
+ * - [translate]: a Aurora não percebeu um pedido → o modelo escolhe uma ação de [TRANSLATE]. Só recebe a frase que
+ *   a pessoa escreveu (nunca dados do cofre) e só responde «AÇÃO|ITEM»; quem executa e valida é a Aurora.
+ * - [download]: pede ao Android que descarregue o modelo, com o progresso em [dlState].
  */
 object NanoProbe {
     fun interface Done {
@@ -27,7 +36,51 @@ object NanoProbe {
         "Pedido: «password de Assinatura APK (GitHub)»"
     const val EXPECTED = "ver_password"
 
+    /** As ações que a Aurora aceita da IA: só ver, abrir e procurar — nada que apague ou mude dados. */
+    const val TRANSLATE = "Converte o pedido do utilizador numa ação da Aurora, a assistente de um cofre de passwords.\n" +
+        "Responde só com uma linha no formato ACAO|ITEM, sem mais nada.\n" +
+        "ITEM é o nome da conta, serviço, documento, rede ou dado pessoal, copiado do pedido; fica vazio se não houver.\n" +
+        "Ações:\n" +
+        "VER_PASSWORD - ver a password ou o login de uma conta\n" +
+        "CODIGO_2FA - código de verificação (2FA) de uma conta\n" +
+        "ABRIR - abrir um item guardado (documento, nota, cartão, conta)\n" +
+        "PROCURAR - procurar um texto no cofre\n" +
+        "SUBSCRICOES - lista de subscrições\n" +
+        "GASTOS - quanto se gasta em subscrições\n" +
+        "EXPIRA - o que expira ou caduca em breve\n" +
+        "RESUMO - ponto de situação do cofre\n" +
+        "SEGURANCA - passwords fracas, repetidas ou expostas\n" +
+        "GERAR_PASSWORD - criar uma password nova\n" +
+        "CARTOES - cartões bancários\n" +
+        "DOCUMENTOS - documentos guardados\n" +
+        "NOTAS - notas guardadas\n" +
+        "WIFI - password de uma rede Wi-Fi\n" +
+        "DADO_PESSOAL - NIF, número de utente, IBAN, cartão de cidadão ou outro dado pessoal\n" +
+        "CALENDARIO - eventos e datas marcadas\n" +
+        "AJUDA - o que a Aurora sabe fazer\n" +
+        "NENHUMA - nenhuma das anteriores\n" +
+        "Exemplos:\n" +
+        "\"preciso de entrar no netflix\" -> VER_PASSWORD|netflix\n" +
+        "\"what's my spotify login\" -> VER_PASSWORD|spotify\n" +
+        "\"dá-me o código do google\" -> CODIGO_2FA|google\n" +
+        "\"quanto me custam as mensalidades\" -> GASTOS|\n" +
+        "\"o que caduca em breve\" -> EXPIRA|\n" +
+        "\"qual é a net cá de casa\" -> WIFI|casa\n" +
+        "\"qual o meu nif\" -> DADO_PESSOAL|nif\n" +
+        "\"mostra o contrato da casa\" -> ABRIR|contrato da casa\n" +
+        "\"que horas são\" -> NENHUMA|\n" +
+        "Pedido: \"%s\"\n"
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // progresso do download (lido pela app de 2 em 2 s)
+    @Volatile private var dlActive = false
+    @Volatile private var dlTotal = 0L
+    @Volatile private var dlDone = 0L
+
+    // um só cliente para as traduções (o modelo fica carregado entre pedidos)
+    private var shared: GenerativeModel? = null
+    private val sharedLock = Mutex()
 
     @JvmStatic
     fun probe(ask: Boolean, cb: Done) {
@@ -37,6 +90,48 @@ object NanoProbe {
     @JvmStatic
     fun download(cb: Done) {
         scope.launch { cb.done(runDownload()) }
+    }
+
+    @JvmStatic
+    fun translate(text: String, cb: Done) {
+        scope.launch { cb.done(runTranslate(text)) }
+    }
+
+    @JvmStatic
+    fun dlState(): JSONObject = JSONObject().put("active", dlActive).put("total", dlTotal).put("done", dlDone)
+
+    /** A frase vai sozinha para o modelo: sem aspas nem mudanças de linha (não pode sair do campo «Pedido»). */
+    @JvmStatic
+    fun cleanRequest(text: String): String = text.replace(Regex("[\\r\\n\"\\\\]+"), " ").replace(Regex("\\s+"), " ").trim().take(300)
+
+    private suspend fun client(): GenerativeModel = sharedLock.withLock { shared ?: Generation.getClient().also { shared = it } }
+
+    private suspend fun runTranslate(text: String): JSONObject {
+        val r = JSONObject()
+        val clean = cleanRequest(text)
+        if (clean.isEmpty()) return r.put("answer", "NENHUMA|")
+        try {
+            val model = client()
+            val prompt = TRANSLATE.replace("%s", clean)
+            val t0 = System.nanoTime()
+            val res = withTimeout(15_000L) {
+                try {
+                    model.generateContent(generateContentRequest(TextPart(prompt)) {
+                        temperature = 0f
+                        topK = 1
+                        maxOutputTokens = 40
+                    })
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    model.generateContent(prompt)
+                }
+            }
+            r.put("ms", (System.nanoTime() - t0) / 1_000_000L)
+            r.put("answer", res.candidates.firstOrNull()?.text.orEmpty().trim().take(200))
+        } catch (t: Throwable) {
+            r.put("err", err(t))
+        }
+        return r
     }
 
     private suspend fun runProbe(ask: Boolean): JSONObject {
@@ -80,14 +175,27 @@ object NanoProbe {
         } catch (t: Throwable) {
             return r.put("ok", false).put("err", err(t))
         }
+        dlActive = true
+        dlTotal = 0L
+        dlDone = 0L
         try {
-            val end = withTimeout(30 * 60_000L) {
-                model.download().first { it is DownloadStatus.DownloadCompleted || it is DownloadStatus.DownloadFailed }
+            val end = withTimeout(60 * 60_000L) {
+                model.download()
+                    .onEach {
+                        when (it) {
+                            is DownloadStatus.DownloadStarted -> dlTotal = it.bytesToDownload
+                            is DownloadStatus.DownloadProgress -> dlDone = it.totalBytesDownloaded
+                            else -> {}
+                        }
+                    }
+                    .first { it is DownloadStatus.DownloadCompleted || it is DownloadStatus.DownloadFailed }
             }
             if (end is DownloadStatus.DownloadFailed) r.put("ok", false).put("err", err(end.e)) else r.put("ok", true)
+            r.put("total", dlTotal)
         } catch (t: Throwable) {
             r.put("ok", false).put("err", err(t))
         } finally {
+            dlActive = false
             try { model.close() } catch (t: Throwable) { }
         }
         return r
