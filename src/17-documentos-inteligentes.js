@@ -327,6 +327,9 @@ aurIntent('docs.resumo',90,F=>{
   const docWord=/\b(documento|documentos|contrato|contratos|fatura|faturas|apolice|recibo|escritura|carta|regulamento|condicoes|pdf|document|contract|policy|invoice|terms)\b/.test(n);
   const named=F.cands.filter(e=>e.type==='doc'&&e.score>=0.5).map(e=>e.obj);
   if(!named.length&&!docWord&&!(AUR.last&&AUR.last.type==='doc'))return AUR_PASS;   // «resume o meu cofre» é outra coisa
+  // depois de abrir um documento, «resumo» sozinho continua a ser o do cofre; o do documento pede-se a apontar para ele
+  // («resume-o», «resume isso», «faz um resumo dele») ou pelo nome
+  if(!named.length&&!docWord&&(/\b(cofre|vault|situacao|panorama|geral|overview|status)\b/.test(n)||!/\b(isso|isto|esse|essa|este|esta|dele|dela|ele|ela|it|this|that)\b|\bresume o$|\bresumir o$/.test(n)))return AUR_PASS;
   if(named.length===1)return avDocSummary(named[0]);
   const all=avDocsWithText();
   let L=named.length?named:[];

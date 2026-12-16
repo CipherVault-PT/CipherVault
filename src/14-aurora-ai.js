@@ -33,6 +33,8 @@ const AUR_PHR=[
  [/\b(dame|damos)\b/g,' da '],[/\bmostrame\b/g,' mostra '],[/\bdizme\b/g,' diz '],[/\blembrame\b/g,' lembra '],
  [/\bo que (sabes|consegues|podes) fazer\b|\bo que fazes\b|\bcomo funcionas\b|\bwhat (can|do) you do\b|\bhow do you work\b|\bwhat are your commands\b/g,' ajuda '],
  [/\bbo(m|a) (dia|tarde|noite)\b|\bgood (morning|afternoon|evening|night)\b/g,' ola '],
+ // «onde guardei o contrato?» é procurar, não guardar outra vez
+ [/\bonde (e que )?(guardei|guardaste|guardamos|guardou|pus|meti|deixei|coloquei|arquivei)\b/g,' onde esta '],[/\bwhere (did|have) i (put|saved?|stored?|kept|left)\b/g,' where is '],
  [/\bcomo (esta|estao|anda|vai) (o|a) (meu |minha )?(cofre|vault)\b|\b(estado|situacao) do (meu )?cofre\b|\bhow(?: is| s) my vault( doing)?\b/g,' panorama '],
  [/\b(f2a|fa2|2 fa|2-fa|2af|dois fatores|2 fatores|duplo fator|two factor|two-factor|2 step|2-step|2step|two step|two-step|dois passos|mfa)\b/g,' 2fa '],
  [/\b(autenticacao|verificacao) (de |em )?2fa\b|\b2fa (authentication|verification)\b/g,' 2fa '],

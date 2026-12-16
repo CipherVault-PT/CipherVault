@@ -294,3 +294,24 @@ test.describe('Aurora: cumprimentos, estado do cofre e registos com password', (
     expect(out.okId && out.okSpot).toBe(true);
   });
 });
+
+// v13.8 — «onde guardei…» é procurar (não adicionar); «resumo» depois de abrir um documento continua a ser o do cofre
+test('Aurora: «onde guardei o contrato» e «resumo» depois de abrir um documento', async ({ page }) => {
+  await openApp(page);
+  await createVault(page);
+  const out = await page.evaluate(async () => {
+    documents.push({ id: 'c', title: 'Contrato da casa', cat: 'casa' }); renderAll();
+    window.openReadMode = () => {}; window.openDocPreview = () => {}; auroraOpen();
+    const ask = async q => { const box = document.getElementById('aurora-msgs'), n = box.children.length; AUR.pending = null; aurQuick(q); await new Promise(r => setTimeout(r, 40)); document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); return [...box.children].slice(n + 1).map(m => m.innerText.replace(/\s+/g, ' ')).join(' ‖ '); };
+    const r = {};
+    for (const q of ['onde guardei o contrato?', 'onde é que pus o contrato da casa', 'where did i put the contract']) r[q] = await ask(q);
+    await ask('abre o contrato da casa'); r.resumo = await ask('resumo');
+    await ask('abre o contrato da casa'); r.isso = await ask('resume isso');
+    return r;
+  });
+  for (const q of ['onde guardei o contrato?', 'onde é que pus o contrato da casa']) expect(out[q]).toMatch(/Abri o documento Contrato da casa/);
+  expect(out['where did i put the contract']).toMatch(/Opened the document Contrato da casa/);
+  expect(out.resumo).toMatch(/Ponto de situação/);
+  expect(out.isso).toMatch(/Contrato da casa/);
+  expect(out.isso).not.toMatch(/Ponto de situação/);
+});
