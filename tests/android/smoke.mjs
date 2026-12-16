@@ -205,6 +205,20 @@ check('opção do preenchimento automático visível', await page.evaluate(() =>
 await shot('08-preenchimento');
 await closeAll();
 
+// IA do telemóvel: o emulador não tem Gemini Nano — o teste tem de responder com um estado, sem rebentar a app
+await page.evaluate(() => { openSettings(); switchSettingsTab('sobre'); document.getElementById('s-ai-sec')?.scrollIntoView({ block: 'center' }); avAiTest(); });
+let aiOut = '';
+for (let i = 0; i < 40; i++) {
+  await sleep(1000);
+  aiOut = await page.evaluate(() => (AV_AI.busy ? '' : document.getElementById('s-ai-out')?.textContent || ''));
+  if (aiOut) break;
+}
+const aiLast = await page.evaluate(() => AV_AI.last);
+console.log('IA do telemóvel no emulador: ' + JSON.stringify(aiLast));
+check('teste da IA do telemóvel responde', !!aiOut && !!aiLast && typeof aiLast.status === 'string', aiLast);
+await shot('09-ia-telemovel');
+await closeAll();
+
 // botão «Aurora Vault» nas definições rápidas: bloqueia o cofre aberto
 await device.shell(`cmd statusbar add-tile ${PKG}/.LockTileService`).catch(() => {});
 await sleep(1000);

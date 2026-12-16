@@ -541,6 +541,40 @@ public class AuroraNativePlugin extends Plugin {
         }
     }
 
+    // ───────────────────────── IA do telemóvel (Gemini Nano) ─────────────────────────
+    // Só um teste: o NanoProbe faz uma pergunta fixa ao modelo do próprio aparelho — nada do cofre sai daqui.
+
+    @PluginMethod
+    public void aiProbe(PluginCall call) {
+        boolean ask = Boolean.TRUE.equals(call.getBoolean("ask", false));
+        try {
+            NanoProbe.probe(ask, r -> resolveJson(call, r));
+        } catch (Throwable t) {
+            JSObject o = new JSObject();
+            o.put("status", "unavailable");
+            o.put("err", t.getClass().getSimpleName());
+            call.resolve(o);
+        }
+    }
+
+    /** Pede ao Android (AICore) que descarregue o modelo; quem descarrega é o sistema, não a app. */
+    @PluginMethod
+    public void aiDownload(PluginCall call) {
+        try {
+            NanoProbe.download(r -> resolveJson(call, r));
+        } catch (Throwable t) {
+            call.reject("IA do telemóvel indisponível", "unavailable");
+        }
+    }
+
+    private static void resolveJson(PluginCall call, JSONObject r) {
+        try {
+            call.resolve(JSObject.fromJSONObject(r));
+        } catch (Exception e) {
+            call.reject("Resposta inválida", "failed");
+        }
+    }
+
     // ───────────────────────── preenchimento automático ─────────────────────────
     // As contas vão para um índice que só abre com a impressão digital (AutofillVault); o serviço (AuroraAutofillService)
     // mostra «Aurora Vault» por baixo dos campos das outras apps e o ecrã de escolha (AutofillPickerActivity) preenche.

@@ -94,6 +94,30 @@ jobs:
         env:
           AV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug assembleRelease
+      - name: Permissões e bibliotecas do APK final (para rever o que cada biblioteca traz)
+        working-directory: android
+        run: |
+          M=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
+          tr '\n' ' ' < "$M" > /tmp/manifesto.txt
+          {
+            echo "### Permissões do APK"; echo '```'
+            grep -oE '<uses-permission[^>]*' /tmp/manifesto.txt | grep -o 'android:name="[^"]*"' | sort -u || true
+            echo '```'; echo "### Serviços, recetores e fornecedores"; echo '```'
+            grep -oE '<(service|receiver|provider)[^>]*' /tmp/manifesto.txt | grep -o 'android:name="[^"]*"' | sort -u || true
+            echo '```'; echo "### Bibliotecas Google/Kotlin incluídas (versão final)"; echo '```'
+            ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | sed -E 's/:[^: ]+ -> ([^ ]+)/:\1/' | grep -oE '(com\.google\.[a-z.]+|org\.jetbrains\.[a-z.]+):[a-z0-9.-]+:[^ ]+' | sort -u || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sem envio de estatísticas para a Google (a app não fala com terceiros)
+        run: |
+          # o ML Kit traz o «datatransport», que envia métricas de uso para a Google; o AndroidManifest.xml tira-lhe o
+          # destino (TransportBackendDiscovery). Se uma biblioteca nova o voltar a trazer, o build falha aqui.
+          if grep -qE 'TransportBackendDiscovery|android:name="backend:' /tmp/manifesto.txt; then
+            echo "::error::O APK voltou a ter destino para envio de estatísticas (datatransport). Ver AndroidManifest.xml."
+            grep -oE '(TransportBackendDiscovery|backend:[^"]*)' /tmp/manifesto.txt | sort -u
+            exit 1
+          fi
+          echo "Sem destino para estatísticas no APK final ✓"
       - name: Juntar os APK
         env:
           VER: ${{ steps.ver.outputs.version }}

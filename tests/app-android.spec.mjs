@@ -64,6 +64,9 @@ const fakeNative = () => {
     afInbox: async o => { N.inboxPub = o.pub; return {}; },
     afInboxTake: async () => ({ items: (N.inbox || []).slice() }),
     afInboxDone: async o => { N.inbox = (N.inbox || []).filter(i => !o.names.includes(i.name)); N.inboxDone = (N.inboxDone || []).concat(o.names); return {}; },
+    // v13.5 — teste da IA do telemóvel (Gemini Nano)
+    aiProbe: async () => Object.assign({}, N.ai || { status: 'unavailable' }),
+    aiDownload: async () => { N.ai = { status: 'available', model: 'nano-v2', ms: 1840, answer: 'ver_password', right: true }; return { ok: true }; },
   };
   // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece. O anúncio único do aspeto novo
   // também não (aparecia 1,8 s depois de abrir o cofre por cima das mensagens que os testes confirmam)
@@ -522,6 +525,8 @@ test('no browser nada disto aparece (opção de capturas escondida, sem ponte)',
   await expect(page.locator('#s-secure-on')).toBeHidden();
   await expect(page.locator('#s-af-row')).toBeHidden();
   await expect(page.locator('#s-tile-add')).toBeHidden();
+  await page.evaluate(() => switchSettingsTab('sobre'));
+  await expect(page.locator('#s-ai-sec')).toBeHidden();
   expect(await page.evaluate(() => ({ app: avIsApp(), cls: document.documentElement.classList.contains('av-app') }))).toEqual({ app: false, cls: false });
 });
 
@@ -551,3 +556,51 @@ test.describe('App Android: avisos com a app fechada', () => {
   });
 });
 
+
+test.describe('App Android: IA do telemóvel', () => {
+  test.beforeEach(async ({ page }) => { await page.addInitScript(fakeNative); });
+
+  test('o teste mostra o resultado, descarrega o modelo quando falta e não envia nada do cofre', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => {
+      vault.push({ id: 'x', name: 'Banco secreto', user: 'eu', pw: 'NaoSaiDaqui!9' }); renderAll();
+      window.__nat.ai = { status: 'downloadable' };
+      openSettings(); switchSettingsTab('sobre');
+    });
+    await expect(page.locator('#s-ai-sec')).toBeVisible();
+    await expect(page.locator('#s-ai-out')).toBeHidden();
+    await page.locator('#s-ai-test').click();
+    await expect(page.locator('#s-ai-out')).toContainText('ainda não está no telemóvel');
+    await expect(page.locator('#s-ai-dl')).toBeVisible();
+    // descarregar pede confirmação; recusar não faz nada
+    await page.evaluate(() => { window.__asked = 0; window.confirm = () => (window.__asked++, false); });
+    await page.locator('#s-ai-dl').click();
+    expect(await page.evaluate(() => window.__asked)).toBe(1);
+    expect((await calls(page, 'aiDownload')).length).toBe(0);
+    await page.evaluate(() => { window.confirm = () => true; });
+    await page.locator('#s-ai-dl').click();
+    await expect(page.locator('#s-ai-out')).toContainText('Percebeu o pedido');
+    await expect(page.locator('#s-ai-out')).toContainText('Modelo: nano-v2');
+    await expect(page.locator('#s-ai-out')).toContainText('Resposta em 1,8 s: «ver_password»');
+    await expect(page.locator('#s-ai-dl')).toBeHidden();
+    // a pergunta é fixa (do lado nativo): para a IA só vai {ask:true}, nunca dados do cofre
+    const sent = JSON.stringify([await calls(page, 'aiProbe'), await calls(page, 'aiDownload')]);
+    expect(await calls(page, 'aiProbe')).toEqual([{ ask: true }, { ask: true }]);
+    expect(sent).not.toContain('NaoSaiDaqui');
+    // copiar o resultado para mo enviares
+    await page.locator('#s-ai-copy').click();
+    await expect.poll(async () => ((await calls(page, 'copy')).at(-1) || {}).text || '').toContain('Teste da IA do telemóvel');
+    expect((await calls(page, 'copy')).at(-1).text).toContain('Percebeu o pedido');
+    // telemóvel sem suporte: explica e mostra o detalhe técnico
+    await page.evaluate(() => { window.__nat.ai = { status: 'unavailable', err: 'GenAiException: AICore indisponível' }; });
+    await page.locator('#s-ai-test').click();
+    await expect(page.locator('#s-ai-out')).toContainText('não deixa outras apps usarem a IA');
+    await expect(page.locator('#s-ai-out')).toContainText('Detalhe: GenAiException');
+    await expect(page.locator('#s-ai-dl')).toBeHidden();
+    // em inglês
+    await page.evaluate(() => setLang('en'));
+    await expect(page.locator('#s-ai-title')).toHaveText('✨ Phone AI');
+    await expect(page.locator('#s-ai-out')).toContainText('does not let other apps use its AI');
+  });
+});

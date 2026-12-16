@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
 
 // A versão do APK é a mesma da app web (APP_VERSION em src/01-estado-idiomas.js): 12.7 → versionCode 120700
 def avVersionName = {
@@ -54,6 +55,13 @@ android {
     }
 }
 
+// a ponte em Kotlin (NanoProbe) gera o mesmo bytecode que o Java (Java 21)
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
+}
+
 repositories {
     flatDir {
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
@@ -69,6 +77,9 @@ dependencies {
     implementation "com.google.android.gms:play-services-auth:$playServicesAuthVersion"
     // sugestões do preenchimento automático na barra do teclado (Android 11+)
     implementation "androidx.autofill:autofill:$androidxAutofillVersion"
+    // IA do próprio telemóvel (Gemini Nano através do AICore do Android): só o teste em Definições → Sobre
+    implementation "com.google.mlkit:genai-prompt:$mlkitGenaiPromptVersion"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinxCoroutinesVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     // o org.json do Android só existe no telemóvel; nos testes na JVM usa-se o original

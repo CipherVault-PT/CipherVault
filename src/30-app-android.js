@@ -273,6 +273,70 @@ async function avTileAdd(){
   }catch(e){toast(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».');}
 }
 
+// ── IA do telemóvel (Gemini Nano, corre no aparelho): só um teste — a pergunta é fixa, nada do cofre sai ──
+const AV_AI={busy:false,last:null};
+function avAiRender(){
+  if(!avIsApp()||!document.getElementById('s-ai-sec'))return;
+  const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+  s('s-ai-title',en?'✨ Phone AI':'✨ IA do telemóvel');
+  s('s-ai-lbl',en?'Test the phone’s AI':'Testar a IA do telemóvel');
+  s('s-ai-desc',en?'Checks whether this phone lets Aurora Vault use the AI that runs inside it (Gemini Nano), with no internet. The test asks a fixed question — nothing from your vault is sent.'
+    :'Vê se este telemóvel deixa o Aurora Vault usar a IA que corre dentro dele (Gemini Nano), sem internet. O teste faz uma pergunta fixa — nada do teu cofre é enviado.');
+  s('s-ai-test',en?'Test':'Testar');
+  s('s-ai-dl',en?'Download the model':'Descarregar o modelo');
+  s('s-ai-copy',en?'Copy result':'Copiar resultado');
+  if(AV_AI.last)avAiShow(AV_AI.last);
+}
+function avAiLines(r,en){
+  const L=[];
+  if(r.status==='available'){
+    L.push(en?'✅ Available — this phone lets Aurora Vault use its AI.':'✅ Disponível — este telemóvel deixa o Aurora Vault usar a IA dele.');
+    if(r.model)L.push((en?'Model: ':'Modelo: ')+r.model);
+    if(r.answer!=null){
+      L.push((en?'Answer in ':'Resposta em ')+(Math.round((r.ms||0)/100)/10).toLocaleString(en?'en-GB':'pt-PT')+' s: «'+r.answer+'»');
+      L.push(r.right?(en?'✓ It understood the request.':'✓ Percebeu o pedido.'):(en?'✗ It did not understand the request.':'✗ Não percebeu o pedido.'));
+    }
+  }else if(r.status==='downloadable')L.push(en?'⬇️ Supported, but the model is not on the phone yet. Android can download it (Wi‑Fi recommended).':'⬇️ Suportado, mas o modelo ainda não está no telemóvel. O Android pode descarregá-lo (de preferência em Wi‑Fi).');
+  else if(r.status==='downloading')L.push(en?'⏳ Android is downloading the model. Test again in a few minutes.':'⏳ O Android está a descarregar o modelo. Volta a testar daqui a uns minutos.');
+  else if(r.status==='unavailable')L.push(en?'❌ This phone does not let other apps use its AI (or Android AICore needs an update in the Play Store).':'❌ Este telemóvel não deixa outras apps usarem a IA dele (ou o Android AICore precisa de ser atualizado na Play Store).');
+  else L.push((en?'⚠️ The test failed.':'⚠️ O teste falhou.'));
+  if(r.err)L.push((en?'Detail: ':'Detalhe: ')+r.err);
+  return L;
+}
+function avAiShow(r){
+  const en=avEn(),out=document.getElementById('s-ai-out'),dl=document.getElementById('s-ai-dl'),cp=document.getElementById('s-ai-copy');
+  if(out){out.textContent=avAiLines(r,en).join('\n');out.hidden=false;}
+  if(dl)dl.hidden=r.status!=='downloadable';
+  if(cp)cp.hidden=false;
+}
+async function avAiTest(){
+  if(AV_AI.busy)return;
+  const en=avEn(),out=document.getElementById('s-ai-out'),btn=document.getElementById('s-ai-test');
+  AV_AI.busy=true;if(btn)btn.disabled=true;
+  if(out){out.hidden=false;out.textContent=en?'Testing… (the first answer can take a few seconds)':'A testar… (a primeira resposta pode demorar uns segundos)';}
+  let r;try{r=await avNative('aiProbe',{ask:true});}catch(e){r={status:'error',err:String((e&&e.message)||e)};}
+  AV_AI.busy=false;if(btn)btn.disabled=false;
+  AV_AI.last=r||{status:'error'};avAiShow(AV_AI.last);
+}
+async function avAiDownload(){
+  if(AV_AI.busy)return;
+  const en=avEn();
+  if(!confirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
+    :'O Android vai descarregar o modelo de IA (é um ficheiro grande — usa Wi‑Fi). Quem descarrega é o Android (AICore), não o Aurora Vault. Continuar?'))return;
+  const out=document.getElementById('s-ai-out'),dl=document.getElementById('s-ai-dl');
+  AV_AI.busy=true;if(dl)dl.disabled=true;
+  if(out)out.textContent=en?'Downloading… this can take several minutes. You can keep using the app.':'A descarregar… pode demorar vários minutos. Podes continuar a usar a app.';
+  let r;try{r=await avNative('aiDownload');}catch(e){r={ok:false,err:String((e&&e.message)||e)};}
+  AV_AI.busy=false;if(dl)dl.disabled=false;
+  if(r&&r.ok){toast(en?'✓ Model downloaded.':'✓ Modelo descarregado.');return avAiTest();}
+  AV_AI.last={status:'downloadable',err:(en?'Download failed: ':'O download falhou: ')+((r&&r.err)||'')};avAiShow(AV_AI.last);
+}
+function avAiCopy(){
+  if(!AV_AI.last)return;
+  const en=avEn();
+  copyText('Aurora Vault v'+APP_VERSION+' · '+(en?'Phone AI test':'Teste da IA do telemóvel')+'\n'+avAiLines(AV_AI.last,en).join('\n'),en?'Result copied ✓':'Resultado copiado ✓');
+}
+
 // ── conta nova escrita noutra app («Guardar no Aurora Vault?»): abre o formulário já preenchido para confirmares ──
 function avAfSameSite(v,host){
   const a=avAfHost(v&&v.url).replace(/^www\./,''),b=String(host||'').replace(/^www\./,'');
@@ -546,8 +610,8 @@ function avAppGen(){
     if(!AV_APP.secure){AV_APP.secure=true;avNative('setSecure',{on:true}).catch(()=>{});avAppRenderSecure();}
     avNative('appState',{unlocked:false}).catch(()=>{});
   });
-  avHook('openSettings','after',()=>{avAppRenderSecure();avAfRender();});
-  avHook('setLang','after',()=>{avAppRenderSecure();avAfRender();avAppRemind();});
+  avHook('openSettings','after',()=>{avAppRenderSecure();avAfRender();avAiRender();});
+  avHook('setLang','after',()=>{avAppRenderSecure();avAfRender();avAiRender();avAppRemind();});
 
   // cofre aberto: botão das definições rápidas, o que ficou à espera, índice do preenchimento, avisos
   avHook('unlock','after',()=>{
