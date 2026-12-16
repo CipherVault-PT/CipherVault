@@ -232,9 +232,11 @@ async function render2faUnlockPanel(reset){
   if(t2Mode==='pin'){const i=document.getElementById('t2-pin-input');if(i){i.value='';i.maxLength=t2PinLen;i.placeholder='•'.repeat(t2PinLen);setTimeout(()=>i.focus(),120);}}
   if(t2Mode==='rec'){const i=document.getElementById('t2-rec-input');if(i&&reset)i.value='';}
   if(!hasPin&&!hasBio){
+    // o PIN e a impressão digital do cofre 2FA ficam só no dispositivo onde foram definidos: num dispositivo novo
+    // (ou na app Android, que é um dispositivo à parte do browser) explica o caminho em vez de só pedir o código
     document.getElementById('t2-lock-sub').textContent=en
-      ?'This browser has no PIN saved for the 2FA vault. Use the recovery code — you can set a PIN right after.'
-      :'Este browser não tem PIN guardado para o cofre 2FA. Usa o código de recuperação — podes definir um PIN logo a seguir.';
+      ?'New device: the 2FA PIN only lives where you set it. Use your recovery code — or, if you lost it, open the 2FA where the PIN works (e.g. your computer) and create a new code in 🛡️ Protection. Then set a PIN here.'
+      :'Dispositivo novo: o PIN do 2FA só existe onde o definiste. Usa o código de recuperação — ou, se não o tiveres, abre o 2FA onde o PIN funciona (ex.: no computador) e cria um código novo em 🛡️ Proteção. Depois defines aqui um PIN.';
   }
 }
 function set2faMode(m){t2Mode=m;t2Err('');render2faUnlockPanel(false);}
