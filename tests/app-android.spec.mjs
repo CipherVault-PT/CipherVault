@@ -66,7 +66,7 @@ const fakeNative = () => {
     afInboxDone: async o => { N.inbox = (N.inbox || []).filter(i => !o.names.includes(i.name)); N.inboxDone = (N.inboxDone || []).concat(o.names); return {}; },
     // v13.5 — teste da IA do telemóvel (Gemini Nano)
     aiProbe: async () => Object.assign({}, N.ai || { status: 'unavailable' }),
-    aiDownload: async () => { N.ai = { status: 'available', model: 'nano-v2', ms: 1840, answer: 'ver_password', right: true }; return { ok: true }; },
+    aiDownload: async () => { if (N.aiHold) await new Promise(r => (N.aiRelease = r)); N.ai = { status: 'available', model: 'nano-v2', ms: 1840, answer: 'ver_password', right: true }; return { ok: true }; },
   };
   // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece. O anúncio único do aspeto novo
   // também não (aparecia 1,8 s depois de abrir o cofre por cima das mensagens que os testes confirmam)
@@ -602,5 +602,31 @@ test.describe('App Android: IA do telemóvel', () => {
     await page.evaluate(() => setLang('en'));
     await expect(page.locator('#s-ai-title')).toHaveText('✨ Phone AI');
     await expect(page.locator('#s-ai-out')).toContainText('does not let other apps use its AI');
+  });
+
+  test('durante o download (minutos) «Testar» continua a funcionar e o estado sobrevive ao bloqueio', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.confirm = () => true; Object.assign(window.__nat, { ai: { status: 'downloadable' }, aiHold: true }); openSettings(); switchSettingsTab('sobre'); });
+    await page.locator('#s-ai-test').click();
+    await page.locator('#s-ai-dl').click();
+    await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
+    await expect(page.locator('#s-ai-dl')).toBeHidden();
+    // um segundo pedido não arranca outro download
+    await page.evaluate(() => avAiDownload());
+    await expect(page.locator('#toast')).toContainText('Já está a descarregar');
+    expect((await calls(page, 'aiDownload')).length).toBe(1);
+    // «Testar» não fica preso à espera do download
+    await page.evaluate(() => { window.__nat.ai = { status: 'downloading' }; });
+    await page.locator('#s-ai-test').click();
+    await expect.poll(async () => (await calls(page, 'aiProbe')).length).toBe(2);
+    await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
+    // o cofre bloqueia e volta a abrir: continua a mostrar que está a descarregar
+    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); openSettings(); switchSettingsTab('sobre'); });
+    await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
+    // acaba: o teste corre sozinho
+    await page.evaluate(() => window.__nat.aiRelease());
+    await expect(page.locator('#s-ai-out')).toContainText('Percebeu o pedido');
+    await expect(page.locator('#s-ai-copy')).toBeVisible();
   });
 });

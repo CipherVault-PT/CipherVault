@@ -15713,7 +15713,8 @@ async function avTileAdd(){
 }
 
 // ── IA do telemóvel (Gemini Nano, corre no aparelho): só um teste — a pergunta é fixa, nada do cofre sai ──
-const AV_AI={busy:false,last:null};
+// testing e downloading à parte: o download (minutos) não pode prender o botão «Testar», nem sumir ao bloquear o cofre
+const AV_AI={testing:false,downloading:false,last:null};
 function avAiRender(){
   if(!avIsApp()||!document.getElementById('s-ai-sec'))return;
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
@@ -15742,32 +15743,32 @@ function avAiLines(r,en){
   if(r.err)L.push((en?'Detail: ':'Detalhe: ')+r.err);
   return L;
 }
+const avAiDlMsg=en=>en?'⏳ Android is downloading the model — this can take several minutes. You can keep using the app; the test runs by itself at the end.':'⏳ O Android está a descarregar o modelo — pode demorar vários minutos. Podes continuar a usar a app; no fim o teste corre sozinho.';
 function avAiShow(r){
   const en=avEn(),out=document.getElementById('s-ai-out'),dl=document.getElementById('s-ai-dl'),cp=document.getElementById('s-ai-copy');
-  if(out){out.textContent=avAiLines(r,en).join('\n');out.hidden=false;}
-  if(dl)dl.hidden=r.status!=='downloadable';
-  if(cp)cp.hidden=false;
+  const dling=AV_AI.downloading&&(!r||r.status!=='available');
+  if(out){out.textContent=dling?avAiDlMsg(en):avAiLines(r,en).join('\n');out.hidden=false;}
+  if(dl)dl.hidden=dling||!r||r.status!=='downloadable';
+  if(cp)cp.hidden=dling||!r;
 }
 async function avAiTest(){
-  if(AV_AI.busy)return;
+  if(AV_AI.testing)return;
   const en=avEn(),out=document.getElementById('s-ai-out'),btn=document.getElementById('s-ai-test');
-  AV_AI.busy=true;if(btn)btn.disabled=true;
+  AV_AI.testing=true;if(btn)btn.disabled=true;
   if(out){out.hidden=false;out.textContent=en?'Testing… (the first answer can take a few seconds)':'A testar… (a primeira resposta pode demorar uns segundos)';}
   let r;try{r=await avNative('aiProbe',{ask:true});}catch(e){r={status:'error',err:String((e&&e.message)||e)};}
-  AV_AI.busy=false;if(btn)btn.disabled=false;
+  AV_AI.testing=false;if(btn)btn.disabled=false;
   AV_AI.last=r||{status:'error'};avAiShow(AV_AI.last);
 }
 async function avAiDownload(){
-  if(AV_AI.busy)return;
   const en=avEn();
+  if(AV_AI.downloading){toast(en?'Already downloading — wait a few minutes.':'Já está a descarregar — espera uns minutos.');return avAiShow(AV_AI.last);}
   if(!confirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
     :'O Android vai descarregar o modelo de IA (é um ficheiro grande — usa Wi‑Fi). Quem descarrega é o Android (AICore), não o Aurora Vault. Continuar?'))return;
-  const out=document.getElementById('s-ai-out'),dl=document.getElementById('s-ai-dl');
-  AV_AI.busy=true;if(dl)dl.disabled=true;
-  if(out)out.textContent=en?'Downloading… this can take several minutes. You can keep using the app.':'A descarregar… pode demorar vários minutos. Podes continuar a usar a app.';
+  AV_AI.downloading=true;avAiShow(AV_AI.last);
   let r;try{r=await avNative('aiDownload');}catch(e){r={ok:false,err:String((e&&e.message)||e)};}
-  AV_AI.busy=false;if(dl)dl.disabled=false;
-  if(r&&r.ok){toast(en?'✓ Model downloaded.':'✓ Modelo descarregado.');return avAiTest();}
+  AV_AI.downloading=false;
+  if(r&&r.ok){toast(avEn()?'✓ Model downloaded.':'✓ Modelo descarregado.');return avAiTest();}
   AV_AI.last={status:'downloadable',err:(en?'Download failed: ':'O download falhou: ')+((r&&r.err)||'')};avAiShow(AV_AI.last);
 }
 function avAiCopy(){

@@ -210,7 +210,7 @@ await page.evaluate(() => { openSettings(); switchSettingsTab('sobre'); document
 let aiOut = '';
 for (let i = 0; i < 40; i++) {
   await sleep(1000);
-  aiOut = await page.evaluate(() => (AV_AI.busy ? '' : document.getElementById('s-ai-out')?.textContent || ''));
+  aiOut = await page.evaluate(() => (AV_AI.testing ? '' : document.getElementById('s-ai-out')?.textContent || ''));
   if (aiOut) break;
 }
 const aiLast = await page.evaluate(() => AV_AI.last);
