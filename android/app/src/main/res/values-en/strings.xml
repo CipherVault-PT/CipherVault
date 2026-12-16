@@ -2,6 +2,8 @@
 <resources>
     <string name="notif_channel">Expiry and renewal reminders</string>
     <string name="notif_public_text">You have a new reminder — open the app to see it.</string>
+    <string name="ai_ready_title">Phone AI ready</string>
+    <string name="ai_ready_text">The model has been downloaded. Tap to see the test result.</string>
     <string name="notif_many">Aurora Vault — %1$d reminders</string>
 
     <string name="af_unlock_sub">Fill in with your fingerprint</string>

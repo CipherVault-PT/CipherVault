@@ -16,12 +16,12 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.5">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.5' -->
+<meta name="app-version" content="13.6">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.6' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.5"></script>
-<link rel="stylesheet" href="styles.css?v=13.5">
-<link rel="stylesheet" href="skin.css?v=13.5">
+<script src="js/skin-boot.js?v=13.6"></script>
+<link rel="stylesheet" href="styles.css?v=13.6">
+<link rel="stylesheet" href="skin.css?v=13.6">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -381,7 +381,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong>Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.5</span>
+      <span>Aurora Vault © 2026 · v13.6</span>
     </div>
   </div>
 </div>
@@ -794,7 +794,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.5</span>
+      <span>Aurora Vault © 2026 · v13.6</span>
     </div>
   </div>
   </div>
@@ -1182,6 +1182,7 @@
       <div class="av-set-row"><div><b id="s-ai-lbl">Testar a IA do telemóvel</b><small id="s-ai-desc">Vê se este telemóvel deixa o Aurora Vault usar a IA que corre dentro dele (Gemini Nano), sem internet. O teste faz uma pergunta fixa — nada do teu cofre é enviado.</small></div><button class="btn btn-ghost av-set-btn" id="s-ai-test" data-act="avAiTest">Testar</button></div>
       <div class="av-ai-out" id="s-ai-out" role="status" hidden></div>
       <div class="av-ai-btns"><button class="btn btn-gold av-set-btn" id="s-ai-dl" data-act="avAiDownload" hidden>Descarregar o modelo</button><button class="btn btn-ghost av-set-btn" id="s-ai-copy" data-act="avAiCopy" hidden>Copiar resultado</button></div>
+      <div class="av-set-row" id="s-ainano-row" hidden><div><b id="s-ainano-lbl">Aurora com IA do telemóvel</b><small id="s-ainano-desc">Quando a Aurora não percebe um pedido, a IA do telemóvel ajuda-a a perceber. Só a frase que escreves vai para a IA — nunca dados do cofre — e a resposta vem sempre do cofre. A IA não consegue apagar nem alterar nada.</small></div><div class="av-seg"><button id="s-ainano-on" data-act="avNanoSet" data-args='[true]'>Ligado</button><button id="s-ainano-off" data-act="avNanoSet" data-args='[false]'>Desligado</button></div></div>
     </div>
 
     <div class="settings-section">
@@ -1925,8 +1926,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv" style="position:fixed;top:-999px;left:-999px;opacity:0;width:1px;height:1px">
 <div class="toast" id="toast"></div>
-<script src="js/actions.js?v=13.5"></script>
-<script src="js/crypto.js?v=13.5"></script>
-<script src="app.js?v=13.5"></script>
+<script src="js/actions.js?v=13.6"></script>
+<script src="js/crypto.js?v=13.6"></script>
+<script src="app.js?v=13.6"></script>
 </body>
 </html>

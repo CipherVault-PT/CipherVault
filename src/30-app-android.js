@@ -273,8 +273,26 @@ async function avTileAdd(){
   }catch(e){toast(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».');}
 }
 
-// ── IA do telemóvel (Gemini Nano, corre no aparelho): só um teste — a pergunta é fixa, nada do cofre sai ──
-const AV_AI={busy:false,last:null};
+// ── IA do telemóvel (Gemini Nano, corre no aparelho): o teste (pergunta fixa) e o interruptor da Aurora com IA ──
+// testing e downloading à parte: o download (minutos) não pode prender o botão «Testar», nem sumir ao bloquear o cofre.
+// status: o último estado conhecido do modelo (null = ainda não se perguntou nesta sessão)
+const AV_AI={testing:false,downloading:false,last:null,status:null,probing:null,dl:null,size:0,poll:0};
+function avNanoOn(){try{return localStorage.getItem('av_aur_nano')==='1';}catch(e){return false;}}
+function avNanoSet(on){
+  try{localStorage.setItem('av_aur_nano',on?'1':'0');}catch(e){}
+  const en=avEn();
+  toast(on?(en?'✨ Aurora now uses the phone’s AI when she doesn’t understand.':'✨ A Aurora passa a usar a IA do telemóvel quando não perceber.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
+  avAiRender();
+}
+// estado do modelo sem fazer pergunta nenhuma (rápido); uma vez por sessão, ou quando se pede
+function avAiStatus(force){
+  if(!avIsApp())return Promise.resolve(null);
+  if(AV_AI.status&&!force)return Promise.resolve(AV_AI.status);
+  if(AV_AI.probing)return AV_AI.probing;
+  AV_AI.probing=avNative('aiProbe',{ask:false}).then(r=>{AV_AI.status=(r&&r.status)||'unavailable';return AV_AI.status;})
+    .catch(()=>(AV_AI.status='unavailable')).finally(()=>{AV_AI.probing=null;});
+  return AV_AI.probing;
+}
 function avAiRender(){
   if(!avIsApp()||!document.getElementById('s-ai-sec'))return;
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
@@ -285,13 +303,23 @@ function avAiRender(){
   s('s-ai-test',en?'Test':'Testar');
   s('s-ai-dl',en?'Download the model':'Descarregar o modelo');
   s('s-ai-copy',en?'Copy result':'Copiar resultado');
-  if(AV_AI.last)avAiShow(AV_AI.last);
+  s('s-ainano-lbl',en?'Aurora with the phone’s AI':'Aurora com IA do telemóvel');
+  s('s-ainano-desc',en?'When Aurora doesn’t understand a request, the phone’s AI helps her understand it. Only the sentence you type goes to the AI — never anything from your vault — and the answer always comes from your vault. The AI can’t delete or change anything.'
+    :'Quando a Aurora não percebe um pedido, a IA do telemóvel ajuda-a a perceber. Só a frase que escreves vai para a IA — nunca dados do cofre — e a resposta vem sempre do cofre. A IA não consegue apagar nem alterar nada.');
+  const on=avNanoOn(),a=document.getElementById('s-ainano-on'),b=document.getElementById('s-ainano-off');
+  if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',on);}
+  if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!on);}
+  const row=document.getElementById('s-ainano-row');if(row)row.hidden=AV_AI.status!=='available';
+  if(AV_AI.last||AV_AI.downloading)avAiShow(AV_AI.last);
+  if(!AV_AI.status)avAiStatus().then(()=>{const r=document.getElementById('s-ainano-row');if(r)r.hidden=AV_AI.status!=='available';});
 }
+const avMB=b=>Math.max(0,Math.round((b||0)/1048576)).toLocaleString(avEn()?'en-GB':'pt-PT');
 function avAiLines(r,en){
   const L=[];
   if(r.status==='available'){
     L.push(en?'✅ Available — this phone lets Aurora Vault use its AI.':'✅ Disponível — este telemóvel deixa o Aurora Vault usar a IA dele.');
     if(r.model)L.push((en?'Model: ':'Modelo: ')+r.model);
+    if(AV_AI.size)L.push((en?'Model size: ':'Tamanho do modelo: ')+avMB(AV_AI.size)+' MB');
     if(r.answer!=null){
       L.push((en?'Answer in ':'Resposta em ')+(Math.round((r.ms||0)/100)/10).toLocaleString(en?'en-GB':'pt-PT')+' s: «'+r.answer+'»');
       L.push(r.right?(en?'✓ It understood the request.':'✓ Percebeu o pedido.'):(en?'✗ It did not understand the request.':'✗ Não percebeu o pedido.'));
@@ -303,32 +331,45 @@ function avAiLines(r,en){
   if(r.err)L.push((en?'Detail: ':'Detalhe: ')+r.err);
   return L;
 }
+function avAiDlMsg(en){
+  const d=AV_AI.dl||{},t=d.total||0,n=d.done||0;
+  const prog=t>0?' '+avMB(n)+(en?' of ':' de ')+avMB(t)+' MB ('+Math.min(100,Math.floor(n*100/t))+' %)':n>0?' '+avMB(n)+' MB':'';
+  return (en?'⏳ Android is downloading the model…':'⏳ O Android está a descarregar o modelo…')+prog+'\n'
+    +(en?'You can keep using the app; the test runs by itself at the end (and you get a notice if the app is in the background).':'Podes continuar a usar a app; no fim o teste corre sozinho (e recebes um aviso se a app estiver em segundo plano).');
+}
 function avAiShow(r){
   const en=avEn(),out=document.getElementById('s-ai-out'),dl=document.getElementById('s-ai-dl'),cp=document.getElementById('s-ai-copy');
-  if(out){out.textContent=avAiLines(r,en).join('\n');out.hidden=false;}
-  if(dl)dl.hidden=r.status!=='downloadable';
-  if(cp)cp.hidden=false;
+  const dling=AV_AI.downloading&&(!r||r.status!=='available');
+  if(out){out.textContent=dling?avAiDlMsg(en):r?avAiLines(r,en).join('\n'):'';out.hidden=!dling&&!r;}
+  if(dl)dl.hidden=dling||!r||r.status!=='downloadable';
+  if(cp)cp.hidden=dling||!r;
 }
 async function avAiTest(){
-  if(AV_AI.busy)return;
+  if(AV_AI.testing)return;
   const en=avEn(),out=document.getElementById('s-ai-out'),btn=document.getElementById('s-ai-test');
-  AV_AI.busy=true;if(btn)btn.disabled=true;
-  if(out){out.hidden=false;out.textContent=en?'Testing… (the first answer can take a few seconds)':'A testar… (a primeira resposta pode demorar uns segundos)';}
+  AV_AI.testing=true;if(btn)btn.disabled=true;
+  if(out&&!AV_AI.downloading){out.hidden=false;out.textContent=en?'Testing… (the first answer can take a few seconds)':'A testar… (a primeira resposta pode demorar uns segundos)';}
   let r;try{r=await avNative('aiProbe',{ask:true});}catch(e){r={status:'error',err:String((e&&e.message)||e)};}
-  AV_AI.busy=false;if(btn)btn.disabled=false;
-  AV_AI.last=r||{status:'error'};avAiShow(AV_AI.last);
+  AV_AI.testing=false;if(btn)btn.disabled=false;
+  AV_AI.last=r||{status:'error'};
+  if(['available','downloadable','downloading','unavailable'].includes(AV_AI.last.status))AV_AI.status=AV_AI.last.status;
+  avAiShow(AV_AI.last);avAiRender();
+  // download começado noutra altura (ex.: a app foi fechada): acompanha-o, para mostrar o progresso e avisar no fim
+  if(AV_AI.last.status==='downloading'&&!AV_AI.downloading)avAiDownload(true);
 }
-async function avAiDownload(){
-  if(AV_AI.busy)return;
+async function avAiDownload(follow){
   const en=avEn();
-  if(!confirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
+  if(AV_AI.downloading){toast(en?'Already downloading — wait a few minutes.':'Já está a descarregar — espera uns minutos.');return avAiShow(AV_AI.last);}
+  if(follow!==true&&!confirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
     :'O Android vai descarregar o modelo de IA (é um ficheiro grande — usa Wi‑Fi). Quem descarrega é o Android (AICore), não o Aurora Vault. Continuar?'))return;
-  const out=document.getElementById('s-ai-out'),dl=document.getElementById('s-ai-dl');
-  AV_AI.busy=true;if(dl)dl.disabled=true;
-  if(out)out.textContent=en?'Downloading… this can take several minutes. You can keep using the app.':'A descarregar… pode demorar vários minutos. Podes continuar a usar a app.';
+  AV_AI.downloading=true;AV_AI.dl=null;avAiShow(AV_AI.last);
+  clearInterval(AV_AI.poll);
+  AV_AI.poll=setInterval(async()=>{
+    try{const d=await avNative('aiDlState');if(d&&(d.total||d.done)){AV_AI.dl=d;if(AV_AI.downloading)avAiShow(AV_AI.last);}}catch(e){}
+  },1500);
   let r;try{r=await avNative('aiDownload');}catch(e){r={ok:false,err:String((e&&e.message)||e)};}
-  AV_AI.busy=false;if(dl)dl.disabled=false;
-  if(r&&r.ok){toast(en?'✓ Model downloaded.':'✓ Modelo descarregado.');return avAiTest();}
+  clearInterval(AV_AI.poll);AV_AI.downloading=false;
+  if(r&&r.ok){if(r.total)AV_AI.size=r.total;AV_AI.status='available';toast(avEn()?'✓ Model downloaded.':'✓ Modelo descarregado.');return avAiTest();}
   AV_AI.last={status:'downloadable',err:(en?'Download failed: ':'O download falhou: ')+((r&&r.err)||'')};avAiShow(AV_AI.last);
 }
 function avAiCopy(){
@@ -616,6 +657,8 @@ function avAppGen(){
   // cofre aberto: botão das definições rápidas, o que ficou à espera, índice do preenchimento, avisos
   avHook('unlock','after',()=>{
     avNative('appState',{unlocked:true}).catch(()=>{});
+    // Aurora com IA do telemóvel: saber já se o modelo está pronto (sem fazer pergunta nenhuma)
+    if(avNanoOn())setTimeout(()=>avAiStatus(true),4000);
     setTimeout(avAppPending,900);
     setTimeout(()=>avAfPush(true),2500);
     AV_AF.inboxPending=false;AV_AF.inboxDone=[];AV_AF.inboxSent='';

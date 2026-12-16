@@ -83,7 +83,7 @@ as versões novas e atualiza com um toque (o Android confirma que a assinatura �
 - **Compilar no computador:** `node scripts/build-android-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug`
   (precisa do Android SDK e do Java 21).
 
-O que o APK faz a mais do que a versão web (v13.0–13.5):
+O que o APK faz a mais do que a versão web (v13.0–13.6):
 
 | | Como funciona | Código |
 |---|---|---|
@@ -92,7 +92,7 @@ O que o APK faz a mais do que a versão web (v13.0–13.5):
 | **Atalhos no ícone** | Tocar e manter: gerar password, códigos 2FA, adicionar, procurar. | `res/xml/shortcuts.xml`, `Launch` |
 | **Partilhar → Aurora Vault** | Fotos e PDF vão para Documentos; texto vira uma nota (depois de desbloquear). | `ShareIn`, `avShareApply` |
 | **Botão «Bloquear»** | Nas definições rápidas (barra de cima): bloqueia o cofre num toque. | `LockTileService` |
-| **Teste da IA do telemóvel** | Definições → Sobre: pergunta ao Android se o Gemini Nano (a IA que corre dentro do telemóvel, sem internet) está disponível para o Aurora Vault, e faz-lhe uma pergunta fixa para medir o tempo e ver se percebe português. Nada do cofre é enviado. Quem descarrega o modelo é o Android (AICore). | `NanoProbe` (Kotlin, ML Kit GenAI) |
+| **Aurora com IA do telemóvel** | Definições → Sobre (desligada de início). Teste: pergunta ao Android se o Gemini Nano (a IA que corre dentro do telemóvel, sem internet) está disponível e faz-lhe uma pergunta fixa; o download do modelo (feito pelo Android/AICore) mostra o progresso em MB e avisa no fim. Ligada: quando a Aurora não percebe um pedido, o modelo escolhe uma de 17 ações (ver, abrir, procurar — nenhuma apaga, muda ou exporta) e a Aurora executa-a com os dados do cofre. Para o modelo só vai a frase escrita; a resposta só é aceite se a ação for da lista e o nome estiver escrito na frase. As estatísticas de uso que a biblioteca da Google enviaria estão desligadas no APK (o build falha se voltarem). | `NanoProbe` (Kotlin, ML Kit GenAI), `src/31-aurora-ia-telemovel.js` |
 
 Os testes do código Java correm na JVM (`android/app/src/test`, `./gradlew testDebugUnitTest`); o resto é testado no emulador
 (`tests/android/smoke.mjs`) e com a ponte simulada (`tests/app-android.spec.mjs`).

@@ -1816,7 +1816,8 @@ button[data-act="openAssetModal"][data-arg="warranty"]:not([data-arg2]),button[d
 .av-set-btn{flex-shrink:0;padding:8px 16px;font-size:.7rem}
 .av-ai-out{margin:4px 0 8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:.68rem;line-height:1.6;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
 .av-ai-btns{display:flex;flex-wrap:wrap;gap:8px}
-:is(.av-af-state,.av-af-more,.av-af-pick,.av-set-btn,.av-ai-out)[hidden]{display:none!important}
+:is(.av-af-state,.av-af-more,.av-af-pick,.av-set-btn,.av-ai-out,.av-set-row)[hidden]{display:none!important}
+.av-ai-btns+.av-set-row{margin-top:8px}
 body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tabs-wifi,body.av-simple .dash-cards,body.av-simple #dash-subs-section.av-empty{display:none!important}
 
 /* ══ v9.74 — apresentação animada da Aurora ══ */
