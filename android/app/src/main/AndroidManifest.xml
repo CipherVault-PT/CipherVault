@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Drive, verificação de passwords expostas e atualizações da app -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -26,6 +27,13 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
+
+        <!-- A biblioteca da IA do telemóvel (ML Kit) traz o envio de estatísticas de uso para a Google (datatransport).
+             Sem este serviço não há para onde enviar: os registos ficam por enviar e são apagados. A app não fala com
+             terceiros — o workflow android.yml falha se isto voltar a entrar no APK. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
 
         <activity
             android:name=".MainActivity"
