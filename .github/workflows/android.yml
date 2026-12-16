@@ -94,6 +94,19 @@ jobs:
         env:
           AV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug assembleRelease
+      - name: Permissões e bibliotecas do APK final (para rever o que cada biblioteca traz)
+        working-directory: android
+        run: |
+          M=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
+          {
+            echo "### Permissões do APK"; echo '```'
+            grep -o 'uses-permission[^>]*android:name="[^"]*"' "$M" | grep -o 'android:name="[^"]*"' | sort -u || true
+            echo '```'; echo "### Serviços, recetores e fornecedores das bibliotecas"; echo '```'
+            grep -oE '<(service|receiver|provider)[^>]*' "$M" | grep -o 'android:name="[^"]*"' | sort -u || true
+            echo '```'; echo "### Bibliotecas Google/Kotlin incluídas"; echo '```'
+            ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | grep -oE '(com\.google\.[a-z.]+|org\.jetbrains\.[a-z.]+|androidx\.[a-z.]+):[a-z0-9.-]+:[^ ]+' | sed 's/ *(.*//' | sort -u || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Juntar os APK
         env:
           VER: ${{ steps.ver.outputs.version }}

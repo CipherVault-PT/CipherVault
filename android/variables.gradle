@@ -17,4 +17,6 @@ ext {
     playServicesAuthVersion = '21.2.0'
     androidxAutofillVersion = '1.1.0'
     orgJsonVersion = '20240303'
+    mlkitGenaiPromptVersion = '1.0.0'
+    kotlinxCoroutinesVersion = '1.10.2'
 }
