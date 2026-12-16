@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.7';
+const APP_VERSION='13.8';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -9687,6 +9687,8 @@ const AUR_PHR=[
  [/\b(dame|damos)\b/g,' da '],[/\bmostrame\b/g,' mostra '],[/\bdizme\b/g,' diz '],[/\blembrame\b/g,' lembra '],
  [/\bo que (sabes|consegues|podes) fazer\b|\bo que fazes\b|\bcomo funcionas\b|\bwhat (can|do) you do\b|\bhow do you work\b|\bwhat are your commands\b/g,' ajuda '],
  [/\bbo(m|a) (dia|tarde|noite)\b|\bgood (morning|afternoon|evening|night)\b/g,' ola '],
+ // «onde guardei o contrato?» é procurar, não guardar outra vez
+ [/\bonde (e que )?(guardei|guardaste|guardamos|guardou|pus|meti|deixei|coloquei|arquivei)\b/g,' onde esta '],[/\bwhere (did|have) i (put|saved?|stored?|kept|left)\b/g,' where is '],
  [/\bcomo (esta|estao|anda|vai) (o|a) (meu |minha )?(cofre|vault)\b|\b(estado|situacao) do (meu )?cofre\b|\bhow(?: is| s) my vault( doing)?\b/g,' panorama '],
  [/\b(f2a|fa2|2 fa|2-fa|2af|dois fatores|2 fatores|duplo fator|two factor|two-factor|2 step|2-step|2step|two step|two-step|dois passos|mfa)\b/g,' 2fa '],
  [/\b(autenticacao|verificacao) (de |em )?2fa\b|\b2fa (authentication|verification)\b/g,' 2fa '],
@@ -13313,6 +13315,9 @@ aurIntent('docs.resumo',90,F=>{
   const docWord=/\b(documento|documentos|contrato|contratos|fatura|faturas|apolice|recibo|escritura|carta|regulamento|condicoes|pdf|document|contract|policy|invoice|terms)\b/.test(n);
   const named=F.cands.filter(e=>e.type==='doc'&&e.score>=0.5).map(e=>e.obj);
   if(!named.length&&!docWord&&!(AUR.last&&AUR.last.type==='doc'))return AUR_PASS;   // «resume o meu cofre» é outra coisa
+  // depois de abrir um documento, «resumo» sozinho continua a ser o do cofre; o do documento pede-se a apontar para ele
+  // («resume-o», «resume isso», «faz um resumo dele») ou pelo nome
+  if(!named.length&&!docWord&&(/\b(cofre|vault|situacao|panorama|geral|overview|status)\b/.test(n)||!/\b(isso|isto|esse|essa|este|esta|dele|dela|ele|ela|it|this|that)\b|\bresume o$|\bresumir o$/.test(n)))return AUR_PASS;
   if(named.length===1)return avDocSummary(named[0]);
   const all=avDocsWithText();
   let L=named.length?named:[];
