@@ -371,6 +371,8 @@ html.sk-new .subtab-btn.active{background:transparent;border-color:var(--sk-line
 
 /* Aurora AI: mantém o anel RGB, com um brilho mais contido e os cantos do estilo */
 html.sk-new .aur-ring{border-radius:calc(var(--sk-r2) + 2px)}
+/* a caixa de dentro acompanha os cantos do anel (com 14,5px fixos o gradiente engrossava nos cantos, sobretudo à esquerda) */
+html.sk-new .aur-ring>.aurora-in-box{border-radius:calc(var(--sk-r2) + 0.4px)}
 html.sk-new .aur-launch-in{border-radius:var(--sk-r2)}
 html.sk-new .aur-ring::before{inset:-2px 22px;filter:blur(16px)}
 html.sk-new .aur-launch-txt b{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:1.05rem;letter-spacing:0}

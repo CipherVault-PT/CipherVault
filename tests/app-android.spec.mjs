@@ -70,6 +70,7 @@ const fakeNative = () => {
     aiDlState: async () => N.dlState || { active: false, total: 0, done: 0 },
     // v13.6 — Aurora com IA do telemóvel: N.nano é a resposta do modelo (ou uma função da frase)
     aiTranslate: async o => (typeof N.nano === 'function' ? N.nano(o.text) : (N.nano || { answer: 'NENHUMA|' })),
+    aiChat: async o => (typeof N.chat === 'function' ? N.chat(o.text) : (N.chat || { answer: 'Olá! Tudo ótimo por aqui.' })),
   };
   // a pergunta «Queres avisos no telemóvel?» tem teste próprio; nos outros não aparece. O anúncio único do aspeto novo
   // também não (aparecia 1,8 s depois de abrir o cofre por cima das mensagens que os testes confirmam)
@@ -668,26 +669,66 @@ test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
     await expect(page.locator('#s-ainano-row')).toBeHidden();
   });
 
-  test('a IA percebe o que a Aurora não percebeu — e só recebe a frase', async ({ page }) => {
+  test('a IA lê primeiro e a Aurora executa — e só recebe a frase', async ({ page }) => {
     await page.addInitScript(() => { try { localStorage.setItem('av_aur_nano', '1'); } catch (e) {} });
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; window.__nat.nano = { answer: 'SEGURANCA|', ms: 700 }; });
+    await page.evaluate(() => {
+      window.__nat.ai = { status: 'available' };
+      window.__nat.nano = t => ({ answer: /caixa forte/.test(t) ? 'SEGURANCA|' : /gmail/.test(t) ? 'VER_PASSWORD|gmail' : /estado geral/.test(t) ? 'RESUMO|' : /gasolina/.test(t) ? 'GASTOS|' : 'NENHUMA|', ms: 700 });
+    });
     await page.evaluate(SEED);
     const r = await ask(page, 'a minha caixa forte está segura');
     expect(r.txt).toContain('✨ Percebi: «tenho passwords fracas»');
     expect(r.txt).toMatch(/password fraca[\s\S]*Santander/);
     expect(r.trace).toBe('nano:SEGURANCA>core:aurAudit');
+    const g = await ask(page, 'preciso de entrar no gmail');
+    expect(g.txt).toMatch(/Percebi: «password de gmail»[\s\S]*Gmail[\s\S]*eu@gmail\.com/);
     // para a IA foi só a frase escrita — nem nomes, nem utilizadores, nem passwords do cofre
-    expect(await calls(page, 'aiTranslate')).toEqual([{ text: 'a minha caixa forte está segura' }]);
-    // o que a Aurora já percebe não passa pela IA
-    await ask(page, 'password do gmail');
-    expect((await calls(page, 'aiTranslate')).length).toBe(1);
+    expect(await calls(page, 'aiTranslate')).toEqual([{ text: 'a minha caixa forte está segura' }, { text: 'preciso de entrar no gmail' }]);
     // ponto de situação vai direto ao do cofre
-    await page.evaluate(() => { window.__nat.nano = { answer: 'RESUMO|' }; });
     const s = await ask(page, 'blorp zzk estado geral');
-    expect(s.txt).toContain('Percebi');
     expect(s.trace).toBe('nano:RESUMO>core:direct');
+    // a ação da IA não bate certo com a frase (gasolina não são subscrições): responde a Aurora de sempre
+    const f = await ask(page, 'quanto gastei de gasolina');
+    expect(f.txt).not.toContain('Percebi');
+    expect(f.trace).not.toMatch(/^nano:/);
+  });
+
+  test('filtro: segredos, dados pessoais e pedidos que mudam dados nunca vão para a IA', async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('av_aur_nano', '1'); } catch (e) {} });
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; window.__nat.nano = { answer: 'AJUDA|' }; });
+    await page.evaluate(SEED);
+    for (const q of ['Aurora, regista este ID e pass: joao.silva@gmail.com Xk9#mP2qLz', 'a minha password é Qw3!rty9Zx', 'o meu nif é 123456789', 'apaga o gmail', 'muda a password do gmail', 'exporta o cofre', 'regista a password do spotify Ab12!cd34xy'])
+      await ask(page, q);
+    // resposta a uma pergunta da Aurora («Para que serviço?») também fica com a Aurora
+    await page.evaluate(() => { AUR.pending = null; });
+    await ask(page, 'regista este ID e pass: ana@mail.pt Kp9#mQ2zLx');
+    const svc = await page.evaluate(async () => { aurQuick('Netflix'); await new Promise(r => setTimeout(r, 40)); return document.getElementById('aurora-msgs').lastElementChild.innerText; });
+    expect(svc).toMatch(/Netflix[\s\S]*ana@mail\.pt[\s\S]*10 caracteres/);
+    expect((await calls(page, 'aiTranslate')).length).toBe(0);
+    const p = await page.evaluate(() => ['olá, tudo bem?', 'como está o meu cofre', 'password do gmail', 'xk9#mp2qlz', 'ligar 912345678', 'eu@mail.pt', 'abre o Peugeot 208'].map(aurNanoPrivate));
+    expect(p).toEqual([false, false, false, true, true, true, false]);
+  });
+
+  test('conversa simples com a IA (texto simples, sem marcas)', async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('av_aur_nano', '1'); } catch (e) {} });
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; window.__nat.nano = { answer: 'CONVERSA|' }; window.__nat.chat = { answer: 'Olá! Tudo ótimo por aqui <b>😊</b> **Em que posso ajudar?** https://exemplo.pt' }; });
+    await page.evaluate(SEED);
+    const c = await ask(page, 'olá, tudo bem?');
+    expect(c.trace).toBe('nano:CONVERSA');
+    expect(c.txt).toContain('Olá! Tudo ótimo por aqui <b>😊</b> Em que posso ajudar?');
+    expect(c.txt).not.toContain('https://');
+    expect(await page.evaluate(() => document.querySelector('#aurora-msgs .aurora-msg:last-child b'))).toBeNull();
+    expect(await calls(page, 'aiChat')).toEqual([{ text: 'olá, tudo bem?' }]);
+    // a IA não conseguiu responder: a Aurora cumprimenta como sempre
+    await page.evaluate(() => { window.__nat.chat = { err: 'GenAiException' }; });
+    const d = await ask(page, 'olá aurora');
+    expect(d.txt).toMatch(/Olá! Em que te posso ajudar/);
   });
 
   test('resposta inválida, nome inventado, ação perigosa ou erro: fica a resposta normal', async ({ page }) => {

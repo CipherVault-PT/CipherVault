@@ -281,7 +281,7 @@ function avNanoOn(){try{return localStorage.getItem('av_aur_nano')==='1';}catch(
 function avNanoSet(on){
   try{localStorage.setItem('av_aur_nano',on?'1':'0');}catch(e){}
   const en=avEn();
-  toast(on?(en?'✨ Aurora now uses the phone’s AI when she doesn’t understand.':'✨ A Aurora passa a usar a IA do telemóvel quando não perceber.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
+  toast(on?(en?'✨ Aurora now uses the phone’s AI to understand your requests.':'✨ A Aurora passa a usar a IA do telemóvel para perceber os teus pedidos.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
   avAiRender();
 }
 // estado do modelo sem fazer pergunta nenhuma (rápido); uma vez por sessão, ou quando se pede
@@ -304,8 +304,8 @@ function avAiRender(){
   s('s-ai-dl',en?'Download the model':'Descarregar o modelo');
   s('s-ai-copy',en?'Copy result':'Copiar resultado');
   s('s-ainano-lbl',en?'Aurora with the phone’s AI':'Aurora com IA do telemóvel');
-  s('s-ainano-desc',en?'When Aurora doesn’t understand a request, the phone’s AI helps her understand it. Only the sentence you type goes to the AI — never anything from your vault — and the answer always comes from your vault. The AI can’t delete or change anything.'
-    :'Quando a Aurora não percebe um pedido, a IA do telemóvel ajuda-a a perceber. Só a frase que escreves vai para a IA — nunca dados do cofre — e a resposta vem sempre do cofre. A IA não consegue apagar nem alterar nada.');
+  s('s-ainano-desc',en?'The phone’s AI reads your requests first (and chats with you) and Aurora answers with your vault’s data. Only the sentence you type goes to the AI — never anything from your vault, nor sentences with passwords, emails or numbers. The AI can’t delete or change anything.'
+    :'A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com passwords, emails ou números. A IA não consegue apagar nem alterar nada.');
   const on=avNanoOn(),a=document.getElementById('s-ainano-on'),b=document.getElementById('s-ainano-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',on);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!on);}

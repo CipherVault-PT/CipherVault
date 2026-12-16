@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.6';
+const APP_VERSION='13.7';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -9687,6 +9687,7 @@ const AUR_PHR=[
  [/\b(dame|damos)\b/g,' da '],[/\bmostrame\b/g,' mostra '],[/\bdizme\b/g,' diz '],[/\blembrame\b/g,' lembra '],
  [/\bo que (sabes|consegues|podes) fazer\b|\bo que fazes\b|\bcomo funcionas\b|\bwhat (can|do) you do\b|\bhow do you work\b|\bwhat are your commands\b/g,' ajuda '],
  [/\bbo(m|a) (dia|tarde|noite)\b|\bgood (morning|afternoon|evening|night)\b/g,' ola '],
+ [/\bcomo (esta|estao|anda|vai) (o|a) (meu |minha )?(cofre|vault)\b|\b(estado|situacao) do (meu )?cofre\b|\bhow(?: is| s) my vault( doing)?\b/g,' panorama '],
  [/\b(f2a|fa2|2 fa|2-fa|2af|dois fatores|2 fatores|duplo fator|two factor|two-factor|2 step|2-step|2step|two step|two-step|dois passos|mfa)\b/g,' 2fa '],
  [/\b(autenticacao|verificacao) (de |em )?2fa\b|\b2fa (authentication|verification)\b/g,' 2fa '],
  [/\b(password|palavra[ -]?passe|senha|chave) mestra\b|\bmaster (password|key|pass)\b/g,' passmestra '],
@@ -10001,7 +10002,9 @@ function aurHandles(e){
 /* ── frame: compreensão do pedido ── */
 const AUR_TYPE_DOM={vault:['D_PW','D_VAULT','D_EMAIL'],doc:['D_DOC'],bank:['D_BANK','D_CARD'],store:['D_STORE','D_CARD'],totp:['D_2FA','D_2FAW'],wifi:['D_WIFI'],note:['D_NOTE'],asset:['D_WARRANTY','D_VEHICLE','D_LICENSE','D_DATES','D_ASSETS'],sub:['D_SUBS','D_MONEY'],person:['D_INFO','D_FIELD'],theme:['D_THEME']};
 function aurFrame(raw){
-  const r=(raw||'').trim().replace(/^\s*aurora\s*[,:!\-]?\s+/i,'');
+  const r=(raw||'').trim().replace(/^\s*aurora\s*[,:!\-]?\s+/i,'')
+    // o nome dela no fim, depois de um cumprimento ou de uma vírgula, é chamamento («Olá aurora», «obrigado, aurora»), não um item
+    .replace(/(^|[,!]|\b(?:ol[aá]|oi|ei|hey|hi|hello|obrigad[oa]|thanks|thank you|bom dia|boa tarde|boa noite|good (?:morning|afternoon|evening)))\s*,?\s*aurora\s*[!.?]*\s*$/i,'$1').trim()||'ola';
   const n=aurCanon(r);
   const toks=n.split(' ').map(t=>t.replace(/^[.\-]+|[.\-]+$/g,'')).filter(Boolean);
   const E=aurIndex();
@@ -10533,17 +10536,37 @@ function aurAdd(F){
   if(c.has('D_PW')&&pk.one&&!hasCreds&&!/\b(adiciona|adicionar|cria|criar|regista|registar|insere|inserir|add|create|register|insert)\b/.test(F.n))return aurChangePwOn(pk.one.obj,F);
   return aurAddEntry(F);
 }
+// palavra com ar de password (letras com números ou símbolos, 6+); emails, sites e datas não contam
+function aurSecretTok(w){
+  w=String(w||'').replace(/^[("'«“]+|[)"'»”.,;:!?]+$/g,'');
+  if(w.length<6||/@/.test(w)||/^(?:https?:\/\/|www\.)/i.test(w)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}$/i.test(w))return false;
+  return /[A-Za-z]/.test(w)&&(/\d/.test(w)||/[!#$%^&*+=?_~|<>{}\[\]\\\/]/.test(w));
+}
+// «spotify Ab12!cd34xy» → nome «spotify», password «Ab12!cd34xy» (só quando o segredo vem depois do nome)
+function aurSplitSecret(name){
+  const ws=String(name||'').trim().split(/\s+/);
+  if(ws.length<2||!aurSecretTok(ws[ws.length-1]))return null;
+  return {name:ws.slice(0,-1).join(' '),pw:ws[ws.length-1].replace(/^[("'«“]+|[)"'»”.,;:]+$/g,'')};
+}
 function aurAddEntry(F){
-  const raw=F.raw;
+  const raw=F.raw.replace(/^\s*aurora\s*[,:!\-]?\s+/i,'');
   const email=(raw.match(/([\w.+-]+@[\w-]+\.[\w.-]+)/)||[])[1]||'';
-  let pm=raw.match(/\b(?:password|palavra[- ]?passe|senha|pass|pw)\s*(?:[:=]|é|e\s|is\s)?\s*([^\s,;]+)/i),pw='';
+  let pm=raw.match(/\b(?:password|palavra[- ]?passe|senha|pass|pw)\s*(?:[:=]|é|e\s|is\s)?\s*([^\s,;]+)/i),pw='',pwTok='';
   if(pm){const w=aurNorm(pm[1]);if(/^(forte|segura|aleatoria|nova|gerada|memoravel|facil|do|da|de|para|com|e|o|a|strong|secure|random|new|generated|memorable|easy|for|with|and|the|to|of)$/.test(w))pm=null;else pw=pm[1];}
+  // «regista este ID e pass: joao@gmail.com Xk9#…»: depois de «pass:» vem o ID (email) e só a seguir a password
+  if(pw&&email&&pw===email){const nx=raw.slice(raw.indexOf(email)+email.length).match(/^[\s,;]+([^\s,;]+)/);pw=nx?nx[1]:'';pwTok=pw;}
   const um=raw.match(/\b(?:utilizador|username|user|login|nome de utilizador)\s*(?:[:=]|é|e\s|is\s)?\s*([^\s,;]+)/i);
   let user=um?um[1]:'';if(!user&&email)user=email;
-  let rest=' '+raw+' ';[email,pm?pm[0]:'',um?um[0]:''].forEach(x=>{if(x)rest=rest.split(x).join(' ');});
+  let rest=' '+raw+' ';[email,pm?pm[0]:'',um?um[0]:'',pwTok,pw].forEach(x=>{if(x)rest=rest.split(x).join(' ');});
+  // «este ID e pass:» não é o nome do serviço
+  rest=rest.replace(/\b(?:este|esta|estes|estas|this|these|o|a|os|as|meu|minha|my)?\s*\b(?:id|ids|login|logins|dados|credenciais|credentials|details|conta|account)\b\s*(?:e|and|&)?\s*(?:a\s+)?(?:pass|password|senha|palavra[- ]?passe|pw)?\s*[:=]?/gi,' ');
   const kept=rest.split(/\s+/).filter(w=>{const nw=aurNorm(w).replace(/[^a-z0-9]/g,'');if(!nw)return false;if(AUR_STOP.has(nw))return false;const v=AUR_VOCAB[nw];if(v&&v.some(x=>x==='ADD'||x==='D_VAULT'||x==='D_PW'||x==='D_EMAIL'||x==='MOD_STRONG'||x==='GEN'))return false;if(/^(com|password|palavra|passe|senha|chave|nova|novo|conta|acesso|servico|site|app|with|and|new|account|service)$/.test(nw))return false;return true;});
   let name=kept.join(' ').replace(/^[,.;:\-]+|[,.;:\-]+$/g,'').trim();
-  if(!name&&email){const dm=email.split('@')[1].split('.')[0];name=aurCap(dm);}
+  if(pw&&name.indexOf(pw)>=0)name=name.split(pw).join(' ').replace(/\s+/g,' ').trim();
+  if(!pw){const sp=aurSplitSecret(name);if(sp){name=sp.name;pw=sp.pw;}}
+  // «regista este ID e pass: joao@gmail.com …»: o email é o ID, não o serviço — pergunta-se em vez de adivinhar
+  const idForm=/\b(?:id|ids|credenciais|credentials|login|dados)\b/i.test(raw);
+  if(!name&&email&&!idForm){const dm=email.split('@')[1].split('.')[0];name=aurCap(dm);}
   if(!name){AUR.pending={type:'askName',withText:(t)=>aurConfirmAdd({name:aurCap(t.trim()),user,pw})};return aurSay(aurL('Para que serviço é este acesso? (ex.: Netflix)','Which service is this account for? (e.g. Netflix)'));}
   name=name===name.toLowerCase()?aurCap(name):name;
   const dup=aurA(typeof vault!=='undefined'?vault:[]).find(v=>aurNorm(v.name)===aurNorm(name)&&(!user||aurNorm(v.user)===aurNorm(user)));
@@ -15330,16 +15353,19 @@ function aurrNote(raw,P){
 /* ── password / conta: confirma antes de criar (gera uma password forte se não vier nenhuma) ── */
 function aurrVault(raw,P){
   const {fields:f,head,n}=aurrFields('vault',raw,P.fold,P.from);if(!n)return null;
-  let name=f.name||'',url=f.url||'',user=f.user||'';
+  let name=f.name||'',url=f.url||'',user=f.user||'',pw=f.pw||'';
   if(!name&&head)name=head;
+  // «a password do spotify Ab12!cd34xy»: o segredo nunca fica no nome do serviço
+  if(!pw){const sp=aurSplitSecret(name);if(sp){name=sp.name;pw=sp.pw;}}
+  if(pw&&name.indexOf(pw)>=0)name=name.split(pw).join(' ').replace(/\s+/g,' ').trim();
   const dom=s=>(String(s).match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+)\.[a-z.]{2,}/i)||[])[1];
   if(name&&!url&&/^(?:https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(name)){url=name;name=aurCap(dom(name)||name);}
   if(!name&&url)name=aurCap(dom(url)||url);
   if(!name&&/@/.test(user)){const d=user.split('@')[1];name=aurCap((d||'').split('.')[0]);}
-  if(!name){AUR.pending={type:'askName',withText:t=>aurConfirmAdd({name:aurCap(t.trim()),user,pw:f.pw||'',url,notes:f.notes||''})};
+  if(!name){AUR.pending={type:'askName',withText:t=>aurConfirmAdd({name:aurCap(t.trim()),user,pw,url,notes:f.notes||''})};
     return aurSay(aurL('Para que serviço é este acesso? (ex.: Netflix)','Which service is this account for? (e.g. Netflix)'));}
   name=name===name.toLowerCase()?aurCap(name):name;
-  return aurConfirmAdd({name,user,pw:f.pw||'',url,notes:f.notes||''});
+  return aurConfirmAdd({name,user,pw,url,notes:f.notes||''});
 }
 
 /* ── código 2FA ── */
@@ -15721,7 +15747,7 @@ function avNanoOn(){try{return localStorage.getItem('av_aur_nano')==='1';}catch(
 function avNanoSet(on){
   try{localStorage.setItem('av_aur_nano',on?'1':'0');}catch(e){}
   const en=avEn();
-  toast(on?(en?'✨ Aurora now uses the phone’s AI when she doesn’t understand.':'✨ A Aurora passa a usar a IA do telemóvel quando não perceber.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
+  toast(on?(en?'✨ Aurora now uses the phone’s AI to understand your requests.':'✨ A Aurora passa a usar a IA do telemóvel para perceber os teus pedidos.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
   avAiRender();
 }
 // estado do modelo sem fazer pergunta nenhuma (rápido); uma vez por sessão, ou quando se pede
@@ -15744,8 +15770,8 @@ function avAiRender(){
   s('s-ai-dl',en?'Download the model':'Descarregar o modelo');
   s('s-ai-copy',en?'Copy result':'Copiar resultado');
   s('s-ainano-lbl',en?'Aurora with the phone’s AI':'Aurora com IA do telemóvel');
-  s('s-ainano-desc',en?'When Aurora doesn’t understand a request, the phone’s AI helps her understand it. Only the sentence you type goes to the AI — never anything from your vault — and the answer always comes from your vault. The AI can’t delete or change anything.'
-    :'Quando a Aurora não percebe um pedido, a IA do telemóvel ajuda-a a perceber. Só a frase que escreves vai para a IA — nunca dados do cofre — e a resposta vem sempre do cofre. A IA não consegue apagar nem alterar nada.');
+  s('s-ainano-desc',en?'The phone’s AI reads your requests first (and chats with you) and Aurora answers with your vault’s data. Only the sentence you type goes to the AI — never anything from your vault, nor sentences with passwords, emails or numbers. The AI can’t delete or change anything.'
+    :'A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com passwords, emails ou números. A IA não consegue apagar nem alterar nada.');
   const on=avNanoOn(),a=document.getElementById('s-ainano-on'),b=document.getElementById('s-ainano-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',on);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!on);}
@@ -16182,36 +16208,42 @@ function avAppGen(){
   if(document.body)barStyle();
 })();
 /* ═══════════ AURORA + IA DO TELEMÓVEL (Gemini Nano, corre no aparelho) ═══════════
-   Só no APK, com «Aurora com IA do telemóvel» ligado (Definições → Sobre). A Aurora responde primeiro, como sempre;
-   quando não percebe o pedido (nada encontrado, pedido vago, «querias dizer…?»), a IA do telemóvel traduz a frase numa
-   das ações de AUR_NANO_ACTS e a Aurora executa essa ação com os dados do cofre.
-   Regras: para a IA só vai a frase escrita (nunca dados do cofre); a resposta só é aceite se for uma ação da lista e o
-   item estiver escrito na própria frase; nenhuma ação da lista apaga, muda ou exporta dados (e a frase final é
-   verificada outra vez). Se algo falhar, aparece a resposta normal da Aurora. */
+   Só no APK, com «Aurora com IA do telemóvel» ligado (Definições → Sobre).
+   1. Filtro: frases com ar de segredo (password, email, número longo), pedidos que mudam dados (registar, mudar,
+      apagar, exportar…) e respostas a uma pergunta da Aurora vão só para a Aurora — nunca para a IA.
+   2. Nas outras, a IA lê a frase primeiro e escolhe uma ação de AUR_NANO_ACTS; a Aurora confere-a com o que ela própria
+      percebeu da frase e executa-a com os dados do cofre. CONVERSA («olá, tudo bem?») tem resposta da IA, em texto simples.
+   3. Se a IA não souber, falhar ou a ação não bater certo, responde a Aurora normal.
+   Para a IA só vai a frase escrita (nunca dados do cofre, nem as respostas da Aurora); a resposta só é aceite se for uma
+   ação da lista e o item estiver escrito na própria frase; nenhuma ação apaga, muda ou exporta dados. */
 const AUR_NANO={busy:false,depth:0,last:null,hinted:false,seq:0};
 const AUR_NANO_WEAK=new Set(['vague','find:near','find:none','suggest']);
-// conceitos que mudam dados: uma frase vinda da IA nunca os pode ter
+// conceitos que mudam dados: frases com eles não vão para a IA, e uma frase vinda da IA nunca os pode ter
 const AUR_NANO_UNSAFE=['ADD','CHANGE','DELETE','ARCHIVE','RESTORE','EMPTY','APPLY','ON','OFF','SCHEDULE','EXPORT','SYNC','SAVE'];
+// dom: domínios da Aurora compatíveis com a ação (se a frase tiver outro domínio, a Aurora é que sabe); sem dom: qualquer
 const AUR_NANO_ACTS={
-  VER_PASSWORD:{need:1,pt:i=>'password de '+i,en:i=>'password for '+i},
-  CODIGO_2FA:{pt:i=>i?'codigo 2fa do '+i:'codigos 2fa',en:i=>i?'2fa code for '+i:'2fa codes'},
+  VER_PASSWORD:{need:1,dom:['D_PW','D_EMAIL'],pt:i=>'password de '+i,en:i=>'password for '+i},
+  CODIGO_2FA:{dom:['D_2FA','D_2FAW','D_PW'],pt:i=>i?'codigo 2fa do '+i:'codigos 2fa',en:i=>i?'2fa code for '+i:'2fa codes'},
   ABRIR:{need:1,pt:i=>'abre '+i,en:i=>'open '+i},
   PROCURAR:{need:1,pt:i=>'procura '+i,en:i=>'search '+i},
-  SUBSCRICOES:{pt:()=>'subscrições',en:()=>'subscriptions'},
-  GASTOS:{pt:()=>'quanto pago de subscrições',en:()=>'how much do i spend on subscriptions'},
-  EXPIRA:{pt:()=>'o que expira nos proximos 3 meses',en:()=>'what expires in the next 3 months'},
+  SUBSCRICOES:{dom:['D_SUBS','D_MONEY'],pt:()=>'subscrições',en:()=>'subscriptions'},
+  GASTOS:{dom:['D_SUBS','D_MONEY'],pt:()=>'quanto pago de subscrições',en:()=>'how much do i spend on subscriptions'},
+  EXPIRA:{dom:['D_EXPIRY','D_DOC','D_CARD','D_BANK','D_SUBS','D_WARRANTY','D_LICENSE','D_VEHICLE','D_DATES','D_ASSETS','D_CAL'],pt:()=>'o que expira nos proximos 3 meses',en:()=>'what expires in the next 3 months'},
   // «resumo» logo a seguir a abrir um documento seria o resumo desse documento: aqui vai direto ao do cofre
-  RESUMO:{pt:()=>'ponto de situação do cofre',en:()=>'vault status overview',run:()=>aurSummary()},
-  SEGURANCA:{pt:()=>'tenho passwords fracas',en:()=>'any weak passwords'},
-  GERAR_PASSWORD:{pt:()=>'gera uma password forte',en:()=>'generate a strong password'},
-  CARTOES:{pt:()=>'que cartoes tenho',en:()=>'what cards do i have'},
-  DOCUMENTOS:{pt:()=>'mostra os documentos',en:()=>'show my documents'},
-  NOTAS:{pt:()=>'mostra as minhas notas',en:()=>'show my notes'},
-  WIFI:{pt:i=>i?'password do wifi '+i:'redes wifi',en:i=>i?'wifi password for '+i:'wifi networks'},
-  DADO_PESSOAL:{need:1,pt:i=>'qual o meu '+i,en:i=>'what is my '+i},
-  CALENDARIO:{pt:()=>'o que tenho esta semana',en:()=>'what do i have this week'},
-  AJUDA:{pt:()=>'ajuda',en:()=>'help'}
+  RESUMO:{dom:['D_SUMMARY'],pt:()=>'ponto de situação do cofre',en:()=>'vault status overview',run:()=>aurSummary()},
+  SEGURANCA:{dom:['D_SEC','D_AUDIT','D_PW','D_MASTER'],pt:()=>'tenho passwords fracas',en:()=>'any weak passwords'},
+  GERAR_PASSWORD:{dom:['D_PW'],pt:()=>'gera uma password forte',en:()=>'generate a strong password'},
+  CARTOES:{dom:['D_CARD','D_BANK','D_STORE'],pt:()=>'que cartoes tenho',en:()=>'what cards do i have'},
+  DOCUMENTOS:{dom:['D_DOC'],pt:()=>'mostra os documentos',en:()=>'show my documents'},
+  NOTAS:{dom:['D_NOTE'],pt:()=>'mostra as minhas notas',en:()=>'show my notes'},
+  WIFI:{dom:['D_WIFI','D_PW'],pt:i=>i?'password do wifi '+i:'redes wifi',en:i=>i?'wifi password for '+i:'wifi networks'},
+  DADO_PESSOAL:{need:1,dom:['D_INFO','D_FIELD'],pt:i=>'qual o meu '+i,en:i=>'what is my '+i},
+  CALENDARIO:{dom:['D_CAL','D_DATES'],pt:()=>'o que tenho esta semana',en:()=>'what do i have this week'},
+  AJUDA:{pt:()=>'ajuda',en:()=>'help'},
+  CONVERSA:{chat:1,dom:[],pt:()=>'conversa',en:()=>'chat'}
 };
+// domínios que não decidem nada sozinhos (aparecem em quase todas as frases)
+const AUR_NANO_ANYDOM=new Set(['D_VAULT','D_SETTINGS']);
 
 // «AÇÃO|ITEM» → {id,item}, ou null. O item tem de estar escrito no pedido: a IA não inventa nomes nem acrescenta ordens.
 function aurNanoParse(ans,raw){
@@ -16234,11 +16266,25 @@ function aurNanoParse(ans,raw){
 }
 function aurNanoPhrase(act,lang){const a=AUR_NANO_ACTS[act.id];return a?a[lang==='en'?'en':'pt'](act.item):'';}
 function aurNanoUnsafe(phrase){try{const F=aurFrame(phrase);return AUR_NANO_UNSAFE.some(k=>F.c.has(k));}catch(e){return true;}}
+// frase que não pode ir para a IA: segredos, emails, números longos, ou pedidos que mudam dados
+function aurNanoPrivate(raw){
+  const t=String(raw||'');
+  if(/[\w.+-]+@[\w-]+\.[\w.-]+/.test(t))return true;
+  if((t.match(/\d/g)||[]).length>=7)return true;
+  if(t.split(/\s+/).some(aurSecretTok))return true;
+  return aurNanoUnsafe(t);
+}
+// a ação da IA bate certo com o que a Aurora percebeu? (ex.: «quanto gastei de gasolina» não são subscrições)
+function aurNanoFits(act,raw){
+  const a=AUR_NANO_ACTS[act.id];if(!a||!a.dom)return true;
+  let F;try{F=aurFrame(raw);}catch(e){return true;}
+  return [...F.c].filter(k=>k.indexOf('D_')===0&&!AUR_NANO_ANYDOM.has(k)).every(k=>a.dom.includes(k));
+}
 function aurNanoCan(raw){
   if(typeof avIsApp!=='function'||!avIsApp()||typeof avNanoOn!=='function'||!avNanoOn())return false;
   if(typeof AV_AI!=='undefined'&&AV_AI.status&&AV_AI.status!=='available')return false;
-  if(AUR_NANO.busy||AUR_NANO.depth)return false;
-  const t=String(raw||'').trim();return t.length>=3&&t.length<=300;
+  if(AUR_NANO.busy||AUR_NANO.depth||AUR.pending)return false;
+  const t=String(raw||'').trim();return t.length>=2&&t.length<=300;
 }
 // corre fn guardando o que a Aurora diria, para decidir depois se aparece
 function aurNanoCapture(fn){
@@ -16254,39 +16300,49 @@ function aurNanoHint(){
   aurSay('<span class="a-dim">💡 '+aurL('Neste telemóvel posso usar a IA do próprio aparelho para perceber melhor pedidos como este — sem enviar nada do cofre.','On this phone I can use the device’s own AI to understand requests like this one better — without sending anything from your vault.')+'</span>',
     [{label:aurL('Ligar em Definições','Turn on in Settings'),fn:()=>{aurClose();if(typeof openSettings==='function'){openSettings();switchSettingsTab('sobre');}}}]);
 }
-function aurNanoAsk(raw,first){
+// texto da IA numa conversa: só texto simples, curto, sem marcas
+function aurNanoChatText(s){
+  return String(s||'').replace(/^\s*(?:aurora|resposta|answer)\s*:\s*/i,'').replace(/[*_`]+/g,'').replace(/^[ \t]*[#>]+[ \t]*/gm,'').replace(/https?:\/\/\S+/g,'').replace(/\s+\n/g,'\n').trim().slice(0,320);
+}
+function aurNanoAsk(raw){
   AUR_NANO.busy=true;
   const my=AUR_NANO.seq,lang=AUR.lang,typing=AUR.out('<span class="a-typing"><i></i><i></i><i></i></span>','ai typing');
   const done=()=>{AUR_NANO.busy=false;if(typing&&typing.remove)typing.remove();};
+  // a Aurora de sempre (sem IA)
+  const plain=()=>{AUR.lang=lang;AUR_NANO.depth++;try{return aurCoreBase(raw);}finally{AUR_NANO.depth--;}};
   return avNative('aiTranslate',{text:String(raw).slice(0,300)}).then(r=>{
-    done();
-    // entretanto já se pediu outra coisa: esta resposta ficaria fora de ordem
-    if(my!==AUR_NANO.seq)return true;
+    if(my!==AUR_NANO.seq){done();return true;}   // entretanto já se pediu outra coisa
     const act=r&&!r.err?aurNanoParse(r.answer,raw):null;
     AUR_NANO.last={raw,answer:r&&r.answer,err:r&&r.err,ms:r&&r.ms,act};
-    if(!act){AUR.trace=first.trace;return first.flush();}
-    AUR.lang=lang;
+    if(!act||!aurNanoFits(act,raw)){done();return plain();}
+    const A=AUR_NANO_ACTS[act.id];
+    if(A.chat)return avNative('aiChat',{text:String(raw).slice(0,300)}).then(c=>{
+      done();if(my!==AUR_NANO.seq)return true;
+      const txt=c&&!c.err?aurNanoChatText(c.answer):'';
+      if(!txt)return plain();
+      AUR.lang=lang;AUR.trace='nano:CONVERSA';
+      return aurSay(aurEsc(txt));
+    },()=>{done();return my===AUR_NANO.seq?plain():true;});
+    done();
     const phrase=aurNanoPhrase(act,lang);
-    if(!phrase||aurNanoUnsafe(phrase)){AUR.trace=first.trace;return first.flush();}
-    AUR_NANO.depth++;
-    const run=AUR_NANO_ACTS[act.id].run;
-    let second;try{second=aurNanoCapture(()=>{if(run){AUR.trace='core:direct';return run();}return aurCoreBase(phrase);});}finally{AUR_NANO.depth--;}
-    // nem assim percebeu: fica a resposta original
-    if(AUR_NANO_WEAK.has(second.trace)){AUR.trace=first.trace;return first.flush();}
+    if(!phrase||aurNanoUnsafe(phrase))return plain();
+    AUR.lang=lang;AUR_NANO.depth++;
+    let second;try{second=aurNanoCapture(()=>{if(A.run){AUR.trace='core:direct';return A.run();}return aurCoreBase(phrase);});}finally{AUR_NANO.depth--;}
+    // a ação da IA não deu em nada: a Aurora tenta com a frase original
+    if(AUR_NANO_WEAK.has(second.trace))return plain();
     AUR.lang=lang;
     aurSay('<span class="a-dim">✨ '+aurL('Percebi: «','I understood: «')+aurEsc(phrase)+'»</span>');
     AUR.trace='nano:'+act.id+'>'+second.trace;
     return second.flush();
-  },()=>{done();AUR_NANO.last={raw,err:'bridge'};if(my!==AUR_NANO.seq)return true;AUR.trace=first.trace;return first.flush();});
+  },()=>{done();AUR_NANO.last={raw,err:'bridge'};return my===AUR_NANO.seq?plain():true;});
 }
-// a Aurora de sempre continua a ser aurCoreBase; aurCore passa a ver o resultado antes de o mostrar
+// a Aurora de sempre continua a ser aurCoreBase; com a opção ligada, a IA lê primeiro (fora as frases privadas)
 const aurCoreBase=aurCore;
 aurCore=function(raw){
   if(AUR_NANO.depth)return aurCoreBase(raw);
   AUR_NANO.seq++;
-  const first=aurNanoCapture(()=>aurCoreBase(raw));
-  if(!AUR_NANO_WEAK.has(first.trace))return first.flush();
-  if(aurNanoCan(raw)){aurNanoAsk(raw,first);return true;}
-  first.flush();aurNanoHint();
-  return first.r;
+  if(aurNanoCan(raw)&&!aurNanoPrivate(raw)){aurNanoAsk(raw);return true;}
+  const r=aurCoreBase(raw);
+  if(AUR_NANO_WEAK.has(AUR.trace))aurNanoHint();
+  return r;
 };

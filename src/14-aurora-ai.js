@@ -33,6 +33,7 @@ const AUR_PHR=[
  [/\b(dame|damos)\b/g,' da '],[/\bmostrame\b/g,' mostra '],[/\bdizme\b/g,' diz '],[/\blembrame\b/g,' lembra '],
  [/\bo que (sabes|consegues|podes) fazer\b|\bo que fazes\b|\bcomo funcionas\b|\bwhat (can|do) you do\b|\bhow do you work\b|\bwhat are your commands\b/g,' ajuda '],
  [/\bbo(m|a) (dia|tarde|noite)\b|\bgood (morning|afternoon|evening|night)\b/g,' ola '],
+ [/\bcomo (esta|estao|anda|vai) (o|a) (meu |minha )?(cofre|vault)\b|\b(estado|situacao) do (meu )?cofre\b|\bhow(?: is| s) my vault( doing)?\b/g,' panorama '],
  [/\b(f2a|fa2|2 fa|2-fa|2af|dois fatores|2 fatores|duplo fator|two factor|two-factor|2 step|2-step|2step|two step|two-step|dois passos|mfa)\b/g,' 2fa '],
  [/\b(autenticacao|verificacao) (de |em )?2fa\b|\b2fa (authentication|verification)\b/g,' 2fa '],
  [/\b(password|palavra[ -]?passe|senha|chave) mestra\b|\bmaster (password|key|pass)\b/g,' passmestra '],
@@ -347,7 +348,9 @@ function aurHandles(e){
 /* ── frame: compreensão do pedido ── */
 const AUR_TYPE_DOM={vault:['D_PW','D_VAULT','D_EMAIL'],doc:['D_DOC'],bank:['D_BANK','D_CARD'],store:['D_STORE','D_CARD'],totp:['D_2FA','D_2FAW'],wifi:['D_WIFI'],note:['D_NOTE'],asset:['D_WARRANTY','D_VEHICLE','D_LICENSE','D_DATES','D_ASSETS'],sub:['D_SUBS','D_MONEY'],person:['D_INFO','D_FIELD'],theme:['D_THEME']};
 function aurFrame(raw){
-  const r=(raw||'').trim().replace(/^\s*aurora\s*[,:!\-]?\s+/i,'');
+  const r=(raw||'').trim().replace(/^\s*aurora\s*[,:!\-]?\s+/i,'')
+    // o nome dela no fim, depois de um cumprimento ou de uma vírgula, é chamamento («Olá aurora», «obrigado, aurora»), não um item
+    .replace(/(^|[,!]|\b(?:ol[aá]|oi|ei|hey|hi|hello|obrigad[oa]|thanks|thank you|bom dia|boa tarde|boa noite|good (?:morning|afternoon|evening)))\s*,?\s*aurora\s*[!.?]*\s*$/i,'$1').trim()||'ola';
   const n=aurCanon(r);
   const toks=n.split(' ').map(t=>t.replace(/^[.\-]+|[.\-]+$/g,'')).filter(Boolean);
   const E=aurIndex();
@@ -879,17 +882,37 @@ function aurAdd(F){
   if(c.has('D_PW')&&pk.one&&!hasCreds&&!/\b(adiciona|adicionar|cria|criar|regista|registar|insere|inserir|add|create|register|insert)\b/.test(F.n))return aurChangePwOn(pk.one.obj,F);
   return aurAddEntry(F);
 }
+// palavra com ar de password (letras com números ou símbolos, 6+); emails, sites e datas não contam
+function aurSecretTok(w){
+  w=String(w||'').replace(/^[("'«“]+|[)"'»”.,;:!?]+$/g,'');
+  if(w.length<6||/@/.test(w)||/^(?:https?:\/\/|www\.)/i.test(w)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}$/i.test(w))return false;
+  return /[A-Za-z]/.test(w)&&(/\d/.test(w)||/[!#$%^&*+=?_~|<>{}\[\]\\\/]/.test(w));
+}
+// «spotify Ab12!cd34xy» → nome «spotify», password «Ab12!cd34xy» (só quando o segredo vem depois do nome)
+function aurSplitSecret(name){
+  const ws=String(name||'').trim().split(/\s+/);
+  if(ws.length<2||!aurSecretTok(ws[ws.length-1]))return null;
+  return {name:ws.slice(0,-1).join(' '),pw:ws[ws.length-1].replace(/^[("'«“]+|[)"'»”.,;:]+$/g,'')};
+}
 function aurAddEntry(F){
-  const raw=F.raw;
+  const raw=F.raw.replace(/^\s*aurora\s*[,:!\-]?\s+/i,'');
   const email=(raw.match(/([\w.+-]+@[\w-]+\.[\w.-]+)/)||[])[1]||'';
-  let pm=raw.match(/\b(?:password|palavra[- ]?passe|senha|pass|pw)\s*(?:[:=]|é|e\s|is\s)?\s*([^\s,;]+)/i),pw='';
+  let pm=raw.match(/\b(?:password|palavra[- ]?passe|senha|pass|pw)\s*(?:[:=]|é|e\s|is\s)?\s*([^\s,;]+)/i),pw='',pwTok='';
   if(pm){const w=aurNorm(pm[1]);if(/^(forte|segura|aleatoria|nova|gerada|memoravel|facil|do|da|de|para|com|e|o|a|strong|secure|random|new|generated|memorable|easy|for|with|and|the|to|of)$/.test(w))pm=null;else pw=pm[1];}
+  // «regista este ID e pass: joao@gmail.com Xk9#…»: depois de «pass:» vem o ID (email) e só a seguir a password
+  if(pw&&email&&pw===email){const nx=raw.slice(raw.indexOf(email)+email.length).match(/^[\s,;]+([^\s,;]+)/);pw=nx?nx[1]:'';pwTok=pw;}
   const um=raw.match(/\b(?:utilizador|username|user|login|nome de utilizador)\s*(?:[:=]|é|e\s|is\s)?\s*([^\s,;]+)/i);
   let user=um?um[1]:'';if(!user&&email)user=email;
-  let rest=' '+raw+' ';[email,pm?pm[0]:'',um?um[0]:''].forEach(x=>{if(x)rest=rest.split(x).join(' ');});
+  let rest=' '+raw+' ';[email,pm?pm[0]:'',um?um[0]:'',pwTok,pw].forEach(x=>{if(x)rest=rest.split(x).join(' ');});
+  // «este ID e pass:» não é o nome do serviço
+  rest=rest.replace(/\b(?:este|esta|estes|estas|this|these|o|a|os|as|meu|minha|my)?\s*\b(?:id|ids|login|logins|dados|credenciais|credentials|details|conta|account)\b\s*(?:e|and|&)?\s*(?:a\s+)?(?:pass|password|senha|palavra[- ]?passe|pw)?\s*[:=]?/gi,' ');
   const kept=rest.split(/\s+/).filter(w=>{const nw=aurNorm(w).replace(/[^a-z0-9]/g,'');if(!nw)return false;if(AUR_STOP.has(nw))return false;const v=AUR_VOCAB[nw];if(v&&v.some(x=>x==='ADD'||x==='D_VAULT'||x==='D_PW'||x==='D_EMAIL'||x==='MOD_STRONG'||x==='GEN'))return false;if(/^(com|password|palavra|passe|senha|chave|nova|novo|conta|acesso|servico|site|app|with|and|new|account|service)$/.test(nw))return false;return true;});
   let name=kept.join(' ').replace(/^[,.;:\-]+|[,.;:\-]+$/g,'').trim();
-  if(!name&&email){const dm=email.split('@')[1].split('.')[0];name=aurCap(dm);}
+  if(pw&&name.indexOf(pw)>=0)name=name.split(pw).join(' ').replace(/\s+/g,' ').trim();
+  if(!pw){const sp=aurSplitSecret(name);if(sp){name=sp.name;pw=sp.pw;}}
+  // «regista este ID e pass: joao@gmail.com …»: o email é o ID, não o serviço — pergunta-se em vez de adivinhar
+  const idForm=/\b(?:id|ids|credenciais|credentials|login|dados)\b/i.test(raw);
+  if(!name&&email&&!idForm){const dm=email.split('@')[1].split('.')[0];name=aurCap(dm);}
   if(!name){AUR.pending={type:'askName',withText:(t)=>aurConfirmAdd({name:aurCap(t.trim()),user,pw})};return aurSay(aurL('Para que serviço é este acesso? (ex.: Netflix)','Which service is this account for? (e.g. Netflix)'));}
   name=name===name.toLowerCase()?aurCap(name):name;
   const dup=aurA(typeof vault!=='undefined'?vault:[]).find(v=>aurNorm(v.name)===aurNorm(name)&&(!user||aurNorm(v.user)===aurNorm(user)));
