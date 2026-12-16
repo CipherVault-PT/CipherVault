@@ -110,7 +110,8 @@ const ROUTES = [
   ["codigos de autenticacao", "core:aur2fa"],
   ["adiciona um codigo 2fa", "core:aur2fa"],
   ["abre a nota do jantar", "core:aurOpenEnt"],
-  ["qual é o código do portão", "core:aur2fa"],
+  // «código» faz parte do nome da nota: vai direto à nota, sem passar pelo 2FA (a resposta é a mesma: abre a nota)
+  ["qual é o código do portão", "core:aurOpenEnt"],
   ["mostra as minhas notas", "core:aurGoTab"],
   ["cria uma nota a dizer comprar pão", "notas.rapida"],
   ["escreve uma nota: ligar ao canalizador", "notas.rapida"],
