@@ -58,6 +58,7 @@ object NanoProbe {
         "DADO_PESSOAL - NIF, número de utente, IBAN, cartão de cidadão ou outro dado pessoal\n" +
         "CALENDARIO - eventos e datas marcadas\n" +
         "AJUDA - o que a Aurora sabe fazer\n" +
+        "CONVERSA - cumprimento, agradecimento ou conversa sem pedido ao cofre\n" +
         "NENHUMA - nenhuma das anteriores\n" +
         "Exemplos:\n" +
         "\"preciso de entrar no netflix\" -> VER_PASSWORD|netflix\n" +
@@ -68,8 +69,20 @@ object NanoProbe {
         "\"qual é a net cá de casa\" -> WIFI|casa\n" +
         "\"qual o meu nif\" -> DADO_PESSOAL|nif\n" +
         "\"mostra o contrato da casa\" -> ABRIR|contrato da casa\n" +
+        "\"como está o meu cofre?\" -> RESUMO|\n" +
+        "\"olá, tudo bem?\" -> CONVERSA|\n" +
+        "\"olá aurora\" -> CONVERSA|\n" +
         "\"que horas são\" -> NENHUMA|\n" +
         "Pedido: \"%s\"\n"
+
+    /** Conversa simples (só quando a ação é CONVERSA): o modelo não vê o cofre e foi instruído a não inventar dados. */
+    const val CHAT = "És a Aurora, a assistente simpática do Aurora Vault, um cofre de passwords que funciona sem internet.\n" +
+        "Responde à mensagem com uma ou duas frases curtas e calorosas, em português de Portugal (ou em inglês, se a mensagem for em inglês).\n" +
+        "Não tens acesso ao cofre: nunca inventes passwords, contas, datas, valores ou números.\n" +
+        "Se a pessoa quiser algo do cofre, diz-lhe para o pedir diretamente, por exemplo «password do gmail» ou «o que expira».\n" +
+        "Nunca peças passwords, códigos ou dados pessoais. Sem listas, sem links.\n" +
+        "Mensagem: \"%s\"\n" +
+        "Resposta:"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -98,6 +111,11 @@ object NanoProbe {
     }
 
     @JvmStatic
+    fun chat(text: String, cb: Done) {
+        scope.launch { cb.done(runGenerate(CHAT, text, 0.6f, 40, 90)) }
+    }
+
+    @JvmStatic
     fun dlState(): JSONObject = JSONObject().put("active", dlActive).put("total", dlTotal).put("done", dlDone)
 
     /** A frase vai sozinha para o modelo: sem aspas nem mudanças de linha (não pode sair do campo «Pedido»). */
@@ -107,19 +125,25 @@ object NanoProbe {
     private suspend fun client(): GenerativeModel = sharedLock.withLock { shared ?: Generation.getClient().also { shared = it } }
 
     private suspend fun runTranslate(text: String): JSONObject {
+        if (cleanRequest(text).isEmpty()) return JSONObject().put("answer", "NENHUMA|")
+        return runGenerate(TRANSLATE, text, 0f, 1, 40)
+    }
+
+    /** O modelo responde a [template] com a frase limpa no lugar de %s; nada mais lhe é enviado. */
+    private suspend fun runGenerate(template: String, text: String, temp: Float, k: Int, maxTokens: Int): JSONObject {
         val r = JSONObject()
         val clean = cleanRequest(text)
-        if (clean.isEmpty()) return r.put("answer", "NENHUMA|")
+        if (clean.isEmpty()) return r.put("err", "empty")
         try {
             val model = client()
-            val prompt = TRANSLATE.replace("%s", clean)
+            val prompt = template.replace("%s", clean)
             val t0 = System.nanoTime()
             val res = withTimeout(15_000L) {
                 try {
                     model.generateContent(generateContentRequest(TextPart(prompt)) {
-                        temperature = 0f
-                        topK = 1
-                        maxOutputTokens = 40
+                        temperature = temp
+                        topK = k
+                        maxOutputTokens = maxTokens
                     })
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
@@ -127,7 +151,7 @@ object NanoProbe {
                 }
             }
             r.put("ms", (System.nanoTime() - t0) / 1_000_000L)
-            r.put("answer", res.candidates.firstOrNull()?.text.orEmpty().trim().take(200))
+            r.put("answer", res.candidates.firstOrNull()?.text.orEmpty().trim().take(400))
         } catch (t: Throwable) {
             r.put("err", err(t))
         }

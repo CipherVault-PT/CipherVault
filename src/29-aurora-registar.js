@@ -95,16 +95,19 @@ function aurrNote(raw,P){
 /* ── password / conta: confirma antes de criar (gera uma password forte se não vier nenhuma) ── */
 function aurrVault(raw,P){
   const {fields:f,head,n}=aurrFields('vault',raw,P.fold,P.from);if(!n)return null;
-  let name=f.name||'',url=f.url||'',user=f.user||'';
+  let name=f.name||'',url=f.url||'',user=f.user||'',pw=f.pw||'';
   if(!name&&head)name=head;
+  // «a password do spotify Ab12!cd34xy»: o segredo nunca fica no nome do serviço
+  if(!pw){const sp=aurSplitSecret(name);if(sp){name=sp.name;pw=sp.pw;}}
+  if(pw&&name.indexOf(pw)>=0)name=name.split(pw).join(' ').replace(/\s+/g,' ').trim();
   const dom=s=>(String(s).match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+)\.[a-z.]{2,}/i)||[])[1];
   if(name&&!url&&/^(?:https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(name)){url=name;name=aurCap(dom(name)||name);}
   if(!name&&url)name=aurCap(dom(url)||url);
   if(!name&&/@/.test(user)){const d=user.split('@')[1];name=aurCap((d||'').split('.')[0]);}
-  if(!name){AUR.pending={type:'askName',withText:t=>aurConfirmAdd({name:aurCap(t.trim()),user,pw:f.pw||'',url,notes:f.notes||''})};
+  if(!name){AUR.pending={type:'askName',withText:t=>aurConfirmAdd({name:aurCap(t.trim()),user,pw,url,notes:f.notes||''})};
     return aurSay(aurL('Para que serviço é este acesso? (ex.: Netflix)','Which service is this account for? (e.g. Netflix)'));}
   name=name===name.toLowerCase()?aurCap(name):name;
-  return aurConfirmAdd({name,user,pw:f.pw||'',url,notes:f.notes||''});
+  return aurConfirmAdd({name,user,pw,url,notes:f.notes||''});
 }
 
 /* ── código 2FA ── */

@@ -27,8 +27,17 @@ public class NanoLogicTest {
         for (String bad : new String[] {"APAGAR", "ELIMINAR", "ALTERAR", "MUDAR", "EXPORTAR", "PARTILHAR", "DELETE", "EXPORT"})
             assertFalse("ação proibida na lista: " + bad, t.toUpperCase().contains(bad));
         for (String ok : new String[] {"VER_PASSWORD", "CODIGO_2FA", "ABRIR", "PROCURAR", "SUBSCRICOES", "GASTOS", "EXPIRA", "RESUMO",
-                "SEGURANCA", "GERAR_PASSWORD", "CARTOES", "DOCUMENTOS", "NOTAS", "WIFI", "DADO_PESSOAL", "CALENDARIO", "AJUDA", "NENHUMA"})
+                "SEGURANCA", "GERAR_PASSWORD", "CARTOES", "DOCUMENTOS", "NOTAS", "WIFI", "DADO_PESSOAL", "CALENDARIO", "AJUDA", "CONVERSA", "NENHUMA"})
             assertTrue("falta a ação " + ok, t.contains("\n" + ok + " - "));
+    }
+
+    @Test
+    public void conversaNaoInventaNemPedeSegredos() {
+        String c = NanoProbe.CHAT;
+        assertEquals(1, c.split("%s", -1).length - 1);
+        assertTrue(c.contains("Não tens acesso ao cofre"));
+        assertTrue(c.contains("nunca inventes"));
+        assertTrue(c.contains("Nunca peças passwords"));
     }
 
     @Test

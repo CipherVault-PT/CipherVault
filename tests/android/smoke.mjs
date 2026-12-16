@@ -217,9 +217,9 @@ const aiLast = await page.evaluate(() => AV_AI.last);
 console.log('IA do telemóvel no emulador: ' + JSON.stringify(aiLast));
 check('teste da IA do telemóvel responde', !!aiOut && !!aiLast && typeof aiLast.status === 'string', aiLast);
 // Aurora com IA: sem modelo, a tradução devolve um erro (e a Aurora responde como sempre); o progresso responde sempre
-const tr = await page.evaluate(async () => ({ t: await avNative('aiTranslate', { text: 'qual é a net cá de casa' }), d: await avNative('aiDlState') }));
+const tr = await page.evaluate(async () => ({ t: await avNative('aiTranslate', { text: 'qual é a net cá de casa' }), c: await avNative('aiChat', { text: 'olá, tudo bem?' }), d: await avNative('aiDlState') }));
 console.log('Tradução no emulador: ' + JSON.stringify(tr));
-check('tradução da IA responde sem rebentar a app', !!tr.t && (typeof tr.t.err === 'string' || typeof tr.t.answer === 'string') && tr.d && tr.d.active === false, tr);
+check('tradução e conversa da IA respondem sem rebentar a app', !!tr.t && (typeof tr.t.err === 'string' || typeof tr.t.answer === 'string') && !!tr.c && (typeof tr.c.err === 'string' || typeof tr.c.answer === 'string') && tr.d && tr.d.active === false, tr);
 await shot('09-ia-telemovel');
 await closeAll();
 

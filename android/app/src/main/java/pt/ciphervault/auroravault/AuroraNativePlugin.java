@@ -592,6 +592,19 @@ public class AuroraNativePlugin extends Plugin {
         }
     }
 
+    /** Conversa simples com a IA do telemóvel («olá, tudo bem?»). Só vai a frase; o modelo não vê o cofre. */
+    @PluginMethod
+    public void aiChat(PluginCall call) {
+        String text = call.getString("text", "");
+        try {
+            NanoProbe.chat(text == null ? "" : text, r -> resolveJson(call, r));
+        } catch (Throwable t) {
+            JSObject o = new JSObject();
+            o.put("err", t.getClass().getSimpleName());
+            call.resolve(o);
+        }
+    }
+
     private static boolean inForeground() {
         ActivityManager.RunningAppProcessInfo info = new ActivityManager.RunningAppProcessInfo();
         ActivityManager.getMyMemoryState(info);

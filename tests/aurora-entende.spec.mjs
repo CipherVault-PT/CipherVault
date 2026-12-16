@@ -260,3 +260,37 @@ test.describe('Aurora: nomes de contas com palavras-chave', () => {
     expect(await ask(page, WITH_INFO)).toEqual([]);
   });
 });
+
+// v13.7 — «Olá aurora» é um cumprimento; «como está o meu cofre» é o ponto de situação; registar com ID e pass
+test.describe('Aurora: cumprimentos, estado do cofre e registos com password', () => {
+  test('o nome dela, o cofre e a password no sítio certo', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    const out = await page.evaluate(async () => {
+      assets.push({ id: 'dt', kind: 'dates', name: 'Aniversário da Aurora', date: '2027-03-01', yearly: true });
+      vault.push({ id: 'g', name: 'Gmail', user: 'eu@gmail.com', pw: 'Gm#2024abcXY!q', url: 'gmail.com' }); renderAll();
+      window.openReadMode = () => {}; auroraOpen();
+      const ask = async q => { const box = document.getElementById('aurora-msgs'), n = box.children.length; aurQuick(q); await new Promise(r => setTimeout(r, 30)); document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); return [...box.children].slice(n + 1).map(m => m.innerText.replace(/\s+/g, ' ')).join(' ‖ '); };
+      const r = {};
+      for (const q of ['Olá aurora', 'obrigado, aurora!', 'quando é o aniversário da aurora', 'Como esta o meu cofre?', 'how is my vault']) { AUR.pending = null; r[q] = await ask(q); }
+      AUR.pending = null; r.id = await ask('Aurora, regista este ID e pass: joao.silva@gmail.com Xk9#mP2qLz');
+      r.svc = await ask('Netflix');
+      const added = AUR.pending; AUR.pending = null;
+      AUR.pending = null; r.spot = await ask('regista a password do spotify Ab12!cd34xy com o utilizador eu@gmail.com');
+      const spot = AUR.pending; AUR.pending = null;
+      return { r, okId: !!added, okSpot: !!spot };
+    });
+    expect(out.r['Olá aurora']).toMatch(/Olá! Em que te posso ajudar/);
+    expect(out.r['obrigado, aurora!']).toMatch(/De nada/);
+    expect(out.r['quando é o aniversário da aurora']).toMatch(/Aniversário da Aurora: 01\/03\/2027/);
+    expect(out.r['Como esta o meu cofre?']).toMatch(/Ponto de situação/);
+    expect(out.r['how is my vault']).toMatch(/Status overview/);
+    // sem serviço dito: pergunta; depois usa a password escrita (não gera outra, nem a põe no nome)
+    expect(out.r.id).toMatch(/Para que serviço é este acesso/);
+    expect(out.r.svc).toMatch(/Serviço: Netflix[\s\S]*Utilizador: joao\.silva@gmail\.com[\s\S]*10 caracteres/);
+    expect(out.r.svc).not.toContain('Xk9#');
+    expect(out.r.spot).toMatch(/Serviço: Spotify[\s\S]*Utilizador: eu@gmail\.com[\s\S]*11 caracteres/);
+    expect(out.r.spot).not.toContain('Ab12!');
+    expect(out.okId && out.okSpot).toBe(true);
+  });
+});
