@@ -27,17 +27,18 @@ jobs:
     outputs:
       version: ${{ steps.ver.outputs.version }}
       signed: ${{ steps.sign.outputs.signed }}
+      apk_sha256: ${{ steps.apk.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           cache-read-only: false   # guarda as bibliotecas também nos PR (o Maven Central às vezes responde «429 Too Many Requests»)
       - run: npm ci
@@ -119,6 +120,7 @@ jobs:
           fi
           echo "Sem destino para estatísticas no APK final ✓"
       - name: Juntar os APK
+        id: apk
         env:
           VER: ${{ steps.ver.outputs.version }}
         run: |
@@ -126,11 +128,13 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk out/AuroraVault-debug.apk
           if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
             cp android/app/build/outputs/apk/release/app-release.apk "out/AuroraVault-$VER.apk"
+            # impressão digital do APK assinado: o lançamento só publica o ficheiro se for exatamente este
+            echo "sha256=$(sha256sum "out/AuroraVault-$VER.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           else
             cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/AuroraVault-unsigned.apk
           fi
           ls -la out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: apk
           path: out/
@@ -142,13 +146,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: apk
           path: out
@@ -158,7 +162,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Emulador (Android 14) + teste
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -170,7 +174,7 @@ jobs:
           script: adb install -r out/AuroraVault-debug.apk && node tests/android/smoke.mjs
       - name: Guardar as capturas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: capturas-android
           path: android-shots/
@@ -185,10 +189,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: apk
           path: out
+      - name: Confirmar que o APK é o que foi compilado (SHA-256)
+        env:
+          VER: ${{ needs.build.outputs.version }}
+          SHA: ${{ needs.build.outputs.apk_sha256 }}
+        run: |
+          if [ -z "$SHA" ]; then echo "::error::Falta a impressão digital do APK compilado."; exit 1; fi
+          echo "$SHA  out/AuroraVault-$VER.apk" | sha256sum -c -
+          echo "### APK $VER" >> "$GITHUB_STEP_SUMMARY"; echo "SHA-256: \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"
       - name: Criar o lançamento (só quando a versão muda)
         env:
           GH_TOKEN: ${{ github.token }}
