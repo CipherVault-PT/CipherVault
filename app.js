@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.9';
+const APP_VERSION='13.10';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -1602,7 +1602,7 @@ async function submitNewVault(){
     if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one will replace it here (export a copy of the old one first).':'Este dispositivo já guarda um cofre — o novo vai substituí-lo aqui (exporta antes uma cópia do antigo).');
     if(driveOn())msgs.push(en?'Google Drive sync will be turned off on this device, so the vault on Drive is not replaced.':'A sincronização com o Google Drive fica desligada neste dispositivo, para o cofre que está no Drive não ser substituído.');
     if(msgs.length&&!confirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
-    if(driveOn())dCfg('on',null);
+    if(driveOn()){dCfg('on',null);dCfg('vsalt',null);}
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;
   resetVaultState();
@@ -1676,7 +1676,8 @@ function resetVaultState(){
 }
 function lockApp(){return avHooked('lock',lockAppCore,this,arguments);}
 function lockAppCore(){
-  if(presentationMode){exitPresentationMode();return;}
+  // demonstração aberta por cima do cofre verdadeiro: sai dela e bloqueia mesmo (antes só saía, e o cofre ficava aberto)
+  if(presentationMode){const real=!!masterKey&&!demoFromLock;exitPresentationMode(real);if(!real)return;}
   try{closeGlobalSearch();}catch(e){}
   try{closeQrScanner();}catch(e){}
   resetVaultState();masterKey=null;masterPwRaw='';window._iter=0;_quKeys={};avMasterAt=0;currentCat='all';currentTag='';
@@ -2066,16 +2067,20 @@ async function exportCSV(){
   if(!await avPlainExportOk('CSV'))return;
   const active=vault.filter(e=>!e.archived);
   const headers=['Name','Category','Username','Password','URL','Notes','Tags'];
-  // Excel/Sheets tratam «=…», «+…», «-…», «@…» como fórmulas: nos campos de texto vão com um ' à frente.
-  // A password fica exatamente como está (alterá-la estragava a importação noutro gestor).
-  const noFx=v=>/^[=+\-@\t\r]/.test(v)?"'"+v:v;
+  // Excel/Sheets tratam «=…», «+…», «-…», «@…» como fórmulas: vão com um ' à frente — também a password (uma entrada
+  // partilhada por outra pessoa podia trazer uma fórmula). Nas poucas passwords assim, avisa-se para tirar o ' ao importar.
+  const fx=v=>/^[=+\-@\t\r]/.test(v),noFx=v=>fx(v)?"'"+v:v;
+  const pwFx=active.filter(e=>fx(e.pw||'')).length;
   const rows=active.map(e=>[
-    noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),e.pw||'',noFx(e.url||''),
+    noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),noFx(e.pw||''),noFx(e.url||''),
     noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
   toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
+  if(pwFx)setTimeout(()=>alert(currentLang==='en'
+    ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
+    :`${pwFx} password(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de passwords, tira esse ' dessas passwords.`),400);
 }
 // ══ SETTINGS ══
 let currentSettingsTab='aspeto';
@@ -3442,7 +3447,8 @@ function exportCalendarIcs(){
   const pad=n=>String(n).padStart(2,'0');
   const fmtD=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
   const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-  const esc2=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  // CR sozinho também quebra a linha num .ics (e deixava pôr propriedades novas no evento): CRLF, CR e LF → \n
+  const esc2=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r\n?|\n/g,'\\n');
   const typeTxt={renew:en?'Renewal':'Renovação',doc:en?'Document expiry':'Validade de documento',card:en?'Card expiry':'Validade de cartão',warranty:en?'Warranty':'Garantia',license:en?'License':'Licença',vehicle:en?'Vehicle':'Veículo',date:en?'Important date':'Data importante'};
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aurora Vault//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH',
            'X-WR-CALNAME:'+(en?'Aurora Vault':'Aurora Vault')];
@@ -3713,8 +3719,46 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}
 function avSafeColor(c,def){c=String(c==null?'':c).trim();return /^#[0-9a-f]{3,8}$/i.test(c)||/^(?:rgb|hsl)a?\([\d\s.,%+-]+\)$/i.test(c)?c:def;}
 // Guardar no navegador só um resumo (hash) de nomes: o localStorage fica fora do cofre encriptado e antes guardava
-// coisas como «soon:Cartão de Cidadão:15/12/2026» à vista de quem abrisse as ferramentas do browser
-function avHashKey(s){let h=0x811c9dc5;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return 'h'+(h>>>0).toString(36);}
+// coisas como «soon:Cartão de Cidadão:15/12/2026» à vista de quem abrisse as ferramentas do browser.
+// v13.10: o resumo leva uma chave secreta tirada da chave do cofre — sem ela não se consegue confirmar nomes por
+// tentativa (antes era um FNV de 32 bits sem chave, fácil de testar com uma lista de nomes).
+function avSha256Hex(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(str),n=((b.length+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[b.length]=0x80;
+  const bits=b.length*8;for(let i=0;i<4;i++)m[n-1-i]=(bits>>>(8*i))&255;m[n-5]=Math.floor(bits/0x100000000)&255;
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],W=new Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++)W[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+    for(let i=16;i<64;i++){const s0=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3),s1=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
+    let[a,bb,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0;}
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+// Chave dos resumos: tirada da chave do cofre (SHA-256 da chave + rótulo). Não fica guardada em lado nenhum e não
+// muda o cofre (antes criava-se uma e o cofre ficava «por gravar» logo ao abrir). Muda com a palavra-passe: os avisos
+// já vistos voltam a aparecer uma vez.
+let _avNk={k:null,v:''};
+function avNotifKey(){
+  try{
+    if(typeof masterKey==='undefined'||!masterKey||presentationMode)return '';
+    if(_avNk.k===masterKey)return _avNk.v;
+    const raw=typeof KEY_RAW!=='undefined'?KEY_RAW.get(masterKey):null;
+    const mat=raw?Array.from(raw,x=>x.toString(16).padStart(2,'0')).join(''):(masterPwRaw||'')+'|'+String(Array.from(window._salt||[]));
+    if(!mat)return '';
+    _avNk={k:masterKey,v:avSha256Hex('aurora-vault/avisos-vistos/v1\u0000'+mat).slice(0,32)};
+    return _avNk.v;
+  }catch(e){return '';}
+}
+function avHashKey(s){
+  const k=avNotifKey();
+  if(k)return 'k'+avSha256Hex(k+'\u0000'+String(s)).slice(0,20);
+  let h=0x811c9dc5;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return 'h'+(h>>>0).toString(36);
+}
 // ícone escolhido para a entrada (já seguro) ou null
 function avEntryIcon(e){return e&&e.icon&&e.icon!=='⭐'?avSafeIcon(e.icon):null;}
 
@@ -4425,10 +4469,18 @@ function closeChangePwModal(){document.getElementById('changepw-overlay').classL
 async function changeMasterPw(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');
   if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<8){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
+  const k0=masterKey,oldSalt=Array.from(window._salt||[]);
   const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(np,salt,KDF_ITER);
   if(totpUnlocked)totpEnc=await encryptTotpArray();
-  const payload=await encrypt(key,vaultPayload());downloadVault(mkContainer({salt,iter:KDF_ITER},payload));
+  const payload=await encrypt(key,vaultPayload());
+  if(!k0||masterKey!==k0)return;   // bloqueado entretanto: não volta a pôr a chave em memória
+  downloadVault(mkContainer({salt,iter:KDF_ITER},payload));
+  const sameDrive=typeof driveVaultSalt==='function'&&driveVaultSalt()===String(oldSalt);
   masterKey=key;masterPwRaw=np;window._salt=salt;window._iter=KDF_ITER;clearQuickUnlock();closeChangePwModal();toast(t('toastPwChanged'));
+  if(sameDrive)driveVaultSalt(String(Array.from(salt)));   // o mesmo cofre, com sal novo: o Drive continua ligado a ele
+  // as cópias locais deste cofre passam para a palavra-passe nova (a antiga deixa de as abrir)
+  snapRekey(cur,oldSalt,key,salt).catch(()=>{});
+  setTimeout(()=>{try{driveHistOfferPurge();}catch(e){}},1500);
   // O ficheiro do cofre, a cópia interna e o Drive ainda estão com a palavra-passe antiga: regravar já com a nova
   // (antes ficavam assim até à próxima alteração — e ao reabrir, a palavra-passe nova «não funcionava»)
   markUnsaved();
@@ -4744,6 +4796,29 @@ async function localVaultSave(json,pending){
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
 function vaultSaltOf(json){try{const c=JSON.parse(json);return c&&c.salt?String(c.salt):'';}catch(e){return '';}}
+/* O Drive deste dispositivo pertence a UM cofre (o sal do ficheiro). Abrir outro cofre (outro sal) já não o mistura
+   com o do Drive: a sincronização fica parada para esse cofre. Mudar a palavra-passe muda o sal — aí atualiza-se. */
+function driveVaultSalt(v){if(v!==undefined)dCfg('vsalt',v);return dCfg('vsalt')||'';}
+function curVaultSalt(){try{return window._salt?String(Array.from(window._salt)):'';}catch(e){return '';}}
+let _driveOtherToast=0;
+function driveOtherVault(){
+  const v=driveVaultSalt(),cur=curVaultSalt();
+  if(!v||!cur||v===cur)return false;
+  if(Date.now()-_driveOtherToast>120000){_driveOtherToast=Date.now();toast(currentLang==='en'
+    ?'This vault is not the one linked to Google Drive on this device — sync is paused for it. To use Drive with this vault, go to Settings → Google Drive.'
+    :'Este cofre não é o que está ligado ao Google Drive neste dispositivo — a sincronização fica parada para ele. Para usar o Drive com este cofre, vai a Definições → Google Drive.');}
+  return true;
+}
+/* Proteção contra uma versão antiga reposta no Drive: se o que lá está foi gravado bem antes da última versão que este
+   dispositivo sincronizou, pergunta antes de a carregar ou juntar (10 min de folga para relógios desacertados). */
+const AV_ROLLBACK_TOL=10*60e3;
+function driveOlderOk(remoteAt,baseAt){
+  remoteAt=+remoteAt||0;baseAt=+baseAt||0;
+  if(!remoteAt||!baseAt||remoteAt>=baseAt-AV_ROLLBACK_TOL)return true;
+  const en=currentLang==='en',f=t=>new Date(t).toLocaleString(en?'en-GB':'pt-PT');
+  return confirm(en?`The vault on Drive was saved on ${f(remoteAt)} — older than the last version this device synced (${f(baseAt)}). Someone may have put back an old copy.\n\nLoad it anyway? (Cancel keeps this device’s version and sends it to Drive again.)`
+    :`O cofre no Drive foi gravado a ${f(remoteAt)} — antes da última versão que este dispositivo sincronizou (${f(baseAt)}). Pode ser uma cópia antiga reposta por alguém.\n\nCarregar mesmo assim? (Cancelar mantém a versão deste dispositivo e volta a enviá-la para o Drive.)`);
+}
 // cofre aberto pelo ficheiro: se a cópia interna é do mesmo cofre, fica associada (nunca a substitui — pode ser mais recente)
 async function vaultLinkOpenedFile(text){
   if(typeof vaultFileHandle==='undefined'||!vaultFileHandle)return;
@@ -4838,15 +4913,22 @@ async function driveUpload(json,interactive){
   if(j.modifiedTime)dCfg('mtime',j.modifiedTime);
   if(j.version!=null)dCfg('ver',String(j.version));
   await syncBaseSave(json);
+  const vs=vaultSaltOf(json);if(vs)driveVaultSalt(vs);
   return j;
 }
 
 // ── recarregar o cofre a partir de um container descarregado ──
+// O cofre pode ser bloqueado enquanto uma sincronização espera pela rede ou pela derivação da chave: ao voltar, se
+// a sessão já não é a mesma, desiste (antes voltava a pôr a chave e o cofre em memória por trás do ecrã de bloqueio).
+function avSameSession(k0){if(!k0||masterKey!==k0)throw new Error('locked');}
 async function applyContainerText(text){
+  const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const container=JSON.parse(text);
   const salt=new Uint8Array(container.salt),iter=containerIter(container);
-  const key=await deriveKey(masterPwRaw,salt,iter);
+  const key=await deriveKey(pw,salt,iter);
   const data=await decrypt(key,container.payload);
+  avSameSession(k0);
+  driveVaultSalt(String(container.salt));
   const changed=key!==masterKey;
   window._salt=salt;window._iter=iter;masterKey=key;
   if(changed){refreshQuickSecrets();setTimeout(()=>{try{maybeUpgradeKdf();}catch(e){}},1500);}
@@ -4873,6 +4955,7 @@ function syncErrMsg(e){
   const en=currentLang==='en',m=e&&e.message;
   if(m==='remote-pw')return en?'The vault on Drive was changed with a different master password — nothing was merged or replaced.':'O cofre no Drive foi alterado com outra palavra-passe mestra — não juntei nem substituí nada.';
   if(m==='guard')return en?'Upload to Drive held back — confirm it by saving again.':'Envio para o Drive travado — confirma gravando outra vez.';
+  if(m==='other-vault')return en?'Not sent to Drive: Drive is linked to another vault on this device.':'Não foi para o Drive: o Drive deste dispositivo está ligado a outro cofre.';
   return '';
 }
 async function driveAfterSave(json){
@@ -4889,12 +4972,13 @@ async function driveAfterSave(json){
   }
 }
 async function driveSafeUpload(json,interactive){
+  if(driveOtherVault())throw new Error('other-vault');
   const m=await driveMeta(interactive);
   if(!m)throw new Error('meta');
   const known=dCfg('ver');let rep=null;
   if(known&&m.version!=null&&String(m.version)!==String(known)){
-    const res=await driveMergeRemote(m,interactive);
-    json=res.json;rep=res.rep;
+    try{const res=await driveMergeRemote(m,interactive);json=res.json;rep=res.rep;}
+    catch(e){if(e&&e.message==='rollback-keep')rep=null;else throw e;}   // a versão deste dispositivo substitui a antiga
   }
   if(!(await syncGuard()))throw new Error('guard');
   try{await driveSnapshot(m,interactive,!!(rep&&rep.conflicts.length));}catch(e){}
@@ -4905,9 +4989,12 @@ async function driveSafeUpload(json,interactive){
   return j;
 }
 async function driveMergeRemote(m,interactive){
+  const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const rtxt=await driveDownload(interactive);
-  let R;try{R=await syncDecrypt(rtxt,masterPwRaw);}catch(e){throw new Error('remote-pw');}
-  let B=null;try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,masterPwRaw);}catch(e){B=null;}
+  let R;try{R=await syncDecrypt(rtxt,pw);}catch(e){throw new Error('remote-pw');}
+  let B=null;try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,pw);}catch(e){B=null;}
+  avSameSession(k0);
+  if(B&&!driveOlderOk(R.savedAt,B.savedAt))throw new Error('rollback-keep');
   if(totpUnlocked&&(!totpEnc||syncStable(totp)!==totpSig)){try{totpEnc=await encryptTotpArray();}catch(e){}}
   const L=vaultPayload();
   const {data,rep}=syncMerge(B,L,R);
@@ -4926,6 +5013,7 @@ async function driveMergeRemote(m,interactive){
   try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
   const totpChanged=!rep.totpMerged&&(!syncEq(data.totpEnc,L.totpEnc)||!syncEq(data.totp,L.totp));
   const keepTotp=rep.totpMerged?{t:totp,k:totpKey,u:totpUnlocked,s:totpSig}:null;
+  avSameSession(k0);
   syncApplyData(data);
   if(keepTotp){totp=keepTotp.t;totpKey=keepTotp.k;totpUnlocked=keepTotp.u;totpSig=keepTotp.s;}
   else if(totpChanged&&totpRecWrap){totpKey=null;totpUnlocked=false;totp=[];}
@@ -4944,8 +5032,20 @@ async function syncWriteLocalFile(json){
   if(perm!=='granted')return;
   const w=await vaultFileHandle.createWritable();await w.write(json);await w.close();
 }
-async function driveApplyRemote(m,interactive){
+async function driveApplyRemote(m,interactive){   // false: não carregou (versão antiga recusada)
   const txt=await driveDownload(interactive);
+  try{
+    const bt=await idbGet('av_base');
+    if(bt){
+      const[R,B]=await Promise.all([syncDecrypt(txt,masterPwRaw),syncDecrypt(bt,masterPwRaw)]);
+      if(!driveOlderOk(R.savedAt,B.savedAt)){
+        // fica a versão deste dispositivo: a próxima gravação volta a pô-la no Drive (sem juntar com a antiga)
+        if(m.version!=null)dCfg('ver',String(m.version));
+        markUnsaved();
+        return false;
+      }
+    }
+  }catch(e){}
   try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
   await applyContainerText(txt);
   await syncBaseSave(txt);
@@ -4966,6 +5066,7 @@ function driveHoldForUnsaved(){
 }
 async function driveCheckOnOpen(){
   if(!driveOn()||!navigator.onLine)return false;
+  if(driveOtherVault())return false;
   const en=currentLang==='en';
   try{
     const loc=await localVaultGet();
@@ -4982,7 +5083,7 @@ async function driveCheckOnOpen(){
     if(!m){driveBusy=false;renderDriveChip('off');return false;}
     if(driveRemoteNewer(m)){
       if(hasUnsaved){driveBusy=false;driveHoldForUnsaved();return false;}
-      await driveApplyRemote(m,true);
+      if(await driveApplyRemote(m,true)===false){driveBusy=false;renderDriveChip('pend');return false;}
       driveBusy=false;renderDriveChip('ok');
       toast(en?'Synced with Drive.':'Sincronizado com o Drive.');
       return true;
@@ -4993,6 +5094,7 @@ async function driveCheckOnOpen(){
 let _driveFocusBusy=false,_driveFocusT=0;
 async function driveCheckOnFocus(){
   if(!driveOn()||!masterKey||presentationMode)return;
+  if(driveOtherVault())return;
   if(_driveFocusBusy)return;
   if(document.querySelector('.modal-overlay.open'))return; // não interromper uma edição em curso
   const now=Date.now();
@@ -5008,9 +5110,9 @@ async function driveCheckOnFocus(){
     if(driveRemoteNewer(m)){
       if(hasUnsaved){driveHoldForUnsaved();_driveFocusBusy=false;return;} // nunca por cima do que está por gravar
       driveBusy=true;renderDriveChip();
-      await driveApplyRemote(m,true);
-      driveBusy=false;renderDriveChip('ok');
-      toast(en?'Updated from Drive.':'Atualizado do Drive.');
+      const got=await driveApplyRemote(m,true);
+      driveBusy=false;renderDriveChip(got===false?'pend':'ok');
+      if(got!==false)toast(en?'Updated from Drive.':'Atualizado do Drive.');
     }else{renderDriveChip('ok');}
   }catch(e){driveBusy=false;renderDriveChip('off');}
   _driveFocusBusy=false;
@@ -5170,6 +5272,19 @@ function driveHistToPrune(files,now){
     if(age<=183*24*H){if(!seenMonth.has(mon)){seenMonth.add(mon);keep.add(f.id);}return;}
   });
   return files.filter(f=>!keep.has(f.id));
+}
+/* Depois de mudar a palavra-passe mestra: as cópias do histórico do Drive (até 6 meses) continuam a abrir com a antiga.
+   Pergunta se as apaga (vão para o lixo do Drive); se não, ficam como estão. */
+async function driveHistOfferPurge(){
+  if(!driveOn()||!navigator.onLine)return;
+  let files;try{files=await driveHistList(false);}catch(e){return;}
+  if(!files||!files.length)return;
+  const en=currentLang==='en';
+  if(!confirm(en?`The ${files.length} older copies in the Drive version history still open with the OLD master password.\n\nMove them to the Drive trash now? (You lose those older versions; new copies are made with the new password.)`
+    :`As ${files.length} cópias antigas no histórico de versões do Drive continuam a abrir com a palavra-passe ANTIGA.\n\nMandá-las já para o lixo do Drive? (Perdes essas versões antigas; as cópias novas ficam com a palavra-passe nova.)`))return;
+  let n=0;
+  for(const f of files){try{const r=await dApi('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})},false);if(r.ok)n++;}catch(e){}}
+  toast(en?`${n} old copies moved to the Drive trash.`:`${n} cópias antigas foram para o lixo do Drive.`);
 }
 async function driveHistPrune(interactive){
   const files=await driveHistList(interactive);
@@ -5349,7 +5464,7 @@ async function driveLinkKeepLocal(fid){
   const en=currentLang==='en';
   closeDriveLinkPicker();
   if(!confirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
-  dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);
+  dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);driveVaultSalt(curVaultSalt());   // este cofre passa a ser o do Drive
   toast(en?'Linked. Save now (💾) to upload your current data.':'Ligado. Grava agora (💾) para enviar os teus dados atuais.');
   renderDriveSettings();renderDriveChip('pend');
 }
@@ -5376,7 +5491,7 @@ async function driveFirstUpload(){
 }
 function driveToggle(){
   const en=currentLang==='en';
-  if(driveOn()){dCfg('on',null);toast(en?'Sync off.':'Sincronização desligada.');}
+  if(driveOn()){dCfg('on',null);dCfg('vsalt',null);toast(en?'Sync off.':'Sincronização desligada.');}
   else{
     if(!dCfg('cid')||!dCfg('fid')){toast(en?'Configure and upload first.':'Configura e envia o cofre primeiro.');return;}
     dCfg('on','1');toast(en?'Sync on.':'Sincronização ligada.');
@@ -7595,6 +7710,24 @@ async function t2ScrubSnapshotsRun(){
     await idbSet('cv_snapshots',out);
   }catch(e){}
 }
+/* Palavra-passe mestra mudada: as cópias locais DESTE cofre (sal antigo) são decifradas com a palavra-passe antiga e
+   cifradas outra vez com a chave nova — antes a palavra-passe antiga continuava a abri-las. As de outros cofres ficam. */
+function snapRekey(oldPw,oldSalt,newKey,newSalt){return snapSerial(async()=>{
+  try{
+    const list=await getSnapshots(),was=oldSalt.join(','),keys=new Map(),out=[];
+    for(const s of list){
+      try{
+        const c=s.container;
+        if(!Array.isArray(c.salt)||c.salt.join(',')!==was){out.push(s);continue;}
+        const iter=containerIter(c);
+        if(!keys.has(iter))keys.set(iter,await deriveKey(oldPw,new Uint8Array(c.salt),iter));
+        const data=await decrypt(keys.get(iter),c.payload);
+        out.push({...s,container:mkContainer({key:newKey,salt:newSalt,iter:KDF_ITER},await encrypt(newKey,data))});
+      }catch(e){out.push(s);}
+    }
+    await idbSet('cv_snapshots',out);
+  }catch(e){}
+});}
 async function getSnapshots(){
   try{const l=await idbGet('cv_snapshots');return Array.isArray(l)?l:[];}catch(e){return [];}
 }
@@ -8099,7 +8232,14 @@ async function confirmShareImport(){
     let dec=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
     if(dec.length>2&&dec[0]===0x1f&&dec[1]===0x8b)dec=await gunzipBytes(dec);
     const lite=JSON.parse(new TextDecoder().decode(dec));
-    const entry={id:Date.now().toString(36),name:lite.name||'...',user:lite.user||'',pw:lite.pw||'',url:lite.url||'',notes:lite.notes||'',tags:lite.tags||[],icon:typeof lite.icon==='string'?lite.icon.slice(0,16):'',cat:(CATS[lite.cat]||customCats.some(x=>x.key===lite.cat))?lite.cat:'outro',fields:lite.fields||[],createdAt:Date.now(),pwChangedAt:Date.now()};
+    // quem fez o QR controla o conteúdo: só texto e listas de texto (um número ou objeto partia a lista do cofre)
+    if(!lite||typeof lite!=='object'||Array.isArray(lite))throw new Error('formato');
+    const S=(v,n)=>typeof v==='string'?v.slice(0,n):(typeof v==='number'?String(v):'');
+    const entry={id:Date.now().toString(36),name:S(lite.name,200)||'...',user:S(lite.user,500),pw:S(lite.pw,2000),url:S(lite.url,2000),notes:S(lite.notes,20000),
+      tags:Array.isArray(lite.tags)?lite.tags.filter(x=>typeof x==='string').map(x=>x.slice(0,60)).slice(0,30):[],
+      icon:typeof lite.icon==='string'?lite.icon.slice(0,16):'',cat:(typeof lite.cat==='string'&&(Object.prototype.hasOwnProperty.call(CATS,lite.cat)||customCats.some(x=>x.key===lite.cat)))?lite.cat:'outro',
+      fields:Array.isArray(lite.fields)?lite.fields.filter(f=>f&&typeof f==='object').slice(0,50).map(f=>({k:S(f.k,200),v:S(f.v,5000)})):[],
+      createdAt:Date.now(),pwChangedAt:Date.now()};
     vault.push(entry);
     logActivity('add',entry.name,'📥');
     closeShareImport();
@@ -9239,7 +9379,7 @@ function enterPresentationMode(){
   }
   toast(currentLang==='en'?'Demo mode — explore freely!':'Modo demonstração — explora à vontade!');
 }
-function exitPresentationMode(){
+function exitPresentationMode(quiet){
   if(!presentationMode)return;
   presentationMode=false;
   vault=realVault;notes=realNotes;bankCards=realBankCards;documents=realDocuments;trash=realTrash;totp=realTotp;customCats=realCustomCats;docFolders=realDocFolders||[];currentFolderId=null;vaultFolders=realVaultFolders||[];currentVaultFolderId=null;wifiNets=realWifiNets||[];
@@ -9259,6 +9399,7 @@ function exitPresentationMode(){
     backToInitial();
     return;
   }
+  if(quiet)return;   // a seguir vem o bloqueio
   renderAll();switchTab('dashboard');
   toast(currentLang==='en'?'Back to your real data ✓':'De volta aos teus dados reais ✓');
 }
@@ -12614,6 +12755,10 @@ function avAuth(sub,opt){
   avHook('tab','before',()=>{avCardHideAll(true);});
   avHook('lock','before',()=>{avCardHideAll(true);AV_CC.authAt=0;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){avCardHideAll(true);AV_CC.authAt=0;}});
+  // Editar um cartão mostra o número, o CVV e o PIN: pede a mesma confirmação que «Mostrar dados»
+  if(typeof openCardModal==='function'){const oa=openCardModal;openCardModal=async function(id){
+    if(id&&typeof id==='string'&&!(await avAuth(avEn()?'To edit the card details':'Para editar os dados do cartão')))return;
+    return oa.apply(this,arguments);};}
   if(typeof openCardModal==='function'){const oc=openCardModal;openCardModal=function(){const r=oc.apply(this,arguments);try{const l=document.getElementById('card-cvv-lbl');if(l)l.innerHTML='CVV <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">'+(avEn()?'(optional · encrypted)':'(opcional · encriptado)')+'</span>';}catch(e){}return r;};}
 })();
 
@@ -12623,6 +12768,8 @@ function avBgLockSecs(){try{const v=localStorage.getItem('av_bg_lock');if(v===nu
 function avSetBgLock(v){try{localStorage.setItem('av_bg_lock',String(v));}catch(e){}avRenderSettings();const en=avEn();
   toast(v<0?(en?'The app won’t lock when you leave it.':'A app não bloqueia ao sair.'):v===0?(en?'Locks as soon as you leave the app.':'Bloqueia logo que saíres da app.'):(en?'Locks '+(v<60?v+' s':(v/60)+' min')+' after you leave the app.':'Bloqueia '+(v<60?v+' s':(v/60)+' min')+' depois de saíres da app.'));}
 let _avHiddenAt=0,_avBgT=0,_avExtUntil=0,_avFlushP=null;
+// a escolher um ficheiro / partilhar / nas definições do Android: dá-se este tempo a mais, não um passe livre de 10 min
+const AV_EXT_GRACE=3*60e3;
 function avExtBusy(){return Date.now()<_avExtUntil;}
 function avMarkExternal(ms){_avExtUntil=Date.now()+(ms||10*60e3);}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.type==='file')avMarkExternal();},true);
@@ -12631,7 +12778,8 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'
   ['showOpenFilePicker','showSaveFilePicker'].forEach(k=>{try{if(window[k]){const f=window[k].bind(window);window[k]=function(){avMarkExternal();return f.apply(null,arguments);};}}catch(e){}});
 })();
 async function avBgLockNow(){
-  if(typeof masterKey==='undefined'||!masterKey||presentationMode)return;
+  if(typeof masterKey==='undefined'||!masterKey)return;
+  if(presentationMode){try{exitPresentationMode(true);}catch(e){}}   // demonstração por cima do cofre verdadeiro: bloqueia-o
   try{if(_avFlushP)await Promise.race([_avFlushP,new Promise(r=>setTimeout(r,4000))]);}catch(e){}
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro…
   try{avCardHideAll(true);}catch(e){}
@@ -12640,19 +12788,19 @@ async function avBgLockNow(){
 document.addEventListener('visibilitychange',()=>{
   const secs=avBgLockSecs();
   if(document.hidden){
-    if(typeof masterKey==='undefined'||!masterKey||presentationMode||secs<0)return;
+    if(typeof masterKey==='undefined'||!masterKey||secs<0)return;
     _avHiddenAt=Date.now();
-    _avFlushP=hasUnsaved?Promise.resolve().then(()=>saveFile({auto:true})).catch(()=>{}):null;   // grava já ao sair
+    _avFlushP=hasUnsaved&&!presentationMode?Promise.resolve().then(()=>saveFile({auto:true})).catch(()=>{}):null;   // grava já ao sair
     clearTimeout(_avBgT);
-    if(avExtBusy())return;                                   // a escolher ficheiro / partilhar: não bloquear
-    if(secs===0){avBgLockNow();return;}
-    _avBgT=setTimeout(()=>{if(document.hidden&&!avExtBusy())avBgLockNow();},secs*1000);
+    const wait=secs*1000+(avExtBusy()?AV_EXT_GRACE:0);    // a escolher ficheiro / partilhar: mais uns minutos, não para sempre
+    if(wait===0){avBgLockNow();return;}
+    _avBgT=setTimeout(()=>{if(document.hidden)avBgLockNow();},wait);
   }else{
     clearTimeout(_avBgT);
     const away=_avHiddenAt?Date.now()-_avHiddenAt:0;_avHiddenAt=0;
-    if(avExtBusy()){_avExtUntil=0;return;}
+    const ext=avExtBusy();_avExtUntil=0;
     // o Android pode ter «congelado» a app: ao voltar confirma o tempo fora e bloqueia antes de mostrar o conteúdo
-    if(typeof masterKey!=='undefined'&&masterKey&&secs>=0&&away>=secs*1000)avBgLockNow();
+    if(typeof masterKey!=='undefined'&&masterKey&&secs>=0&&away>=secs*1000+(ext?AV_EXT_GRACE:0))avBgLockNow();
   }
 });
 
@@ -13288,7 +13436,9 @@ function avDocFacts(text,name){
   const totRx=[/total a pagar|valor a pagar|montante a pagar|a pagar|amount due|total due/,/total (c\/|com) iva|total geral|total da fatura|valor total|total/];
   for(const rx of totRx){for(let i=0;i<lines.length&&f.total==null;i++){if(!near(rx,i)||/subtotal|total sem iva|total iliquido|base tributavel/.test(aurNorm(lines[i])))continue;const src=/\d[.,]\d{2}/.test(lines[i])?lines[i]:(lines[i+1]||'');const all=[...src.matchAll(moneyRe)].map(m=>avMoney(m[1])).filter(v=>v!=null);if(all.length)f.total=all[all.length-1];}if(f.total!=null)break;}
   // apólice, matrícula, NIF, IBAN
-  let m=raw.match(/ap[óo]lice\s*(?:n\.?\s*[ºo°.]?|n[uú]mero|no\.?|number)?\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i)||raw.match(/policy\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i);if(m)f.policy=m[1].replace(/[.\-\/]+$/,'');
+  // espaços seguidos juntos num só antes destas expressões (um documento com milhares de espaços seguidos fazia-as demorar)
+  const one=raw.replace(/\s+/g,' ');
+  let m=one.match(/ap[óo]lice\s*(?:n\.?\s*[ºo°.]?|n[uú]mero|no\.?|number)?\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i)||one.match(/policy\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i);if(m)f.policy=m[1].replace(/[.\-\/]+$/,'');
   m=raw.toUpperCase().match(/\b([A-Z]{2}[-\s]\d{2}[-\s][A-Z]{2}|\d{2}[-\s][A-Z]{2}[-\s]\d{2}|\d{2}[-\s]\d{2}[-\s][A-Z]{2}|[A-Z]{2}[-\s]\d{2}[-\s]\d{2})\b/);if(m)f.plate=m[1].replace(/\s/g,'-');
   const nifs=new Set();lines.forEach(l=>{if(/nif|contribuinte|nipc|fiscal|vat|tax/i.test(aurNorm(l)))(l.match(/\b\d{9}\b/g)||[]).forEach(n=>{if(avNifOk(n))nifs.add(n);});});if(nifs.size)f.nifs=[...nifs];
   const ibans=new Set();(raw.toUpperCase().match(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]){11,30}\b/g)||[]).forEach(s=>{const c=s.replace(/\s+/g,'');if(avIbanOk(c))ibans.add(c);});if(ibans.size)f.ibans=[...ibans];

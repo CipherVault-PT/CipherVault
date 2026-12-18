@@ -113,6 +113,10 @@ function avAuth(sub,opt){
   avHook('tab','before',()=>{avCardHideAll(true);});
   avHook('lock','before',()=>{avCardHideAll(true);AV_CC.authAt=0;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){avCardHideAll(true);AV_CC.authAt=0;}});
+  // Editar um cartão mostra o número, o CVV e o PIN: pede a mesma confirmação que «Mostrar dados»
+  if(typeof openCardModal==='function'){const oa=openCardModal;openCardModal=async function(id){
+    if(id&&typeof id==='string'&&!(await avAuth(avEn()?'To edit the card details':'Para editar os dados do cartão')))return;
+    return oa.apply(this,arguments);};}
   if(typeof openCardModal==='function'){const oc=openCardModal;openCardModal=function(){const r=oc.apply(this,arguments);try{const l=document.getElementById('card-cvv-lbl');if(l)l.innerHTML='CVV <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">'+(avEn()?'(optional · encrypted)':'(opcional · encriptado)')+'</span>';}catch(e){}return r;};}
 })();
 

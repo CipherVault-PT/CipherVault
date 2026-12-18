@@ -3,6 +3,8 @@ function avBgLockSecs(){try{const v=localStorage.getItem('av_bg_lock');if(v===nu
 function avSetBgLock(v){try{localStorage.setItem('av_bg_lock',String(v));}catch(e){}avRenderSettings();const en=avEn();
   toast(v<0?(en?'The app won’t lock when you leave it.':'A app não bloqueia ao sair.'):v===0?(en?'Locks as soon as you leave the app.':'Bloqueia logo que saíres da app.'):(en?'Locks '+(v<60?v+' s':(v/60)+' min')+' after you leave the app.':'Bloqueia '+(v<60?v+' s':(v/60)+' min')+' depois de saíres da app.'));}
 let _avHiddenAt=0,_avBgT=0,_avExtUntil=0,_avFlushP=null;
+// a escolher um ficheiro / partilhar / nas definições do Android: dá-se este tempo a mais, não um passe livre de 10 min
+const AV_EXT_GRACE=3*60e3;
 function avExtBusy(){return Date.now()<_avExtUntil;}
 function avMarkExternal(ms){_avExtUntil=Date.now()+(ms||10*60e3);}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.type==='file')avMarkExternal();},true);
@@ -11,7 +13,8 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'
   ['showOpenFilePicker','showSaveFilePicker'].forEach(k=>{try{if(window[k]){const f=window[k].bind(window);window[k]=function(){avMarkExternal();return f.apply(null,arguments);};}}catch(e){}});
 })();
 async function avBgLockNow(){
-  if(typeof masterKey==='undefined'||!masterKey||presentationMode)return;
+  if(typeof masterKey==='undefined'||!masterKey)return;
+  if(presentationMode){try{exitPresentationMode(true);}catch(e){}}   // demonstração por cima do cofre verdadeiro: bloqueia-o
   try{if(_avFlushP)await Promise.race([_avFlushP,new Promise(r=>setTimeout(r,4000))]);}catch(e){}
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro…
   try{avCardHideAll(true);}catch(e){}
@@ -20,19 +23,19 @@ async function avBgLockNow(){
 document.addEventListener('visibilitychange',()=>{
   const secs=avBgLockSecs();
   if(document.hidden){
-    if(typeof masterKey==='undefined'||!masterKey||presentationMode||secs<0)return;
+    if(typeof masterKey==='undefined'||!masterKey||secs<0)return;
     _avHiddenAt=Date.now();
-    _avFlushP=hasUnsaved?Promise.resolve().then(()=>saveFile({auto:true})).catch(()=>{}):null;   // grava já ao sair
+    _avFlushP=hasUnsaved&&!presentationMode?Promise.resolve().then(()=>saveFile({auto:true})).catch(()=>{}):null;   // grava já ao sair
     clearTimeout(_avBgT);
-    if(avExtBusy())return;                                   // a escolher ficheiro / partilhar: não bloquear
-    if(secs===0){avBgLockNow();return;}
-    _avBgT=setTimeout(()=>{if(document.hidden&&!avExtBusy())avBgLockNow();},secs*1000);
+    const wait=secs*1000+(avExtBusy()?AV_EXT_GRACE:0);    // a escolher ficheiro / partilhar: mais uns minutos, não para sempre
+    if(wait===0){avBgLockNow();return;}
+    _avBgT=setTimeout(()=>{if(document.hidden)avBgLockNow();},wait);
   }else{
     clearTimeout(_avBgT);
     const away=_avHiddenAt?Date.now()-_avHiddenAt:0;_avHiddenAt=0;
-    if(avExtBusy()){_avExtUntil=0;return;}
+    const ext=avExtBusy();_avExtUntil=0;
     // o Android pode ter «congelado» a app: ao voltar confirma o tempo fora e bloqueia antes de mostrar o conteúdo
-    if(typeof masterKey!=='undefined'&&masterKey&&secs>=0&&away>=secs*1000)avBgLockNow();
+    if(typeof masterKey!=='undefined'&&masterKey&&secs>=0&&away>=secs*1000+(ext?AV_EXT_GRACE:0))avBgLockNow();
   }
 });
 

@@ -34,7 +34,9 @@ function maybeUpgradeKdf(){
   const pw=masterPwRaw,k0=masterKey,salt=crypto.getRandomValues(new Uint8Array(16));
   _kdfUp=deriveKey(pw,salt,KDF_ITER).then(key=>{
     if(masterKey!==k0||masterPwRaw!==pw)return false;
+    const same=typeof driveVaultSalt==='function'&&driveVaultSalt()===String(Array.from(window._salt||[]));
     window._salt=salt;window._iter=KDF_ITER;masterKey=key;
+    if(same)driveVaultSalt(String(Array.from(salt)));   // o mesmo cofre, com sal novo: o Drive continua ligado a ele
     refreshQuickSecrets();
     if(typeof autoSaveOn==='function'&&autoSaveOn())markUnsaved(); // sem gravação automática fica para o próximo «Guardar»
     return true;

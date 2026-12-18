@@ -853,6 +853,24 @@ async function t2ScrubSnapshotsRun(){
     await idbSet('cv_snapshots',out);
   }catch(e){}
 }
+/* Palavra-passe mestra mudada: as cópias locais DESTE cofre (sal antigo) são decifradas com a palavra-passe antiga e
+   cifradas outra vez com a chave nova — antes a palavra-passe antiga continuava a abri-las. As de outros cofres ficam. */
+function snapRekey(oldPw,oldSalt,newKey,newSalt){return snapSerial(async()=>{
+  try{
+    const list=await getSnapshots(),was=oldSalt.join(','),keys=new Map(),out=[];
+    for(const s of list){
+      try{
+        const c=s.container;
+        if(!Array.isArray(c.salt)||c.salt.join(',')!==was){out.push(s);continue;}
+        const iter=containerIter(c);
+        if(!keys.has(iter))keys.set(iter,await deriveKey(oldPw,new Uint8Array(c.salt),iter));
+        const data=await decrypt(keys.get(iter),c.payload);
+        out.push({...s,container:mkContainer({key:newKey,salt:newSalt,iter:KDF_ITER},await encrypt(newKey,data))});
+      }catch(e){out.push(s);}
+    }
+    await idbSet('cv_snapshots',out);
+  }catch(e){}
+});}
 async function getSnapshots(){
   try{const l=await idbGet('cv_snapshots');return Array.isArray(l)?l:[];}catch(e){return [];}
 }
