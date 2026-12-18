@@ -41,6 +41,10 @@ const dumpLog = async why => {
 };
 process.on('uncaughtException', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
 process.on('unhandledRejection', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
+// Sem rede no emulador durante o teste: a app não precisa dela (a verificação de atualizações aceita «rede»), e assim o
+// Android não descarrega a meio atualizações do WebView e dos serviços da Google. Trocar esses pacotes fecha as páginas
+// WebView abertas («Target page… has been closed»), o que derrubava o teste em pontos ao acaso.
+for (const c of ['cmd connectivity airplane-mode enable', 'svc wifi disable', 'svc data disable']) await device.shell(c).catch(() => {});
 // Logo depois de arrancar, o Android do emulador ainda está a atualizar os serviços da Google; abrir a app (WebView a
 // desenhar por software) nesse pico chegava a congelar o emulador até ele ir abaixo. Espera-se que acalme.
 {
