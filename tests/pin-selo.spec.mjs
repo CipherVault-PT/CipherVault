@@ -71,8 +71,11 @@ test('«Esquecer» apaga também o PIN e a biometria deste dispositivo', async (
   const r = await page.evaluate(async () => {
     await savePinUnlock('482915');
     await idbSet('qu_bio', { credId: [1], salt: [2], iv: 'a', wrapped: 'b' });
+    await setup2faVault('730461');
     await forgetLastVault();
-    return { pin: !!(await idbGet('qu_pin')), bio: !!(await idbGet('qu_bio')), dk: !!(await idbGet('qu_dk')) };
+    lock2faVault();
+    // o PIN do cofre 2FA (chave 2FA, não a palavra-passe mestra) continua a funcionar
+    return { pin: !!(await idbGet('qu_pin')), bio: !!(await idbGet('qu_bio')), t2: (await open2faWithPin('730461')).ok === true };
   });
-  expect(r).toEqual({ pin: false, bio: false, dk: false });
+  expect(r).toEqual({ pin: false, bio: false, t2: true });
 });

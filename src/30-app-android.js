@@ -174,10 +174,10 @@ async function avAfPush(force){
   catch(e){
     AV_AF.last='';
     /* A chave foi apagada: impressões digitais novas no telemóvel (podem ser de outra pessoa) ou o preenchimento foi
-       desligado entretanto. Nunca se cria outra sozinha — fica desligado até o voltares a ligar nas Definições. */
+       desligado entretanto. Nunca se cria outra sozinha — fica desligado até o voltares a ligar nas Definições.
+       (Sem afDisable: as contas guardadas à espera na caixa de entrada não se perdem e o serviço continua escolhido.) */
     if(e&&e.code==='nokey'&&avAfOn()){
       try{localStorage.setItem('av_af','0');}catch(_){}
-      try{await avNative('afDisable');}catch(_){}
       const en=avEn();
       avNudge(en?'🔐 Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
         :'🔐 As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',

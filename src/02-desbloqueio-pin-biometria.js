@@ -347,8 +347,9 @@ function bioKeyDel(credId){if(avIsApp()&&credId)avNative('bioDelete',{id:b64e(ar
 async function bioRecDel(k){try{const r=await idbGet(k);if(r)bioKeyDel(r.credId);}catch(e){}try{await idbDel(k);}catch(e){}}
 const clearBioUnlock=pinSerial(async function(){await bioRecDel('qu_bio');});
 async function clearQuickUnlock(){_quKeys={};await clearPinUnlock();await clearBioUnlock();}
-// «Esquecer»: o PIN e a biometria guardam a palavra-passe mestra — saem também (e a chave do selo do browser)
-async function forgetQuickUnlock(){try{await clearQuickUnlock();}catch(e){}try{await idbDel('qu_dk');}catch(e){}}
+// «Esquecer»: o PIN e a biometria guardam a palavra-passe mestra — saem também. (A chave do selo do browser fica: o PIN
+// do cofre 2FA também a usa, e sem os registos do PIN ela não abre nada.)
+async function forgetQuickUnlock(){try{await clearQuickUnlock();}catch(e){}}
 /* Kit da pen (a app aberta a partir de ficheiros): todas as páginas abertas a partir do disco partilham o mesmo
    armazenamento, por isso aqui não há PIN nem biometria — e os que lá tenham ficado de versões anteriores saem. */
 if(AV_FILE_ORIGIN)setTimeout(()=>{clearQuickUnlock().catch(()=>{});['qu_dk','t2_pin','t2_bio'].forEach(k=>idbDel(k).catch(()=>{}));},0);

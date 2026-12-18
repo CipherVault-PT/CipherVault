@@ -571,8 +571,9 @@ function bioKeyDel(credId){if(avIsApp()&&credId)avNative('bioDelete',{id:b64e(ar
 async function bioRecDel(k){try{const r=await idbGet(k);if(r)bioKeyDel(r.credId);}catch(e){}try{await idbDel(k);}catch(e){}}
 const clearBioUnlock=pinSerial(async function(){await bioRecDel('qu_bio');});
 async function clearQuickUnlock(){_quKeys={};await clearPinUnlock();await clearBioUnlock();}
-// «Esquecer»: o PIN e a biometria guardam a palavra-passe mestra — saem também (e a chave do selo do browser)
-async function forgetQuickUnlock(){try{await clearQuickUnlock();}catch(e){}try{await idbDel('qu_dk');}catch(e){}}
+// «Esquecer»: o PIN e a biometria guardam a palavra-passe mestra — saem também. (A chave do selo do browser fica: o PIN
+// do cofre 2FA também a usa, e sem os registos do PIN ela não abre nada.)
+async function forgetQuickUnlock(){try{await clearQuickUnlock();}catch(e){}}
 /* Kit da pen (a app aberta a partir de ficheiros): todas as páginas abertas a partir do disco partilham o mesmo
    armazenamento, por isso aqui não há PIN nem biometria — e os que lá tenham ficado de versões anteriores saem. */
 if(AV_FILE_ORIGIN)setTimeout(()=>{clearQuickUnlock().catch(()=>{});['qu_dk','t2_pin','t2_bio'].forEach(k=>idbDel(k).catch(()=>{}));},0);
@@ -7567,27 +7568,29 @@ async function pushSnapshotRun(container){
     await idbSet('cv_snapshots',list);
   }catch(e){/* best-effort: nunca bloqueia a gravação */}
 }
-/* Ao ativar a proteção 2FA ou criar um código de recuperação novo: as cópias locais deixam de guardar códigos 2FA
-   sem proteção (ou com a chave antiga) — passam a levar os códigos com a proteção atual. Cópias que já não abrem com a
-   palavra-passe atual (de antes de a mudares) não podem ser restauradas e são apagadas. */
+/* Ao ativar a proteção 2FA ou criar um código de recuperação novo: as cópias locais DESTE cofre (mesmo sal) deixam de
+   guardar códigos 2FA sem proteção (ou com a chave antiga) — passam a levar os códigos com a proteção atual. Cópias de
+   outro cofre (outro sal), mesmo com a mesma palavra-passe, ficam como estão. */
 function t2ScrubSnapshots(){return snapSerial(t2ScrubSnapshotsRun);}
 async function t2ScrubSnapshotsRun(){
   try{
     if(!masterPwRaw||!totpRecWrap||!totpEnc)return;
     const list=await getSnapshots();if(!list.length)return;
-    const keys=new Map(),out=[];
+    const keys=new Map(),out=[],mine=Array.from(window._salt||[]).join(',');
     const trashT2=trash.filter(it=>it&&it.type==='totp'&&it.enc);
     for(const s of list){
       try{
-        const c=s.container,salt=new Uint8Array(c.salt),iter=containerIter(c),kid=c.salt.join(',')+'/'+iter;
-        if(!keys.has(kid))keys.set(kid,await deriveKey(masterPwRaw,salt,iter));
-        const key=keys.get(kid),data=await decrypt(key,c.payload);
+        const c=s.container;
+        if(!mine||!Array.isArray(c.salt)||c.salt.join(',')!==mine){out.push(s);continue;}
+        const salt=new Uint8Array(c.salt),iter=containerIter(c);
+        if(!keys.has(iter))keys.set(iter,iter===curIter()&&masterKey?masterKey:await deriveKey(masterPwRaw,salt,iter));
+        const key=keys.get(iter),data=await decrypt(key,c.payload);
         const plainBin=Array.isArray(data.trash)&&data.trash.some(it=>it&&it.type==='totp'&&!it.enc);
         if(syncEq(data.totpRecWrap||null,totpRecWrap)&&!(Array.isArray(data.totp)&&data.totp.length)&&!plainBin){out.push(s);continue;}
         delete data.totp;data.totpRecWrap=totpRecWrap;data.totpEnc=totpEnc;
         data.trash=(Array.isArray(data.trash)?data.trash.filter(it=>!(it&&it.type==='totp')):[]).concat(trashT2);
         out.push({...s,container:mkContainer({key,salt,iter},await encrypt(key,data)),meta:{...(s.meta||{}),protected2fa:true}});
-      }catch(e){}
+      }catch(e){out.push(s);}
     }
     await idbSet('cv_snapshots',out);
   }catch(e){}
@@ -15882,10 +15885,10 @@ async function avAfPush(force){
   catch(e){
     AV_AF.last='';
     /* A chave foi apagada: impressões digitais novas no telemóvel (podem ser de outra pessoa) ou o preenchimento foi
-       desligado entretanto. Nunca se cria outra sozinha — fica desligado até o voltares a ligar nas Definições. */
+       desligado entretanto. Nunca se cria outra sozinha — fica desligado até o voltares a ligar nas Definições.
+       (Sem afDisable: as contas guardadas à espera na caixa de entrada não se perdem e o serviço continua escolhido.) */
     if(e&&e.code==='nokey'&&avAfOn()){
       try{localStorage.setItem('av_af','0');}catch(_){}
-      try{await avNative('afDisable');}catch(_){}
       const en=avEn();
       avNudge(en?'🔐 Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
         :'🔐 As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',

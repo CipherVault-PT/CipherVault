@@ -56,17 +56,23 @@ test('restaurar uma cópia antiga nunca faz a proteção 2FA andar para trás', 
     totp.push(c); trash.unshift({ type: 'totp', data: { ...c, id: 't0', name: 'Apagado' }, deletedAt: Date.now() });
     const plain = await snapOf();
     await pushSnapshot(plain);
+    // cópia de OUTRO cofre (outro sal) com a mesma palavra-passe: a limpeza não lhe toca
+    const salt2 = crypto.getRandomValues(new Uint8Array(16)), k2 = await deriveKey(masterPwRaw, salt2, curIter());
+    const other = mkContainer({ key: k2, salt: salt2, iter: curIter() }, await encrypt(k2, { vault: [], totp: [{ id: 'o', name: 'Outro', secret: 'OUTROSEGREDO' }] }));
+    await pushSnapshot(other);
+    const otherJson = JSON.stringify(other);
     await setup2faVault('482915');
     const bin = trash.find(it => it.type === 'totp');
     const out = { binSealed: !!bin.enc && !('secret' in bin.data) && !JSON.stringify(vaultPayload().trash).includes(c.secret) };
     // ativar a proteção limpa as cópias locais: nenhuma guarda o segredo sem proteção
     await t2ScrubSnapshots();
-    const snaps = await getSnapshots();
-    out.scrubbed = snaps.length > 0;
-    for (const s of snaps) {
+    const snaps = await getSnapshots(), mine = Array.from(window._salt).join(',');
+    out.scrubbed = snaps.some(s => s.container.salt.join(',') === mine);
+    for (const s of snaps.filter(s => s.container.salt.join(',') === mine)) {
       const d = await decrypt(await deriveKey(masterPwRaw, new Uint8Array(s.container.salt), containerIter(s.container)), s.container.payload);
       if (JSON.stringify(d).includes(c.secret) || !d.totpRecWrap) out.scrubbed = false;
     }
+    out.otherKept = snaps.some(s => JSON.stringify(s.container) === otherJson);
     // mesmo uma cópia sem proteção que escape à limpeza (p. ex. vinda de uma versão anterior) não a desliga
     await snapSerial(async () => { const l = await getSnapshots(); l.unshift({ at: Date.now(), container: plain, meta: {} }); await idbSet('cv_snapshots', l); });
     lock2faVault();
@@ -76,7 +82,7 @@ test('restaurar uma cópia antiga nunca faz a proteção 2FA andar para trás', 
     out.locked = { prot: !!totpRecWrap, open: totpUnlocked, shown: totp.length, plainBin: trash.some(it => it.type === 'totp' && !it.enc), said: said.join().includes('ficaram como estavam') };
     return out;
   }, CODE);
-  expect(r).toEqual({ binSealed: true, scrubbed: true, locked: { prot: true, open: false, shown: 0, plainBin: false, said: true } });
+  expect(r).toEqual({ binSealed: true, scrubbed: true, otherKept: true, locked: { prot: true, open: false, shown: 0, plainBin: false, said: true } });
 });
 
 test('cópia de antes de um código novo: o código antigo não volta; cópia sem proteção com o 2FA aberto entra na proteção atual', async ({ page }) => {

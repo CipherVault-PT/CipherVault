@@ -826,27 +826,29 @@ async function pushSnapshotRun(container){
     await idbSet('cv_snapshots',list);
   }catch(e){/* best-effort: nunca bloqueia a gravação */}
 }
-/* Ao ativar a proteção 2FA ou criar um código de recuperação novo: as cópias locais deixam de guardar códigos 2FA
-   sem proteção (ou com a chave antiga) — passam a levar os códigos com a proteção atual. Cópias que já não abrem com a
-   palavra-passe atual (de antes de a mudares) não podem ser restauradas e são apagadas. */
+/* Ao ativar a proteção 2FA ou criar um código de recuperação novo: as cópias locais DESTE cofre (mesmo sal) deixam de
+   guardar códigos 2FA sem proteção (ou com a chave antiga) — passam a levar os códigos com a proteção atual. Cópias de
+   outro cofre (outro sal), mesmo com a mesma palavra-passe, ficam como estão. */
 function t2ScrubSnapshots(){return snapSerial(t2ScrubSnapshotsRun);}
 async function t2ScrubSnapshotsRun(){
   try{
     if(!masterPwRaw||!totpRecWrap||!totpEnc)return;
     const list=await getSnapshots();if(!list.length)return;
-    const keys=new Map(),out=[];
+    const keys=new Map(),out=[],mine=Array.from(window._salt||[]).join(',');
     const trashT2=trash.filter(it=>it&&it.type==='totp'&&it.enc);
     for(const s of list){
       try{
-        const c=s.container,salt=new Uint8Array(c.salt),iter=containerIter(c),kid=c.salt.join(',')+'/'+iter;
-        if(!keys.has(kid))keys.set(kid,await deriveKey(masterPwRaw,salt,iter));
-        const key=keys.get(kid),data=await decrypt(key,c.payload);
+        const c=s.container;
+        if(!mine||!Array.isArray(c.salt)||c.salt.join(',')!==mine){out.push(s);continue;}
+        const salt=new Uint8Array(c.salt),iter=containerIter(c);
+        if(!keys.has(iter))keys.set(iter,iter===curIter()&&masterKey?masterKey:await deriveKey(masterPwRaw,salt,iter));
+        const key=keys.get(iter),data=await decrypt(key,c.payload);
         const plainBin=Array.isArray(data.trash)&&data.trash.some(it=>it&&it.type==='totp'&&!it.enc);
         if(syncEq(data.totpRecWrap||null,totpRecWrap)&&!(Array.isArray(data.totp)&&data.totp.length)&&!plainBin){out.push(s);continue;}
         delete data.totp;data.totpRecWrap=totpRecWrap;data.totpEnc=totpEnc;
         data.trash=(Array.isArray(data.trash)?data.trash.filter(it=>!(it&&it.type==='totp')):[]).concat(trashT2);
         out.push({...s,container:mkContainer({key,salt,iter},await encrypt(key,data)),meta:{...(s.meta||{}),protected2fa:true}});
-      }catch(e){}
+      }catch(e){out.push(s);}
     }
     await idbSet('cv_snapshots',out);
   }catch(e){}

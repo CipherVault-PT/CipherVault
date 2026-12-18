@@ -319,13 +319,13 @@ test.describe('App Android (ponte nativa simulada)', () => {
     expect(said).toContain('impressões digitais do telemóvel mudaram');
     expect(await page.evaluate(() => ({ key: !!window.__nat.afKey, on: avAfOn() }))).toEqual({ key: false, on: false });
     expect((await calls(page, 'afEnable')).length).toBe(enableBefore);
-    await expect.poll(async () => (await calls(page, 'afDisable')).length).toBe(1);
+    expect((await calls(page, 'afDisable')).length).toBe(0); // a caixa de entrada (contas à espera) não se apaga
     // ligar outra vez (pede a impressão digital no telemóvel): a chave e o índice voltam
     await page.evaluate(() => avAfSet(true));
     await expect.poll(() => page.evaluate(() => !!window.__nat.afKey && window.__nat.afIdx.e.length)).toBe(3);
     await page.evaluate(() => { document.getElementById('av-nudge')?.remove(); openSettings(); switchSettingsTab('seguranca'); return avAfRender(); });
     await page.locator('#s-af-off').click();
-    await expect.poll(async () => (await calls(page, 'afDisable')).length).toBe(2);
+    await expect.poll(async () => (await calls(page, 'afDisable')).length).toBe(1);
     await expect(page.locator('#s-af-more')).toBeHidden();
     // desligado: nada vai para o telemóvel
     const n = (await calls(page, 'afUpdate')).length;
