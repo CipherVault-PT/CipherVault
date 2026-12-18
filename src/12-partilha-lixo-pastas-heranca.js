@@ -128,7 +128,14 @@ async function confirmShareImport(){
     let dec=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
     if(dec.length>2&&dec[0]===0x1f&&dec[1]===0x8b)dec=await gunzipBytes(dec);
     const lite=JSON.parse(new TextDecoder().decode(dec));
-    const entry={id:Date.now().toString(36),name:lite.name||'...',user:lite.user||'',pw:lite.pw||'',url:lite.url||'',notes:lite.notes||'',tags:lite.tags||[],icon:typeof lite.icon==='string'?lite.icon.slice(0,16):'',cat:(CATS[lite.cat]||customCats.some(x=>x.key===lite.cat))?lite.cat:'outro',fields:lite.fields||[],createdAt:Date.now(),pwChangedAt:Date.now()};
+    // quem fez o QR controla o conteúdo: só texto e listas de texto (um número ou objeto partia a lista do cofre)
+    if(!lite||typeof lite!=='object'||Array.isArray(lite))throw new Error('formato');
+    const S=(v,n)=>typeof v==='string'?v.slice(0,n):(typeof v==='number'?String(v):'');
+    const entry={id:Date.now().toString(36),name:S(lite.name,200)||'...',user:S(lite.user,500),pw:S(lite.pw,2000),url:S(lite.url,2000),notes:S(lite.notes,20000),
+      tags:Array.isArray(lite.tags)?lite.tags.filter(x=>typeof x==='string').map(x=>x.slice(0,60)).slice(0,30):[],
+      icon:typeof lite.icon==='string'?lite.icon.slice(0,16):'',cat:(typeof lite.cat==='string'&&(Object.prototype.hasOwnProperty.call(CATS,lite.cat)||customCats.some(x=>x.key===lite.cat)))?lite.cat:'outro',
+      fields:Array.isArray(lite.fields)?lite.fields.filter(f=>f&&typeof f==='object').slice(0,50).map(f=>({k:S(f.k,200),v:S(f.v,5000)})):[],
+      createdAt:Date.now(),pwChangedAt:Date.now()};
     vault.push(entry);
     logActivity('add',entry.name,'📥');
     closeShareImport();
@@ -1268,7 +1275,7 @@ function enterPresentationMode(){
   }
   toast(currentLang==='en'?'Demo mode — explore freely!':'Modo demonstração — explora à vontade!');
 }
-function exitPresentationMode(){
+function exitPresentationMode(quiet){
   if(!presentationMode)return;
   presentationMode=false;
   vault=realVault;notes=realNotes;bankCards=realBankCards;documents=realDocuments;trash=realTrash;totp=realTotp;customCats=realCustomCats;docFolders=realDocFolders||[];currentFolderId=null;vaultFolders=realVaultFolders||[];currentVaultFolderId=null;wifiNets=realWifiNets||[];
@@ -1288,6 +1295,7 @@ function exitPresentationMode(){
     backToInitial();
     return;
   }
+  if(quiet)return;   // a seguir vem o bloqueio
   renderAll();switchTab('dashboard');
   toast(currentLang==='en'?'Back to your real data ✓':'De volta aos teus dados reais ✓');
 }

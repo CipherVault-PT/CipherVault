@@ -60,7 +60,9 @@ function avDocFacts(text,name){
   const totRx=[/total a pagar|valor a pagar|montante a pagar|a pagar|amount due|total due/,/total (c\/|com) iva|total geral|total da fatura|valor total|total/];
   for(const rx of totRx){for(let i=0;i<lines.length&&f.total==null;i++){if(!near(rx,i)||/subtotal|total sem iva|total iliquido|base tributavel/.test(aurNorm(lines[i])))continue;const src=/\d[.,]\d{2}/.test(lines[i])?lines[i]:(lines[i+1]||'');const all=[...src.matchAll(moneyRe)].map(m=>avMoney(m[1])).filter(v=>v!=null);if(all.length)f.total=all[all.length-1];}if(f.total!=null)break;}
   // apólice, matrícula, NIF, IBAN
-  let m=raw.match(/ap[óo]lice\s*(?:n\.?\s*[ºo°.]?|n[uú]mero|no\.?|number)?\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i)||raw.match(/policy\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i);if(m)f.policy=m[1].replace(/[.\-\/]+$/,'');
+  // espaços seguidos juntos num só antes destas expressões (um documento com milhares de espaços seguidos fazia-as demorar)
+  const one=raw.replace(/\s+/g,' ');
+  let m=one.match(/ap[óo]lice\s*(?:n\.?\s*[ºo°.]?|n[uú]mero|no\.?|number)?\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i)||one.match(/policy\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\-\/.]{4,})/i);if(m)f.policy=m[1].replace(/[.\-\/]+$/,'');
   m=raw.toUpperCase().match(/\b([A-Z]{2}[-\s]\d{2}[-\s][A-Z]{2}|\d{2}[-\s][A-Z]{2}[-\s]\d{2}|\d{2}[-\s]\d{2}[-\s][A-Z]{2}|[A-Z]{2}[-\s]\d{2}[-\s]\d{2})\b/);if(m)f.plate=m[1].replace(/\s/g,'-');
   const nifs=new Set();lines.forEach(l=>{if(/nif|contribuinte|nipc|fiscal|vat|tax/i.test(aurNorm(l)))(l.match(/\b\d{9}\b/g)||[]).forEach(n=>{if(avNifOk(n))nifs.add(n);});});if(nifs.size)f.nifs=[...nifs];
   const ibans=new Set();(raw.toUpperCase().match(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]){11,30}\b/g)||[]).forEach(s=>{const c=s.replace(/\s+/g,'');if(avIbanOk(c))ibans.add(c);});if(ibans.size)f.ibans=[...ibans];

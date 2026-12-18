@@ -705,10 +705,18 @@ function closeChangePwModal(){document.getElementById('changepw-overlay').classL
 async function changeMasterPw(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');
   if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<8){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
+  const k0=masterKey,oldSalt=Array.from(window._salt||[]);
   const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(np,salt,KDF_ITER);
   if(totpUnlocked)totpEnc=await encryptTotpArray();
-  const payload=await encrypt(key,vaultPayload());downloadVault(mkContainer({salt,iter:KDF_ITER},payload));
+  const payload=await encrypt(key,vaultPayload());
+  if(!k0||masterKey!==k0)return;   // bloqueado entretanto: não volta a pôr a chave em memória
+  downloadVault(mkContainer({salt,iter:KDF_ITER},payload));
+  const sameDrive=typeof driveVaultSalt==='function'&&driveVaultSalt()===String(oldSalt);
   masterKey=key;masterPwRaw=np;window._salt=salt;window._iter=KDF_ITER;clearQuickUnlock();closeChangePwModal();toast(t('toastPwChanged'));
+  if(sameDrive)driveVaultSalt(String(Array.from(salt)));   // o mesmo cofre, com sal novo: o Drive continua ligado a ele
+  // as cópias locais deste cofre passam para a palavra-passe nova (a antiga deixa de as abrir)
+  snapRekey(cur,oldSalt,key,salt).catch(()=>{});
+  setTimeout(()=>{try{driveHistOfferPurge();}catch(e){}},1500);
   // O ficheiro do cofre, a cópia interna e o Drive ainda estão com a palavra-passe antiga: regravar já com a nova
   // (antes ficavam assim até à próxima alteração — e ao reabrir, a palavra-passe nova «não funcionava»)
   markUnsaved();

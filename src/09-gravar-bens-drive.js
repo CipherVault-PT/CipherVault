@@ -307,6 +307,29 @@ async function localVaultSave(json,pending){
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
 function vaultSaltOf(json){try{const c=JSON.parse(json);return c&&c.salt?String(c.salt):'';}catch(e){return '';}}
+/* O Drive deste dispositivo pertence a UM cofre (o sal do ficheiro). Abrir outro cofre (outro sal) já não o mistura
+   com o do Drive: a sincronização fica parada para esse cofre. Mudar a palavra-passe muda o sal — aí atualiza-se. */
+function driveVaultSalt(v){if(v!==undefined)dCfg('vsalt',v);return dCfg('vsalt')||'';}
+function curVaultSalt(){try{return window._salt?String(Array.from(window._salt)):'';}catch(e){return '';}}
+let _driveOtherToast=0;
+function driveOtherVault(){
+  const v=driveVaultSalt(),cur=curVaultSalt();
+  if(!v||!cur||v===cur)return false;
+  if(Date.now()-_driveOtherToast>120000){_driveOtherToast=Date.now();toast(currentLang==='en'
+    ?'This vault is not the one linked to Google Drive on this device — sync is paused for it. To use Drive with this vault, go to Settings → Google Drive.'
+    :'Este cofre não é o que está ligado ao Google Drive neste dispositivo — a sincronização fica parada para ele. Para usar o Drive com este cofre, vai a Definições → Google Drive.');}
+  return true;
+}
+/* Proteção contra uma versão antiga reposta no Drive: se o que lá está foi gravado bem antes da última versão que este
+   dispositivo sincronizou, pergunta antes de a carregar ou juntar (10 min de folga para relógios desacertados). */
+const AV_ROLLBACK_TOL=10*60e3;
+function driveOlderOk(remoteAt,baseAt){
+  remoteAt=+remoteAt||0;baseAt=+baseAt||0;
+  if(!remoteAt||!baseAt||remoteAt>=baseAt-AV_ROLLBACK_TOL)return true;
+  const en=currentLang==='en',f=t=>new Date(t).toLocaleString(en?'en-GB':'pt-PT');
+  return confirm(en?`The vault on Drive was saved on ${f(remoteAt)} — older than the last version this device synced (${f(baseAt)}). Someone may have put back an old copy.\n\nLoad it anyway? (Cancel keeps this device’s version and sends it to Drive again.)`
+    :`O cofre no Drive foi gravado a ${f(remoteAt)} — antes da última versão que este dispositivo sincronizou (${f(baseAt)}). Pode ser uma cópia antiga reposta por alguém.\n\nCarregar mesmo assim? (Cancelar mantém a versão deste dispositivo e volta a enviá-la para o Drive.)`);
+}
 // cofre aberto pelo ficheiro: se a cópia interna é do mesmo cofre, fica associada (nunca a substitui — pode ser mais recente)
 async function vaultLinkOpenedFile(text){
   if(typeof vaultFileHandle==='undefined'||!vaultFileHandle)return;
@@ -401,15 +424,22 @@ async function driveUpload(json,interactive){
   if(j.modifiedTime)dCfg('mtime',j.modifiedTime);
   if(j.version!=null)dCfg('ver',String(j.version));
   await syncBaseSave(json);
+  const vs=vaultSaltOf(json);if(vs)driveVaultSalt(vs);
   return j;
 }
 
 // ── recarregar o cofre a partir de um container descarregado ──
+// O cofre pode ser bloqueado enquanto uma sincronização espera pela rede ou pela derivação da chave: ao voltar, se
+// a sessão já não é a mesma, desiste (antes voltava a pôr a chave e o cofre em memória por trás do ecrã de bloqueio).
+function avSameSession(k0){if(!k0||masterKey!==k0)throw new Error('locked');}
 async function applyContainerText(text){
+  const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const container=JSON.parse(text);
   const salt=new Uint8Array(container.salt),iter=containerIter(container);
-  const key=await deriveKey(masterPwRaw,salt,iter);
+  const key=await deriveKey(pw,salt,iter);
   const data=await decrypt(key,container.payload);
+  avSameSession(k0);
+  driveVaultSalt(String(container.salt));
   const changed=key!==masterKey;
   window._salt=salt;window._iter=iter;masterKey=key;
   if(changed){refreshQuickSecrets();setTimeout(()=>{try{maybeUpgradeKdf();}catch(e){}},1500);}
@@ -436,6 +466,7 @@ function syncErrMsg(e){
   const en=currentLang==='en',m=e&&e.message;
   if(m==='remote-pw')return en?'The vault on Drive was changed with a different master password — nothing was merged or replaced.':'O cofre no Drive foi alterado com outra palavra-passe mestra — não juntei nem substituí nada.';
   if(m==='guard')return en?'Upload to Drive held back — confirm it by saving again.':'Envio para o Drive travado — confirma gravando outra vez.';
+  if(m==='other-vault')return en?'Not sent to Drive: Drive is linked to another vault on this device.':'Não foi para o Drive: o Drive deste dispositivo está ligado a outro cofre.';
   return '';
 }
 async function driveAfterSave(json){
@@ -452,12 +483,13 @@ async function driveAfterSave(json){
   }
 }
 async function driveSafeUpload(json,interactive){
+  if(driveOtherVault())throw new Error('other-vault');
   const m=await driveMeta(interactive);
   if(!m)throw new Error('meta');
   const known=dCfg('ver');let rep=null;
   if(known&&m.version!=null&&String(m.version)!==String(known)){
-    const res=await driveMergeRemote(m,interactive);
-    json=res.json;rep=res.rep;
+    try{const res=await driveMergeRemote(m,interactive);json=res.json;rep=res.rep;}
+    catch(e){if(e&&e.message==='rollback-keep')rep=null;else throw e;}   // a versão deste dispositivo substitui a antiga
   }
   if(!(await syncGuard()))throw new Error('guard');
   try{await driveSnapshot(m,interactive,!!(rep&&rep.conflicts.length));}catch(e){}
@@ -468,9 +500,12 @@ async function driveSafeUpload(json,interactive){
   return j;
 }
 async function driveMergeRemote(m,interactive){
+  const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const rtxt=await driveDownload(interactive);
-  let R;try{R=await syncDecrypt(rtxt,masterPwRaw);}catch(e){throw new Error('remote-pw');}
-  let B=null;try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,masterPwRaw);}catch(e){B=null;}
+  let R;try{R=await syncDecrypt(rtxt,pw);}catch(e){throw new Error('remote-pw');}
+  let B=null;try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,pw);}catch(e){B=null;}
+  avSameSession(k0);
+  if(B&&!driveOlderOk(R.savedAt,B.savedAt))throw new Error('rollback-keep');
   if(totpUnlocked&&(!totpEnc||syncStable(totp)!==totpSig)){try{totpEnc=await encryptTotpArray();}catch(e){}}
   const L=vaultPayload();
   const {data,rep}=syncMerge(B,L,R);
@@ -489,6 +524,7 @@ async function driveMergeRemote(m,interactive){
   try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
   const totpChanged=!rep.totpMerged&&(!syncEq(data.totpEnc,L.totpEnc)||!syncEq(data.totp,L.totp));
   const keepTotp=rep.totpMerged?{t:totp,k:totpKey,u:totpUnlocked,s:totpSig}:null;
+  avSameSession(k0);
   syncApplyData(data);
   if(keepTotp){totp=keepTotp.t;totpKey=keepTotp.k;totpUnlocked=keepTotp.u;totpSig=keepTotp.s;}
   else if(totpChanged&&totpRecWrap){totpKey=null;totpUnlocked=false;totp=[];}
@@ -507,8 +543,20 @@ async function syncWriteLocalFile(json){
   if(perm!=='granted')return;
   const w=await vaultFileHandle.createWritable();await w.write(json);await w.close();
 }
-async function driveApplyRemote(m,interactive){
+async function driveApplyRemote(m,interactive){   // false: não carregou (versão antiga recusada)
   const txt=await driveDownload(interactive);
+  try{
+    const bt=await idbGet('av_base');
+    if(bt){
+      const[R,B]=await Promise.all([syncDecrypt(txt,masterPwRaw),syncDecrypt(bt,masterPwRaw)]);
+      if(!driveOlderOk(R.savedAt,B.savedAt)){
+        // fica a versão deste dispositivo: a próxima gravação volta a pô-la no Drive (sem juntar com a antiga)
+        if(m.version!=null)dCfg('ver',String(m.version));
+        markUnsaved();
+        return false;
+      }
+    }
+  }catch(e){}
   try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
   await applyContainerText(txt);
   await syncBaseSave(txt);
@@ -529,6 +577,7 @@ function driveHoldForUnsaved(){
 }
 async function driveCheckOnOpen(){
   if(!driveOn()||!navigator.onLine)return false;
+  if(driveOtherVault())return false;
   const en=currentLang==='en';
   try{
     const loc=await localVaultGet();
@@ -545,7 +594,7 @@ async function driveCheckOnOpen(){
     if(!m){driveBusy=false;renderDriveChip('off');return false;}
     if(driveRemoteNewer(m)){
       if(hasUnsaved){driveBusy=false;driveHoldForUnsaved();return false;}
-      await driveApplyRemote(m,true);
+      if(await driveApplyRemote(m,true)===false){driveBusy=false;renderDriveChip('pend');return false;}
       driveBusy=false;renderDriveChip('ok');
       toast(en?'Synced with Drive.':'Sincronizado com o Drive.');
       return true;
@@ -556,6 +605,7 @@ async function driveCheckOnOpen(){
 let _driveFocusBusy=false,_driveFocusT=0;
 async function driveCheckOnFocus(){
   if(!driveOn()||!masterKey||presentationMode)return;
+  if(driveOtherVault())return;
   if(_driveFocusBusy)return;
   if(document.querySelector('.modal-overlay.open'))return; // não interromper uma edição em curso
   const now=Date.now();
@@ -571,9 +621,9 @@ async function driveCheckOnFocus(){
     if(driveRemoteNewer(m)){
       if(hasUnsaved){driveHoldForUnsaved();_driveFocusBusy=false;return;} // nunca por cima do que está por gravar
       driveBusy=true;renderDriveChip();
-      await driveApplyRemote(m,true);
-      driveBusy=false;renderDriveChip('ok');
-      toast(en?'Updated from Drive.':'Atualizado do Drive.');
+      const got=await driveApplyRemote(m,true);
+      driveBusy=false;renderDriveChip(got===false?'pend':'ok');
+      if(got!==false)toast(en?'Updated from Drive.':'Atualizado do Drive.');
     }else{renderDriveChip('ok');}
   }catch(e){driveBusy=false;renderDriveChip('off');}
   _driveFocusBusy=false;
@@ -733,6 +783,19 @@ function driveHistToPrune(files,now){
     if(age<=183*24*H){if(!seenMonth.has(mon)){seenMonth.add(mon);keep.add(f.id);}return;}
   });
   return files.filter(f=>!keep.has(f.id));
+}
+/* Depois de mudar a palavra-passe mestra: as cópias do histórico do Drive (até 6 meses) continuam a abrir com a antiga.
+   Pergunta se as apaga (vão para o lixo do Drive); se não, ficam como estão. */
+async function driveHistOfferPurge(){
+  if(!driveOn()||!navigator.onLine)return;
+  let files;try{files=await driveHistList(false);}catch(e){return;}
+  if(!files||!files.length)return;
+  const en=currentLang==='en';
+  if(!confirm(en?`The ${files.length} older copies in the Drive version history still open with the OLD master password.\n\nMove them to the Drive trash now? (You lose those older versions; new copies are made with the new password.)`
+    :`As ${files.length} cópias antigas no histórico de versões do Drive continuam a abrir com a palavra-passe ANTIGA.\n\nMandá-las já para o lixo do Drive? (Perdes essas versões antigas; as cópias novas ficam com a palavra-passe nova.)`))return;
+  let n=0;
+  for(const f of files){try{const r=await dApi('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})},false);if(r.ok)n++;}catch(e){}}
+  toast(en?`${n} old copies moved to the Drive trash.`:`${n} cópias antigas foram para o lixo do Drive.`);
 }
 async function driveHistPrune(interactive){
   const files=await driveHistList(interactive);
@@ -912,7 +975,7 @@ async function driveLinkKeepLocal(fid){
   const en=currentLang==='en';
   closeDriveLinkPicker();
   if(!confirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
-  dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);
+  dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);driveVaultSalt(curVaultSalt());   // este cofre passa a ser o do Drive
   toast(en?'Linked. Save now (💾) to upload your current data.':'Ligado. Grava agora (💾) para enviar os teus dados atuais.');
   renderDriveSettings();renderDriveChip('pend');
 }
@@ -939,7 +1002,7 @@ async function driveFirstUpload(){
 }
 function driveToggle(){
   const en=currentLang==='en';
-  if(driveOn()){dCfg('on',null);toast(en?'Sync off.':'Sincronização desligada.');}
+  if(driveOn()){dCfg('on',null);dCfg('vsalt',null);toast(en?'Sync off.':'Sincronização desligada.');}
   else{
     if(!dCfg('cid')||!dCfg('fid')){toast(en?'Configure and upload first.':'Configura e envia o cofre primeiro.');return;}
     dCfg('on','1');toast(en?'Sync on.':'Sincronização ligada.');

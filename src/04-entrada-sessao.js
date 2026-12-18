@@ -182,7 +182,7 @@ async function submitNewVault(){
     if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one will replace it here (export a copy of the old one first).':'Este dispositivo já guarda um cofre — o novo vai substituí-lo aqui (exporta antes uma cópia do antigo).');
     if(driveOn())msgs.push(en?'Google Drive sync will be turned off on this device, so the vault on Drive is not replaced.':'A sincronização com o Google Drive fica desligada neste dispositivo, para o cofre que está no Drive não ser substituído.');
     if(msgs.length&&!confirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
-    if(driveOn())dCfg('on',null);
+    if(driveOn()){dCfg('on',null);dCfg('vsalt',null);}
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;
   resetVaultState();
@@ -256,7 +256,8 @@ function resetVaultState(){
 }
 function lockApp(){return avHooked('lock',lockAppCore,this,arguments);}
 function lockAppCore(){
-  if(presentationMode){exitPresentationMode();return;}
+  // demonstração aberta por cima do cofre verdadeiro: sai dela e bloqueia mesmo (antes só saía, e o cofre ficava aberto)
+  if(presentationMode){const real=!!masterKey&&!demoFromLock;exitPresentationMode(real);if(!real)return;}
   try{closeGlobalSearch();}catch(e){}
   try{closeQrScanner();}catch(e){}
   resetVaultState();masterKey=null;masterPwRaw='';window._iter=0;_quKeys={};avMasterAt=0;currentCat='all';currentTag='';

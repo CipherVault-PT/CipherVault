@@ -317,16 +317,20 @@ async function exportCSV(){
   if(!await avPlainExportOk('CSV'))return;
   const active=vault.filter(e=>!e.archived);
   const headers=['Name','Category','Username','Password','URL','Notes','Tags'];
-  // Excel/Sheets tratam «=…», «+…», «-…», «@…» como fórmulas: nos campos de texto vão com um ' à frente.
-  // A password fica exatamente como está (alterá-la estragava a importação noutro gestor).
-  const noFx=v=>/^[=+\-@\t\r]/.test(v)?"'"+v:v;
+  // Excel/Sheets tratam «=…», «+…», «-…», «@…» como fórmulas: vão com um ' à frente — também a password (uma entrada
+  // partilhada por outra pessoa podia trazer uma fórmula). Nas poucas passwords assim, avisa-se para tirar o ' ao importar.
+  const fx=v=>/^[=+\-@\t\r]/.test(v),noFx=v=>fx(v)?"'"+v:v;
+  const pwFx=active.filter(e=>fx(e.pw||'')).length;
   const rows=active.map(e=>[
-    noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),e.pw||'',noFx(e.url||''),
+    noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),noFx(e.pw||''),noFx(e.url||''),
     noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
   toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
+  if(pwFx)setTimeout(()=>alert(currentLang==='en'
+    ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
+    :`${pwFx} password(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de passwords, tira esse ' dessas passwords.`),400);
 }
 // ══ SETTINGS ══
 let currentSettingsTab='aspeto';
