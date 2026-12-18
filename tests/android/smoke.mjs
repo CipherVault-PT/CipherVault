@@ -38,13 +38,20 @@ const dumpLog = async why => {
   console.error('\n── ' + why + ' — ' + hostMem() + ' ──');
   console.error('── excerto do logcat (app, WebView, erros) ──\n' + lines.filter(l => /AndroidRuntime|FATAL|Capacitor|chromium|AuroraNative|pt\.ciphervault|WebView|System\.err|lowmemorykiller|lmkd|ActivityManager: (Kill|Process)|ANR/i.test(l)).slice(-120).join('\n'));
   console.error('── últimas linhas do logcat ──\n' + lines.slice(-60).join('\n'));
+  // diagnóstico das páginas que fecham a meio («Target page… closed»): o que aconteceu aos processos da app e ao
+  // renderizador do WebView, a partir do logcat contínuo (o excerto acima é filtrado e curto)
+  const ev = live.split('\n').filter(l => /sandboxed_process|Render process|RenderProcess|renderer|has died|binderDied|Killing \d+|lowmemorykiller|lmkd|ANR in|Force finishing|am_kill|Start proc .*auroravault|Displayed pt\.ciphervault|Relaunch|onDestroy|WebViewChromium|AwBrowserTerminator|Crashpad|SIGSEGV|SIGABRT|Fatal signal/i.test(l) && !/AppsFilter/.test(l));
+  console.error('── processos e renderizador (logcat contínuo) ──\n' + ev.slice(-80).join('\n'));
+  try { console.error('── processos da app agora ──\n' + String(await device.shell('ps -A -o PID,RSS,NAME')).split('\n').filter(l => /auroravault|webview|sandboxed/i.test(l)).join('\n')); } catch (e) {}
+  try { console.error('── memória do emulador ──\n' + String(await device.shell('cat /proc/meminfo')).split('\n').slice(0, 4).join('\n')); } catch (e) {}
 };
 process.on('uncaughtException', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
 process.on('unhandledRejection', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
 // Sem rede no emulador durante o teste: a app não precisa dela (a verificação de atualizações aceita «rede»), e assim o
 // Android não descarrega a meio atualizações do WebView e dos serviços da Google. Trocar esses pacotes fecha as páginas
 // WebView abertas («Target page… has been closed»), o que derrubava o teste em pontos ao acaso.
-for (const c of ['cmd connectivity airplane-mode enable', 'svc wifi disable', 'svc data disable']) await device.shell(c).catch(() => {});
+// (sem modo de avião: desligar o rádio muda a operadora (mcc/mnc), o que antes recriava a atividade a meio do teste)
+for (const c of ['svc wifi disable', 'svc data disable']) await device.shell(c).catch(() => {});
 // Logo depois de arrancar, o Android do emulador ainda está a atualizar os serviços da Google; abrir a app (WebView a
 // desenhar por software) nesse pico chegava a congelar o emulador até ele ir abaixo. Espera-se que acalme.
 {
