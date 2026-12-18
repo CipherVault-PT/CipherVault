@@ -18,22 +18,22 @@ renderBankCards=function(){
   const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
   grid.innerHTML=activeCards.map(card=>{
     const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=avSafeColor(card.color,'#1a3a6b');
-    return '<div class="bank-card-wrap av-cc" id="cc-'+card.id+'">'
+    return '<div class="bank-card-wrap av-cc" id="cc-'+esc(card.id)+'">'
      +'<div class="av-cc-scene" data-act="avCardSceneTap" data-arg="'+esc(card.id)+'"><div class="av-cc-card">'
      +'<div class="av-cc-face av-cc-front" style="background:linear-gradient(135deg,'+col+','+col+'cc)">'
      +'<div class="av-cc-top"><span class="av-cc-bank">'+esc(card.bank||'')+'</span>'+(card.type&&TL[card.type]?'<span class="av-cc-badge">'+esc(TL[card.type])+'</span>':'')+'</div>'
      +'<div class="av-cc-chip"></div><svg class="av-cc-nfc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>'
      +'<div class="av-cc-num">•••• •••• •••• '+esc(last4)+'</div><div class="av-cc-holder">'+esc(card.holder||'')+'</div>'+avCardNetHTML(d)
-     +'</div><div class="av-cc-face av-cc-back" id="cc-back-'+card.id+'" style="background:linear-gradient(135deg,'+col+','+col+'cc)"></div>'
+     +'</div><div class="av-cc-face av-cc-back" id="cc-back-'+esc(card.id)+'" style="background:linear-gradient(135deg,'+col+','+col+'cc)"></div>'
      +'</div></div>'
      +'<div class="av-cc-bar">'
-     +'<button class="av-cc-reveal" id="cc-btn-'+card.id+'" data-act="avCardReveal" data-arg="'+esc(card.id)+'">'+AV_EYE+'<span>'+(en?'Show details':'Mostrar dados')+'</span></button>'
+     +'<button class="av-cc-reveal" id="cc-btn-'+esc(card.id)+'" data-act="avCardReveal" data-arg="'+esc(card.id)+'">'+AV_EYE+'<span>'+(en?'Show details':'Mostrar dados')+'</span></button>'
      +'<div class="av-cc-acts">'
      +ib("openCardModal('"+card.id+"')",'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',en?'Edit':'Editar')
      +ib("archiveCard('"+card.id+"')",'<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',en?'Archive':'Arquivar')
      +ib("deleteCard('"+card.id+"')",'<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',en?'Delete':'Apagar','danger')
      +'</div></div>'
-     +'<div class="av-cc-timer" id="cc-timer-'+card.id+'"></div>'
+     +'<div class="av-cc-timer" id="cc-timer-'+esc(card.id)+'"></div>'
      +(card.notes?'<div class="av-cc-notes">'+esc(card.notes)+'</div>':'')+'</div>';
   }).join('');
 };
@@ -73,11 +73,12 @@ function avCardHide(id,instant){
 }
 function avCardHideAll(instant){if(AV_CC.open)avCardHide(AV_CC.open,instant);}
 /* confirmação de identidade (mesma verificação do ecrã de entrada) */
-function avAuth(sub){
-  if(Date.now()-AV_CC.authAt<60000)return Promise.resolve(true);
+function avAuth(sub,opt){
+  const onlyMaster=!!(opt&&opt.only==='master');   // só a palavra-passe mestra (para ativar o PIN ou a biometria)
+  if(!onlyMaster&&Date.now()-AV_CC.authAt<60000)return Promise.resolve(true);
   return new Promise(async resolve=>{
     const en=avEn();let hasPin=false,hasBio=false;
-    try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}
+    if(!onlyMaster){try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}}
     let ov=document.getElementById('av-auth');if(!ov){ov=document.createElement('div');ov.id='av-auth';document.body.appendChild(ov);}
     let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');ov.innerHTML='';if(ok)AV_CC.authAt=Date.now();resolve(ok);};
     const same=pw=>!masterPwRaw||pw===masterPwRaw;
@@ -102,7 +103,7 @@ function avAuth(sub){
             if(r&&r.blocked){hasPin=false;err(en?'PIN blocked after too many tries — use the master password.':'PIN bloqueado por tentativas a mais — usa a palavra-passe mestra.');setTimeout(()=>show('master'),1400);return;}
             if(r&&r.gone){hasPin=false;show('master');return;}
             inp.value='';err((en?'Wrong PIN':'PIN errado')+(r&&r.left!=null?(en?' — '+r.left+' tries left':' — faltam '+r.left+' tentativas'):''));}
-          else{gob.disabled=false;if(masterPwRaw&&v===masterPwRaw)return finish(true);inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
+          else{gob.disabled=false;if(masterPwRaw&&v===masterPwRaw){avMasterAt=Date.now();return finish(true);}inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
         gob.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')finish(false);};}
     };
     show(hasBio?'bio':(hasPin?'pin':'master'));

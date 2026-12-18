@@ -988,7 +988,7 @@ function aurRestore(F){
   const TR=aurA(aurGlobal('trash'));
   const hits=[];TR.forEach(it=>{const d=(it&&it.data)||{};const nm=d.name||d.title||'';if(!nm)return;const nn=aurCanon(nm);const s=aurMatchEnt({toks:aurSig(nn),alias:[]},F.Q,F.Qset);if(s>=0.5)hits.push({it,nm,s});});
   hits.sort((a,b)=>b.s-a.s);
-  const doR=h=>{const i=aurA(aurGlobal('trash')).indexOf(h.it);if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));if(typeof restoreTrashItem==='function')restoreTrashItem(i);return aurSay(aurL('♻️ Recuperei <b>','♻️ Restored <b>')+aurEsc(h.nm)+aurL('</b> da reciclagem.','</b> from the trash.'));};
+  const doR=h=>{const i=aurA(aurGlobal('trash')).indexOf(h.it);if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));if(h.it.type==='totp'&&aurTotpLocked())return aurNeed2fa(aurL('recupera ','restore ')+h.nm);if(typeof restoreTrashItem==='function')restoreTrashItem(i);return aurSay(aurL('♻️ Recuperei <b>','♻️ Restored <b>')+aurEsc(h.nm)+aurL('</b> da reciclagem.','</b> from the trash.'));};
   if(hits.length===1||(hits.length>1&&hits[0].s-hits[1].s>=0.15))return doR(hits[0]);
   if(hits.length>1)return aurSay(aurL('Qual queres recuperar?','Which one do you want to restore?'),hits.slice(0,8).map(h=>({label:h.nm,fn:()=>doR(h)})));
   const ar=F.cands.filter(e=>e.archived&&e.score>=0.5&&AUR_ARCH[e.type]);

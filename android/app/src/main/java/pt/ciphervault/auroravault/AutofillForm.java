@@ -26,12 +26,26 @@ final class AutofillForm {
         return !user.isEmpty() || !pass.isEmpty();
     }
 
-    static AutofillForm parse(AssistStructure st) {
+    static String pkgOf(AssistStructure st) {
+        return st.getActivityComponent() != null ? st.getActivityComponent().getPackageName() : "";
+    }
+
+    /** browser: só ficam os campos da página principal (ou de molduras do mesmo site) — ver Domains.sameFrame. */
+    static AutofillForm parse(AssistStructure st, boolean browser) {
         AutofillForm f = new AutofillForm();
-        if (st.getActivityComponent() != null) f.pkg = st.getActivityComponent().getPackageName();
+        f.pkg = pkgOf(st);
         List<ViewNode> nodes = new ArrayList<>();
         List<Integer> kinds = new ArrayList<>();
-        for (int i = 0; i < st.getWindowNodeCount(); i++) walk(st.getWindowNodeAt(i).getRootViewNode(), f, nodes, kinds, 0);
+        List<String> doms = new ArrayList<>();
+        for (int i = 0; i < st.getWindowNodeCount(); i++) walk(st.getWindowNodeAt(i).getRootViewNode(), f, nodes, kinds, doms, "", 0);
+        if (browser && !f.domain.isEmpty()) {
+            for (int i = nodes.size() - 1; i >= 0; i--) {
+                if (Domains.sameFrame(doms.get(i), f.domain)) continue;
+                nodes.remove(i);
+                kinds.remove(i);
+                doms.remove(i);
+            }
+        }
         int[] k = new int[kinds.size()];
         for (int i = 0; i < k.length; i++) k[i] = kinds.get(i);
         List<List<Integer>> pick = FieldRules.pick(k);
@@ -46,12 +60,19 @@ final class AutofillForm {
         ns.add(n);
     }
 
-    private static void walk(ViewNode n, AutofillForm f, List<ViewNode> nodes, List<Integer> kinds, int depth) {
+    /** dom: o domínio da página (ou moldura) a que este nó pertence — passa dos pais para os filhos. */
+    private static void walk(ViewNode n, AutofillForm f, List<ViewNode> nodes, List<Integer> kinds, List<String> doms, String dom, int depth) {
         if (n == null || depth > 80) return;
         String wd = n.getWebDomain();
-        if (wd != null && !wd.isEmpty() && f.domain.isEmpty()) {
-            f.domain = Domains.host(wd);
-            if (Build.VERSION.SDK_INT >= 28 && n.getWebScheme() != null) f.scheme = n.getWebScheme().toLowerCase(Locale.ROOT);
+        if (wd != null && !wd.isEmpty()) {
+            String h = Domains.host(wd);
+            if (!h.isEmpty()) {
+                dom = h;
+                if (f.domain.isEmpty()) {
+                    f.domain = h;
+                    if (Build.VERSION.SDK_INT >= 28 && n.getWebScheme() != null) f.scheme = n.getWebScheme().toLowerCase(Locale.ROOT);
+                }
+            }
         }
         if (n.getVisibility() != View.VISIBLE) return;
         if (n.getAutofillId() != null && n.isEnabled() && textField(n)) {
@@ -60,9 +81,10 @@ final class AutofillForm {
             if (kind != FieldRules.NONE) {
                 nodes.add(n);
                 kinds.add(kind);
+                doms.add(dom);
             }
         }
-        for (int i = 0; i < n.getChildCount(); i++) walk(n.getChildAt(i), f, nodes, kinds, depth + 1);
+        for (int i = 0; i < n.getChildCount(); i++) walk(n.getChildAt(i), f, nodes, kinds, doms, dom, depth + 1);
     }
 
     /**
@@ -121,13 +143,21 @@ final class AutofillForm {
 
     static final class Saved {
         String user = "", password = "", pkg = "", domain = "", label = "";
+        /** Gravado por um browser verificado (BrowserCheck): só então o domínio da página conta. */
+        boolean browser;
+
+        /** Site da conta (domínio registável, pela lista pública de sufixos): o cofre só atualiza contas deste site. */
+        String site() {
+            return browser ? Domains.registrable(domain) : "";
+        }
     }
 
     /** Junta o que se escreveu em todos os ecrãs do mesmo início de sessão (utilizador num, password noutro). */
-    static Saved collect(List<FillContext> contexts) {
+    static Saved collect(List<FillContext> contexts, java.util.function.Predicate<String> browser) {
         Saved s = new Saved();
         for (FillContext fc : contexts) {
-            AutofillForm f = parse(fc.getStructure());
+            AssistStructure st = fc.getStructure();
+            AutofillForm f = parse(st, browser.test(pkgOf(st)));
             if (!f.pkg.isEmpty()) s.pkg = f.pkg;
             if (!f.domain.isEmpty()) s.domain = f.domain;
             String u = first(f.userNodes);

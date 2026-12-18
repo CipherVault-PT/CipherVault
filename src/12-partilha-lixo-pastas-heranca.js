@@ -304,7 +304,24 @@ function renderTrash(){
   }).join('');
 }
 function restoreTrashItem(idx){
-  const it=trash[idx];if(!it)return;
+  const it=trash[idx];if(!it)return false;
+  const en=currentLang==='en';
+  if(it.type==='totp'&&totpRecWrap&&!totpUnlocked){toast(en?'Open the 2FA vault first (2FA tab).':'Abre primeiro o cofre 2FA (separador 2FA).');return false;}
+  if(it.type==='totp'&&it.enc){ // apagado com a proteção ligada: só a chave 2FA o abre
+    trash.splice(idx,1);
+    (async()=>{
+      try{
+        if(!totpKey)throw new Error('key');
+        totp.push(await t2Unseal(totpKey,it.enc));
+        logActivity('restore',trashItemName(it),'♻️');renderAll();markUnsaved();
+        toast(en?'Restored! ✓':'Restaurado! ✓');
+      }catch(e){
+        trash.splice(Math.min(idx,trash.length),0,it);renderTrash();
+        toast(en?'This 2FA code was deleted under an older 2FA key and can no longer be opened.':'Este código 2FA foi apagado com uma chave 2FA antiga e já não pode ser aberto.');
+      }
+    })();
+    return true;
+  }
   if(it.type==='vault')vault.push(it.data);
   else if(it.type==='note')notes.push(it.data);
   else if(it.type==='card')bankCards.push(it.data);
@@ -315,6 +332,7 @@ function restoreTrashItem(idx){
   renderAll();
   toast(currentLang==='en'?'Restored! ✓':'Restaurado! ✓');
   markUnsaved();
+  return true;
 }
 function deleteTrashForever(idx){
   const it=trash[idx];if(!it)return;
@@ -441,7 +459,7 @@ function populateFolderSelect(selectedId){
   const opts=[`<option value="">${en?'🏠 Documents (root)':'🏠 Documentos (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     docFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${f.id}">${'　'.repeat(depth)}${f.icon||'📁'} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };
@@ -828,7 +846,7 @@ function renderVaultBreadcrumb(filterActive){
   let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>🏠 ${en?'Vault':'Cofre'}</button>`;
   path.forEach((f,i)=>{
     const isLast=i===path.length-1;
-    html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToVaultFolder" data-arg="${esc(f.id)}"`}>${f.icon||'📁'} ${esc(f.name)}</button>`;
+    html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToVaultFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
   });
   if(currentVaultFolderId){
     html+=`<span style="margin-left:auto;display:flex;gap:5px">
@@ -844,7 +862,7 @@ function populateEntryFolderSelect(selectedId){
   const opts=[`<option value="">${en?'🏠 Vault (root)':'🏠 Cofre (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     vaultFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${f.id}">${'　'.repeat(depth)}${f.icon||'📁'} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };

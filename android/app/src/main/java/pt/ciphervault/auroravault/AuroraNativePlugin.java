@@ -692,16 +692,19 @@ public class AuroraNativePlugin extends Plugin {
         });
     }
 
+    /** Na mesma fila que afUpdate: uma atualização a meio nunca volta a escrever o índice depois de desligar. */
     @PluginMethod
     public void afDisable(PluginCall call) {
-        AutofillVault.clear(getContext());
-        prefs().edit().remove("af_diag").apply();
-        Inbox.clear(getContext());
-        try {
-            AutofillManager am = getContext().getSystemService(AutofillManager.class);
-            if (am != null && am.hasEnabledAutofillServices()) am.disableAutofillServices();
-        } catch (Exception ignored) {}
-        call.resolve();
+        io.execute(() -> {
+            AutofillVault.clear(getContext());
+            prefs().edit().remove("af_diag").apply();
+            Inbox.clear(getContext());
+            try {
+                AutofillManager am = getContext().getSystemService(AutofillManager.class);
+                if (am != null && am.hasEnabledAutofillServices()) am.disableAutofillServices();
+            } catch (Exception ignored) {}
+            call.resolve();
+        });
     }
 
     @PluginMethod
@@ -786,6 +789,7 @@ public class AuroraNativePlugin extends Plugin {
     @PluginMethod
     public void afTakeSave(PluginCall call) {
         AutofillForm.Saved s = Launch.takeSave();
+        BrowserCheck.init(getContext());
         JSObject r = new JSObject();
         if (s != null) {
             r.put("user", s.user);
@@ -793,7 +797,20 @@ public class AuroraNativePlugin extends Plugin {
             r.put("domain", s.domain);
             r.put("pkg", s.pkg);
             r.put("label", s.label);
-            r.put("browser", Domains.isBrowser(s.pkg));
+            r.put("browser", s.browser);
+            r.put("site", s.site());
+        }
+        call.resolve(r);
+    }
+
+    /** Conta associada a esta app («app:pacote»), para o cofre só atualizar a conta que já é dessa app. */
+    @PluginMethod
+    public void afLinked(PluginCall call) {
+        String key = call.getString("key", "");
+        JSObject r = new JSObject();
+        if (key != null && key.startsWith("app:") && key.length() <= 300) {
+            String id = AutofillVault.linked(getContext(), key);
+            if (id != null) r.put("id", id);
         }
         call.resolve(r);
     }

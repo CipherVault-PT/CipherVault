@@ -5,7 +5,7 @@
    styles.css, app.js e js/*.js vão com a versão no endereço (?v=…): cada versão é descarregada uma vez e depois servida
    logo da memória. Mudar a versão no index.html é o que obriga a descarregar os ficheiros novos.
    Imagens do fundo: ficam guardadas à primeira vez e servem-se da memória (para mudar uma imagem, muda-se o nome da cache IMG).
-   Partilhas («Partilhar → Aurora Vault») ficam guardadas só até a app as importar para o cofre (depois são apagadas).
+   Partilhas («Partilhar → Aurora Vault») ficam guardadas só até a app as mostrar e a pessoa decidir (depois são apagadas).
    Bibliotecas e fontes (vendor/): a versão está no nome da pasta, por isso servem-se sempre da memória.
    Não há pedidos a servidores de terceiros: tudo vem deste site.
    Os dados do cofre nunca passam por aqui — só a própria app, as imagens do fundo e as fontes. */
@@ -55,15 +55,29 @@ self.addEventListener('fetch',e=>{
   // «Partilhar → Aurora Vault»: guarda o que foi partilhado e abre a app; só entra no cofre depois de desbloqueado
   if(r.method==='POST'&&new URL(r.url).pathname.endsWith('/share-target')){
     e.respondWith((async()=>{
+      const home=q=>Response.redirect(new URL('./'+q,self.registration.scope).href,303);
+      // Outro site pode enviar um formulário para aqui: recusa-o quando o pedido diz de onde vem. Um site também consegue
+      // mandar «Origin: null», como a partilha do sistema — por isso a app mostra sempre o que chegou e pergunta antes de guardar.
+      const o=r.headers.get('Origin');
+      if(o&&o!=='null'&&o!==self.location.origin)return home('');
+      // os mesmos limites da app Android: até 10 ficheiros, 20 MB cada, 30 MB no total
+      if(+(r.headers.get('Content-Length')||0)>32<<20)return home('');
       try{
         const fd=await r.formData(),c=await caches.open(SHARE);
         for(const k of await c.keys())await c.delete(k);
-        const meta={title:fd.get('title')||'',text:fd.get('text')||'',url:fd.get('url')||'',files:[],at:Date.now()};
-        const files=fd.getAll('files').filter(f=>f&&f.size);
-        for(let i=0;i<files.length&&i<10;i++){const f=files[i],key='./__share/'+i;await c.put(key,new Response(f,{headers:{'Content-Type':f.type||'application/octet-stream'}}));meta.files.push({key,name:f.name||('ficheiro-'+(i+1)),type:f.type||''});}
+        const str=(k,n)=>{const v=fd.get(k);return typeof v==='string'?v.slice(0,n):'';};
+        const meta={title:str('title',200),text:str('text',100000),url:str('url',4000),files:[],skipped:0,at:Date.now()};
+        let total=0;
+        for(const f of fd.getAll('files')){
+          if(!f||typeof f==='string'||!f.size)continue;
+          if(meta.files.length>=10||f.size>20<<20||total+f.size>30<<20){meta.skipped++;continue;}
+          total+=f.size;const i=meta.files.length,key='./__share/'+i;
+          await c.put(key,new Response(f,{headers:{'Content-Type':f.type||'application/octet-stream'}}));
+          meta.files.push({key,name:String(f.name||('ficheiro-'+(i+1))).slice(0,200),type:f.type||''});
+        }
         await c.put('./__share/meta',new Response(JSON.stringify(meta),{headers:{'Content-Type':'application/json'}}));
       }catch(err){}
-      return Response.redirect(new URL('./?go=share',self.registration.scope).href,303);
+      return home('?go=share');
     })());
     return;
   }

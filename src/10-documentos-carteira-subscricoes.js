@@ -223,7 +223,8 @@ function populateDocCatSelect(){
   if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
 }
 function getDocCatLabel(cat){
-  return (DOC_CATS[cat]?.label[currentLang]||cat);
+  const c=DOC_CATS[cat]||DOC_CATS.outro;
+  return c.label[currentLang]||c.label.pt;
 }
 
 let currentDocFilter='all';
@@ -470,7 +471,7 @@ function renderRenewals(){
   };
   document.getElementById('dash-renewals').innerHTML=soon.map((i,idx)=>`
     <div class="renewal-row ${i.status.cls}" data-act="_renewalGo" data-args='[${idx}]'>
-      <span class="renewal-icon">${i.icon}</span>
+      <span class="renewal-icon">${avSafeIcon(i.icon)}</span>
       <div class="renewal-body">
         <div class="renewal-name">${esc(i.name)}</div>
         <div class="renewal-meta">${i.kind}</div>
@@ -516,7 +517,7 @@ function renderDocs(){
     let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>🏠 ${en?'Documents':'Documentos'}</button>`;
     path.forEach((f,i)=>{
       const isLast=i===path.length-1;
-      html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToFolder" data-arg="${esc(f.id)}"`}>${f.icon||'📁'} ${esc(f.name)}</button>`;
+      html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
     });
     if(currentFolderId){
       const cf=folderById(currentFolderId);
@@ -574,7 +575,7 @@ function renderDocs(){
     if(cnt.folders)parts.push(`${cnt.folders} ${en?(cnt.folders===1?'folder':'folders'):(cnt.folders===1?'pasta':'pastas')}`);
     parts.push(`${cnt.docs} ${en?(cnt.docs===1?'doc':'docs'):(cnt.docs===1?'doc':'docs')}`);
     return `<div class="folder-card" data-act="openFolder" data-arg="${esc(f.id)}" title="${esc(f.name)}">
-      <div class="folder-icon">${f.icon||'📁'}</div>
+      <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info">
         <div class="folder-name">${esc(f.name)}</div>
         <div class="folder-count">${parts.join(' · ')}</div>
@@ -1091,7 +1092,7 @@ function renderInfo(){
   grid.innerHTML=personalInfo.map(person=>{
     const fields=(person.fields||[]).map(f=>{
       const val=esc(f.value||'');
-      const masked=f.sensitive?`<span class="info-val masked" id="infoval-${f.id}" data-real="${val}">••••••••</span>`:`<span class="info-val" id="infoval-${f.id}">${val}</span>`;
+      const masked=f.sensitive?`<span class="info-val masked" id="infoval-${esc(f.id)}" data-real="${val}">••••••••</span>`:`<span class="info-val" id="infoval-${esc(f.id)}">${val}</span>`;
       return `<div class="info-field">
         <div class="info-field-head">
           <span class="info-label">${esc(f.label||'')}</span>

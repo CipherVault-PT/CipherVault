@@ -128,7 +128,7 @@ function saveTotp(){
 function deleteTotp(id){
   if(!confirm(currentLang==='en'?'Move this 2FA code to the recycle bin?':'Mover este código 2FA para a reciclagem?'))return;
   const t2=totp.find(x=>x.id===id);
-  if(t2){logActivity('delete',t2.name,'🗑️');trash.unshift({type:'totp',data:t2,deletedAt:Date.now()});}
+  if(t2){logActivity('delete',t2.name,'🗑️');t2TrashPush(t2).then(()=>{markUnsaved();if(avCurTab==='trash')renderTrash();}).catch(()=>{});}
   totp=totp.filter(x=>x.id!==id);
   renderTotp();
   toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');
@@ -181,12 +181,12 @@ function renderTotp(){
       ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
       ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">🔑 ${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">📋 ${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
       <div class="totp-code-row">
-        <div class="totp-code" id="totp-code-${t2.id}" data-code="" data-act="copyTotpCode" data-arg="${esc(t2.id)}" title="${currentLang==='en'?'Click to copy':'Clica para copiar'}">${fmtTotpCode(null,t2.digits)}</div>
+        <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" data-act="copyTotpCode" data-arg="${esc(t2.id)}" title="${currentLang==='en'?'Click to copy':'Clica para copiar'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
           <circle cx="15" cy="15" r="12" fill="none" stroke="var(--border)" stroke-width="3"/>
-          <circle class="totp-ring-fg" id="totp-ring-${t2.id}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
+          <circle class="totp-ring-fg" id="totp-ring-${esc(t2.id)}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
         </svg>
-        <span class="totp-secs" id="totp-secs-${t2.id}">--</span>
+        <span class="totp-secs" id="totp-secs-${esc(t2.id)}">--</span>
       </div>
       <div class="card-actions" style="margin-top:10px">
         <button class="card-btn" data-act="copyTotpCode" data-arg="${esc(t2.id)}">
@@ -807,7 +807,11 @@ function applyDashCardStates(){
 
 // ══ ROTAÇÃO DE CÓPIAS (instantâneos locais encriptados) ══
 const SNAP_KEEP=5;
-async function pushSnapshot(container){
+// As escritas na lista de cópias vão uma de cada vez (gravar e limpar cópias antigas não se atropelam)
+let _snapQ=Promise.resolve();
+function snapSerial(fn){const run=_snapQ.then(fn,fn);_snapQ=run.catch(()=>{});return run;}
+function pushSnapshot(container){return snapSerial(()=>pushSnapshotRun(container));}
+async function pushSnapshotRun(container){
   try{
     const meta={entries:vault.filter(e=>!e.archived).length,docs:documents.length,cards:bankCards.length,notes:notes.filter(n=>!n.archived).length,protected2fa:!!totpRecWrap};
     let list=await idbGet('cv_snapshots');
@@ -821,6 +825,33 @@ async function pushSnapshot(container){
     if(list.length>SNAP_KEEP)list=list.slice(0,SNAP_KEEP);
     await idbSet('cv_snapshots',list);
   }catch(e){/* best-effort: nunca bloqueia a gravação */}
+}
+/* Ao ativar a proteção 2FA ou criar um código de recuperação novo: as cópias locais DESTE cofre (mesmo sal) deixam de
+   guardar códigos 2FA sem proteção (ou com a chave antiga) — passam a levar os códigos com a proteção atual. Cópias de
+   outro cofre (outro sal), mesmo com a mesma palavra-passe, ficam como estão. */
+function t2ScrubSnapshots(){return snapSerial(t2ScrubSnapshotsRun);}
+async function t2ScrubSnapshotsRun(){
+  try{
+    if(!masterPwRaw||!totpRecWrap||!totpEnc)return;
+    const list=await getSnapshots();if(!list.length)return;
+    const keys=new Map(),out=[],mine=Array.from(window._salt||[]).join(',');
+    const trashT2=trash.filter(it=>it&&it.type==='totp'&&it.enc);
+    for(const s of list){
+      try{
+        const c=s.container;
+        if(!mine||!Array.isArray(c.salt)||c.salt.join(',')!==mine){out.push(s);continue;}
+        const salt=new Uint8Array(c.salt),iter=containerIter(c);
+        if(!keys.has(iter))keys.set(iter,iter===curIter()&&masterKey?masterKey:await deriveKey(masterPwRaw,salt,iter));
+        const key=keys.get(iter),data=await decrypt(key,c.payload);
+        const plainBin=Array.isArray(data.trash)&&data.trash.some(it=>it&&it.type==='totp'&&!it.enc);
+        if(syncEq(data.totpRecWrap||null,totpRecWrap)&&!(Array.isArray(data.totp)&&data.totp.length)&&!plainBin){out.push(s);continue;}
+        delete data.totp;data.totpRecWrap=totpRecWrap;data.totpEnc=totpEnc;
+        data.trash=(Array.isArray(data.trash)?data.trash.filter(it=>!(it&&it.type==='totp')):[]).concat(trashT2);
+        out.push({...s,container:mkContainer({key,salt,iter},await encrypt(key,data)),meta:{...(s.meta||{}),protected2fa:true}});
+      }catch(e){out.push(s);}
+    }
+    await idbSet('cv_snapshots',out);
+  }catch(e){}
 }
 async function getSnapshots(){
   try{const l=await idbGet('cv_snapshots');return Array.isArray(l)?l:[];}catch(e){return [];}
@@ -903,8 +934,8 @@ async function restoreSnapshot(idx){
   activityLog=data.activityLog||[];documents=data.documents||[];trash=data.trash||[];personalInfo=data.personalInfo||[];subscriptions=data.subscriptions||[];storeCards=data.storeCards||[];assets=data.assets||[];vaultName=data.vaultName||'';
   customCats=data.customCats||[];docFolders=data.docFolders||[];vaultFolders=data.vaultFolders||[];
   wifiNets=data.wifiNets||[];legacyNote=data.legacyNote||'';legacyOwner=data.legacyOwner||'';
-  totpRecWrap=data.totpRecWrap||null;totpEnc=data.totpEnc||null;totpKey=null;totpUnlocked=false;
-  totp=totpRecWrap?[]:(data.totp||[]);
+  const t2=await t2ApplyRestored(data);
+  await t2GuardTrash();
   payloadExtras={};
   Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k))payloadExtras[k]=data[k];});
   currentFolderId=null;currentVaultFolderId=null;
@@ -912,7 +943,7 @@ async function restoreSnapshot(idx){
   markUnsaved();
   closeSnapshotModal();
   renderAll();
-  toast(en?'Vault restored ✓ — save to keep it.':'Cofre restaurado ✓ — grava para manter.');
+  toast((en?'Vault restored ✓ — save to keep it.':'Cofre restaurado ✓ — grava para manter.')+(t2==='kept'?t2KeptMsg():''));
 }
 
 // ══ VERIFICAÇÃO DE FUGAS (Have I Been Pwned — k-anonymity) ══
@@ -1000,7 +1031,7 @@ function refreshBreachButton(){
 function populateCatSelect(){
   const fc=document.getElementById('f-cat');if(!fc)return;
   const cur=fc.value;
-  fc.innerHTML=allEntryCats().map(ci=>`<option value="${ci.key}">${ci.icon} ${esc(ci.label)}</option>`).join('');
+  fc.innerHTML=allEntryCats().map(ci=>`<option value="${esc(ci.key)}">${ci.icon} ${esc(ci.label)}</option>`).join('');
   if([...fc.options].some(o=>o.value===cur))fc.value=cur;
 }
 function renderCatManager(){

@@ -49,7 +49,7 @@ test.describe('PIN de desbloqueio rápido', () => {
     await expect(page.locator('#pinsetup-intro')).toContainText('6 dígitos');
     const r = await page.evaluate(async () => {
       const rec = await idbGet('qu_pin');
-      const txt = await unwrapSecret(await pinKeyFrom('4821', arrToBytes(rec.salt)), rec);
+      const txt = await unwrapSecret(await pinKeyFrom('4821', arrToBytes(rec.salt)), await pinOpen(rec)); // v13.9: o registo fica selado pelo browser
       document.getElementById('ps-pin1').value = document.getElementById('ps-pin2').value = '1234';
       await confirmPinSetup();
       const short = document.getElementById('ps-err').textContent;

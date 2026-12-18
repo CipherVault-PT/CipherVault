@@ -27,6 +27,11 @@
     <string name="af_mismatch">This account belongs to %1$s, but you’re on %2$s. If you’re not sure this site is genuine, don’t fill it in.</string>
     <string name="af_mismatch_nosite">“%1$s” has no saved website and you’re on %2$s. Only fill it in if you’re sure it’s the right site.</string>
     <string name="af_mismatch_go">Fill in anyway</string>
+    <string name="af_http_title">Connection not secure</string>
+    <string name="af_http">%1$s is open without https: what you fill in can be read on the way. Only fill it in if you’re sure.</string>
+    <string name="af_app_title">Fill in this app?</string>
+    <string name="af_app_confirm">Fill in “%1$s” in the app %2$s (%3$s)? Make sure this app really belongs to that service — it will be remembered from now on.</string>
+    <string name="af_app_fake_browser">“%1$s” (%2$s) says it is a browser, but it didn’t come with the phone or from an official store. It may be a fake: only fill it in if you’re sure.</string>
     <string name="af_empty_account">This account has no username or password.</string>
     <string name="af_hint">Tap to fill in · press and hold to copy the password</string>
     <string name="af_copied">Password copied — it’s cleared from the clipboard in 45 s.</string>

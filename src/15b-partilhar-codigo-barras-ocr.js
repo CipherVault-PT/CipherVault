@@ -15,12 +15,28 @@ async function avShareImport(){
   const files=[];
   if(meta&&Array.isArray(meta.files))for(const f of meta.files){try{const r=await c.match(f.key);if(r){const bl=await r.blob();files.push(new File([bl],f.name||'ficheiro',{type:f.type||bl.type||''}));}}catch(e){}}
   try{for(const k of await c.keys())await c.delete(k);}catch(e){}
-  await avShareApply(meta,files);
+  const ok=await avShareApply(meta,files);
+  const sk=meta&&+meta.skipped||0;
+  if(ok&&sk)setTimeout(()=>toast(avEn()?sk+' file(s) left out (too big).':sk+' ficheiro(s) ficaram de fora (grandes demais).'),2800);
+}
+/* Qualquer site (formulário para /share-target) ou app Android (Partilhar) consegue mandar coisas para aqui:
+   nada entra no cofre sem a pessoa ver o que chegou e confirmar. */
+function avShareSummary(meta,files,en){
+  const clean=v=>String(v||'').replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim();
+  const sz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+  const out=files.slice(0,10).map(f=>'• '+(clean(f.name).slice(0,80)||(en?'file':'ficheiro'))+' ('+sz(f.size||0)+')');
+  const t=clean([meta&&meta.title,meta&&meta.text,meta&&meta.url].filter(Boolean).join(' — '));
+  if(t)out.push((en?'Text: «':'Texto: «')+(t.length>160?t.slice(0,160)+'…':t)+'»');
+  return out.join('\n');
 }
 /* O que chegou de «Partilhar → Aurora Vault» (browser: service worker; app Android: ver 30-app-android):
    ficheiros vão para Documentos; só texto vira uma nota. */
 async function avShareApply(meta,files){
   const en=avEn();files=files||[];
+  if(!files.length&&!(meta&&(meta.text||meta.url)))return false;
+  const ok=confirm((en?'Something was shared with Aurora Vault:\n\n':'Chegou uma partilha para a Aurora Vault:\n\n')+avShareSummary(meta,files,en)
+    +(en?'\n\nOnly save it if you shared this yourself just now. Save to the vault?':'\n\nSó guardes se foste tu que partilhaste isto agora. Guardar no cofre?'));
+  if(!ok){toast(en?'Share discarded — nothing was saved.':'Partilha descartada — nada foi guardado.');return false;}
   if(files.length){
     const made=[];
     for(const f of files){
@@ -28,7 +44,7 @@ async function avShareApply(meta,files){
       const d={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:(f.name||'').replace(/\.[^.]+$/,'')||(en?'Shared document':'Documento partilhado'),cat:'outro',date:'',expiry:'',desc:((meta&&meta.text)||'').slice(0,500),folderId:null,file:{name:f.name,size:f.size,type:f.type,data},createdAt:Date.now()};
       documents.push(d);made.push(d);
     }
-    if(!made.length)return;
+    if(!made.length)return false;
     try{logActivity('add',made.map(d=>d.title).join(', '),'📥');}catch(e){}
     markUnsaved();renderAll();switchTab('docs');
     setTimeout(()=>{try{openDocModal(made[0].id);}catch(e){}},300);
@@ -39,6 +55,7 @@ async function avShareApply(meta,files){
     if(n){n.title=(meta.title||(en?'Shared':'Partilhado')).slice(0,80);n.body=[meta.text,meta.url].filter(Boolean).join('\n');try{showNoteEditor(n);renderNotesList();}catch(e){}}
     markUnsaved();toast(en?'📥 Shared text saved as a note.':'📥 Texto partilhado guardado numa nota.');
   }
+  return true;
 }
 
 /* ── ④ ler o código de barras do cartão de loja ── */

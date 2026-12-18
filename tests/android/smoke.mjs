@@ -192,10 +192,12 @@ check('atalho «Gerar password» abre o gerador', gen.open && /Copiar/.test(gen.
 await shot('07-atalho-gerar');
 await page.evaluate(() => closePwGen());
 
-// «Partilhar → Aurora Vault» com texto vindo de outra app
+// «Partilhar → Aurora Vault» com texto vindo de outra app: a app mostra o que chegou e só guarda depois de «OK» (v13.9)
+await page.evaluate(() => { window.__ask = ''; window.__conf0 = window.confirm; window.confirm = m => { window.__ask = m; return true; }; });
 await device.shell(`am start -n ${PKG}/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT Partilhado-do-emulador`);
 await sleep(3500);
-check('texto partilhado vira nota', await page.evaluate(() => notes.some(n => n.body === 'Partilhado-do-emulador')));
+const shared = await page.evaluate(() => { window.confirm = window.__conf0; return { note: notes.some(n => n.body === 'Partilhado-do-emulador'), asked: /Partilhado-do-emulador/.test(window.__ask) }; });
+check('texto partilhado vira nota (depois de confirmar)', shared.note && shared.asked, shared);
 await closeAll();
 
 // definições: preenchimento automático e botão rápido

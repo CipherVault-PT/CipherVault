@@ -58,6 +58,12 @@ test('kit para a pen: descarrega, abre a partir dos ficheiros sem internet e o c
       return { styled, open: !!masterKey, gmail: vault.find(v => v.name === 'Gmail')?.pw, font: document.fonts.check('16px "JetBrains Mono"') };
     }, vaultText);
     expect(r, file).toEqual({ styled: true, open: true, gmail: 'Segredo#1', font: true });
+    // a partir de ficheiros, todas as páginas do disco partilham o armazenamento: sem PIN nem biometria, e os antigos saem
+    expect(await pen.evaluate(async () => ({ pin: await savePinUnlock('482915'), bio: await bioSupported(), t2: await set2faPin('482915', 'QUFBQQ==') })), file)
+      .toEqual({ pin: false, bio: false, t2: false });
+    await pen.evaluate(() => idbSet('qu_pin', { salt: [1], iv: 'a', wrapped: 'b' }));
+    await pen.reload();
+    await pen.waitForFunction(async () => typeof idbGet === 'function' && !(await idbGet('qu_pin')));
     expect(errs.filter(e => !/service ?worker|serviceWorker/i.test(e)), file).toEqual([]);
     await ctx.close();
   }

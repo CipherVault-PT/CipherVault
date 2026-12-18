@@ -307,8 +307,9 @@ function lockBackToMine(){
 }
 async function lockForgetMine(){
   const en=currentLang==='en';
-  if(!confirm(en?'Forget the remembered vault on this device? The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O ficheiro em si não é alterado.'))return;
+  if(!confirm(en?'Forget the remembered vault on this device? The PIN and biometrics of this device are removed too. The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O PIN e a biometria deste dispositivo também são apagados. O ficheiro em si não é alterado.'))return;
   try{await idbDel('vaultHandle');}catch(e){}
+  await forgetQuickUnlock();
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;
   lockMineLinks();toast(en?'Vault forgotten on this device.':'Cofre esquecido neste dispositivo.');
 }

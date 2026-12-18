@@ -379,7 +379,7 @@ aurPre('diversos',360,F=>{
   if(aurHas(F,'RESTORE')&&/\b(tudo|todos|todas|everything|all)\b/.test(n)&&/\b(reciclagem|lixo|lixeira|trash|bin)\b/.test(n)){
     const T=aurA(typeof trash!=='undefined'?trash:[]);
     if(!T.length)return aurSay(aurL('A reciclagem está vazia ✓','The trash is empty ✓'));
-    AUR.pending={ok:()=>{let k=0;const total=T.length;while(trash.length&&k++<total)restoreTrashItem(trash.length-1);return aurSay(aurL('♻️ Recuperei '+total+(total===1?' item':' itens')+'.','♻️ Restored '+total+(total===1?' item':' items')+'.'));}};
+    AUR.pending={ok:()=>{let total=0;for(let i=trash.length-1;i>=0;i--)if(restoreTrashItem(i)!==false)total++;const left=trash.length;return aurSay(aurL('♻️ Recuperei '+total+(total===1?' item':' itens')+'.','♻️ Restored '+total+(total===1?' item':' items')+'.')+(left?aurL(' Os códigos 2FA ficam à espera: abre primeiro o cofre 2FA.',' The 2FA codes are waiting: open the 2FA vault first.'):''));}};
     return aurSay(aurL('Recupero os <b>'+T.length+'</b> itens da reciclagem?','Restore all <b>'+T.length+'</b> items from the trash?'),aurConfirmChips());
   }
   // notas: ler e acrescentar

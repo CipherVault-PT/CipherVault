@@ -38,6 +38,11 @@
     <string name="af_mismatch">Esta conta é de %1$s, mas estás em %2$s. Se não tens a certeza de que o site é verdadeiro, não preenchas.</string>
     <string name="af_mismatch_nosite">«%1$s» não tem site guardado e estás em %2$s. Preenche só se tens a certeza de que é o site certo.</string>
     <string name="af_mismatch_go">Preencher mesmo assim</string>
+    <string name="af_http_title">Página sem ligação segura</string>
+    <string name="af_http">%1$s está a abrir sem https: o que preencheres pode ser lido pelo caminho. Preenche só se tens a certeza.</string>
+    <string name="af_app_title">Preencher nesta app?</string>
+    <string name="af_app_confirm">Preencher «%1$s» na app %2$s (%3$s)? Confirma que esta app é mesmo deste serviço — a partir daqui fica lembrada.</string>
+    <string name="af_app_fake_browser">«%1$s» (%2$s) diz ser um browser, mas não veio com o telemóvel nem de uma loja oficial. Pode ser uma imitação: preenche só se tens a certeza.</string>
     <string name="af_empty_account">Esta conta não tem utilizador nem password.</string>
     <string name="af_hint">Toca para preencher · mantém premido para copiar a password</string>
     <string name="af_copied">Password copiada — apaga-se da área de transferência daqui a 45 s.</string>

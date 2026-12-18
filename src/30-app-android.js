@@ -172,9 +172,18 @@ async function avAfPush(force){
   AV_AF.last=data;
   try{await avNative('afUpdate',{data});}
   catch(e){
-    // a chave foi apagada (impressões digitais novas no telemóvel): o cofre acabou de ser aberto por ti, cria-se outra
-    if(e&&e.code==='nokey'){try{await avNative('afEnable');await avNative('afUpdate',{data});return;}catch(_){}}
     AV_AF.last='';
+    /* A chave foi apagada: impressões digitais novas no telemóvel (podem ser de outra pessoa) ou o preenchimento foi
+       desligado entretanto. Nunca se cria outra sozinha — fica desligado até o voltares a ligar nas Definições.
+       (Sem afDisable: as contas guardadas à espera na caixa de entrada não se perdem e o serviço continua escolhido.) */
+    if(e&&e.code==='nokey'&&avAfOn()){
+      try{localStorage.setItem('av_af','0');}catch(_){}
+      const en=avEn();
+      avNudge(en?'🔐 Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
+        :'🔐 As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',
+        [{label:en?'Settings':'Definições',fn:()=>{try{openSettings();switchSettingsTab('seguranca');}catch(_){}}}],20000);
+      try{avAfRender();}catch(_){}
+    }
   }
 }
 function avAfSoon(){if(!avAfOn())return;clearTimeout(AV_AF.t);AV_AF.t=setTimeout(()=>avAfPush(false),1500);}
@@ -396,13 +405,14 @@ async function avAfSaveFlow(){
     if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
     toast(en?'This account is already in the vault ✓':'Esta conta já está no cofre ✓');return;
   }
-  AV_AF.pend=link?{key:link,at:Date.now()}:null;
+  // «esta app → esta conta» só fica lembrado se guardares ESTE formulário (a conta que se abriu, ou a nova)
+  const pend=link?{key:link,at:Date.now(),id:same?same.id:null}:null;
   if(same){
-    openModal(same.id);
+    openModal(same.id);AV_AF.pend=pend;
     setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Password nova de '+where+' — confirma e guarda.');},350);
     return;
   }
-  openModal();
+  openModal();AV_AF.pend=pend;
   setTimeout(()=>{
     avAfField('f-name',where);avAfField('f-user',s.user||'');avAfField('f-pw',s.password);
     if(host)avAfField('f-url','https://'+host);
@@ -447,15 +457,23 @@ async function avAfInboxOpen(key,data){
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv),additionalData:new TextEncoder().encode(AV_AF_INBOX_AAD)},aes,b64d(o.d));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-// Junta uma conta vinda da caixa de entrada: a mesma conta (site/app + utilizador) com outra password é atualizada
-// (a anterior fica no histórico); se não existir, é criada
-function avAfApplySaved(s){
+/* Junta uma conta vinda da caixa de entrada (sem formulário à frente): a mesma conta com outra password é atualizada
+   (a anterior fica no histórico); se não existir, é criada. «A mesma conta» é estrita, porque não há confirmação:
+   - browser verificado: mesmo utilizador e o site da conta é o endereço gravado, ou o domínio registável dele (calculado
+     no telemóvel com a lista pública de sufixos) — nunca um site «parente» qualquer;
+   - app: mesmo utilizador e a conta já associada a ESTA app (o nome que a app mostra não prova nada). Sem associação,
+     entra como conta nova. */
+async function avAfApplySaved(s){
   const str=(x,n)=>String(x==null?'':x).slice(0,n),lc=x=>String(x||'').trim().toLowerCase();
   const user=str(s&&s.user,300),pw=str(s&&s.password,1000),pkg=str(s&&s.pkg,200),label=str(s&&s.label,120);
   if(!pw)return null;
-  const host=s.browser?avAfHost(s.domain).replace(/^www\./,''):'';
-  const same=(vault||[]).filter(v=>v&&!v.archived&&(host?avAfSameSite(v,host):lc(v.name)===lc(label))).find(v=>lc(v.user)===lc(user));
+  const host=s.browser?avAfHost(s.domain).replace(/^www\./,''):'',site=s.browser?str(s.site,255).toLowerCase().replace(/^www\./,''):'';
   const link=!host&&pkg?'app:'+pkg:'';
+  const live=(vault||[]).filter(v=>v&&!v.archived&&lc(v.user)===lc(user));
+  let same=null;
+  if(host)same=live.find(v=>{const h=avAfHost(v.url).replace(/^www\./,'');return !!h&&(h===host||h===site);});
+  else if(link){let id=null;try{id=(await avNative('afLinked',{key:link})||{}).id||null;}catch(e){}if(id)same=live.find(v=>v.id===id)||null;}
+  if(!same&&!host)same=live.find(v=>lc(v.name)===lc(label)&&v.pw===pw)||null;   // a mesma conta, igual: não duplica
   if(same){
     if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
     if(same.pw===pw)return{kind:'same',e:same};
@@ -481,7 +499,7 @@ async function avAfInboxImport(){
     for(const it of items){
       let s;try{s=await avAfInboxOpen(key,it.data);}catch(e){continue;}   // de outro cofre: fica à espera (apaga-se ao fim de 30 dias)
       done.push(it.name);
-      const res=avAfApplySaved(s);
+      const res=await avAfApplySaved(s);
       if(res&&res.kind==='added')added.push(res.e);else if(res&&res.kind==='updated')updated.push(res.e);
     }
     if(!done.length)return;
@@ -577,8 +595,8 @@ async function avAppShareIn(){
   }
   avNative('shareDone').catch(()=>{});
   const text=String(m.text||'').trim(),url=/^https?:\/\/\S+$/i.test(text)?text:'';
-  if(files.length||text)await avShareApply({title:m.title||'',text:url?'':text,url},files);
-  if(m.skipped)setTimeout(()=>toast(en?m.skipped+' file(s) left out (too big or unreadable).':m.skipped+' ficheiro(s) ficaram de fora (grandes demais ou ilegíveis).'),2800);
+  const ok=files.length||text?await avShareApply({title:m.title||'',text:url?'':text,url},files):true;
+  if(ok&&m.skipped)setTimeout(()=>toast(en?m.skipped+' file(s) left out (too big or unreadable).':m.skipped+' ficheiro(s) ficaram de fora (grandes demais ou ilegíveis).'),2800);
 }
 // «Gerar password» no ícone: o gerador sozinho, com «Copiar» em vez de «Usar esta password»
 function avAppGen(){
@@ -646,6 +664,7 @@ function avAppGen(){
 
   // ao bloquear: apaga anexos abertos noutras apps e fecha a folha de impressão
   avHook('lock','after',()=>{
+    AV_AF.pend=null;
     avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();
     // capturas de ecrã permitidas só até bloquear
     if(!AV_APP.secure){AV_APP.secure=true;avNative('setSecure',{on:true}).catch(()=>{});avAppRenderSecure();}
@@ -685,13 +704,19 @@ function avAppGen(){
       try{
         const closed=!document.getElementById('modal-overlay').classList.contains('open');
         if(p&&closed&&Date.now()-p.at<30*60e3){
-          const nw=ed?vault.find(v=>v.id===ed):vault.find(v=>!ids.has(v.id));
+          // só o formulário que veio da app: a conta que se abriu (p.id) ou a conta nova criada a partir dele
+          const nw=p.id?(ed===p.id?vault.find(v=>v.id===ed):null):(!ed?vault.find(v=>!ids.has(v.id)):null);
           if(nw)avNative('afLink',{key:p.key,id:nw.id}).catch(()=>{});
           AV_AF.pend=null;
         }
       }catch(e){}
       return r;
     };
+  }
+  // fechar o formulário sem guardar esquece a associação pendente (não passa para a próxima conta que gravares)
+  if(typeof closeModal==='function'){
+    const cm0=closeModal;
+    closeModal=function(){AV_AF.pend=null;return cm0.apply(this,arguments);};
   }
   // gerador aberto pelo atalho do ícone: copia em vez de «usar» (não há formulário aberto)
   if(typeof usePwGen==='function'){

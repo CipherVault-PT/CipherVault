@@ -5,6 +5,7 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.content.res.Configuration;
@@ -48,12 +49,13 @@ import javax.crypto.Cipher;
  */
 public class AutofillPickerActivity extends AppCompatActivity {
 
-    private static final String X_USER = "u", X_PASS = "p", X_PKG = "pkg", X_DOMAIN = "dom", CLIP_LABEL = "Aurora Vault";
+    private static final String X_USER = "u", X_PASS = "p", X_PKG = "pkg", X_DOMAIN = "dom", X_SCHEME = "sch", X_BROWSER = "brw",
+        CLIP_LABEL = "Aurora Vault";
 
     private final List<AutofillId> userIds = new ArrayList<>(), passIds = new ArrayList<>();
     private final List<Object> rows = new ArrayList<>();
     private List<Accounts.Account> accounts = new ArrayList<>();
-    private String pkg = "", domain = "", where = "";
+    private String pkg = "", domain = "", scheme = "", where = "";
     private boolean browser;
     private View root, sheet;
     private TextView msg, hint;
@@ -64,12 +66,14 @@ public class AutofillPickerActivity extends AppCompatActivity {
     private int padBottom, imeExtra, topInset;
     private boolean fixedHeight;
 
-    static IntentSender sender(Context c, int req, AutofillForm f) {
+    static IntentSender sender(Context c, int req, AutofillForm f, boolean browser) {
         Intent i = new Intent(c, AutofillPickerActivity.class)
             .putExtra(X_USER, f.user.toArray(new AutofillId[0]))
             .putExtra(X_PASS, f.pass.toArray(new AutofillId[0]))
             .putExtra(X_PKG, f.pkg)
-            .putExtra(X_DOMAIN, f.domain);
+            .putExtra(X_DOMAIN, f.domain)
+            .putExtra(X_SCHEME, f.scheme)
+            .putExtra(X_BROWSER, browser);
         // o Android junta dados ao pedido (os nossos extras não podem ser alterados); só o sistema recebe isto
         int flags = PendingIntent.FLAG_CANCEL_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
         return PendingIntent.getActivity(c, req, i, flags).getIntentSender();
@@ -79,6 +83,8 @@ public class AutofillPickerActivity extends AppCompatActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        // janelas de outras apps por cima desta escondem-se (não podem tapar a folha e apanhar o toque)
+        if (Build.VERSION.SDK_INT >= 31) getWindow().setHideOverlayWindows(true);
         setContentView(R.layout.af_picker);
         root = findViewById(R.id.af_root);
         sheet = findViewById(R.id.af_sheet);
@@ -95,7 +101,10 @@ public class AutofillPickerActivity extends AppCompatActivity {
         ids(in.getParcelableArrayExtra(X_PASS), passIds);
         pkg = str(in.getStringExtra(X_PKG));
         domain = str(in.getStringExtra(X_DOMAIN));
-        browser = Domains.isBrowser(pkg);
+        scheme = str(in.getStringExtra(X_SCHEME));
+        // verificado no serviço (BrowserCheck); o intent é nosso e o Android não deixa alterar os nossos extras
+        browser = in.getBooleanExtra(X_BROWSER, false) && Domains.isBrowser(pkg);
+        BrowserCheck.init(this);
         where = browser && !domain.isEmpty() ? domain : AutofillUi.appLabel(this, pkg);
         ((TextView) findViewById(R.id.af_where)).setText(getString(R.string.af_where, where));
 
@@ -256,17 +265,33 @@ public class AutofillPickerActivity extends AppCompatActivity {
     }
 
     private void pick(Accounts.Account a) {
-        if (browser && !domain.isEmpty() && a.level < Domains.SITE) {
-            String other = a.hosts.length > 0 ? a.mainHost() : null;
-            new AlertDialog.Builder(this)
-                .setTitle(R.string.af_mismatch_title)
-                .setMessage(other != null ? getString(R.string.af_mismatch, other, domain) : getString(R.string.af_mismatch_nosite, a.name, domain))
-                .setPositiveButton(R.string.af_mismatch_go, (d, w) -> fill(a))
-                .setNegativeButton(R.string.af_cancel, null)
-                .show();
+        int ask = Accounts.confirm(browser, domain, scheme, a.level);
+        if (ask == Accounts.GO) {
+            fill(a);
             return;
         }
-        fill(a);
+        String title, text;
+        if (ask == Accounts.ASK_SITE) {
+            String other = a.hosts.length > 0 ? a.mainHost() : null;
+            title = getString(R.string.af_mismatch_title);
+            text = other != null ? getString(R.string.af_mismatch, other, domain) : getString(R.string.af_mismatch_nosite, a.name, domain);
+        } else if (ask == Accounts.ASK_HTTP) {
+            title = getString(R.string.af_http_title);
+            text = getString(R.string.af_http, domain);
+        } else {
+            title = getString(R.string.af_app_title);
+            text = Domains.isBrowser(pkg) ? getString(R.string.af_app_fake_browser, where, pkg)
+                : getString(R.string.af_app_confirm, a.name, where, pkg);
+        }
+        AlertDialog d = new AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(text)
+            .setPositiveButton(R.string.af_mismatch_go, (x, w) -> fill(a))
+            .setNegativeButton(R.string.af_cancel, null)
+            .show();
+        // por cima de outra janela (tapjacking) o toque não conta
+        View go = d.getButton(DialogInterface.BUTTON_POSITIVE);
+        if (go != null) go.setFilterTouchesWhenObscured(true);
     }
 
     private void fill(Accounts.Account a) {
@@ -290,7 +315,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
             return;
         }
         if (Accounts.remember(a, browser)) AutofillVault.link(this, Accounts.linkKey(pkg, domain, browser), a.id);
-        AutofillRecent.put(AutofillRecent.key(pkg, domain), a, System.currentTimeMillis());
+        AutofillRecent.put(AutofillRecent.key(pkg, domain, browser), a, System.currentTimeMillis());
         // o Chrome às vezes perde o preenchimento enquanto este ecrã está aberto; no 2.º toque a conta já está pronta
         if (pkg.startsWith("com.android.chrome") || pkg.startsWith("com.chrome.") || pkg.equals("org.chromium.chrome")) {
             Toast.makeText(getApplicationContext(), R.string.af_chrome_retap, Toast.LENGTH_LONG).show();
