@@ -662,4 +662,9 @@ html[data-theme="light"] #av-selbar .selbar-del{color:#b42318}
 #av-selbar .selbar-x{border:none;min-width:42px}
 @media(max-width:768px){html.sk-new #av-selbar{bottom:calc(var(--sa-bottom) + 80px)}}
 @media(prefers-reduced-motion:reduce){#av-selbar{transition:none}}
+/* zona de toque maior sem mudar o aspeto: logótipo (ia ao painel com 18 px de altura) e ✕ das sugestões */
+#av-nudge .av-nudge-x{min-width:40px;min-height:40px;margin:-8px -8px -8px 0}
+@media(max-width:1023px){html.sk-new .topbar-logo{padding-block:12px!important;margin-block:-12px}}   /* telemóvel/tablet: zona de toque do logótipo ~43 px */
+#settings-overlay .f-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-30px;z-index:3;background:inherit}
+#settings-overlay .f-head .modal-title{margin-bottom:0}
 

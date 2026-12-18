@@ -11,6 +11,9 @@ const AV_TOUR=[
 ];
 const AVT={on:false,i:0,st:{},typ:0,poll:0,paused:false};
 function avtReduce(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
+// v13.13: a visita guiada também está em Definições › Sobre e em «Mais» (antes só nos «Primeiros passos»)
+function avHelpTour(){try{closeSettings();}catch(e){}setTimeout(avTourStart,260);}
+avAllow('avHelpTour');
 function avTourStart(){
   if(typeof masterKey==='undefined'||!masterKey)return;
   try{if(typeof aurClose==='function')aurClose(true);}catch(e){}

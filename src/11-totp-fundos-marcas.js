@@ -1206,15 +1206,17 @@ function applyPrivacy(){
     b.classList.toggle('priv-active',privacyOn);
     b.innerHTML=(privacyOn?icoOff:icoOn)+'<span class="tb-label" id="tb-privacy-txt">'+(label||(currentLang==='en'?'Privacy mode':'Modo de privacidade'))+'</span><span class="tb-mini" id="tbm-priv">'+miniTxt+'</span>';
     b.title=privacyOn
-      ?(currentLang==='en'?'Privacy mode ON — click to show values':'Modo de privacidade ATIVO — clica para mostrar valores')
-      :(currentLang==='en'?'Privacy mode':'Modo de privacidade');
+      ?(currentLang==='en'?'Values hidden — tap to show them':'Valores ocultos — toca para os mostrar')
+      :(currentLang==='en'?'Hide values (privacy mode)':'Ocultar valores (modo de privacidade)');
+    b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(privacyOn));
   }
 }
 function togglePrivacy(){
   privacyOn=!privacyOn;
   try{localStorage.setItem('cv_privacy',privacyOn?'1':'0');}catch(e){}
   applyPrivacy();
-  toast(privacyOn?(currentLang==='en'?'🙈 Values hidden — hover to reveal':'🙈 Valores ocultos — passa o rato para revelar')
+  const touch=window.matchMedia&&matchMedia('(hover:none)').matches;
+  toast(privacyOn?(currentLang==='en'?(touch?'🙈 Values hidden — touch and hold to reveal':'🙈 Values hidden — hover to reveal'):(touch?'🙈 Valores ocultos — toca e mantém para revelar':'🙈 Valores ocultos — passa o rato para revelar'))
                  :(currentLang==='en'?'👁 Values visible':'👁 Valores visíveis'));
 }
 

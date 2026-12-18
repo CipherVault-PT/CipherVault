@@ -192,6 +192,7 @@
             <input type="password" id="start-pw" placeholder="••••••••••" autocomplete="current-password" data-enter="lockStartEnter">
             <button type="button" class="lk-eye" data-act="lockToggleEye" data-arg="start-pw" aria-label="Mostrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
+          <div class="lk-hint" id="lk-start-hint">Já tens cofre? É a palavra-passe dele. Vais criar um? Escolhe uma nova, com pelo menos 8 caracteres.</div>
         </div>
       </div>
       <div class="lock-choices">
@@ -209,8 +210,8 @@
       <button class="btn btn-ghost" id="l-demo-btn" data-act="enterPresentationMode" style="width:100%;margin-top:12px;font-size:0.72rem;padding:11px">🎭 <span id="l-demo-txt">Experimentar com dados de exemplo</span></button>
       <div class="lk-mine" id="l-mine-links" style="display:none"><button type="button" class="unlock-link" id="l-back-mine" data-act="lockBackToMine">← Voltar ao meu cofre</button><span class="link-sep">·</span><button type="button" class="unlock-link lk-forget" id="l-forget-mine" data-act="lockForgetMine">Esquecer</button></div>
       <div class="new-vault-info" id="l-first-use" style="margin-top:16px">
-        <strong>Primeiro uso?</strong> Clica em <strong>Criar Novo Cofre</strong> e define a tua palavra-passe.<br>
-        Já tens um cofre? Clica em <strong>Abrir Cofre Existente</strong> e seleciona o ficheiro <em>.vault</em>.
+        <strong>Primeiro uso?</strong> Escreve uma palavra-passe nova e toca em <strong>Criar cofre</strong>.<br>
+        Já tens um cofre? Escreve a palavra-passe dele, toca em <strong>Carregar cofre</strong> e escolhe o ficheiro <em>.vault</em>.
       </div>
     </div>
 
@@ -985,7 +986,7 @@
 <!-- SETTINGS MODAL -->
 <div class="modal-overlay" id="settings-overlay" data-act="closeSettings" data-self>
   <div class="modal" style="max-width:520px;max-height:92vh;overflow-y:auto">
-    <div class="modal-title" id="settings-title">⚙️ Definições</div>
+    <div class="f-head"><div class="modal-title" id="settings-title">⚙️ Definições</div><button type="button" class="f-x" id="settings-x" data-act="closeSettings" aria-label="Fechar">✕</button></div>
 
     <!-- NAV DAS ABAS -->
     <div class="settings-nav" id="settings-nav">
@@ -1191,6 +1192,11 @@
 
     <!-- ═══ ABA SOBRE ═══ -->
     <div class="settings-pane" data-spane="sobre">
+    <div class="settings-section" id="s-help-sec">
+      <div class="settings-title" id="s-help-title">🎓 Ajuda</div>
+      <div class="s-help mb12" id="s-help-desc">Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».</div>
+      <button class="btn btn-ghost" id="s-help-tour" data-act="avHelpTour" style="width:100%">Começar a visita guiada</button>
+    </div>
 
     <div class="settings-section av-app-only" id="s-ai-sec">
       <div class="settings-title" id="s-ai-title">✨ IA do telemóvel</div>

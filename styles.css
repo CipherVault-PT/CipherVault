@@ -1092,6 +1092,8 @@ body.bg-blur #app,body.bg-blur .modal-overlay{filter:blur(16px);transition:filte
 /* ══ MODO PRIVACIDADE ══ */
 body.privacy .card-field-value,body.privacy .totp-code,body.privacy .bank-card-number,body.privacy .bank-card-holder,body.privacy .read-field-value,body.privacy #note-body,body.privacy .note-item-preview{filter:blur(6px);transition:filter .2s;}
 body.privacy .card-field-value:hover,body.privacy .totp-code:hover,body.privacy .bank-card-number:hover,body.privacy .bank-card-holder:hover,body.privacy .read-field-value:hover,body.privacy #note-body:focus,body.privacy .note-item-preview:hover{filter:none;}
+/* v13.13: no telemóvel revela-se a tocar e manter (não há «passar o rato») */
+body.privacy :is(.card-field-value,.totp-code,.bank-card-number,.bank-card-holder,.read-field-value,.note-item-preview,.avn-sub,.avn-v):active{filter:none}
 
 /* ══ LINHAS DE CAMPOS EXTRA ══ */
 .field-row{display:flex;gap:7px;margin-top:7px;align-items:center;}
@@ -2364,3 +2366,9 @@ html[data-theme="light"] .vsb-facet{fill:rgba(0,0,0,.04)}
 .mb12{margin-bottom:12px}.mb14{margin-bottom:14px}.mb16{margin-bottom:16px}.mb18{margin-bottom:18px}
 .mw440{max-width:440px}.mw460{max-width:460px}.mw640{max-width:640px}
 #settings-overlay .s-help{font-size:.8rem;line-height:1.55}
+/* v13.13: «Apagar» distingue-se sempre de «Arquivar» (cor e lugar), não só ao passar o rato */
+.av-cc-ib.danger{color:#ff8a8a;border-color:rgba(224,82,82,.4);margin-left:10px}
+html[data-theme="light"] .av-cc-ib.danger{color:#b42318}
+.doc-card .card-btn.danger,.entry-card .card-btn.danger{color:#ff8a8a;border-color:rgba(224,82,82,.4);margin-left:auto}
+html[data-theme="light"] :is(.doc-card,.entry-card) .card-btn.danger{color:#b42318}
+

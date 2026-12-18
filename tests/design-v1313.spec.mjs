@@ -54,4 +54,22 @@ test.describe('v13.13 — design', () => {
     await page.evaluate(() => { totp.push({ id: 't1', name: 'Conta', secret: 'JBSWY3DPEHPK3PXP', digits: 6, period: 30 }); switchTab('totp'); renderTotp(); });
     await expect(page.locator('#totp-secs-t1')).toHaveText(/^\d+s$/);
   });
+
+  test('pormenores finais: privacidade diz o que faz, ✕ nas Definições, ajuda sempre à mão', async ({ page }) => {
+    await page.evaluate(() => applyPrivacy());
+    await expect(page.locator('#privacy-btn')).toHaveAttribute('aria-label', 'Ocultar valores (modo de privacidade)');
+    await page.evaluate(() => togglePrivacy());
+    await expect(page.locator('#privacy-btn')).toHaveAttribute('aria-pressed', 'true');
+    await page.evaluate(() => { togglePrivacy(); openSettings(); switchSettingsTab('sobre'); });
+    await expect(page.locator('#settings-x')).toBeVisible();
+    await expect(page.locator('#s-help-tour')).toBeVisible();
+    await page.locator('#settings-x').click();
+    await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
+  });
 });
+
+test('entrada (1.ª vez): a ajuda por baixo do campo diz para que serve a palavra-passe', async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator('#lk-start-hint')).toContainText('Já tens cofre? É a palavra-passe dele');
+});
+

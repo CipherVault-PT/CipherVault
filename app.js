@@ -2439,7 +2439,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','🎓 Ajuda','🎓 Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#lk-start-hint','text','Já tens cofre? É a palavra-passe dele. Vais criar um? Escolhe uma nova, com pelo menos 8 caracteres.','Already have a vault? It’s its password. Creating one? Choose a new one, at least 8 characters.'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -8217,15 +8217,17 @@ function applyPrivacy(){
     b.classList.toggle('priv-active',privacyOn);
     b.innerHTML=(privacyOn?icoOff:icoOn)+'<span class="tb-label" id="tb-privacy-txt">'+(label||(currentLang==='en'?'Privacy mode':'Modo de privacidade'))+'</span><span class="tb-mini" id="tbm-priv">'+miniTxt+'</span>';
     b.title=privacyOn
-      ?(currentLang==='en'?'Privacy mode ON — click to show values':'Modo de privacidade ATIVO — clica para mostrar valores')
-      :(currentLang==='en'?'Privacy mode':'Modo de privacidade');
+      ?(currentLang==='en'?'Values hidden — tap to show them':'Valores ocultos — toca para os mostrar')
+      :(currentLang==='en'?'Hide values (privacy mode)':'Ocultar valores (modo de privacidade)');
+    b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(privacyOn));
   }
 }
 function togglePrivacy(){
   privacyOn=!privacyOn;
   try{localStorage.setItem('cv_privacy',privacyOn?'1':'0');}catch(e){}
   applyPrivacy();
-  toast(privacyOn?(currentLang==='en'?'🙈 Values hidden — hover to reveal':'🙈 Valores ocultos — passa o rato para revelar')
+  const touch=window.matchMedia&&matchMedia('(hover:none)').matches;
+  toast(privacyOn?(currentLang==='en'?(touch?'🙈 Values hidden — touch and hold to reveal':'🙈 Values hidden — hover to reveal'):(touch?'🙈 Valores ocultos — toca e mantém para revelar':'🙈 Valores ocultos — passa o rato para revelar'))
                  :(currentLang==='en'?'👁 Values visible':'👁 Valores visíveis'));
 }
 
@@ -12265,6 +12267,9 @@ const AV_TOUR=[
 ];
 const AVT={on:false,i:0,st:{},typ:0,poll:0,paused:false};
 function avtReduce(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
+// v13.13: a visita guiada também está em Definições › Sobre e em «Mais» (antes só nos «Primeiros passos»)
+function avHelpTour(){try{closeSettings();}catch(e){}setTimeout(avTourStart,260);}
+avAllow('avHelpTour');
 function avTourStart(){
   if(typeof masterKey==='undefined'||!masterKey)return;
   try{if(typeof aurClose==='function')aurClose(true);}catch(e){}
@@ -15801,7 +15806,7 @@ function skMoreOpen(){
   const it=(act,arg,ic,l)=>`<button type="button" class="sk-more-it" data-act="skMoreGo" data-arg="${act}" data-arg2="${arg}"><span aria-hidden="true">${ic}</span>${l}</button>`;
   ov.innerHTML=`<div class="modal sk-more-sheet" role="dialog" aria-modal="true" aria-label="${en?'More':'Mais'}"><div class="sk-more-h">${en?'More':'Mais'}</div>
     <div class="sk-more-grid">${g.map(x=>it('switchGroup',x[0],x[1],x[2])).join('')}</div>
-    <div class="sk-more-grid sk-more-2">${it('openCalendar','','📅',en?'Calendar':'Calendário')}${it('openSettings','','⚙️',en?'Settings':'Definições')}${it('togglePrivacy','','👁️',en?'Privacy':'Privacidade')}${it('lockApp','','🔒',en?'Lock':'Bloquear')}</div>
+    <div class="sk-more-grid sk-more-2">${it('openCalendar','','📅',en?'Calendar':'Calendário')}${it('openSettings','','⚙️',en?'Settings':'Definições')}${it('togglePrivacy','','👁️',en?'Privacy':'Privacidade')}${it('lockApp','','🔒',en?'Lock':'Bloquear')}${it('avTourStart','','🎓',en?'Guided tour':'Visita guiada')}</div>
     <button type="button" class="btn btn-ghost sk-more-x" data-act="skMoreClose">${en?'Close':'Fechar'}</button></div>`;
   ov.classList.add('open');
   setTimeout(()=>{const f=ov.querySelector('.sk-more-it');if(f)f.focus({preventScroll:true});},40);
