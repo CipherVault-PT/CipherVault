@@ -178,7 +178,7 @@ async function avAfPush(force){
        (Sem afDisable: as contas guardadas à espera na caixa de entrada não se perdem e o serviço continua escolhido.) */
     if(e&&e.code==='nokey'&&avAfOn()){
       try{localStorage.setItem('av_af','0');}catch(_){}
-      const en=avEn();
+      const en=avEn();if(typeof avBootSlot==='function')avBootSlot(true);
       avNudge(en?'🔐 Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
         :'🔐 As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',
         [{label:en?'Settings':'Definições',fn:()=>{try{openSettings();switchSettingsTab('seguranca');}catch(_){}}}],20000);
@@ -716,7 +716,7 @@ function avAppGen(){
   // fechar o formulário sem guardar esquece a associação pendente (não passa para a próxima conta que gravares)
   if(typeof closeModal==='function'){
     const cm0=closeModal;
-    closeModal=function(){AV_AF.pend=null;return cm0.apply(this,arguments);};
+    closeModal=function(){const r=cm0.apply(this,arguments);if(!document.getElementById('modal-overlay').classList.contains('open'))AV_AF.pend=null;return r;};
   }
   // gerador aberto pelo atalho do ícone: copia em vez de «usar» (não há formulário aberto)
   if(typeof usePwGen==='function'){

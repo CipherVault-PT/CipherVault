@@ -44,6 +44,13 @@ export async function createVault(page, pw = 'test-pass-1') {
   await page.waitForFunction(() => !!masterKey && getComputedStyle(document.getElementById('app')).display !== 'none');
 }
 
+// «Confirma que és tu» (mostrar uma palavra-passe ou um cartão): sem PIN nem biometria pede a palavra-passe mestra
+export async function confirmIdentity(page, pw = 'test-pass-1') {
+  await page.locator('#av-auth.open #av-auth-in').fill(pw);
+  await page.locator('#av-auth.open #av-auth-go').click();
+  await page.locator('#av-auth.open').waitFor({ state: 'detached' }).catch(() => {});
+}
+
 // Cofre no formato antigo (PBKDF2 com 200 000 iterações, sem «iter» no ficheiro)
 export async function legacyVaultText(page, pw, data) {
   return page.evaluate(async ([pw, data]) => {

@@ -755,7 +755,7 @@ function aurRename(F){
 function aurEntryCard(v){
   const upd=v.pwUpdated?aurL(' · alterada ',' · changed ')+aurRel(new Date(v.pwUpdated)):'';
   return aurSay('🔑 <b>'+aurEsc(v.name)+'</b>'+(v.archived?' <span class="a-dim">'+aurL('(arquivado)','(archived)')+'</span>':'')+'\n'+(v.user?aurL('Utilizador: ','Username: ')+aurEsc(v.user)+'\n':'')+'Password: ●●●●●●●● · '+aurPwStrength(v.pw)+upd+(v.url?'\n'+aurL('Site: ','Site: ')+aurEsc(v.url):''),
-   [{label:aurL('Copiar password','Copy password'),fn:()=>aurCopy(v.pw,aurL('Password copiada ✓','Password copied ✓'))},v.user?{label:aurL('Copiar utilizador','Copy username'),fn:()=>aurCopy(v.user,aurL('Utilizador copiado ✓','Username copied ✓'))}:null,{label:aurL('Mostrar','Show'),fn:()=>aurSay(aurL('Password de <b>','Password for <b>')+aurEsc(v.name)+'</b>: <span class="a-code">'+aurEsc(v.pw)+'</span>')},{label:aurL('Abrir','Open'),fn:()=>{if(typeof openReadMode==='function'){aurClose();openReadMode(v.id);}}},{label:aurL('Mudar password','Change password'),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})}]);
+   [{label:aurL('Copiar password','Copy password'),fn:()=>aurCopy(v.pw,aurL('Password copiada ✓','Password copied ✓'))},v.user?{label:aurL('Copiar utilizador','Copy username'),fn:()=>aurCopy(v.user,aurL('Utilizador copiado ✓','Username copied ✓'))}:null,{label:aurL('Mostrar','Show'),fn:()=>avPwGate(()=>aurSay(aurL('Palavra-passe de <b>','Password for <b>')+aurEsc(v.name)+'</b>: <span class="a-code">'+aurEsc(v.pw)+'</span>'))},{label:aurL('Abrir','Open'),fn:()=>{if(typeof openReadMode==='function'){aurClose();openReadMode(v.id);}}},{label:aurL('Mudar password','Change password'),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})}]);
 }
 
 /* ── abrir qualquer entidade ── */

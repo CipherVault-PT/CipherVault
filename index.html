@@ -16,12 +16,12 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.10">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.10' -->
+<meta name="app-version" content="13.11">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.11' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.10"></script>
-<link rel="stylesheet" href="styles.css?v=13.10">
-<link rel="stylesheet" href="skin.css?v=13.10">
+<script src="js/skin-boot.js?v=13.11"></script>
+<link rel="stylesheet" href="styles.css?v=13.11">
+<link rel="stylesheet" href="skin.css?v=13.11">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -58,7 +58,7 @@
 <div id="drag-overlay"><div class="drag-overlay-text" id="drag-overlay-txt">⬡ Largar para abrir cofre</div></div>
 
 <!-- CLIPBOARD TIMER -->
-<div class="clipboard-toast" id="clipboard-toast">
+<div class="clipboard-toast" id="clipboard-toast" role="status" aria-live="polite">
   <span id="clipboard-toast-txt">Copiado — apaga em</span>
   <span class="clipboard-timer" id="clipboard-timer">30</span>s
 </div>
@@ -109,7 +109,7 @@
       <button class="lnav-link" id="lnav-sobre" data-act="openLoginModal" data-arg="sobre">Sobre</button>
     </div>
     <div class="lnav-right">
-      <span class="lnav-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <span id="lnav-offline">100% Offline</span></span>
+      <span class="lnav-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <span id="lnav-offline">Só neste dispositivo</span></span>
       <div class="lang-switcher">
         <button class="lang-btn active" id="lang-pt-lock" data-act="setLang" data-arg="pt">PT</button>
         <button class="lang-btn" id="lang-en-lock" data-act="setLang" data-arg="en">ENG</button>
@@ -133,9 +133,9 @@
     <!-- ESQUERDA -->
     <div class="lc-left">
       <div class="lhero-content">
-        <div class="lhero-eyebrow" id="l-hero-eyebrow">◆ Encriptado · 100% Offline</div>
+        <div class="lhero-eyebrow" id="l-hero-eyebrow">◆ Encriptado · só neste dispositivo</div>
         <div class="lhero-title" id="l-hero-title" role="heading" aria-level="1">Cofre Digital<br><span class="lhero-accent">Pessoal</span></div>
-        <div class="lhero-desc" id="l-hero-desc">Guarda passwords, documentos, notas e cartões com encriptação de nível militar. Tudo fica neste dispositivo — nunca na nuvem, nunca em servidores.</div>
+        <div class="lhero-desc" id="l-hero-desc">Guarda palavras-passe, documentos, notas e cartões com encriptação AES-256. Tudo fica neste dispositivo; se ligares o Google Drive, só lá vai uma cópia encriptada que só tu abres.</div>
         <div class="lhero-cats" id="l-sub2"></div>
         <div class="lhero-stats">
           <div><div class="lhero-stat-n">AES-256</div><div class="lhero-stat-l" id="l-hero-s1">Encriptação</div></div>
@@ -284,6 +284,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
+        <div class="lk-hint" id="new-pw-hint">Pelo menos 8 caracteres (de preferência 12 ou mais).</div>
         <div id="new-pw-strength" style="display:none"></div>
       </div>
       <div style="margin-bottom:14px">
@@ -302,8 +303,8 @@
       </div>
     </div>
 
-    <div class="lock-error" id="lock-error"></div>
-    <div class="attempts-warn" id="attempts-warn"></div>
+    <div class="lock-error" id="lock-error" role="alert"></div>
+    <div class="attempts-warn" id="attempts-warn" role="status" aria-live="polite"></div>
       </div>
     </div>
    </div>
@@ -376,12 +377,12 @@
   <div class="lock-footer" style="flex-direction:column;align-items:center;gap:10px;">
     <div style="display:flex;align-items:center;gap:8px;background:rgba(var(--accent-rgb),.08);border:1px solid var(--accent-dim);border-radius:20px;padding:6px 16px;">
       <span style="font-size:.9rem">🔒</span>
-      <span class="lk-foot-short" id="lock-encrypt-short">100% Encriptado · 100% Offline</span><span style="font-size:.6rem;letter-spacing:1px;color:var(--accent-ink)" id="lock-encrypt-txt">100% Encriptado — Os teus dados nunca saem do teu dispositivo</span>
+      <span class="lk-foot-short" id="lock-encrypt-short">Encriptado · só neste dispositivo</span><span style="font-size:.6rem;letter-spacing:1px;color:var(--accent-ink)" id="lock-encrypt-txt">Encriptado — os teus dados ficam neste dispositivo</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong>Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.10</span>
+      <span>Aurora Vault © 2026 · v13.11</span>
     </div>
   </div>
 </div>
@@ -541,6 +542,11 @@
         <div id="sidebar-tags"></div>
       </div>
       <div class="content">
+        <!-- v13.11: procurar no cofre, sempre à mão (antes só no ícone do canto) -->
+        <div class="vault-find">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="vault-find" placeholder="Procurar no cofre" aria-label="Procurar no cofre" autocomplete="off" spellcheck="false" data-input="renderCards" data-esc="vaultFindClear">
+        </div>
         <!-- BARRA DE SEGURANÇA DO COFRE (score + números + fugas) -->
         <div id="vault-securebar" class="vault-securebar"></div>
         <div class="content-header">
@@ -712,6 +718,7 @@
           <div class="t2-lock-title" id="t2-setup-title">Protege o teu cofre 2FA</div>
           <div class="t2-lock-sub" id="t2-setup-sub">Fecha este separador com um PIN próprio e uma chave que a palavra-passe mestra não abre.</div>
           <button class="btn btn-gold" id="t2-setup-btn" style="max-width:300px;width:100%;padding:14px;margin-top:18px" data-act="open2faSetup">Ativar proteção</button>
+          <button type="button" class="t2-later-btn" id="t2-later-btn" data-act="t2Later">Agora não</button>
         </div>
       </div>
       <div id="totp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:14px"></div>
@@ -789,12 +796,12 @@
   <div class="app-footer" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;font-size:.58rem;letter-spacing:1px;color:var(--text-muted);border-top:1px solid var(--border);background:var(--panel);">
     <div style="display:flex;align-items:center;gap:8px;background:rgba(var(--accent-rgb),.08);border:1px solid var(--accent-dim);border-radius:20px;padding:5px 14px;">
       <span style="font-size:.85rem">🔒</span>
-      <span style="font-size:.56rem;letter-spacing:1px;color:var(--accent-ink)" id="footer-encrypt-txt">100% Encriptado — Os teus dados nunca saem do teu dispositivo</span>
+      <span style="font-size:.56rem;letter-spacing:1px;color:var(--accent-ink)" id="footer-encrypt-txt">Encriptado — os teus dados ficam neste dispositivo</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.10</span>
+      <span>Aurora Vault © 2026 · v13.11</span>
     </div>
   </div>
   </div>
@@ -851,7 +858,8 @@
     <div class="form-group">
       <label id="f-pw-lbl">Palavra-passe</label>
       <div class="pw-gen-row">
-        <input type="text" id="f-pw" placeholder="palavra-passe" data-input="onEntryPwInput">
+        <input type="password" id="f-pw" placeholder="palavra-passe" autocomplete="off" data-input="onEntryPwInput">
+        <button type="button" class="pw-gen-btn f-pw-eye" id="f-pw-eye" data-act="entryPwEye" aria-pressed="false" aria-label="Mostrar palavra-passe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button class="pw-gen-btn" data-act="generatePw">⟳ <span id="f-pw-gen-txt">Gerar</span></button>
         <button class="pw-gen-btn" title="Gerador avançado" data-act="openPwGen">⚙️</button>
       </div>
@@ -1925,9 +1933,9 @@
 
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv" style="position:fixed;top:-999px;left:-999px;opacity:0;width:1px;height:1px">
-<div class="toast" id="toast"></div>
-<script src="js/actions.js?v=13.10"></script>
-<script src="js/crypto.js?v=13.10"></script>
-<script src="app.js?v=13.10"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/actions.js?v=13.11"></script>
+<script src="js/crypto.js?v=13.11"></script>
+<script src="app.js?v=13.11"></script>
 </body>
 </html>

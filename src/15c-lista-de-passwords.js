@@ -2,7 +2,10 @@
 function avEntry(id){return (typeof vault!=='undefined'?vault:[]).find(x=>x.id===id);}
 function avCopyPw(id){const e=avEntry(id);if(e&&e.pw)copyText(e.pw,t('pwCopied'));}
 function avGoSite(id){const e=avEntry(id);if(e&&e.url)goToSiteEntry(e.url,e.pw);}
-function avReadTogglePw(id){const e=avEntry(id),el=document.getElementById('read-pw');if(!e||!el)return;el.textContent=el.classList.contains('masked')?e.pw:'••••••••••••';el.classList.toggle('masked');}
+function avReadTogglePw(id){const e=avEntry(id),el=document.getElementById('read-pw');if(!e||!el)return;
+  const hide=()=>{el.textContent='••••••••••••';el.classList.add('masked');};
+  if(el.classList.contains('masked'))avPwGate(()=>{el.classList.remove('masked');avPwReveal(el,e.pw,hide);});
+  else{avPwForget(el);hide();}}
 let _avChunk={tok:0,grid:null,arr:null,i:0};
 // Os lotes seguintes só entram depois de o anterior estar pintado (um rAF + um temporizador = já passou um fotograma) e em tempo livre:
 // antes, o 2.º lote entrava antes do 1.º fotograma — abrir o Cofre desenhava logo os cartões todos.

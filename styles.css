@@ -1636,6 +1636,7 @@ button[data-act="openAssetModal"][data-arg="warranty"]:not([data-arg2]),button[d
 #pin-input::placeholder,#master-pw::placeholder{color:rgba(230,236,240,.35);}
 .lk-eye{flex-shrink:0;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:var(--text-muted);cursor:pointer;border-radius:8px;}
 .lk-eye:hover,.lk-eye.on{color:var(--accent-ink);}
+.lk-hint{font-size:.72rem;line-height:1.4;color:var(--text-muted);margin-top:6px;}
 .lk-enter{display:block;width:100%;margin-top:14px;padding:15px 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),.7);background:linear-gradient(180deg,rgba(var(--accent-rgb),.78),rgba(var(--accent-rgb),.46));color:#fff8e6;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:1rem;font-weight:500;letter-spacing:.3px;cursor:pointer;box-shadow:0 12px 30px -14px rgba(var(--accent-rgb),.8),inset 0 1px 0 rgba(255,255,255,.22);text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .15s,filter .15s;}
 .lk-enter:hover{filter:brightness(1.08);}.lk-enter:active{transform:scale(.985);}
 #lock-screen.aurora #bio-btn{border-radius:12px;padding:15px!important;font-size:.72rem!important;}
@@ -1934,7 +1935,7 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 .av-cc-timer{text-align:left;padding:0 6px;font-size:.64rem;color:var(--text-muted);margin-top:-6px}.av-cc-timer:empty{display:none}
 @media(prefers-reduced-motion:reduce){.av-cc-card{transition:none}}
 /* confirmação de identidade */
-#av-auth{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;background:rgba(3,6,12,.62)}
+#av-auth{position:fixed;inset:0;z-index:1001;display:none;align-items:center;justify-content:center;background:rgba(3,6,12,.62)}
 #av-auth.open{display:flex}
 .av-auth-box{width:min(380px,calc(100vw - 24px));background:#0d1320;border:1px solid rgba(190,220,255,.14);border-radius:22px;padding:22px 22px 20px;text-align:center;color:var(--text);box-shadow:0 30px 70px -20px #000;position:relative;animation:tbPop .2s ease}
 @media(max-width:768px){#av-auth{align-items:flex-end}.av-auth-box{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(var(--sa-bottom) + 26px)}}
@@ -1947,6 +1948,22 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 .av-auth-err{min-height:1.2em;margin-top:8px;font-size:.72rem;color:#ff8a8a}
 .av-auth-alt{display:flex;justify-content:center;gap:16px;margin-top:10px;flex-wrap:wrap}
 .av-auth-alt button{background:none;border:none;color:var(--accent-ink);font-size:.74rem;cursor:pointer}
+/* v13.11 — pergunta com o estilo da app (descartar alterações, apagar…) */
+#av-ask{position:fixed;inset:0;z-index:1002;display:none;align-items:center;justify-content:center;background:rgba(3,6,12,.62)}
+#av-ask.open{display:flex}
+@media(max-width:768px){#av-ask{align-items:flex-end}}
+.av-ask-box{text-align:left}
+.av-ask-box h4{margin:2px 0 6px;font-size:1.05rem}
+.av-ask-box p{font-size:.86rem;line-height:1.45;margin-bottom:18px}
+.av-ask-row{display:flex;gap:10px;flex-wrap:wrap}
+.av-ask-row button{flex:1 1 140px;min-height:46px;padding:10px 16px;border-radius:12px;font:600 .9rem system-ui,-apple-system,sans-serif;cursor:pointer}
+.av-ask-no{background:transparent;border:1px solid rgba(190,220,255,.22);color:var(--text)}
+.av-ask-ok{border:none;background:linear-gradient(180deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.65));color:#1b1407}
+.av-ask-ok.danger{background:#d64545;color:#fff}
+.av-ask-row button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.f-pw-eye{display:inline-flex;align-items:center;justify-content:center;min-width:40px}
+.f-pw-eye.on{color:var(--accent-ink)}
+.avn-cd{display:block;margin-top:2px;font-size:.72rem;color:var(--text-muted)}
 
 /* ══ v9.84 — ⚙ mostrar/esconder abas · transições ao deslizar ══ */
 .av-hid{display:none!important}
@@ -2098,7 +2115,8 @@ html.av-vt-scrub::view-transition-old(*),html.av-vt-scrub::view-transition-new(*
 .avw-tx b{display:block;font:500 .78rem system-ui,-apple-system,sans-serif;color:var(--text);line-height:1.4}.avw-tx b b{display:inline;font-weight:700;color:var(--accent-ink)}
 .avw-tx i{display:block;font-style:normal;font-size:.66rem;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avw-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.avw-chips span{font-size:.6rem;padding:2px 8px;border-radius:9px;background:rgba(255,120,120,.12);color:#ff9b9b}
-.avw-x{flex-shrink:0;border:none;background:none;color:var(--text-muted);font-size:.9rem;opacity:.6;cursor:pointer;padding:0 2px}
+.avw-x{flex-shrink:0;border:none;background:none;color:var(--text-muted);font-size:.9rem;opacity:.75;cursor:pointer;padding:0;min-width:40px;min-height:40px;margin:-8px -6px -8px 0;border-radius:10px}
+.avw-x:hover,.avw-x:focus-visible{opacity:1;background:rgba(255,255,255,.06)}
 .avw-more{display:block;width:100%;border:none;background:none;color:var(--accent-ink);font:600 .7rem system-ui;padding:4px 0 6px;cursor:pointer}
 .avw-ok{font-size:.74rem;color:#8fe3b5;padding:2px 6px 8px}
 
@@ -2287,3 +2305,13 @@ html[data-theme="light"] .doc-expiry-badge.expired{color:color-mix(in srgb,var(-
 html[data-theme="light"] .doc-expiry-badge.ok{color:color-mix(in srgb,var(--green) 82%,#000)}
 /* app Android: a autorização da Drive é do próprio Android — sem guia de credencial própria nem avisos sobre ela */
 html.av-app #drive-quick :is(.dq-guide,.dq-ok,.dq-warn){display:none!important}
+
+/* ══ v13.11 — procurar no cofre · 2FA na pesquisa ══ */
+.vault-find{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:0 14px;min-height:46px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.03);color:var(--text-muted)}
+.vault-find:focus-within{border-color:var(--accent-dim);color:var(--accent-ink)}
+.vault-find input{flex:1;min-width:0;border:none;background:none;color:var(--text);font-size:.92rem;padding:12px 0;outline:none}
+.vault-find input::-webkit-search-cancel-button{cursor:pointer}
+.gs-totp-copy{margin-top:10px}
+.av-flash{animation:avFlash 1.6s ease}
+@keyframes avFlash{0%,60%{box-shadow:0 0 0 2px var(--accent-ink)}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.av-flash{animation:none;outline:2px solid var(--accent-ink)}}

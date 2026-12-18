@@ -7,11 +7,14 @@ function isCommonPassword(pw){if(!pw)return false;return COMMON_PWS.has(pw.toLow
 function getPwScore(pw){if(!pw)return 0;let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;return s;}
 function calcSecurityScore(){
   const active=vault.filter(e=>!e.archived);const total=active.length;if(total===0)return 0;
-  const weak=active.filter(e=>getPwScore(e.pw)<2).length;
+  const weak=active.filter(e=>getPwScore(e.pw)<2||isCommonPassword(e.pw)).length;
   const pwMap={};active.forEach(e=>{if(e.pw)pwMap[e.pw]=(pwMap[e.pw]||0)+1;});
   const dups=active.filter(e=>e.pw&&pwMap[e.pw]>1).length;
   const now=Date.now();const old=active.filter(e=>e.pwUpdated&&(now-e.pwUpdated)>180*86400000).length;
   let score=100;score-=Math.round((weak/total)*40);score-=Math.round((dups/total)*30);score-=Math.round((old/total)*20);if(total<3)score-=10;
+  // v13.11: uma password «muito comum» (ou fraca/repetida) não pode dar «Excelente» — a nota fica honesta
+  if(active.some(e=>e.pw&&isCommonPassword(e.pw)))score=Math.min(score,59);
+  else if(active.some(e=>e.pw&&getPwScore(e.pw)<2)||dups)score=Math.min(score,79);
   return Math.max(0,Math.min(100,score));
 }
 function updateWalletTiles(){/* substituído por renderSubsSection + aba Cartões Loja */}
@@ -152,7 +155,7 @@ function renderVaultSecureBar(){
   const en=currentLang==='en';
   const active=vault.filter(e=>!e.archived);
   const total=active.length,favs=active.filter(e=>e.fav).length;
-  const weak=active.filter(e=>getPwScore(e.pw)<2).length;
+  const weak=active.filter(e=>getPwScore(e.pw)<2||isCommonPassword(e.pw)).length;
   const pwMap={};active.forEach(e=>{if(e.pw)pwMap[e.pw]=(pwMap[e.pw]||0)+1;});
   const dups=active.filter(e=>e.pw&&pwMap[e.pw]>1).length;
   const now=Date.now();const old=active.filter(e=>e.pwUpdated&&(now-e.pwUpdated)>180*86400000).length;
@@ -183,7 +186,7 @@ function renderVaultSecureBar(){
     </div>
     <div class="vsb-breach">
       <button class="breach-cta" id="hc-btn" data-act="openHealthCheck" style="padding:9px 14px;font-size:.58rem;background:transparent;color:var(--accent-ink);border:1px solid var(--accent-dim)">🩺 <span id="hc-btn-txt">${en?'Health check':'Auditoria'}</span></button>
-      <button class="breach-cta" id="breach-btn" data-act="checkBreaches" style="padding:9px 14px;font-size:.58rem">🛡️ <span id="breach-btn-txt">${en?'Check leaks':'Verificar fugas'}</span></button>
+      <button class="breach-cta" id="breach-btn" data-act="checkBreaches" title="${en?'Uses the internet: sends only 5 characters of a fingerprint of each password':'Usa a internet: envia só 5 caracteres de um resumo de cada palavra-passe'}" style="padding:9px 14px;font-size:.58rem">🛡️ <span id="breach-btn-txt">${en?'Check leaks':'Verificar fugas'}</span></button>
       <span class="breach-help" tabindex="0" data-hover="positionBreachTip">?<span class="breach-tip" id="breach-tip"></span></span>
     </div>
     <div id="breach-status" style="font-size:.66rem;color:var(--text-muted);width:100%;text-align:center;margin-top:4px"></div>
@@ -427,14 +430,16 @@ function setView(view){
 let dragSrcId=null;
 function renderCards(){
   renderVaultSecureBar();
-  const q=document.getElementById('search-input').value.toLowerCase();
+  // v13.11: a caixa «Procurar no cofre» filtra a lista ali mesmo; sem acentos («financas» encontra «Finanças»)
+  const vf=document.getElementById('vault-find');
+  const q=aurNorm((vf&&vf.value)||document.getElementById('search-input').value);
   const sortVal=document.getElementById('sort-select').value;
   const now=Date.now();
   const vFilterActive=!!q||!!currentTag||currentCat!=='all';
   let filtered=vault.filter(e=>!e.archived).filter(e=>{
     const matchCat=currentCat==='all'||e.cat===currentCat;
     const matchTag=!currentTag||(e.tags||[]).includes(currentTag);
-    const matchQ=!q||e.name.toLowerCase().includes(q)||(e.user||'').toLowerCase().includes(q);
+    const matchQ=!q||[e.name,e.user,e.url,...(e.tags||[])].some(x=>x&&aurNorm(x).includes(q));
     const matchFolder=vFilterActive||(e.folderId||null)===(currentVaultFolderId||null);
     return matchCat&&matchTag&&matchQ&&matchFolder;
   });
@@ -549,10 +554,16 @@ function dragEnd(){dragSrcId=null;_dragOverEl=null;document.querySelectorAll('.e
 function toggleHistory(id){const el=document.getElementById('hist-'+id);if(el)el.style.display=el.style.display==='none'?'flex':'none';}
 // As passwords antigas já não vão escritas no HTML dos botões: são lidas do cofre quando precisas
 function histPwOf(entryId,idx){const e=vault.find(x=>x.id===entryId);return e&&e.pwHistory?e.pwHistory[idx]||'':'';}
-function toggleHistPw(entryId,idx){const el=document.getElementById(`hist-pw-${entryId}-${idx}`);if(!el)return;if(el.classList.contains('masked')){el.textContent=histPwOf(entryId,idx);el.classList.remove('masked');}else{el.textContent='••••••••';el.classList.add('masked');}}
+function toggleHistPw(entryId,idx){const el=document.getElementById(`hist-pw-${entryId}-${idx}`);if(!el)return;
+  const hide=()=>{el.textContent='••••••••';el.classList.add('masked');};
+  if(el.classList.contains('masked'))avPwGate(()=>{el.classList.remove('masked');avPwReveal(el,histPwOf(entryId,idx),hide);});
+  else{avPwForget(el);hide();}}
 function avCopyHistPw(entryId,idx){const pw=histPwOf(entryId,idx);if(pw)copyText(pw,t('pwCopied'));}
 
-function togglePw(id,pw){if(pw===undefined){const e=vault.find(x=>x.id===id);pw=e?e.pw:'';}const el=document.getElementById('pw-'+id);if(el.classList.contains('masked')){el.textContent=pw;el.classList.remove('masked');}else{el.textContent='••••••••';el.classList.add('masked');}}
+function togglePw(id,pw){if(pw===undefined){const e=vault.find(x=>x.id===id);pw=e?e.pw:'';}const el=document.getElementById('pw-'+id);if(!el)return;
+  const hide=()=>{el.textContent='••••••••';el.classList.add('masked');};
+  if(el.classList.contains('masked'))avPwGate(()=>{el.classList.remove('masked');avPwReveal(el,pw,hide);});
+  else{avPwForget(el);hide();}}
 
 // ══ SERVICE ICONS ══
 const SERVICE_ICONS={
@@ -606,7 +617,8 @@ function onSearchInput(){
 }
 function gsRun(){
   const si=document.getElementById('search-input');
-  const q=si.value.toLowerCase().trim();
+  // v13.11: sem acentos nem maiúsculas em tudo (antes só os documentos ignoravam acentos)
+  const q=aurNorm(si.value),N=x=>x?aurNorm(x).includes(q):false;
   const clr=document.getElementById('search-clear');
   if(clr)clr.style.display=si.value?'block':'none';
   const resultsEl=document.getElementById('global-search-results');
@@ -614,21 +626,25 @@ function gsRun(){
   if(!q){resultsEl.style.display='none';if(mainEl)mainEl.style.display='';return;}
   if(mainEl)mainEl.style.display='none';
   const vaultMatches=vault.filter(e=>!e.archived&&(
-    e.name.toLowerCase().includes(q)||(e.user||'').toLowerCase().includes(q)||
-    (e.url||'').toLowerCase().includes(q)||(e.notes||'').toLowerCase().includes(q)||
-    (e.tags||[]).some(tag=>tag.toLowerCase().includes(q))||
-    (e.fields||[]).some(f=>(f.k||'').toLowerCase().includes(q)||(f.v||'').toLowerCase().includes(q))
+    N(e.name)||N(e.user)||N(e.url)||N(e.notes)||(e.tags||[]).some(N)||(e.fields||[]).some(f=>N(f.k)||N(f.v))
   ));
-  const noteMatches=notes.filter(n=>(n.title||'').toLowerCase().includes(q)||(n.body||'').toLowerCase().includes(q));
-  const cardMatches=bankCards.filter(c=>(c.bank||'').toLowerCase().includes(q)||(c.holder||'').toLowerCase().includes(q)||(c.notes||'').toLowerCase().includes(q));
-  const docMatches=documents.filter(d=>(d.title||'').toLowerCase().includes(q)||(d.desc||'').toLowerCase().includes(q)||(d.cat||'').toLowerCase().includes(q)||(d.text&&aurNorm(d.text).includes(aurNorm(q))));
-  const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length;
+  const noteMatches=notes.filter(n=>N(n.title)||N(n.body));
+  const cardMatches=bankCards.filter(c=>N(c.bank)||N(c.holder)||N(c.notes));
+  const docMatches=documents.filter(d=>N(d.title)||N(d.desc)||N(d.cat)||N(typeof getDocCatLabel==='function'?getDocCatLabel(d.cat):'')||N(d.text));
+  // v13.11: os códigos 2FA também aparecem (com o cofre 2FA aberto)
+  const totpMatches=(typeof totp!=='undefined'&&Array.isArray(totp)?totp:[]).filter(t2=>N(t2.name)||N(t2.account));
+  const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length;
   resultsEl.style.display='block';
   if(!total){resultsEl.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>${t('globalSearchEmpty')} "<strong>${esc(q)}</strong>"</p></div>`;return;}
   let html=`<div style="font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">${t('globalSearchResults')}: <strong style="color:var(--accent-ink)">${total}</strong></div>`;
   if(vaultMatches.length){
     html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔐 ${t('tabVault')} (${vaultMatches.length})</div>`;
     html+=`<div class="cards-grid" style="margin-bottom:18px">${vaultMatches.slice(0,GS_MAX).map(e=>`<div class="entry-card" data-act="gsOpenEntry" data-arg="${esc(e.id)}" style="cursor:pointer"><div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span>${e.fav?'⭐':''}</div><div class="card-name">${esc(e.name)}</div>${e.user?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(e.user)}</div>`:''}</div>`).join('')}</div>`;
+  }
+  if(totpMatches.length){
+    const en=currentLang==='en';
+    html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔢 2FA (${totpMatches.length})</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${totpMatches.slice(0,GS_MAX).map(t2=>`<div class="entry-card gs-totp" data-act="gsOpen2fa" data-arg="${esc(t2.id)}" style="cursor:pointer"><div class="card-name">${esc(t2.name)}</div>${t2.account?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(t2.account)}</div>`:''}<button type="button" class="card-btn gs-totp-copy" data-act="copyTotpCode" data-arg="${esc(t2.id)}" data-stop>${en?'Copy code':'Copiar código'}</button></div>`).join('')}</div>`;
   }
   if(noteMatches.length){
     html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📝 ${t('tabNotes')} (${noteMatches.length})</div>`;
@@ -642,7 +658,7 @@ function gsRun(){
     html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
     html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
-  const cut=[vaultMatches,noteMatches,cardMatches,docMatches].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
+  const cut=[vaultMatches,totpMatches,noteMatches,cardMatches,docMatches].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
   if(cut)html+=`<div style="font-size:.7rem;color:var(--text-muted);text-align:center;margin:6px 0 14px">${currentLang==='en'?`+${cut} more — keep typing to narrow it down`:`+${cut} — escreve mais para afinar`}</div>`;
   resultsEl.innerHTML=html;
 }
@@ -1057,11 +1073,11 @@ function startClipboardTimer(){
     const secs=Math.max(0,Math.ceil((clipClearAt-Date.now())/1000));timerEl.textContent=secs;
     if(secs<=0){
       clearInterval(clipboardTimerInterval);clipboardTimerInterval=null;
-      toastEl.classList.remove('show');
+      toastEl.classList.remove('show');document.body.classList.remove('av-clip-on');
       clipClearNow();
     }
   };
-  toastEl.classList.add('show');tick();
+  toastEl.classList.add('show');document.body.classList.add('av-clip-on');tick();
   clipboardTimerInterval=setInterval(tick,1000);
 }
 {const retry=()=>{if(!document.hidden&&clipClearPending)clipClearNow();};

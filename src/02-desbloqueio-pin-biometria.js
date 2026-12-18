@@ -472,7 +472,8 @@ function openPinSetup(renew){
   ['ps-pin1','ps-pin2'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('ps-err').textContent='';
   document.getElementById('pinsetup-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('ps-pin1').focus(),100);
+  // v13.11: só põe o foco no 1.º campo se ainda não estiveres a escrever noutro da janela (antes roubava-o)
+  setTimeout(()=>{const ov=document.getElementById('pinsetup-overlay'),a=document.activeElement;if(ov.classList.contains('open')&&!(a&&ov.contains(a)))document.getElementById('ps-pin1').focus();},100);
 }
 // Sequências, repetições e datas de nascimento (DDMMAA / AAAA) são as primeiras a ser tentadas
 function weakPin(p){

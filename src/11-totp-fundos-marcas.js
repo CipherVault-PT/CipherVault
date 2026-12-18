@@ -82,7 +82,7 @@ function openTotpModal(id=null){
   const scanTxt=document.getElementById('tf-scan-txt');
   if(scanTxt)scanTxt.textContent=currentLang==='en'?'Scan QR':'Ler QR';
   document.getElementById('totp-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('tf-name').focus(),100);
+  avFocusSoon('tf-name',100);
 }
 function closeTotpModal(){const o=document.getElementById('totp-overlay');if(o)o.classList.remove('open');editingTotpId=null;}
 function saveTotp(){

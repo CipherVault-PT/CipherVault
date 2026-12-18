@@ -112,7 +112,7 @@ function openShareImport(raw){
   document.getElementById('shimport-pw').value='';
   document.getElementById('shimport-err').textContent='';
   document.getElementById('shimport-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('shimport-pw').focus(),100);
+  avFocusSoon('shimport-pw',100);
 }
 function closeShareImport(){document.getElementById('shimport-overlay').classList.remove('open');pendingSharePayload=null;}
 async function confirmShareImport(){
@@ -417,7 +417,7 @@ function openFolderModal(id=null,scope='doc'){
     parentLine.textContent=(en?'Will be created in: ':'Será criada em: ')+scopePathLabel(scopeCurrentFolder());
   }
   document.getElementById('folder-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('folder-name').focus(),100);
+  avFocusSoon('folder-name',100);
 }
 function closeFolderModal(){document.getElementById('folder-overlay').classList.remove('open');editingFolderId=null;}
 function saveFolder(){
@@ -1302,9 +1302,58 @@ function exitPresentationMode(quiet){
 let _toastT=0;
 function toast(msg){const t2=document.getElementById('toast');t2.textContent=msg;t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),2500);}
 
+/* v13.11 — ao abrir o cofre aparece no máximo UMA mensagem (antes: novidade do aspeto, aviso da Aurora e resumo
+   da semana em 5 s). Os avisos de segurança passam sempre à frente (force); as outras ficam para a próxima vez. */
+const AV_BOOT={at:0,used:false};
+avHook('unlock','before',()=>{AV_BOOT.at=Date.now();AV_BOOT.used=false;});
+function avBootSlot(force){
+  if(Date.now()-AV_BOOT.at>20000)return true;
+  if(force){AV_BOOT.used=true;return true;}
+  if(AV_BOOT.used)return false;
+  AV_BOOT.used=true;return true;
+}
+
+/* v13.11 — pergunta com o estilo da app (em vez do confirm() do navegador). Devolve Promise<boolean>.
+   O foco começa na opção segura; Esc, toque no fundo ou «voltar» = cancelar; o foco volta a quem abriu. */
+const AV_ASK={res:null,ret:null};
+function avAsk(o){
+  return new Promise(resolve=>{
+    avAskClose(false);
+    let ov=document.getElementById('av-ask');
+    if(!ov){ov=document.createElement('div');ov.id='av-ask';document.body.appendChild(ov);}
+    AV_ASK.res=resolve;AV_ASK.ret=document.activeElement;
+    const en=currentLang==='en';
+    ov.innerHTML='<div class="av-auth-box av-ask-box" role="alertdialog" aria-modal="true" aria-labelledby="av-ask-t" aria-describedby="av-ask-p">'
+      +'<h4 id="av-ask-t"></h4><p id="av-ask-p"></p><div class="av-ask-row"><button type="button" class="av-ask-no" id="av-ask-no"></button><button type="button" class="av-ask-ok" id="av-ask-ok"></button></div></div>';
+    ov.querySelector('#av-ask-t').textContent=o.title||'';
+    ov.querySelector('#av-ask-p').textContent=o.text||'';
+    const no=ov.querySelector('#av-ask-no'),ok=ov.querySelector('#av-ask-ok');
+    no.textContent=o.cancel||(en?'Cancel':'Cancelar');ok.textContent=o.ok||'OK';
+    if(o.danger)ok.classList.add('danger');
+    no.onclick=()=>avAskClose(false);ok.onclick=()=>avAskClose(true);
+    ov.onclick=e=>{if(e.target===ov)avAskClose(false);};
+    ov.onkeydown=e=>{
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();avAskClose(false);}
+      else if(e.key==='Tab'){e.preventDefault();(document.activeElement===no?ok:no).focus();}
+    };
+    ov.classList.add('open');
+    setTimeout(()=>{try{no.focus();}catch(e){}},30);
+  });
+}
+function avAskOpen(){const ov=document.getElementById('av-ask');return !!(ov&&ov.classList.contains('open'));}
+function avAskClose(v){
+  const ov=document.getElementById('av-ask'),r=AV_ASK.res;AV_ASK.res=null;
+  if(ov&&ov.classList.contains('open')){
+    ov.classList.remove('open');ov.innerHTML='';
+    const back=AV_ASK.ret;AV_ASK.ret=null;if(back&&back.isConnected&&back!==document.body)try{back.focus({preventScroll:true});}catch(e){}
+  }
+  if(r)r(!!v);
+}
+
 // ══ KEYBOARD ══
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeModal();closeChangePwModal();closePwGen();closeImport();closeSettings();closeCardModal();closeReadMode();closeDocModal();closeQrModal();closeTotpModal();closeQrScanner();closeShareModal();closeShareImport();closeFolderModal();closeMoveModal();closeWifiManager();closePinSetup();closeTopMenu();closeLegacyModal();close2faSetup();close2faManager();closeSnapshotModal();closeDedupeModal();closeSelectiveExport();closeDocPreview();closeInfoModal();closeSubModal();closeSubsScreen();closeStoreModal();closeBarcode();}
+  if(e.key==='Escape'&&avAskOpen()){avAskClose(false);return;}
+  if(e.key==='Escape'){if(closeModal()===false)return;closeChangePwModal();closePwGen();closeImport();closeSettings();closeCardModal();closeReadMode();closeDocModal();closeQrModal();closeTotpModal();closeQrScanner();closeShareModal();closeShareImport();closeFolderModal();closeMoveModal();closeWifiManager();closePinSetup();closeTopMenu();closeLegacyModal();close2faSetup();close2faManager();closeSnapshotModal();closeDedupeModal();closeSelectiveExport();closeDocPreview();closeInfoModal();closeSubModal();closeSubsScreen();closeStoreModal();closeBarcode();}
   if(!masterKey)return;
   const anyOpen=document.querySelector('.modal-overlay.open');
   if(anyOpen)return;

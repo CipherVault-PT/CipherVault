@@ -1,6 +1,6 @@
 # Aurora Vault (CipherVault)
 
-Gestor de palavras-passe, documentos, cartões e códigos 2FA que funciona **100% no dispositivo**: sem servidores, sem contas, também sem internet.
+Gestor de palavras-passe, documentos, cartões e códigos 2FA que funciona **no dispositivo**: sem servidores nem contas, também sem internet. A sincronização com o Google Drive é opcional e só envia a cópia encriptada.
 App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.github.io/CipherVault/>
 
 ## Segurança
@@ -83,7 +83,7 @@ as versões novas e atualiza com um toque (o Android confirma que a assinatura �
 - **Compilar no computador:** `node scripts/build-android-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug`
   (precisa do Android SDK e do Java 21).
 
-O que o APK faz a mais do que a versão web (v13.0–13.10):
+O que o APK faz a mais do que a versão web (v13.0–13.11):
 
 | | Como funciona | Código |
 |---|---|---|

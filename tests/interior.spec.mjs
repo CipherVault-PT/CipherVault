@@ -1,4 +1,4 @@
-import { test, expect, openApp, createVault, modalSettled } from './fixtures.mjs';
+import { test, expect, openApp, createVault, modalSettled, confirmIdentity } from './fixtures.mjs';
 
 // Disposição «Nova» (v12.4/v12.5): Início com a saudação e a Aurora como no Clássico e o que expira (sem contas); Cofre em lista com folha da conta; a «Anterior» continua disponível
 const nova = page => page.addInitScript(() => { if (!sessionStorage.getItem('__nova')) { sessionStorage.setItem('__nova', '1'); localStorage.setItem('av_layout', 'nova'); } });
@@ -69,7 +69,9 @@ test.describe('Disposição Nova', () => {
     await expect(sheet).toContainText('jogador_um');
     await expect(page.locator('#avn-pw')).toHaveText('••••••••••');
     await sheet.locator('.avn-ib[data-act="avnPw"]').click();
+    await confirmIdentity(page);                                                  // ver a palavra-passe pede confirmação
     await expect(page.locator('#avn-pw')).toHaveText('Xk9!fA2#pQ2');
+    await expect(page.locator('#avn-pw-cd')).toContainText('Esconde-se em');
     expect(await page.evaluate(() => document.activeElement?.classList.contains('avn-x'))).toBe(false);
 
     await page.keyboard.press('Escape');

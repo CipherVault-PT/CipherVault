@@ -116,11 +116,43 @@ function openModal(id=null){
   document.getElementById('emoji-picker-wrap').style.display='none';
   renderTagPills();renderFieldRows();renderAttachList('entry');renderFlagPicker();
   checkPwStrength();checkDuplicate();
+  entryPwMask();
   document.getElementById('modal-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('f-name').focus(),100);
+  entrySnap=entrySnapshot();
+  setTimeout(()=>{const ov=document.getElementById('modal-overlay'),a=document.activeElement;
+    if(ov.classList.contains('open')&&!(a&&ov.contains(a))&&!(typeof avAskOpen==='function'&&avAskOpen()))document.getElementById('f-name').focus();},100);
 }
 function editEntry(id){openModal(id);}
-function closeModal(){document.getElementById('modal-overlay').classList.remove('open');editingId=null;entryTags=[];entryAttachments=[];entryAttachment=null;entryFields=[];}
+/* v13.11: fechar o formulário com alterações por guardar pergunta antes (Esc, toque no fundo, «voltar», Cancelar).
+   closeModal(true) fecha sem perguntar (depois de guardar). */
+let entrySnap=null;
+function entrySnapshot(){
+  const v=id=>{const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):'';};
+  return JSON.stringify([v('f-name'),v('f-user'),v('f-pw'),v('f-url'),v('f-notes'),v('f-cat'),v('entry-folder'),v('f-wifi'),entryTags,entryFields,(entryAttachments||[]).length,entryEmoji,selectedFlag]);
+}
+function entryDirty(){const ov=document.getElementById('modal-overlay');return !!(entrySnap&&ov&&ov.classList.contains('open')&&entrySnapshot()!==entrySnap);}
+function closeModal(force){
+  if(force!==true&&entryDirty()){
+    const en=currentLang==='en';
+    avAsk({title:en?'Discard changes?':'Descartar alterações?',text:en?'What you changed in this entry will be lost.':'O que alteraste nesta entrada vai perder-se.',
+      cancel:en?'Keep editing':'Continuar a editar',ok:en?'Discard':'Descartar',danger:true}).then(ok=>{if(ok)closeModal(true);});
+    return false;
+  }
+  entrySnap=null;
+  document.getElementById('modal-overlay').classList.remove('open');editingId=null;entryTags=[];entryAttachments=[];entryAttachment=null;entryFields=[];
+}
+/* v13.11: a palavra-passe do formulário fica escondida (antes era texto à vista); o olho mostra-a.
+   Numa entrada que já existe, mostrar a palavra-passe guardada pede a mesma confirmação que o cartão. */
+function entryPwMask(){const i=document.getElementById('f-pw');if(i)i.type='password';const b=document.getElementById('f-pw-eye');if(b){b.classList.remove('on');b.setAttribute('aria-pressed','false');}}
+function entryPwShow(){const i=document.getElementById('f-pw');if(i)i.type='text';const b=document.getElementById('f-pw-eye');if(b){b.classList.add('on');b.setAttribute('aria-pressed','true');}}
+function entryPwEye(){
+  const i=document.getElementById('f-pw');if(!i)return;
+  if(i.type==='text'){entryPwMask();return;}
+  const saved=editingId?vault.find(v=>v.id===editingId):null;
+  if(saved&&saved.pw&&i.value===saved.pw&&typeof avPwGate==='function')return avPwGate(entryPwShow);
+  entryPwShow();
+}
+avAllow('entryPwEye');
 function saveEntry(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){alert(t('nameRequired'));return;}
@@ -145,7 +177,7 @@ function saveEntry(){
   const idx=wasEditing?vault.indexOf(existing):-1;
   if(idx>=0)vault[idx]=entry;else vault.push(entry);
   logActivity(wasEditing?'edit':'add', name, entryEmoji||'📝');
-  closeModal();renderAll();toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
+  closeModal(true);renderAll();toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
 }
 function deleteEntry(id){
   if(!confirm(currentLang==='en'?'Move this entry to the recycle bin?':'Mover esta entrada para a reciclagem?'))return;
@@ -465,7 +497,7 @@ function randIndex(n){const lim=Math.floor(0x100000000/n)*n,b=new Uint32Array(1)
 function randomString(chars,len){let s='';for(let i=0;i<len;i++)s+=chars[randIndex(chars.length)];return s;}
 function generatePw(){
   const pw=randomString('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*',20);
-  document.getElementById('f-pw').value=pw;checkPwStrength();checkDuplicate();
+  document.getElementById('f-pw').value=pw;entryPwShow();checkPwStrength();checkDuplicate();
 }
 
 // ══ ADVANCED PW GEN ══
@@ -516,7 +548,7 @@ function updatePwGen(){
   const bar=document.getElementById('pwgen-bar'),lbl=document.getElementById('pwgen-label');
   bar.style.width=lvl.w;bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
 }
-function usePwGen(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;checkPwStrength();checkDuplicate();closePwGen();}
+function usePwGen(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
 
 // ══ NOTES ══
 function renderNotesList(){
@@ -604,7 +636,7 @@ function openCardModal(id=null){
   }
   document.querySelectorAll('.card-color-swatch').forEach(s=>{s.classList.toggle('active',s.dataset.color===selectedCardColor);});
   document.getElementById('card-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('card-bank').focus(),100);
+  avFocusSoon('card-bank',100);
 }
 function closeCardModal(){document.getElementById('card-overlay').classList.remove('open');editingCardId=null;}
 function selectCardColor(color){
@@ -700,7 +732,7 @@ function togglePin(id){
 // ══ CHANGE MASTER PW ══
 function openChangePwModal(){
   if(presentationMode){toast(currentLang==='en'?'Not available in demo mode.':'Indisponível no modo demonstração.');return;}
-  ['cp-current','cp-new','cp-confirm'].forEach(id=>document.getElementById(id).value='');document.getElementById('cp-error').textContent='';document.getElementById('changepw-overlay').classList.add('open');setTimeout(()=>document.getElementById('cp-current').focus(),100);}
+  ['cp-current','cp-new','cp-confirm'].forEach(id=>document.getElementById(id).value='');document.getElementById('cp-error').textContent='';document.getElementById('changepw-overlay').classList.add('open');avFocusSoon('cp-current',100);}
 function closeChangePwModal(){document.getElementById('changepw-overlay').classList.remove('open');}
 async function changeMasterPw(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');

@@ -297,6 +297,7 @@ let driveToken=null,driveTokenExp=0,driveBusy=false;
 function dCfg(k,v){
   if(v===undefined)return localStorage.getItem('av_drive_'+k)||'';
   if(v===null)localStorage.removeItem('av_drive_'+k);else localStorage.setItem('av_drive_'+k,v);
+  if((k==='on'||k==='cid')&&typeof avSealRefresh==='function')try{avSealRefresh();}catch(e){}
 }
 function driveOn(){return dCfg('on')==='1'&&!!dCfg('cid');}
 

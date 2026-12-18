@@ -33,7 +33,7 @@ function startNewVault(){
   document.getElementById('new-pw1').value='';
   document.getElementById('new-pw2').value='';
   document.getElementById('new-pw-match').textContent='';
-  setTimeout(()=>document.getElementById('new-pw1').focus(),100);
+  avFocusSoon('new-pw1',100);
 }
 function backToFileStep(){
   pendingVaultFile=null;pendingVaultText=null;
@@ -56,7 +56,7 @@ function onFileSelected(e){
   e.target.value='';
 }
 async function submitOpenVault(pwArg,qk){
-  if(lockedOut)return;
+  if(lockedOut){avLwTick();return;}
   if(!pendingVaultFile&&!pendingVaultText){
     if(typeof pwArg==='string'){lockHeldPw=pwArg;lockHeldQk=qk||null;}
     if(!(await lockEnsureFile()))return;
@@ -68,12 +68,14 @@ async function submitOpenVault(pwArg,qk){
   if(!quick&&pw.length<4){setLockError(t('lockMinChars'));return;}
   if(_openBusy)return;
   _openBusy=true;
-  let text,salt,iter,key,data,fromFile=false;
+  let text,salt,iter,key,data,fromFile=false,stage='file';
   try{
     fromFile=!((quick||!pendingVaultFile)&&pendingVaultText);
     text=fromFile?await pendingVaultFile.text():pendingVaultText;
     const container=JSON.parse(text);
+    if(!container||!Array.isArray(container.salt)||!container.payload)throw new Error('not-a-vault');
     salt=new Uint8Array(container.salt);iter=containerIter(container);
+    stage='key';
     // Chave guardada no PIN/biometria para este mesmo salt → sem PBKDF2
     if(qk&&qk.k&&qk.i===iter&&qk.s===b64e(salt)){
       try{key=await importRawKey(b64d(qk.k));data=await decrypt(key,container.payload);}catch(e){key=null;}
@@ -81,12 +83,14 @@ async function submitOpenVault(pwArg,qk){
     if(!key){key=await deriveKey(pw,salt,iter);data=await decrypt(key,container.payload);}
   }catch{
     _openBusy=false;
+    // ficheiro que não é um cofre: não conta como palavra-passe errada
+    if(stage==='file'){setLockError(t('lockErrFile'));return;}
     if(quick){
       await clearQuickUnlock();
       await refreshQuickUnlock();
       setLockError(currentLang==='en'
         ?'Saved unlock no longer matches this vault — use the master password.'
-        :'O desbloqueio guardado já não corresponde a este cofre — usa a chave mestra.');
+        :'O desbloqueio guardado já não corresponde a este cofre — usa a palavra-passe mestra.');
       return;
     }
     handleFailedAttempt();
@@ -106,7 +110,7 @@ async function submitOpenVault(pwArg,qk){
   vaultReadOnly=(Number(data.fmt)||1)>VAULT_FMT;
   check2faMismatch();
   checkVaultFormat();
-    pendingVaultText=text;failedAttempts=0;doUnlock();touchPinExpiry();maybePromptPinRenew();
+    pendingVaultText=text;avLwReset();doUnlock();touchPinExpiry();maybePromptPinRenew();
     setTimeout(()=>{try{maybeUpgradeKdf();}catch(e){}},1500);
     if(_pinUpgradeDue){_pinUpgradeDue=false;setTimeout(()=>{if(masterKey&&!presentationMode)openPinSetup('upgrade');},1600);}
     setTimeout(()=>{try{renderNotifBtn();checkNotifs();}catch(e){}},2500);
@@ -138,7 +142,16 @@ function avActAttrs(call){
 function t2mgrSetup(){close2faManager();open2faSetup();}
 function openSettingsTab(t){openSettings();if(typeof switchSettingsTab==='function')switchSettingsTab(t);}
 function auroraOpenSafe(){if(typeof auroraOpen==='function')auroraOpen();}
-function gsOpenEntry(id){closeGlobalSearch();editEntry(id);}
+// v13.11: na disposição nova abre a folha da conta (copiar/mostrar), não o formulário de edição
+function gsOpenEntry(id){closeGlobalSearch();if(typeof avnOn==='function'&&avnOn()&&typeof avnOpen==='function'){switchTab('vault');setTimeout(()=>avnOpen(id),60);}else editEntry(id);}
+function gsOpen2fa(id){
+  closeGlobalSearch();switchTab('totp');
+  setTimeout(()=>{const c=document.getElementById('totp-code-'+id),card=c&&c.closest('.totp-card');if(!card)return;
+    card.scrollIntoView({block:'center',behavior:'smooth'});card.classList.add('av-flash');setTimeout(()=>card.classList.remove('av-flash'),1600);},120);
+}
+function vaultFindClear(){const v=document.getElementById('vault-find');if(v&&v.value){v.value='';renderCards();}}
+avAllow('gsOpen2fa','vaultFindClear');
+avHook('lock','before',()=>{const v=document.getElementById('vault-find');if(v)v.value='';});
 function gsOpenNote(id){closeGlobalSearch();switchTab('notes');setTimeout(()=>selectNote(id),150);}
 function gsOpenCards(){closeGlobalSearch();switchTab('cards');}
 function closeSyncModal(){const m=document.getElementById('sync-modal');if(m)m.classList.remove('open');}
@@ -197,13 +210,51 @@ async function submitNewVault(){
 }
 // Keep old names as aliases for drag-drop compatibility
 async function newVault(){submitNewVault();}
+/* v13.11 — tentativas falhadas: pausa crescente (30 s → 1 min → 5 min → 15 min → 30 min) que continua depois de
+   recarregar. Antes pedia «Recarrega a página» (sem sentido na app Android) e recarregar repunha as 5 tentativas.
+   A proteção a sério contra adivinhar é a derivação lenta da chave; isto evita tentativas à mão e é honesto. */
+const AV_LW={k:'av_lockwait',tm:0};
+function avLwGet(){
+  let o=null;try{o=JSON.parse(localStorage.getItem(AV_LW.k)||'null');}catch(e){}
+  if(!o||typeof o.n!=='number')return {n:0,until:0,t:0};
+  if(Date.now()>(o.until||0)&&Date.now()-(o.t||0)>36e5)return {n:0,until:0,t:0};   // 1 h sem erros: recomeça
+  return o;
+}
+function avLwSet(o){try{if(o)localStorage.setItem(AV_LW.k,JSON.stringify(o));else localStorage.removeItem(AV_LW.k);}catch(e){}}
+function avLwSecs(n){return [30,60,300,900,1800][Math.min(Math.max(n-MAX_ATTEMPTS,0),4)];}
+function avLwFmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function avLwRem(r){
+  const en=currentLang==='en';
+  return en?(r===1?'1 attempt left':r+' attempts left')+' before a 30-second pause.'
+           :(r===1?'Falta 1 tentativa':'Faltam '+r+' tentativas')+' antes de uma pausa de 30 s.';
+}
+function avLwTick(){
+  clearTimeout(AV_LW.tm);
+  const o=avLwGet(),left=Math.ceil(((o.until||0)-Date.now())/1000);
+  const pw=document.getElementById('master-pw'),aw=document.getElementById('attempts-warn'),en=currentLang==='en';
+  if(left>0){
+    lockedOut=true;if(pw)pw.disabled=true;
+    if(aw)aw.textContent='⏳ '+(en?'Too many wrong attempts. Try again in ':'Demasiadas tentativas erradas. Tenta outra vez daqui a ')+avLwFmt(left)+'.';
+    AV_LW.tm=setTimeout(avLwTick,1000);return;
+  }
+  if(lockedOut){lockedOut=false;if(pw)pw.disabled=false;if(aw)aw.textContent=en?'You can try again.':'Já podes tentar outra vez.';}
+}
+function avLwReset(){clearTimeout(AV_LW.tm);avLwSet(null);failedAttempts=0;lockedOut=false;}
 function handleFailedAttempt(){
   if(typeof avFailRecord==='function')avFailRecord('pw');
-  failedAttempts++;const rem=MAX_ATTEMPTS-failedAttempts;
-  if(failedAttempts>=MAX_ATTEMPTS){lockedOut=true;setLockError(t('lockErrTooMany'));document.getElementById('attempts-warn').textContent=t('lockErrReload');document.getElementById('master-pw').disabled=true;return;}
-  setLockError(t('lockErr'));document.getElementById('attempts-warn').textContent=`⚠️ ${rem} ${t('lockErrRemaining')}`;
+  const o=avLwGet();o.n++;o.t=Date.now();failedAttempts=o.n;
+  if(o.n>=MAX_ATTEMPTS){o.until=Date.now()+avLwSecs(o.n)*1000;avLwSet(o);setLockError(t('lockErrTooMany'));avLwTick();return;}
+  avLwSet(o);
+  setLockError(t('lockErr'));
+  document.getElementById('attempts-warn').textContent='⚠️ '+avLwRem(MAX_ATTEMPTS-o.n);
 }
-function setLockError(msg){document.getElementById('lock-error').textContent=msg;setTimeout(()=>document.getElementById('lock-error').textContent='',4000);}
+// v13.11: o erro fica até voltares a escrever (antes desaparecia ao fim de 4 s) e é anunciado (role="alert")
+function setLockError(msg){const el=document.getElementById('lock-error');if(el)el.textContent=msg;}
+(function(){
+  const clear=()=>{const el=document.getElementById('lock-error');if(el&&el.textContent)el.textContent='';};
+  ['master-pw','start-pw','pin-input','new-pw1','new-pw2'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',clear);});
+  avLwTick();
+})();
 
 function doUnlock(){return avHooked('unlock',doUnlockCore,this,arguments);}
 function doUnlockCore(){

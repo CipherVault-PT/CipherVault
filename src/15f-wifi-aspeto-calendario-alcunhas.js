@@ -178,6 +178,7 @@ function avWeekSummary(){
   avHook('unlock','after',()=>{setTimeout(()=>{try{
     if(!masterKey||presentationMode)return;const wk=avWeekId();if(localStorage.getItem('av_week_seen')===wk)return;
     if(!(typeof vault!=='undefined'&&vault.length))return;
+    if(typeof avBootSlot==='function'&&!avBootSlot())return;   // outra mensagem já apareceu: o resumo fica para a próxima abertura
     localStorage.setItem('av_week_seen',wk);
     avNudge(avEn()?'Your <b>weekly summary</b> is ready.':'O teu <b>resumo da semana</b> está pronto.',[{label:avEn()?'See':'Ver',fn:()=>{auroraOpen();avWeekSummary();}}],15000);
   }catch(e){}},5000);});

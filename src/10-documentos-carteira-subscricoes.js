@@ -255,7 +255,7 @@ function openDocModal(id=null){
     clearDocFile();
   }
   document.getElementById('doc-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('doc-title-input').focus(),100);
+  avFocusSoon('doc-title-input',100);
 }
 function closeDocModal(){document.getElementById('doc-overlay').classList.remove('open');editingDocId=null;pendingDocFile=null;}
 
@@ -427,7 +427,7 @@ function renderRenewals(){
   bankCards.forEach(cd=>{
     const dt=cardExpiryToDate(cd.expiry);
     if(!dt)return;
-    const iso=dt.toISOString().slice(0,10);
+    const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');   // data local (toISOString podia recuar um dia no verão)
     const st=getExpiryStatus(iso);
     if(!st)return;
     items.push({name:cd.name||(en?'Card':'Cartão'),icon:'💳',
@@ -487,13 +487,17 @@ function _renewalGo(idx){
   const it=(window._renewalItems||[])[idx];
   if(it&&it.go)it.go();
 }
+// v13.11: conta dias de calendário (como o Início e a Aurora) — antes dava «19d» num ecrã e «20 dias» noutro,
+// e no último dia válido já dizia «Expirado»
 function getExpiryStatus(expiry){
   if(!expiry)return null;
-  const exp=new Date(expiry);const now=new Date();
-  const days=Math.floor((exp-now)/86400000);
-  if(days<0)return{cls:'expired',label:currentLang==='en'?'Expired':'Expirado',days};
-  if(days<=60)return{cls:'soon',label:currentLang==='en'?`Expires in ${days}d`:`Expira em ${days}d`,days};
-  return{cls:'ok',label:currentLang==='en'?`Valid ${days}d`:`Válido ${days}d`,days};
+  const str=String(expiry),d=new Date(str.length<=10?str+'T00:00:00':str);if(isNaN(d))return null;
+  const days=calDaysUntil(d),en=currentLang==='en';
+  const dd=n=>en?(n===1?'1 day':n+' days'):(n===1?'1 dia':n+' dias');
+  if(days<0)return{cls:'expired',label:en?'Expired':'Expirado',days};
+  if(days===0)return{cls:'soon',label:en?'Expires today':'Expira hoje',days};
+  if(days<=60)return{cls:'soon',label:(en?'Expires in ':'Expira em ')+dd(days),days};
+  return{cls:'ok',label:(en?'Valid until ':'Válido até ')+d.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'}),days};
 }
 
 function renderDocs(){
@@ -708,7 +712,7 @@ function openStoreModal(){
   selectedStoreColor='#c9a84c';
   renderStorePresets();renderStoreColors();
   document.getElementById('store-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('sc-name').focus(),50);
+  avFocusSoon('sc-name',50);
 }
 function editStoreCard(id){
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
@@ -994,7 +998,7 @@ function openSubModal(){
   selectedSubColor='#c9a84c';
   renderSubPresets();renderSubColors();updateSubCycleUI();
   document.getElementById('sub-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('sub-name').focus(),50);
+  avFocusSoon('sub-name',50);
 }
 function editSub(id){
   const s=subscriptions.find(x=>x.id===id);if(!s)return;
@@ -1169,7 +1173,7 @@ function openInfoModal(personId){
   document.getElementById('im-sensitive').checked=false;
   renderInfoPresets();
   document.getElementById('info-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('im-label').focus(),50);
+  avFocusSoon('im-label',50);
 }
 function editInfoField(personId,fieldId){
   const p=personalInfo.find(x=>x.id===personId);if(!p)return;

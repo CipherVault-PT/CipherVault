@@ -26,6 +26,7 @@ function avFailsReport(){
   const en=avEn(),n=others.length,last=Math.max(...others.map(f=>f.t));
   const html='⚠️ '+(en?'<b>'+n+' wrong attempt'+(n>1?'s':'')+'</b> to get in since you last opened the vault (last one '+avWhen(last)+'). If it wasn’t you, change the master password.'
     :'<b>'+n+' tentativa'+(n>1?'s':'')+' errada'+(n>1?'s':'')+'</b> para entrar desde a última vez (a última '+avWhen(last)+'). Se não foste tu, muda a palavra-passe mestra.');
+  if(typeof avBootSlot==='function')avBootSlot(true);
   avNudge(html,[{label:en?'Change password':'Mudar palavra-passe',fn:()=>{try{openChangePwModal();}catch(e){}}}],30000);
   return {n,last};
 }
@@ -53,7 +54,7 @@ async function avBackupCheck(force){
   try{localStorage.setItem('av_bkcheck',JSON.stringify({at:Date.now(),ok}));}catch(e){}
   try{renderDriveSettings();}catch(e){}
   if(!ok){
-    const en=avEn();
+    const en=avEn();if(typeof avBootSlot==='function')avBootSlot(true);
     avNudge('⚠️ '+(en?'<b>The copy on Google Drive does not open</b> with your current master password — it may be damaged or saved with another password. Save the vault to send a fresh copy.'
       :'<b>A cópia no Google Drive não abre</b> com a tua palavra-passe atual — pode estar danificada ou ter sido gravada com outra palavra-passe. Grava o cofre para enviar uma cópia nova.'),
       [{label:en?'Save now':'Gravar agora',fn:()=>{try{saveFile();}catch(e){}}}],30000);
