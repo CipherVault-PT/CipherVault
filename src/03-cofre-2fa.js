@@ -125,7 +125,7 @@ async function set2faPin(pin,rawB64){
     if(!totpKey)return false;
     rawB64=session2faRaw;
   }
-  if(!rawB64)return false;
+  if(!rawB64||AV_FILE_ORIGIN)return false;
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await derive2faPinKey(pin,salt);
   const w=await wrapSecret(key,rawB64);
@@ -153,7 +153,7 @@ async function open2faWithPinRun(pin){
     return{left:T2_MAX_TRIES-rec.tries};
   }
   // PIN correto: repõe o contador antes de mais nada
-  try{rec.tries=0;await idbSet('t2_pin',rec);}catch(e){}
+  try{await pinResealOld(rec,inner);rec.tries=0;await idbSet('t2_pin',rec);}catch(e){}
   // Fase 2 — decifrar. Um erro aqui NÃO é culpa do PIN e nunca o apaga.
   try{
     return{...await finish2faUnlock(rawB64),len:rec.len||4};
@@ -361,7 +361,7 @@ function after2faUnlock(){
   offerDevicePin();
 }
 async function offerDevicePin(){
-  if(presentationMode||!totpUnlocked)return;
+  if(presentationMode||!totpUnlocked||AV_FILE_ORIGIN)return;
   if(_t2StaleDev){
     _t2StaleDev=false;await clear2faDevice();
     setTimeout(()=>{if(!totpUnlocked)return;t2SetupMode='change';open2faSetup('stale');},700);

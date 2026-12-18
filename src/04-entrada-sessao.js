@@ -95,7 +95,7 @@ async function submitOpenVault(pwArg,qk){
   _openBusy=false;
   // Só depois de desencriptar com sucesso: com uma palavra-passe errada a chave ficava definida e um Ctrl+S
   // no ecrã de entrada gravava um cofre vazio (com a chave errada) por cima do ficheiro verdadeiro.
-  window._salt=salt;window._iter=iter;masterPwRaw=pw;masterKey=key;
+  window._salt=salt;window._iter=iter;masterPwRaw=pw;masterKey=key;if(!quick)avMasterAt=Date.now();
   if(quick&&!quickFresh(qk))refreshQuickSecrets();
   try{
     vault=data.vault||data||[];notes=data.notes||[];bankCards=data.bankCards||[];activityLog=data.activityLog||[];documents=data.documents||[];trash=data.trash||[];totp=data.totp||[];customCats=data.customCats||[];docFolders=data.docFolders||[];currentFolderId=null;vaultFolders=data.vaultFolders||[];currentVaultFolderId=null;wifiNets=data.wifiNets||[];legacyNote=data.legacyNote||'';legacyOwner=data.legacyOwner||'';personalInfo=data.personalInfo||[];subscriptions=data.subscriptions||[];storeCards=data.storeCards||[];assets=data.assets||[];vaultName=data.vaultName||'';
@@ -186,7 +186,7 @@ async function submitNewVault(){
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;
   resetVaultState();
-  masterPwRaw=p1;
+  masterPwRaw=p1;avMasterAt=Date.now();
   const nm=document.getElementById('new-name');
   vaultName=nm?nm.value.trim():'';
   const salt=crypto.getRandomValues(new Uint8Array(16));
@@ -259,7 +259,7 @@ function lockAppCore(){
   if(presentationMode){exitPresentationMode();return;}
   try{closeGlobalSearch();}catch(e){}
   try{closeQrScanner();}catch(e){}
-  resetVaultState();masterKey=null;masterPwRaw='';window._iter=0;_quKeys={};currentCat='all';currentTag='';
+  resetVaultState();masterKey=null;masterPwRaw='';window._iter=0;_quKeys={};avMasterAt=0;currentCat='all';currentTag='';
   hasUnsaved=false;editingNoteId=null;editingId=null;
   stopAutoLock();
   const app=document.getElementById('app');

@@ -73,11 +73,12 @@ function avCardHide(id,instant){
 }
 function avCardHideAll(instant){if(AV_CC.open)avCardHide(AV_CC.open,instant);}
 /* confirmação de identidade (mesma verificação do ecrã de entrada) */
-function avAuth(sub){
-  if(Date.now()-AV_CC.authAt<60000)return Promise.resolve(true);
+function avAuth(sub,opt){
+  const onlyMaster=!!(opt&&opt.only==='master');   // só a palavra-passe mestra (para ativar o PIN ou a biometria)
+  if(!onlyMaster&&Date.now()-AV_CC.authAt<60000)return Promise.resolve(true);
   return new Promise(async resolve=>{
     const en=avEn();let hasPin=false,hasBio=false;
-    try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}
+    if(!onlyMaster){try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}}
     let ov=document.getElementById('av-auth');if(!ov){ov=document.createElement('div');ov.id='av-auth';document.body.appendChild(ov);}
     let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');ov.innerHTML='';if(ok)AV_CC.authAt=Date.now();resolve(ok);};
     const same=pw=>!masterPwRaw||pw===masterPwRaw;
@@ -102,7 +103,7 @@ function avAuth(sub){
             if(r&&r.blocked){hasPin=false;err(en?'PIN blocked after too many tries — use the master password.':'PIN bloqueado por tentativas a mais — usa a palavra-passe mestra.');setTimeout(()=>show('master'),1400);return;}
             if(r&&r.gone){hasPin=false;show('master');return;}
             inp.value='';err((en?'Wrong PIN':'PIN errado')+(r&&r.left!=null?(en?' — '+r.left+' tries left':' — faltam '+r.left+' tentativas'):''));}
-          else{gob.disabled=false;if(masterPwRaw&&v===masterPwRaw)return finish(true);inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
+          else{gob.disabled=false;if(masterPwRaw&&v===masterPwRaw){avMasterAt=Date.now();return finish(true);}inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
         gob.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')finish(false);};}
     };
     show(hasBio?'bio':(hasPin?'pin':'master'));

@@ -312,6 +312,7 @@ async function continueLastVault(){
 async function forgetLastVault(ev){
   if(ev)ev.stopPropagation();
   try{await idbDel('vaultHandle');}catch(e){}
+  await forgetQuickUnlock();
   vaultFileHandle=null;
   refreshContinueBtn();
   toast(currentLang==='en'?'File forgotten.':'Ficheiro esquecido.');
@@ -382,11 +383,37 @@ function parseQuickSecret(txt){
   if(!txt.startsWith('AVQ2:'))return{pw:txt};
   const o=JSON.parse(txt.slice(5));return{pw:o.pw,qk:o};
 }
-/* App Android: o registo do PIN (já encriptado com o PIN) vai selado outra vez com uma chave que só existe no chip deste
-   telemóvel — quem copiar os dados da app não consegue tentar PINs noutro computador. No browser fica como sempre. */
-async function pinSeal(w){if(!avIsApp())return{iv:w.iv,wrapped:w.wrapped};const r=await avNative('ksSeal',{data:JSON.stringify({iv:w.iv,wrapped:w.wrapped})});return{ks:r.sealed};}
-async function pinOpen(rec){if(!rec.ks)return rec;const r=await avNative('ksOpen',{sealed:rec.ks});return JSON.parse(r.data);}
-function pinPut(rec,sealed){delete rec.iv;delete rec.wrapped;delete rec.ks;return Object.assign(rec,sealed);}
+/* O registo do PIN (já encriptado com o PIN) vai selado outra vez com uma chave que não sai do dispositivo.
+   App Android: chave do chip de segurança — quem copiar os dados da app não consegue tentar PINs noutro computador.
+   Browser: chave AES deste browser, não exportável — quem levar só o registo não consegue tentar PINs noutro lado.
+   (No browser não há chip: quem copiar o disco inteiro leva também a chave. Por isso o aviso nas definições.) */
+const AV_FILE_ORIGIN=location.protocol==='file:';
+async function pinDevKey(create){
+  let k=null;try{k=await idbGet('qu_dk');}catch(e){}
+  if(k||!create)return k||null;
+  k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  await idbSet('qu_dk',k);
+  return k;
+}
+async function pinSeal(w){
+  const inner=JSON.stringify({iv:w.iv,wrapped:w.wrapped});
+  if(avIsApp()){const r=await avNative('ksSeal',{data:inner});return{ks:r.sealed};}
+  const k=await pinDevKey(true),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(inner)));
+  return{bs:{iv:b64e(iv),data:b64e(ct)}};
+}
+async function pinOpen(rec){
+  if(rec.ks){const r=await avNative('ksOpen',{sealed:rec.ks});return JSON.parse(r.data);}
+  if(rec.bs){
+    const k=await pinDevKey(false);if(!k)throw new Error('nodk');
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(rec.bs.iv)},k,b64d(rec.bs.data));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  return rec;
+}
+function pinPut(rec,sealed){delete rec.iv;delete rec.wrapped;delete rec.ks;delete rec.bs;return Object.assign(rec,sealed);}
+// registos de antes do selo do browser: selam-se no primeiro PIN certo
+async function pinResealOld(rec,inner){if(!rec.ks&&!rec.bs){try{pinPut(rec,await pinSeal(inner));}catch(e){}}}
 function quickFresh(qk){return !!(qk&&masterKey&&window._salt&&qk.i===curIter()&&qk.s===b64e(window._salt));}
 const refreshQuickSecrets=pinSerial(async function(){
   if(!masterPwRaw||!masterKey)return;
@@ -401,7 +428,7 @@ const refreshQuickSecrets=pinSerial(async function(){
   }catch(e){}
 });
 const savePinUnlock=pinSerial(async function(pin){
-  if(!masterPwRaw)return false;
+  if(!masterPwRaw||AV_FILE_ORIGIN)return false;
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await pinKeyFrom(pin,salt);
   const w=await wrapSecret(key,quickSecret());
@@ -428,6 +455,7 @@ async function tryPinRun(pin){
   try{
     const key=await pinKeyFrom(pin,arrToBytes(rec.salt));
     const q=parseQuickSecret(await unwrapSecret(key,inner));
+    await pinResealOld(rec,inner);
     rec.tries=0;rec.expiresAt=pinExpiryFromNow();await idbSet('qu_pin',rec);
     _quKeys.pin={key,salt:rec.salt};
     return{...q,len:rec.len||4};
@@ -445,7 +473,7 @@ const clearPinUnlock=pinSerial(async function(keepFlag){
 // ── Biometria ──
 async function bioSupported(){
   if(avIsApp()){try{return !!(await avNative('bioAvailable')).available;}catch(e){return false;}}
-  if(!window.PublicKeyCredential||!window.isSecureContext)return false;
+  if(AV_FILE_ORIGIN||!window.PublicKeyCredential||!window.isSecureContext)return false;
   try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(e){return false;}
 }
 async function prfEval(credIdArr,saltArr){
@@ -530,6 +558,8 @@ const touchPinExpiry=pinSerial(async function(){
   }catch(e){}
 });
 async function setPinDuration(v){
+  const days=k=>{const d=PIN_DURATIONS[k];return d===null?Infinity:(d||0);};
+  if(days(v)>days(pinDurationKey())&&!(await avAuthMaster(currentLang==='en'?'To keep the PIN valid for longer':'Para o PIN valer durante mais tempo'))){renderQuickSettings();return;}
   try{localStorage.setItem('cv_pin_days',v);}catch(e){}
   await touchPinExpiry();
   renderQuickSettings();
@@ -541,6 +571,19 @@ function bioKeyDel(credId){if(avIsApp()&&credId)avNative('bioDelete',{id:b64e(ar
 async function bioRecDel(k){try{const r=await idbGet(k);if(r)bioKeyDel(r.credId);}catch(e){}try{await idbDel(k);}catch(e){}}
 const clearBioUnlock=pinSerial(async function(){await bioRecDel('qu_bio');});
 async function clearQuickUnlock(){_quKeys={};await clearPinUnlock();await clearBioUnlock();}
+// «Esquecer»: o PIN e a biometria guardam a palavra-passe mestra — saem também (e a chave do selo do browser)
+async function forgetQuickUnlock(){try{await clearQuickUnlock();}catch(e){}try{await idbDel('qu_dk');}catch(e){}}
+/* Kit da pen (a app aberta a partir de ficheiros): todas as páginas abertas a partir do disco partilham o mesmo
+   armazenamento, por isso aqui não há PIN nem biometria — e os que lá tenham ficado de versões anteriores saem. */
+if(AV_FILE_ORIGIN)setTimeout(()=>{clearQuickUnlock().catch(()=>{});['qu_dk','t2_pin','t2_bio'].forEach(k=>idbDel(k).catch(()=>{}));},0);
+/* Ativar o PIN ou a biometria (ou alargar a validade do PIN) guarda a palavra-passe mestra neste dispositivo:
+   pede-a outra vez — quem só tem a app aberta à frente não o consegue fazer. Não aceita o PIN como prova.
+   Se a palavra-passe foi escrita há menos de 5 minutos, não volta a pedir. */
+let avMasterAt=0;
+function avAuthMaster(sub){
+  if(Date.now()-avMasterAt<5*60000)return Promise.resolve(true);
+  return avAuth(sub,{only:'master'});
+}
 
 // ── UI do ecrã de login ──
 let unlockMode='master',quickAvail={bio:false,pin:false,pinLen:PIN_LEN},_pinUpgradeDue=false;
@@ -633,9 +676,12 @@ async function doBioUnlock(isAuto){
 }
 
 // ── Configuração (Definições) ──
+let _pinSetupProven=false;
 function openPinSetup(renew){
   const en=currentLang==='en';
   if(!masterPwRaw){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
+  if(AV_FILE_ORIGIN){toast(en?'No PIN when the app runs from files (USB kit).':'Sem PIN quando a app corre a partir de ficheiros (kit da pen).');return;}
+  _pinSetupProven=renew==='upgrade';   // logo a seguir a abrir com o PIN antigo de 4 dígitos
   document.getElementById('pinsetup-title').textContent=en?'🔢 Quick PIN':'🔢 PIN Rápido';
   document.getElementById('pinsetup-intro').textContent=renew==='upgrade'
     ?(en?'For extra security the PIN now has 6 digits. Choose a new one — your current PIN keeps working until you do.':'Para mais segurança, o PIN passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
@@ -669,6 +715,7 @@ async function confirmPinSetup(){
   if(weakPin(p1)){
     if(!confirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
   }
+  if(!_pinSetupProven&&!(await avAuthMaster(en?'To set the PIN of this device':'Para definir o PIN deste dispositivo')))return;
   const ok=await savePinUnlock(p1);
   if(!ok){err.textContent=en?'Could not save the PIN.':'Não foi possível guardar o PIN.';return;}
   closePinSetup();renderQuickSettings();
@@ -685,12 +732,14 @@ async function doBioSetup(){
   if(!await bioSupported()){
     toast(en?'No biometric sensor available on this device/browser.':'Sem sensor biométrico disponível neste dispositivo/browser.');return;
   }
+  if(!(await avAuthMaster(en?'To enable biometric unlock':'Para ativar o desbloqueio por biometria')))return;
   toast(en?'Confirm with your biometrics...':'Confirma com a tua biometria...');
   const res=await saveBioUnlock();
   if(res.ok){renderQuickSettings();toast(en?'Biometric unlock enabled ✓':'Desbloqueio por biometria ativado ✓');return;}
   if(res.err==='cancelled')return;
   if(res.err==='noprf'){
-    toast(en?'This device does not support encryption via biometrics (WebAuthn PRF).':'Este dispositivo não suporta encriptação por biometria (WebAuthn PRF).');
+    alert(en?'This browser’s biometrics (e.g. Windows Hello in Edge) cannot encrypt yet — it is missing the WebAuthn “PRF” extension.\n\nIt usually works with an up-to-date Windows 11, or in a browser whose passkey manager supports PRF (Chrome with Google passkeys did). Meanwhile, use the PIN.'
+      :'A biometria deste browser (p. ex. o Windows Hello no Edge) ainda não consegue cifrar — falta-lhe a extensão «PRF» do WebAuthn.\n\nCostuma funcionar com um Windows 11 atualizado, ou num browser cujo gestor de passkeys suporte PRF (o Chrome com as passkeys da Google funcionava). Entretanto, usa o PIN.');
     await clearBioUnlock();return;
   }
   toast(en?'Could not enable biometrics.':'Não foi possível ativar a biometria.');
@@ -755,8 +804,8 @@ async function renderQuickSettings(){
   document.getElementById('quick-note').textContent=avIsApp()
     ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
         :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
-    :en?'Stored only in this browser, encrypted. The master password is always required on new devices and after the PIN expires.'
-    :'Guardado só neste browser, encriptado. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
+    :en?'Stored only in this browser, encrypted and tied to it. A browser has no security chip: a 6-digit PIN does not hold against someone who copies this computer’s disk — use it only on your own computer, with disk encryption (BitLocker) on. The master password is always required on new devices and after the PIN expires.'
+    :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar o disco deste computador — usa-o só no teu computador, com a encriptação do disco (BitLocker) ligada. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
 }
 async function maybePromptPinRenew(){
   if(!pinEnabledFlag())return;
@@ -892,7 +941,7 @@ async function set2faPin(pin,rawB64){
     if(!totpKey)return false;
     rawB64=session2faRaw;
   }
-  if(!rawB64)return false;
+  if(!rawB64||AV_FILE_ORIGIN)return false;
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await derive2faPinKey(pin,salt);
   const w=await wrapSecret(key,rawB64);
@@ -920,7 +969,7 @@ async function open2faWithPinRun(pin){
     return{left:T2_MAX_TRIES-rec.tries};
   }
   // PIN correto: repõe o contador antes de mais nada
-  try{rec.tries=0;await idbSet('t2_pin',rec);}catch(e){}
+  try{await pinResealOld(rec,inner);rec.tries=0;await idbSet('t2_pin',rec);}catch(e){}
   // Fase 2 — decifrar. Um erro aqui NÃO é culpa do PIN e nunca o apaga.
   try{
     return{...await finish2faUnlock(rawB64),len:rec.len||4};
@@ -1128,7 +1177,7 @@ function after2faUnlock(){
   offerDevicePin();
 }
 async function offerDevicePin(){
-  if(presentationMode||!totpUnlocked)return;
+  if(presentationMode||!totpUnlocked||AV_FILE_ORIGIN)return;
   if(_t2StaleDev){
     _t2StaleDev=false;await clear2faDevice();
     setTimeout(()=>{if(!totpUnlocked)return;t2SetupMode='change';open2faSetup('stale');},700);
@@ -1465,7 +1514,7 @@ async function submitOpenVault(pwArg,qk){
   _openBusy=false;
   // Só depois de desencriptar com sucesso: com uma palavra-passe errada a chave ficava definida e um Ctrl+S
   // no ecrã de entrada gravava um cofre vazio (com a chave errada) por cima do ficheiro verdadeiro.
-  window._salt=salt;window._iter=iter;masterPwRaw=pw;masterKey=key;
+  window._salt=salt;window._iter=iter;masterPwRaw=pw;masterKey=key;if(!quick)avMasterAt=Date.now();
   if(quick&&!quickFresh(qk))refreshQuickSecrets();
   try{
     vault=data.vault||data||[];notes=data.notes||[];bankCards=data.bankCards||[];activityLog=data.activityLog||[];documents=data.documents||[];trash=data.trash||[];totp=data.totp||[];customCats=data.customCats||[];docFolders=data.docFolders||[];currentFolderId=null;vaultFolders=data.vaultFolders||[];currentVaultFolderId=null;wifiNets=data.wifiNets||[];legacyNote=data.legacyNote||'';legacyOwner=data.legacyOwner||'';personalInfo=data.personalInfo||[];subscriptions=data.subscriptions||[];storeCards=data.storeCards||[];assets=data.assets||[];vaultName=data.vaultName||'';
@@ -1556,7 +1605,7 @@ async function submitNewVault(){
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;
   resetVaultState();
-  masterPwRaw=p1;
+  masterPwRaw=p1;avMasterAt=Date.now();
   const nm=document.getElementById('new-name');
   vaultName=nm?nm.value.trim():'';
   const salt=crypto.getRandomValues(new Uint8Array(16));
@@ -1629,7 +1678,7 @@ function lockAppCore(){
   if(presentationMode){exitPresentationMode();return;}
   try{closeGlobalSearch();}catch(e){}
   try{closeQrScanner();}catch(e){}
-  resetVaultState();masterKey=null;masterPwRaw='';window._iter=0;_quKeys={};currentCat='all';currentTag='';
+  resetVaultState();masterKey=null;masterPwRaw='';window._iter=0;_quKeys={};avMasterAt=0;currentCat='all';currentTag='';
   hasUnsaved=false;editingNoteId=null;editingId=null;
   stopAutoLock();
   const app=document.getElementById('app');
@@ -9538,8 +9587,9 @@ function lockBackToMine(){
 }
 async function lockForgetMine(){
   const en=currentLang==='en';
-  if(!confirm(en?'Forget the remembered vault on this device? The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O ficheiro em si não é alterado.'))return;
+  if(!confirm(en?'Forget the remembered vault on this device? The PIN and biometrics of this device are removed too. The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O PIN e a biometria deste dispositivo também são apagados. O ficheiro em si não é alterado.'))return;
   try{await idbDel('vaultHandle');}catch(e){}
+  await forgetQuickUnlock();
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;
   lockMineLinks();toast(en?'Vault forgotten on this device.':'Cofre esquecido neste dispositivo.');
 }
@@ -12521,11 +12571,12 @@ function avCardHide(id,instant){
 }
 function avCardHideAll(instant){if(AV_CC.open)avCardHide(AV_CC.open,instant);}
 /* confirmação de identidade (mesma verificação do ecrã de entrada) */
-function avAuth(sub){
-  if(Date.now()-AV_CC.authAt<60000)return Promise.resolve(true);
+function avAuth(sub,opt){
+  const onlyMaster=!!(opt&&opt.only==='master');   // só a palavra-passe mestra (para ativar o PIN ou a biometria)
+  if(!onlyMaster&&Date.now()-AV_CC.authAt<60000)return Promise.resolve(true);
   return new Promise(async resolve=>{
     const en=avEn();let hasPin=false,hasBio=false;
-    try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}
+    if(!onlyMaster){try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}}
     let ov=document.getElementById('av-auth');if(!ov){ov=document.createElement('div');ov.id='av-auth';document.body.appendChild(ov);}
     let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');ov.innerHTML='';if(ok)AV_CC.authAt=Date.now();resolve(ok);};
     const same=pw=>!masterPwRaw||pw===masterPwRaw;
@@ -12550,7 +12601,7 @@ function avAuth(sub){
             if(r&&r.blocked){hasPin=false;err(en?'PIN blocked after too many tries — use the master password.':'PIN bloqueado por tentativas a mais — usa a palavra-passe mestra.');setTimeout(()=>show('master'),1400);return;}
             if(r&&r.gone){hasPin=false;show('master');return;}
             inp.value='';err((en?'Wrong PIN':'PIN errado')+(r&&r.left!=null?(en?' — '+r.left+' tries left':' — faltam '+r.left+' tentativas'):''));}
-          else{gob.disabled=false;if(masterPwRaw&&v===masterPwRaw)return finish(true);inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
+          else{gob.disabled=false;if(masterPwRaw&&v===masterPwRaw){avMasterAt=Date.now();return finish(true);}inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
         gob.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')finish(false);};}
     };
     show(hasBio?'bio':(hasPin?'pin':'master'));
