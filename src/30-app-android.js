@@ -577,8 +577,8 @@ async function avAppShareIn(){
   }
   avNative('shareDone').catch(()=>{});
   const text=String(m.text||'').trim(),url=/^https?:\/\/\S+$/i.test(text)?text:'';
-  if(files.length||text)await avShareApply({title:m.title||'',text:url?'':text,url},files);
-  if(m.skipped)setTimeout(()=>toast(en?m.skipped+' file(s) left out (too big or unreadable).':m.skipped+' ficheiro(s) ficaram de fora (grandes demais ou ilegíveis).'),2800);
+  const ok=files.length||text?await avShareApply({title:m.title||'',text:url?'':text,url},files):true;
+  if(ok&&m.skipped)setTimeout(()=>toast(en?m.skipped+' file(s) left out (too big or unreadable).':m.skipped+' ficheiro(s) ficaram de fora (grandes demais ou ilegíveis).'),2800);
 }
 // «Gerar password» no ícone: o gerador sozinho, com «Copiar» em vez de «Usar esta password»
 function avAppGen(){

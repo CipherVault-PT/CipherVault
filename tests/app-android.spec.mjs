@@ -379,11 +379,18 @@ test.describe('App Android (ponte nativa simulada)', () => {
     // «Códigos 2FA»
     await page.evaluate(() => { window.__nat.go = 'totp'; avNativeGo(); });
     await expect.poll(() => page.evaluate(() => avCurTab)).toBe('totp');
+    // partilhar: qualquer app Android consegue — nada entra sem a pessoa ver e confirmar
+    await page.evaluate(() => { window.__cf = []; window.__conf = window.confirm; window.confirm = m => { __cf.push(m); return false; }; });
+    await page.evaluate(() => { window.__nat.share = { title: '', text: '', files: [{ name: 'falso.pdf', type: 'application/pdf', data: '%PDF-1.4 x' }], skipped: 1 }; avNativeGo(); });
+    await expect.poll(async () => (await calls(page, 'shareDone')).length).toBe(1);
+    await expect(page.locator('#toast')).toContainText('nada foi guardado');
+    expect(await page.evaluate(() => { window.confirm = window.__conf; return __cf.join(''); })).toContain('falso.pdf');
+    expect(await page.evaluate(() => documents.length)).toBe(0);
     // partilhar um PDF → Documentos (um ficheiro de cada vez pela ponte)
     await page.evaluate(() => { window.__nat.share = { title: '', text: '', files: [{ name: 'fatura.pdf', type: 'application/pdf', data: '%PDF-1.4 teste' }], skipped: 1 }; avNativeGo(); });
     await expect.poll(() => page.evaluate(() => documents.length)).toBe(1);
     expect(await page.evaluate(() => ({ t: documents[0].title, type: documents[0].file.type, size: documents[0].file.size }))).toEqual({ t: 'fatura', type: 'application/pdf', size: 14 });
-    await expect.poll(async () => (await calls(page, 'shareDone')).length).toBe(1);
+    await expect.poll(async () => (await calls(page, 'shareDone')).length).toBe(2);
     await expect(page.locator('#toast')).toContainText('ficaram de fora', { timeout: 9000 });
     // partilhar texto → nota
     await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); window.__nat.share = { title: 'Receita', text: 'Bolo de laranja', files: [] }; avNativeGo(); });
