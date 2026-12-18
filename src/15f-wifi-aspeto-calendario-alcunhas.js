@@ -13,7 +13,7 @@ function avWifiCard(){
   if(card.parentElement!==side)side.appendChild(card);
   const en=avEn();
   card.innerHTML='<div class="av-wifi-h"><span>'+avWifiIcon(13)+' Wi-Fi</span><button data-act="openWifiManager" title="'+(en?'Manage Wi-Fi networks':'Gerir redes Wi-Fi')+'">⚙ '+(en?'Manage':'Gerir')+'</button></div>'
-   +nets.slice(0,4).map(n=>'<button class="av-wifi-n" data-act="openWifiNetQR" data-arg="'+esc(n.id)+'" title="'+(en?'Show QR code and password':'Mostrar QR code e password')+'">'+avWifiIcon(17)+'<b>'+esc(n.name||n.ssid)+'</b><i>'+(en?'Show QR ›':'Mostrar QR ›')+'</i></button>').join('')
+   +nets.slice(0,4).map(n=>'<button class="av-wifi-n" data-act="openWifiNetQR" data-arg="'+esc(n.id)+'" title="'+(en?'Show QR code and password':'Mostrar QR code e palavra-passe')+'">'+avWifiIcon(17)+'<b>'+esc(n.name||n.ssid)+'</b><i>'+(en?'Show QR ›':'Mostrar QR ›')+'</i></button>').join('')
    +(nets.length>4?'<button class="av-wifi-n" data-act="openWifiManager"><b style="font-weight:500;color:var(--text-muted)">+'+(nets.length-4)+(en?' more':' mais')+'</b></button>':'');
 }
 (function(){
@@ -97,7 +97,7 @@ function avNudge(html,actions,ms){
 function avTotpHas(name){try{if(typeof aurTotpLocked==='function'&&aurTotpLocked())return true;const k=aurNorm(name||'');return (typeof totp!=='undefined'?totp:[]).some(t=>{const x=aurNorm(t.issuer||t.name||'');return x&&(x.includes(k)||k.includes(x));});}catch(e){return true;}}
 function avSuggestEntry(e){
   if(!avNudgesOn()||!e||e.isWifi)return;const en=avEn(),nm='<b>'+esc(e.name)+'</b>';
-  if(typeof getPwScore==='function'&&e.pw&&getPwScore(e.pw)<2){avNudge(en?'The password for '+nm+' is weak.':'A password do '+nm+' é fraca.',[{label:en?'Make a strong one':'Gerar uma forte',fn:()=>{editEntry(e.id);setTimeout(()=>{try{openPwGen();}catch(x){}},350);}}]);return;}
+  if(typeof getPwScore==='function'&&e.pw&&getPwScore(e.pw)<2){avNudge(en?'The password for '+nm+' is weak.':'A palavra-passe do '+nm+' é fraca.',[{label:en?'Make a strong one':'Gerar uma forte',fn:()=>{editEntry(e.id);setTimeout(()=>{try{openPwGen();}catch(x){}},350);}}]);return;}
   if(!avTotpHas(e.name))avNudge(en?'Saved '+nm+'. Does this account use 2FA? Keep the code here too.':'Guardaste '+nm+'. Esta conta tem 2FA? Guarda cá também o código.',[{label:en?'Add 2FA code':'Adicionar código 2FA',fn:()=>avAddType('totp')}]);
 }
 function avSuggestDoc(d){
@@ -144,7 +144,7 @@ function avAliasHandle(raw){
   if(!alias||alias.length>30){return false;}
   A[alias]=target;avAliasSaveAll(A);
   const found=!!avAliasResolve(c.set[1]);
-  aurSay(aurL('🏷️ Combinado: quando disseres <b>«'+aurEsc(alias)+'»</b>, percebo <b>'+aurEsc(target)+'</b>.','🏷️ Got it: when you say <b>“'+aurEsc(alias)+'”</b>, I’ll understand <b>'+aurEsc(target)+'</b>.')+(found?'':aurL('\n<span class="a-dim">(Ainda não encontrei nada com esse nome no cofre.)</span>','\n<span class="a-dim">(I couldn’t find anything with that name in the vault yet.)</span>')),[{label:aurL('Experimentar: password do '+alias,'Try: '+alias+' password'),fn:()=>aurQuick(aurL('password do '+alias,alias+' password'))}]);
+  aurSay(aurL('🏷️ Combinado: quando disseres <b>«'+aurEsc(alias)+'»</b>, percebo <b>'+aurEsc(target)+'</b>.','🏷️ Got it: when you say <b>“'+aurEsc(alias)+'”</b>, I’ll understand <b>'+aurEsc(target)+'</b>.')+(found?'':aurL('\n<span class="a-dim">(Ainda não encontrei nada com esse nome no cofre.)</span>','\n<span class="a-dim">(I couldn’t find anything with that name in the vault yet.)</span>')),[{label:aurL('Experimentar: palavra-passe do '+alias,'Try: '+alias+' password'),fn:()=>aurQuick(aurL('palavra-passe do '+alias,alias+' password'))}]);
   return true;
 }
 function avApplyAliases(raw){
@@ -169,9 +169,9 @@ function avWeekSummary(){
   let h=aurL('🗓️ <b>A tua semana</b>\n','🗓️ <b>Your week</b>\n');
   h+=other.length?other.slice(0,5).map(e=>'• ⏳ '+aurEsc(e.label)+' — '+dd(e.d)).join('\n')+'\n':aurL('• Nada expira esta semana ✓\n','• Nothing expires this week ✓\n');
   if(subs.length)h+='• 🔁 '+subs.length+aurL(subs.length===1?' subscrição renova':' subscrições renovam',subs.length===1?' subscription renews':' subscriptions renew')+(tot?' · '+tot.toFixed(2).replace('.',en?'.':',')+' €':'')+'\n';
-  h+=weak?'• 🛡️ '+weak+aurL(weak===1?' password fraca ou repetida':' passwords fracas ou repetidas',weak===1?' weak or reused password':' weak or reused passwords')+'\n':aurL('• 🛡️ Passwords em ordem ✓\n','• 🛡️ Passwords look good ✓\n');
-  if(old)h+='• 🔑 '+old+aurL(old===1?' password com mais de 1 ano':' passwords com mais de 1 ano',old===1?' password older than a year':' passwords older than a year');
-  const ch=[];if(weak)ch.push({label:aurL('🛡️ Rever passwords fracas','🛡️ Fix weak passwords'),fn:()=>avCleanupStart()});if(ev.length)ch.push({label:aurL('📲 Enviar para o calendário','📲 Send to calendar'),fn:()=>avExportICS()});
+  h+=weak?'• 🛡️ '+weak+aurL(weak===1?' palavra-passe fraca ou repetida':' palavras-passe fracas ou repetidas',weak===1?' weak or reused password':' weak or reused passwords')+'\n':aurL('• 🛡️ Palavras-passe em ordem ✓\n','• 🛡️ Passwords look good ✓\n');
+  if(old)h+='• 🔑 '+old+aurL(old===1?' palavra-passe com mais de 1 ano':' palavras-passe com mais de 1 ano',old===1?' password older than a year':' passwords older than a year');
+  const ch=[];if(weak)ch.push({label:aurL('🛡️ Rever palavras-passe fracas','🛡️ Fix weak passwords'),fn:()=>avCleanupStart()});if(ev.length)ch.push({label:aurL('📲 Enviar para o calendário','📲 Send to calendar'),fn:()=>avExportICS()});
   aurSay(h.replace(/\n$/,''),ch);
 }
 (function(){
@@ -189,32 +189,32 @@ const AVC={q:[],i:0,newPw:null,done:0,undo:null};
 function avCleanupStart(){
   try{auroraOpen();}catch(e){}AUR.lang=aurAppLang();
   AVC.q=avWeakList().map(v=>v.id);AVC.i=0;AVC.done=0;AVC.newPw=null;AVC.undo=null;
-  if(!AVC.q.length){aurSay(aurL('🛡️ Não tens passwords fracas nem repetidas. Excelente!','🛡️ You have no weak or reused passwords. Excellent!'));return;}
-  aurSay(aurL('🛡️ Vamos rever <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', uma de cada vez. Para cada uma: eu gero uma nova, tu mudas no site e eu guardo aqui.','🛡️ Let’s review <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', one at a time. For each: I make a new one, you change it on the site, and I save it here.'));
+  if(!AVC.q.length){aurSay(aurL('🛡️ Não tens palavras-passe fracas nem repetidas. Excelente!','🛡️ You have no weak or reused passwords. Excellent!'));return;}
+  aurSay(aurL('🛡️ Vamos rever <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'palavra-passe':'palavras-passe')+', uma de cada vez. Para cada uma: eu gero uma nova, tu mudas no site e eu guardo aqui.','🛡️ Let’s review <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', one at a time. For each: I make a new one, you change it on the site, and I save it here.'));
   avCleanupStep();
 }
 function avCleanupCur(){return vault.find(v=>v.id===AVC.q[AVC.i]);}
 function avCleanupStep(){
   while(AVC.i<AVC.q.length&&!avWeakList().some(v=>v.id===AVC.q[AVC.i]))AVC.i++;
-  if(AVC.i>=AVC.q.length){aurSay(aurL('✅ Terminado! Atualizaste <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.','✅ Done! You updated <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.'));return;}
+  if(AVC.i>=AVC.q.length){aurSay(aurL('✅ Terminado! Atualizaste <b>'+AVC.done+'</b> '+(AVC.done===1?'palavra-passe':'palavras-passe')+'.','✅ Done! You updated <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.'));return;}
   const v=avCleanupCur(),V=avWeakList(),reused=(vault||[]).filter(x=>x.id!==v.id&&!x.archived&&x.pw===v.pw).map(x=>x.name);
-  const why=reused.length?aurL('repetida também em: '+reused.slice(0,3).map(aurEsc).join(', '),'also used in: '+reused.slice(0,3).map(aurEsc).join(', ')):aurL('password fraca','weak password');
+  const why=reused.length?aurL('repetida também em: '+reused.slice(0,3).map(aurEsc).join(', '),'also used in: '+reused.slice(0,3).map(aurEsc).join(', ')):aurL('palavra-passe fraca','weak password');
   aurSay('🛡️ <b>'+(AVC.i+1)+aurL(' de ',' of ')+AVC.q.length+'</b> · <b>'+aurEsc(v.name)+'</b>'+(v.user?' <span class="a-dim">('+aurEsc(v.user)+')</span>':'')+'\n'+why,
-    [{label:aurL('🔑 Gerar nova e copiar','🔑 Make a new one & copy'),fn:()=>avCleanupGen()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('⏹ Parar','⏹ Stop'),fn:()=>aurSay(aurL('Ok, parei. Continuas quando quiseres: «rever passwords fracas».','Ok, stopped. Continue anytime: “fix weak passwords”.'))}]);
+    [{label:aurL('🔑 Gerar nova e copiar','🔑 Make a new one & copy'),fn:()=>avCleanupGen()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('⏹ Parar','⏹ Stop'),fn:()=>aurSay(aurL('Ok, parei. Continuas quando quiseres: «rever palavras-passe fracas».','Ok, stopped. Continue anytime: “fix weak passwords”.'))}]);
 }
 function avCleanupGen(){
   const v=avCleanupCur();if(!v)return avCleanupStep();
-  AVC.newPw=aurGenPw(20);try{copyText(AVC.newPw,aurL('Password nova copiada','New password copied'));}catch(e){}
+  AVC.newPw=aurGenPw(20);try{copyText(AVC.newPw,aurL('Palavra-passe nova copiada','New password copied'));}catch(e){}
   const ch=[];
   if(v.url)ch.push({label:aurL('🌐 Abrir o site','🌐 Open the site'),fn:()=>{let u=String(v.url).trim();if(!/^https?:\/\//i.test(u))u='https://'+u;try{window.open(u,'_blank','noopener');}catch(e){}}});
   ch.push({label:aurL('✓ Já mudei — guardar','✓ Changed it — save'),fn:()=>avCleanupSave()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.newPw=null;AVC.i++;avCleanupStep();}});
-  aurSay(aurL('📋 Copiei uma password nova (20 caracteres).\n1) Abre o site e muda lá a password — cola esta.\n2) Volta aqui e toca em «Já mudei — guardar».','📋 I copied a new password (20 characters).\n1) Open the site and change the password there — paste this one.\n2) Come back and tap “Changed it — save”.'),ch);
+  aurSay(aurL('📋 Copiei uma palavra-passe nova (20 caracteres).\n1) Abre o site e muda lá a palavra-passe — cola esta.\n2) Volta aqui e toca em «Já mudei — guardar».','📋 I copied a new password (20 characters).\n1) Open the site and change the password there — paste this one.\n2) Come back and tap “Changed it — save”.'),ch);
 }
 function avCleanupSave(){
   const v=avCleanupCur();if(!v||!AVC.newPw)return avCleanupStep();
   AVC.undo={id:v.id,pw:v.pw,at:v.pwUpdated};v.pw=AVC.newPw;v.pwUpdated=Date.now();AVC.newPw=null;AVC.done++;
   try{logActivity('edit',v.name,'🛡️');}catch(e){}markUnsaved();try{renderAll();}catch(e){}
-  aurSay(aurL('✓ Guardado: <b>'+aurEsc(v.name)+'</b> tem agora uma password forte.','✓ Saved: <b>'+aurEsc(v.name)+'</b> now has a strong password.'),[{label:aurL('Próxima →','Next →'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('↶ Desfazer','↶ Undo'),fn:()=>{const u=AVC.undo,x=u&&vault.find(y=>y.id===u.id);if(x){x.pw=u.pw;x.pwUpdated=u.at;AVC.done=Math.max(0,AVC.done-1);markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('↶ Voltei a pôr a password anterior do <b>'+aurEsc(x.name)+'</b>.','↶ Restored the previous password for <b>'+aurEsc(x.name)+'</b>.'),[{label:aurL('Continuar','Continue'),fn:()=>avCleanupStep()}]);}}}]);
+  aurSay(aurL('✓ Guardado: <b>'+aurEsc(v.name)+'</b> tem agora uma palavra-passe forte.','✓ Saved: <b>'+aurEsc(v.name)+'</b> now has a strong password.'),[{label:aurL('Próxima →','Next →'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('↶ Desfazer','↶ Undo'),fn:()=>{const u=AVC.undo,x=u&&vault.find(y=>y.id===u.id);if(x){x.pw=u.pw;x.pwUpdated=u.at;AVC.done=Math.max(0,AVC.done-1);markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('↶ Voltei a pôr a palavra-passe anterior do <b>'+aurEsc(x.name)+'</b>.','↶ Restored the previous password for <b>'+aurEsc(x.name)+'</b>.'),[{label:aurL('Continuar','Continue'),fn:()=>avCleanupStep()}]);}}}]);
 }
 
 /* ── ligação à Aurora: alcunhas, resumo semanal, limpeza, calendário ── */

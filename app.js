@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.11';
+const APP_VERSION='13.12';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -56,15 +56,15 @@ const CATS={all:{icon:'◈'},email:{icon:'📧'},banco:{icon:'🏦'},jogo:{icon:
 // ══ TRANSLATIONS ══
 const T={
   pt:{
-    sub:'Cofre Digital Pessoal',sub2:'Passwords · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
+    sub:'Cofre Digital Pessoal',sub2:'Palavras-passe · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
     openVault:'📂 Abrir Cofre',newVault:'✦ Novo Cofre',
     firstUseInfo:'<strong>Primeiro uso?</strong> Escreve a palavra-passe que queres usar e toca em <strong>Criar cofre</strong>.<br>Já tens um cofre? Escreve a palavra-passe dele e toca em <strong>Carregar cofre</strong> para escolher o ficheiro <em>.vault</em>.',
     howToTitle:'📖 Como usar o Aurora Vault',
     howCards:[
       ['01','Cria o Cofre','Clica <strong>Novo Cofre</strong> e define a tua palavra-passe mestra — a única chave que precisas de decorar.'],
-      ['02','Guarda Tudo','Passwords, <strong>notas seguras</strong>, cartões bancários e <strong>documentos</strong> reais (PDF, imagens, Word...) — tudo num só sítio.'],
+      ['02','Guarda Tudo','Palavras-passe, <strong>notas seguras</strong>, cartões bancários e <strong>documentos</strong> reais (PDF, imagens, Word...) — tudo num só sítio.'],
       ['03','Autenticador 2FA','Lê o <strong>QR code</strong> dos sites com a câmara e a app gera os códigos de 6 dígitos — como o Google Authenticator.'],
-      ['04','Encontra Rápido','Pesquisa <strong>em tudo</strong> na barra do topo, marca favoritos e vê alertas de passwords fracas e documentos a expirar.'],
+      ['04','Encontra Rápido','Pesquisa <strong>em tudo</strong> na barra do topo, marca favoritos e vê alertas de palavras-passe fracas e documentos a expirar.'],
       ['05','Faz Teu','Cores totalmente personalizáveis, <strong>categorias próprias</strong>, QR do WiFi para visitas, PT/EN — e uma reciclagem de 30 dias.'],
       ['06','Guardar Ficheiro','<strong>Ctrl+S</strong> descarrega o <strong>.vault</strong> encriptado + um backup com data. Guarda na pen ou na cloud — só tu o abres.'],
     ],
@@ -75,30 +75,30 @@ const T={
     catAll:'Todas',catEmail:'Email',catBanco:'Banco',catJogo:'Jogo',catSocial:'Social',catTrabalho:'Trabalho',catOutro:'Outro',
     dashTotal:'Total',dashWeak:'Fracas',dashDups:'Repetidas',dashOld:'Antigas',dashFavs:'Favoritos',
     alertEmpty:'O teu cofre está vazio.',alertEmptySub:'Toca em «＋ Adicionar», em cima, para começar.',
-    alertWeak:'password(s) fraca(s) detetada(s).',alertCommon:'conta(s) com passwords muito comuns!',alertDups:'conta(s) com passwords repetidas.',alertOld:'password(s) com mais de 6 meses.',alertDupEntries:'entrada(s) duplicada(s).',
+    alertWeak:'palavra-passe(s) fraca(s) detetada(s).',alertCommon:'conta(s) com palavras-passe muito comuns!',alertDups:'conta(s) com palavras-passe repetidas.',alertOld:'palavra-passe(s) com mais de 6 meses.',alertDupEntries:'entrada(s) duplicada(s).',
     alertGood:'Tudo em ordem! O teu cofre está seguro.',alertGoodSub:'Continua assim.',
     scoreLabels:['Crítico','Fraco','Razoável','Bom','Excelente'],
     modalNew:'Nova Entrada',modalEdit:'Editar Entrada',
     fName:'Nome / Serviço',fNamePh:'ex: Gmail',fIcon:'Ícone',fIconBtn:'Escolher',fCat:'Categoria',fUser:'Utilizador / Email',fUserPh:'utilizador@exemplo.com',
     fPw:'Palavra-passe',fPwPh:'palavra-passe',fPwGen:'Gerar',fUrl:'URL',fUrlPh:'https://exemplo.com',
-    fTags:'Tags',fAttach:'Anexo (imagem)',fNotes:'Notas',fNotesPh:'Informação adicional...',
+    fTags:'Etiquetas',fAttach:'Anexo (imagem)',fNotes:'Notas',fNotesPh:'Informação adicional...',
     btnSave:'Guardar',btnCancel:'Cancelar',
     pwVeryWeak:'Muito fraca',pwWeak:'Fraca',pwMedium:'Média',pwGood:'Boa',pwStrong:'Forte',
-    dupWarn:'⚠️ Esta password já está a ser usada noutra conta!',
-    cardUser:'Utilizador',cardPw:'Password',cardUrl:'URL',cardNotes:'Notas',
+    dupWarn:'⚠️ Esta palavra-passe já está a ser usada noutra conta!',
+    cardUser:'Utilizador',cardPw:'Palavra-passe',cardUrl:'URL',cardNotes:'Notas',
     btnEdit:'Editar',btnDel:'Apagar',btnArchive:'Arquivar',btnRestore:'Restaurar',btnGoSite:'Ir para o site',btnRead:'Ver',
     globalSearchResults:'Resultados da pesquisa',globalSearchEmpty:'Nenhum resultado para',
     welcomeSteps:[
-      {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda passwords, documentos, notas, cartões bancários e muito mais.<br><br><strong>Encriptado, guardado no teu dispositivo, 100% teu.</strong>'},
-      {icon:'🔐',title:'O teu Cofre',text:'Guarda os teus <strong>utilizadores e passwords</strong> no separador <strong>Cofre</strong>.<br><br>Organiza por categorias e adiciona <strong>tags personalizadas</strong> para encontrar tudo rapidamente.'},
+      {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda palavras-passe, documentos, notas, cartões bancários e muito mais.<br><br><strong>Encriptado, guardado no teu dispositivo, 100% teu.</strong>'},
+      {icon:'🔐',title:'O teu Cofre',text:'Guarda os teus <strong>utilizadores e palavras-passe</strong> no separador <strong>Cofre</strong>.<br><br>Organiza por categorias e adiciona <strong>tags personalizadas</strong> para encontrar tudo rapidamente.'},
       {icon:'💳',title:'Cartões & Notas',text:'Guarda os teus <strong>cartões bancários com PIN</strong> no separador Cartões.<br><br>Usa as <strong>Notas seguras</strong> para PINs, IBANs, documentos ou qualquer texto encriptado.'},
       {icon:'💾',title:'Guarda sempre!',text:'Após cada alteração, clica em <strong>Guardar ficheiro</strong> na barra de topo.<br><br>Ficheiro <strong>ciphervault.vault</strong> encriptado com <strong>AES-256-GCM</strong>.<br><br>⚠️ <strong>Nunca percas a palavra-passe mestra</strong> — não há recuperação.'},
     ],
     wBtnStart:'Começar →',wBtnNext:'Seguinte →',wBtnPrev:'← Anterior',wBtnSkip:'Saltar',wBtnDone:'Entendido! 🎉',
     dragOverlay:'⬡ Largar para abrir cofre',
-    pwHistory:'Histórico de passwords',
+    pwHistory:'Histórico de palavras-passe',
     favAdd:'Marcar favorito',favRemove:'Remover favorito',
-    pwOld:'⏰ Password antiga (+6 meses)',pwRecent:'✓ Atualizada recentemente',
+    pwOld:'⏰ Palavra-passe antiga (+6 meses)',pwRecent:'✓ Atualizada recentemente',
     emptyState:'Nenhuma entrada encontrada',emptyArchive:'Arquivo vazio',
     notesTitle:'Notas',notesEmpty:'Seleciona ou cria uma nota',notesNew:'Nova Nota',
     noteTitlePh:'Título da nota...',noteBodyPh:'Escreve aqui...',
@@ -107,11 +107,11 @@ const T={
     settingsTitle:'⚙️ Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'🌙 Escuro',sLight:'☀️ Claro',sClose:'Fechar',
     cpTitle:'🔑 Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
     cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Alterar e Guardar',
-    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 8 caracteres (de preferência 12 ou mais)!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova password é igual à atual!',
-    pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Password Gerada',pwgenUse:'Usar esta password',
+    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 8 caracteres (de preferência 12 ou mais)!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
+    pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Importar do Chrome',importConfirm:'Importar tudo',
-    toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Password alterada! ✓',
+    toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Palavra-passe alterada! ✓',
     toastAdded:'Entrada adicionada!',toastUpdated:'Entrada atualizada!',toastDeleted:'Entrada apagada.',
     toastArchived:'Entrada arquivada.',toastRestored:'Entrada restaurada.',
     toastInstalled:'Aurora Vault instalado! ✓',toastNoteSaved:'Nota guardada! ✓',toastNoteDeleted:'Nota apagada.',
@@ -120,7 +120,7 @@ const T={
     
     lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 8 caracteres (de preferência 12 ou mais).',lockFirstRequired:'Insere a palavra-passe primeiro!',
     sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
-    userCopied:'Utilizador copiado!',pwCopied:'Password copiada!',
+    userCopied:'Utilizador copiado!',pwCopied:'Palavra-passe copiada!',
     pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
     toNever:'∞ Nunca',
     // CARDS
@@ -137,7 +137,7 @@ const T={
     cardExpired:'Cartão expirado!',cardExpiringSoon:'Cartão expira em breve',cardDaysLeft:'dias restantes',
     cardAdded:'Cartão adicionado!',cardUpdated:'Cartão atualizado!',cardDeleted:'Cartão apagado.',
     cardConfirmDelete:'Apagar este cartão?',cardEmpty:'Ainda não tens cartões.',
-    cardSave:'Guardar',cardRequired:'Indica o banco / emissor do cartão!',nameRequired:'O nome é obrigatório!',
+    cardSave:'Guardar',cardRequired:'Escreve o banco ou emissor do cartão.',nameRequired:'Escreve o nome do serviço (ex.: Gmail).',
     cardTypeLabels:{debito:'Débito',credito:'Crédito',prepago:'Pré-pago',outro:'Outro'},
   },
   en:{
@@ -222,7 +222,7 @@ const T={
     cardExpired:'Card expired!',cardExpiringSoon:'Card expiring soon',cardDaysLeft:'days left',
     cardAdded:'Card added!',cardUpdated:'Card updated!',cardDeleted:'Card deleted.',
     cardConfirmDelete:'Delete this card?',cardEmpty:'No cards yet.',
-    cardSave:'Save',cardRequired:'Enter the card bank / issuer!',nameRequired:'Name is required!',
+    cardSave:'Save',cardRequired:'Enter the card’s bank or issuer.',nameRequired:'Enter the service name (e.g. Gmail).',
     cardTypeLabels:{debito:'Debit',credito:'Credit',prepago:'Prepaid',outro:'Other'},
   }
 };
@@ -662,7 +662,7 @@ async function onPinInput(){
     err.textContent=en?'Too many attempts — PIN disabled.':'Demasiadas tentativas — PIN desativado.';
     setTimeout(refreshQuickUnlock,1600);return;
   }
-  if(res.gone){err.textContent=en?'PIN expired. Use the master password.':'O PIN expirou. Usa a chave mestra.';setTimeout(refreshQuickUnlock,1600);return;}
+  if(res.gone){err.textContent=en?'PIN expired. Use the master password.':'O PIN expirou. Usa a palavra-passe mestra.';setTimeout(refreshQuickUnlock,1600);return;}
   err.textContent=(en?'Wrong PIN. ':'PIN errado. ')+(en?`${res.left} attempt(s) left.`:`Restam ${res.left} tentativa(s).`);
   setTimeout(()=>{const pi=document.getElementById('pin-input');if(pi)pi.focus();},60);
 }
@@ -694,7 +694,7 @@ function openPinSetup(renew){
     ?(en?'For extra security the PIN now has 6 digits. Choose a new one — your current PIN keeps working until you do.':'Para mais segurança, o PIN passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
     :renew
     ?(en?'Your PIN expired. Set it again to keep using it on this device.':'O teu PIN expirou. Define-o outra vez para continuares a usá-lo neste dispositivo.')
-    :(en?`A 6-digit PIN to reopen this vault on this device (${pinDurationLabel(pinDurationKey()).toLowerCase()}). The master password always works as a fallback.`:`Um PIN de 6 dígitos para reabrir este cofre neste dispositivo (${pinDurationLabel(pinDurationKey()).toLowerCase()}). A chave mestra funciona sempre como alternativa.`);
+    :(en?`A 6-digit PIN to reopen this vault on this device (${pinDurationLabel(pinDurationKey()).toLowerCase()}). The master password always works as a fallback.`:`Um PIN de 6 dígitos para reabrir este cofre neste dispositivo (${pinDurationLabel(pinDurationKey()).toLowerCase()}). A palavra-passe mestra funciona sempre como alternativa.`);
   document.getElementById('ps-pin1-lbl').textContent=en?'PIN (6 digits)':'PIN (6 dígitos)';
   document.getElementById('ps-pin2-lbl').textContent=en?'Confirm PIN':'Confirmar PIN';
   document.getElementById('ps-ok-btn').textContent=en?'Enable':'Ativar';
@@ -721,7 +721,7 @@ async function confirmPinSetup(){
   if(p1.length!==PIN_LEN){err.textContent=en?'The PIN must have 6 digits.':'O PIN tem de ter 6 dígitos.';return;}
   if(p1!==p2){err.textContent=en?'The PINs do not match.':'Os PINs não coincidem.';return;}
   if(weakPin(p1)){
-    if(!confirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
+    if(!await avConfirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
   }
   if(!_pinSetupProven&&!(await avAuthMaster(en?'To set the PIN of this device':'Para definir o PIN deste dispositivo')))return;
   const ok=await savePinUnlock(p1);
@@ -733,7 +733,7 @@ async function doBioSetup(){
   const en=currentLang==='en';
   let rec=null;try{rec=await idbGet('qu_bio');}catch(e){}
   if(rec){
-    if(!confirm(en?'Remove biometric unlock from this device?':'Remover o desbloqueio por biometria deste dispositivo?'))return;
+    if(!await avConfirm(en?'Remove biometric unlock from this device?':'Remover o desbloqueio por biometria deste dispositivo?'))return;
     await clearBioUnlock();renderQuickSettings();
     toast(en?'Biometrics removed.':'Biometria removida.');return;
   }
@@ -746,7 +746,7 @@ async function doBioSetup(){
   if(res.ok){renderQuickSettings();toast(en?'Biometric unlock enabled ✓':'Desbloqueio por biometria ativado ✓');return;}
   if(res.err==='cancelled')return;
   if(res.err==='noprf'){
-    alert(en?'This browser’s biometrics (e.g. Windows Hello in Edge) cannot encrypt yet — it is missing the WebAuthn “PRF” extension.\n\nIt usually works with an up-to-date Windows 11, or in a browser whose passkey manager supports PRF (Chrome with Google passkeys did). Meanwhile, use the PIN.'
+    await avAlert(en?'This browser’s biometrics (e.g. Windows Hello in Edge) cannot encrypt yet — it is missing the WebAuthn “PRF” extension.\n\nIt usually works with an up-to-date Windows 11, or in a browser whose passkey manager supports PRF (Chrome with Google passkeys did). Meanwhile, use the PIN.'
       :'A biometria deste browser (p. ex. o Windows Hello no Edge) ainda não consegue cifrar — falta-lhe a extensão «PRF» do WebAuthn.\n\nCostuma funcionar com um Windows 11 atualizado, ou num browser cujo gestor de passkeys suporte PRF (o Chrome com as passkeys da Google funcionava). Entretanto, usa o PIN.');
     await clearBioUnlock();return;
   }
@@ -811,9 +811,9 @@ async function renderQuickSettings(){
   if(durRow)durRow.style.display=pinRec?'flex':'none';
   document.getElementById('quick-note').textContent=avIsApp()
     ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
-        :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
+        :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
     :en?'Stored only in this browser, encrypted and tied to it. A browser has no security chip: a 6-digit PIN does not hold against someone who copies this computer’s disk — use it only on your own computer, with disk encryption (BitLocker) on. The master password is always required on new devices and after the PIN expires.'
-    :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar o disco deste computador — usa-o só no teu computador, com a encriptação do disco (BitLocker) ligada. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
+    :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar o disco deste computador — usa-o só no teu computador, com a encriptação do disco (BitLocker) ligada. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
 }
 async function maybePromptPinRenew(){
   if(!pinEnabledFlag())return;
@@ -1044,7 +1044,7 @@ async function check2faMismatch(){
     if(!hasDev)return;
     const en=currentLang==='en';
     setTimeout(()=>{
-      alert(en
+      avAlert(en
         ?'⚠️ This device remembers a protected 2FA vault, but the file you just opened has no protection.\n\nThis usually means the file is an older copy — the one you saved after enabling protection may be somewhere else (check your Downloads folder).\n\nNothing was deleted from this file.'
         :'⚠️ Este dispositivo tem memória de um cofre 2FA protegido, mas o ficheiro que acabaste de abrir não tem proteção nenhuma.\n\nNormalmente isto significa que este ficheiro é uma cópia mais antiga — o que gravaste depois de ativar a proteção pode estar noutro sítio (vê as Transferências).\n\nNada foi apagado deste ficheiro.');
     },900);
@@ -1054,7 +1054,7 @@ function checkVaultFormat(){
   if(!vaultReadOnly)return;
   const en=currentLang==='en';
   setTimeout(()=>{
-    alert(en
+    avAlert(en
       ?'⚠️ This vault was saved by a NEWER version of Aurora Vault.\n\nSaving from here would delete data this version does not understand. Saving is disabled until you update the app (reload the page twice).'
       :'⚠️ Este cofre foi gravado por uma versão MAIS RECENTE do Aurora Vault.\n\nGravar a partir daqui apagaria dados que esta versão não entende. A gravação fica bloqueada até atualizares a app (recarrega a página duas vezes).');
   },700);
@@ -1114,7 +1114,7 @@ async function render2faUnlockPanel(reset){
   document.getElementById('t2-lock-title').textContent=en?'2FA vault protected':'Cofre 2FA protegido';
   document.getElementById('t2-lock-sub').textContent=en
     ?'Your codes are encrypted with a key separate from the master password.'
-    :'Os teus códigos estão encriptados com uma chave separada da chave mestra.';
+    :'Os teus códigos estão encriptados com uma chave separada da palavra-passe mestra.';
   document.getElementById('t2-bio-txt').textContent=en?'Open with biometrics':'Abrir com biometria';
   document.getElementById('t2-rec-btn').textContent=en?'Open 2FA vault':'Abrir cofre 2FA';
   document.getElementById('t2-bio-btn').style.display=t2Mode==='bio'?'block':'none';
@@ -1255,14 +1255,14 @@ async function confirm2faSetup(){
   const err=document.getElementById('t2s-err');
   if(p1.length!==PIN_LEN){err.textContent=en?'The PIN must have 6 digits.':'O PIN tem de ter 6 dígitos.';return;}
   if(p1!==p2){err.textContent=en?'The PINs do not match.':'Os PINs não coincidem.';return;}
-  if(weakPin(p1)&&!confirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
+  if(weakPin(p1)&&!await avConfirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
   if(pinEnabledFlag()){
     const rec=await getPinRec();
     if(rec){
       try{
         const k=await pinKeyFrom(p1,arrToBytes(rec.salt));
         await unwrapSecret(k,rec);
-        if(!confirm(en?'That is the same PIN you use to open the app. Using a different one is safer. Continue anyway?':'Esse é o mesmo PIN que usas para abrir a app. Usar um diferente é mais seguro. Continuar mesmo assim?'))return;
+        if(!await avConfirm(en?'That is the same PIN you use to open the app. Using a different one is safer. Continue anyway?':'Esse é o mesmo PIN que usas para abrir a app. Usar um diferente é mais seguro. Continuar mesmo assim?'))return;
       }catch(e){}
     }
   }
@@ -1279,7 +1279,7 @@ async function confirm2faSetup(){
     t2SetupMode='new';
     close2faSetup();
     if(ok)toast(en?'PIN saved on this device ✓':'PIN guardado neste dispositivo ✓');
-    else alert(avIsApp()?(en?'The PIN could NOT be saved on this phone. Try again.':'O PIN NÃO ficou guardado neste telemóvel. Tenta outra vez.'):en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
+    else await avAlert(avIsApp()?(en?'The PIN could NOT be saved on this phone. Try again.':'O PIN NÃO ficou guardado neste telemóvel. Tenta outra vez.'):en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
     return;
   }
   const code=await setup2faVault(p1);
@@ -1352,7 +1352,7 @@ async function render2faManager(){
   const S=[],A=[];
   const btn=(fn,label,danger)=>`<button class="btn ${danger?'btn-ghost':'btn-ghost'}" ${avActAttrs(fn)} style="width:100%;padding:12px;text-align:left;justify-content:flex-start${danger?';color:var(--red);border-color:var(--red)':''}">${label}</button>`;
   if(!isProt){
-    S.push(en?'The 2FA vault is <b>not protected</b> — codes are encrypted with the master password only.':'O cofre 2FA <b>não está protegido</b> — os códigos estão encriptados apenas com a chave mestra.');
+    S.push(en?'The 2FA vault is <b>not protected</b> — codes are encrypted with the master password only.':'O cofre 2FA <b>não está protegido</b> — os códigos estão encriptados apenas com a palavra-passe mestra.');
     A.push(btn('t2mgrSetup()','🛡️ '+(en?'Enable protection':'Ativar proteção')));
   }else if(!totpUnlocked){
     S.push(en?'🛡️ <b style="color:var(--accent-ink)">Protected</b> and closed.':'🛡️ <b style="color:var(--accent-ink)">Protegido</b> e fechado.');
@@ -1377,7 +1377,7 @@ async function regen2faRecovery(){
   const en=currentLang==='en';
   if(!session2faRaw||!totpUnlocked||!totpKey)return;
   if(vaultReadOnly){toast(en?'Update the app first — this vault cannot be saved here.':'Atualiza primeiro a app — este cofre não pode ser gravado aqui.');return;}
-  if(!confirm(en
+  if(!await avConfirm(en
     ?'A new recovery code and a new 2FA key will be created. The old code stops opening your 2FA codes (it only opens old copies of the vault, with the codes from that time).\n\nOn your other devices, open the 2FA vault once with the new code and set the PIN again.\n\nContinue?'
     :'Vão ser criados um código de recuperação novo e uma chave 2FA nova. O código antigo deixa de abrir os teus códigos 2FA (só abre cópias antigas do cofre, com os códigos dessa altura).\n\nNos outros dispositivos, abre o cofre 2FA uma vez com o código novo e define o PIN outra vez.\n\nContinuar?'))return;
   close2faManager();
@@ -1410,7 +1410,7 @@ function change2faPin(){
 async function toggle2faBio(){
   const en=currentLang==='en';
   if(await has2faBio()){
-    if(!confirm(en?'Remove biometric access to the 2FA vault on this device?':'Remover o acesso por biometria ao cofre 2FA neste dispositivo?'))return;
+    if(!await avConfirm(en?'Remove biometric access to the 2FA vault on this device?':'Remover o acesso por biometria ao cofre 2FA neste dispositivo?'))return;
     await bioRecDel('t2_bio');
     render2faManager();toast(en?'Biometrics removed.':'Biometria removida.');return;
   }
@@ -1424,7 +1424,7 @@ async function toggle2faBio(){
 async function disable2faProtection(){
   const en=currentLang==='en';
   if(!totpUnlocked)return;
-  if(!confirm(en?'The 2FA codes go back to being protected by the master password only. Continue?':'Os códigos 2FA voltam a ficar protegidos apenas pela chave mestra. Continuar?'))return;
+  if(!await avConfirm(en?'The 2FA codes go back to being protected by the master password only. Continue?':'Os códigos 2FA voltam a ficar protegidos apenas pela palavra-passe mestra. Continuar?'))return;
   await t2TrashRekey(totpKey,null);
   totpRecWrap=null;totpEnc=null;totpKey=null;session2faRaw=null;totpUnlocked=false;
   await clear2faDevice();
@@ -1610,10 +1610,10 @@ function checkNewPwMatch(){
   const el=document.getElementById('new-pw-match');
   if(!p2){el.textContent='';return;}
   if(p1===p2){
-    el.textContent='✓ '+(currentLang==='en'?'Passwords match!':'Passwords iguais!');
+    el.textContent='✓ '+(currentLang==='en'?'Passwords match!':'Palavras-passe iguais!');
     el.style.color='var(--green)';
   }else{
-    el.textContent='✗ '+(currentLang==='en'?'Passwords do not match':'Passwords diferentes');
+    el.textContent='✗ '+(currentLang==='en'?'Passwords do not match':'Palavras-passe diferentes');
     el.style.color='var(--red)';
   }
 }
@@ -1623,14 +1623,14 @@ async function submitNewVault(){
   const p2=document.getElementById('new-pw2').value;
   // o ficheiro do cofre também vai para o Drive: uma palavra-passe curta descobre-se por tentativa e erro
   if(p1.length<8){setLockError(t('newMinChars'));return;}
-  if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As passwords não coincidem!');return;}
+  if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As palavras-passe não coincidem!');return;}
   // O cofre novo não pode herdar o destino de gravação do anterior (ficheiro memorizado, cópia no dispositivo, Drive)
   if(!FSA_OK||driveOn()){
     const en=currentLang==='en',msgs=[];
     let hasLocal=false;try{const l=await localVaultGet();hasLocal=!!(l&&l.json);}catch(e){}
     if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one will replace it here (export a copy of the old one first).':'Este dispositivo já guarda um cofre — o novo vai substituí-lo aqui (exporta antes uma cópia do antigo).');
     if(driveOn())msgs.push(en?'Google Drive sync will be turned off on this device, so the vault on Drive is not replaced.':'A sincronização com o Google Drive fica desligada neste dispositivo, para o cofre que está no Drive não ser substituído.');
-    if(msgs.length&&!confirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
+    if(msgs.length&&!await avConfirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
     if(driveOn()){dCfg('on',null);dCfg('vsalt',null);}
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;
@@ -2145,9 +2145,9 @@ async function exportCSV(){
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
   toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
-  if(pwFx)setTimeout(()=>alert(currentLang==='en'
+  if(pwFx)setTimeout(()=>avAlert(currentLang==='en'
     ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
-    :`${pwFx} password(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de passwords, tira esse ' dessas passwords.`),400);
+    :`${pwFx} palavra-passe(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de palavras-passe, tira esse ' dessas palavras-passe.`),400);
 }
 // ══ SETTINGS ══
 let currentSettingsTab='aspeto';
@@ -2223,7 +2223,7 @@ function applySettingsLang(){
   s('pgm-memorable-lbl',en_s?'Memorable':'Memorável');
   s('pgm-cap-lbl',en_s?'Capitals':'Maiúsculas');
   s('pgm-num-lbl',en_s?'Number':'Número');
-  s('f-flag-lbl',en_s?'Label':'Etiqueta');
+  s('f-flag-lbl',en_s?'Colour':'Cor');s('f-more-sum-t',en_s?'More options':'Mais opções');s('f-more-sum-s',en_s?'icon, category, folder, tags, attachments, notes, colour':'ícone, categoria, pasta, etiquetas, anexos, notas, cor');{const fx=document.getElementById('f-x');if(fx)fx.setAttribute('aria-label',en_s?'Close':'Fechar');}
   s('hc-btn-txt',en_s?'Health check':'Auditoria');
   s('s-name-title',en_s?'👤 Your name':'👤 O teu nome');
   const nmd=document.getElementById('s-name-desc');if(nmd)nmd.textContent=en_s?'Used to greet you on the home screen. Stored only in your vault.':'Usado para te saudar no ecrã inicial. Guardado só no teu cofre.';
@@ -2435,7 +2435,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -2476,7 +2476,7 @@ function applyLangStatic(){
    t2('l-sobre-title',en3?'About Aurora Vault':'Sobre o Aurora Vault');
    const pw=document.getElementById('l-panel-welcome');if(pw)pw.innerHTML=(en3?'Welcome':'Bem-vindo')+'<span class="lhero-accent">.</span>';
    const ht=document.getElementById('l-hero-title');if(ht)ht.innerHTML=en3?'Personal Digital<br><span class="lhero-accent">Vault</span>':'Cofre Digital<br><span class="lhero-accent">Pessoal</span>';
-   const sp1=document.getElementById('l-sobre-p1');if(sp1)sp1.innerHTML=en3?'<strong>Aurora Vault</strong> is a personal digital vault to keep everything that matters — passwords, documents, notes, cards and more — encrypted and fully under your control.':'O <strong>Aurora Vault</strong> é um cofre digital pessoal para guardares tudo o que é importante — passwords, documentos, notas, cartões e muito mais — encriptado e totalmente sob o teu controlo.';
+   const sp1=document.getElementById('l-sobre-p1');if(sp1)sp1.innerHTML=en3?'<strong>Aurora Vault</strong> is a personal digital vault to keep everything that matters — passwords, documents, notes, cards and more — encrypted and fully under your control.':'O <strong>Aurora Vault</strong> é um cofre digital pessoal para guardares tudo o que é importante — palavras-passe, documentos, notas, cartões e muito mais — encriptado e totalmente sob o teu controlo.';
    const sp2=document.getElementById('l-sobre-p2');if(sp2)sp2.innerHTML=en3?'It works <strong>without internet</strong>, without relying on any company or server. Your data is yours, stays with you, and no one else can touch it.':'Funciona <strong>sem internet</strong>, sem depender de nenhuma empresa ou servidor. Os teus dados são teus, ficam contigo, e ninguém mais lhes toca.';
   }
   h('l-first-use','firstUseInfo');
@@ -2516,7 +2516,7 @@ function applyLangStatic(){
   document.getElementById('f-pw-lbl').textContent=t('fPw');document.getElementById('f-pw').placeholder=t('fPwPh');
   document.getElementById('f-pw-gen-txt').textContent=t('fPwGen');
   document.getElementById('f-url-lbl').textContent=t('fUrl');document.getElementById('f-url').placeholder=t('fUrlPh');
-  document.getElementById('f-tags-lbl').innerHTML=`${t('fTags')} <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">(${currentLang==='en'?'Enter or comma to add':'Enter ou vírgula para adicionar'})</span>`;
+  document.getElementById('f-tags-lbl').innerHTML=`${t('fTags')} <span class="f-hint">(${currentLang==='en'?'Enter or comma to add':'Enter ou vírgula para adicionar'})</span>`;
   document.getElementById('f-attach-lbl').textContent=t('fAttach');
   document.getElementById('f-notes-lbl').textContent=t('fNotes');document.getElementById('f-notes').placeholder=t('fNotesPh');
   document.getElementById('modal-save-btn').textContent=t('btnSave');document.getElementById('modal-cancel-btn').textContent=t('btnCancel');
@@ -2569,11 +2569,11 @@ function applyLangStatic(){
     ['Works Offline','After the first load, the app works <strong>without internet</strong>. Access your passwords, documents, notes and 2FA codes anywhere, without a connection. Your data never needs to be online.'],
     ['Your Key, Your Vault','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!'],
   ]:[
-    ['Encriptação Militar','Passwords, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.'],
-    ['Ficheiro Local','Passwords, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo. Tudo teu, sob o teu controlo, nunca sai do dispositivo.'],
-    ['Zero Servidores','O Aurora Vault é uma <strong>app local</strong> para guardar passwords, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.'],
+    ['Encriptação Militar','Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.'],
+    ['Ficheiro Local','Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo. Tudo teu, sob o teu controlo, nunca sai do dispositivo.'],
+    ['Zero Servidores','O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.'],
     ['Zero Knowledge','<strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.'],
-    ['Funciona Offline','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta passwords, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.'],
+    ['Funciona Offline','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.'],
     ['A tua Chave, o teu Cofre','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!'],
   ];
   secTexts.forEach(([title,desc],i)=>{
@@ -2584,15 +2584,15 @@ function applyLangStatic(){
   const _L=currentLang==='en';
   [
     ['sec-t1','Encriptação Militar','Military-grade Encryption',0],
-    ['sec-d1','Passwords, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to crack without your password.',1],
+    ['sec-d1','Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to crack without your password.',1],
     ['sec-t2','Ficheiro Local','Local File',0],
-    ['sec-d2','Passwords, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.','Passwords, documents, notes, cards and 2FA codes live in a single <strong>.vault</strong> file on your device — USB stick, computer or phone. All yours, under your control, never leaves the device.',1],
+    ['sec-d2','Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.','Passwords, documents, notes, cards and 2FA codes live in a single <strong>.vault</strong> file on your device — USB stick, computer or phone. All yours, under your control, never leaves the device.',1],
     ['sec-t3','Zero Servidores','Zero Servers',0],
-    ['sec-d3','O Aurora Vault é uma <strong>app local</strong> para guardar passwords, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.','Aurora Vault is a <strong>local app</strong> for storing passwords, documents, notes, cards and 2FA codes. No servers, no online database. GitHub only hosts the code — your data always stays on your device.',1],
+    ['sec-d3','O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.','Aurora Vault is a <strong>local app</strong> for storing passwords, documents, notes, cards and 2FA codes. No servers, no online database. GitHub only hosts the code — your data always stays on your device.',1],
     ['sec-t4','Zero Knowledge','Zero Knowledge',0],
     ['sec-d4','<strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.','<strong>Nobody</strong> has access to your data — not the app creators, not GitHub, not any server. Only you, with your master password, can open the vault.',1],
     ['sec-t5','Funciona Offline','Works Offline',0],
-    ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas passwords, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
+    ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
     ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
     ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
     ['dash-renewals-title','📅 Renovações','📅 Renewals',0],
@@ -3009,7 +3009,7 @@ function renderDashboard(){
   setT('s-themes-title','🎨 Tema','🎨 Theme');
   setT('dcard-favs-title','Favoritos','Favourites');
   setT('dcard-cats-title','Entradas por categoria','Entries by category');
-  setT('dcard-oldest-title','Passwords mais antigas','Oldest passwords');
+  setT('dcard-oldest-title','Palavras-passe mais antigas','Oldest passwords');
   setT('dcard-activity-title','Atividade recente','Recent activity');
 
   renderGreeting();
@@ -3060,7 +3060,7 @@ function renderDashboard(){
   // ── OLDEST PASSWORDS ──
   const withDates=active.filter(e=>e.pwUpdated).sort((a,b)=>a.pwUpdated-b.pwUpdated).slice(0,5);
   const oldestTitle=document.getElementById('dash-oldest-title');
-  if(oldestTitle)oldestTitle.textContent=currentLang==='en'?'⏳ Oldest passwords':'⏳ Passwords mais antigas';
+  if(oldestTitle)oldestTitle.textContent=currentLang==='en'?'⏳ Oldest passwords':'⏳ Palavras-passe mais antigas';
   const oldestList=document.getElementById('dash-oldest-list');
   if(oldestList){
     if(!withDates.length){
@@ -3124,15 +3124,15 @@ function renderSidebar(){
   // Uma só escrita no DOM (o «innerHTML +=» dentro do ciclo voltava a analisar tudo a cada item)
   el.innerHTML=sideCats.map(({key,icon,label})=>{
     const count=key==='all'?active.length:(catCount[key]||0);
-    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" data-act="selectCat" data-arg="${esc(key)}"><span>${icon}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
+    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" role="button" tabindex="0" aria-pressed="${currentCat===key&&!currentTag}" data-act="selectCat" data-enter="selectCat" data-arg="${esc(key)}"><span>${icon}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
   }).join('')+`<div class="cat-item cat-manage" role="button" tabindex="0" data-act="openCatManager" data-enter="openCatManager"><span>＋</span><span>${currentLang==='en'?'Categories':'Categorias'}</span></div>`;
   // Tags sidebar
   const tagsEl=document.getElementById('sidebar-tags');
   document.getElementById('sb-tags-title').textContent=t('sbTags');
   const allTags=[...new Set(active.flatMap(e=>e.tags||[]))];
   tagsEl.innerHTML=allTags.length
-    ?`<div class="cat-item" data-act="selectTag" data-arg=""><span>🏷️</span><span>${t('tagAll')}</span></div>`
-      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" data-act="selectTag" data-arg="${esc(tag)}"><span>🏷️</span><span>${esc(tag)}</span></div>`).join('')
+    ?`<div class="cat-item" role="button" tabindex="0" data-act="selectTag" data-enter="selectTag" data-arg=""><span>🏷️</span><span>${t('tagAll')}</span></div>`
+      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" role="button" tabindex="0" aria-pressed="${currentTag===tag}" data-act="selectTag" data-enter="selectTag" data-arg="${esc(tag)}"><span>🏷️</span><span>${esc(tag)}</span></div>`).join('')
     :'';
 }
 function selectCat(cat){currentCat=cat;currentTag='';document.getElementById('content-title').textContent=cat==='all'?t('allEntries'):getCatLabel(cat);renderSidebar();renderCards();}
@@ -3204,7 +3204,7 @@ function renderCards(){
     const isRecent=entry.pwUpdated&&(now-entry.pwUpdated)<30*86400000;
     const ageBadge=isOld?`<span class="pw-age-badge old">${t('pwOld')}</span>`:isRecent?`<span class="pw-age-badge recent">${t('pwRecent')}</span>`:'';
     const isWeak=entry.pw&&getPwScore(entry.pw)<2;
-    const weakBadge=isWeak?`<span class="pw-age-badge weak" title="${currentLang==='en'?'Weak password':'Password fraca'}">⚠️ ${currentLang==='en'?'Weak':'Fraca'}</span>`:'';
+    const weakBadge=isWeak?`<span class="pw-age-badge weak" title="${currentLang==='en'?'Weak password':'Palavra-passe fraca'}">⚠️ ${currentLang==='en'?'Weak':'Fraca'}</span>`:'';
     const tagsHtml=(entry.tags||[]).map(tag=>`<span class="card-tag">${esc(tag)}</span>`).join('');
     const userIcon=avEntryIcon(entry);
     const brandSvg=userIcon?null:getBrandIcon(entry);
@@ -3212,7 +3212,7 @@ function renderCards(){
     const ci=vaultCatInfo(entry.cat);
     return `<div class="entry-card cat-${esc(entry.cat)}${entry.fav?' is-fav':''}" id="card-${esc(entry.id)}"${ci.custom?` style="border-left:3px solid ${esc(ci.color)}"`:''}${__first?` data-l="${esc(__L)}"`:''} draggable="true" data-dnd="vault" data-arg="${esc(entry.id)}">
       <div class="avn-sub">${esc(entry.user||'')}${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
-      ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar password'}" aria-label="${currentLang==='en'?'Copy password':'Copiar password'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
+      ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}" aria-label="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
       <div class="card-top">
         <div class="card-badge-row">
           ${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}
@@ -3679,7 +3679,7 @@ function renderMonthlyReport(){
   const stats=[
     {icon:'➕',n:newAccounts,label:en?'new accounts':'contas novas'},
     {icon:'✏️',n:edited,label:en?'entries edited':'entradas editadas'},
-    {icon:'🔑',n:pwChanged,label:en?'passwords changed':'passwords alteradas'},
+    {icon:'🔑',n:pwChanged,label:en?'passwords changed':'palavras-passe alteradas'},
     {icon:'✅',n:reviewed,label:en?'accounts reviewed':'contas revistas'},
   ];
   let msg='';
@@ -3690,7 +3690,7 @@ function renderMonthlyReport(){
   }else if(pwChanged>0||reviewed>0){
     msg=en?'Nice progress this month. Keep it up! 💪':'Bom progresso este mês. Continua! 💪';
   }else{
-    msg=en?'Tip: review a weak password to boost your score. 🔒':'Dica: revê uma password fraca para subir a pontuação. 🔒';
+    msg=en?'Tip: review a weak password to boost your score. 🔒':'Dica: revê uma palavra-passe fraca para subir a pontuação. 🔒';
   }
   el.innerHTML=`
     <div class="report-head">
@@ -3806,9 +3806,9 @@ function startClipboardTimer(){
 // Exportar em texto simples (todas as passwords legíveis): aviso + confirmar identidade
 async function avPlainExportOk(kind){
   const en=currentLang==='en';
-  if(!confirm(en?`⚠️ The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
-    :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas passwords em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
-  return avAuth(en?`Export passwords to ${kind}`:`Exportar passwords para ${kind}`);
+  if(!await avConfirm(en?`⚠️ The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
+    :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
+  return avAuth(en?`Export passwords to ${kind}`:`Exportar palavras-passe para ${kind}`);
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer
@@ -3934,11 +3934,10 @@ function renderArchive(){
 }
 function deleteNoteById(id){
   const en=currentLang==='en';
-  if(!confirm(en?'Move this note to the recycle bin?':'Mover esta nota para a reciclagem?'))return;
-  const n=notes.find(x=>x.id===id);
-  if(n){logActivity('delete',n.title||'Nota','🗑️');trash.unshift({type:'note',data:n,deletedAt:Date.now()});}
+  const n=notes.find(x=>x.id===id);let rec=null;
+  if(n){logActivity('delete',n.title||'Nota','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);}
   notes=notes.filter(x=>x.id!==id);
-  renderAll();toast(en?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  renderAll();if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
@@ -3967,7 +3966,7 @@ function openModal(id=null){
     selectedFlag=e.flag||'';
   }else{
     ['f-name','f-user','f-pw','f-url','f-notes'].forEach(i=>document.getElementById(i).value='');
-    document.getElementById('f-cat').value='email';
+    document.getElementById('f-cat').value='outro';entryCatAuto=true;   // v13.12: «Outro» até o nome dizer outra coisa (antes era sempre «Email»)
     selectedFlag='';
     populateEntryFolderSelect(currentVaultFolderId||'');
     const wf2=document.getElementById('f-wifi');if(wf2)wf2.checked=false;
@@ -3978,12 +3977,32 @@ function openModal(id=null){
   renderTagPills();renderFieldRows();renderAttachList('entry');renderFlagPicker();
   checkPwStrength();checkDuplicate();
   entryPwMask();
+  {const fe=document.getElementById('f-name-err');if(fe)fe.textContent='';document.getElementById('f-name').removeAttribute('aria-invalid');}
+  // v13.12: «Mais opções» abre sozinho quando a conta já usa algum desses campos
+  {const m=document.getElementById('f-more');if(m){const e=id?vault.find(v=>v.id===id):null;
+    m.open=!!(e&&((e.notes||'').trim()||(e.tags||[]).length||(e.fields||[]).length||normalizeAttachments(e).length||e.folderId||e.flag||isWifiEntry(e)||(e.icon&&e.icon!=='⭐')));}}
+  if(id)entryCatAuto=false;
   document.getElementById('modal-overlay').classList.add('open');
   entrySnap=entrySnapshot();
   setTimeout(()=>{const ov=document.getElementById('modal-overlay'),a=document.activeElement;
     if(ov.classList.contains('open')&&!(a&&ov.contains(a))&&!(typeof avAskOpen==='function'&&avAskOpen()))document.getElementById('f-name').focus();},100);
 }
 function editEntry(id){openModal(id);}
+// v13.12: categoria pelo nome/endereço enquanto não a escolheres tu (Gmail → Email, CGD → Banco…)
+let entryCatAuto=false;
+const ENTRY_CAT_HINTS=[['email',/\b(gmail|outlook|hotmail|live|yahoo|sapo|proton(mail)?|icloud|e-?mail|mail)\b/],
+  ['banco',/\b(banco|bank|cgd|caixa|millennium|bcp|santander|bpi|novo ?banco|montepio|activobank|moey|revolut|paypal|mbway|mb way|credito agricola|ctt)\b/],
+  ['jogo',/\b(steam|epic|playstation|psn|xbox|nintendo|riot|blizzard|battle\.?net|ubisoft|ea|roblox|minecraft|fortnite)\b/],
+  ['social',/\b(facebook|instagram|twitter|x\.com|tiktok|linkedin|snapchat|whatsapp|telegram|discord|reddit|pinterest|threads)\b/],
+  ['trabalho',/\b(slack|teams|jira|confluence|github|gitlab|trabalho|work|intranet|office|sharepoint)\b/]];
+function entryCatGuess(){
+  if(!entryCatAuto)return;
+  const txt=aurNorm((document.getElementById('f-name').value||'')+' '+(document.getElementById('f-url').value||''));
+  const hit=ENTRY_CAT_HINTS.find(([,re])=>re.test(txt));
+  document.getElementById('f-cat').value=hit?hit[0]:'outro';
+}
+document.addEventListener('input',e=>{if(e.target&&(e.target.id==='f-name'||e.target.id==='f-url'))entryCatGuess();});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-cat')entryCatAuto=false;});
 /* v13.11: fechar o formulário com alterações por guardar pergunta antes (Esc, toque no fundo, «voltar», Cancelar).
    closeModal(true) fecha sem perguntar (depois de guardar). */
 let entrySnap=null;
@@ -4016,7 +4035,7 @@ function entryPwEye(){
 avAllow('entryPwEye');
 function saveEntry(){
   const name=document.getElementById('f-name').value.trim();
-  if(!name){alert(t('nameRequired'));return;}
+  if(!name){avFieldErr('f-name',t('nameRequired'));return;}
   const pw=document.getElementById('f-pw').value;
   const existing=editingId?vault.find(v=>v.id===editingId):null;
   const wasEditing=!!existing;
@@ -4041,11 +4060,10 @@ function saveEntry(){
   closeModal(true);renderAll();toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
 }
 function deleteEntry(id){
-  if(!confirm(currentLang==='en'?'Move this entry to the recycle bin?':'Mover esta entrada para a reciclagem?'))return;
-  const e=vault.find(v=>v.id===id);
-  if(e){logActivity('delete',e.name,'🗑️');trash.unshift({type:'vault',data:e,deletedAt:Date.now()});}
+  const e=vault.find(v=>v.id===id);let rec=null;
+  if(e){logActivity('delete',e.name,'🗑️');rec={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(rec);}
   vault=vault.filter(v=>v.id!==id);renderAll();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  if(rec)avUndoSnack(currentLang==='en'?'«'+e.name+'» moved to the recycle bin':'«'+e.name+'» movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 
 // ══ TAGS ══
@@ -4200,7 +4218,7 @@ function checkPwStrength(){
   if(!pw){bar.style.width='0';lbl.textContent='';return;}
   if(isCommonPassword(pw)){
     bar.style.width='10%';bar.style.background='#e05252';
-    lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Password muito comum!';
+    lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Palavra-passe muito comum!';
     lbl.style.color='var(--red)';return;
   }
   // a barra mantém as cores vivas; o texto usa as cores do tema (as vivas ficavam abaixo do contraste legível nos temas claros)
@@ -4466,9 +4484,9 @@ function saveNote(){
 }
 function deleteCurrentNote(){
   if(!editingNoteId)return;
-  if(!confirm(currentLang==='en'?'Move this note to the recycle bin?':'Mover esta nota para a reciclagem?'))return;
-  const n=notes.find(nn=>nn.id===editingNoteId);
-  if(n){logActivity('delete',n.title||'...','🗑️');trash.unshift({type:'note',data:n,deletedAt:Date.now()});}
+  const n=notes.find(nn=>nn.id===editingNoteId);let rec=null;
+  if(n){logActivity('delete',n.title||'...','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);
+    setTimeout(()=>avUndoSnack(currentLang==='en'?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec)),0);}
   notes=notes.filter(nn=>nn.id!==editingNoteId);
   editingNoteId=null;renderNotesList();hideNoteEditor();
   toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movida para a reciclagem 🗑️');markUnsaved();
@@ -4515,7 +4533,7 @@ function formatExpiry(el){
 }
 function saveCard(){
   const bank=document.getElementById('card-bank').value.trim();
-  if(!bank){alert(t('cardRequired'));return;}
+  if(!bank){avFieldErr('card-bank',t('cardRequired'));return;}
   const existing=editingCardId?bankCards.find(c=>c.id===editingCardId):null;
   const card={
     ...(existing||{}),
@@ -4535,11 +4553,10 @@ function saveCard(){
   toast(existing?t('cardUpdated'):t('cardAdded'));markUnsaved();
 }
 function deleteCard(id){
-  if(!confirm(currentLang==='en'?'Move this card to the recycle bin?':'Mover este cartão para a reciclagem?'))return;
-  const cd=bankCards.find(cc=>cc.id===id);
-  if(cd){logActivity('delete',cd.bank,'🗑️');trash.unshift({type:'card',data:cd,deletedAt:Date.now()});}
+  const cd=bankCards.find(cc=>cc.id===id);let rec=null;
+  if(cd){logActivity('delete',cd.bank,'🗑️');rec={type:'card',data:cd,deletedAt:Date.now()};trash.unshift(rec);}
   bankCards=bankCards.filter(cc=>cc.id!==id);renderBankCards();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function renderBankCards(){
   const grid=document.getElementById('cards-grid-area');
@@ -4797,10 +4814,10 @@ function saveAsset(){
   toast(en?'Saved!':'Guardado!');
 }
 
-function deleteAsset(id){
+async function deleteAsset(id){
   const en=currentLang==='en';
   const a=assets.find(x=>x.id===id);if(!a)return;
-  if(!confirm(en?('Delete "'+a.name+'"?'):('Apagar "'+a.name+'"?')))return;
+  if(!await avConfirm(en?('Delete "'+a.name+'"?'):('Apagar "'+a.name+'"?')))return;
   const kind=a.kind;
   assets=assets.filter(x=>x.id!==id);
   logActivity('delete',a.name,'🗑️');
@@ -4942,11 +4959,11 @@ function driveOtherVault(){
 /* Proteção contra uma versão antiga reposta no Drive: se o que lá está foi gravado bem antes da última versão que este
    dispositivo sincronizou, pergunta antes de a carregar ou juntar (10 min de folga para relógios desacertados). */
 const AV_ROLLBACK_TOL=10*60e3;
-function driveOlderOk(remoteAt,baseAt){
+async function driveOlderOk(remoteAt,baseAt){
   remoteAt=+remoteAt||0;baseAt=+baseAt||0;
   if(!remoteAt||!baseAt||remoteAt>=baseAt-AV_ROLLBACK_TOL)return true;
   const en=currentLang==='en',f=t=>new Date(t).toLocaleString(en?'en-GB':'pt-PT');
-  return confirm(en?`The vault on Drive was saved on ${f(remoteAt)} — older than the last version this device synced (${f(baseAt)}). Someone may have put back an old copy.\n\nLoad it anyway? (Cancel keeps this device’s version and sends it to Drive again.)`
+  return await avConfirm(en?`The vault on Drive was saved on ${f(remoteAt)} — older than the last version this device synced (${f(baseAt)}). Someone may have put back an old copy.\n\nLoad it anyway? (Cancel keeps this device’s version and sends it to Drive again.)`
     :`O cofre no Drive foi gravado a ${f(remoteAt)} — antes da última versão que este dispositivo sincronizou (${f(baseAt)}). Pode ser uma cópia antiga reposta por alguém.\n\nCarregar mesmo assim? (Cancelar mantém a versão deste dispositivo e volta a enviá-la para o Drive.)`);
 }
 // cofre aberto pelo ficheiro: se a cópia interna é do mesmo cofre, fica associada (nunca a substitui — pode ser mais recente)
@@ -5333,11 +5350,11 @@ async function syncGuard(){
   const prev=+dCfg('cnt')||0,now=syncCount(vaultPayload());
   if(prev<10||now>=prev*.5)return true;
   const en=currentLang==='en';
-  const ok=confirm(en?`This save removes many items at once (${prev} → ${now}).\n\nSend it to Drive anyway? (If you cancel, Drive keeps the previous version.)`:`Esta gravação elimina muitos itens de uma vez (${prev} → ${now}).\n\nEnviar mesmo assim para o Drive? (Se cancelares, o Drive fica com a versão anterior.)`);
+  const ok=await avConfirm(en?`This save removes many items at once (${prev} → ${now}).\n\nSend it to Drive anyway? (If you cancel, Drive keeps the previous version.)`:`Esta gravação elimina muitos itens de uma vez (${prev} → ${now}).\n\nEnviar mesmo assim para o Drive? (Se cancelares, o Drive fica com a versão anterior.)`);
   if(ok)dCfg('cnt',String(now));
   return ok;
 }
-const SYNC_KEY_LBL={vault:['Passwords','Passwords'],notes:['Notas','Notes'],documents:['Documentos','Documents'],bankCards:['Cartões','Cards'],storeCards:['Cartões de loja','Store cards'],assets:['Bens','Assets'],subscriptions:['Subscrições','Subscriptions'],wifiNets:['Wi-Fi','Wi-Fi'],personalInfo:['Info','Info'],'2fa':['Códigos 2FA','2FA codes'],vaultName:['Nome do cofre','Vault name']};
+const SYNC_KEY_LBL={vault:['Palavras-passe','Passwords'],notes:['Notas','Notes'],documents:['Documentos','Documents'],bankCards:['Cartões','Cards'],storeCards:['Cartões de loja','Store cards'],assets:['Bens','Assets'],subscriptions:['Subscrições','Subscriptions'],wifiNets:['Wi-Fi','Wi-Fi'],personalInfo:['Info','Info'],'2fa':['Códigos 2FA','2FA codes'],vaultName:['Nome do cofre','Vault name']};
 function syncReport(rep){
   const en=currentLang==='en',parts=[];
   if(rep.added)parts.push('+'+rep.added+(en?' new':' novos'));
@@ -5410,7 +5427,7 @@ async function driveHistOfferPurge(){
   let files;try{files=await driveHistList(false);}catch(e){return;}
   if(!files||!files.length)return;
   const en=currentLang==='en';
-  if(!confirm(en?`The ${files.length} older copies in the Drive version history still open with the OLD master password.\n\nMove them to the Drive trash now? (You lose those older versions; new copies are made with the new password.)`
+  if(!await avConfirm(en?`The ${files.length} older copies in the Drive version history still open with the OLD master password.\n\nMove them to the Drive trash now? (You lose those older versions; new copies are made with the new password.)`
     :`As ${files.length} cópias antigas no histórico de versões do Drive continuam a abrir com a palavra-passe ANTIGA.\n\nMandá-las já para o lixo do Drive? (Perdes essas versões antigas; as cópias novas ficam com a palavra-passe nova.)`))return;
   let n=0;
   for(const f of files){try{const r=await dApi('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})},false);if(r.ok)n++;}catch(e){}}
@@ -5438,7 +5455,7 @@ async function openSyncHistory(){
 }
 async function syncRestoreFrom(id,label){
   const en=currentLang==='en';
-  if(!confirm(en?`Replace the current vault with the version from ${label}?\n\nThe current version is kept in the local history.`:`Substituir o cofre atual pela versão de ${label}?\n\nA versão atual fica guardada no histórico local.`))return;
+  if(!await avConfirm(en?`Replace the current vault with the version from ${label}?\n\nThe current version is kept in the local history.`:`Substituir o cofre atual pela versão de ${label}?\n\nA versão atual fica guardada no histórico local.`))return;
   try{
     const r=await dApi('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{},true);
     if(!r.ok)throw new Error('download '+r.status);
@@ -5573,7 +5590,7 @@ function closeDriveLinkPicker(){document.getElementById('drive-link-overlay').cl
 async function driveLinkExisting(fid){
   const en=currentLang==='en';
   closeDriveLinkPicker();
-  if(!confirm(en?'Load this version and use it from now on? Your current screen will be replaced.':'Carregar esta versão e passar a usá-la a partir de agora? O que tens no ecrã é substituído.'))return;
+  if(!await avConfirm(en?'Load this version and use it from now on? Your current screen will be replaced.':'Carregar esta versão e passar a usá-la a partir de agora? O que tens no ecrã é substituído.'))return;
   try{
     dCfg('fid',fid);
     driveBusy=true;renderDriveChip();
@@ -5593,7 +5610,7 @@ async function driveLinkExisting(fid){
 async function driveLinkKeepLocal(fid){
   const en=currentLang==='en';
   closeDriveLinkPicker();
-  if(!confirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
+  if(!await avConfirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
   dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);driveVaultSalt(curVaultSalt());   // este cofre passa a ser o do Drive
   toast(en?'Linked. Save now (💾) to upload your current data.':'Ligado. Grava agora (💾) para enviar os teus dados atuais.');
   renderDriveSettings();renderDriveChip('pend');
@@ -5602,7 +5619,7 @@ async function driveFirstUpload(){
   const en=currentLang==='en';
   if(!masterKey){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
   if(!dCfg('cid')){toast(en?'Paste the credential first.':'Cola a credencial primeiro.');return;}
-  if(!confirm(en?'Upload the current vault to Drive? A new file will be created there.':'Enviar o cofre atual para o Drive? Vai ser criado lá um ficheiro novo.'))return;
+  if(!await avConfirm(en?'Upload the current vault to Drive? A new file will be created there.':'Enviar o cofre atual para o Drive? Vai ser criado lá um ficheiro novo.'))return;
   try{
     driveBusy=true;renderDriveChip();
     if(totpUnlocked)totpEnc=await encryptTotpArray();
@@ -5628,9 +5645,9 @@ function driveToggle(){
   }
   renderDriveSettings();
 }
-function driveForget(){
+async function driveForget(){
   const en=currentLang==='en';
-  if(!confirm(en?'Disconnect Drive? The file stays there; the app just stops using it.':'Desligar o Drive? O ficheiro fica lá; a app é que deixa de o usar.'))return;
+  if(!await avConfirm(en?'Disconnect Drive? The file stays there; the app just stops using it.':'Desligar o Drive? O ficheiro fica lá; a app é que deixa de o usar.'))return;
   ['cid','fid','on','mtime'].forEach(k=>dCfg(k,null));
   driveToken=null;driveTokenExp=0;
   const inp=document.getElementById('drive-cid');if(inp)inp.value='';
@@ -5652,7 +5669,7 @@ async function downloadBackupNow(){
   const en=currentLang==='en';
   if(presentationMode){toast(en?'Demo mode — nothing is saved.':'Modo demonstração — nada é guardado.');return;}
   if(!masterKey){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
-  if(vaultReadOnly){alert(en?'Blocked: vault from a newer app version.':'Bloqueado: cofre de uma versão mais recente da app.');return;}
+  if(vaultReadOnly){await avAlert(en?'Blocked: vault from a newer app version.':'Bloqueado: cofre de uma versão mais recente da app.');return;}
   try{
     if(totpUnlocked)totpEnc=await encryptTotpArray();
     const ks=keySnap(),p=await encrypt(ks.key,vaultPayload());
@@ -5681,7 +5698,7 @@ async function saveFileRun(opts){
   if(!masterKey)return;
   if(vaultReadOnly){
     if(auto)return;
-    alert(currentLang==='en'
+    await avAlert(currentLang==='en'
       ?'Saving is blocked: this vault comes from a newer version of the app. Update Aurora Vault first.'
       :'Gravação bloqueada: este cofre vem de uma versão mais recente da app. Atualiza o Aurora Vault primeiro.');
     return;
@@ -5744,7 +5761,7 @@ async function saveFileRun(opts){
   setTimeout(()=>downloadVault(container,`ciphervault_backup_${dateStr}.vault`),400);
   markSavedAt(seq);
   if(FSA_OK&&vaultFileHandle){
-    alert(currentLang==='en'
+    await avAlert(currentLang==='en'
       ?'⚠️ Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
       :'⚠️ Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));
@@ -6083,11 +6100,10 @@ function saveDocCore(){
   },50);
 }
 function deleteDoc(id){
-  if(!confirm(currentLang==='en'?'Move this document to the recycle bin?':'Mover este documento para a reciclagem?'))return;
-  const d=documents.find(doc=>doc.id===id);
-  if(d){logActivity('delete',d.title,'🗑️');trash.unshift({type:'doc',data:d,deletedAt:Date.now()});}
+  const d=documents.find(doc=>doc.id===id);let rec=null;
+  if(d){logActivity('delete',d.title,'🗑️');rec={type:'doc',data:d,deletedAt:Date.now()};trash.unshift(rec);}
   documents=documents.filter(doc=>doc.id!==id);
-  renderDocs();toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  renderDocs();if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 let docPreviewId=null;
 function previewDoc(id){
@@ -6511,10 +6527,10 @@ function saveStoreCard(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeStoreModal(){document.getElementById('store-overlay').classList.remove('open');}
-function deleteStoreCard(id){
+async function deleteStoreCard(id){
   const en=currentLang==='en';
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
-  if(!confirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
+  if(!await avConfirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
   storeCards=storeCards.filter(x=>x.id!==id);
   logActivity('delete',sc.name,'🗑️');
   renderStoreCards();updateWalletTiles();markUnsaved();
@@ -6811,10 +6827,10 @@ function saveSub(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeSubModal(){document.getElementById('sub-overlay').classList.remove('open');}
-function deleteSub(id){
+async function deleteSub(id){
   const en=currentLang==='en';
   const s=subscriptions.find(x=>x.id===id);if(!s)return;
-  if(!confirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
+  if(!await avConfirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
   subscriptions=subscriptions.filter(x=>x.id!==id);
   logActivity('delete',s.name,'🗑️');
   renderSubs();renderSubsSection();renderRenewals();markUnsaved();
@@ -6915,12 +6931,12 @@ function renamePerson(id){
   const nm=name.trim();if(!nm)return;
   p.name=nm;renderInfo();markUnsaved();
 }
-function deletePerson(id){
+async function deletePerson(id){
   const en=currentLang==='en';
   const p=personalInfo.find(x=>x.id===id);if(!p)return;
   const n=(p.fields||[]).length;
   const msg=en?`Delete "${p.name}" and its ${n} detail(s)?`:`Apagar "${p.name}" e os seus ${n} dado(s)?`;
-  if(!confirm(msg))return;
+  if(!await avConfirm(msg))return;
   personalInfo=personalInfo.filter(x=>x.id!==id);
   logActivity('delete',p.name,'🗑️');
   renderInfo();markUnsaved();
@@ -6978,11 +6994,11 @@ function saveInfo(){
   closeInfoModal();renderInfo();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
-function deleteInfoField(personId,fieldId){
+async function deleteInfoField(personId,fieldId){
   const en=currentLang==='en';
   const p=personalInfo.find(x=>x.id===personId);if(!p)return;
   const f=(p.fields||[]).find(x=>x.id===fieldId);if(!f)return;
-  if(!confirm(en?`Delete "${f.label}"?`:`Apagar "${f.label}"?`))return;
+  if(!await avConfirm(en?`Delete "${f.label}"?`:`Apagar "${f.label}"?`))return;
   p.fields=p.fields.filter(x=>x.id!==fieldId);
   logActivity('delete',f.label,'🗑️');
   renderInfo();markUnsaved();
@@ -7117,12 +7133,12 @@ function saveTotp(){
   markUnsaved();
 }
 function deleteTotp(id){
-  if(!confirm(currentLang==='en'?'Move this 2FA code to the recycle bin?':'Mover este código 2FA para a reciclagem?'))return;
   const t2=totp.find(x=>x.id===id);
-  if(t2){logActivity('delete',t2.name,'🗑️');t2TrashPush(t2).then(()=>{markUnsaved();if(avCurTab==='trash')renderTrash();}).catch(()=>{});}
+  if(t2){logActivity('delete',t2.name,'🗑️');t2TrashPush(t2).then(()=>{markUnsaved();if(avCurTab==='trash')renderTrash();
+    const rec=trash.find(it=>it.type==='totp'&&it.data&&it.data.id===t2.id);
+    if(rec)avUndoSnack(currentLang==='en'?'2FA code moved to the recycle bin':'Código 2FA movido para a reciclagem',()=>avTrashUndo(rec));}).catch(()=>{});}
   totp=totp.filter(x=>x.id!==id);
   renderTotp();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');
   markUnsaved();
 }
 function fmtTotpCode(code,digits){
@@ -7172,7 +7188,7 @@ function renderTotp(){
       ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
       ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">🔑 ${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">📋 ${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
       <div class="totp-code-row">
-        <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" data-act="copyTotpCode" data-arg="${esc(t2.id)}" title="${currentLang==='en'?'Click to copy':'Clica para copiar'}">${fmtTotpCode(null,t2.digits)}</div>
+        <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" role="button" tabindex="0" data-act="copyTotpCode" data-enter="copyTotpCode" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Copy the code for ':'Copiar o código de '}${esc(t2.name)}" title="${currentLang==='en'?'Copy code':'Copiar código'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
           <circle cx="15" cy="15" r="12" fill="none" stroke="var(--border)" stroke-width="3"/>
           <circle class="totp-ring-fg" id="totp-ring-${esc(t2.id)}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
@@ -7907,7 +7923,7 @@ async function renderSnapshotList(){
 }
 async function clearSnapshotsConfirm(){
   const en=currentLang==='en';
-  if(!confirm(en?'Delete all saved snapshots? This cannot be undone.':'Apagar todas as cópias guardadas? Isto não pode ser desfeito.'))return;
+  if(!await avConfirm(en?'Delete all saved snapshots? This cannot be undone.':'Apagar todas as cópias guardadas? Isto não pode ser desfeito.'))return;
   await clearSnapshots();
   await renderSnapshotList();
   toast(en?'Snapshots deleted.':'Cópias apagadas.');
@@ -7925,11 +7941,11 @@ async function restoreSnapshot(idx){
     const key=await deriveKey(masterPwRaw,salt,containerIter(snap.container));
     data=await decrypt(key,snap.container.payload);
   }catch(e){
-    alert(en?'Could not open this snapshot with the current master password. It may be from before a password change.':'Não foi possível abrir esta cópia com a palavra-passe atual. Pode ser de antes de uma mudança de palavra-passe.');
+    await avAlert(en?'Could not open this snapshot with the current master password. It may be from before a password change.':'Não foi possível abrir esta cópia com a palavra-passe atual. Pode ser de antes de uma mudança de palavra-passe.');
     return;
   }
   const when=new Date(snap.at).toLocaleString(en?'en-GB':'pt-PT');
-  if(!confirm(en
+  if(!await avConfirm(en
     ?`Restore the vault to the snapshot from ${when}?\n\nYour current state will be replaced (but a fresh snapshot is kept, so this is reversible).`
     :`Restaurar o cofre para a cópia de ${when}?\n\nO estado atual será substituído (mas fica guardada uma cópia nova, por isso é reversível).`))return;
   // Guardar primeiro o estado atual, para o restauro ser reversível
@@ -7965,9 +7981,9 @@ function renderBreachTip(){
   const tip=document.getElementById('breach-tip');
   if(tip)tip.innerHTML=en
     ? `<b>Is this safe?</b> Yes — your password never leaves your device.<br><br>The app turns it into a one-way fingerprint and sends only the <b>first 5 characters</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">Your password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Full hash:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>What is <b style="color:var(--accent-ink)">SENT</b>:&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← only this</span><br>What <b style="color:var(--green)">STAYS</b>:&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← never sent</span></span>Those 5 characters match <b>hundreds</b> of different passwords, so no one can tell which is yours — and a fingerprint can't be turned back into a password. Same method used by 1Password and Firefox.`
-    : `<b>Isto é seguro?</b> Sim — a tua password nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de passwords diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a password. É o mesmo método do 1Password e do Firefox.`;
+    : `<b>Isto é seguro?</b> Sim — a tua palavra-passe nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua palavra-passe:&nbsp;&nbsp;<b style="color:var(--text)">palavra-passe</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de palavras-passe diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a palavra-passe. É o mesmo método do 1Password e do Firefox.`;
   const bt=document.getElementById('breach-btn-txt');
-  if(bt)bt.textContent=en?'Check for password breaches':'Verificar fugas de passwords';
+  if(bt)bt.textContent=en?'Check for password breaches':'Verificar fugas de palavras-passe';
 }
 async function checkBreaches(){
   const en=currentLang==='en';
@@ -7979,7 +7995,7 @@ async function checkBreaches(){
     return;
   }
   const active=vault.filter(e=>!e.archived&&e.pw);
-  if(!active.length){status.textContent=en?'No passwords to check.':'Sem passwords para verificar.';return;}
+  if(!active.length){status.textContent=en?'No passwords to check.':'Sem palavras-passe para verificar.';return;}
   btn.disabled=true;
   out.innerHTML='';
   const uniquePws=[...new Set(active.map(e=>e.pw))];
@@ -8011,12 +8027,12 @@ async function checkBreaches(){
   const okCount=active.length-breached.length-active.filter(e=>pwCount[e.pw]===-1).length;
   let html='';
   if(breached.length){
-    html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'password(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
+    html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
     html+=breached.map(b=>`<div class="breach-row pwned"><span style="font-size:1.1rem">🚨</span><div class="breach-row-body"><div class="breach-row-name">${esc(b.name)}</div><div class="breach-row-meta">${en?'seen in':'vista em'} ${b.count.toLocaleString(en?'en':'pt')} ${en?'breaches':'fugas'}</div></div></div>`).join('');
   }else if(failed<uniquePws.length){
-    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} passwords aparece em fugas conhecidas.`}</div>`;
+    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} palavras-passe aparece em fugas conhecidas.`}</div>`;
   }
-  if(failed>0)html+=`<div style="font-size:.68rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'password(s) não puderam ser verificadas (problema de ligação).'}</div>`;
+  if(failed>0)html+=`<div style="font-size:.68rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
   out.innerHTML=html;
   status.textContent=en?`Done · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`Concluído · ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`;
   btn.disabled=false;
@@ -8079,13 +8095,13 @@ function addCustomCat(){
   toast(currentLang==='en'?'Category created! ✓':'Categoria criada! ✓');
   markUnsaved();
 }
-function deleteCustomCat(key){
+async function deleteCustomCat(key){
   const cu=customCats.find(x=>x.key===key);if(!cu)return;
   const count=vault.filter(e=>e.cat===key).length;
   const msg=count
     ?(currentLang==='en'?`Delete "${cu.name}"? ${count} entries will move to 📁 Other.`:`Apagar "${cu.name}"? ${count} entradas passam para 📁 Outro.`)
     :(currentLang==='en'?`Delete category "${cu.name}"?`:`Apagar a categoria "${cu.name}"?`);
-  if(!confirm(msg))return;
+  if(!await avConfirm(msg))return;
   vault.forEach(e=>{if(e.cat===key)e.cat='outro';});
   if(currentCat===key)currentCat='all';
   customCats=customCats.filter(x=>x.key!==key);
@@ -8255,7 +8271,7 @@ function buildManifest(){
     {src:base+'img/av-icon-v1-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
     {src:base+'img/av-icon-v1-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
     {src:base+'img/av-icon-v1-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}];
-  const mf={name:prefs.name,short_name:prefs.name.slice(0,12),description:'Cofre digital pessoal — passwords, documentos, notas, cartões e 2FA — tudo encriptado',start_url:base,scope:base,display:'standalone',background_color:bg,theme_color:bg,orientation:'any',icons};
+  const mf={name:prefs.name,short_name:prefs.name.slice(0,12),description:'Cofre digital pessoal — palavras-passe, documentos, notas, cartões e 2FA — tudo encriptado',start_url:base,scope:base,display:'standalone',background_color:bg,theme_color:bg,orientation:'any',icons};
   const en_=currentLang==='en';
   const shIc=e=>`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='${encBg}'/%3E%3Ctext x='48' y='68' font-size='52' text-anchor='middle'%3E${encodeURIComponent(e)}%3C/text%3E%3C/svg%3E`;
   mf.shortcuts=[
@@ -8291,14 +8307,14 @@ function openShareModal(id){
   document.getElementById('share-title').textContent=en?'🔗 Share via QR':'🔗 Partilhar por QR';
   document.getElementById('share-explain').textContent=en
     ?'Set a temporary password. On the other device you will scan this QR and type this password to import the entry.'
-    :'Define uma password temporária. No outro dispositivo vais ler o QR e escrever essa password para importar a entrada.';
-  document.getElementById('share-pw-lbl').textContent=en?'Temporary password':'Password temporária';
+    :'Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever essa palavra-passe para importar a entrada.';
+  document.getElementById('share-pw-lbl').textContent=en?'Temporary password':'Palavra-passe temporária';
   document.getElementById('share-gen-btn').textContent=en?'Generate QR':'Gerar QR';
   document.getElementById('share-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('share-done-btn').textContent=en?'Done':'Concluído';
   document.getElementById('share-hint').textContent=en
     ?'On the other device: Vault → 📥 QR → point the camera → type the temporary password.'
-    :'No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a password temporária.';
+    :'No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a palavra-passe temporária.';
   document.getElementById('share-step-pw').style.display='block';
   document.getElementById('share-step-qr').style.display='none';
   document.getElementById('share-pw').value=shareCode();
@@ -8309,7 +8325,7 @@ function closeShareModal(){document.getElementById('share-overlay').classList.re
 async function generateShareQR(){
   const en=currentLang==='en';
   const pw=document.getElementById('share-pw').value.trim();
-  if(pw.length<8){toast(en?'Password: at least 8 characters (the suggested code is best).':'Password: mínimo 8 caracteres (o código sugerido é o melhor).');return;}
+  if(pw.length<8){toast(en?'Password: at least 8 characters (the suggested code is best).':'Palavra-passe: mínimo 8 caracteres (o código sugerido é o melhor).');return;}
   const e=vault.find(v=>v.id===shareEntryId);if(!e)return;
   const lite={name:e.name,user:e.user||'',pw:e.pw||'',url:e.url||'',notes:e.notes||'',tags:e.tags||[],icon:e.icon||'',cat:e.cat||'outro',fields:e.fields||[]};
   const salt=crypto.getRandomValues(new Uint8Array(16));
@@ -8343,8 +8359,8 @@ function openShareImport(raw){
   document.getElementById('shimport-title').textContent=en?'📥 Import entry':'📥 Importar entrada';
   document.getElementById('shimport-explain').textContent=en
     ?'QR read! Type the temporary password set on the other device.'
-    :'QR lido! Escreve a password temporária definida no outro dispositivo.';
-  document.getElementById('shimport-pw-lbl').textContent=en?'Temporary password':'Password temporária';
+    :'QR lido! Escreve a palavra-passe temporária definida no outro dispositivo.';
+  document.getElementById('shimport-pw-lbl').textContent=en?'Temporary password':'Palavra-passe temporária';
   document.getElementById('shimport-ok-btn').textContent=en?'Import':'Importar';
   document.getElementById('shimport-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('shimport-pw').value='';
@@ -8380,7 +8396,7 @@ async function confirmShareImport(){
     renderAll();markUnsaved();
     toast(en?`Imported: ${entry.name} ✓`:`Importado: ${entry.name} ✓`);
   }catch(e){
-    errEl.textContent=en?'Wrong password or corrupted QR.':'Password errada ou QR corrompido.';
+    errEl.textContent=en?'Wrong password or corrupted QR.':'Palavra-passe errada ou QR corrompido.';
   }
 }
 
@@ -8579,9 +8595,9 @@ function restoreTrashItem(idx){
   markUnsaved();
   return true;
 }
-function deleteTrashForever(idx){
+async function deleteTrashForever(idx){
   const it=trash[idx];if(!it)return;
-  if(!confirm(currentLang==='en'
+  if(!await avConfirm(currentLang==='en'
     ?'Permanently delete? This CANNOT be undone!'
     :'Apagar permanentemente? Esta ação NÃO pode ser desfeita!'))return;
   trash.splice(idx,1);
@@ -8589,9 +8605,9 @@ function deleteTrashForever(idx){
   toast(currentLang==='en'?'Permanently deleted.':'Apagado permanentemente.');
   markUnsaved();
 }
-function emptyTrash(){
+async function emptyTrash(){
   if(!trash.length)return;
-  if(!confirm(currentLang==='en'
+  if(!await avConfirm(currentLang==='en'
     ?`Permanently delete all ${trash.length} items? This CANNOT be undone!`
     :`Apagar permanentemente os ${trash.length} itens? Esta ação NÃO pode ser desfeita!`))return;
   trash=[];
@@ -8677,7 +8693,7 @@ function saveFolder(){
   toast(renaming?(en?'Folder renamed ✓':'Pasta renomeada ✓'):(en?'Folder created ✓':'Pasta criada ✓'));
   markUnsaved();
 }
-function deleteFolder(id,scope='doc'){
+async function deleteFolder(id,scope='doc'){
   const en=currentLang==='en';
   const arr=scopeFolderArr(scope),items=scopeItems(scope);
   const f=folderById(id,arr);if(!f)return;
@@ -8688,7 +8704,7 @@ function deleteFolder(id,scope='doc'){
     ?(en?`Delete "${f.name}"? Its ${c2.docs} document(s) and ${c2.folders} subfolder(s) move up to ${parentLabel}.`
         :`Apagar "${f.name}"? Os ${c2.docs} documento(s) e ${c2.folders} subpasta(s) passam para ${parentLabel}.`)
     :(en?`Delete folder "${f.name}"?`:`Apagar a pasta "${f.name}"?`);
-  if(!confirm(msg))return;
+  if(!await avConfirm(msg))return;
   items.forEach(d=>{if((d.folderId||null)===id)d.folderId=f.parentId||null;});
   arr.forEach(x=>{if(x.parentId===id)x.parentId=f.parentId||null;});
   if(scope==='vault'){vaultFolders=vaultFolders.filter(x=>x.id!==id);if(currentVaultFolderId===id)currentVaultFolderId=f.parentId||null;}
@@ -9319,11 +9335,11 @@ function openWifiManager(){
   document.getElementById('wifimgr-title').textContent=en?'📶 WiFi Networks':'📶 Redes WiFi';
   document.getElementById('wifimgr-intro').textContent=en
     ?'Stored separately from your passwords. Tap a network to generate the QR your guests scan with their camera.'
-    :'Guardadas à parte das tuas passwords. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
+    :'Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
   document.getElementById('wf-name-lbl').innerHTML=(en?'Label':'Nome')+' <span style="font-size:.56rem;color:var(--text-muted)">('+(en?'e.g. Home, Office':'ex: Casa, Escritório')+')</span>';
   document.getElementById('wf-ssid-lbl').textContent=en?'Network name (SSID)':'Nome da rede (SSID)';
-  document.getElementById('wf-pw-lbl').textContent=en?'Network password':'Password da rede';
-  document.getElementById('wf-open-lbl').textContent=en?'Open network (no password)':'Rede aberta (sem password)';
+  document.getElementById('wf-pw-lbl').textContent=en?'Network password':'Palavra-passe da rede';
+  document.getElementById('wf-open-lbl').textContent=en?'Open network (no password)':'Rede aberta (sem palavra-passe)';
   document.getElementById('wifimgr-close-btn').textContent=en?'Close':'Fechar';
   resetWifiForm();
   renderWifiList();
@@ -9378,7 +9394,7 @@ function saveWifiNet(){
   const isOpen=document.getElementById('wf-open').checked;
   const pw=isOpen?'':document.getElementById('wf-pw').value;
   if(!ssid){toast(en?'Network name (SSID) is required!':'Nome da rede (SSID) obrigatório!');return;}
-  if(!isOpen&&!pw){toast(en?'Enter the password or tick "open network".':'Escreve a password ou marca "rede aberta".');return;}
+  if(!isOpen&&!pw){toast(en?'Enter the password or tick "open network".':'Escreve a palavra-passe ou marca "rede aberta".');return;}
   if(editingWifiId){
     const n=wifiNets.find(x=>x.id===editingWifiId);
     if(n){n.name=name;n.ssid=ssid;n.pw=pw;n.sec=isOpen?'nopass':'WPA';}
@@ -9391,10 +9407,10 @@ function saveWifiNet(){
   toast(en?'Network saved ✓':'Rede guardada ✓');
   markUnsaved();
 }
-function deleteWifiNet(id){
+async function deleteWifiNet(id){
   const n=wifiNets.find(x=>x.id===id);if(!n)return;
   const en=currentLang==='en';
-  if(!confirm(en?`Delete "${n.name||n.ssid}"?`:`Apagar "${n.name||n.ssid}"?`))return;
+  if(!await avConfirm(en?`Delete "${n.name||n.ssid}"?`:`Apagar "${n.name||n.ssid}"?`))return;
   wifiNets=wifiNets.filter(x=>x.id!==id);
   logActivity('delete',n.name||n.ssid,'📶');
   if(editingWifiId===id)resetWifiForm();
@@ -9563,21 +9579,51 @@ function avAsk(o){
     const en=currentLang==='en';
     ov.innerHTML='<div class="av-auth-box av-ask-box" role="alertdialog" aria-modal="true" aria-labelledby="av-ask-t" aria-describedby="av-ask-p">'
       +'<h4 id="av-ask-t"></h4><p id="av-ask-p"></p><div class="av-ask-row"><button type="button" class="av-ask-no" id="av-ask-no"></button><button type="button" class="av-ask-ok" id="av-ask-ok"></button></div></div>';
-    ov.querySelector('#av-ask-t').textContent=o.title||'';
+    const tt=ov.querySelector('#av-ask-t');tt.textContent=o.title||'';if(!o.title){tt.remove();ov.firstElementChild.setAttribute('aria-labelledby','av-ask-p');}
     ov.querySelector('#av-ask-p').textContent=o.text||'';
     const no=ov.querySelector('#av-ask-no'),ok=ov.querySelector('#av-ask-ok');
     no.textContent=o.cancel||(en?'Cancel':'Cancelar');ok.textContent=o.ok||'OK';
     if(o.danger)ok.classList.add('danger');
+    if(o.alert){no.remove();ov.firstElementChild.setAttribute('role','alertdialog');}
     no.onclick=()=>avAskClose(false);ok.onclick=()=>avAskClose(true);
     ov.onclick=e=>{if(e.target===ov)avAskClose(false);};
     ov.onkeydown=e=>{
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();avAskClose(false);}
-      else if(e.key==='Tab'){e.preventDefault();(document.activeElement===no?ok:no).focus();}
+      else if(e.key==='Tab'){e.preventDefault();if(no.isConnected)(document.activeElement===no?ok:no).focus();else ok.focus();}
     };
     ov.classList.add('open');
-    setTimeout(()=>{try{no.focus();}catch(e){}},30);
+    setTimeout(()=>{try{(no.isConnected&&!o.focusOk?no:ok).focus();}catch(e){}},30);
   });
 }
+/* v13.12 — apagar sem perguntar antes: vai para a reciclagem e aparece «Desfazer» durante 6 s (antes: confirm() do
+   navegador e depois um aviso sem forma de voltar atrás) */
+const AV_SNACK={t:0};
+function avUndoSnack(msg,undo){
+  let el=document.getElementById('av-snack');
+  if(!el){el=document.createElement('div');el.id='av-snack';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);}
+  const en=currentLang==='en';clearTimeout(AV_SNACK.t);
+  el.innerHTML='<span class="av-snack-tx"></span><button type="button" class="av-snack-b"></button>';
+  el.querySelector('.av-snack-tx').textContent=msg;
+  const b=el.querySelector('.av-snack-b');b.textContent=en?'Undo':'Desfazer';
+  b.onclick=()=>{clearTimeout(AV_SNACK.t);el.classList.remove('show');try{undo();}catch(e){}};
+  el.classList.add('show');
+  AV_SNACK.t=setTimeout(()=>el.classList.remove('show'),6000);
+}
+function avTrashUndo(rec){const i=trash.indexOf(rec);if(i>=0)restoreTrashItem(i);}
+avHook('lock','before',()=>{const el=document.getElementById('av-snack');if(el)el.classList.remove('show');clearTimeout(AV_SNACK.t);});
+// v13.12: erro junto ao campo (em vez de um alert()): fica por baixo dele, é anunciado e sai quando voltas a escrever
+function avFieldErr(id,msg){
+  const el=document.getElementById(id);if(!el)return;
+  const eid=id+'-err';let e=document.getElementById(eid);
+  if(!e){e=document.createElement('div');e.id=eid;e.className='av-field-err';e.setAttribute('role','alert');el.insertAdjacentElement('afterend',e);}
+  e.textContent=msg;el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',eid);
+  try{el.focus();}catch(_){}
+  el.addEventListener('input',()=>{e.textContent='';el.removeAttribute('aria-invalid');},{once:true});
+}
+// substitutos do confirm()/alert() do navegador, com o aspeto da app (devolvem Promise)
+function avConfirm(text,o){o=o||{};const en=currentLang==='en';
+  return avAsk({title:o.title||'',text,ok:o.ok||(en?'Continue':'Continuar'),cancel:o.cancel||(en?'Cancel':'Cancelar'),danger:!!o.danger,focusOk:!!o.focusOk});}
+function avAlert(text,o){o=o||{};return avAsk({title:o.title||'',text,ok:'OK',alert:true});}
 function avAskOpen(){const ov=document.getElementById('av-ask');return !!(ov&&ov.classList.contains('open'));}
 function avAskClose(v){
   const ov=document.getElementById('av-ask'),r=AV_ASK.res;AV_ASK.res=null;
@@ -9687,8 +9733,8 @@ function openReadMode(id){
   content.innerHTML=html;
   const actions=document.getElementById('read-actions');
   let actHtml='';
-  if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/Esconder Password'}</button>`;
-  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar Password'}</button>`;
+  if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/esconder palavra-passe'}</button>`;
+  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar palavra-passe'}</button>`;
   if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">📶 ${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">🔗 ${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
@@ -9914,7 +9960,7 @@ function lockBackToMine(){
 }
 async function lockForgetMine(){
   const en=currentLang==='en';
-  if(!confirm(en?'Forget the remembered vault on this device? The PIN and biometrics of this device are removed too. The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O PIN e a biometria deste dispositivo também são apagados. O ficheiro em si não é alterado.'))return;
+  if(!await avConfirm(en?'Forget the remembered vault on this device? The PIN and biometrics of this device are removed too. The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O PIN e a biometria deste dispositivo também são apagados. O ficheiro em si não é alterado.'))return;
   try{await idbDel('vaultHandle');}catch(e){}
   await forgetQuickUnlock();
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;
@@ -10400,8 +10446,8 @@ const AUR_TYPE_MAP={vault:['acesso','account'],doc:['documento','document'],bank
 function aurTypeLbl(t){const m=AUR_TYPE_MAP[t];return m?aurL(m[0],m[1]):'';}
 const AUR_ASSET_MAP={warranty:['garantia','warranty'],license:['licença','licence'],vehicle:['veículo','vehicle'],dates:['data importante','important date']};
 function aurAssetLbl(k){const m=AUR_ASSET_MAP[k];return m?aurL(m[0],m[1]):'';}
-const AUR_TAB_MAP={dashboard:['o Dashboard','the Dashboard'],vault:['as Passwords','Passwords'],totp:['os códigos 2FA','2FA codes'],cards:['os Cartões bancários','Bank cards'],store:['os Cartões de loja','Store cards'],docs:['os Documentos','Documents'],notes:['as Notas','Notes'],info:['a Informação Pessoal','Personal info'],archive:['o Arquivo','the Archive'],trash:['a Reciclagem','the Trash'],warranty:['as Garantias','Warranties'],license:['as Licenças','Licences'],vehicle:['os Veículos','Vehicles'],dates:['as Datas importantes','Important dates']};
-const AUR_TAB_SHORT={dashboard:['Dashboard','Dashboard'],vault:['Passwords','Passwords'],totp:['2FA','2FA'],cards:['Cartões','Cards'],store:['Cartões de loja','Store cards'],docs:['Documentos','Documents'],notes:['Notas','Notes'],info:['Info','Info'],archive:['Arquivo','Archive'],trash:['Reciclagem','Trash'],warranty:['Garantias','Warranties'],license:['Licenças','Licences'],vehicle:['Veículos','Vehicles'],dates:['Datas','Dates']};
+const AUR_TAB_MAP={dashboard:['o Dashboard','the Dashboard'],vault:['o Cofre','the Vault'],totp:['os códigos 2FA','2FA codes'],cards:['os Cartões bancários','Bank cards'],store:['os Cartões de loja','Store cards'],docs:['os Documentos','Documents'],notes:['as Notas','Notes'],info:['a Informação Pessoal','Personal info'],archive:['o Arquivo','the Archive'],trash:['a Reciclagem','the Trash'],warranty:['as Garantias','Warranties'],license:['as Licenças','Licences'],vehicle:['os Veículos','Vehicles'],dates:['as Datas importantes','Important dates']};
+const AUR_TAB_SHORT={dashboard:['Dashboard','Dashboard'],vault:['Cofre','Vault'],totp:['2FA','2FA'],cards:['Cartões','Cards'],store:['Cartões de loja','Store cards'],docs:['Documentos','Documents'],notes:['Notas','Notes'],info:['Info','Info'],archive:['Arquivo','Archive'],trash:['Reciclagem','Trash'],warranty:['Garantias','Warranties'],license:['Licenças','Licences'],vehicle:['Veículos','Vehicles'],dates:['Datas','Dates']};
 function aurTabLbl(t){const m=AUR_TAB_MAP[t];return m?aurL(m[0],m[1]):t;}
 function aurTabShort(t){const m=AUR_TAB_SHORT[t];return m?aurL(m[0],m[1]):t;}
 const AUR_EV_ICON={renew:'🔁',doc:'📄',card:'💳',warranty:'🧾',license:'🔑',vehicle:'🚗',date:'📅'};
@@ -10658,7 +10704,7 @@ function aurTotpLocked(){try{return typeof totpRecWrap!=='undefined'&&!!totpRecW
 function aurNeed2fa(raw){AUR.resume=raw;aurTab('totp');aurClose();return aurSay(aurL('🔒 O teu cofre 2FA está bloqueado. Abri-o — desbloqueia com o PIN (ou biometria) e eu continuo o pedido sozinha.','🔒 Your 2FA vault is locked. I opened it — unlock it with your PIN (or biometrics) and I’ll carry on with your request.'));}
 function aurOwner(){const P=aurA(typeof personalInfo!=='undefined'?personalInfo:[]).filter(p=>p&&Array.isArray(p.fields));if(!P.length)return null;const vn=aurNorm(typeof vaultName!=='undefined'?vaultName:'').split(' ')[0];if(vn){const f=P.find(p=>aurNorm(p.name).split(' ')[0]===vn);if(f)return f;}return P[0];}
 function aurEvents(){try{return typeof calCollectEvents==='function'?calCollectEvents().filter(e=>e&&aurIsDate(e.date)):[];}catch(e){return [];}}
-const AUR_QUICK=[['O que expira?','o que expira nos proximos 3 meses','What expires?','what expires in the next 3 months'],['Ponto de situação','resumo','Status overview','summary'],['Códigos 2FA','codigos 2fa','2FA codes','2fa codes'],['A minha info','a minha info completa','My info','my full personal info'],['Gerar password','gera uma password forte','Generate password','generate a strong password'],['Segurança','tenho passwords fracas','Security','any weak passwords']];
+const AUR_QUICK=[['O que expira?','o que expira nos proximos 3 meses','What expires?','what expires in the next 3 months'],['Ponto de situação','resumo','Status overview','summary'],['Códigos 2FA','codigos 2fa','2FA codes','2fa codes'],['A minha info','a minha info completa','My info','my full personal info'],['Gerar palavra-passe','gera uma palavra-passe forte','Generate password','generate a strong password'],['Segurança','tenho palavras-passe fracas','Security','any weak passwords']];
 function aurQuickChips(){return AUR_QUICK.map(q=>({label:aurL(q[0],q[2]),fn:()=>aurQuick(aurL(q[1],q[3]))}));}
 
 /* ═══════════ DECISÃO ═══════════ */
@@ -10766,7 +10812,7 @@ function aurHelp(){
   '🧠 <b>I learn from you</b>: "call work the intranet", "no, I meant revolut", "what have you learned?", "forget bank", "that\'s wrong", "what didn\'t you understand?"\n'+
   '💬 <b>Conversation</b>: "and for netflix?", "and in july?", "copy it", "show gmail and then copy the password", "the second one", "again"',aurQuickChips());
   return aurSay('✨ <b>O que eu sei fazer — em todo o cofre</b>\n'+
-  '🔑 <b>Passwords</b>: "abre o gmail", "qual a password da revolut", "copia a password do paypal", "muda a password do gmail", "adiciona a netflix com user x e pass y", "gera uma password forte / fácil de decorar"\n'+
+  '🔑 <b>Palavras-passe</b>: "abre o gmail", "qual a palavra-passe da revolut", "copia a palavra-passe do paypal", "muda a palavra-passe do gmail", "adiciona a netflix com user x e pass y", "gera uma palavra-passe forte / fácil de decorar"\n'+
   '🔐 <b>2FA</b>: "código da trade republic", "adicionar 2fa", "abre o 2fa" (se estiver bloqueado, peço-te o PIN e continuo)\n'+
   '👤 <b>Info</b>: "qual o meu nif", "número de cc", "info completa do carlos", "adiciona o meu iban PT50…", "muda o meu telemóvel para…"\n'+
   '📄 <b>Documentos e notas</b>: "abre o cartão de cidadão", "cria uma nota", "adiciona um documento"\n'+
@@ -10775,15 +10821,15 @@ function aurHelp(){
   '📅 <b>Calendário</b>: "lembra-me da revisão do carro a 15/03/2027", "o que tenho esta semana"\n'+
   '🏠 <b>Bens</b>: "adiciona uma garantia", "consumo do carro", "abre os veículos"\n'+
   '🔁 <b>Subscrições</b>: "quanto gasto por mês", "quanto pago da netflix"\n'+
-  '🛡️ <b>Segurança</b>: "tenho passwords fracas", "ponto de situação"\n'+
+  '🛡️ <b>Segurança</b>: "tenho palavras-passe fracas", "ponto de situação"\n'+
   '🗑️ <b>Arquivo/Reciclagem</b>: "arquiva o hotmail", "recupera o paypal", "esvazia a reciclagem"\n'+
   '🎨 <b>Aspeto</b>: "aplica o tema oceano", "temas claros", "ativa o modo privado", "muda para inglês"\n'+
   '⚙️ <b>Ações</b>: "grava", "sincroniza", "faz backup", "exporta para pdf", "abre a herança digital", "bloqueia"\n'+
   '📑 <b>Os teus documentos</b>: "resume o contrato da meo", "quanto paguei na última fatura da edp", "procura «cláusula» nos documentos", "lê os meus documentos"\n'+
-  '📌 <b>Avisos</b>: "o que devo tratar", "avisos" — também aviso sozinha (faturas a vencer, contas que subiram, validades, passwords repetidas)\n'+
+  '📌 <b>Avisos</b>: "o que devo tratar", "avisos" — também aviso sozinha (faturas a vencer, contas que subiram, validades, palavras-passe repetidas)\n'+
   '💶 <b>Gastos e arrumação</b>: "quanto gastei este mês no total", "compara com o mês passado", "arruma o meu cofre", "desfaz", "quanto recebi de ordenado"\n'+
   '🧠 <b>Aprendo contigo</b>: "chama trabalho à intranet", "não, eu queria a revolut", "o que aprendeste?", "esquece banco", "não era isso", "o que não percebeste?"\n'+
-  '💬 <b>Conversa</b>: "e do netflix?", "e em julho?", "copia-a", "mostra o gmail e depois copia a password", "o segundo", "repete"\n'+
+  '💬 <b>Conversa</b>: "e do netflix?", "e em julho?", "copia-a", "mostra o gmail e depois copia a palavra-passe", "o segundo", "repete"\n'+
   '🌍 Também percebo inglês — respondo na língua em que me escreves.',aurQuickChips());
 }
 function aurSmall(F){
@@ -10875,7 +10921,7 @@ function aurSummary(){
 }
 function aurAudit(F){
   const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.pw);
-  if(!V.length)return aurSay(aurL('Ainda não tens passwords para auditar.','You don’t have any passwords to audit yet.'));
+  if(!V.length)return aurSay(aurL('Ainda não tens palavras-passe para auditar.','You don’t have any passwords to audit yet.'));
   const weak=V.filter(v=>typeof getPwScore==='function'&&getPwScore(v.pw)<2);
   const map={};V.forEach(v=>{map[v.pw]=(map[v.pw]||0)+1;});
   const dup=V.filter(v=>map[v.pw]>1);
@@ -10887,8 +10933,8 @@ function aurAudit(F){
   const openFull={label:aurL('Auditoria completa','Full audit'),fn:()=>{if(typeof openHealthCheck==='function'){aurClose();openHealthCheck();}}};
   const fixChips=L=>L.slice(0,10).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})}));
   if(focus){const L=focus[1],nm=NAMES[focus[0]];
-    if(!L.length)return aurSay(aurL('✅ Não tens passwords '+nm[0][1]+'.','✅ You have no '+nm[1][1]+' passwords.'),[openFull]);
-    return aurSay(aurL('⚠️ Tens <b>'+L.length+'</b> '+(L.length===1?'password '+nm[0][0]:'passwords '+nm[0][1])+' — toca numa para gerar uma nova:','⚠️ You have <b>'+L.length+'</b> '+nm[1][0]+' '+(L.length===1?'password':'passwords')+' — tap one to generate a new one:'),fixChips(L).concat([openFull]));}
+    if(!L.length)return aurSay(aurL('✅ Não tens palavras-passe '+nm[0][1]+'.','✅ You have no '+nm[1][1]+' passwords.'),[openFull]);
+    return aurSay(aurL('⚠️ Tens <b>'+L.length+'</b> '+(L.length===1?'palavra-passe '+nm[0][0]:'palavras-passe '+nm[0][1])+' — toca numa para gerar uma nova:','⚠️ You have <b>'+L.length+'</b> '+nm[1][0]+' '+(L.length===1?'password':'passwords')+' — tap one to generate a new one:'),fixChips(L).concat([openFull]));}
   const prob=[...new Set([...weak,...dup,...old])];
   const head='🛡️ '+(sc!=null?aurL('Pontuação','Score')+': <b>'+sc+'/100</b>\n':'')+aurL('• Fracas: <b>','• Weak: <b>')+weak.length+aurL('</b>\n• Repetidas: <b>','</b>\n• Reused: <b>')+dup.length+aurL('</b>\n• Antigas (+6 meses): <b>','</b>\n• Old (6+ months): <b>')+old.length+'</b>';
   if(!prob.length)return aurSay(head+aurL('\n\n✅ Tudo em ordem.','\n\n✅ All good.'),[openFull]);
@@ -10911,24 +10957,24 @@ function aurVaultPick(F){
 function aurGenerate(F){
   const mem=F.c.has('MOD_MEM');let len=20;const m=F.n.match(/(\d{1,2})\s*(caracteres|carateres|letras|digitos|chars|simbolos|characters|character|letters|digits)/);if(m)len=+m[1];
   const pw=mem?aurMemPw():aurGenPw(len);
-  const pk=aurVaultPick(F);let chips=[{label:aurL('Copiar','Copy'),fn:()=>aurCopy(pw,aurL('Password copiada ✓','Password copied ✓'))},{label:aurL('Gerar outra','Generate another'),fn:()=>aurGenerate(F)}];
+  const pk=aurVaultPick(F);let chips=[{label:aurL('Copiar','Copy'),fn:()=>aurCopy(pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},{label:aurL('Gerar outra','Generate another'),fn:()=>aurGenerate(F)}];
   if(pk.one)chips.unshift({label:aurL('Usar em ','Use for ')+pk.one.name,fn:()=>aurSetPw(pk.one.obj,pw)});
   else{const nm=(F.raw.match(/\b(?:para|for)\s+(?:o |a |os |as |the |my )?(.+?)\s*$/i)||[])[1];if(nm&&!/\b(mim|decorar|lembrar|me|remember)\b/i.test(nm))chips.unshift({label:aurL('Criar acesso «','Create account «')+aurCap(nm)+'»',fn:()=>aurConfirmAdd({name:aurCap(nm),user:'',pw})});else chips.push({label:aurL('Guardar num acesso novo','Save as a new account'),fn:()=>aurAskName(pw)});}
-  return aurSay(aurL('🔐 Password '+(mem?'memorável':'forte')+' ('+pw.length+' caracteres):','🔐 '+(mem?'Memorable':'Strong')+' password ('+pw.length+' characters):')+'\n<span class="a-code">'+aurEsc(pw)+'</span>',chips);
+  return aurSay(aurL('🔐 Palavra-passe '+(mem?'memorável':'forte')+' ('+pw.length+' caracteres):','🔐 '+(mem?'Memorable':'Strong')+' password ('+pw.length+' characters):')+'\n<span class="a-code">'+aurEsc(pw)+'</span>',chips);
 }
-function aurAskName(pw){AUR.pending={type:'askName',withText:(t)=>aurConfirmAdd({name:aurCap(t.trim()),user:'',pw})};return aurSay(aurL('Para que serviço é esta password? (ex.: Netflix)','Which service is this password for? (e.g. Netflix)'));}
+function aurAskName(pw){AUR.pending={type:'askName',withText:(t)=>aurConfirmAdd({name:aurCap(t.trim()),user:'',pw})};return aurSay(aurL('Para que serviço é esta palavra-passe? (ex.: Netflix)','Which service is this password for? (e.g. Netflix)'));}
 function aurSetPw(v,pw){
   if(!v)return aurSay(aurL('Não encontrei essa entrada.','I couldn’t find that entry.'));
-  if(v.pw===pw)return aurSay(aurL('Essa já é a password atual.','That’s already the current password.'));
+  if(v.pw===pw)return aurSay(aurL('Essa já é a palavra-passe atual.','That’s already the current password.'));
   v.pwHistory=[v.pw,...aurA(v.pwHistory)].filter(x=>typeof x==='string'&&x).slice(0,3);
   v.pw=pw;v.pwUpdated=Date.now();aurLog('edit',v.name,'🔑');aurDirty();
   AUR.last={type:'vault',obj:v,name:v.name};
-  return aurSay(aurL('✓ Password de <b>','✓ Password for <b>')+aurEsc(v.name)+aurL('</b> atualizada — a anterior ficou no histórico.\n⚠️ Lembra-te de a mudar também no site/app do serviço, e de gravar.','</b> updated — the old one is kept in the history.\n⚠️ Remember to change it on the service’s site/app too, and to save.'),[{label:aurL('Copiar nova password','Copy new password'),fn:()=>aurCopy(pw,aurL('Password copiada ✓','Password copied ✓'))},{label:aurL('Gravar agora','Save now'),fn:()=>{if(typeof saveFile==='function')saveFile();}}]);
+  return aurSay(aurL('✓ Palavra-passe de <b>','✓ Password for <b>')+aurEsc(v.name)+aurL('</b> atualizada — a anterior ficou no histórico.\n⚠️ Lembra-te de a mudar também no site/app do serviço, e de gravar.','</b> updated — the old one is kept in the history.\n⚠️ Remember to change it on the service’s site/app too, and to save.'),[{label:aurL('Copiar nova palavra-passe','Copy new password'),fn:()=>aurCopy(pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},{label:aurL('Gravar agora','Save now'),fn:()=>{if(typeof saveFile==='function')saveFile();}}]);
 }
 function aurChangePw(F){
   const pk=aurVaultPick(F);
   if(pk.many)return aurChoose(pk.many,F,aurL('De qual destas contas?','Which of these accounts?'),e=>aurChangePwOn(e.obj,F));
-  if(!pk.one){const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived);return aurSay(aurL('De que conta queres mudar a password?','Which account’s password do you want to change?'),V.slice(0,12).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,F)})));}
+  if(!pk.one){const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived);return aurSay(aurL('De que conta queres mudar a palavra-passe?','Which account’s password do you want to change?'),V.slice(0,12).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,F)})));}
   return aurChangePwOn(pk.one.obj,F);
 }
 function aurChangePwOn(v,F){
@@ -10936,7 +10982,7 @@ function aurChangePwOn(v,F){
   if(m){const w=aurNorm(m[1]);const isName=aurNorm(v.name).indexOf(w)>=0;if(!isName&&!/^(forte|segura|nova|outra|aleatoria|memoravel|facil|uma|isso|strong|secure|new|another|random|memorable|easy|one|it)$/.test(w)&&m[1].length>=4)nova=m[1];}
   const gen=!nova;if(gen)nova=F.c&&F.c.has('MOD_MEM')?aurMemPw():aurGenPw(20);
   AUR.pending={ok:()=>aurSetPw(v,nova)};
-  return aurSay(aurL('Vou mudar a password de <b>','I’ll change the password for <b>')+aurEsc(v.name)+'</b>'+(v.user?' ('+aurEsc(v.user)+')':'')+aurL(' para:',' to:')+'\n<span class="a-code">'+aurEsc(nova)+'</span> <span class="a-dim">('+(gen?aurL('gerada · ','generated · '):'')+aurPwStrength(nova)+')</span>\n'+aurL('Confirmas?','Confirm?'),[{label:aurL('Confirmar','Confirm'),fn:aurYes},{label:aurL('Gerar outra','Generate another'),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:F.c||new Set()})},{label:aurL('Cancelar','Cancel'),fn:aurNo}]);
+  return aurSay(aurL('Vou mudar a palavra-passe de <b>','I’ll change the password for <b>')+aurEsc(v.name)+'</b>'+(v.user?' ('+aurEsc(v.user)+')':'')+aurL(' para:',' to:')+'\n<span class="a-code">'+aurEsc(nova)+'</span> <span class="a-dim">('+(gen?aurL('gerada · ','generated · '):'')+aurPwStrength(nova)+')</span>\n'+aurL('Confirmas?','Confirm?'),[{label:aurL('Confirmar','Confirm'),fn:aurYes},{label:aurL('Gerar outra','Generate another'),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:F.c||new Set()})},{label:aurL('Cancelar','Cancel'),fn:aurNo}]);
 }
 function aurChangeUser(F){
   const pk=aurVaultPick(F);if(!pk.one)return pk.many?aurChoose(pk.many,F,aurL('De qual?','Which one?'),e=>aurChangeUser(Object.assign({},F,{cands:[Object.assign({},e,{score:1})]}))):aurSay(aurL('De que conta?','Which account?'));
@@ -10954,8 +11000,8 @@ function aurRename(F){
 }
 function aurEntryCard(v){
   const upd=v.pwUpdated?aurL(' · alterada ',' · changed ')+aurRel(new Date(v.pwUpdated)):'';
-  return aurSay('🔑 <b>'+aurEsc(v.name)+'</b>'+(v.archived?' <span class="a-dim">'+aurL('(arquivado)','(archived)')+'</span>':'')+'\n'+(v.user?aurL('Utilizador: ','Username: ')+aurEsc(v.user)+'\n':'')+'Password: ●●●●●●●● · '+aurPwStrength(v.pw)+upd+(v.url?'\n'+aurL('Site: ','Site: ')+aurEsc(v.url):''),
-   [{label:aurL('Copiar password','Copy password'),fn:()=>aurCopy(v.pw,aurL('Password copiada ✓','Password copied ✓'))},v.user?{label:aurL('Copiar utilizador','Copy username'),fn:()=>aurCopy(v.user,aurL('Utilizador copiado ✓','Username copied ✓'))}:null,{label:aurL('Mostrar','Show'),fn:()=>avPwGate(()=>aurSay(aurL('Palavra-passe de <b>','Password for <b>')+aurEsc(v.name)+'</b>: <span class="a-code">'+aurEsc(v.pw)+'</span>'))},{label:aurL('Abrir','Open'),fn:()=>{if(typeof openReadMode==='function'){aurClose();openReadMode(v.id);}}},{label:aurL('Mudar password','Change password'),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})}]);
+  return aurSay('🔑 <b>'+aurEsc(v.name)+'</b>'+(v.archived?' <span class="a-dim">'+aurL('(arquivado)','(archived)')+'</span>':'')+'\n'+(v.user?aurL('Utilizador: ','Username: ')+aurEsc(v.user)+'\n':'')+aurL('Palavra-passe: ','Password: ')+'●●●●●●●● · '+aurPwStrength(v.pw)+upd+(v.url?'\n'+aurL('Site: ','Site: ')+aurEsc(v.url):''),
+   [{label:aurL('Copiar palavra-passe','Copy password'),fn:()=>aurCopy(v.pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},v.user?{label:aurL('Copiar utilizador','Copy username'),fn:()=>aurCopy(v.user,aurL('Utilizador copiado ✓','Username copied ✓'))}:null,{label:aurL('Mostrar','Show'),fn:()=>avPwGate(()=>aurSay(aurL('Palavra-passe de <b>','Password for <b>')+aurEsc(v.name)+'</b>: <span class="a-code">'+aurEsc(v.pw)+'</span>'))},{label:aurL('Abrir','Open'),fn:()=>{if(typeof openReadMode==='function'){aurClose();openReadMode(v.id);}}},{label:aurL('Mudar palavra-passe','Change password'),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})}]);
 }
 
 /* ── abrir qualquer entidade ── */
@@ -10967,7 +11013,7 @@ function aurOpenEnt(e,F,open){
     case 'store':if(typeof showBarcode==='function'){aurClose();showBarcode(o.id);}return aurSay(aurL('🎟️ Aqui está o cartão <b>','🎟️ Here’s the <b>')+nm+aurL('</b>.','</b> card.'));
     case 'bank':{if(open){aurTab('cards');aurClose();}return aurSay('💳 <b>'+nm+'</b>'+(o.bank&&o.bank!==e.name?' · '+aurEsc(o.bank):'')+(o.expiry?aurL('\nValidade: ','\nExpiry: ')+aurEsc(o.expiry):''),[{label:aurL('Abrir / editar','Open / edit'),fn:()=>{aurTab('cards');if(typeof openCardModal==='function'){aurClose();openCardModal(o.id);}}}]);}
     case 'totp':return aurTotpLocked()?aurNeed2fa(aurL('codigo ','code ')+e.name):aurShowCode(o);
-    case 'wifi':if(typeof openWifiNetQR==='function'){aurClose();openWifiNetQR(o.id);}return aurSay(aurL('📶 QR do Wi-Fi <b>','📶 Wi-Fi QR for <b>')+nm+'</b>.',o.pw?[{label:aurL('Copiar password do Wi-Fi','Copy Wi-Fi password'),fn:()=>aurCopy(o.pw,aurL('Password do Wi-Fi copiada ✓','Wi-Fi password copied ✓'))}]:null);
+    case 'wifi':if(typeof openWifiNetQR==='function'){aurClose();openWifiNetQR(o.id);}return aurSay(aurL('📶 QR do Wi-Fi <b>','📶 Wi-Fi QR for <b>')+nm+'</b>.',o.pw?[{label:aurL('Copiar palavra-passe do Wi-Fi','Copy Wi-Fi password'),fn:()=>aurCopy(o.pw,aurL('Palavra-passe do Wi-Fi copiada ✓','Wi-Fi password copied ✓'))}]:null);
     case 'note':aurTab('notes');if(typeof selectNote==='function'){aurClose();selectNote(o.id);}return aurSay(aurL('📝 Abri a nota <b>','📝 Opened the note <b>')+nm+'</b>.');
     case 'asset':aurTab(o.kind);if(typeof openAssetModal==='function'){aurClose();openAssetModal(o.kind,o.id);}return aurSay('🏠 '+aurL('Abri '+(o.kind?aurAssetLbl(o.kind):'o bem'),'Opened '+(o.kind?aurAssetLbl(o.kind):'asset'))+' <b>'+nm+'</b>.');
     case 'sub':return aurSubCard(o);
@@ -11118,7 +11164,7 @@ function aurAddEntry(F){
   if(!name){AUR.pending={type:'askName',withText:(t)=>aurConfirmAdd({name:aurCap(t.trim()),user,pw})};return aurSay(aurL('Para que serviço é este acesso? (ex.: Netflix)','Which service is this account for? (e.g. Netflix)'));}
   name=name===name.toLowerCase()?aurCap(name):name;
   const dup=aurA(typeof vault!=='undefined'?vault:[]).find(v=>aurNorm(v.name)===aurNorm(name)&&(!user||aurNorm(v.user)===aurNorm(user)));
-  if(dup)return aurSay(aurL('Já tens <b>','You already have <b>')+aurEsc(dup.name)+'</b>'+(dup.user?' ('+aurEsc(dup.user)+')':'')+aurL('. O que queres fazer?','. What would you like to do?'),[{label:aurL('Mudar a password desse','Change its password'),fn:()=>aurChangePwOn(dup,F)},{label:aurL('Criar outro na mesma','Create another anyway'),fn:()=>aurConfirmAdd({name,user,pw})},{label:aurL('Cancelar','Cancel'),fn:aurNo}]);
+  if(dup)return aurSay(aurL('Já tens <b>','You already have <b>')+aurEsc(dup.name)+'</b>'+(dup.user?' ('+aurEsc(dup.user)+')':'')+aurL('. O que queres fazer?','. What would you like to do?'),[{label:aurL('Mudar a palavra-passe desse','Change its password'),fn:()=>aurChangePwOn(dup,F)},{label:aurL('Criar outro na mesma','Create another anyway'),fn:()=>aurConfirmAdd({name,user,pw})},{label:aurL('Cancelar','Cancel'),fn:aurNo}]);
   return aurConfirmAdd({name,user,pw});
 }
 function aurConfirmAdd(d){
@@ -11129,7 +11175,7 @@ function aurConfirmAdd(d){
 function aurDoAdd(d){
   const e={id:Date.now().toString(36),name:d.name,cat:'',user:d.user||'',pw:d.pw,url:d.url||'',notes:d.notes||'',tags:[],flag:'',fields:[],folderId:null,isWifi:false,attachments:[],fav:false,archived:false,icon:'',createdAt:Date.now(),order:aurA(typeof vault!=='undefined'?vault:[]).length,pwUpdated:Date.now(),pwHistory:[],reviewedAt:null};
   vault.push(e);aurLog('add',e.name,'✨');aurDirty();AUR.last={type:'vault',obj:e,name:e.name};
-  return aurSay(aurL('✓ Criei o acesso <b>','✓ Created the account <b>')+aurEsc(e.name)+aurL('</b>. Não te esqueças de gravar.','</b>. Don’t forget to save.'),[{label:aurL('Copiar password','Copy password'),fn:()=>aurCopy(e.pw,aurL('Password copiada ✓','Password copied ✓'))},{label:aurL('Gravar agora','Save now'),fn:()=>{if(typeof saveFile==='function')saveFile();}},{label:aurL('Abrir','Open'),fn:()=>{if(typeof openReadMode==='function'){aurClose();openReadMode(e.id);}}}]);
+  return aurSay(aurL('✓ Criei o acesso <b>','✓ Created the account <b>')+aurEsc(e.name)+aurL('</b>. Não te esqueças de gravar.','</b>. Don’t forget to save.'),[{label:aurL('Copiar palavra-passe','Copy password'),fn:()=>aurCopy(e.pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},{label:aurL('Gravar agora','Save now'),fn:()=>{if(typeof saveFile==='function')saveFile();}},{label:aurL('Abrir','Open'),fn:()=>{if(typeof openReadMode==='function'){aurClose();openReadMode(e.id);}}}]);
 }
 
 /* ── agendar ── */
@@ -11208,14 +11254,14 @@ function aurCopyCmd(F){
   if(F.fields.length||F.labelHits.length){const r=aurInfo(F);if(r!==AUR_PASS)return r;}
   const pk=aurPickOne(F,['vault','totp','wifi','person','store']);
   if(pk.many)return aurChoose(pk.many,F,aurL('De qual?','Which one?'),e=>aurCopyEnt(e,F));
-  if(!pk.one)return aurSay(aurL('O que queres copiar? Ex.: "copia a password do PayPal", "copia o meu NIF".','What do you want to copy? E.g. "copy the PayPal password", "copy my tax number".'));
+  if(!pk.one)return aurSay(aurL('O que queres copiar? Ex.: "copia a palavra-passe do PayPal", "copia o meu NIF".','What do you want to copy? E.g. "copy the PayPal password", "copy my tax number".'));
   return aurCopyEnt(pk.one,F);
 }
 function aurCopyEnt(e,F){
   const o=e.obj;
-  if(e.type==='vault'){const wantUser=F.c.has('D_EMAIL')&&!F.c.has('D_PW');const val=wantUser?o.user:o.pw;if(!val)return aurSay('<b>'+aurEsc(e.name)+aurL('</b> não tem '+(wantUser?'utilizador':'password')+' guardado.','</b> has no '+(wantUser?'username':'password')+' saved.'));aurCopy(val,wantUser?aurL('Utilizador copiado ✓','Username copied ✓'):aurL('Password copiada ✓','Password copied ✓'));AUR.last=e;return aurSay(aurL('📋 Copiei ','📋 Copied ')+(wantUser?aurL('o utilizador (','the username (')+aurEsc(o.user)+')':aurL('a password','the password'))+aurL(' de <b>',' for <b>')+aurEsc(e.name)+'</b>.'+(wantUser?'':' <span class="a-dim">'+aurL('Limpa-se sozinha do clipboard.','It clears itself from the clipboard.')+'</span>'));}
+  if(e.type==='vault'){const wantUser=F.c.has('D_EMAIL')&&!F.c.has('D_PW');const val=wantUser?o.user:o.pw;if(!val)return aurSay('<b>'+aurEsc(e.name)+aurL('</b> não tem '+(wantUser?'utilizador guardado':'palavra-passe guardada')+'.','</b> has no '+(wantUser?'username':'password')+' saved.'));aurCopy(val,wantUser?aurL('Utilizador copiado ✓','Username copied ✓'):aurL('Palavra-passe copiada ✓','Password copied ✓'));AUR.last=e;return aurSay(aurL('📋 Copiei ','📋 Copied ')+(wantUser?aurL('o utilizador (','the username (')+aurEsc(o.user)+')':aurL('a palavra-passe','the password'))+aurL(' de <b>',' for <b>')+aurEsc(e.name)+'</b>.'+(wantUser?'':' <span class="a-dim">'+aurL('Limpa-se sozinha do clipboard.','It clears itself from the clipboard.')+'</span>'));}
   if(e.type==='totp')return aurShowCode(o);
-  if(e.type==='wifi'){if(!o.pw)return aurSay(aurL('Essa rede não tem password.','That network has no password.'));aurCopy(o.pw,aurL('Password do Wi-Fi copiada ✓','Wi-Fi password copied ✓'));return aurSay(aurL('📋 Copiei a password do Wi-Fi <b>','📋 Copied the Wi-Fi password for <b>')+aurEsc(e.name)+'</b>.');}
+  if(e.type==='wifi'){if(!o.pw)return aurSay(aurL('Essa rede não tem palavra-passe.','That network has no password.'));aurCopy(o.pw,aurL('Palavra-passe do Wi-Fi copiada ✓','Wi-Fi password copied ✓'));return aurSay(aurL('📋 Copiei a palavra-passe do Wi-Fi <b>','📋 Copied the Wi-Fi password for <b>')+aurEsc(e.name)+'</b>.');}
   if(e.type==='person')return aurPersonCard([o],null,true);
   return aurOpenEnt(e,F);
 }
@@ -11340,7 +11386,7 @@ function aurFind(F,tab){
   near.sort((a,b)=>a.d-b.d);
   AUR.trace=near.length?'find:near':'find:none';
   if(near.length)return aurSay(aurL('Não encontrei «','I couldn’t find «')+aurEsc(q)+aurL('». Querias dizer:','». Did you mean:'),near.slice(0,6).map(x=>({label:aurEntLabel(x.e),fn:()=>aurOpenEnt(x.e,F,true)})));
-  return aurSay(aurL('Não encontrei «','I couldn’t find «')+aurEsc(q)+aurL('» em nenhuma parte do cofre (passwords, 2FA, documentos, cartões, notas, Info, bens, subscrições, Wi-Fi).','» anywhere in your vault (passwords, 2FA, documents, cards, notes, Info, assets, subscriptions, Wi-Fi).'),[tab?{label:aurL('Abrir ','Open ')+aurTabShort(tab),fn:()=>aurGoTab(tab)}:null,{label:aurL('Tudo o que sei fazer','Everything I can do'),fn:aurHelp}]);
+  return aurSay(aurL('Não encontrei «','I couldn’t find «')+aurEsc(q)+aurL('» em nenhuma parte do cofre (palavras-passe, 2FA, documentos, cartões, notas, Info, bens, subscrições, Wi-Fi).','» anywhere in your vault (passwords, 2FA, documents, cards, notes, Info, assets, subscriptions, Wi-Fi).'),[tab?{label:aurL('Abrir ','Open ')+aurTabShort(tab),fn:()=>aurGoTab(tab)}:null,{label:aurL('Tudo o que sei fazer','Everything I can do'),fn:aurHelp}]);
 }
 /* ═══════════ INTERFACE ═══════════ */
 const AUR_SVG={
@@ -11370,8 +11416,8 @@ function aurGreetExamples(){
   const T=(!aurTotpLocked()&&typeof totp!=='undefined'&&Array.isArray(totp))?totp.filter(Boolean):[];
   const fresh=!V.length&&!D.length&&!C.length&&!N.length&&!T.length;
   if(fresh)return {fresh:true,list:[
-    ['🔑 '+L('Guarda a password do email','Save my email password'),L('guarda a password do email','save my email password')],
-    ['✨ '+L('Gera uma password forte','Generate a strong password'),L('gera uma password forte','generate a strong password')],
+    ['🔑 '+L('Guarda a palavra-passe do email','Save my email password'),L('guarda a palavra-passe do email','save my email password')],
+    ['✨ '+L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')],
     ['🎓 '+L('Mostra-me como funciona','Show me how it works'),L('mostra-me como funciona','show me around')]]};
   const tn=T.map(x=>x.issuer||x.name||x.label||'').find(s=>s&&String(s).trim());
   if(tn)out.push(['🔢 '+L('Código 2FA · ','2FA code · ')+tn,L('código de '+tn,tn+' code')]);
@@ -11380,8 +11426,8 @@ function aurGreetExamples(){
     if(aurEvents().some(ev=>{const v=ev.date;let dt=v instanceof Date?new Date(v.getTime()):(/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(String(v).slice(0,10)+'T00:00:00'):new Date(v));if(isNaN(dt))return false;dt.setHours(0,0,0,0);return dt>=t0&&dt.getFullYear()===y&&dt.getMonth()===m;}))out.push(['⏳ '+L('O que expira este mês','What expires this month'),L('o que expira este mês','what expires this month')]);}catch(e){}
   try{const P=typeof personalInfo!=='undefined'?personalInfo:[];if(P.some(p=>(p.fields||[]).some(f=>f&&f.value&&/\b(nif|contribuinte|tax)\b/i.test(aurNorm(f.label||'')))))out.push(['🪪 '+L('Qual o meu NIF','What’s my tax number'),L('qual o meu nif','what is my tax number')]);}catch(e){}
   if(out.length<3&&V.length){const v=V.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||((b.pwUpdated||b.updatedAt||b.createdAt||0)-(a.pwUpdated||a.updatedAt||a.createdAt||0)))[0];
-    out.push(['🔑 Password · '+v.name,L('password de '+v.name,v.name+' password')]);}
-  if(out.length<3)out.push(['✨ '+L('Gera uma password forte','Generate a strong password'),L('gera uma password forte','generate a strong password')]);
+    out.push(['🔑 Password · '+v.name,L('palavra-passe de '+v.name,v.name+' password')]);}
+  if(out.length<3)out.push(['✨ '+L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')]);
   if(out.length<3)out.push(['📊 '+L('Resumo do cofre','Vault summary'),L('resumo do cofre','vault summary')]);
   return {fresh:false,list:out.slice(0,3)};
 }
@@ -11391,7 +11437,7 @@ function aurUILang(){
   if(typeof document==='undefined')return;const en=aurAppLang()==='en';aurUILangNow=aurAppLang();
   const set=(sel,prop,val)=>{const el=document.querySelector(sel);if(el)el[prop]=val;};
   set('#aurora-panel .a-ttl span','innerHTML','<i></i>'+(en?'100% offline':'100% offline')+'<em class="a-sub2" style="font-style:normal">&nbsp;· '+(en?'your vault':'o teu cofre')+'</em>');
-  set('#aurora-input','placeholder',en?'Ask me anything about your vault…':'Pede-me qualquer coisa do cofre…');
+  set('#aurora-input','placeholder',en?'Ask me anything about your vault…':'Pede-me qualquer coisa do cofre…');{const ai=document.getElementById('aurora-input');if(ai)ai.setAttribute('aria-label',en?'Write to Aurora':'Escreve à Aurora');}
   const T=[['.a-hbtn[data-k="reset"]',en?'New conversation':'Nova conversa'],['.a-hbtn[data-k="min"]',en?'Minimise':'Minimizar'],['.a-hbtn[data-k="close"]',en?'Close':'Fechar'],['#aurora-send',en?'Send':'Enviar'],['#aurora-fab',en?'Open Aurora AI':'Abrir a Aurora AI']];
   T.forEach(([sel,t])=>{const el=document.querySelector(sel);if(el){el.title=t;el.setAttribute('aria-label',t);}});
   const log=document.getElementById('aurora-msgs');if(log)log.setAttribute('aria-label',en?'Conversation with Aurora':'Conversa com a Aurora');
@@ -11421,7 +11467,7 @@ function aurLaunchIdeas(){
   try{const T=aurA(typeof totp!=='undefined'?totp:[]);if(T[0]&&T[0].name)I.push((en?'Code for ':'Código da ')+T[0].name);}catch(e){}
   I.push(en?'What expires this month?':'O que expira este mês?',en?'What’s my tax number?':'Qual o meu NIF?');
   try{const D=aurA(typeof documents!=='undefined'?documents:[]);if(D[0]&&(D[0].title||D[0].name))I.push((en?'Open ':'Abre o ')+(D[0].title||D[0].name));}catch(e){}
-  I.push(en?'How much do I spend on subscriptions?':'Quanto gasto em subscrições?',en?'Generate a strong password':'Gera uma password forte');
+  I.push(en?'How much do I spend on subscriptions?':'Quanto gasto em subscrições?',en?'Generate a strong password':'Gera uma palavra-passe forte');
   return I;
 }
 (function aurTypewriter(){
@@ -11541,7 +11587,7 @@ function aurLaunchIdeas(){
    +'<button class="a-hbtn" data-k="close" title="Fechar" data-act="auroraClose" data-stop>'+AUR_SVG.x+'</button>'
    +'</div>'
    +'<div class="aurora-msgs" id="aurora-msgs" tabindex="0" role="log" aria-label="Conversa com a Aurora"></div>'
-   +'<div class="aurora-in"><div class="aur-ring"><div class="aurora-in-box"><input id="aurora-input" placeholder="Pede-me qualquer coisa do cofre…" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button id="aurora-send" data-act="auroraSend" title="Enviar">'+AUR_SVG.send+'</button></div></div></div>';
+   +'<div class="aurora-in"><div class="aur-ring"><div class="aurora-in-box"><input id="aurora-input" aria-label="Escreve à Aurora" placeholder="Pede-me qualquer coisa do cofre…" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button id="aurora-send" data-act="auroraSend" title="Enviar">'+AUR_SVG.send+'</button></div></div></div>';
   document.body.appendChild(panel);
   aurUILang();
   const inp=document.getElementById('aurora-input');
@@ -11574,10 +11620,10 @@ function aurAlerts(){
     if(past.length)out.push({k:'past:'+past.map(e=>e.label).join('|'),ic:'⚠️',html:past.length===1?'<b>'+aurEsc(past[0].label)+'</b> '+aurL('expirou ','expired ')+aurRel(past[0].date):aurL('<b>'+past.length+'</b> itens expiraram nas últimas 2 semanas','<b>'+past.length+'</b> items expired in the last 2 weeks'),run:()=>aurQ('o que ja expirou','what has expired')});
     const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.pw);
     const old=V.filter(v=>v.pwUpdated&&Date.now()-v.pwUpdated>365*864e5);
-    if(old.length)out.push({k:'old:'+old.length,ic:'🔑',html:aurL('<b>'+old.length+'</b> '+(old.length===1?'password tem':'passwords têm')+' mais de 1 ano','<b>'+old.length+'</b> '+(old.length===1?'password is':'passwords are')+' over a year old'),run:()=>{aurSay(aurL('🔑 Passwords com mais de 1 ano — toca numa para gerar uma nova:','🔑 Passwords over a year old — tap one to generate a new one:'),old.slice(0,10).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})})));}});
+    if(old.length)out.push({k:'old:'+old.length,ic:'🔑',html:aurL('<b>'+old.length+'</b> '+(old.length===1?'palavra-passe tem':'palavras-passe têm')+' mais de 1 ano','<b>'+old.length+'</b> '+(old.length===1?'password is':'passwords are')+' over a year old'),run:()=>{aurSay(aurL('🔑 Palavras-passe com mais de 1 ano — toca numa para gerar uma nova:','🔑 Passwords over a year old — tap one to generate a new one:'),old.slice(0,10).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})})));}});
     const cnt={};V.forEach(v=>{cnt[v.pw]=(cnt[v.pw]||0)+1;});
     const bad=V.filter(v=>(typeof getPwScore==='function'&&getPwScore(v.pw)<2)||cnt[v.pw]>1).length;
-    if(bad)out.push({k:'bad:'+bad,ic:'🛡️',html:aurL('<b>'+bad+'</b> '+(bad===1?'password fraca ou repetida':'passwords fracas ou repetidas'),'<b>'+bad+'</b> weak or reused '+(bad===1?'password':'passwords')),run:()=>avCleanupStart()});
+    if(bad)out.push({k:'bad:'+bad,ic:'🛡️',html:aurL('<b>'+bad+'</b> '+(bad===1?'palavra-passe fraca ou repetida':'palavras-passe fracas ou repetidas'),'<b>'+bad+'</b> weak or reused '+(bad===1?'password':'passwords')),run:()=>avCleanupStart()});
   }catch(e){}
   AUR.lang=keep;
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
@@ -11693,10 +11739,10 @@ function aurCardSecret(F){
 function aurSamePw(F){
   if(!/\b(mesma|mesmas|igual|iguais|repetida|repetidas|reutiliz\w*|same|reused?)\b/.test(F.n))return AUR_PASS;
   const tgt=F.cands.find(e=>e.type==='vault'&&e.score>=0.5);if(!tgt)return AUR_PASS;
-  const v=tgt.obj,nm=aurEsc(v.name);if(!v.pw)return aurSay(aurL('<b>'+nm+'</b> não tem password guardada.','<b>'+nm+'</b> has no password saved.'));
+  const v=tgt.obj,nm=aurEsc(v.name);if(!v.pw)return aurSay(aurL('<b>'+nm+'</b> não tem palavra-passe guardada.','<b>'+nm+'</b> has no password saved.'));
   const same=aurVault().filter(x=>x!==v&&x.pw===v.pw);
-  if(!same.length)return aurSay(aurL('✅ Nenhuma outra conta usa a mesma password que <b>'+nm+'</b>.','✅ No other account uses the same password as <b>'+nm+'</b>.'));
-  return aurSay(aurL('⚠️ <b>'+same.length+'</b> '+(same.length===1?'conta usa':'contas usam')+' a mesma password que <b>'+nm+'</b>: ','⚠️ <b>'+same.length+'</b> '+(same.length===1?'account uses':'accounts use')+' the same password as <b>'+nm+'</b>: ')+same.map(x=>'<b>'+aurEsc(x.name)+'</b>').join(', ')+aurL('.\nSe uma for roubada, as outras ficam expostas — toca para mudar:','.\nIf one leaks, the others are exposed — tap to change:'),
+  if(!same.length)return aurSay(aurL('✅ Nenhuma outra conta usa a mesma palavra-passe que <b>'+nm+'</b>.','✅ No other account uses the same password as <b>'+nm+'</b>.'));
+  return aurSay(aurL('⚠️ <b>'+same.length+'</b> '+(same.length===1?'conta usa':'contas usam')+' a mesma palavra-passe que <b>'+nm+'</b>: ','⚠️ <b>'+same.length+'</b> '+(same.length===1?'account uses':'accounts use')+' the same password as <b>'+nm+'</b>: ')+same.map(x=>'<b>'+aurEsc(x.name)+'</b>').join(', ')+aurL('.\nSe uma for roubada, as outras ficam expostas — toca para mudar:','.\nIf one leaks, the others are exposed — tap to change:'),
     aurNamesChips([v,...same],x=>aurChangePwOn(x,F)));
 }
 
@@ -11713,11 +11759,11 @@ function aurBreach(F){
   }
   if(!tgt&&/\b(verifica|verificar|analisa|analisar|procura|procurar|testa|testar|check|scan|test|estao|estou|aparecem|is|are|am)\b/.test(F.n)&&/\b(fuga|fugas|vazad\w*|leak\w*|breach\w*|pwned|comprometid\w*|compromised)\b/.test(F.n)){
     aurClose();if(typeof openHealthCheck==='function')openHealthCheck();
-    return aurSay(aurL('🔎 Abri a verificação de fugas: cada password é comparada com as bases de dados de fugas conhecidas sem sair do dispositivo — só vão os primeiros 5 caracteres de um resumo (hash) da password, nunca a password.','🔎 I opened the leak check: each password is compared with known breach databases without leaving your device — only the first 5 characters of a hash are sent, never the password.'));
+    return aurSay(aurL('🔎 Abri a verificação de fugas: cada palavra-passe é comparada com as bases de dados de fugas conhecidas sem sair do dispositivo — só vão os primeiros 5 caracteres de um resumo (hash) da palavra-passe, nunca a palavra-passe.','🔎 I opened the leak check: each password is compared with known breach databases without leaving your device — only the first 5 characters of a hash are sent, never the password.'));
   }
   if(!tgt){
     if(!/\b(o que faco|que faco|que devo|ajuda|what (do|should) i do|help)\b/.test(F.n)&&(F.c.has('D_AUDIT')||F.c.has('D_PW')))return AUR_PASS;
-    return aurSay(aurL('🛡️ Se achas que uma conta foi comprometida:\n1. Muda já a password dessa conta (diz-me qual e eu gero uma nova).\n2. Muda também em todas as contas onde usas a mesma password.\n3. Ativa a verificação em 2 passos (2FA).\n4. No site, termina a sessão em todos os dispositivos.\nDe que conta se trata?',
+    return aurSay(aurL('🛡️ Se achas que uma conta foi comprometida:\n1. Muda já a palavra-passe dessa conta (diz-me qual e eu gero uma nova).\n2. Muda também em todas as contas onde usas a mesma palavra-passe.\n3. Ativa a verificação em 2 passos (2FA).\n4. No site, termina a sessão em todos os dispositivos.\nDe que conta se trata?',
       '🛡️ If you think an account was compromised:\n1. Change its password now (tell me which and I’ll generate one).\n2. Change it everywhere you reuse that password.\n3. Turn on 2-step verification (2FA).\n4. On the site, sign out of all devices.\nWhich account is it?'),
       [{label:aurL('Verificar fugas de todas','Check all for leaks'),fn:()=>{aurClose();if(typeof openHealthCheck==='function')openHealthCheck();}}]);
   }
@@ -11730,13 +11776,13 @@ function aurBreachOn(v,F){
   const isMail=v.cat==='email'||/\b(gmail|outlook|hotmail|yahoo|sapo|icloud|proton|mail)\b/.test(aurNorm(v.name+' '+(v.url||'')));
   const addr=isMail&&v.user&&/@/.test(v.user)?v.user:(isMail?aurNorm(v.name):'');
   const viaMail=isMail?aurVault().filter(x=>x!==v&&x.user&&v.user&&x.user.toLowerCase()===v.user.toLowerCase()):[];
-  const steps=[aurL('1. <b>Muda já a password de '+nm+'</b> — gero uma forte e fica aqui guardada.','1. <b>Change the '+nm+' password now</b> — I’ll generate a strong one and keep it here.')];
+  const steps=[aurL('1. <b>Muda já a palavra-passe de '+nm+'</b> — gero uma forte e fica aqui guardada.','1. <b>Change the '+nm+' password now</b> — I’ll generate a strong one and keep it here.')];
   let k=2;
-  if(same.length)steps.push(k+++'. '+aurL('<b>Usas a mesma password em '+same.length+' '+(same.length===1?'conta':'contas')+'</b> ('+same.map(x=>aurEsc(x.name)).join(', ')+') — muda-as também.','<b>You reuse this password in '+same.length+' '+(same.length===1?'account':'accounts')+'</b> ('+same.map(x=>aurEsc(x.name)).join(', ')+') — change them too.'));
+  if(same.length)steps.push(k+++'. '+aurL('<b>Usas a mesma palavra-passe em '+same.length+' '+(same.length===1?'conta':'contas')+'</b> ('+same.map(x=>aurEsc(x.name)).join(', ')+') — muda-as também.','<b>You reuse this password in '+same.length+' '+(same.length===1?'account':'accounts')+'</b> ('+same.map(x=>aurEsc(x.name)).join(', ')+') — change them too.'));
   if(!has2fa)steps.push(k+++'. '+aurL('<b>Ativa a verificação em 2 passos</b> em '+nm+' e guarda o código em 2FA.','<b>Turn on 2-step verification</b> for '+nm+' and save the code in 2FA.'));
-  if(viaMail.length)steps.push(k+++'. '+aurL('Este email recupera <b>'+viaMail.length+'</b> '+(viaMail.length===1?'conta':'contas')+' ('+viaMail.slice(0,5).map(x=>aurEsc(x.name)).join(', ')+(viaMail.length>5?'…':'')+') — vê se houve pedidos de recuperação de password.','This email recovers <b>'+viaMail.length+'</b> '+(viaMail.length===1?'account':'accounts')+' ('+viaMail.slice(0,5).map(x=>aurEsc(x.name)).join(', ')+(viaMail.length>5?'…':'')+') — check for password-reset requests.'));
+  if(viaMail.length)steps.push(k+++'. '+aurL('Este email recupera <b>'+viaMail.length+'</b> '+(viaMail.length===1?'conta':'contas')+' ('+viaMail.slice(0,5).map(x=>aurEsc(x.name)).join(', ')+(viaMail.length>5?'…':'')+') — vê se houve pedidos de recuperação de palavra-passe.','This email recovers <b>'+viaMail.length+'</b> '+(viaMail.length===1?'account':'accounts')+' ('+viaMail.slice(0,5).map(x=>aurEsc(x.name)).join(', ')+(viaMail.length>5?'…':'')+') — check for password-reset requests.'));
   steps.push(k+++'. '+aurL('No site, <b>termina a sessão em todos os dispositivos</b>.','On the site, <b>sign out of all devices</b>.'));
-  const chips=[{label:aurL('Mudar a password de ','Change password of ')+v.name,fn:()=>aurChangePwOn(v,F)}];
+  const chips=[{label:aurL('Mudar a palavra-passe de ','Change password of ')+v.name,fn:()=>aurChangePwOn(v,F)}];
   same.slice(0,4).forEach(x=>chips.push({label:aurL('Mudar ','Change ')+x.name,fn:()=>aurChangePwOn(x,F)}));
   if(!has2fa)chips.push({label:aurL('Adicionar 2FA','Add 2FA'),fn:()=>{aurTab('totp');aurClose();if(typeof openTotpModal==='function')openTotpModal();}});
   chips.push({label:aurL('Verificar fugas','Check for leaks'),fn:()=>{aurClose();if(typeof openHealthCheck==='function')openHealthCheck();}});
@@ -11752,14 +11798,14 @@ function aurOld(F){
   const now=Date.now(),age=v=>{const t=v.pwUpdated||v.createdAt;return t?now-t:null;};
   const L=aurVault().filter(v=>{const a=age(v);return a!=null&&a>=days*864e5;}).sort((a,b)=>age(b)-age(a));
   const since=d=>{const y=Math.floor(d/365);return y>=1?aurL('há '+y+(y===1?' ano':' anos'),y+(y===1?' year':' years')+' ago'):aurL('há '+Math.floor(d/30)+' meses',Math.floor(d/30)+' months ago');};
-  const note=aurL('\n<i>(conta desde a última mudança da password — a app não regista quando usas cada conta)</i>','\n<i>(counted from the last password change — the app doesn’t track when you use each account)</i>');
-  if(!L.length)return aurSay(aurL('✅ Nenhuma password com mais de '+(days>=365?Math.round(days/365)+(days>=730?' anos':' ano'):Math.round(days/30)+' meses')+'.','✅ No password older than '+(days>=365?Math.round(days/365)+(days>=730?' years':' year'):Math.round(days/30)+' months')+'.')+note);
-  return aurSay(aurL('🕰️ <b>'+L.length+'</b> '+(L.length===1?'conta tem':'contas têm')+' a password sem mudar há muito tempo:\n','🕰️ <b>'+L.length+'</b> '+(L.length===1?'account has':'accounts have')+' an old password:\n')+L.slice(0,10).map(v=>'• <b>'+aurEsc(v.name)+'</b> — '+since(Math.floor(age(v)/864e5))).join('\n')+(L.length>10?'\n…':'')+note,
+  const note=aurL('\n<i>(conta desde a última mudança da palavra-passe — a app não regista quando usas cada conta)</i>','\n<i>(counted from the last password change — the app doesn’t track when you use each account)</i>');
+  if(!L.length)return aurSay(aurL('✅ Nenhuma palavra-passe com mais de '+(days>=365?Math.round(days/365)+(days>=730?' anos':' ano'):Math.round(days/30)+' meses')+'.','✅ No password older than '+(days>=365?Math.round(days/365)+(days>=730?' years':' year'):Math.round(days/30)+' months')+'.')+note);
+  return aurSay(aurL('🕰️ <b>'+L.length+'</b> '+(L.length===1?'conta tem':'contas têm')+' a palavra-passe sem mudar há muito tempo:\n','🕰️ <b>'+L.length+'</b> '+(L.length===1?'account has':'accounts have')+' an old password:\n')+L.slice(0,10).map(v=>'• <b>'+aurEsc(v.name)+'</b> — '+since(Math.floor(age(v)/864e5))).join('\n')+(L.length>10?'\n…':'')+note,
     aurNamesChips(L,v=>aurChangePwOn(v,F)));
 }
 /* ══ v9.70 — ＋ ADICIONAR · GRAVAÇÃO AUTOMÁTICA · MODO SIMPLES/COMPLETO · PRIMEIROS PASSOS ══ */
 const AV_ADD=[
- {k:'password',ic:'🔑',t:['Password','Password'],d:['Login de um site ou app','Login for a site or app'],n:['Nova password','New password'],tab:'vault',run:()=>openModal()},
+ {k:'password',ic:'🔑',t:['Palavra-passe','Password'],d:['Login de um site ou app','Login for a site or app'],n:['Nova palavra-passe','New password'],tab:'vault',run:()=>openModal()},
  {k:'card',ic:'💳',t:['Cartão bancário','Bank card'],d:['Número, validade e banco','Number, expiry and bank'],n:['Novo cartão','New card'],tab:'cards',run:()=>openCardModal()},
  {k:'store',ic:'🎟️',t:['Cartão de loja','Store card'],d:['Mostra o código de barras na caixa','Shows the barcode at the till'],n:['Novo cartão de loja','New store card'],tab:'store',run:()=>openStoreModal()},
  {k:'doc',ic:'📄',t:['Documento','Document'],d:['Foto ou PDF — CC, seguro, fatura','Photo or PDF — ID, insurance, invoice'],n:['Novo documento','New document'],tab:'docs',run:()=>openDocModal()},
@@ -11876,7 +11922,7 @@ function avRenderSettings(){
   s('s-mode-desc',en?'Simple: just the essentials. Complete: every feature (assets, archive, reports…).':'Simples: só o essencial. Completo: todas as funções (bens, arquivo, relatórios…).');
   s('s-mode-simple',en?'Simple':'Simples');s('s-mode-full',en?'Complete':'Completo');
   s('s-lockhide-lbl',en?'When you leave the app (background), lock:':'Ao sair da app (segundo plano), bloquear:');s('bg-0',en?'Now':'Logo');s('bg--1',en?'∞ Never':'∞ Nunca');
-  s('s-bglock-hint',en?'Gives you time to copy a password and paste it in another app. After that it asks for your fingerprint / PIN.':'Dá-te tempo para copiares uma password e colares noutra app. Depois disso, pede a impressão digital / PIN.');
+  s('s-bglock-hint',en?'Gives you time to copy a password and paste it in another app. After that it asks for your fingerprint / PIN.':'Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.');
   s('s-idlelock-lbl',en?'Without using the app, lock after:':'Sem mexer na app, bloquear depois de:');
   [0,15,60,300,-1].forEach(v=>{const b=document.getElementById('bg-'+v);if(b)b.classList.toggle('active',avBgLockSecs()===v);});
   s('s-nudge-lbl',en?'Aurora suggestions':'Sugestões da Aurora');s('s-nudge-desc',en?'Small tips after you save (e.g. store the 2FA code, read an expiry date from a photo).':'Pequenas sugestões depois de gravares (ex.: guardar o código 2FA, ler a validade de uma foto).');
@@ -11918,10 +11964,10 @@ async function avOnbSteps(){
   const V=typeof vault!=='undefined'?vault:[];
   return [
     {k:'create',done:true,t:['Criar o teu cofre','Create your vault']},
-    {k:'pw',done:V.length>0,t:['Guardar a primeira password','Store your first password'],d:['Por exemplo, a do teu email. Demora 30 segundos.','For example, your email. Takes 30 seconds.'],b:['Adicionar','Add'],fn:"avAddType('password')"},
+    {k:'pw',done:V.length>0,t:['Guardar a primeira palavra-passe','Store your first password'],d:['Por exemplo, a do teu email. Demora 30 segundos.','For example, your email. Takes 30 seconds.'],b:['Adicionar','Add'],fn:"avAddType('password')"},
     {k:'quick',done:quick,t:['Entrar com PIN ou impressão digital','Unlock with PIN or fingerprint'],d:['Para não teres de escrever a palavra-passe mestra sempre.','So you don’t have to type the master password every time.'],b:['Configurar','Set up'],fn:"openSettingsTab('seguranca')"},
     {k:'bk',done:bk,t:['Guardar uma cópia de segurança','Make a backup copy'],d:['Se perderes o telemóvel, não perdes nada.','If you lose your phone, you lose nothing.'],b:['Fazer cópia','Back up'],fn:'avOnbBackup()'},
-    {k:'imp',opt:true,done:localStorage.getItem('av_imp_done')==='1',t:['Trazer as passwords do Chrome','Bring your passwords from Chrome'],d:['Importa tudo de uma vez em vez de escrever.','Import everything at once instead of typing.'],b:['Importar','Import'],fn:"openSettingsTab('dados')"}
+    {k:'imp',opt:true,done:localStorage.getItem('av_imp_done')==='1',t:['Trazer as palavras-passe do Chrome','Bring your passwords from Chrome'],d:['Importa tudo de uma vez em vez de escrever.','Import everything at once instead of typing.'],b:['Importar','Import'],fn:"openSettingsTab('dados')"}
   ];
 }
 function avOnbBackup(){try{downloadBackupNow();localStorage.setItem('av_bk_done','1');}catch(e){}setTimeout(()=>{try{avOnboardRender();}catch(e){}},600);}
@@ -11943,7 +11989,7 @@ async function avOnboardRender(){
    +'<p class="av-onb-lead">'+(en?'A few quick steps and your vault is ready to use.':'Uns passos rápidos e o teu cofre fica pronto a usar.')+'</p>'
    +'<div class="av-onb-bar"><i style="width:'+Math.round(done/req.length*100)+'%"></i></div><div class="av-onb-prog">'+done+(en?' of ':' de ')+req.length+(en?' done':' concluídos')+'</div>'
    +st.map(s=>{if(!s.opt)n++;return '<div class="av-step'+(s.done?' done':'')+(s.k===nextK?' next':'')+'"><div class="dot">'+(s.done?'✓':(s.opt?'＋':n))+'</div><div><div class="st">'+avT(s.t)+(s.opt?'<span class="av-opt">'+(en?'optional':'opcional')+'</span>':'')+'</div>'+(s.done||!s.d?'':'<div class="sd">'+avT(s.d)+'</div>')+'</div>'+(s.done||!s.fn?'':'<button class="sb" '+avActAttrs(s.fn)+'>'+avT(s.b)+'</button>')+'</div>';}).join('')
-   +'<div class="av-tip" data-act="auroraOpenSafe">💡 '+(en?'Not sure where to start? Tell Aurora, for example: <b>"save my Gmail password"</b> — she does the rest.':'Não sabes por onde começar? Escreve à Aurora, por exemplo: <b>"guarda a password do Gmail"</b> — ela trata do resto.')+'</div>';
+   +'<div class="av-tip" data-act="auroraOpenSafe">💡 '+(en?'Not sure where to start? Tell Aurora, for example: <b>"save my Gmail password"</b> — she does the rest.':'Não sabes por onde começar? Escreve à Aurora, por exemplo: <b>"guarda a palavra-passe do Gmail"</b> — ela trata do resto.')+'</div>';
 }
 
 /* ── ligações à app existente ── */
@@ -12002,7 +12048,7 @@ function avShareSummary(meta,files,en){
 async function avShareApply(meta,files){
   const en=avEn();files=files||[];
   if(!files.length&&!(meta&&(meta.text||meta.url)))return false;
-  const ok=confirm((en?'Something was shared with Aurora Vault:\n\n':'Chegou uma partilha para a Aurora Vault:\n\n')+avShareSummary(meta,files,en)
+  const ok=await avConfirm((en?'Something was shared with Aurora Vault:\n\n':'Chegou uma partilha para a Aurora Vault:\n\n')+avShareSummary(meta,files,en)
     +(en?'\n\nOnly save it if you shared this yourself just now. Save to the vault?':'\n\nSó guardes se foste tu que partilhaste isto agora. Guardar no cofre?'));
   if(!ok){toast(en?'Share discarded — nothing was saved.':'Partilha descartada — nada foi guardado.');return false;}
   if(files.length){
@@ -12201,9 +12247,9 @@ function avHintText(t,en,desk){
 /* ══ v9.74 — APRESENTAÇÃO ANIMADA DA AURORA (tutorial em 8 passos) ══ */
 const AV_TOUR=[
  {k:'hello',t:['Olá! Sou a Aurora ✨','Hi! I’m Aurora ✨'],d:['Este é o teu cofre: tudo o que guardas aqui fica encriptado e só tu o consegues abrir. Vou mostrar-te o essencial em 8 passos — demora 2 minutos.','This is your vault: everything you store here is encrypted and only you can open it. I’ll show you the essentials in 8 steps — it takes 2 minutes.']},
- {k:'search',el:()=>avIsDesk()?document.getElementById('search-input'):document.getElementById('tb-search-btn'),t:['Pesquisa tudo','Search everything'],d:['Passwords, documentos, cartões, notas… escreve e encontras em segundos.','Passwords, documents, cards, notes… type and find it in seconds.']},
- {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Passwords, cartões, documentos, notas, códigos 2FA… Em cada aba, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each tab this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira password. Eu espero ✨','Tap ＋ and save your first password. I’ll wait ✨'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
- {k:'tabs',el:()=>{const g=document.getElementById('grp-btn-dashboard'),tb=g&&g.parentElement;return avtVisible(tb)?tb:(document.getElementById('sk-bnav')||tb);},t:['As tuas áreas','Your areas'],d:['Cofre (passwords e 2FA), Cartões (bancários e de loja), Documentos (e notas)… Toca numa para a abrir.','Vault (passwords and 2FA), Cards (bank and store), Documents (and notes)… Tap one to open it.']},
+ {k:'search',el:()=>avIsDesk()?document.getElementById('search-input'):document.getElementById('tb-search-btn'),t:['Pesquisa tudo','Search everything'],d:['Palavras-passe, documentos, cartões, notas… escreve e encontras em segundos.','Passwords, documents, cards, notes… type and find it in seconds.']},
+ {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Palavras-passe, cartões, documentos, notas, códigos 2FA… Em cada aba, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each tab this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira palavra-passe. Eu espero ✨','Tap ＋ and save your first password. I’ll wait ✨'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
+ {k:'tabs',el:()=>{const g=document.getElementById('grp-btn-dashboard'),tb=g&&g.parentElement;return avtVisible(tb)?tb:(document.getElementById('sk-bnav')||tb);},t:['As tuas áreas','Your areas'],d:['Cofre (palavras-passe e 2FA), Cartões (bancários e de loja), Documentos (e notas)… Toca numa para a abrir.','Vault (passwords and 2FA), Cards (bank and store), Documents (and notes)… Tap one to open it.']},
  {k:'saved',el:()=>document.getElementById('tb-save-state'),t:['Grava sozinho','Saves by itself'],d:['Cada alteração fica gravada automaticamente — e, se ligares o Google Drive, sincronizada com os teus outros dispositivos.','Every change is saved automatically — and, if you connect Google Drive, synced with your other devices.']},
  {k:'aurora',el:()=>{const l=document.querySelector('.aur-launch'),f=document.getElementById('aurora-fab');return avtVisible(l)?l:avtVisible(f)?f:(document.querySelector('.sk-bn-aur')||f);},t:['Fala comigo','Talk to me'],d:['Pede-me coisas por palavras: «qual o meu NIF?», «o que expira este mês?». E carrega ficheiros com o 📎 — eu arrumo-os onde disseres.','Ask me things in plain words: “what’s my tax number?”, “what expires this month?”. And upload files with the 📎 — I’ll put them where you say.']},
  {k:'more',el:()=>document.getElementById('tb-more-btn'),t:['Mais opções','More options'],d:['Definições, modo de privacidade, calendário e idioma estão aqui.','Settings, privacy mode, calendar and language live here.']},
@@ -12429,7 +12475,7 @@ function avFilePlan(p){
     let parent=null,exists=true;for(const seg of plan.dest.path){const f=docFolders.find(x=>(x.parentId||null)===parent&&aurNorm(x.name)===aurNorm(seg));if(!f){exists=false;break;}parent=f.id;}
     where='<b>'+aurL('Documentos','Documents')+(plan.dest.path.length?' › '+plan.dest.path.map(esc).join(' › '):'')+'</b>'+(exists?'':' <span class="a-dim">('+aurL('pasta nova','new folder')+')</span>');
   }else if(plan.dest.type==='asset'){const a=assets.find(x=>x.id===plan.dest.id);where='<b>'+esc(a?avAssetLabelFull(a):'?')+'</b> <span class="a-dim">('+aurL('anexo','attachment')+')</span>';}
-  else if(plan.dest.type==='entry'){const v=vault.find(x=>x.id===plan.dest.id);where='<b>'+esc(v?v.name:'?')+'</b> <span class="a-dim">('+aurL('anexo da password','password attachment')+')</span>';}
+  else if(plan.dest.type==='entry'){const v=vault.find(x=>x.id===plan.dest.id);where='<b>'+esc(v?v.name:'?')+'</b> <span class="a-dim">('+aurL('anexo da palavra-passe','password attachment')+')</span>';}
   const nm=plan.dest.type==='doc'?(n===1?'• <b>'+esc(plan.name||q.files[0].name.replace(/\.[^.]+$/,''))+'</b> ('+esc(q.files[0].name)+')\n':'• <b>'+n+aurL(' ficheiros',' files')+'</b>\n'):'• '+q.files.map(f=>esc(f.name)).join(', ')+'\n';
   const ex=plan.expiry&&plan.dest.type!=='entry'?'• '+aurL('validade ','expiry ')+'<b>'+aurDate(plan.expiry)+'</b> — '+aurL('aviso-te antes de expirar','I’ll remind you before it expires')+'\n':'';
   aurSay(aurL('Vou guardar:\n','I’ll store:\n')+nm+'• '+aurL('em ','in ')+where+'\n'+ex+aurL('Confirmas?','Confirm?'),[{label:aurL('Confirmar','Confirm'),fn:()=>avFileSave()},{label:aurL('Mudar destino','Change destination'),fn:()=>{q.plan.dest=null;avFileAsk();}},{label:aurL('Cancelar','Cancel'),fn:()=>{AVF.q=null;aurSay(aurL('Ok, não guardei nada.','Ok, nothing was saved.'));}}]);
@@ -12449,7 +12495,7 @@ function avFileSave(){
     if(plan.expiry&&'expiry' in a&&!a.expiry)a.expiry=plan.expiry;
     where=avAssetLabelFull(a);openFn=()=>{switchTab(a.kind);setTimeout(()=>{try{openAssetModal(a.kind,a.id);}catch(e){}},200);};
   }else if(plan.dest.type==='entry'){
-    const v=vault.find(x=>x.id===plan.dest.id);if(!v){aurSay(aurL('Essa password já não existe.','That password no longer exists.'));return;}
+    const v=vault.find(x=>x.id===plan.dest.id);if(!v){aurSay(aurL('Essa palavra-passe já não existe.','That password no longer exists.'));return;}
     v.attachments=(Array.isArray(v.attachments)?v.attachments:[]).concat(q.files.map(f=>({id:nid(),name:f.name,type:f.type,size:f.size,data:f.data})));
     where=v.name;openFn=()=>{try{openReadMode(v.id);}catch(e){}};
   }
@@ -12615,7 +12661,7 @@ function avWifiCard(){
   if(card.parentElement!==side)side.appendChild(card);
   const en=avEn();
   card.innerHTML='<div class="av-wifi-h"><span>'+avWifiIcon(13)+' Wi-Fi</span><button data-act="openWifiManager" title="'+(en?'Manage Wi-Fi networks':'Gerir redes Wi-Fi')+'">⚙ '+(en?'Manage':'Gerir')+'</button></div>'
-   +nets.slice(0,4).map(n=>'<button class="av-wifi-n" data-act="openWifiNetQR" data-arg="'+esc(n.id)+'" title="'+(en?'Show QR code and password':'Mostrar QR code e password')+'">'+avWifiIcon(17)+'<b>'+esc(n.name||n.ssid)+'</b><i>'+(en?'Show QR ›':'Mostrar QR ›')+'</i></button>').join('')
+   +nets.slice(0,4).map(n=>'<button class="av-wifi-n" data-act="openWifiNetQR" data-arg="'+esc(n.id)+'" title="'+(en?'Show QR code and password':'Mostrar QR code e palavra-passe')+'">'+avWifiIcon(17)+'<b>'+esc(n.name||n.ssid)+'</b><i>'+(en?'Show QR ›':'Mostrar QR ›')+'</i></button>').join('')
    +(nets.length>4?'<button class="av-wifi-n" data-act="openWifiManager"><b style="font-weight:500;color:var(--text-muted)">+'+(nets.length-4)+(en?' more':' mais')+'</b></button>':'');
 }
 (function(){
@@ -12699,7 +12745,7 @@ function avNudge(html,actions,ms){
 function avTotpHas(name){try{if(typeof aurTotpLocked==='function'&&aurTotpLocked())return true;const k=aurNorm(name||'');return (typeof totp!=='undefined'?totp:[]).some(t=>{const x=aurNorm(t.issuer||t.name||'');return x&&(x.includes(k)||k.includes(x));});}catch(e){return true;}}
 function avSuggestEntry(e){
   if(!avNudgesOn()||!e||e.isWifi)return;const en=avEn(),nm='<b>'+esc(e.name)+'</b>';
-  if(typeof getPwScore==='function'&&e.pw&&getPwScore(e.pw)<2){avNudge(en?'The password for '+nm+' is weak.':'A password do '+nm+' é fraca.',[{label:en?'Make a strong one':'Gerar uma forte',fn:()=>{editEntry(e.id);setTimeout(()=>{try{openPwGen();}catch(x){}},350);}}]);return;}
+  if(typeof getPwScore==='function'&&e.pw&&getPwScore(e.pw)<2){avNudge(en?'The password for '+nm+' is weak.':'A palavra-passe do '+nm+' é fraca.',[{label:en?'Make a strong one':'Gerar uma forte',fn:()=>{editEntry(e.id);setTimeout(()=>{try{openPwGen();}catch(x){}},350);}}]);return;}
   if(!avTotpHas(e.name))avNudge(en?'Saved '+nm+'. Does this account use 2FA? Keep the code here too.':'Guardaste '+nm+'. Esta conta tem 2FA? Guarda cá também o código.',[{label:en?'Add 2FA code':'Adicionar código 2FA',fn:()=>avAddType('totp')}]);
 }
 function avSuggestDoc(d){
@@ -12746,7 +12792,7 @@ function avAliasHandle(raw){
   if(!alias||alias.length>30){return false;}
   A[alias]=target;avAliasSaveAll(A);
   const found=!!avAliasResolve(c.set[1]);
-  aurSay(aurL('🏷️ Combinado: quando disseres <b>«'+aurEsc(alias)+'»</b>, percebo <b>'+aurEsc(target)+'</b>.','🏷️ Got it: when you say <b>“'+aurEsc(alias)+'”</b>, I’ll understand <b>'+aurEsc(target)+'</b>.')+(found?'':aurL('\n<span class="a-dim">(Ainda não encontrei nada com esse nome no cofre.)</span>','\n<span class="a-dim">(I couldn’t find anything with that name in the vault yet.)</span>')),[{label:aurL('Experimentar: password do '+alias,'Try: '+alias+' password'),fn:()=>aurQuick(aurL('password do '+alias,alias+' password'))}]);
+  aurSay(aurL('🏷️ Combinado: quando disseres <b>«'+aurEsc(alias)+'»</b>, percebo <b>'+aurEsc(target)+'</b>.','🏷️ Got it: when you say <b>“'+aurEsc(alias)+'”</b>, I’ll understand <b>'+aurEsc(target)+'</b>.')+(found?'':aurL('\n<span class="a-dim">(Ainda não encontrei nada com esse nome no cofre.)</span>','\n<span class="a-dim">(I couldn’t find anything with that name in the vault yet.)</span>')),[{label:aurL('Experimentar: palavra-passe do '+alias,'Try: '+alias+' password'),fn:()=>aurQuick(aurL('palavra-passe do '+alias,alias+' password'))}]);
   return true;
 }
 function avApplyAliases(raw){
@@ -12771,9 +12817,9 @@ function avWeekSummary(){
   let h=aurL('🗓️ <b>A tua semana</b>\n','🗓️ <b>Your week</b>\n');
   h+=other.length?other.slice(0,5).map(e=>'• ⏳ '+aurEsc(e.label)+' — '+dd(e.d)).join('\n')+'\n':aurL('• Nada expira esta semana ✓\n','• Nothing expires this week ✓\n');
   if(subs.length)h+='• 🔁 '+subs.length+aurL(subs.length===1?' subscrição renova':' subscrições renovam',subs.length===1?' subscription renews':' subscriptions renew')+(tot?' · '+tot.toFixed(2).replace('.',en?'.':',')+' €':'')+'\n';
-  h+=weak?'• 🛡️ '+weak+aurL(weak===1?' password fraca ou repetida':' passwords fracas ou repetidas',weak===1?' weak or reused password':' weak or reused passwords')+'\n':aurL('• 🛡️ Passwords em ordem ✓\n','• 🛡️ Passwords look good ✓\n');
-  if(old)h+='• 🔑 '+old+aurL(old===1?' password com mais de 1 ano':' passwords com mais de 1 ano',old===1?' password older than a year':' passwords older than a year');
-  const ch=[];if(weak)ch.push({label:aurL('🛡️ Rever passwords fracas','🛡️ Fix weak passwords'),fn:()=>avCleanupStart()});if(ev.length)ch.push({label:aurL('📲 Enviar para o calendário','📲 Send to calendar'),fn:()=>avExportICS()});
+  h+=weak?'• 🛡️ '+weak+aurL(weak===1?' palavra-passe fraca ou repetida':' palavras-passe fracas ou repetidas',weak===1?' weak or reused password':' weak or reused passwords')+'\n':aurL('• 🛡️ Palavras-passe em ordem ✓\n','• 🛡️ Passwords look good ✓\n');
+  if(old)h+='• 🔑 '+old+aurL(old===1?' palavra-passe com mais de 1 ano':' palavras-passe com mais de 1 ano',old===1?' password older than a year':' passwords older than a year');
+  const ch=[];if(weak)ch.push({label:aurL('🛡️ Rever palavras-passe fracas','🛡️ Fix weak passwords'),fn:()=>avCleanupStart()});if(ev.length)ch.push({label:aurL('📲 Enviar para o calendário','📲 Send to calendar'),fn:()=>avExportICS()});
   aurSay(h.replace(/\n$/,''),ch);
 }
 (function(){
@@ -12791,32 +12837,32 @@ const AVC={q:[],i:0,newPw:null,done:0,undo:null};
 function avCleanupStart(){
   try{auroraOpen();}catch(e){}AUR.lang=aurAppLang();
   AVC.q=avWeakList().map(v=>v.id);AVC.i=0;AVC.done=0;AVC.newPw=null;AVC.undo=null;
-  if(!AVC.q.length){aurSay(aurL('🛡️ Não tens passwords fracas nem repetidas. Excelente!','🛡️ You have no weak or reused passwords. Excellent!'));return;}
-  aurSay(aurL('🛡️ Vamos rever <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', uma de cada vez. Para cada uma: eu gero uma nova, tu mudas no site e eu guardo aqui.','🛡️ Let’s review <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', one at a time. For each: I make a new one, you change it on the site, and I save it here.'));
+  if(!AVC.q.length){aurSay(aurL('🛡️ Não tens palavras-passe fracas nem repetidas. Excelente!','🛡️ You have no weak or reused passwords. Excellent!'));return;}
+  aurSay(aurL('🛡️ Vamos rever <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'palavra-passe':'palavras-passe')+', uma de cada vez. Para cada uma: eu gero uma nova, tu mudas no site e eu guardo aqui.','🛡️ Let’s review <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', one at a time. For each: I make a new one, you change it on the site, and I save it here.'));
   avCleanupStep();
 }
 function avCleanupCur(){return vault.find(v=>v.id===AVC.q[AVC.i]);}
 function avCleanupStep(){
   while(AVC.i<AVC.q.length&&!avWeakList().some(v=>v.id===AVC.q[AVC.i]))AVC.i++;
-  if(AVC.i>=AVC.q.length){aurSay(aurL('✅ Terminado! Atualizaste <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.','✅ Done! You updated <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.'));return;}
+  if(AVC.i>=AVC.q.length){aurSay(aurL('✅ Terminado! Atualizaste <b>'+AVC.done+'</b> '+(AVC.done===1?'palavra-passe':'palavras-passe')+'.','✅ Done! You updated <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.'));return;}
   const v=avCleanupCur(),V=avWeakList(),reused=(vault||[]).filter(x=>x.id!==v.id&&!x.archived&&x.pw===v.pw).map(x=>x.name);
-  const why=reused.length?aurL('repetida também em: '+reused.slice(0,3).map(aurEsc).join(', '),'also used in: '+reused.slice(0,3).map(aurEsc).join(', ')):aurL('password fraca','weak password');
+  const why=reused.length?aurL('repetida também em: '+reused.slice(0,3).map(aurEsc).join(', '),'also used in: '+reused.slice(0,3).map(aurEsc).join(', ')):aurL('palavra-passe fraca','weak password');
   aurSay('🛡️ <b>'+(AVC.i+1)+aurL(' de ',' of ')+AVC.q.length+'</b> · <b>'+aurEsc(v.name)+'</b>'+(v.user?' <span class="a-dim">('+aurEsc(v.user)+')</span>':'')+'\n'+why,
-    [{label:aurL('🔑 Gerar nova e copiar','🔑 Make a new one & copy'),fn:()=>avCleanupGen()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('⏹ Parar','⏹ Stop'),fn:()=>aurSay(aurL('Ok, parei. Continuas quando quiseres: «rever passwords fracas».','Ok, stopped. Continue anytime: “fix weak passwords”.'))}]);
+    [{label:aurL('🔑 Gerar nova e copiar','🔑 Make a new one & copy'),fn:()=>avCleanupGen()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('⏹ Parar','⏹ Stop'),fn:()=>aurSay(aurL('Ok, parei. Continuas quando quiseres: «rever palavras-passe fracas».','Ok, stopped. Continue anytime: “fix weak passwords”.'))}]);
 }
 function avCleanupGen(){
   const v=avCleanupCur();if(!v)return avCleanupStep();
-  AVC.newPw=aurGenPw(20);try{copyText(AVC.newPw,aurL('Password nova copiada','New password copied'));}catch(e){}
+  AVC.newPw=aurGenPw(20);try{copyText(AVC.newPw,aurL('Palavra-passe nova copiada','New password copied'));}catch(e){}
   const ch=[];
   if(v.url)ch.push({label:aurL('🌐 Abrir o site','🌐 Open the site'),fn:()=>{let u=String(v.url).trim();if(!/^https?:\/\//i.test(u))u='https://'+u;try{window.open(u,'_blank','noopener');}catch(e){}}});
   ch.push({label:aurL('✓ Já mudei — guardar','✓ Changed it — save'),fn:()=>avCleanupSave()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.newPw=null;AVC.i++;avCleanupStep();}});
-  aurSay(aurL('📋 Copiei uma password nova (20 caracteres).\n1) Abre o site e muda lá a password — cola esta.\n2) Volta aqui e toca em «Já mudei — guardar».','📋 I copied a new password (20 characters).\n1) Open the site and change the password there — paste this one.\n2) Come back and tap “Changed it — save”.'),ch);
+  aurSay(aurL('📋 Copiei uma palavra-passe nova (20 caracteres).\n1) Abre o site e muda lá a palavra-passe — cola esta.\n2) Volta aqui e toca em «Já mudei — guardar».','📋 I copied a new password (20 characters).\n1) Open the site and change the password there — paste this one.\n2) Come back and tap “Changed it — save”.'),ch);
 }
 function avCleanupSave(){
   const v=avCleanupCur();if(!v||!AVC.newPw)return avCleanupStep();
   AVC.undo={id:v.id,pw:v.pw,at:v.pwUpdated};v.pw=AVC.newPw;v.pwUpdated=Date.now();AVC.newPw=null;AVC.done++;
   try{logActivity('edit',v.name,'🛡️');}catch(e){}markUnsaved();try{renderAll();}catch(e){}
-  aurSay(aurL('✓ Guardado: <b>'+aurEsc(v.name)+'</b> tem agora uma password forte.','✓ Saved: <b>'+aurEsc(v.name)+'</b> now has a strong password.'),[{label:aurL('Próxima →','Next →'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('↶ Desfazer','↶ Undo'),fn:()=>{const u=AVC.undo,x=u&&vault.find(y=>y.id===u.id);if(x){x.pw=u.pw;x.pwUpdated=u.at;AVC.done=Math.max(0,AVC.done-1);markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('↶ Voltei a pôr a password anterior do <b>'+aurEsc(x.name)+'</b>.','↶ Restored the previous password for <b>'+aurEsc(x.name)+'</b>.'),[{label:aurL('Continuar','Continue'),fn:()=>avCleanupStep()}]);}}}]);
+  aurSay(aurL('✓ Guardado: <b>'+aurEsc(v.name)+'</b> tem agora uma palavra-passe forte.','✓ Saved: <b>'+aurEsc(v.name)+'</b> now has a strong password.'),[{label:aurL('Próxima →','Next →'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('↶ Desfazer','↶ Undo'),fn:()=>{const u=AVC.undo,x=u&&vault.find(y=>y.id===u.id);if(x){x.pw=u.pw;x.pwUpdated=u.at;AVC.done=Math.max(0,AVC.done-1);markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('↶ Voltei a pôr a palavra-passe anterior do <b>'+aurEsc(x.name)+'</b>.','↶ Restored the previous password for <b>'+aurEsc(x.name)+'</b>.'),[{label:aurL('Continuar','Continue'),fn:()=>avCleanupStep()}]);}}}]);
 }
 
 /* ── ligação à Aurora: alcunhas, resumo semanal, limpeza, calendário ── */
@@ -13071,7 +13117,7 @@ window.addEventListener('popstate',()=>{
 
 
 /* ══ v9.84 — ⚙ MOSTRAR / ESCONDER ABAS (esconder ≠ apagar · a Aurora vê tudo) ══ */
-const AV_GROUPS=[['dashboard','📊',['Dashboard','Dashboard'],['sempre visível','always visible']],['cofre','🔐',['Cofre','Vault'],['passwords e 2FA','passwords and 2FA']],['cards','💳',['Cartões','Cards'],['bancários e de loja','bank and store']],['docs','📁',['Documentos','Documents'],['documentos, notas, info','documents, notes, info']],['bens','🏠',['Bens','Assets'],['garantias, veículos, datas','warranties, vehicles, dates']],['archive','📦',['Arquivo','Archive'],['arquivo e reciclagem','archive and trash']]];
+const AV_GROUPS=[['dashboard','📊',['Dashboard','Dashboard'],['sempre visível','always visible']],['cofre','🔐',['Cofre','Vault'],['palavras-passe e 2FA','passwords and 2FA']],['cards','💳',['Cartões','Cards'],['bancários e de loja','bank and store']],['docs','📁',['Documentos','Documents'],['documentos, notas, info','documents, notes, info']],['bens','🏠',['Bens','Assets'],['garantias, veículos, datas','warranties, vehicles, dates']],['archive','📦',['Arquivo','Archive'],['arquivo e reciclagem','archive and trash']]];
 function avHiddenTabs(){try{const a=JSON.parse(localStorage.getItem('av_hidden_tabs')||'[]');return Array.isArray(a)?a.filter(g=>g!=='dashboard'&&TAB_GROUPS[g]):[];}catch(e){return [];}}
 function avHideLock(){try{return localStorage.getItem('av_hide_lock')!=='0';}catch(e){return true;}}
 function avTabHidden(tab){if(!tab)return false;try{return avHiddenTabs().includes(groupOfTab(tab));}catch(e){return false;}}
@@ -13565,9 +13611,9 @@ function avAlertsModel(){
   try{const A=vault.filter(e=>!e.archived&&e.pw),weak=A.filter(e=>getPwScore(e.pw)<2),common=A.filter(e=>isCommonPassword(e.pw)),map={};A.forEach(e=>{map[e.pw]=(map[e.pw]||0)+1;});const dups=A.filter(e=>map[e.pw]>1);
     const all=new Map();[...weak,...common,...dups].forEach(e=>all.set(e.id,e));
     if(all.size){const chips=[];if(weak.length)chips.push(weak.length+(en?' weak':(weak.length===1?' fraca':' fracas')));if(common.length)chips.push(common.length+(en?' very common':(common.length===1?' muito comum':' muito comuns')));if(dups.length)chips.push(dups.length+(en?' reused':(dups.length===1?' repetida':' repetidas')));
-      out.push({k:'rev:'+all.size,sev:2,n:99,ic:'🛡️',t:'<b>'+all.size+'</b> '+(en?(all.size===1?'password to review':'passwords to review'):(all.size===1?'password a rever':'passwords a rever')),s:names([...all.values()]),chips,go:()=>avCleanupStart()});}
+      out.push({k:'rev:'+all.size,sev:2,n:99,ic:'🛡️',t:'<b>'+all.size+'</b> '+(en?(all.size===1?'password to review':'passwords to review'):(all.size===1?'palavra-passe a rever':'palavras-passe a rever')),s:names([...all.values()]),chips,go:()=>avCleanupStart()});}
     const old=A.filter(e=>e.pwUpdated&&Date.now()-e.pwUpdated>365*864e5);
-    if(old.length)out.push({k:'old:'+old.length,sev:1,n:99,ic:'⏳',t:'<b>'+old.length+'</b> '+(en?(old.length===1?'password over 1 year old':'passwords over 1 year old'):(old.length===1?'password com mais de 1 ano':'passwords com mais de 1 ano')),s:names(old),go:()=>openHealthCheck()});}catch(e){}
+    if(old.length)out.push({k:'old:'+old.length,sev:1,n:99,ic:'⏳',t:'<b>'+old.length+'</b> '+(en?(old.length===1?'password over 1 year old':'passwords over 1 year old'):(old.length===1?'palavra-passe com mais de 1 ano':'palavras-passe com mais de 1 ano')),s:names(old),go:()=>openHealthCheck()});}catch(e){}
   try{const de=findDuplicateEntries();if(de.length)out.push({k:'dupe:'+de.length,sev:1,n:99,ic:'👥',t:'<b>'+de.length+'</b> '+(en?(de.length===1?'duplicated entry':'duplicated entries'):(de.length===1?'entrada duplicada':'entradas duplicadas')),s:de.map(g=>g.name).slice(0,3).join(', '),go:()=>openDedupeModal()});}catch(e){}
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
   out.forEach(a=>{a.k=a.k.replace(/['"\\<>]/g,'');});
@@ -14023,9 +14069,9 @@ function aurcGenSave(raw){
   if(V.length===1||(V.length&&F.confident&&F.best.type==='vault')){
     const v=V[0].obj;
     AUR.pending={ok:()=>aurSetPw(v,pw)};
-    return aurSay(aurL('🔐 Gerei uma password forte com '+len+' caracteres para <b>','🔐 I generated a strong '+len+'-character password for <b>')+aurEsc(v.name)+aurL('</b>. Substituo a atual? (a antiga fica no histórico)','</b>. Replace the current one? (the old one stays in the history)'),aurConfirmChips());
+    return aurSay(aurL('🔐 Gerei uma palavra-passe forte com '+len+' caracteres para <b>','🔐 I generated a strong '+len+'-character password for <b>')+aurEsc(v.name)+aurL('</b>. Substituo a atual? (a antiga fica no histórico)','</b>. Replace the current one? (the old one stays in the history)'),aurConfirmChips());
   }
-  if(V.length>1)return aurChoose(V,F,aurL('Em que conta guardo a password nova?','Which account should get the new password?'),e=>{AUR.pending={ok:()=>aurSetPw(e.obj,pw)};return aurSay(aurL('Substituo a password de <b>','Replace the password for <b>')+aurEsc(e.name)+'</b>?',aurConfirmChips());});
+  if(V.length>1)return aurChoose(V,F,aurL('Em que conta guardo a palavra-passe nova?','Which account should get the new password?'),e=>{AUR.pending={ok:()=>aurSetPw(e.obj,pw)};return aurSay(aurL('Substituo a palavra-passe de <b>','Replace the password for <b>')+aurEsc(e.name)+'</b>?',aurConfirmChips());});
   return aurConfirmAdd({name:aurCap(raw.replace(/^[\s\S]*\s(?:no|na|em|para|in|on|for|to)\s+/i,'').replace(/[?.!]+$/,'').trim()),user:'',pw});
 }
 
@@ -14134,9 +14180,9 @@ function aurInsights(all){
   // 5) passwords repetidas e fracas
   const map={};V.forEach(v=>{(map[v.pw]=map[v.pw]||[]).push(v);});
   const dup=Object.values(map).filter(g=>g.length>1),nd=dup.reduce((s,g)=>s+g.length,0);
-  if(nd)out.push({id:'dup:'+nd,sev:2,icon:'🔁',text:aurL('<b>'+nd+' contas</b> partilham a mesma password (','<b>'+nd+' accounts</b> share a password (')+dup[0].slice(0,3).map(v=>aurEsc(v.name)).join(', ')+(nd>3?'…':'')+')',chips:[{label:aurL('Corrigir','Fix'),fn:()=>aurQuick(aurL('quais passwords estão repetidas','which passwords are reused'))}]});
+  if(nd)out.push({id:'dup:'+nd,sev:2,icon:'🔁',text:aurL('<b>'+nd+' contas</b> partilham a mesma palavra-passe (','<b>'+nd+' accounts</b> share a password (')+dup[0].slice(0,3).map(v=>aurEsc(v.name)).join(', ')+(nd>3?'…':'')+')',chips:[{label:aurL('Corrigir','Fix'),fn:()=>aurQuick(aurL('quais palavras-passe estão repetidas','which passwords are reused'))}]});
   const weak=typeof getPwScore==='function'?V.filter(v=>getPwScore(v.pw)<2):[];
-  if(weak.length)out.push({id:'weak:'+weak.length,sev:1,icon:'⚠️',text:aurL('<b>'+weak.length+'</b> '+(weak.length===1?'password fraca':'passwords fracas'),'<b>'+weak.length+'</b> weak '+(weak.length===1?'password':'passwords')),chips:[{label:aurL('Ver','View'),fn:()=>aurQuick(aurL('tenho passwords fracas','any weak passwords'))}]});
+  if(weak.length)out.push({id:'weak:'+weak.length,sev:1,icon:'⚠️',text:aurL('<b>'+weak.length+'</b> '+(weak.length===1?'palavra-passe fraca':'palavras-passe fracas'),'<b>'+weak.length+'</b> weak '+(weak.length===1?'password':'passwords')),chips:[{label:aurL('Ver','View'),fn:()=>aurQuick(aurL('tenho palavras-passe fracas','any weak passwords'))}]});
   // 6) documentos por ler
   const unread=docs.filter(d=>d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));
   if(unread.length)out.push({id:'unread:'+unread.length,sev:1,icon:'📑',text:aurL('Tens <b>'+unread.length+'</b> '+(unread.length===1?'documento que ainda não li':'documentos que ainda não li'),'<b>'+unread.length+'</b> '+(unread.length===1?'document I haven’t read yet':'documents I haven’t read yet')),chips:[{label:aurL('Lê agora','Read now'),fn:()=>aurQuick(aurL('lê os meus documentos','read my documents'))}]});
@@ -14210,9 +14256,9 @@ function aurDateTxt(v){const d=/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(Strin
 /* ── conversa ── */
 const AUR_TALK=[
   [/^(como estas|como vai|tudo bem|esta tudo bem|how are you|how s it going)$/,()=>aurL('Estou ótima, obrigada! 😊 E o teu cofre também está bem guardado. Em que te posso ajudar?','I’m great, thanks! 😊 Your vault is safe and sound too. How can I help?')],
-  [/^(quem es|quem es tu|o que es|o que es tu|como te chamas|who are you|what are you|what s your name)$/,()=>aurL('Sou a <b>Aurora</b> ✨, a assistente do teu cofre. Encontro passwords, códigos, documentos e cartões, leio faturas, aviso-te do que expira — tudo no teu dispositivo, sem internet.','I’m <b>Aurora</b> ✨, your vault assistant. I find passwords, codes, documents and cards, read bills and warn you about what expires — all on your device, offline.')],
+  [/^(quem es|quem es tu|o que es|o que es tu|como te chamas|who are you|what are you|what s your name)$/,()=>aurL('Sou a <b>Aurora</b> ✨, a assistente do teu cofre. Encontro palavras-passe, códigos, documentos e cartões, leio faturas, aviso-te do que expira — tudo no teu dispositivo, sem internet.','I’m <b>Aurora</b> ✨, your vault assistant. I find passwords, codes, documents and cards, read bills and warn you about what expires — all on your device, offline.')],
   [/^(es (fixe|linda|top|incrivel|a maior|brutal|otima|espetacular)|gosto de ti|adoro-te|adoro te|you re (great|awesome|the best)|i love you|good job|bom trabalho|boa)$/,()=>aurL('Obrigada! 🥰 Estou aqui sempre que precisares.','Thank you! 🥰 I’m here whenever you need me.')],
-  [/^(nao percebi|nao entendi|nao sei|estou perdido|estou perdida|nao sei o que fazer|i m lost|i don t understand|i dont understand)$/,()=>aurL('Sem problema! Diz-me por palavras tuas o que precisas — por exemplo «qual a password do gmail», «o que expira este mês» ou «quanto paguei de luz». Ou escolhe:','No problem! Tell me in your own words — e.g. “what’s my gmail password”, “what expires this month”. Or pick one:'),true],
+  [/^(nao percebi|nao entendi|nao sei|estou perdido|estou perdida|nao sei o que fazer|i m lost|i don t understand|i dont understand)$/,()=>aurL('Sem problema! Diz-me por palavras tuas o que precisas — por exemplo «qual a palavra-passe do gmail», «o que expira este mês» ou «quanto paguei de luz». Ou escolhe:','No problem! Tell me in your own words — e.g. “what’s my gmail password”, “what expires this month”. Or pick one:'),true],
   [/^(adeus|ate logo|ate ja|tchau|xau|bye|goodbye|see you)$/,()=>aurL('Até já! ✨','See you! ✨')],
 ];
 aurPre('conversa.social',200,F=>{
@@ -14224,11 +14270,11 @@ aurPre('conversa.social',200,F=>{
 /* ── «como faço…» e «é seguro?» ── */
 const AUR_HOWTO=[
   [/\b(importa|importo|importar|import|passar|trazer|migrar)\b.*\b(chrome|google|firefox|edge|safari|bitwarden|lastpass|1password|dashlane|csv|passwords?|contas)\b|\b(chrome|lastpass|bitwarden|1password)\b.*\b(importa|importar|passar)\b/,
-    ()=>aurL('📥 Para trazer passwords de outro sítio: exporta-as em <b>CSV</b> (no Chrome: Definições → Passwords → Exportar) e depois abre <b>Definições → Dados → Importar</b>. Aceito Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password e Dashlane. Apaga o CSV no fim — está em claro.','📥 To bring passwords over: export them as <b>CSV</b> (Chrome: Settings → Passwords → Export), then open <b>Settings → Data → Import</b>. I accept Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password and Dashlane. Delete the CSV afterwards — it isn’t encrypted.'),
+    ()=>aurL('📥 Para trazer palavras-passe de outro sítio: exporta-as em <b>CSV</b> (no Chrome: Definições → Palavras-passe → Exportar) e depois abre <b>Definições → Dados → Importar</b>. Aceito Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password e Dashlane. Apaga o CSV no fim — está em claro.','📥 To bring passwords over: export them as <b>CSV</b> (Chrome: Settings → Passwords → Export), then open <b>Settings → Data → Import</b>. I accept Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password and Dashlane. Delete the CSV afterwards — it isn’t encrypted.'),
     ()=>[{label:aurL('Abrir importação','Open import'),fn:()=>aurSettings('dados')}]],
-  [/\b(exporta|exporto|exportar|export)\b/,()=>aurL('📤 Posso exportar para <b>PDF</b> (para imprimir e guardar num sítio seguro) ou <b>CSV</b> (para outro gestor). Cuidado: o ficheiro fica sem encriptação.','📤 I can export to <b>PDF</b> (to print and keep somewhere safe) or <b>CSV</b> (for another manager). Careful: the file isn’t encrypted.'),()=>[{label:aurL('Exportar','Export'),fn:()=>aurQuick(aurL('exporta as passwords','export passwords'))}]],
+  [/\b(exporta|exporto|exportar|export)\b/,()=>aurL('📤 Posso exportar para <b>PDF</b> (para imprimir e guardar num sítio seguro) ou <b>CSV</b> (para outro gestor). Cuidado: o ficheiro fica sem encriptação.','📤 I can export to <b>PDF</b> (to print and keep somewhere safe) or <b>CSV</b> (for another manager). Careful: the file isn’t encrypted.'),()=>[{label:aurL('Exportar','Export'),fn:()=>aurQuick(aurL('exporta as palavras-passe','export passwords'))}]],
   [/\b2fa\b/,()=>aurL('🔐 O <b>2FA</b> é um segundo código que muda a cada 30 s. Para o adicionar: no site, ativa a verificação em 2 passos e escolhe «app de autenticação»; depois toca em ＋ → 2FA e lê o QR (ou cola a chave). A partir daí peço-te só «código do …».','🔐 <b>2FA</b> is a second code that changes every 30 s. To add one: on the website turn on 2-step verification and choose “authenticator app”; then tap ＋ → 2FA and scan the QR (or paste the key). Then just ask me “code for …”.'),()=>[{label:aurL('Adicionar 2FA','Add 2FA'),fn:()=>aurQuick(aurL('adiciona um código 2fa','add a 2fa code'))}]],
-  [/\b(wifi|wi fi|rede)\b/,()=>aurL('📶 Para partilhar o Wi-Fi mostro um <b>QR</b> — a outra pessoa aponta a câmara e liga-se sem escrever a password.','📶 To share Wi-Fi I show a <b>QR code</b> — the other person points their camera and connects without typing.'),()=>[{label:aurL('Mostrar QR','Show QR'),fn:()=>aurQuick(aurL('partilha o wifi','share wifi'))}]],
+  [/\b(wifi|wi fi|rede)\b/,()=>aurL('📶 Para partilhar o Wi-Fi mostro um <b>QR</b> — a outra pessoa aponta a câmara e liga-se sem escrever a palavra-passe.','📶 To share Wi-Fi I show a <b>QR code</b> — the other person points their camera and connects without typing.'),()=>[{label:aurL('Mostrar QR','Show QR'),fn:()=>aurQuick(aurL('partilha o wifi','share wifi'))}]],
   [/\b(backup|copia|copias|guardar o cofre|nao perder|perder os dados|recuperar o cofre)\b/,()=>aurL('💾 O cofre grava sozinho neste dispositivo. Para não perderes nada: liga o <b>Google Drive</b> (Definições → Dados) ou faz <b>cópias de segurança</b> — ficam encriptadas.','💾 The vault saves itself on this device. To never lose it: connect <b>Google Drive</b> (Settings → Data) or make <b>backups</b> — they stay encrypted.'),()=>[{label:aurL('Fazer cópia agora','Back up now'),fn:()=>aurQuick(aurL('faz uma cópia de segurança','back up'))},{label:aurL('Definições → Dados','Settings → Data'),fn:()=>aurSettings('dados')}]],
   [/\b(biometria|impressao digital|pin|desbloque\w*|entrar mais rapido)\b/,()=>aurL('👆 Em <b>Definições → Segurança</b> ativas o PIN e a impressão digital / Face ID para abrir o cofre num toque.','👆 In <b>Settings → Security</b> you can turn on a PIN and fingerprint / Face ID to open the vault with one tap.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
   [/\b(passmestra|mestra)\b/,()=>aurL('🔑 A palavra-passe mestra muda-se em <b>Definições → Segurança</b>. Guarda-a bem — sem ela ninguém (nem eu) consegue abrir o cofre.','🔑 Change the master password in <b>Settings → Security</b>. Keep it safe — without it nobody (not even me) can open the vault.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
@@ -14236,7 +14282,7 @@ const AUR_HOWTO=[
   [/\b(heranca)\b/,()=>aurL('🕊️ A <b>herança digital</b> prepara um kit para alguém de confiança aceder ao cofre se te acontecer algo.','🕊️ <b>Digital legacy</b> prepares a kit so someone you trust can access the vault if something happens to you.'),()=>[{label:aurL('Abrir herança','Open legacy'),fn:()=>aurSettings('heranca')}]],
   [/\b(tema|temas|cor|cores|aspeto)\b/,()=>aurL('🎨 Diz-me «temas escuros», «temas claros» ou o nome de um tema («aplica o oceano»).','🎨 Say “dark themes”, “light themes” or a theme name (“apply ocean”).'),()=>[{label:aurL('Ver temas','See themes'),fn:()=>aurQuick(aurL('temas','themes'))}]],
   [/\b(apag\w*|recuper\w*|reciclagem|lixo|arquiv\w*)\b/,()=>aurL('🗑️ O que apagas vai para a <b>Reciclagem</b> — dá para recuperar («recupera o gmail»). O <b>Arquivo</b> guarda o que já não usas sem apagar.','🗑️ What you delete goes to the <b>Trash</b> — you can restore it (“restore gmail”). The <b>Archive</b> keeps what you no longer use without deleting it.'),()=>[{label:aurL('Abrir Reciclagem','Open Trash'),fn:()=>aurGoTab('trash')}]],
-  [/\b(password|passwords|conta|contas|acesso|acessos|entrada)\b/,()=>aurL('🔑 Toca em ＋ (canto superior) → Password, ou diz-me, por exemplo: «adiciona a netflix com user eu@mail.pt e password …» — se não disseres a password, gero uma forte.','🔑 Tap ＋ (top corner) → Password, or tell me e.g. “add netflix with user me@mail.com and password …” — if you don’t give one, I generate a strong password.'),()=>[{label:aurL('Adicionar agora','Add now'),fn:()=>{if(typeof openModal==='function'){aurClose();openModal();}}}]],
+  [/\b(password|passwords|conta|contas|acesso|acessos|entrada)\b/,()=>aurL('🔑 Toca em ＋ (canto superior) → Palavra-passe, ou diz-me, por exemplo: «adiciona a netflix com user eu@mail.pt e palavra-passe …» — se não disseres a palavra-passe, gero uma forte.','🔑 Tap ＋ (top corner) → Password, or tell me e.g. “add netflix with user me@mail.com and password …” — if you don’t give one, I generate a strong password.'),()=>[{label:aurL('Adicionar agora','Add now'),fn:()=>{if(typeof openModal==='function'){aurClose();openModal();}}}]],
 ];
 const AUR_SAFE=/\b(cofre|dados|app|aplicacao|isto|vault|data)\b.*\b(seguros?|seguras?|protegid\w*|encriptad\w*|safe|secure)\b|\b(onde ficam|onde estao|onde sao guardad\w*|quem (ve|pode ver|tem acesso)|where (is|are) my (data|passwords)|who can see)\b|\b(e seguro|is it safe|is this safe)\b/;
 aurPre('ajuda.comoFazer',210,F=>{
@@ -14244,7 +14290,7 @@ aurPre('ajuda.comoFazer',210,F=>{
   if(AUR_SAFE.test(n)&&!F.cands.some(e=>e.score>=0.5)){
     const sc=typeof calcSecurityScore==='function'?calcSecurityScore():null;
     const yes=!/\b(onde|quem|where|who)\b/.test(n);
-    return aurSay(aurL('🛡️ '+(yes?'Sim. ':'')+'O teu cofre é encriptado com <b>AES-256</b> e uma chave tirada da tua palavra-passe mestra (<b>600 000</b> iterações PBKDF2). Tudo fica <b>no teu dispositivo</b> (e no teu Drive, se o ligares) — encriptado; eu trabalho offline e nada é enviado para servidores. Nem eu vejo a tua palavra-passe mestra.','🛡️ '+(yes?'Yes. ':'')+'Your vault is encrypted with <b>AES-256</b> and a key derived from your master password (<b>600,000</b> PBKDF2 iterations). Everything stays <b>on your device</b> (and your Drive, if connected) — encrypted; I work offline and nothing is sent to servers. Not even I can see your master password.')+(sc!=null?aurL('\nPontuação das tuas passwords: <b>'+sc+'/100</b>.','\nYour password score: <b>'+sc+'/100</b>.'):''),[{label:aurL('Ver segurança','Check security'),fn:()=>aurQuick(aurL('tenho passwords fracas','any weak passwords'))}]);
+    return aurSay(aurL('🛡️ '+(yes?'Sim. ':'')+'O teu cofre é encriptado com <b>AES-256</b> e uma chave tirada da tua palavra-passe mestra (<b>600 000</b> iterações PBKDF2). Tudo fica <b>no teu dispositivo</b> (e no teu Drive, se o ligares) — encriptado; eu trabalho offline e nada é enviado para servidores. Nem eu vejo a tua palavra-passe mestra.','🛡️ '+(yes?'Yes. ':'')+'Your vault is encrypted with <b>AES-256</b> and a key derived from your master password (<b>600,000</b> PBKDF2 iterations). Everything stays <b>on your device</b> (and your Drive, if connected) — encrypted; I work offline and nothing is sent to servers. Not even I can see your master password.')+(sc!=null?aurL('\nPontuação das tuas palavras-passe: <b>'+sc+'/100</b>.','\nYour password score: <b>'+sc+'/100</b>.'):''),[{label:aurL('Ver segurança','Check security'),fn:()=>aurQuick(aurL('tenho palavras-passe fracas','any weak passwords'))}]);
   }
   if(!/^(como|how (do|can|to)|how i|de que forma|onde (e que )?(posso|consigo)|e possivel|consigo|posso|da para|can i|como e que)\b/.test(n))return AUR_PASS;
   if(/\b(entro|entrar|login|acedo)\b/.test(n)&&F.cands.some(e=>e.type==='vault'&&e.score>=0.5))return AUR_PASS;   // «como entro no gmail» = mostra o gmail
@@ -14264,7 +14310,7 @@ aurPre('password.gerarAuditar',220,F=>{
   if(!hasEnt&&wantNew&&!aurHas(F,'D_WIFI')&&!F.cands.some(e=>e.score>=0.5)&&!/\s(para|pra|no|na|do|da|de|dos|das|for|to|of)\s+(?!decorar)\S/.test(n.slice(n.indexOf('password')).replace(/\bcom \d+.*$/,''))&&!/@/.test(F.raw)){
     const len=+((n.match(/\b(\d{1,2})\s*(letras|caracteres|carateres|digitos|chars?|characters|letters)?\b/)||[])[1]||0);
     const mem=/\b(decorar|memoravel|facil|faceis|memorable|easy)\b/.test(n);
-    return aurHandle((mem?aurL('gera uma password fácil de decorar','generate a memorable password'):aurL('gera uma password forte','generate a strong password'))+(len?aurL(' com '+len+' caracteres',' with '+len+' characters'):''));
+    return aurHandle((mem?aurL('gera uma palavra-passe fácil de decorar','generate a memorable password'):aurL('gera uma palavra-passe forte','generate a strong password'))+(len?aurL(' com '+len+' caracteres',' with '+len+' characters'):''));
   }
   return AUR_PASS;
 });
@@ -14522,8 +14568,8 @@ aurPre('historico',340,F=>{
   const n=F.n;
   if(/\b(ultima|ultimas|last)\b.*\bpassword\b.*\b(mudei|mudaste|alterei|trocei|troquei|changed|updated)\b|\bpassword\b.*\b(mudada|alterada|changed)\b.*\b(recente|ultima|last)\b/.test(n)){
     const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>v.pwUpdated).sort((a,b)=>b.pwUpdated-a.pwUpdated);
-    if(!V.length)return aurSay(aurL('Ainda não mudaste nenhuma password por aqui.','You haven’t changed any password here yet.'));
-    return aurSay(aurL('🔑 A última password que mudaste foi a de <b>','🔑 The last password you changed was <b>')+aurEsc(V[0].name)+'</b> ('+(typeof timeAgo==='function'?timeAgo(V[0].pwUpdated):aurDate(V[0].pwUpdated))+').'+(V.length>1?'\n'+V.slice(1,5).map(v=>'• '+aurEsc(v.name)+' — '+(typeof timeAgo==='function'?timeAgo(v.pwUpdated):aurDate(v.pwUpdated))).join('\n'):''));
+    if(!V.length)return aurSay(aurL('Ainda não mudaste nenhuma palavra-passe por aqui.','You haven’t changed any password here yet.'));
+    return aurSay(aurL('🔑 A última palavra-passe que mudaste foi a de <b>','🔑 The last password you changed was <b>')+aurEsc(V[0].name)+'</b> ('+(typeof timeAgo==='function'?timeAgo(V[0].pwUpdated):aurDate(V[0].pwUpdated))+').'+(V.length>1?'\n'+V.slice(1,5).map(v=>'• '+aurEsc(v.name)+' — '+(typeof timeAgo==='function'?timeAgo(v.pwUpdated):aurDate(v.pwUpdated))).join('\n'):''));
   }
   if(/\b(o que (mudei|alterei|fiz|adicionei|apaguei)|historico|atividade|atividades|ultimas alteracoes|alteracoes recentes|what did i (change|do)|recent (changes|activity)|activity|history)\b/.test(n)&&!F.cands.some(e=>e.score>=0.5)){
     const L=aurA(typeof activityLog!=='undefined'?activityLog:[]);
@@ -14713,7 +14759,7 @@ aurPre('memoria',400,F=>{
     if(!e)return aurSay(aurL('Não encontrei «'+aurEsc(nk[2])+'» no cofre para lhe dar essa alcunha.','I couldn’t find “'+aurEsc(nk[2])+'” in your vault to nickname.'));
     const key=aurMemKey(aurFrame(nk[1]))||aurNorm(nk[1]);
     aurMemSet(key,e,'nick');
-    return aurSay(aurL('👍 Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «password do '+aurEsc(key)+'».','👍 Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
+    return aurSay(aurL('👍 Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «palavra-passe do '+aurEsc(key)+'».','👍 Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
   }
   // correções: «não, eu queria a revolut», «não, era o netflix», «no, i meant revolut»
   const cm=n.match(/^(?:nao|nope|no|errado|wrong|enganaste te)\s+(?:(?:eu\s+)?(?:queria|quis|quero|referia me a|refiro me a|pedi|disse|era|e|i meant|i wanted|meant)\s+)?(?:o |a |os |as |do |da |the )?(.+)$/);
@@ -14854,7 +14900,7 @@ function aurCleanIssues(){
 }
 function aurCleanStart(){
   AURL.q=aurCleanIssues();AURL.i=0;AURL.fixed=0;
-  if(!AURL.q.length)return aurSay(aurL('✨ O teu cofre está arrumado — não encontrei duplicados, entradas sem password, cartões ou documentos expirados, notas vazias nem passwords fracas.','✨ Your vault is tidy — no duplicates, empty entries, expired cards or documents, empty notes or weak passwords.'));
+  if(!AURL.q.length)return aurSay(aurL('✨ O teu cofre está arrumado — não encontrei duplicados, entradas sem palavra-passe, cartões ou documentos expirados, notas vazias nem palavras-passe fracas.','✨ Your vault is tidy — no duplicates, empty entries, expired cards or documents, empty notes or weak passwords.'));
   aurSay(aurL('🧹 Encontrei <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'coisa':'coisas')+' para arrumar. Vamos uma a uma — podes saltar ou parar quando quiseres.','🧹 I found <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'thing':'things')+' to tidy. One at a time — skip or stop whenever you like.'));
   return aurCleanStep();
 }
@@ -14868,8 +14914,8 @@ function aurCleanStep(){
     case 'dup':{const G=it.G,keep=G.slice().sort((a,b)=>(b.pwUpdated||b.updatedAt||b.createdAt||0)-(a.pwUpdated||a.updatedAt||a.createdAt||0))[0];
       return aurSay(hd+aurL('<b>'+aurEsc(keep.name)+'</b> está repetida '+G.length+' vezes (mesmo utilizador). Fico com a mais recente e mando as outras para a reciclagem?','<b>'+aurEsc(keep.name)+'</b> appears '+G.length+' times (same username). Keep the newest and move the others to the trash?'),
         [{label:aurL('Sim, limpar','Yes, clean up'),fn:()=>{G.filter(e=>e!==keep).forEach(e=>{trash.unshift({type:'vault',data:e,deletedAt:Date.now()});vault=vault.filter(v=>v!==e);aurLog('delete',e.name,'🗑️');});return done(aurL('✓ Fiquei com uma só <b>'+aurEsc(keep.name)+'</b>.','✓ Kept a single <b>'+aurEsc(keep.name)+'</b>.'));}},skip,stop]);}
-    case 'nopw':{const v=it.v;return aurSay(hd+aurL('<b>'+aurEsc(v.name)+'</b> não tem password guardada.','<b>'+aurEsc(v.name)+'</b> has no password saved.'),
-        [{label:aurL('Gerar uma forte','Generate a strong one'),fn:()=>{v.pw=aurGenPw(20);v.pwUpdated=Date.now();return done(aurL('✓ Pus uma password forte em <b>'+aurEsc(v.name)+'</b> — muda-a também no site.','✓ Set a strong password on <b>'+aurEsc(v.name)+'</b> — change it on the site too.'));}},
+    case 'nopw':{const v=it.v;return aurSay(hd+aurL('<b>'+aurEsc(v.name)+'</b> não tem palavra-passe guardada.','<b>'+aurEsc(v.name)+'</b> has no password saved.'),
+        [{label:aurL('Gerar uma forte','Generate a strong one'),fn:()=>{v.pw=aurGenPw(20);v.pwUpdated=Date.now();return done(aurL('✓ Pus uma palavra-passe forte em <b>'+aurEsc(v.name)+'</b> — muda-a também no site.','✓ Set a strong password on <b>'+aurEsc(v.name)+'</b> — change it on the site too.'));}},
          {label:aurL('Apagar entrada','Delete entry'),fn:()=>{trash.unshift({type:'vault',data:v,deletedAt:Date.now()});vault=vault.filter(x=>x!==v);return done(aurL('🗑️ Apaguei <b>'+aurEsc(v.name)+'</b>.','🗑️ Deleted <b>'+aurEsc(v.name)+'</b>.'));}},skip,stop]);}
     case 'card':{const c=it.c;return aurSay(hd+aurL('O cartão <b>'+aurEsc(c.name||c.bank)+'</b> expirou ('+aurEsc(c.expiry)+').','The <b>'+aurEsc(c.name||c.bank)+'</b> card expired ('+aurEsc(c.expiry)+').'),
         [{label:aurL('Arquivar','Archive'),fn:()=>{c.archived=true;return done(aurL('📦 Arquivei o cartão <b>'+aurEsc(c.name||c.bank)+'</b>.','📦 Archived the <b>'+aurEsc(c.name||c.bank)+'</b> card.'));}},skip,stop]);}
@@ -14879,7 +14925,7 @@ function aurCleanStep(){
     case 'note':{const x=it.x;return aurSay(hd+aurL('Tens uma nota vazia.','You have an empty note.'),[{label:aurL('Apagar','Delete'),fn:()=>{trash.unshift({type:'note',data:x,deletedAt:Date.now()});notes=notes.filter(o=>o!==x);return done(aurL('🗑️ Apaguei a nota vazia.','🗑️ Deleted the empty note.'));}},skip,stop]);}
     case 'unread':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'documento que ainda não li':'documentos que ainda não li')+' — lendo-os consigo responder sobre eles e avisar-te de prazos.','You have <b>'+it.n+'</b> unread '+(it.n===1?'document':'documents')+' — once read I can answer about them and warn you of deadlines.'),
         [{label:aurL('Lê agora','Read now'),fn:()=>{aurQuick(aurL('lê os meus documentos','read my documents'));return aurCleanNext(true);}},skip,stop]);
-    case 'weak':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'password fraca ou repetida':'passwords fracas ou repetidas')+'. Queres revê-las agora, uma a uma?','You have <b>'+it.n+'</b> weak or reused '+(it.n===1?'password':'passwords')+'. Review them now, one by one?'),
+    case 'weak':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'palavra-passe fraca ou repetida':'palavras-passe fracas ou repetidas')+'. Queres revê-las agora, uma a uma?','You have <b>'+it.n+'</b> weak or reused '+(it.n===1?'password':'passwords')+'. Review them now, one by one?'),
         [{label:aurL('Rever agora','Review now'),fn:()=>{AURL.i++;AURL.fixed++;if(typeof avCleanupStart==='function')avCleanupStart();return true;}},skip,stop]);
   }
   return aurCleanNext(false);
@@ -14899,19 +14945,20 @@ function aurSugPool(){
   const P=aurSugPoolBuild();AUR_SUGP=Object.assign(aurDataStamp(),{key,P});return P;
 }
 function aurSugPoolBuild(){
-  const en=aurAppLang()==='en',P=[];const add=(t,w)=>P.push({t,n:aurNorm(t),w:w||1});
+  // «palavra-passe» também se encontra a escrever «pass» ou «password» (v13.12: o texto passou a «palavra-passe»)
+  const en=aurAppLang()==='en',P=[];const add=(t,w)=>{const n=aurNorm(t);P.push({t,n:/palavras?-passe/.test(n)?n+' password':n,w:w||1});};
   (en?['what expires this month','what needs my attention','how much did I spend this month','compare with last month','tidy up my vault','any weak passwords','generate a strong password','what have you learned','what didn\'t you understand','undo','unpaid bills','status overview','2fa codes','my tax number','my iban']
-    :['o que expira este mês','o que devo tratar','quanto gastei este mês no total','compara com o mês passado','arruma o meu cofre','tenho passwords fracas','gera uma password forte','o que aprendeste','o que não percebeste','desfaz','faturas por pagar','ponto de situação','códigos 2fa','qual o meu nif','qual o meu iban']).forEach(t=>add(t,2));
-  aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.name).slice(0,300).forEach(v=>{add((en?'password for ':'password do ')+v.name,3);add((en?'copy the password for ':'copia a password do ')+v.name);add((en?'username for ':'utilizador do ')+v.name);});
+    :['o que expira este mês','o que devo tratar','quanto gastei este mês no total','compara com o mês passado','arruma o meu cofre','tenho palavras-passe fracas','gera uma palavra-passe forte','o que aprendeste','o que não percebeste','desfaz','faturas por pagar','ponto de situação','códigos 2fa','qual o meu nif','qual o meu iban']).forEach(t=>add(t,2));
+  aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.name).slice(0,300).forEach(v=>{add((en?'password for ':'palavra-passe do ')+v.name,3);add((en?'copy the password for ':'copia a palavra-passe do ')+v.name);add((en?'username for ':'utilizador do ')+v.name);});
   if(!aurTotpLocked())aurA(typeof totp!=='undefined'?totp:[]).forEach(t=>{const nm=t.name||t.issuer;if(nm)add((en?'code for ':'código do ')+nm,3);});
   aurA(typeof bankCards!=='undefined'?bankCards:[]).filter(c=>!c.archived).forEach(c=>{const nm=c.name||c.bank;if(nm){add((en?'pin for card ':'pin do cartão ')+nm);add((en?'when does card ':'quando expira o cartão ')+nm+(en?' expire':''));}});
   aurA(typeof documents!=='undefined'?documents:[]).filter(d=>!d.archived&&(d.title||d.name)).slice(0,200).forEach(d=>{add((en?'open ':'abre o ')+(d.title||d.name));if(d.text&&d.text.length>260)add((en?'summarise ':'resume o ')+(d.title||d.name));if(d.expiry)add((en?'when does ':'quando expira o ')+(d.title||d.name)+(en?' expire':''),2);});
   aurA(typeof notes!=='undefined'?notes:[]).filter(x=>x.title).forEach(x=>add((en?'read the note ':'lê a nota ')+x.title));
-  aurA(typeof wifiNets!=='undefined'?wifiNets:[]).forEach(w=>add((en?'wifi password for ':'password do wifi ')+(w.name||w.ssid)));
+  aurA(typeof wifiNets!=='undefined'?wifiNets:[]).forEach(w=>add((en?'wifi password for ':'palavra-passe do wifi ')+(w.name||w.ssid)));
   aurA(typeof subscriptions!=='undefined'?subscriptions:[]).forEach(s=>add((en?'how much is ':'quanto pago de ')+s.name));
   return P;
 }
-function aurSugMatch(n,qw){const words=n.split(/\s+/);return qw.every(w=>words.some(x=>x.startsWith(w)));}
+function aurSugMatch(n,qw){const words=n.split(/[\s-]+/);return qw.every(w=>words.some(x=>x.startsWith(w)));}
 function aurSugQuery(q){return aurNorm(q).replace(/[^\w\s-]/g,' ').trim();}
 function aurSuggest(q){
   const qn=aurSugQuery(q);if(qn.length<2)return [];
@@ -15738,7 +15785,7 @@ function skMoreOpen(){
   const it=(act,arg,ic,l)=>`<button type="button" class="sk-more-it" data-act="skMoreGo" data-arg="${act}" data-arg2="${arg}"><span aria-hidden="true">${ic}</span>${l}</button>`;
   ov.innerHTML=`<div class="modal sk-more-sheet" role="dialog" aria-modal="true" aria-label="${en?'More':'Mais'}"><div class="sk-more-h">${en?'More':'Mais'}</div>
     <div class="sk-more-grid">${g.map(x=>it('switchGroup',x[0],x[1],x[2])).join('')}</div>
-    <div class="sk-more-grid sk-more-2">${it('openCalendar','','📅',en?'Calendar':'Calendário')}${it('openSettings','','⚙️',en?'Settings':'Definições')}${it('togglePrivacy','','👁️',en?'Privacy':'Privacidade')}${it('lockApp','','🔒',en?'Lock':'Trancar')}</div>
+    <div class="sk-more-grid sk-more-2">${it('openCalendar','','📅',en?'Calendar':'Calendário')}${it('openSettings','','⚙️',en?'Settings':'Definições')}${it('togglePrivacy','','👁️',en?'Privacy':'Privacidade')}${it('lockApp','','🔒',en?'Lock':'Bloquear')}</div>
     <button type="button" class="btn btn-ghost sk-more-x" data-act="skMoreClose">${en?'Close':'Fechar'}</button></div>`;
   ov.classList.add('open');
   setTimeout(()=>{const f=ov.querySelector('.sk-more-it');if(f)f.focus({preventScroll:true});},40);
@@ -15840,10 +15887,12 @@ function avnOpen(id){
     <div class="avn-sh-head">${avnIcon(x)}<div class="avn-sh-t"><b>${esc(x.name)}</b>${x.url?`<small>${esc(avnHost(x.url))}</small>`:''}</div>
       <button type="button" class="avn-x" data-act="avnClose" aria-label="${en?'Close':'Fechar'}">✕</button></div>
     ${x.user?fld(t('cardUser'),esc(x.user),`<button type="button" class="avn-ib" data-act="copyText" data-arg="${esc(x.user)}" aria-label="${en?'Copy user':'Copiar utilizador'}">${COPY}</button>`):''}
-    ${x.pw?fld(t('cardPw')+(weak?` <span class="avn-weak">${en?'weak':'fraca'}</span>`:''),`<span id="avn-pw" class="avn-mask">••••••••••</span><small id="avn-pw-cd" class="avn-cd" aria-live="polite"></small>`,`<button type="button" class="avn-ib" data-act="avnPw" data-arg="${esc(x.id)}" aria-label="${en?'Show password':'Mostrar password'}">${EYE}</button>`):''}
+    ${x.pw?fld(t('cardPw')+(weak?` <span class="avn-weak">${en?'weak':'fraca'}</span>`:''),`<span id="avn-pw" class="avn-mask">••••••••••</span><small id="avn-pw-cd" class="avn-cd" aria-live="polite"></small>`,`<button type="button" class="avn-ib" data-act="avnPw" data-arg="${esc(x.id)}" aria-label="${en?'Show password':'Mostrar palavra-passe'}">${EYE}</button>`):''}
     ${x.notes?fld(t('cardNotes'),`<span class="avn-notes">${esc(x.notes)}</span>`):''}
-    ${x.pw?`<button type="button" class="btn btn-gold avn-main" data-act="avCopyPw" data-arg="${esc(x.id)}">${en?'Copy password':'Copiar password'}</button>`:''}
-    <div class="avn-acts">${x.url?act('avGoSite',en?'Open site':'Abrir site'):''}${act('openReadMode',en?'View':'Ver')}${act('editEntry',en?'Edit':'Editar')}${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}${act('deleteEntry',en?'Delete':'Apagar')}</div>
+    ${x.pw?`<button type="button" class="btn btn-gold avn-main" data-act="avCopyPw" data-arg="${esc(x.id)}">${en?'Copy password':'Copiar palavra-passe'}</button>`:''}
+    <div class="avn-acts">${x.url?act('avGoSite',en?'Open site':'Abrir site'):''}${act('openReadMode',en?'View':'Ver')}${act('editEntry',en?'Edit':'Editar')}</div>
+    <div class="avn-acts avn-acts2">${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}</div>
+    <button type="button" class="avn-a avn-del" data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}">${en?'Delete':'Apagar'}</button>
   </div>`;
   AVN.sheet=id;ov.classList.add('open');
   setTimeout(()=>{const d=ov.querySelector('.avn-sheet');if(d){d.tabIndex=-1;d.focus({preventScroll:true});}},60);
@@ -16023,14 +16072,14 @@ function aurrWifi(raw,P){
   const {fields:f,head,n}=aurrFields('wifi',raw,P.fold,P.from);if(!n)return null;
   if(typeof wifiNets==='undefined')return null;
   const name=f.name||head||'';
-  if(!name)return aurSay(aurL('Qual é o nome da rede? Diz assim: «nova rede wi-fi: nome Casa; password …».','What’s the network name? Say: “new wi-fi network: name Home; password …”.'));
+  if(!name)return aurSay(aurL('Qual é o nome da rede? Diz assim: «nova rede wi-fi: nome Casa; palavra-passe …».','What’s the network name? Say: “new wi-fi network: name Home; password …”.'));
   const pw=f.pw||'';
   AUR.pending={ok:()=>{
     const w={id:'w'+Date.now().toString(36),name,ssid:name,pw,sec:pw?'WPA':'nopass'};
     wifiNets.push(w);aurLog('add',name,'📶');aurDirty();
     return aurSay(aurL('📶 Guardei a rede <b>','📶 Saved the network <b>')+aurEsc(name)+'</b>.');
   }};
-  return aurSay(aurL('Vou guardar esta rede Wi-Fi:\n','I’ll save this Wi-Fi network:\n')+aurrSayList([[aurL('Rede','Network'),name],['Password',pw?aurrMask(pw):aurL('(aberta, sem password)','(open, no password)')]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
+  return aurSay(aurL('Vou guardar esta rede Wi-Fi:\n','I’ll save this Wi-Fi network:\n')+aurrSayList([[aurL('Rede','Network'),name],[aurL('Palavra-passe','Password'),pw?aurrMask(pw):aurL('(aberta, sem palavra-passe)','(open, no password)')]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }
 
 /* ── cartão de loja ── */
@@ -16317,7 +16366,7 @@ async function avAfRender(){
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-af-lbl',en?'Autofill':'Preenchimento automático');
   s('s-af-desc',en?'Your accounts in other apps and in the browser: tap «Aurora Vault» under the login field and confirm with your fingerprint. Strong passwords for new accounts, too.'
-    :'As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere passwords fortes nas contas novas.');
+    :'As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas.');
   let txt='',cls='';
   if(st.supported===false)txt=en?'Not available on this phone.':'Indisponível neste telemóvel.';
   else if(on&&st.ready&&st.selected){txt=en?'✓ On':'✓ Ativo';cls='ok';}
@@ -16339,7 +16388,7 @@ async function avAfRender(){
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
   s('s-af-diag',avAfDiagText(st.diag,en));
   s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Firefox works straight away. Samsung Internet only fills in with password managers approved by Samsung (Aurora Vault isn’t one yet): there, copy the password in the app.'
-    :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a password na app.');
+    :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a palavra-passe na app.');
   // botão «Bloquear» nas definições rápidas
   s('s-tile-lbl',en?'«Lock» button in quick settings':'Botão «Bloquear» nas definições rápidas');
   s('s-tile-desc',AV_APP.sdk>=33
@@ -16354,9 +16403,9 @@ function avAfDiagText(d,en){
   const min=Math.max(0,Math.round((Date.now()-d.at)/60000));
   const ago=min<1?(en?'just now':'agora mesmo'):min<60?(en?min+' min ago':'há '+min+' min'):(en?Math.round(min/60)+' h ago':'há '+Math.round(min/60)+' h');
   const found=[];
-  if(d.user)found.push(d.user+(en?' username':' utilizador'));
-  if(d.pass)found.push(d.pass+(en?' password':' password'));
-  if(d.neu)found.push(d.neu+(en?' new password':' password nova'));
+  if(d.user)found.push(d.user+(en?(d.user===1?' username':' usernames'):(d.user===1?' utilizador':' utilizadores')));
+  if(d.pass)found.push(d.pass+(en?(d.pass===1?' password':' passwords'):(d.pass===1?' palavra-passe':' palavras-passe')));
+  if(d.neu)found.push(d.neu+(en?' new password':' palavra-passe nova'));
   const what=found.length?(en?'found ':'encontrei ')+found.join(', ')
     :(en?'no login field recognised ('+(d.seen||0)+' text fields)':'nenhum campo de entrada reconhecido ('+(d.seen||0)+' campos de texto)');
   return (en?'Last request: ':'Último pedido: ')+(d.app||'?')+' · '+ago+' · '+what+(d.compat?(en?' · compatibility mode':' · modo de compatibilidade'):'');
@@ -16403,7 +16452,7 @@ function avAiRender(){
   s('s-ai-copy',en?'Copy result':'Copiar resultado');
   s('s-ainano-lbl',en?'Aurora with the phone’s AI':'Aurora com IA do telemóvel');
   s('s-ainano-desc',en?'The phone’s AI reads your requests first (and chats with you) and Aurora answers with your vault’s data. Only the sentence you type goes to the AI — never anything from your vault, nor sentences with passwords, emails or numbers. The AI can’t delete or change anything.'
-    :'A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com passwords, emails ou números. A IA não consegue apagar nem alterar nada.');
+    :'A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com palavras-passe, emails ou números. A IA não consegue apagar nem alterar nada.');
   const on=avNanoOn(),a=document.getElementById('s-ainano-on'),b=document.getElementById('s-ainano-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',on);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!on);}
@@ -16458,7 +16507,7 @@ async function avAiTest(){
 async function avAiDownload(follow){
   const en=avEn();
   if(AV_AI.downloading){toast(en?'Already downloading — wait a few minutes.':'Já está a descarregar — espera uns minutos.');return avAiShow(AV_AI.last);}
-  if(follow!==true&&!confirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
+  if(follow!==true&&!await avConfirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
     :'O Android vai descarregar o modelo de IA (é um ficheiro grande — usa Wi‑Fi). Quem descarrega é o Android (AICore), não o Aurora Vault. Continuar?'))return;
   AV_AI.downloading=true;AV_AI.dl=null;avAiShow(AV_AI.last);
   clearInterval(AV_AI.poll);
@@ -16498,7 +16547,7 @@ async function avAfSaveFlow(){
   const pend=link?{key:link,at:Date.now(),id:same?same.id:null}:null;
   if(same){
     openModal(same.id);AV_AF.pend=pend;
-    setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Password nova de '+where+' — confirma e guarda.');},350);
+    setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Palavra-passe nova de '+where+' — confirma e guarda.');},350);
     return;
   }
   openModal();AV_AF.pend=pend;
@@ -16599,7 +16648,7 @@ async function avAfInboxImport(){
     markUnsaved();renderAll();
     const nm=e=>'<b>'+esc(e.name)+'</b>';
     const msg=added.length===1&&!updated.length?(en?'Saved the new account '+nm(added[0])+' 🔐':'Guardei a conta nova '+nm(added[0])+' 🔐')
-      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history) 🔐':'Atualizei a password de '+nm(updated[0])+' (a anterior fica no histórico) 🔐')
+      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history) 🔐':'Atualizei a palavra-passe de '+nm(updated[0])+' (a anterior fica no histórico) 🔐')
       :(en?'Saved '+all.length+' accounts from autofill 🔐':'Guardei '+all.length+' contas do preenchimento automático 🔐');
     setTimeout(()=>avNudge(msg,[{label:en?'View':'Ver',fn:()=>{try{switchTab('vault');editEntry(all[0].id);}catch(e){}}}],15000),400);
   }finally{AV_AF.importing=false;}
@@ -16870,7 +16919,7 @@ const AUR_NANO_WEAK=new Set(['vague','find:near','find:none','suggest']);
 const AUR_NANO_UNSAFE=['ADD','CHANGE','DELETE','ARCHIVE','RESTORE','EMPTY','APPLY','ON','OFF','SCHEDULE','EXPORT','SYNC','SAVE'];
 // dom: domínios da Aurora compatíveis com a ação (se a frase tiver outro domínio, a Aurora é que sabe); sem dom: qualquer
 const AUR_NANO_ACTS={
-  VER_PASSWORD:{need:1,dom:['D_PW','D_EMAIL'],pt:i=>'password de '+i,en:i=>'password for '+i},
+  VER_PASSWORD:{need:1,dom:['D_PW','D_EMAIL'],pt:i=>'palavra-passe de '+i,en:i=>'password for '+i},
   CODIGO_2FA:{dom:['D_2FA','D_2FAW','D_PW'],pt:i=>i?'codigo 2fa do '+i:'codigos 2fa',en:i=>i?'2fa code for '+i:'2fa codes'},
   ABRIR:{need:1,pt:i=>'abre '+i,en:i=>'open '+i},
   PROCURAR:{need:1,pt:i=>'procura '+i,en:i=>'search '+i},
@@ -16879,8 +16928,8 @@ const AUR_NANO_ACTS={
   EXPIRA:{dom:['D_EXPIRY','D_DOC','D_CARD','D_BANK','D_SUBS','D_WARRANTY','D_LICENSE','D_VEHICLE','D_DATES','D_ASSETS','D_CAL'],pt:()=>'o que expira nos proximos 3 meses',en:()=>'what expires in the next 3 months'},
   // «resumo» logo a seguir a abrir um documento seria o resumo desse documento: aqui vai direto ao do cofre
   RESUMO:{dom:['D_SUMMARY'],pt:()=>'ponto de situação do cofre',en:()=>'vault status overview',run:()=>aurSummary()},
-  SEGURANCA:{dom:['D_SEC','D_AUDIT','D_PW','D_MASTER'],pt:()=>'tenho passwords fracas',en:()=>'any weak passwords'},
-  GERAR_PASSWORD:{dom:['D_PW'],pt:()=>'gera uma password forte',en:()=>'generate a strong password'},
+  SEGURANCA:{dom:['D_SEC','D_AUDIT','D_PW','D_MASTER'],pt:()=>'tenho palavras-passe fracas',en:()=>'any weak passwords'},
+  GERAR_PASSWORD:{dom:['D_PW'],pt:()=>'gera uma palavra-passe forte',en:()=>'generate a strong password'},
   CARTOES:{dom:['D_CARD','D_BANK','D_STORE'],pt:()=>'que cartoes tenho',en:()=>'what cards do i have'},
   DOCUMENTOS:{dom:['D_DOC'],pt:()=>'mostra os documentos',en:()=>'show my documents'},
   NOTAS:{dom:['D_NOTE'],pt:()=>'mostra as minhas notas',en:()=>'show my notes'},
@@ -16994,3 +17043,102 @@ aurCore=function(raw){
   if(AUR_NANO_WEAK.has(AUR.trace))aurNanoHint();
   return r;
 };
+/* ══ v13.12 — janelas acessíveis ══
+   Todas as janelas (.modal-overlay e o modo de leitura) passam a ser diálogos para os leitores de ecrã
+   (role="dialog", aria-modal, título), o foco entra quando abrem, fica lá dentro com Tab/Shift+Tab e volta ao
+   botão que as abriu quando fecham. Antes, com o teclado, o foco saía da janela e perdia-se ao fechar. */
+const AV_DLG={stack:[]};
+const AV_DLG_SEL='.modal-overlay,#read-modal';
+function avDlgBox(ov){return ov.querySelector(':scope>.modal,:scope>[role="dialog"],:scope>[role="alertdialog"]')||ov.firstElementChild||ov;}
+function avDlgPrep(ov){
+  const box=avDlgBox(ov);
+  if(!box.hasAttribute('role'))box.setAttribute('role','dialog');
+  box.setAttribute('aria-modal','true');
+  if(!box.hasAttribute('aria-label')&&!box.hasAttribute('aria-labelledby')){
+    const t=box.querySelector('.modal-title,h1,h2,h3,h4,.t2-lock-title,.read-title');
+    if(t){if(!t.id)t.id='avdlg-'+(ov.id||'x')+'-t';box.setAttribute('aria-labelledby',t.id);}
+  }
+  if(!box.hasAttribute('tabindex'))box.tabIndex=-1;
+  return box;
+}
+function avDlgVisible(e){return !!(e.offsetParent!==null||e.getClientRects().length)&&getComputedStyle(e).visibility!=='hidden';}
+function avDlgFocusables(box){
+  return [...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(avDlgVisible);
+}
+function avDlgIsOpen(ov){return ov.classList.contains('open')&&getComputedStyle(ov).display!=='none';}
+function avDlgOpened(ov){
+  if(AV_DLG.stack.some(r=>r.ov===ov))return;
+  const a=document.activeElement;
+  AV_DLG.stack.push({ov,ret:(a&&a!==document.body&&!ov.contains(a))?a:null});
+  const box=avDlgPrep(ov);
+  // as janelas que já põem o foco num campo fazem-no aos ~100 ms; as outras recebem-no na própria janela
+  setTimeout(()=>{if(!avDlgIsOpen(ov))return;const f=document.activeElement;
+    if(f&&f!==document.body&&(ov.contains(f)||(f.closest&&f.closest('#av-ask,#av-auth,.modal-overlay.open,[role="dialog"],[role="alertdialog"]'))))return;   // já está numa janela (esta ou uma pergunta por cima)
+    try{box.focus({preventScroll:true});}catch(e){}},180);
+}
+function avDlgClosed(ov){
+  const i=AV_DLG.stack.findIndex(r=>r.ov===ov);if(i<0)return;
+  const rec=AV_DLG.stack.splice(i,1)[0];
+  const f=document.activeElement;
+  if(f&&f!==document.body&&!ov.contains(f))return;               // o foco já foi para outro lado de propósito
+  const r=rec.ret;if(r&&r.isConnected&&avDlgVisible(r))try{r.focus({preventScroll:true});}catch(e){}
+}
+function avDlgTopOpen(){
+  for(let i=AV_DLG.stack.length-1;i>=0;i--){const r=AV_DLG.stack[i];if(r.ov.isConnected&&avDlgIsOpen(r.ov))return r.ov;}
+  return null;
+}
+(function(){
+  const seen=new WeakMap();
+  const check=ov=>{const open=ov.classList.contains('open'),was=seen.get(ov)||false;if(open===was)return;seen.set(ov,open);
+    if(open)avDlgOpened(ov);else avDlgClosed(ov);};
+  new MutationObserver(ms=>{
+    for(const m of ms){
+      if(m.type==='attributes'){const t=m.target;if(t.matches&&t.matches(AV_DLG_SEL))check(t);}
+      else m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.matches&&n.matches(AV_DLG_SEL))check(n);});
+    }
+  }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  document.querySelectorAll(AV_DLG_SEL).forEach(o=>seen.set(o,o.classList.contains('open')));
+  // Tab e Shift+Tab ficam dentro da janela de cima (a pergunta e a confirmação de identidade tratam de si próprias)
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    if(document.querySelector('#av-ask.open,#av-auth.open'))return;
+    const ov=avDlgTopOpen();if(!ov)return;
+    const box=avDlgBox(ov),list=avDlgFocusables(box);
+    if(!list.length){e.preventDefault();try{box.focus();}catch(_){}return;}
+    const first=list[0],last=list[list.length-1],a=document.activeElement;
+    if(!box.contains(a)){e.preventDefault();(e.shiftKey?last:first).focus();return;}
+    if(e.shiftKey&&(a===first||a===box)){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&a===last){e.preventDefault();first.focus();}
+  },true);
+})();
+/* ══ v13.12 — Início: quem abre o cofre vem buscar uma coisa ══
+   No topo do Início ficam a pesquisa e as contas favoritas (copiar a palavra-passe num toque); a saudação, os avisos e os
+   primeiros passos ficam por baixo. O 2FA passa a ter lugar próprio na barra do PC, como no telemóvel. */
+function dqRender(){
+  const box=document.getElementById('dash-quick');if(!box)return;
+  if(typeof masterKey==='undefined'||!masterKey){box.innerHTML='';return;}
+  const en=currentLang==='en';
+  const favs=(vault||[]).filter(e=>e&&e.fav&&!e.archived).sort((a,b)=>(a.order||0)-(b.order||0)).slice(0,8);
+  const COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+  const ico=e=>typeof avnIcon==='function'?avnIcon(e):'<span class="dq-ic">'+esc((e.name||'?').slice(0,1).toUpperCase())+'</span>';
+  box.innerHTML='<button type="button" class="dq-find" data-act="dqFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>'+(en?'Search everything':'Procurar em tudo')+'</span></button>'
+    +(favs.length
+      ?'<div class="dq-h">'+(en?'Favourites':'Favoritas')+'</div><div class="dq-favs">'+favs.map(e=>'<div class="dq-fav"><button type="button" class="dq-open" data-act="dqOpen" data-arg="'+esc(e.id)+'">'+ico(e)+'<span>'+esc(e.name)+'</span></button>'
+        +(e.pw?'<button type="button" class="dq-copy" data-act="avCopyPw" data-arg="'+esc(e.id)+'" aria-label="'+(en?'Copy the password of ':'Copiar a palavra-passe de ')+esc(e.name)+'" title="'+(en?'Copy password':'Copiar palavra-passe')+'">'+COPY+'</button>':'')+'</div>').join('')+'</div>'
+      :((vault||[]).length?'<div class="dq-empty">'+(en?'Mark accounts with ☆ Favourite to have them here, one tap away.':'Marca contas com ☆ Favorito para as teres aqui, a um toque.')+'</div>':''));
+}
+function dqFind(){
+  if(typeof tbToggleSearch==='function'&&window.matchMedia&&matchMedia('(max-width:768px)').matches&&!document.querySelector('.topbar.m-search'))tbToggleSearch();
+  const si=document.getElementById('search-input');if(si)setTimeout(()=>{try{si.focus();}catch(e){}},30);
+}
+function dqOpen(id){
+  if(typeof avnOn==='function'&&avnOn()&&typeof avnOpen==='function'){avnOpen(id);return;}
+  switchTab('vault');setTimeout(()=>{const c=document.getElementById('card-'+id);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('av-flash');setTimeout(()=>c.classList.remove('av-flash'),1600);}},120);
+}
+avAllow('dqFind','dqOpen');
+avHook('renderAll','after',()=>{try{dqRender();}catch(e){}});
+avHook('lock','before',()=>{const b=document.getElementById('dash-quick');if(b)b.innerHTML='';});
+// 2FA na barra: acesa quando estás no 2FA (e o Cofre não)
+avHook('renderTabNav','after',ctx=>{const t=ctx&&ctx.args?ctx.args[0]:null,b=document.getElementById('nav-2fa-btn'),c=document.getElementById('grp-btn-cofre');
+  if(b)b.classList.toggle('active',t==='totp');if(c&&t==='totp')c.classList.remove('active');
+  const tx=document.getElementById('nav-2fa-txt');if(tx)tx.textContent='2FA';});

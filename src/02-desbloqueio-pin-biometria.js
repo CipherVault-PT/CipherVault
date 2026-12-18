@@ -432,7 +432,7 @@ async function onPinInput(){
     err.textContent=en?'Too many attempts — PIN disabled.':'Demasiadas tentativas — PIN desativado.';
     setTimeout(refreshQuickUnlock,1600);return;
   }
-  if(res.gone){err.textContent=en?'PIN expired. Use the master password.':'O PIN expirou. Usa a chave mestra.';setTimeout(refreshQuickUnlock,1600);return;}
+  if(res.gone){err.textContent=en?'PIN expired. Use the master password.':'O PIN expirou. Usa a palavra-passe mestra.';setTimeout(refreshQuickUnlock,1600);return;}
   err.textContent=(en?'Wrong PIN. ':'PIN errado. ')+(en?`${res.left} attempt(s) left.`:`Restam ${res.left} tentativa(s).`);
   setTimeout(()=>{const pi=document.getElementById('pin-input');if(pi)pi.focus();},60);
 }
@@ -464,7 +464,7 @@ function openPinSetup(renew){
     ?(en?'For extra security the PIN now has 6 digits. Choose a new one — your current PIN keeps working until you do.':'Para mais segurança, o PIN passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
     :renew
     ?(en?'Your PIN expired. Set it again to keep using it on this device.':'O teu PIN expirou. Define-o outra vez para continuares a usá-lo neste dispositivo.')
-    :(en?`A 6-digit PIN to reopen this vault on this device (${pinDurationLabel(pinDurationKey()).toLowerCase()}). The master password always works as a fallback.`:`Um PIN de 6 dígitos para reabrir este cofre neste dispositivo (${pinDurationLabel(pinDurationKey()).toLowerCase()}). A chave mestra funciona sempre como alternativa.`);
+    :(en?`A 6-digit PIN to reopen this vault on this device (${pinDurationLabel(pinDurationKey()).toLowerCase()}). The master password always works as a fallback.`:`Um PIN de 6 dígitos para reabrir este cofre neste dispositivo (${pinDurationLabel(pinDurationKey()).toLowerCase()}). A palavra-passe mestra funciona sempre como alternativa.`);
   document.getElementById('ps-pin1-lbl').textContent=en?'PIN (6 digits)':'PIN (6 dígitos)';
   document.getElementById('ps-pin2-lbl').textContent=en?'Confirm PIN':'Confirmar PIN';
   document.getElementById('ps-ok-btn').textContent=en?'Enable':'Ativar';
@@ -491,7 +491,7 @@ async function confirmPinSetup(){
   if(p1.length!==PIN_LEN){err.textContent=en?'The PIN must have 6 digits.':'O PIN tem de ter 6 dígitos.';return;}
   if(p1!==p2){err.textContent=en?'The PINs do not match.':'Os PINs não coincidem.';return;}
   if(weakPin(p1)){
-    if(!confirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
+    if(!await avConfirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
   }
   if(!_pinSetupProven&&!(await avAuthMaster(en?'To set the PIN of this device':'Para definir o PIN deste dispositivo')))return;
   const ok=await savePinUnlock(p1);
@@ -503,7 +503,7 @@ async function doBioSetup(){
   const en=currentLang==='en';
   let rec=null;try{rec=await idbGet('qu_bio');}catch(e){}
   if(rec){
-    if(!confirm(en?'Remove biometric unlock from this device?':'Remover o desbloqueio por biometria deste dispositivo?'))return;
+    if(!await avConfirm(en?'Remove biometric unlock from this device?':'Remover o desbloqueio por biometria deste dispositivo?'))return;
     await clearBioUnlock();renderQuickSettings();
     toast(en?'Biometrics removed.':'Biometria removida.');return;
   }
@@ -516,7 +516,7 @@ async function doBioSetup(){
   if(res.ok){renderQuickSettings();toast(en?'Biometric unlock enabled ✓':'Desbloqueio por biometria ativado ✓');return;}
   if(res.err==='cancelled')return;
   if(res.err==='noprf'){
-    alert(en?'This browser’s biometrics (e.g. Windows Hello in Edge) cannot encrypt yet — it is missing the WebAuthn “PRF” extension.\n\nIt usually works with an up-to-date Windows 11, or in a browser whose passkey manager supports PRF (Chrome with Google passkeys did). Meanwhile, use the PIN.'
+    await avAlert(en?'This browser’s biometrics (e.g. Windows Hello in Edge) cannot encrypt yet — it is missing the WebAuthn “PRF” extension.\n\nIt usually works with an up-to-date Windows 11, or in a browser whose passkey manager supports PRF (Chrome with Google passkeys did). Meanwhile, use the PIN.'
       :'A biometria deste browser (p. ex. o Windows Hello no Edge) ainda não consegue cifrar — falta-lhe a extensão «PRF» do WebAuthn.\n\nCostuma funcionar com um Windows 11 atualizado, ou num browser cujo gestor de passkeys suporte PRF (o Chrome com as passkeys da Google funcionava). Entretanto, usa o PIN.');
     await clearBioUnlock();return;
   }
@@ -581,9 +581,9 @@ async function renderQuickSettings(){
   if(durRow)durRow.style.display=pinRec?'flex':'none';
   document.getElementById('quick-note').textContent=avIsApp()
     ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
-        :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
+        :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
     :en?'Stored only in this browser, encrypted and tied to it. A browser has no security chip: a 6-digit PIN does not hold against someone who copies this computer’s disk — use it only on your own computer, with disk encryption (BitLocker) on. The master password is always required on new devices and after the PIN expires.'
-    :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar o disco deste computador — usa-o só no teu computador, com a encriptação do disco (BitLocker) ligada. A chave mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
+    :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar o disco deste computador — usa-o só no teu computador, com a encriptação do disco (BitLocker) ligada. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
 }
 async function maybePromptPinRenew(){
   if(!pinEnabledFlag())return;

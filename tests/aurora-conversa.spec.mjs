@@ -54,7 +54,7 @@ test.describe('Aurora segue a conversa', () => {
 
   test('pronomes: «copia-a», «a password dele», «apaga-o»', async ({ page }) => {
     let r = await talk(page, ['mostra o netflix', 'copia a password dele']);
-    expect(r[1]).toMatch(/Copiei a password de Netflix/);
+    expect(r[1]).toMatch(/Copiei a palavra-passe de Netflix/);
     r = await talk(page, ['qual o utilizador do facebook', 'copia-a']);
     expect(r[1]).toMatch(/Copiei [\s\S]*Facebook/);
     r = await talk(page, ['mostra o gmail', 'apaga-o']);
@@ -64,12 +64,12 @@ test.describe('Aurora segue a conversa', () => {
 
   test('pedidos compostos, também com confirmação pelo meio', async ({ page }) => {
     let r = await talk(page, ['mostra o gmail e depois copia a password']);
-    expect(r[0]).toMatch(/Copiei a password de Gmail/);
+    expect(r[0]).toMatch(/Copiei a palavra-passe de Gmail/);
     r = await talk(page, ['mostra a password do facebook e copia-a']);
-    expect(r[0]).toMatch(/Copiei a password de Facebook/);
+    expect(r[0]).toMatch(/Copiei a palavra-passe de Facebook/);
     r = await talk(page, ['muda a password do gmail para uma nova e depois copia-a', '!sim']);
     expect(r[0]).toMatch(/Depois disto: «copia-a»/);
-    expect(r[1]).toMatch(/Copiei a password de Gmail/);
+    expect(r[1]).toMatch(/Copiei a palavra-passe de Gmail/);
     expect(await page.evaluate(() => vault.find(v => v.id === 'g').pw)).not.toBe('Gm#2024abcXY');
     // nomes com «e» não se partem
     r = await talk(page, ['documentos de identificação e residência']);

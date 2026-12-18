@@ -142,14 +142,14 @@ function aurrWifi(raw,P){
   const {fields:f,head,n}=aurrFields('wifi',raw,P.fold,P.from);if(!n)return null;
   if(typeof wifiNets==='undefined')return null;
   const name=f.name||head||'';
-  if(!name)return aurSay(aurL('Qual é o nome da rede? Diz assim: «nova rede wi-fi: nome Casa; password …».','What’s the network name? Say: “new wi-fi network: name Home; password …”.'));
+  if(!name)return aurSay(aurL('Qual é o nome da rede? Diz assim: «nova rede wi-fi: nome Casa; palavra-passe …».','What’s the network name? Say: “new wi-fi network: name Home; password …”.'));
   const pw=f.pw||'';
   AUR.pending={ok:()=>{
     const w={id:'w'+Date.now().toString(36),name,ssid:name,pw,sec:pw?'WPA':'nopass'};
     wifiNets.push(w);aurLog('add',name,'📶');aurDirty();
     return aurSay(aurL('📶 Guardei a rede <b>','📶 Saved the network <b>')+aurEsc(name)+'</b>.');
   }};
-  return aurSay(aurL('Vou guardar esta rede Wi-Fi:\n','I’ll save this Wi-Fi network:\n')+aurrSayList([[aurL('Rede','Network'),name],['Password',pw?aurrMask(pw):aurL('(aberta, sem password)','(open, no password)')]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
+  return aurSay(aurL('Vou guardar esta rede Wi-Fi:\n','I’ll save this Wi-Fi network:\n')+aurrSayList([[aurL('Rede','Network'),name],[aurL('Palavra-passe','Password'),pw?aurrMask(pw):aurL('(aberta, sem palavra-passe)','(open, no password)')]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }
 
 /* ── cartão de loja ── */

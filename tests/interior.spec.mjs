@@ -27,9 +27,13 @@ test.describe('Disposição Nova', () => {
     // as contas ficam no Cofre: o Início não mostra nomes nem utilizadores
     const home = await page.evaluate(() => ['dash-greeting', 'avn-home2'].map(id => document.getElementById(id).innerText).join(' '));
     for (const s of ['Steam', 'jogador_um', 'Gmail', 'ana@gmail.com']) expect(home).not.toContain(s);
-    // ordem: saudação (com a Aurora e os avisos), (primeiros passos) e o que expira
-    await expect.poll(() => page.evaluate(() => [...document.querySelector('#tab-dashboard .dashboard').children].map(c => c.id).filter(id => id && id !== 'av-onboard').slice(0, 2)))
-      .toEqual(['dash-greeting', 'avn-home2']);
+    // ordem (v13.12): acesso rápido (procurar e favoritas), saudação (com a Aurora e os avisos), (primeiros passos) e o que expira
+    await expect.poll(() => page.evaluate(() => [...document.querySelector('#tab-dashboard .dashboard').children].map(c => c.id).filter(id => id && id !== 'av-onboard').slice(0, 3)))
+      .toEqual(['dash-quick', 'dash-greeting', 'avn-home2']);
+    await expect(page.locator('#dash-quick .dq-find')).toBeVisible();
+    await expect(page.locator('#dash-quick .dq-fav')).toHaveCount(1);                 // só as favoritas (Gmail), com copiar
+    await expect(page.locator('#dash-quick .dq-fav')).toContainText('Gmail');
+    await expect(page.locator('#dash-quick .dq-copy')).toHaveCount(1);
     // no computador: a Aurora na mesma linha da saudação; avisos (e Wi-Fi) à direita ou, com pouca largura, numa linha própria a toda a largura
     const aur = page.locator('#dash-greeting .aur-launch');
     if (await aur.isVisible()) {

@@ -80,8 +80,8 @@ function openReadMode(id){
   content.innerHTML=html;
   const actions=document.getElementById('read-actions');
   let actHtml='';
-  if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/Esconder Password'}</button>`;
-  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar Password'}</button>`;
+  if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/esconder palavra-passe'}</button>`;
+  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar palavra-passe'}</button>`;
   if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">📶 ${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">🔗 ${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
@@ -307,7 +307,7 @@ function lockBackToMine(){
 }
 async function lockForgetMine(){
   const en=currentLang==='en';
-  if(!confirm(en?'Forget the remembered vault on this device? The PIN and biometrics of this device are removed too. The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O PIN e a biometria deste dispositivo também são apagados. O ficheiro em si não é alterado.'))return;
+  if(!await avConfirm(en?'Forget the remembered vault on this device? The PIN and biometrics of this device are removed too. The file itself is not touched.':'Esquecer o cofre memorizado neste dispositivo? O PIN e a biometria deste dispositivo também são apagados. O ficheiro em si não é alterado.'))return;
   try{await idbDel('vaultHandle');}catch(e){}
   await forgetQuickUnlock();
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;

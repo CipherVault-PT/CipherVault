@@ -73,11 +73,10 @@ function renderArchive(){
 }
 function deleteNoteById(id){
   const en=currentLang==='en';
-  if(!confirm(en?'Move this note to the recycle bin?':'Mover esta nota para a reciclagem?'))return;
-  const n=notes.find(x=>x.id===id);
-  if(n){logActivity('delete',n.title||'Nota','🗑️');trash.unshift({type:'note',data:n,deletedAt:Date.now()});}
+  const n=notes.find(x=>x.id===id);let rec=null;
+  if(n){logActivity('delete',n.title||'Nota','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);}
   notes=notes.filter(x=>x.id!==id);
-  renderAll();toast(en?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  renderAll();if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
@@ -106,7 +105,7 @@ function openModal(id=null){
     selectedFlag=e.flag||'';
   }else{
     ['f-name','f-user','f-pw','f-url','f-notes'].forEach(i=>document.getElementById(i).value='');
-    document.getElementById('f-cat').value='email';
+    document.getElementById('f-cat').value='outro';entryCatAuto=true;   // v13.12: «Outro» até o nome dizer outra coisa (antes era sempre «Email»)
     selectedFlag='';
     populateEntryFolderSelect(currentVaultFolderId||'');
     const wf2=document.getElementById('f-wifi');if(wf2)wf2.checked=false;
@@ -117,12 +116,32 @@ function openModal(id=null){
   renderTagPills();renderFieldRows();renderAttachList('entry');renderFlagPicker();
   checkPwStrength();checkDuplicate();
   entryPwMask();
+  {const fe=document.getElementById('f-name-err');if(fe)fe.textContent='';document.getElementById('f-name').removeAttribute('aria-invalid');}
+  // v13.12: «Mais opções» abre sozinho quando a conta já usa algum desses campos
+  {const m=document.getElementById('f-more');if(m){const e=id?vault.find(v=>v.id===id):null;
+    m.open=!!(e&&((e.notes||'').trim()||(e.tags||[]).length||(e.fields||[]).length||normalizeAttachments(e).length||e.folderId||e.flag||isWifiEntry(e)||(e.icon&&e.icon!=='⭐')));}}
+  if(id)entryCatAuto=false;
   document.getElementById('modal-overlay').classList.add('open');
   entrySnap=entrySnapshot();
   setTimeout(()=>{const ov=document.getElementById('modal-overlay'),a=document.activeElement;
     if(ov.classList.contains('open')&&!(a&&ov.contains(a))&&!(typeof avAskOpen==='function'&&avAskOpen()))document.getElementById('f-name').focus();},100);
 }
 function editEntry(id){openModal(id);}
+// v13.12: categoria pelo nome/endereço enquanto não a escolheres tu (Gmail → Email, CGD → Banco…)
+let entryCatAuto=false;
+const ENTRY_CAT_HINTS=[['email',/\b(gmail|outlook|hotmail|live|yahoo|sapo|proton(mail)?|icloud|e-?mail|mail)\b/],
+  ['banco',/\b(banco|bank|cgd|caixa|millennium|bcp|santander|bpi|novo ?banco|montepio|activobank|moey|revolut|paypal|mbway|mb way|credito agricola|ctt)\b/],
+  ['jogo',/\b(steam|epic|playstation|psn|xbox|nintendo|riot|blizzard|battle\.?net|ubisoft|ea|roblox|minecraft|fortnite)\b/],
+  ['social',/\b(facebook|instagram|twitter|x\.com|tiktok|linkedin|snapchat|whatsapp|telegram|discord|reddit|pinterest|threads)\b/],
+  ['trabalho',/\b(slack|teams|jira|confluence|github|gitlab|trabalho|work|intranet|office|sharepoint)\b/]];
+function entryCatGuess(){
+  if(!entryCatAuto)return;
+  const txt=aurNorm((document.getElementById('f-name').value||'')+' '+(document.getElementById('f-url').value||''));
+  const hit=ENTRY_CAT_HINTS.find(([,re])=>re.test(txt));
+  document.getElementById('f-cat').value=hit?hit[0]:'outro';
+}
+document.addEventListener('input',e=>{if(e.target&&(e.target.id==='f-name'||e.target.id==='f-url'))entryCatGuess();});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-cat')entryCatAuto=false;});
 /* v13.11: fechar o formulário com alterações por guardar pergunta antes (Esc, toque no fundo, «voltar», Cancelar).
    closeModal(true) fecha sem perguntar (depois de guardar). */
 let entrySnap=null;
@@ -155,7 +174,7 @@ function entryPwEye(){
 avAllow('entryPwEye');
 function saveEntry(){
   const name=document.getElementById('f-name').value.trim();
-  if(!name){alert(t('nameRequired'));return;}
+  if(!name){avFieldErr('f-name',t('nameRequired'));return;}
   const pw=document.getElementById('f-pw').value;
   const existing=editingId?vault.find(v=>v.id===editingId):null;
   const wasEditing=!!existing;
@@ -180,11 +199,10 @@ function saveEntry(){
   closeModal(true);renderAll();toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
 }
 function deleteEntry(id){
-  if(!confirm(currentLang==='en'?'Move this entry to the recycle bin?':'Mover esta entrada para a reciclagem?'))return;
-  const e=vault.find(v=>v.id===id);
-  if(e){logActivity('delete',e.name,'🗑️');trash.unshift({type:'vault',data:e,deletedAt:Date.now()});}
+  const e=vault.find(v=>v.id===id);let rec=null;
+  if(e){logActivity('delete',e.name,'🗑️');rec={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(rec);}
   vault=vault.filter(v=>v.id!==id);renderAll();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  if(rec)avUndoSnack(currentLang==='en'?'«'+e.name+'» moved to the recycle bin':'«'+e.name+'» movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 
 // ══ TAGS ══
@@ -339,7 +357,7 @@ function checkPwStrength(){
   if(!pw){bar.style.width='0';lbl.textContent='';return;}
   if(isCommonPassword(pw)){
     bar.style.width='10%';bar.style.background='#e05252';
-    lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Password muito comum!';
+    lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Palavra-passe muito comum!';
     lbl.style.color='var(--red)';return;
   }
   // a barra mantém as cores vivas; o texto usa as cores do tema (as vivas ficavam abaixo do contraste legível nos temas claros)
@@ -605,9 +623,9 @@ function saveNote(){
 }
 function deleteCurrentNote(){
   if(!editingNoteId)return;
-  if(!confirm(currentLang==='en'?'Move this note to the recycle bin?':'Mover esta nota para a reciclagem?'))return;
-  const n=notes.find(nn=>nn.id===editingNoteId);
-  if(n){logActivity('delete',n.title||'...','🗑️');trash.unshift({type:'note',data:n,deletedAt:Date.now()});}
+  const n=notes.find(nn=>nn.id===editingNoteId);let rec=null;
+  if(n){logActivity('delete',n.title||'...','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);
+    setTimeout(()=>avUndoSnack(currentLang==='en'?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec)),0);}
   notes=notes.filter(nn=>nn.id!==editingNoteId);
   editingNoteId=null;renderNotesList();hideNoteEditor();
   toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movida para a reciclagem 🗑️');markUnsaved();
@@ -654,7 +672,7 @@ function formatExpiry(el){
 }
 function saveCard(){
   const bank=document.getElementById('card-bank').value.trim();
-  if(!bank){alert(t('cardRequired'));return;}
+  if(!bank){avFieldErr('card-bank',t('cardRequired'));return;}
   const existing=editingCardId?bankCards.find(c=>c.id===editingCardId):null;
   const card={
     ...(existing||{}),
@@ -674,11 +692,10 @@ function saveCard(){
   toast(existing?t('cardUpdated'):t('cardAdded'));markUnsaved();
 }
 function deleteCard(id){
-  if(!confirm(currentLang==='en'?'Move this card to the recycle bin?':'Mover este cartão para a reciclagem?'))return;
-  const cd=bankCards.find(cc=>cc.id===id);
-  if(cd){logActivity('delete',cd.bank,'🗑️');trash.unshift({type:'card',data:cd,deletedAt:Date.now()});}
+  const cd=bankCards.find(cc=>cc.id===id);let rec=null;
+  if(cd){logActivity('delete',cd.bank,'🗑️');rec={type:'card',data:cd,deletedAt:Date.now()};trash.unshift(rec);}
   bankCards=bankCards.filter(cc=>cc.id!==id);renderBankCards();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function renderBankCards(){
   const grid=document.getElementById('cards-grid-area');

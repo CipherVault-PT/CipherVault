@@ -33,7 +33,7 @@ test.describe('Aurora avisa sozinha', () => {
     expect(r).toMatch(/fatura da EDP subiu 30%/);
     expect(r).toMatch(/Cartão de Cidadão expira em 12 dias/);
     expect(r).toMatch(/Spotify renova amanhã/);
-    expect(r).toMatch(/2 contas partilham a mesma password \(Gmail, Netflix\)/);
+    expect(r).toMatch(/2 contas partilham a mesma palavra-passe \(Gmail, Netflix\)/);
     expect(r).toMatch(/1 documento que ainda não li/);
     expect(r.indexOf('vence em 2 dias')).toBeLessThan(r.indexOf('renova amanhã'));
     expect(await talk(page, 'avisos')).toMatch(/para tratar/);

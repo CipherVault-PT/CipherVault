@@ -298,7 +298,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await expect(page.locator('#s-af-diag')).toContainText('ainda nenhum');
     // diagnóstico do último pedido (que app e quantos campos reconheceu)
     await page.evaluate(() => { window.__nat.diag = { app: 'Samsung Internet', at: Date.now() - 3 * 60e3, compat: true, seen: 3, user: 1, pass: 1, neu: 0 }; return avAfRender(); });
-    await expect(page.locator('#s-af-diag')).toHaveText('Último pedido: Samsung Internet · há 3 min · encontrei 1 utilizador, 1 password · modo de compatibilidade');
+    await expect(page.locator('#s-af-diag')).toHaveText('Último pedido: Samsung Internet · há 3 min · encontrei 1 utilizador, 1 palavra-passe · modo de compatibilidade');
     await page.evaluate(() => { window.__nat.diag = { app: 'Chrome', at: Date.now(), compat: false, seen: 2, user: 0, pass: 0, neu: 0 }; return avAfRender(); });
     await expect(page.locator('#s-af-diag')).toHaveText('Último pedido: Chrome · agora mesmo · nenhum campo de entrada reconhecido (2 campos de texto)');
     // o cofre muda → o índice acompanha
@@ -402,11 +402,11 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(() => { window.__nat.go = 'totp'; avNativeGo(); });
     await expect.poll(() => page.evaluate(() => avCurTab)).toBe('totp');
     // partilhar: qualquer app Android consegue — nada entra sem a pessoa ver e confirmar
-    await page.evaluate(() => { window.__cf = []; window.__conf = window.confirm; window.confirm = m => { __cf.push(m); return false; }; });
+    await page.evaluate(() => { window.__cf = []; window.__conf = window.avConfirm; window.avConfirm = m => { __cf.push(m); return Promise.resolve(false); }; });
     await page.evaluate(() => { window.__nat.share = { title: '', text: '', files: [{ name: 'falso.pdf', type: 'application/pdf', data: '%PDF-1.4 x' }], skipped: 1 }; avNativeGo(); });
     await expect.poll(async () => (await calls(page, 'shareDone')).length).toBe(1);
     await expect(page.locator('#toast')).toContainText('nada foi guardado');
-    expect(await page.evaluate(() => { window.confirm = window.__conf; return __cf.join(''); })).toContain('falso.pdf');
+    expect(await page.evaluate(() => { window.avConfirm = window.__conf; return __cf.join(''); })).toContain('falso.pdf');
     expect(await page.evaluate(() => documents.length)).toBe(0);
     // partilhar um PDF → Documentos (um ficheiro de cada vez pela ponte)
     await page.evaluate(() => { window.__nat.share = { title: '', text: '', files: [{ name: 'fatura.pdf', type: 'application/pdf', data: '%PDF-1.4 teste' }], skipped: 1 }; avNativeGo(); });
@@ -623,11 +623,11 @@ test.describe('App Android: IA do telemóvel', () => {
     await expect(page.locator('#s-ai-out')).toContainText('ainda não está no telemóvel');
     await expect(page.locator('#s-ai-dl')).toBeVisible();
     // descarregar pede confirmação; recusar não faz nada
-    await page.evaluate(() => { window.__asked = 0; window.confirm = () => (window.__asked++, false); });
+    await page.evaluate(() => { window.__asked = 0; window.avConfirm = () => (window.__asked++, Promise.resolve(false)); });
     await page.locator('#s-ai-dl').click();
     expect(await page.evaluate(() => window.__asked)).toBe(1);
     expect((await calls(page, 'aiDownload')).length).toBe(0);
-    await page.evaluate(() => { window.confirm = () => true; });
+    await page.evaluate(() => { window.avConfirm = () => Promise.resolve(true); });
     await page.locator('#s-ai-dl').click();
     await expect(page.locator('#s-ai-out')).toContainText('Percebeu o pedido');
     await expect(page.locator('#s-ai-out')).toContainText('Modelo: nano-v2');
@@ -659,7 +659,7 @@ test.describe('App Android: IA do telemóvel', () => {
   test('durante o download (minutos) «Testar» continua a funcionar e o estado sobrevive ao bloqueio', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { window.confirm = () => true; Object.assign(window.__nat, { ai: { status: 'downloadable' }, aiHold: true }); openSettings(); switchSettingsTab('sobre'); });
+    await page.evaluate(() => { window.avConfirm = () => Promise.resolve(true); Object.assign(window.__nat, { ai: { status: 'downloadable' }, aiHold: true }); openSettings(); switchSettingsTab('sobre'); });
     await page.locator('#s-ai-test').click();
     await page.locator('#s-ai-dl').click();
     await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
@@ -724,11 +724,11 @@ test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
     });
     await page.evaluate(SEED);
     const r = await ask(page, 'a minha caixa forte está segura');
-    expect(r.txt).toContain('✨ Percebi: «tenho passwords fracas»');
-    expect(r.txt).toMatch(/password fraca[\s\S]*Santander/);
+    expect(r.txt).toContain('✨ Percebi: «tenho palavras-passe fracas»');
+    expect(r.txt).toMatch(/palavra-passe fraca[\s\S]*Santander/);
     expect(r.trace).toBe('nano:SEGURANCA>core:aurAudit');
     const g = await ask(page, 'preciso de entrar no gmail');
-    expect(g.txt).toMatch(/Percebi: «password de gmail»[\s\S]*Gmail[\s\S]*eu@gmail\.com/);
+    expect(g.txt).toMatch(/Percebi: «palavra-passe de gmail»[\s\S]*Gmail[\s\S]*eu@gmail\.com/);
     // para a IA foi só a frase escrita — nem nomes, nem utilizadores, nem passwords do cofre
     expect(await calls(page, 'aiTranslate')).toEqual([{ text: 'a minha caixa forte está segura' }, { text: 'preciso de entrar no gmail' }]);
     // ponto de situação vai direto ao do cofre
@@ -835,7 +835,7 @@ test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
     await openApp(page);
     await createVault(page);
     await page.evaluate(() => {
-      window.confirm = () => true;
+      window.avConfirm = () => Promise.resolve(true);
       Object.assign(window.__nat, { ai: { status: 'downloading' }, aiHold: true, dlTotal: 1468006400, dlState: { active: true, total: 1468006400, done: 734003200 } });
       openSettings(); switchSettingsTab('sobre');
     });

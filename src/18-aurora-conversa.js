@@ -79,9 +79,9 @@ function aurcGenSave(raw){
   if(V.length===1||(V.length&&F.confident&&F.best.type==='vault')){
     const v=V[0].obj;
     AUR.pending={ok:()=>aurSetPw(v,pw)};
-    return aurSay(aurL('🔐 Gerei uma password forte com '+len+' caracteres para <b>','🔐 I generated a strong '+len+'-character password for <b>')+aurEsc(v.name)+aurL('</b>. Substituo a atual? (a antiga fica no histórico)','</b>. Replace the current one? (the old one stays in the history)'),aurConfirmChips());
+    return aurSay(aurL('🔐 Gerei uma palavra-passe forte com '+len+' caracteres para <b>','🔐 I generated a strong '+len+'-character password for <b>')+aurEsc(v.name)+aurL('</b>. Substituo a atual? (a antiga fica no histórico)','</b>. Replace the current one? (the old one stays in the history)'),aurConfirmChips());
   }
-  if(V.length>1)return aurChoose(V,F,aurL('Em que conta guardo a password nova?','Which account should get the new password?'),e=>{AUR.pending={ok:()=>aurSetPw(e.obj,pw)};return aurSay(aurL('Substituo a password de <b>','Replace the password for <b>')+aurEsc(e.name)+'</b>?',aurConfirmChips());});
+  if(V.length>1)return aurChoose(V,F,aurL('Em que conta guardo a palavra-passe nova?','Which account should get the new password?'),e=>{AUR.pending={ok:()=>aurSetPw(e.obj,pw)};return aurSay(aurL('Substituo a palavra-passe de <b>','Replace the password for <b>')+aurEsc(e.name)+'</b>?',aurConfirmChips());});
   return aurConfirmAdd({name:aurCap(raw.replace(/^[\s\S]*\s(?:no|na|em|para|in|on|for|to)\s+/i,'').replace(/[?.!]+$/,'').trim()),user:'',pw});
 }
 

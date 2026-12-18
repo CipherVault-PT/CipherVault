@@ -58,9 +58,9 @@ test.describe('Regressões', () => {
       openModal(e1.id); document.getElementById('f-pw').value = 'NewPass1!'; saveEntry();
       const editToast = lastToast === t('toastUpdated');
       const noEmptyHistory = (vault.find(v => v.id === e1.id).pwHistory || []).every(Boolean);
-      let alerted = ''; const oa = window.alert; window.alert = m => { alerted = m; };
-      openModal(); document.getElementById('f-name').value = ''; saveEntry(); window.alert = oa; closeModal(true);
-      return { editToast, noEmptyHistory, nameMsg: alerted === t('nameRequired'), cardSave: t('cardSave') !== 'cardSave' };
+      openModal(); document.getElementById('f-name').value = ''; saveEntry();             // erro junto ao campo (v13.12)
+      const nameErr = (document.getElementById('f-name-err') || {}).textContent; closeModal(true);
+      return { editToast, noEmptyHistory, nameMsg: nameErr === t('nameRequired'), cardSave: t('cardSave') !== 'cardSave' };
     });
     expect(r).toEqual({ editToast: true, noEmptyHistory: true, nameMsg: true, cardSave: true });
   });

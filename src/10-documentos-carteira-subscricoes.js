@@ -320,11 +320,10 @@ function saveDocCore(){
   },50);
 }
 function deleteDoc(id){
-  if(!confirm(currentLang==='en'?'Move this document to the recycle bin?':'Mover este documento para a reciclagem?'))return;
-  const d=documents.find(doc=>doc.id===id);
-  if(d){logActivity('delete',d.title,'🗑️');trash.unshift({type:'doc',data:d,deletedAt:Date.now()});}
+  const d=documents.find(doc=>doc.id===id);let rec=null;
+  if(d){logActivity('delete',d.title,'🗑️');rec={type:'doc',data:d,deletedAt:Date.now()};trash.unshift(rec);}
   documents=documents.filter(doc=>doc.id!==id);
-  renderDocs();toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');markUnsaved();
+  renderDocs();if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 let docPreviewId=null;
 function previewDoc(id){
@@ -748,10 +747,10 @@ function saveStoreCard(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeStoreModal(){document.getElementById('store-overlay').classList.remove('open');}
-function deleteStoreCard(id){
+async function deleteStoreCard(id){
   const en=currentLang==='en';
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
-  if(!confirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
+  if(!await avConfirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
   storeCards=storeCards.filter(x=>x.id!==id);
   logActivity('delete',sc.name,'🗑️');
   renderStoreCards();updateWalletTiles();markUnsaved();
@@ -1048,10 +1047,10 @@ function saveSub(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeSubModal(){document.getElementById('sub-overlay').classList.remove('open');}
-function deleteSub(id){
+async function deleteSub(id){
   const en=currentLang==='en';
   const s=subscriptions.find(x=>x.id===id);if(!s)return;
-  if(!confirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
+  if(!await avConfirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
   subscriptions=subscriptions.filter(x=>x.id!==id);
   logActivity('delete',s.name,'🗑️');
   renderSubs();renderSubsSection();renderRenewals();markUnsaved();
@@ -1152,12 +1151,12 @@ function renamePerson(id){
   const nm=name.trim();if(!nm)return;
   p.name=nm;renderInfo();markUnsaved();
 }
-function deletePerson(id){
+async function deletePerson(id){
   const en=currentLang==='en';
   const p=personalInfo.find(x=>x.id===id);if(!p)return;
   const n=(p.fields||[]).length;
   const msg=en?`Delete "${p.name}" and its ${n} detail(s)?`:`Apagar "${p.name}" e os seus ${n} dado(s)?`;
-  if(!confirm(msg))return;
+  if(!await avConfirm(msg))return;
   personalInfo=personalInfo.filter(x=>x.id!==id);
   logActivity('delete',p.name,'🗑️');
   renderInfo();markUnsaved();
@@ -1215,11 +1214,11 @@ function saveInfo(){
   closeInfoModal();renderInfo();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
-function deleteInfoField(personId,fieldId){
+async function deleteInfoField(personId,fieldId){
   const en=currentLang==='en';
   const p=personalInfo.find(x=>x.id===personId);if(!p)return;
   const f=(p.fields||[]).find(x=>x.id===fieldId);if(!f)return;
-  if(!confirm(en?`Delete "${f.label}"?`:`Apagar "${f.label}"?`))return;
+  if(!await avConfirm(en?`Delete "${f.label}"?`:`Apagar "${f.label}"?`))return;
   p.fields=p.fields.filter(x=>x.id!==fieldId);
   logActivity('delete',f.label,'🗑️');
   renderInfo();markUnsaved();

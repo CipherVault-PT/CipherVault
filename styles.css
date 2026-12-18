@@ -1954,7 +1954,7 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 @media(max-width:768px){#av-ask{align-items:flex-end}}
 .av-ask-box{text-align:left}
 .av-ask-box h4{margin:2px 0 6px;font-size:1.05rem}
-.av-ask-box p{font-size:.86rem;line-height:1.45;margin-bottom:18px}
+.av-ask-box p{font-size:.88rem;line-height:1.5;margin-bottom:18px;white-space:pre-line;max-height:55vh;overflow:auto}
 .av-ask-row{display:flex;gap:10px;flex-wrap:wrap}
 .av-ask-row button{flex:1 1 140px;min-height:46px;padding:10px 16px;border-radius:12px;font:600 .9rem system-ui,-apple-system,sans-serif;cursor:pointer}
 .av-ask-no{background:transparent;border:1px solid rgba(190,220,255,.22);color:var(--text)}
@@ -2315,3 +2315,28 @@ html.av-app #drive-quick :is(.dq-guide,.dq-ok,.dq-warn){display:none!important}
 .av-flash{animation:avFlash 1.6s ease}
 @keyframes avFlash{0%,60%{box-shadow:0 0 0 2px var(--accent-ink)}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.av-flash{animation:none;outline:2px solid var(--accent-ink)}}
+
+/* ══ v13.12 — acessibilidade ══ */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.modal[tabindex="-1"]:focus,[role="dialog"][tabindex="-1"]:focus{outline:none}
+.cat-item:focus-visible,.totp-code:focus-visible,.avw-row:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+/* alvos de toque: nada abaixo de 40–44 px (antes havia botões de 16 px de altura e caixas de 16×16) */
+.av-onb-h button{min-height:44px;padding:0 6px;font-size:.8rem}
+.doc-filter-btn{min-height:40px}
+@media(max-width:768px){.cat-item{min-height:40px}.doc-filter-btn{min-height:40px}}
+#f-wifi{width:20px!important;height:20px!important}
+label:has(>#f-wifi){min-height:44px}
+/* gravado vs por gravar: não só pela cor — por gravar é um anel vazio */
+.tb-saved.dirty .tb-saved-dot{background:transparent;border:2px solid currentColor;box-shadow:none;width:9px;height:9px;box-sizing:border-box}
+/* «Desfazer» depois de apagar */
+#av-snack{position:fixed;left:50%;bottom:calc(var(--sa-bottom) + 22px);z-index:1000;display:flex;align-items:center;gap:14px;max-width:min(520px,calc(100vw - 24px));padding:8px 8px 8px 16px;border-radius:14px;background:var(--panel,#121826);border:1px solid var(--accent-dim);color:var(--text);font-size:.86rem;box-shadow:0 14px 34px -12px #000;opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s,transform .2s}
+#av-snack.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.av-snack-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-snack-b{flex-shrink:0;min-height:40px;padding:8px 14px;border-radius:10px;border:none;background:rgba(var(--accent-rgb),.18);color:var(--accent-ink);font:600 .86rem system-ui,-apple-system,sans-serif;cursor:pointer}
+@media(max-width:768px){html.sk-new #av-snack{bottom:calc(var(--sa-bottom) + 80px)}html.sk-new body.av-clip-on #av-snack{bottom:calc(var(--sa-bottom) + 120px)}}
+@media(prefers-reduced-motion:reduce){#av-snack{transition:none}}
+.av-field-err{margin-top:6px;font-size:.8rem;color:#ff8a8a}
+.av-field-err:empty{display:none}
+html[data-theme="light"] .av-field-err{color:#b42318}
+[aria-invalid="true"]{border-color:#e05252!important}
+

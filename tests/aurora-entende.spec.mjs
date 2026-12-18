@@ -43,11 +43,11 @@ const CASES = [
   ['ajuda-me a encontrar a password do banco', /Santander[\s\S]*Revolut/],
   // passwords
   ['tenho a password do instagram guardada?', /não tens Instagram guardado/],
-  ['preciso de uma password nova', /Password forte \(20 caracteres\)/],
-  ['cria uma password com 12 letras', /Password forte \(12 caracteres\)/],
+  ['preciso de uma password nova', /Palavra-passe forte \(20 caracteres\)/],
+  ['cria uma password com 12 letras', /Palavra-passe forte \(12 caracteres\)/],
   ['as minhas passwords são seguras?', /Pontuação[\s\S]*Fracas/],
   ['tenho contas com a mesma password?', /repetida[\s\S]*Gmail/],
-  ['qual foi a última password que mudei', /última password que mudaste foi a de Portal das Finanças/],
+  ['qual foi a última password que mudei', /última palavra-passe que mudaste foi a de Portal das Finanças/],
   // cartões
   ['quando expira o cartao da revolut', /Revolut[\s\S]*válido até 03\/27/],
   ['que cartoes tenho', /Tens 2 cartões[\s\S]*CGD Visa[\s\S]*Revolut/],
@@ -161,8 +161,8 @@ test.describe('Aurora percebe o dia a dia', () => {
       renderAll();
     });
     expect(await ask(page, [
-      ['da-me o id e pass do junkiequaresma', /Steam[\s\S]*junkiequaresma[\s\S]*Password/],
-      ['qual a password do outro_jogador', /Steam[\s\S]*outro_jogador[\s\S]*Password/],
+      ['da-me o id e pass do junkiequaresma', /Steam[\s\S]*junkiequaresma[\s\S]*Palavra-passe/],
+      ['qual a password do outro_jogador', /Steam[\s\S]*outro_jogador[\s\S]*Palavra-passe/],
       ['password da steam', /qual é\?[\s\S]*junkiequaresma[\s\S]*outro_jogador/],
       ['qual a conta do carlitos', /Facebook[\s\S]*carlitos/],
       ['o login e a senha do netflix', /Netflix[\s\S]*carlos@gmail\.com/],

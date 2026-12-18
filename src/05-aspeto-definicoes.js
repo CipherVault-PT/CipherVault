@@ -328,9 +328,9 @@ async function exportCSV(){
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
   toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
-  if(pwFx)setTimeout(()=>alert(currentLang==='en'
+  if(pwFx)setTimeout(()=>avAlert(currentLang==='en'
     ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
-    :`${pwFx} password(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de passwords, tira esse ' dessas passwords.`),400);
+    :`${pwFx} palavra-passe(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de palavras-passe, tira esse ' dessas palavras-passe.`),400);
 }
 // ══ SETTINGS ══
 let currentSettingsTab='aspeto';
@@ -406,7 +406,7 @@ function applySettingsLang(){
   s('pgm-memorable-lbl',en_s?'Memorable':'Memorável');
   s('pgm-cap-lbl',en_s?'Capitals':'Maiúsculas');
   s('pgm-num-lbl',en_s?'Number':'Número');
-  s('f-flag-lbl',en_s?'Label':'Etiqueta');
+  s('f-flag-lbl',en_s?'Colour':'Cor');s('f-more-sum-t',en_s?'More options':'Mais opções');s('f-more-sum-s',en_s?'icon, category, folder, tags, attachments, notes, colour':'ícone, categoria, pasta, etiquetas, anexos, notas, cor');{const fx=document.getElementById('f-x');if(fx)fx.setAttribute('aria-label',en_s?'Close':'Fechar');}
   s('hc-btn-txt',en_s?'Health check':'Auditoria');
   s('s-name-title',en_s?'👤 Your name':'👤 O teu nome');
   const nmd=document.getElementById('s-name-desc');if(nmd)nmd.textContent=en_s?'Used to greet you on the home screen. Stored only in your vault.':'Usado para te saudar no ecrã inicial. Guardado só no teu cofre.';

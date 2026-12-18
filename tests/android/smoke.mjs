@@ -41,6 +41,10 @@ const dumpLog = async why => {
 };
 process.on('uncaughtException', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
 process.on('unhandledRejection', async e => { console.error(e); await dumpLog('erro'); process.exit(1); });
+// Sem rede no emulador durante o teste: a app não precisa dela (a verificação de atualizações aceita «rede»), e assim o
+// Android não descarrega a meio atualizações do WebView e dos serviços da Google. Trocar esses pacotes fecha as páginas
+// WebView abertas («Target page… has been closed»), o que derrubava o teste em pontos ao acaso.
+for (const c of ['cmd connectivity airplane-mode enable', 'svc wifi disable', 'svc data disable']) await device.shell(c).catch(() => {});
 // Logo depois de arrancar, o Android do emulador ainda está a atualizar os serviços da Google; abrir a app (WebView a
 // desenhar por software) nesse pico chegava a congelar o emulador até ele ir abaixo. Espera-se que acalme.
 {
@@ -193,10 +197,10 @@ await shot('07-atalho-gerar');
 await page.evaluate(() => closePwGen());
 
 // «Partilhar → Aurora Vault» com texto vindo de outra app: a app mostra o que chegou e só guarda depois de «OK» (v13.9)
-await page.evaluate(() => { window.__ask = ''; window.__conf0 = window.confirm; window.confirm = m => { window.__ask = m; return true; }; });
+await page.evaluate(() => { window.__ask = ''; window.__conf0 = window.avConfirm; window.avConfirm = m => { window.__ask = m; return Promise.resolve(true); }; });
 await device.shell(`am start -n ${PKG}/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT Partilhado-do-emulador`);
 await sleep(3500);
-const shared = await page.evaluate(() => { window.confirm = window.__conf0; return { note: notes.some(n => n.body === 'Partilhado-do-emulador'), asked: /Partilhado-do-emulador/.test(window.__ask) }; });
+const shared = await page.evaluate(() => { window.avConfirm = window.__conf0; return { note: notes.some(n => n.body === 'Partilhado-do-emulador'), asked: /Partilhado-do-emulador/.test(window.__ask) }; });
 check('texto partilhado vira nota (depois de confirmar)', shared.note && shared.asked, shared);
 await closeAll();
 

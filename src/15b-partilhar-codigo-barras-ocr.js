@@ -34,7 +34,7 @@ function avShareSummary(meta,files,en){
 async function avShareApply(meta,files){
   const en=avEn();files=files||[];
   if(!files.length&&!(meta&&(meta.text||meta.url)))return false;
-  const ok=confirm((en?'Something was shared with Aurora Vault:\n\n':'Chegou uma partilha para a Aurora Vault:\n\n')+avShareSummary(meta,files,en)
+  const ok=await avConfirm((en?'Something was shared with Aurora Vault:\n\n':'Chegou uma partilha para a Aurora Vault:\n\n')+avShareSummary(meta,files,en)
     +(en?'\n\nOnly save it if you shared this yourself just now. Save to the vault?':'\n\nSó guardes se foste tu que partilhaste isto agora. Guardar no cofre?'));
   if(!ok){toast(en?'Share discarded — nothing was saved.':'Partilha descartada — nada foi guardado.');return false;}
   if(files.length){

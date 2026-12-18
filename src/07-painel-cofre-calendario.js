@@ -288,7 +288,7 @@ function renderDashboard(){
   setT('s-themes-title','🎨 Tema','🎨 Theme');
   setT('dcard-favs-title','Favoritos','Favourites');
   setT('dcard-cats-title','Entradas por categoria','Entries by category');
-  setT('dcard-oldest-title','Passwords mais antigas','Oldest passwords');
+  setT('dcard-oldest-title','Palavras-passe mais antigas','Oldest passwords');
   setT('dcard-activity-title','Atividade recente','Recent activity');
 
   renderGreeting();
@@ -339,7 +339,7 @@ function renderDashboard(){
   // ── OLDEST PASSWORDS ──
   const withDates=active.filter(e=>e.pwUpdated).sort((a,b)=>a.pwUpdated-b.pwUpdated).slice(0,5);
   const oldestTitle=document.getElementById('dash-oldest-title');
-  if(oldestTitle)oldestTitle.textContent=currentLang==='en'?'⏳ Oldest passwords':'⏳ Passwords mais antigas';
+  if(oldestTitle)oldestTitle.textContent=currentLang==='en'?'⏳ Oldest passwords':'⏳ Palavras-passe mais antigas';
   const oldestList=document.getElementById('dash-oldest-list');
   if(oldestList){
     if(!withDates.length){
@@ -403,15 +403,15 @@ function renderSidebar(){
   // Uma só escrita no DOM (o «innerHTML +=» dentro do ciclo voltava a analisar tudo a cada item)
   el.innerHTML=sideCats.map(({key,icon,label})=>{
     const count=key==='all'?active.length:(catCount[key]||0);
-    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" data-act="selectCat" data-arg="${esc(key)}"><span>${icon}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
+    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" role="button" tabindex="0" aria-pressed="${currentCat===key&&!currentTag}" data-act="selectCat" data-enter="selectCat" data-arg="${esc(key)}"><span>${icon}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
   }).join('')+`<div class="cat-item cat-manage" role="button" tabindex="0" data-act="openCatManager" data-enter="openCatManager"><span>＋</span><span>${currentLang==='en'?'Categories':'Categorias'}</span></div>`;
   // Tags sidebar
   const tagsEl=document.getElementById('sidebar-tags');
   document.getElementById('sb-tags-title').textContent=t('sbTags');
   const allTags=[...new Set(active.flatMap(e=>e.tags||[]))];
   tagsEl.innerHTML=allTags.length
-    ?`<div class="cat-item" data-act="selectTag" data-arg=""><span>🏷️</span><span>${t('tagAll')}</span></div>`
-      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" data-act="selectTag" data-arg="${esc(tag)}"><span>🏷️</span><span>${esc(tag)}</span></div>`).join('')
+    ?`<div class="cat-item" role="button" tabindex="0" data-act="selectTag" data-enter="selectTag" data-arg=""><span>🏷️</span><span>${t('tagAll')}</span></div>`
+      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" role="button" tabindex="0" aria-pressed="${currentTag===tag}" data-act="selectTag" data-enter="selectTag" data-arg="${esc(tag)}"><span>🏷️</span><span>${esc(tag)}</span></div>`).join('')
     :'';
 }
 function selectCat(cat){currentCat=cat;currentTag='';document.getElementById('content-title').textContent=cat==='all'?t('allEntries'):getCatLabel(cat);renderSidebar();renderCards();}
@@ -483,7 +483,7 @@ function renderCards(){
     const isRecent=entry.pwUpdated&&(now-entry.pwUpdated)<30*86400000;
     const ageBadge=isOld?`<span class="pw-age-badge old">${t('pwOld')}</span>`:isRecent?`<span class="pw-age-badge recent">${t('pwRecent')}</span>`:'';
     const isWeak=entry.pw&&getPwScore(entry.pw)<2;
-    const weakBadge=isWeak?`<span class="pw-age-badge weak" title="${currentLang==='en'?'Weak password':'Password fraca'}">⚠️ ${currentLang==='en'?'Weak':'Fraca'}</span>`:'';
+    const weakBadge=isWeak?`<span class="pw-age-badge weak" title="${currentLang==='en'?'Weak password':'Palavra-passe fraca'}">⚠️ ${currentLang==='en'?'Weak':'Fraca'}</span>`:'';
     const tagsHtml=(entry.tags||[]).map(tag=>`<span class="card-tag">${esc(tag)}</span>`).join('');
     const userIcon=avEntryIcon(entry);
     const brandSvg=userIcon?null:getBrandIcon(entry);
@@ -491,7 +491,7 @@ function renderCards(){
     const ci=vaultCatInfo(entry.cat);
     return `<div class="entry-card cat-${esc(entry.cat)}${entry.fav?' is-fav':''}" id="card-${esc(entry.id)}"${ci.custom?` style="border-left:3px solid ${esc(ci.color)}"`:''}${__first?` data-l="${esc(__L)}"`:''} draggable="true" data-dnd="vault" data-arg="${esc(entry.id)}">
       <div class="avn-sub">${esc(entry.user||'')}${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
-      ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar password'}" aria-label="${currentLang==='en'?'Copy password':'Copiar password'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
+      ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}" aria-label="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
       <div class="card-top">
         <div class="card-badge-row">
           ${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}
@@ -958,7 +958,7 @@ function renderMonthlyReport(){
   const stats=[
     {icon:'➕',n:newAccounts,label:en?'new accounts':'contas novas'},
     {icon:'✏️',n:edited,label:en?'entries edited':'entradas editadas'},
-    {icon:'🔑',n:pwChanged,label:en?'passwords changed':'passwords alteradas'},
+    {icon:'🔑',n:pwChanged,label:en?'passwords changed':'palavras-passe alteradas'},
     {icon:'✅',n:reviewed,label:en?'accounts reviewed':'contas revistas'},
   ];
   let msg='';
@@ -969,7 +969,7 @@ function renderMonthlyReport(){
   }else if(pwChanged>0||reviewed>0){
     msg=en?'Nice progress this month. Keep it up! 💪':'Bom progresso este mês. Continua! 💪';
   }else{
-    msg=en?'Tip: review a weak password to boost your score. 🔒':'Dica: revê uma password fraca para subir a pontuação. 🔒';
+    msg=en?'Tip: review a weak password to boost your score. 🔒':'Dica: revê uma palavra-passe fraca para subir a pontuação. 🔒';
   }
   el.innerHTML=`
     <div class="report-head">
@@ -1085,9 +1085,9 @@ function startClipboardTimer(){
 // Exportar em texto simples (todas as passwords legíveis): aviso + confirmar identidade
 async function avPlainExportOk(kind){
   const en=currentLang==='en';
-  if(!confirm(en?`⚠️ The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
-    :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas passwords em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
-  return avAuth(en?`Export passwords to ${kind}`:`Exportar passwords para ${kind}`);
+  if(!await avConfirm(en?`⚠️ The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
+    :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
+  return avAuth(en?`Export passwords to ${kind}`:`Exportar palavras-passe para ${kind}`);
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer

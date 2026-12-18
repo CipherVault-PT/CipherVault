@@ -85,7 +85,7 @@ aurPre('memoria',400,F=>{
     if(!e)return aurSay(aurL('Não encontrei «'+aurEsc(nk[2])+'» no cofre para lhe dar essa alcunha.','I couldn’t find “'+aurEsc(nk[2])+'” in your vault to nickname.'));
     const key=aurMemKey(aurFrame(nk[1]))||aurNorm(nk[1]);
     aurMemSet(key,e,'nick');
-    return aurSay(aurL('👍 Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «password do '+aurEsc(key)+'».','👍 Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
+    return aurSay(aurL('👍 Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «palavra-passe do '+aurEsc(key)+'».','👍 Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
   }
   // correções: «não, eu queria a revolut», «não, era o netflix», «no, i meant revolut»
   const cm=n.match(/^(?:nao|nope|no|errado|wrong|enganaste te)\s+(?:(?:eu\s+)?(?:queria|quis|quero|referia me a|refiro me a|pedi|disse|era|e|i meant|i wanted|meant)\s+)?(?:o |a |os |as |do |da |the )?(.+)$/);

@@ -179,10 +179,10 @@ function saveAsset(){
   toast(en?'Saved!':'Guardado!');
 }
 
-function deleteAsset(id){
+async function deleteAsset(id){
   const en=currentLang==='en';
   const a=assets.find(x=>x.id===id);if(!a)return;
-  if(!confirm(en?('Delete "'+a.name+'"?'):('Apagar "'+a.name+'"?')))return;
+  if(!await avConfirm(en?('Delete "'+a.name+'"?'):('Apagar "'+a.name+'"?')))return;
   const kind=a.kind;
   assets=assets.filter(x=>x.id!==id);
   logActivity('delete',a.name,'🗑️');
@@ -324,11 +324,11 @@ function driveOtherVault(){
 /* Proteção contra uma versão antiga reposta no Drive: se o que lá está foi gravado bem antes da última versão que este
    dispositivo sincronizou, pergunta antes de a carregar ou juntar (10 min de folga para relógios desacertados). */
 const AV_ROLLBACK_TOL=10*60e3;
-function driveOlderOk(remoteAt,baseAt){
+async function driveOlderOk(remoteAt,baseAt){
   remoteAt=+remoteAt||0;baseAt=+baseAt||0;
   if(!remoteAt||!baseAt||remoteAt>=baseAt-AV_ROLLBACK_TOL)return true;
   const en=currentLang==='en',f=t=>new Date(t).toLocaleString(en?'en-GB':'pt-PT');
-  return confirm(en?`The vault on Drive was saved on ${f(remoteAt)} — older than the last version this device synced (${f(baseAt)}). Someone may have put back an old copy.\n\nLoad it anyway? (Cancel keeps this device’s version and sends it to Drive again.)`
+  return await avConfirm(en?`The vault on Drive was saved on ${f(remoteAt)} — older than the last version this device synced (${f(baseAt)}). Someone may have put back an old copy.\n\nLoad it anyway? (Cancel keeps this device’s version and sends it to Drive again.)`
     :`O cofre no Drive foi gravado a ${f(remoteAt)} — antes da última versão que este dispositivo sincronizou (${f(baseAt)}). Pode ser uma cópia antiga reposta por alguém.\n\nCarregar mesmo assim? (Cancelar mantém a versão deste dispositivo e volta a enviá-la para o Drive.)`);
 }
 // cofre aberto pelo ficheiro: se a cópia interna é do mesmo cofre, fica associada (nunca a substitui — pode ser mais recente)
@@ -715,11 +715,11 @@ async function syncGuard(){
   const prev=+dCfg('cnt')||0,now=syncCount(vaultPayload());
   if(prev<10||now>=prev*.5)return true;
   const en=currentLang==='en';
-  const ok=confirm(en?`This save removes many items at once (${prev} → ${now}).\n\nSend it to Drive anyway? (If you cancel, Drive keeps the previous version.)`:`Esta gravação elimina muitos itens de uma vez (${prev} → ${now}).\n\nEnviar mesmo assim para o Drive? (Se cancelares, o Drive fica com a versão anterior.)`);
+  const ok=await avConfirm(en?`This save removes many items at once (${prev} → ${now}).\n\nSend it to Drive anyway? (If you cancel, Drive keeps the previous version.)`:`Esta gravação elimina muitos itens de uma vez (${prev} → ${now}).\n\nEnviar mesmo assim para o Drive? (Se cancelares, o Drive fica com a versão anterior.)`);
   if(ok)dCfg('cnt',String(now));
   return ok;
 }
-const SYNC_KEY_LBL={vault:['Passwords','Passwords'],notes:['Notas','Notes'],documents:['Documentos','Documents'],bankCards:['Cartões','Cards'],storeCards:['Cartões de loja','Store cards'],assets:['Bens','Assets'],subscriptions:['Subscrições','Subscriptions'],wifiNets:['Wi-Fi','Wi-Fi'],personalInfo:['Info','Info'],'2fa':['Códigos 2FA','2FA codes'],vaultName:['Nome do cofre','Vault name']};
+const SYNC_KEY_LBL={vault:['Palavras-passe','Passwords'],notes:['Notas','Notes'],documents:['Documentos','Documents'],bankCards:['Cartões','Cards'],storeCards:['Cartões de loja','Store cards'],assets:['Bens','Assets'],subscriptions:['Subscrições','Subscriptions'],wifiNets:['Wi-Fi','Wi-Fi'],personalInfo:['Info','Info'],'2fa':['Códigos 2FA','2FA codes'],vaultName:['Nome do cofre','Vault name']};
 function syncReport(rep){
   const en=currentLang==='en',parts=[];
   if(rep.added)parts.push('+'+rep.added+(en?' new':' novos'));
@@ -792,7 +792,7 @@ async function driveHistOfferPurge(){
   let files;try{files=await driveHistList(false);}catch(e){return;}
   if(!files||!files.length)return;
   const en=currentLang==='en';
-  if(!confirm(en?`The ${files.length} older copies in the Drive version history still open with the OLD master password.\n\nMove them to the Drive trash now? (You lose those older versions; new copies are made with the new password.)`
+  if(!await avConfirm(en?`The ${files.length} older copies in the Drive version history still open with the OLD master password.\n\nMove them to the Drive trash now? (You lose those older versions; new copies are made with the new password.)`
     :`As ${files.length} cópias antigas no histórico de versões do Drive continuam a abrir com a palavra-passe ANTIGA.\n\nMandá-las já para o lixo do Drive? (Perdes essas versões antigas; as cópias novas ficam com a palavra-passe nova.)`))return;
   let n=0;
   for(const f of files){try{const r=await dApi('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})},false);if(r.ok)n++;}catch(e){}}
@@ -820,7 +820,7 @@ async function openSyncHistory(){
 }
 async function syncRestoreFrom(id,label){
   const en=currentLang==='en';
-  if(!confirm(en?`Replace the current vault with the version from ${label}?\n\nThe current version is kept in the local history.`:`Substituir o cofre atual pela versão de ${label}?\n\nA versão atual fica guardada no histórico local.`))return;
+  if(!await avConfirm(en?`Replace the current vault with the version from ${label}?\n\nThe current version is kept in the local history.`:`Substituir o cofre atual pela versão de ${label}?\n\nA versão atual fica guardada no histórico local.`))return;
   try{
     const r=await dApi('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{},true);
     if(!r.ok)throw new Error('download '+r.status);
@@ -955,7 +955,7 @@ function closeDriveLinkPicker(){document.getElementById('drive-link-overlay').cl
 async function driveLinkExisting(fid){
   const en=currentLang==='en';
   closeDriveLinkPicker();
-  if(!confirm(en?'Load this version and use it from now on? Your current screen will be replaced.':'Carregar esta versão e passar a usá-la a partir de agora? O que tens no ecrã é substituído.'))return;
+  if(!await avConfirm(en?'Load this version and use it from now on? Your current screen will be replaced.':'Carregar esta versão e passar a usá-la a partir de agora? O que tens no ecrã é substituído.'))return;
   try{
     dCfg('fid',fid);
     driveBusy=true;renderDriveChip();
@@ -975,7 +975,7 @@ async function driveLinkExisting(fid){
 async function driveLinkKeepLocal(fid){
   const en=currentLang==='en';
   closeDriveLinkPicker();
-  if(!confirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
+  if(!await avConfirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
   dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);driveVaultSalt(curVaultSalt());   // este cofre passa a ser o do Drive
   toast(en?'Linked. Save now (💾) to upload your current data.':'Ligado. Grava agora (💾) para enviar os teus dados atuais.');
   renderDriveSettings();renderDriveChip('pend');
@@ -984,7 +984,7 @@ async function driveFirstUpload(){
   const en=currentLang==='en';
   if(!masterKey){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
   if(!dCfg('cid')){toast(en?'Paste the credential first.':'Cola a credencial primeiro.');return;}
-  if(!confirm(en?'Upload the current vault to Drive? A new file will be created there.':'Enviar o cofre atual para o Drive? Vai ser criado lá um ficheiro novo.'))return;
+  if(!await avConfirm(en?'Upload the current vault to Drive? A new file will be created there.':'Enviar o cofre atual para o Drive? Vai ser criado lá um ficheiro novo.'))return;
   try{
     driveBusy=true;renderDriveChip();
     if(totpUnlocked)totpEnc=await encryptTotpArray();
@@ -1010,9 +1010,9 @@ function driveToggle(){
   }
   renderDriveSettings();
 }
-function driveForget(){
+async function driveForget(){
   const en=currentLang==='en';
-  if(!confirm(en?'Disconnect Drive? The file stays there; the app just stops using it.':'Desligar o Drive? O ficheiro fica lá; a app é que deixa de o usar.'))return;
+  if(!await avConfirm(en?'Disconnect Drive? The file stays there; the app just stops using it.':'Desligar o Drive? O ficheiro fica lá; a app é que deixa de o usar.'))return;
   ['cid','fid','on','mtime'].forEach(k=>dCfg(k,null));
   driveToken=null;driveTokenExp=0;
   const inp=document.getElementById('drive-cid');if(inp)inp.value='';
@@ -1034,7 +1034,7 @@ async function downloadBackupNow(){
   const en=currentLang==='en';
   if(presentationMode){toast(en?'Demo mode — nothing is saved.':'Modo demonstração — nada é guardado.');return;}
   if(!masterKey){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
-  if(vaultReadOnly){alert(en?'Blocked: vault from a newer app version.':'Bloqueado: cofre de uma versão mais recente da app.');return;}
+  if(vaultReadOnly){await avAlert(en?'Blocked: vault from a newer app version.':'Bloqueado: cofre de uma versão mais recente da app.');return;}
   try{
     if(totpUnlocked)totpEnc=await encryptTotpArray();
     const ks=keySnap(),p=await encrypt(ks.key,vaultPayload());
@@ -1063,7 +1063,7 @@ async function saveFileRun(opts){
   if(!masterKey)return;
   if(vaultReadOnly){
     if(auto)return;
-    alert(currentLang==='en'
+    await avAlert(currentLang==='en'
       ?'Saving is blocked: this vault comes from a newer version of the app. Update Aurora Vault first.'
       :'Gravação bloqueada: este cofre vem de uma versão mais recente da app. Atualiza o Aurora Vault primeiro.');
     return;
@@ -1126,7 +1126,7 @@ async function saveFileRun(opts){
   setTimeout(()=>downloadVault(container,`ciphervault_backup_${dateStr}.vault`),400);
   markSavedAt(seq);
   if(FSA_OK&&vaultFileHandle){
-    alert(currentLang==='en'
+    await avAlert(currentLang==='en'
       ?'⚠️ Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
       :'⚠️ Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));

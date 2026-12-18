@@ -228,7 +228,7 @@ async function avAfRender(){
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-af-lbl',en?'Autofill':'Preenchimento automático');
   s('s-af-desc',en?'Your accounts in other apps and in the browser: tap «Aurora Vault» under the login field and confirm with your fingerprint. Strong passwords for new accounts, too.'
-    :'As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere passwords fortes nas contas novas.');
+    :'As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas.');
   let txt='',cls='';
   if(st.supported===false)txt=en?'Not available on this phone.':'Indisponível neste telemóvel.';
   else if(on&&st.ready&&st.selected){txt=en?'✓ On':'✓ Ativo';cls='ok';}
@@ -250,7 +250,7 @@ async function avAfRender(){
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
   s('s-af-diag',avAfDiagText(st.diag,en));
   s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Firefox works straight away. Samsung Internet only fills in with password managers approved by Samsung (Aurora Vault isn’t one yet): there, copy the password in the app.'
-    :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a password na app.');
+    :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a palavra-passe na app.');
   // botão «Bloquear» nas definições rápidas
   s('s-tile-lbl',en?'«Lock» button in quick settings':'Botão «Bloquear» nas definições rápidas');
   s('s-tile-desc',AV_APP.sdk>=33
@@ -265,9 +265,9 @@ function avAfDiagText(d,en){
   const min=Math.max(0,Math.round((Date.now()-d.at)/60000));
   const ago=min<1?(en?'just now':'agora mesmo'):min<60?(en?min+' min ago':'há '+min+' min'):(en?Math.round(min/60)+' h ago':'há '+Math.round(min/60)+' h');
   const found=[];
-  if(d.user)found.push(d.user+(en?' username':' utilizador'));
-  if(d.pass)found.push(d.pass+(en?' password':' password'));
-  if(d.neu)found.push(d.neu+(en?' new password':' password nova'));
+  if(d.user)found.push(d.user+(en?(d.user===1?' username':' usernames'):(d.user===1?' utilizador':' utilizadores')));
+  if(d.pass)found.push(d.pass+(en?(d.pass===1?' password':' passwords'):(d.pass===1?' palavra-passe':' palavras-passe')));
+  if(d.neu)found.push(d.neu+(en?' new password':' palavra-passe nova'));
   const what=found.length?(en?'found ':'encontrei ')+found.join(', ')
     :(en?'no login field recognised ('+(d.seen||0)+' text fields)':'nenhum campo de entrada reconhecido ('+(d.seen||0)+' campos de texto)');
   return (en?'Last request: ':'Último pedido: ')+(d.app||'?')+' · '+ago+' · '+what+(d.compat?(en?' · compatibility mode':' · modo de compatibilidade'):'');
@@ -314,7 +314,7 @@ function avAiRender(){
   s('s-ai-copy',en?'Copy result':'Copiar resultado');
   s('s-ainano-lbl',en?'Aurora with the phone’s AI':'Aurora com IA do telemóvel');
   s('s-ainano-desc',en?'The phone’s AI reads your requests first (and chats with you) and Aurora answers with your vault’s data. Only the sentence you type goes to the AI — never anything from your vault, nor sentences with passwords, emails or numbers. The AI can’t delete or change anything.'
-    :'A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com passwords, emails ou números. A IA não consegue apagar nem alterar nada.');
+    :'A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com palavras-passe, emails ou números. A IA não consegue apagar nem alterar nada.');
   const on=avNanoOn(),a=document.getElementById('s-ainano-on'),b=document.getElementById('s-ainano-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',on);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!on);}
@@ -369,7 +369,7 @@ async function avAiTest(){
 async function avAiDownload(follow){
   const en=avEn();
   if(AV_AI.downloading){toast(en?'Already downloading — wait a few minutes.':'Já está a descarregar — espera uns minutos.');return avAiShow(AV_AI.last);}
-  if(follow!==true&&!confirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
+  if(follow!==true&&!await avConfirm(en?'Android will download the AI model (a large file — use Wi‑Fi). The download is done by Android (AICore), not by Aurora Vault. Continue?'
     :'O Android vai descarregar o modelo de IA (é um ficheiro grande — usa Wi‑Fi). Quem descarrega é o Android (AICore), não o Aurora Vault. Continuar?'))return;
   AV_AI.downloading=true;AV_AI.dl=null;avAiShow(AV_AI.last);
   clearInterval(AV_AI.poll);
@@ -409,7 +409,7 @@ async function avAfSaveFlow(){
   const pend=link?{key:link,at:Date.now(),id:same?same.id:null}:null;
   if(same){
     openModal(same.id);AV_AF.pend=pend;
-    setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Password nova de '+where+' — confirma e guarda.');},350);
+    setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Palavra-passe nova de '+where+' — confirma e guarda.');},350);
     return;
   }
   openModal();AV_AF.pend=pend;
@@ -510,7 +510,7 @@ async function avAfInboxImport(){
     markUnsaved();renderAll();
     const nm=e=>'<b>'+esc(e.name)+'</b>';
     const msg=added.length===1&&!updated.length?(en?'Saved the new account '+nm(added[0])+' 🔐':'Guardei a conta nova '+nm(added[0])+' 🔐')
-      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history) 🔐':'Atualizei a password de '+nm(updated[0])+' (a anterior fica no histórico) 🔐')
+      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history) 🔐':'Atualizei a palavra-passe de '+nm(updated[0])+' (a anterior fica no histórico) 🔐')
       :(en?'Saved '+all.length+' accounts from autofill 🔐':'Guardei '+all.length+' contas do preenchimento automático 🔐');
     setTimeout(()=>avNudge(msg,[{label:en?'View':'Ver',fn:()=>{try{switchTab('vault');editEntry(all[0].id);}catch(e){}}}],15000),400);
   }finally{AV_AF.importing=false;}

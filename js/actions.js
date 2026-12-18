@@ -101,7 +101,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){
     if(el.dataset.enterFocus){const n=document.getElementById(el.dataset.enterFocus);if(n)n.focus();return;}
     if(el.dataset.enter)avCall(el.dataset.enter,el,e);
-  }else if(e.key==='Escape'&&el.dataset.esc){avCall(el.dataset.esc,el,e);el.blur();}
+  }else if(e.key===' '&&el.dataset.enter&&el.getAttribute('role')==='button'){e.preventDefault();avCall(el.dataset.enter,el,e);}   // Espaço num «botão» que não é <button>
+  else if(e.key==='Escape'&&el.dataset.esc){avCall(el.dataset.esc,el,e);el.blur();}
 });
 document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.input)avCall(el.dataset.input,el,e);});
 document.addEventListener('change',e=>{
