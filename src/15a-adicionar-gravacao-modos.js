@@ -161,7 +161,7 @@ async function avOnbSteps(){
     {k:'create',done:true,t:['Criar o teu cofre','Create your vault']},
     {k:'pw',done:V.length>0,t:['Guardar a primeira palavra-passe','Store your first password'],d:['Por exemplo, a do teu email. Demora 30 segundos.','For example, your email. Takes 30 seconds.'],b:['Adicionar','Add'],fn:"avAddType('password')"},
     {k:'quick',done:quick,t:['Entrar com PIN ou impressão digital','Unlock with PIN or fingerprint'],d:['Para não teres de escrever a palavra-passe mestra sempre.','So you don’t have to type the master password every time.'],b:['Configurar','Set up'],fn:"openSettingsTab('seguranca')"},
-    {k:'bk',done:bk,t:['Guardar uma cópia de segurança','Make a backup copy'],d:['Se perderes o telemóvel, não perdes nada.','If you lose your phone, you lose nothing.'],b:['Fazer cópia','Back up'],fn:'avOnbBackup()'},
+    {k:'bk',done:bk,t:['Guardar uma cópia de segurança','Make a backup copy'],d:(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?['Se perderes o telemóvel, não perdes nada.','If you lose your phone, you lose nothing.']:['Se o computador avariar, não perdes nada.','If your computer breaks, you lose nothing.'],b:['Fazer cópia','Back up'],fn:'avOnbBackup()'},
     {k:'imp',opt:true,done:localStorage.getItem('av_imp_done')==='1',t:['Trazer as palavras-passe do Chrome','Bring your passwords from Chrome'],d:['Importa tudo de uma vez em vez de escrever.','Import everything at once instead of typing.'],b:['Importar','Import'],fn:"openSettingsTab('dados')"}
   ];
 }
@@ -180,7 +180,7 @@ async function avOnboardRender(){
   if(box.previousElementSibling!==host)host.insertAdjacentElement('afterend',box);
   const en=avEn(),nextK=(st.find(s=>!s.done&&!s.opt)||{}).k;let n=0;
   if(avMode()==='simple')avTourOffer();
-  box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">🎓 '+(en?'Guided tour':'Ver apresentação')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
+  box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">🎓 '+(en?'Guided tour':'Visita guiada')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
    +'<p class="av-onb-lead">'+(en?'A few quick steps and your vault is ready to use.':'Uns passos rápidos e o teu cofre fica pronto a usar.')+'</p>'
    +'<div class="av-onb-bar"><i style="width:'+Math.round(done/req.length*100)+'%"></i></div><div class="av-onb-prog">'+done+(en?' of ':' de ')+req.length+(en?' done':' concluídos')+'</div>'
    +st.map(s=>{if(!s.opt)n++;return '<div class="av-step'+(s.done?' done':'')+(s.k===nextK?' next':'')+'"><div class="dot">'+(s.done?'✓':(s.opt?'＋':n))+'</div><div><div class="st">'+avT(s.t)+(s.opt?'<span class="av-opt">'+(en?'optional':'opcional')+'</span>':'')+'</div>'+(s.done||!s.d?'':'<div class="sd">'+avT(s.d)+'</div>')+'</div>'+(s.done||!s.fn?'':'<button class="sb" '+avActAttrs(s.fn)+'>'+avT(s.b)+'</button>')+'</div>';}).join('')

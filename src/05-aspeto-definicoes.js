@@ -458,7 +458,7 @@ function applySettingsLang(){
   setTxt('doc-save-btn',en2?'Save document':'Guardar documento');
   setTxt('doc-cancel-btn',en2?'Cancel':'Cancelar');
   const del2=document.getElementById('doc-expiry-lbl');
-  if(del2)del2.innerHTML=(en2?'Expiry':'Validade')+' <span style="font-size:.56rem;color:var(--text-muted)">('+(en2?'optional':'opcional')+')</span>';
+  if(del2)del2.innerHTML=(en2?'Expiry':'Validade')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en2?'optional':'opcional')+')</span>';
   populateDocCatSelect();
   // ── Dashboard / gerador / demo ──
   setTxt('dash-alerts-title',en2?'Alerts & Report':'Alertas & Relatório');
@@ -480,9 +480,9 @@ function applySettingsLang(){
   const tbm=document.getElementById('tb-more');if(tbm)tbm.title=en2?'More options':'Mais opções';
   renderWifiBar();
   try{renderQuickSettings();}catch(e){}
-  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML='🔑 '+(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:.5rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML='🔑 '+(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const trh=document.getElementById('tf-recovery-hint');if(trh)trh.textContent=currentLang==='en'?'Many services give backup codes in case you lose your phone. Store them here, inside the protected 2FA vault.':'Muitos serviços dão códigos de emergência para o caso de perderes o telemóvel. Guarda-os aqui, dentro do cofre 2FA protegido.';
-  const ffl=document.getElementById('f-fields-lbl');if(ffl)ffl.innerHTML=(currentLang==='en'?'Extra fields':'Campos extra')+' <span style="font-size:.5rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  const ffl=document.getElementById('f-fields-lbl');if(ffl)ffl.innerHTML=(currentLang==='en'?'Extra fields':'Campos extra')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const ffa=document.getElementById('f-fields-add');if(ffa)ffa.textContent=(currentLang==='en'?'＋ Add field':'＋ Adicionar campo');
   s('s-cats-title',currentLang==='en'?'🗂️ Categories':'🗂️ Categorias');
   s('s-close-btn',t('sClose'));

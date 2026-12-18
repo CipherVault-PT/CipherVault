@@ -499,7 +499,7 @@ function openMoveModal(id,kind='doc'){
     const isCur=(o.id||null)===cur;
     return `<button class="move-opt${isCur?' current':''}" ${isCur?'disabled':`data-act="confirmMoveDoc" data-arg="${esc(o.id||'')}"`}>
       <span style="padding-left:${o.depth*14}px">${o.label}</span>
-      ${isCur?`<span style="margin-left:auto;font-size:.6rem;color:var(--text-muted)">${en?'current':'atual'}</span>`:''}
+      ${isCur?`<span style="margin-left:auto;font-size:0.72rem;color:var(--text-muted)">${en?'current':'atual'}</span>`:''}
     </button>`;
   }).join('');
   document.getElementById('move-overlay').classList.add('open');
@@ -846,10 +846,12 @@ function renderVaultBreadcrumb(filterActive){
   const en=currentLang==='en';
   const nf=document.getElementById('vault-newfolder-txt');if(nf)nf.textContent=en?'New folder':'Nova pasta';
   if(filterActive){
-    bc.innerHTML=`<span style="font-size:.66rem;color:var(--text-muted)">🔎 ${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
+    bc.innerHTML=`<span style="font-size:0.732rem;color:var(--text-muted)">🔎 ${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
     return;
   }
   const path=folderPath(currentVaultFolderId,vaultFolders);
+  if(!currentVaultFolderId){bc.innerHTML='';bc.style.display='none';return;}   // v13.13: na raiz não repete «Cofre»
+  bc.style.display='flex';
   let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>🏠 ${en?'Vault':'Cofre'}</button>`;
   path.forEach((f,i)=>{
     const isLast=i===path.length-1;
@@ -1082,7 +1084,7 @@ function openWifiManager(){
   document.getElementById('wifimgr-intro').textContent=en
     ?'Stored separately from your passwords. Tap a network to generate the QR your guests scan with their camera.'
     :'Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
-  document.getElementById('wf-name-lbl').innerHTML=(en?'Label':'Nome')+' <span style="font-size:.56rem;color:var(--text-muted)">('+(en?'e.g. Home, Office':'ex: Casa, Escritório')+')</span>';
+  document.getElementById('wf-name-lbl').innerHTML=(en?'Label':'Nome')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en?'e.g. Home, Office':'ex: Casa, Escritório')+')</span>';
   document.getElementById('wf-ssid-lbl').textContent=en?'Network name (SSID)':'Nome da rede (SSID)';
   document.getElementById('wf-pw-lbl').textContent=en?'Network password':'Palavra-passe da rede';
   document.getElementById('wf-open-lbl').textContent=en?'Open network (no password)':'Rede aberta (sem palavra-passe)';
@@ -1096,7 +1098,7 @@ function renderWifiList(){
   const list=document.getElementById('wifimgr-list');if(!list)return;
   const en=currentLang==='en';
   if(!wifiNets.length){
-    list.innerHTML=`<div style="font-size:.7rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
+    list.innerHTML=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
     return;
   }
   list.innerHTML=wifiNets.map(n=>`<div class="wifi-row">

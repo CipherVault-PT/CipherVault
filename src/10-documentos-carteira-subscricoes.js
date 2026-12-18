@@ -52,12 +52,12 @@ function importCSV(e){
     if(!pendingImportData.length){toast(currentLang==='en'?'No valid entries found!':'Nenhuma entrada válida!');return;}
     const count=pendingImportData.length;
     document.getElementById('import-preview').innerHTML=`
-      <div style="font-size:.62rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
+      <div style="font-size:0.724rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
         ${currentLang==='en'?`Found <strong style="color:var(--accent-ink)">${count}</strong> entries.<br>⚠️ <strong style="color:var(--red)">Delete the CSV file</strong> after importing!`:`Encontradas <strong style="color:var(--accent-ink)">${count}</strong> entradas.<br>⚠️ <strong style="color:var(--red)">Apaga o ficheiro CSV</strong> após importar!`}
       </div>
       <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
-        ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:.62rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
-        ${pendingImportData.length>8?`<div style="font-size:.58rem;color:var(--text-muted);text-align:center;padding:5px">...+${pendingImportData.length-8}</div>`:''}
+        ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:0.724rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
+        ${pendingImportData.length>8?`<div style="font-size:0.716rem;color:var(--text-muted);text-align:center;padding:5px">...+${pendingImportData.length-8}</div>`:''}
       </div>`;
     document.getElementById('import-overlay').classList.add('open');
   };
@@ -505,7 +505,8 @@ function renderDocs(){
   const allCats=['all',...Object.keys(DOC_CATS)];
   const scope=documents.filter(d=>!d.archived&&(d.folderId||null)===(currentFolderId||null));
   const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
-  filterRow.innerHTML=allCats.map(cat=>{
+  // v13.13: as duas filas de filtros dizem o que filtram («Tipo» e «Validade»; antes «Todas» por cima de «Todos»)
+  filterRow.innerHTML='<span class="filter-lbl" aria-hidden="true">'+(currentLang==='en'?'Type':'Tipo')+'</span>'+allCats.map(cat=>{
     const count=cat==='all'?scope.length:(catCount[cat]||0);
     if(cat!=='all'&&count===0)return '';
     const label=cat==='all'?(currentLang==='en'?'All':'Todas'):getDocCatLabel(cat);
@@ -683,7 +684,7 @@ function renderStoreCards(){
   const ti=document.getElementById('store-tab-intro');if(ti)ti.textContent=en?'Your loyalty cards — show the barcode at checkout without carrying the plastic.':'Os teus cartões de fidelização — mostra o código de barras na caixa sem andar com o plástico.';
   let html='';
   if(!storeCards.length){
-    html+=`<div class="av-empty" style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:.74rem;line-height:1.7">${en?'No store cards yet. Add your Continente, Pingo Doce… and show the barcode at checkout.':'Sem cartões de loja. Adiciona o Continente, Pingo Doce… e mostra o código de barras na caixa.'}</div>`;
+    html+=`<div class="av-empty" style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:0.748rem;line-height:1.7">${en?'No store cards yet. Add your Continente, Pingo Doce… and show the barcode at checkout.':'Sem cartões de loja. Adiciona o Continente, Pingo Doce… e mostra o código de barras na caixa.'}</div>`;
     box.innerHTML=html;return;
   }
   html+=`<div class="store-list">`+storeCards.map(sc=>{
@@ -947,13 +948,13 @@ function renderSubs(){
   const totalY=totalM*12;
   if(badge){badge.textContent=subscriptions.length?fmtMoney(totalM)+(en?'/mo':'/mês'):'';badge.className='dcard-badge'+(subscriptions.length?'':' ');}
   let html=`<div class="subs-head">
-    <button class="btn btn-gold" data-act="openSubModal" style="display:inline-flex;align-items:center;gap:5px;padding:8px 15px;font-size:.56rem;letter-spacing:2px">
+    <button class="btn btn-gold" data-act="openSubModal" style="display:inline-flex;align-items:center;gap:5px;padding:8px 15px;font-size:0.712rem;letter-spacing:0.8px">
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       ${en?'Add subscription':'Adicionar subscrição'}
     </button>
   </div>`;
   if(!subscriptions.length){
-    html+=`<div style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:.74rem;line-height:1.7">${en?'No subscriptions yet. Add Netflix, gym, insurance… and see how much you spend per month.':'Sem subscrições. Adiciona a Netflix, ginásio, seguro… e vê quanto gastas por mês.'}</div>`;
+    html+=`<div style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:0.748rem;line-height:1.7">${en?'No subscriptions yet. Add Netflix, gym, insurance… and see how much you spend per month.':'Sem subscrições. Adiciona a Netflix, ginásio, seguro… e vê quanto gastas por mês.'}</div>`;
     box.innerHTML=html;return;
   }
   html+=`<div class="subs-totals">
@@ -1117,7 +1118,7 @@ function renderInfo(){
           <button class="card-btn danger" data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </div>
       </div>
-      <div class="info-fields">${fields||`<div style="font-size:.68rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>
+      <div class="info-fields">${fields||`<div style="font-size:0.736rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>
       <button class="info-add-field" data-act="openInfoModal" data-arg="${esc(person.id)}">＋ ${en?'Add detail':'Adicionar dado'}</button>
     </div>`;
   }).join('');

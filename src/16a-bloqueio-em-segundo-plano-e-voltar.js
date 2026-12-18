@@ -1,6 +1,12 @@
 /* ══ v9.83 — BLOQUEAR EM SEGUNDO PLANO (com margem para copiar/colar) · BOTÃO «VOLTAR» DENTRO DA APP ══ */
 function avBgLockSecs(){try{const v=localStorage.getItem('av_bg_lock');if(v===null||v==='')return 15;const n=parseInt(v,10);return [0,15,60,300,-1].includes(n)?n:15;}catch(e){return 15;}}
-function avSetBgLock(v){try{localStorage.setItem('av_bg_lock',String(v));}catch(e){}avRenderSettings();const en=avEn();
+async function avSetBgLock(v){
+  // v13.13: «Nunca» continua a existir, mas diz o que significa antes de ficar escolhido
+  if(v<0&&(function(){try{return localStorage.getItem('av_bg_lock')!=='-1';}catch(e){return true;}})()){
+    const en0=avEn();
+    if(!await avConfirm(en0?'With «Never», the vault stays open when you leave the app — anyone who picks up your unlocked phone sees everything. Use it only if you lock the phone itself.':'Com «Nunca», o cofre fica aberto quando sais da app — quem pegar no telemóvel desbloqueado vê tudo. Usa só se bloqueias sempre o próprio telemóvel.',{title:en0?'Never lock in the background?':'Nunca bloquear em segundo plano?',ok:en0?'Use «Never»':'Usar «Nunca»',danger:true}))return;
+  }
+  try{localStorage.setItem('av_bg_lock',String(v));}catch(e){}avRenderSettings();const en=avEn();
   toast(v<0?(en?'The app won’t lock when you leave it.':'A app não bloqueia ao sair.'):v===0?(en?'Locks as soon as you leave the app.':'Bloqueia logo que saíres da app.'):(en?'Locks '+(v<60?v+' s':(v/60)+' min')+' after you leave the app.':'Bloqueia '+(v<60?v+' s':(v/60)+' min')+' depois de saíres da app.'));}
 let _avHiddenAt=0,_avBgT=0,_avExtUntil=0,_avFlushP=null;
 // a escolher um ficheiro / partilhar / nas definições do Android: dá-se este tempo a mais, não um passe livre de 10 min
@@ -56,6 +62,7 @@ function avCloseOverlay(o){
 function avBackHandle(){
   const q=s=>document.querySelector(s);
   if(typeof avAskOpen==='function'&&avAskOpen()){avAskClose(false);return true;}
+  if(typeof AV_SEL!=='undefined'&&AV_SEL.on&&!document.querySelector('.modal-overlay.open')){selToggleMode(false);return true;}
   if(q('#av-tabs-pop.open')){avTabsClose();return true;}
   const auth=q('#av-auth.open');if(auth){const x=auth.querySelector('.av-auth-x');if(x)x.click();else auth.classList.remove('open');return true;}
   if(typeof AVT!=='undefined'&&AVT.on){avTourEnd();return true;}

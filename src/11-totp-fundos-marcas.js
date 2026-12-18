@@ -62,7 +62,7 @@ function openTotpModal(id=null){
     ?(currentLang==='en'?'🔢 Edit 2FA Code':'🔢 Editar Código 2FA')
     :(currentLang==='en'?'🔢 New 2FA Code':'🔢 Novo Código 2FA');
   document.getElementById('tf-name-lbl').textContent=currentLang==='en'?'Service':'Serviço';
-  document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:.56rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   document.getElementById('tf-secret-lbl').textContent=currentLang==='en'?'Secret':'Segredo';
   document.getElementById('tf-secret-hint').textContent=currentLang==='en'
     ?'Paste the secret key the site shows when enabling 2FA (below the QR code), or the full otpauth:// link.'
@@ -205,8 +205,9 @@ function renderTotp(){
     </div>`).join('');
   totpCounters={};
   refreshTotpCodes();
+  totpTick();   // v13.13: os segundos e o anel aparecem logo (antes «--» e anel cheio até ao 1.º segundo)
 }
-setInterval(()=>{
+function totpTick(){
   if((!masterKey&&!presentationMode)||!totp.length||document.hidden)return;
   const tabT=document.getElementById('tab-totp');
   if(!tabT||!tabT.classList.contains('active')||!document.getElementById('app').classList.contains('visible'))return; // sem medir a página (offsetParent obrigava a calcular o layout a cada segundo)
@@ -229,7 +230,8 @@ setInterval(()=>{
     }
   }
   if(needRefresh)refreshTotpCodes();
-},1000);
+}
+setInterval(totpTick,1000);
 
 // ══ EFEITOS: CASCATA + BRILHO DOS BOTÕES ══
 function applyStagger(){
@@ -892,7 +894,7 @@ async function renderSnapshotList(){
   const list=await getSnapshots();
   const el=document.getElementById('snap-list');
   if(!list.length){
-    el.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No snapshots yet. They are created each time you save.':'Ainda sem cópias. São criadas sempre que gravas.'}</div>`;
+    el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No snapshots yet. They are created each time you save.':'Ainda sem cópias. São criadas sempre que gravas.'}</div>`;
     return;
   }
   el.innerHTML=list.map((s,i)=>{
@@ -907,7 +909,7 @@ async function renderSnapshotList(){
     return `<div class="snap-item ${i===0?'latest':''}">
       <span style="font-size:1.2rem">${i===0?'🟢':'💾'}</span>
       <div class="snap-body">
-        <div class="snap-when">${when}${i===0?` · <span style="color:var(--accent-ink);font-size:.66rem">${en?'most recent':'mais recente'}</span>`:''}</div>
+        <div class="snap-when">${when}${i===0?` · <span style="color:var(--accent-ink);font-size:0.732rem">${en?'most recent':'mais recente'}</span>`:''}</div>
         <div class="snap-meta">${bits.join(' · ')}</div>
       </div>
       <button class="snap-restore" data-act="restoreSnapshot" data-args='[${i}]'>${en?'Restore':'Restaurar'}</button>
@@ -973,8 +975,8 @@ function renderBreachTip(){
   const en=currentLang==='en';
   const tip=document.getElementById('breach-tip');
   if(tip)tip.innerHTML=en
-    ? `<b>Is this safe?</b> Yes — your password never leaves your device.<br><br>The app turns it into a one-way fingerprint and sends only the <b>first 5 characters</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">Your password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Full hash:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>What is <b style="color:var(--accent-ink)">SENT</b>:&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← only this</span><br>What <b style="color:var(--green)">STAYS</b>:&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← never sent</span></span>Those 5 characters match <b>hundreds</b> of different passwords, so no one can tell which is yours — and a fingerprint can't be turned back into a password. Same method used by 1Password and Firefox.`
-    : `<b>Isto é seguro?</b> Sim — a tua palavra-passe nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua palavra-passe:&nbsp;&nbsp;<b style="color:var(--text)">palavra-passe</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de palavras-passe diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a palavra-passe. É o mesmo método do 1Password e do Firefox.`;
+    ? `<b>Is this safe?</b> Yes — your password never leaves your device.<br><br>The app turns it into a one-way fingerprint and sends only the <b>first 5 characters</b>:<br><span style="display:block;font-family:monospace;font-size:0.72rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">Your password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Full hash:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>What is <b style="color:var(--accent-ink)">SENT</b>:&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← only this</span><br>What <b style="color:var(--green)">STAYS</b>:&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← never sent</span></span>Those 5 characters match <b>hundreds</b> of different passwords, so no one can tell which is yours — and a fingerprint can't be turned back into a password. Same method used by 1Password and Firefox.`
+    : `<b>Isto é seguro?</b> Sim — a tua palavra-passe nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:0.72rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua palavra-passe:&nbsp;&nbsp;<b style="color:var(--text)">palavra-passe</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de palavras-passe diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a palavra-passe. É o mesmo método do 1Password e do Firefox.`;
   const bt=document.getElementById('breach-btn-txt');
   if(bt)bt.textContent=en?'Check for password breaches':'Verificar fugas de palavras-passe';
 }
@@ -1025,7 +1027,7 @@ async function checkBreaches(){
   }else if(failed<uniquePws.length){
     html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} palavras-passe aparece em fugas conhecidas.`}</div>`;
   }
-  if(failed>0)html+=`<div style="font-size:.68rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
+  if(failed>0)html+=`<div style="font-size:0.736rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
   out.innerHTML=html;
   status.textContent=en?`Done · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`Concluído · ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`;
   btn.disabled=false;
@@ -1058,7 +1060,7 @@ function renderCatManager(){
   const nameInp=document.getElementById('catmgr-name');
   if(nameInp)nameInp.placeholder=currentLang==='en'?'Category name':'Nome da categoria';
   if(!customCats.length){
-    list.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);padding:6px 0 2px">${currentLang==='en'?'No custom categories yet.':'Ainda sem categorias personalizadas.'}</div>`;
+    list.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:6px 0 2px">${currentLang==='en'?'No custom categories yet.':'Ainda sem categorias personalizadas.'}</div>`;
     return;
   }
   list.innerHTML=customCats.map(cu=>{
@@ -1067,7 +1069,7 @@ function renderCatManager(){
       <span class="catmgr-dot" style="background:${avSafeColor(cu.color,'#888888')}"></span>
       <span style="font-size:1rem">${avSafeIcon(cu.icon||'📁')}</span>
       <span style="flex:1;color:var(--text)">${esc(cu.name)}</span>
-      <span style="color:var(--text-muted);font-size:.68rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
+      <span style="color:var(--text-muted);font-size:0.736rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
       <button class="card-btn danger" data-act="deleteCustomCat" data-arg="${esc(cu.key)}" style="padding:5px 9px">✕</button>
     </div>`;
   }).join('');
@@ -1204,15 +1206,17 @@ function applyPrivacy(){
     b.classList.toggle('priv-active',privacyOn);
     b.innerHTML=(privacyOn?icoOff:icoOn)+'<span class="tb-label" id="tb-privacy-txt">'+(label||(currentLang==='en'?'Privacy mode':'Modo de privacidade'))+'</span><span class="tb-mini" id="tbm-priv">'+miniTxt+'</span>';
     b.title=privacyOn
-      ?(currentLang==='en'?'Privacy mode ON — click to show values':'Modo de privacidade ATIVO — clica para mostrar valores')
-      :(currentLang==='en'?'Privacy mode':'Modo de privacidade');
+      ?(currentLang==='en'?'Values hidden — tap to show them':'Valores ocultos — toca para os mostrar')
+      :(currentLang==='en'?'Hide values (privacy mode)':'Ocultar valores (modo de privacidade)');
+    b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(privacyOn));
   }
 }
 function togglePrivacy(){
   privacyOn=!privacyOn;
   try{localStorage.setItem('cv_privacy',privacyOn?'1':'0');}catch(e){}
   applyPrivacy();
-  toast(privacyOn?(currentLang==='en'?'🙈 Values hidden — hover to reveal':'🙈 Valores ocultos — passa o rato para revelar')
+  const touch=window.matchMedia&&matchMedia('(hover:none)').matches;
+  toast(privacyOn?(currentLang==='en'?(touch?'🙈 Values hidden — touch and hold to reveal':'🙈 Values hidden — hover to reveal'):(touch?'🙈 Valores ocultos — toca e mantém para revelar':'🙈 Valores ocultos — passa o rato para revelar'))
                  :(currentLang==='en'?'👁 Values visible':'👁 Valores visíveis'));
 }
 
