@@ -648,7 +648,11 @@ function syncMerge(B,L,R){
   if(!syncEq(lg,rg)){
     if(B&&syncEq(lg,bg))pick=rg;else if(B&&syncEq(rg,bg))pick=lg;
     else if(lg.e===undefined&&lg.t===undefined)pick=rg;
-    else if(!(rg.e===undefined&&rg.t===undefined))rep.conflicts.push({key:'2fa',name:''});
+    else if(!(rg.e===undefined&&rg.t===undefined)){
+      // alterado nos dois lados: a proteção 2FA mais recente ganha (nunca volta a um código antigo nem a «sem proteção»)
+      if(t2At(rg.w)>t2At(lg.w))pick=rg;
+      rep.conflicts.push({key:'2fa',name:''});
+    }
   }
   if(pick.e!==undefined)data.totpEnc=pick.e;if(pick.w!==undefined)data.totpRecWrap=pick.w;if(pick.t!==undefined&&pick.w===undefined)data.totp=pick.t;
   return {data,rep};
@@ -761,12 +765,14 @@ async function syncRestoreFrom(id,label){
     try{data=await syncDecrypt(txt,masterPwRaw);}
     catch(e){const pw=prompt(en?'This copy uses a different master password. Enter the password used at that time:':'Esta cópia usa outra palavra-passe mestra. Escreve a palavra-passe usada nessa altura:');if(!pw)return;data=await syncDecrypt(txt,pw);}
     try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
-    const totpDiff=!syncEq(data.totpEnc,totpEnc)||!syncEq(data.totpRecWrap,totpRecWrap);
+    const keep={w:totpRecWrap,e:totpEnc,t:totp,k:totpKey,u:totpUnlocked,s:totpSig};
     syncApplyData(data);
-    if(totpDiff&&totpRecWrap){totpKey=null;totpUnlocked=false;totp=[];}
+    totpRecWrap=keep.w;totpEnc=keep.e;totp=keep.t;totpKey=keep.k;totpUnlocked=keep.u;totpSig=keep.s;
+    const t2=await t2ApplyRestored(data);
+    await t2GuardTrash();
     markUnsaved();renderAll();
     const ov=document.getElementById('sync-modal');if(ov)ov.classList.remove('open');
-    toast(en?`Version from ${label} restored — save to confirm.`:`Versão de ${label} restaurada — grava para confirmar.`);
+    toast((en?`Version from ${label} restored — save to confirm.`:`Versão de ${label} restaurada — grava para confirmar.`)+(t2==='kept'?t2KeptMsg():''));
   }catch(e){toast((en?'Could not restore: ':'Não consegui restaurar: ')+(e.message||''));}
 }
 window.addEventListener('online',()=>{setTimeout(()=>{try{driveFlushPending();}catch(e){}try{driveCheckOnFocus();}catch(e){}},1500);});

@@ -38,6 +38,70 @@ async function decryptTotpArray(key,blob){
   const arr=JSON.parse(new TextDecoder().decode(out));
   return Array.isArray(arr)?arr:[];
 }
+// Quando foi criada a chave 2FA (ativar a proteção ou código novo): sem proteção = 0; proteção antiga, sem data = 1.
+function t2At(w){return w?(+w.at||1):0;}
+async function t2Seal(key,obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))));
+  return{iv:await u8ToB64(iv),data:await u8ToB64(ct)};
+}
+async function t2Unseal(key,blob){
+  const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:await b64ToU8(blob.iv)},key,await b64ToU8(blob.data));
+  return JSON.parse(new TextDecoder().decode(out));
+}
+/* Reciclagem: com a proteção ligada, um código 2FA apagado fica cifrado com a chave 2FA (só o nome fica à vista).
+   Antes ia inteiro (segredo e códigos de recuperação) para a reciclagem, que só a palavra-passe mestra protege. */
+async function t2TrashPush(t2){
+  if(!totpRecWrap||!totpKey){trash.unshift({type:'totp',data:t2,deletedAt:Date.now()});return;}
+  const enc=await t2Seal(totpKey,t2);
+  trash.unshift({type:'totp',data:{id:t2.id,name:t2.name||''},enc,deletedAt:Date.now()});
+}
+// Passa os códigos 2FA da reciclagem de uma chave para outra (null = sem proteção)
+async function t2TrashRekey(oldKey,newKey){
+  for(const it of trash){
+    if(!it||it.type!=='totp')continue;
+    let t2=null;
+    if(it.enc){if(!oldKey)continue;try{t2=await t2Unseal(oldKey,it.enc);}catch(e){continue;}}
+    else t2=it.data;
+    if(!t2||typeof t2!=='object')continue;
+    if(newKey){it.enc=await t2Seal(newKey,t2);it.data={id:t2.id,name:t2.name||''};}
+    else{it.data=t2;delete it.enc;}
+  }
+}
+/* Restaurar uma cópia (local ou do Drive) nunca faz a proteção do cofre 2FA andar para trás: uma cópia de antes de
+   ativares a proteção, ou de antes de um código de recuperação novo, não traz de volta códigos sem proteção nem o
+   código antigo. Devolve 'restored' (códigos da cópia), 'locked' (proteção da cópia, fechada) ou 'kept' (ficam os atuais). */
+async function t2ApplyRestored(data){
+  const cur=totpRecWrap||null,inc=data.totpRecWrap||null;
+  if(syncEq(cur,inc)){
+    if(!cur){totp=Array.isArray(data.totp)?data.totp:[];return 'restored';}
+    if(!data.totpEnc)return 'kept';
+    if(totpUnlocked&&totpKey){
+      try{totp=await decryptTotpArray(totpKey,data.totpEnc);totpEnc=data.totpEnc;try{totpSig=syncStable(totp);}catch(e){}return 'restored';}
+      catch(e){return 'kept';}
+    }
+    totpEnc=data.totpEnc;return 'restored';
+  }
+  if(t2At(inc)>t2At(cur)){totpRecWrap=inc;totpEnc=data.totpEnc||null;lock2faVault();return 'locked';}
+  // a cópia é mais antiga do que a proteção atual: só quem tem o cofre 2FA aberto traz os códigos dela para dentro da proteção atual
+  if(totpUnlocked&&totpKey){
+    let list=null;
+    if(!inc)list=Array.isArray(data.totp)?data.totp:[];
+    else if(data.totpEnc){try{list=await decryptTotpArray(totpKey,data.totpEnc);}catch(e){}}
+    if(list){totp=list;totpEnc=await encryptTotpArray();return 'restored';}
+  }
+  return 'kept';
+}
+// Depois de um restauro: com a proteção ligada, nada de códigos 2FA sem proteção na reciclagem (sem a chave à mão, saem)
+async function t2GuardTrash(){
+  if(!totpRecWrap)return;
+  if(totpUnlocked&&totpKey){await t2TrashRekey(null,totpKey);return;}
+  trash=trash.filter(it=>!(it&&it.type==='totp'&&!it.enc));
+}
+function t2KeptMsg(){
+  return currentLang==='en'?' 2FA codes were left as they are: that copy is older than the current 2FA protection.'
+    :' Os códigos 2FA ficaram como estavam: essa cópia é anterior à proteção 2FA atual.';
+}
 // ── Ativar a proteção ──
 async function setup2faVault(pin){
   const raw=crypto.getRandomValues(new Uint8Array(32));
@@ -47,10 +111,11 @@ async function setup2faVault(pin){
   const rSalt=crypto.getRandomValues(new Uint8Array(16));
   const rKey=await deriveRecKey(code,rSalt);
   const rw=await wrapSecret(rKey,rawB64);
-  totpRecWrap={salt:bytesToArr(rSalt),iv:rw.iv,wrapped:rw.wrapped};
+  totpRecWrap={salt:bytesToArr(rSalt),iv:rw.iv,wrapped:rw.wrapped,at:Date.now()};
   totpEnc=await encryptTotpArray();
   totpUnlocked=true;
   session2faRaw=rawB64;
+  await t2TrashRekey(null,totpKey);
   if(pin)await set2faPin(pin,rawB64);
   markUnsaved();
   return code;
@@ -65,7 +130,7 @@ async function set2faPin(pin,rawB64){
   const key=await derive2faPinKey(pin,salt);
   const w=await wrapSecret(key,rawB64);
   let sealed;try{sealed=await pinSeal(w);}catch(e){return false;}
-  await idbSet('t2_pin',pinPut({salt:bytesToArr(salt),tries:0,len:pin.length},sealed));
+  await idbSet('t2_pin',pinPut({salt:bytesToArr(salt),tries:0,len:pin.length,at:t2At(totpRecWrap)},sealed));
   const check=await idbGet('t2_pin');
   return !!(check&&(check.wrapped||check.ks));
 }
@@ -93,7 +158,7 @@ async function open2faWithPinRun(pin){
   try{
     return{...await finish2faUnlock(rawB64),len:rec.len||4};
   }catch(e){
-    return{decryptFailed:true};
+    return{decryptFailed:true,newer:t2At(totpRecWrap)>(+rec.at||1)};
   }
 }
 async function open2faWithRecovery(code){
@@ -115,11 +180,10 @@ async function open2faWithBio(){
     return{err:e&&e.name==='NotAllowedError'?'cancelled':'failed'};
   }
   if(!prf)return{err:'failed'};
-  try{
-    const key=await prfToKey(prf);
-    const rawB64=await unwrapSecret(key,rec);
-    return await finish2faUnlock(rawB64);
-  }catch(e){return{err:'failed'};}
+  let rawB64;
+  try{rawB64=await unwrapSecret(await prfToKey(prf),rec);}catch(e){return{err:'failed'};}
+  try{return await finish2faUnlock(rawB64);}
+  catch(e){return{decryptFailed:true,newer:t2At(totpRecWrap)>(+rec.at||1)};}
 }
 async function set2faBio(){
   if(!session2faRaw)return{err:'locked'};
@@ -131,13 +195,13 @@ async function set2faBio(){
   const prf=f.prf;
   const key=await prfToKey(prf);
   const w=await wrapSecret(key,session2faRaw);
-  await idbSet('t2_bio',{credId,salt,iv:w.iv,wrapped:w.wrapped});
+  await idbSet('t2_bio',{credId,salt,iv:w.iv,wrapped:w.wrapped,at:t2At(totpRecWrap)});
   return{ok:true};
 }
 async function finish2faUnlock(rawB64){
-  totpKey=await importTotpKey(rawB64);
-  session2faRaw=rawB64;
-  totp=await decryptTotpArray(totpKey,totpEnc);
+  const key=await importTotpKey(rawB64);
+  const list=await decryptTotpArray(key,totpEnc);
+  totpKey=key;session2faRaw=rawB64;totp=list;
   try{totpSig=syncStable(totp);}catch(e){}
   totpUnlocked=true;
   return{ok:true};
@@ -250,10 +314,7 @@ async function on2faPinInput(){
   if(res.ok){_t2PinUpgradeDue=res.len<PIN_LEN;after2faUnlock();return;}
   if(res.blocked){t2Err(en?'Too many attempts. Use the recovery code.':'Demasiadas tentativas. Usa o código de recuperação.');t2Mode='rec';render2faUnlockPanel(false);return;}
   if(res.gone){t2Mode='rec';render2faUnlockPanel(true);return;}
-  if(res.decryptFailed){
-    t2Err(en?'PIN correct, but the 2FA data could not be read. Use the recovery code.':'PIN correto, mas não foi possível ler os dados 2FA. Usa o código de recuperação.');
-    return;
-  }
+  if(res.decryptFailed){t2StaleKey(res.newer);return;}
   t2Err((en?'Wrong PIN. ':'PIN errado. ')+(en?`${res.left} left.`:`Restam ${res.left}.`));
   setTimeout(()=>{const i=document.getElementById('t2-pin-input');if(i)i.focus();},60);
 }
@@ -262,8 +323,23 @@ async function do2faBioUnlock(){
   const res=await open2faWithBio();
   if(res.ok){after2faUnlock();return;}
   if(res.gone){render2faUnlockPanel(true);return;}
+  if(res.decryptFailed){t2StaleKey(res.newer);return;}
   if(res.err==='cancelled')return;
   t2Err(en?'Biometrics failed. Try the PIN.':'Biometria falhou. Tenta o PIN.');
+}
+/* O PIN ou a biometria abriram uma chave 2FA que não é a deste ficheiro: ou o código de recuperação foi renovado
+   noutro dispositivo (o ficheiro é mais recente), ou este ficheiro é uma cópia antiga. */
+let _t2StaleDev=false;
+function t2StaleKey(newer){
+  const en=currentLang==='en';
+  if(newer){
+    _t2StaleDev=true;t2Mode='rec';render2faUnlockPanel(false);
+    t2Err(en?'Correct, but the 2FA vault now has a new key (the recovery code was renewed). Enter the NEW recovery code — then set this device’s PIN again.'
+      :'Certo, mas o cofre 2FA tem agora uma chave nova (o código de recuperação foi renovado). Entra com o código de recuperação NOVO — a seguir defines aqui o PIN outra vez.');
+    return;
+  }
+  t2Err(en?'Correct, but this file is older than this device’s 2FA key (an old copy?). Open the most recent file, or use the recovery code from that time.'
+    :'Certo, mas este ficheiro é anterior à chave 2FA deste dispositivo (uma cópia antiga?). Abre o ficheiro mais recente, ou usa o código de recuperação dessa altura.');
 }
 function on2faRecInput(){
   const el=document.getElementById('t2-rec-input');
@@ -286,6 +362,11 @@ function after2faUnlock(){
 }
 async function offerDevicePin(){
   if(presentationMode||!totpUnlocked)return;
+  if(_t2StaleDev){
+    _t2StaleDev=false;await clear2faDevice();
+    setTimeout(()=>{if(!totpUnlocked)return;t2SetupMode='change';open2faSetup('stale');},700);
+    return;
+  }
   if(_t2PinUpgradeDue){
     _t2PinUpgradeDue=false;
     setTimeout(()=>{if(!totpUnlocked)return;t2SetupMode='change';open2faSetup('upgrade');},700);
@@ -304,11 +385,17 @@ async function offerDevicePin(){
 function open2faSetup(isDeviceOnly){
   const en=currentLang==='en';
   if(presentationMode){toast(en?'Not available in demo mode.':'Indisponível no modo demonstração.');return;}
-  const devOnly=!!isDeviceOnly||t2SetupMode==='change';
-  document.getElementById('t2setup-title').textContent=devOnly
+  const devOnly=!!isDeviceOnly||t2SetupMode==='change',rot=t2SetupMode==='rotate';
+  document.getElementById('t2setup-title').textContent=rot?(en?'🔑 New recovery code':'🔑 Novo código de recuperação'):devOnly
     ?(en?'🔢 PIN for this device':'🔢 PIN para este dispositivo')
     :(en?'🛡️ Protect the 2FA vault':'🛡️ Proteger o cofre 2FA');
-  document.getElementById('t2setup-intro').textContent=isDeviceOnly==='upgrade'
+  document.getElementById('t2setup-intro').textContent=rot
+    ?(en?'The new code comes with a new 2FA key, so the PIN of this device is set again (it can be the same). Biometrics must be enabled again afterwards.'
+        :'O código novo vem com uma chave 2FA nova, por isso o PIN deste dispositivo é definido outra vez (pode ser o mesmo). A biometria tem de ser ativada outra vez depois.')
+    :isDeviceOnly==='stale'
+    ?(en?'The PIN and biometrics saved here belonged to the old 2FA key. Set a new PIN for this device.'
+        :'O PIN e a biometria guardados aqui eram da chave 2FA antiga. Define um PIN novo para este dispositivo.')
+    :isDeviceOnly==='upgrade'
     ?(en?'For extra security the 2FA PIN now has 6 digits. Choose a new one — the current PIN keeps working until you do.'
         :'Para mais segurança, o PIN do 2FA passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
     :devOnly
@@ -320,7 +407,8 @@ function open2faSetup(isDeviceOnly){
   document.getElementById('t2s-pin2-lbl').textContent=en?'Confirm PIN':'Confirmar PIN';
   document.getElementById('t2s-ok-btn').textContent=en?'Enable':'Ativar';
   document.getElementById('t2s-cancel-btn').textContent=devOnly?(en?'Later':'Mais tarde'):(en?'Cancel':'Cancelar');
-  document.getElementById('t2s-ok-btn').textContent=devOnly?(en?'Set PIN':'Definir PIN'):(en?'Enable':'Ativar');
+  document.getElementById('t2s-ok-btn').textContent=rot?(en?'Continue':'Continuar'):devOnly?(en?'Set PIN':'Definir PIN'):(en?'Enable':'Ativar');
+  if(rot)document.getElementById('t2s-cancel-btn').textContent=en?'Cancel':'Cancelar';
   ['t2s-pin1','t2s-pin2'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('t2s-err').textContent='';
   document.getElementById('t2setup-overlay').classList.add('open');
@@ -346,6 +434,13 @@ async function confirm2faSetup(){
     }
   }
   err.textContent='';
+  if(t2SetupMode==='rotate'){
+    const code=await rotate2faKey(p1);
+    close2faSetup();renderTotp();
+    if(code)showRecoveryModal(code,false);
+    else toast(en?'Could not create a new code.':'Não foi possível criar um código novo.');
+    return;
+  }
   if(t2SetupMode==='change'){
     const ok=await set2faPin(p1);
     t2SetupMode='new';
@@ -359,6 +454,7 @@ async function confirm2faSetup(){
   renderTotp();
   showRecoveryModal(code,false);
   try{await saveFile();}catch(e){}
+  t2ScrubSnapshots();
 }
 // ── Código de recuperação ──
 function showRecoveryModal(code,isReview){
@@ -442,18 +538,36 @@ async function render2faManager(){
   document.getElementById('t2mgr-status').innerHTML=S.join('<br>');
   document.getElementById('t2mgr-actions').innerHTML=A.join('');
 }
+/* Código de recuperação novo = chave 2FA nova. Antes só se voltava a embrulhar a mesma chave: o código antigo, com
+   uma cópia antiga do cofre (local, Drive ou ficheiro), continuava a abrir os códigos atuais. */
 async function regen2faRecovery(){
   const en=currentLang==='en';
-  if(!session2faRaw)return;
-  if(!confirm(en?'A new code will be generated and the old one stops working. Continue?':'Vai ser gerado um código novo e o antigo deixa de funcionar. Continuar?'))return;
-  const code=genRecoveryCode();
-  const rSalt=crypto.getRandomValues(new Uint8Array(16));
-  const rKey=await deriveRecKey(code,rSalt);
-  const rw=await wrapSecret(rKey,session2faRaw);
-  totpRecWrap={salt:bytesToArr(rSalt),iv:rw.iv,wrapped:rw.wrapped};
-  markUnsaved();
+  if(!session2faRaw||!totpUnlocked||!totpKey)return;
+  if(vaultReadOnly){toast(en?'Update the app first — this vault cannot be saved here.':'Atualiza primeiro a app — este cofre não pode ser gravado aqui.');return;}
+  if(!confirm(en
+    ?'A new recovery code and a new 2FA key will be created. The old code stops opening your 2FA codes (it only opens old copies of the vault, with the codes from that time).\n\nOn your other devices, open the 2FA vault once with the new code and set the PIN again.\n\nContinue?'
+    :'Vão ser criados um código de recuperação novo e uma chave 2FA nova. O código antigo deixa de abrir os teus códigos 2FA (só abre cópias antigas do cofre, com os códigos dessa altura).\n\nNos outros dispositivos, abre o cofre 2FA uma vez com o código novo e define o PIN outra vez.\n\nContinuar?'))return;
   close2faManager();
-  showRecoveryModal(code,false);
+  t2SetupMode='rotate';
+  open2faSetup();
+}
+async function rotate2faKey(pin){
+  if(!totpUnlocked||!totpKey)return null;
+  const oldKey=totpKey;
+  const rawB64=await u8ToB64(crypto.getRandomValues(new Uint8Array(32)));
+  const key=await importTotpKey(rawB64);
+  const code=genRecoveryCode(),rSalt=crypto.getRandomValues(new Uint8Array(16));
+  const rw=await wrapSecret(await deriveRecKey(code,rSalt),rawB64);
+  totpKey=key;session2faRaw=rawB64;
+  totpEnc=await encryptTotpArray();
+  totpRecWrap={salt:bytesToArr(rSalt),iv:rw.iv,wrapped:rw.wrapped,at:Date.now()};
+  await t2TrashRekey(oldKey,key);
+  markUnsaved();
+  // Gravar ANTES de mudar o PIN deste dispositivo: se a app fechar a meio, o ficheiro e o PIN continuam a condizer.
+  try{await saveFile();}catch(e){}
+  if(!hasUnsaved){await bioRecDel('t2_bio');await set2faPin(pin,rawB64);}
+  t2ScrubSnapshots();
+  return code;
 }
 function change2faPin(){
   t2SetupMode='change';
@@ -478,6 +592,7 @@ async function disable2faProtection(){
   const en=currentLang==='en';
   if(!totpUnlocked)return;
   if(!confirm(en?'The 2FA codes go back to being protected by the master password only. Continue?':'Os códigos 2FA voltam a ficar protegidos apenas pela chave mestra. Continuar?'))return;
+  await t2TrashRekey(totpKey,null);
   totpRecWrap=null;totpEnc=null;totpKey=null;session2faRaw=null;totpUnlocked=false;
   await clear2faDevice();
   markUnsaved();
