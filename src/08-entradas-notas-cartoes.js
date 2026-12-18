@@ -19,7 +19,7 @@ function renderArchive(){
   // Contas / passwords
   if(aVault.length){
     const cards=aVault.map(e=>`
-      <div class="entry-card" style="opacity:.85" id="arc-${e.id}">
+      <div class="entry-card" style="opacity:.85" id="arc-${esc(e.id)}">
         <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span></div>
         <div class="card-name">${esc(e.name)}</div>
         ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
@@ -34,7 +34,7 @@ function renderArchive(){
   if(aDocs.length){
     const cards=aDocs.map(d=>`
       <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${d.icon||'📄'} ${esc(d.title||'')}</div>
+        <div class="card-name">${avSafeIcon(d.icon||'📄')} ${esc(d.title||'')}</div>
         ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(d.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
@@ -677,9 +677,9 @@ function renderBankCards(){
       <div class="bank-card-actions">
         ${card.pin?`<div style="display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:5px 10px;flex:1">
           <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)">PIN</span>
-          <span class="pin-reveal" id="pin-${card.id}">${esc(card.pin)}</span>
-          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)" id="pin-masked-${card.id}">••••</span>
-          <button class="card-btn" id="pin-btn-${card.id}" data-act="togglePin" data-arg="${esc(card.id)}" style="margin-left:auto">👁️</button>
+          <span class="pin-reveal" id="pin-${esc(card.id)}">${esc(card.pin)}</span>
+          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)" id="pin-masked-${esc(card.id)}">••••</span>
+          <button class="card-btn" id="pin-btn-${esc(card.id)}" data-act="togglePin" data-arg="${esc(card.id)}" style="margin-left:auto">👁️</button>
         </div>`:''}
         <button class="card-btn" data-act="openCardModal" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ${t('btnEdit')}</button>
         <button class="card-btn" data-act="archiveCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>

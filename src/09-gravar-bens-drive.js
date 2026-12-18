@@ -98,8 +98,8 @@ function renderAssets(kind){
 
     let keyRow='';
     if(a.kind==='license'&&a.key){
-      keyRow='<div class="asset-key"><span class="asset-key-val" id="ak-'+a.id+'">••••••••••••</span>'+
-        '<button class="asset-mini" data-act="toggleAssetKey" data-arg="'+esc(a.id)+'" id="akb-'+a.id+'">'+(en?'Show':'Ver')+'</button>'+
+      keyRow='<div class="asset-key"><span class="asset-key-val" id="ak-'+esc(a.id)+'">••••••••••••</span>'+
+        '<button class="asset-mini" data-act="toggleAssetKey" data-arg="'+esc(a.id)+'" id="akb-'+esc(a.id)+'">'+(en?'Show':'Ver')+'</button>'+
         '<button class="asset-mini" data-act="copyAssetKey" data-arg="'+esc(a.id)+'">'+(en?'Copy':'Copiar')+'</button></div>';
     }
     return '<div class="asset-card">'+

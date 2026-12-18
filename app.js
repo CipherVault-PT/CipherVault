@@ -2927,7 +2927,7 @@ function renderCards(){
     if(cnt.folders)parts.push(`${cnt.folders} ${enV?(cnt.folders===1?'folder':'folders'):(cnt.folders===1?'pasta':'pastas')}`);
     parts.push(`${cnt.docs} ${enV?(cnt.docs===1?'entry':'entries'):(cnt.docs===1?'entrada':'entradas')}`);
     return `<div class="folder-card" data-act="openVaultFolder" data-arg="${esc(f.id)}" title="${esc(f.name)}">
-      <div class="folder-icon">${f.icon||'📁'}</div>
+      <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info"><div class="folder-name">${esc(f.name)}</div><div class="folder-count">${parts.join(' · ')}</div></div>
       <div class="folder-menu">
         <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}">✏️</button>
@@ -3574,7 +3574,7 @@ function renderArchive(){
   // Contas / passwords
   if(aVault.length){
     const cards=aVault.map(e=>`
-      <div class="entry-card" style="opacity:.85" id="arc-${e.id}">
+      <div class="entry-card" style="opacity:.85" id="arc-${esc(e.id)}">
         <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span></div>
         <div class="card-name">${esc(e.name)}</div>
         ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
@@ -3589,7 +3589,7 @@ function renderArchive(){
   if(aDocs.length){
     const cards=aDocs.map(d=>`
       <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${d.icon||'📄'} ${esc(d.title||'')}</div>
+        <div class="card-name">${avSafeIcon(d.icon||'📄')} ${esc(d.title||'')}</div>
         ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(d.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
@@ -4232,9 +4232,9 @@ function renderBankCards(){
       <div class="bank-card-actions">
         ${card.pin?`<div style="display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:5px 10px;flex:1">
           <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)">PIN</span>
-          <span class="pin-reveal" id="pin-${card.id}">${esc(card.pin)}</span>
-          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)" id="pin-masked-${card.id}">••••</span>
-          <button class="card-btn" id="pin-btn-${card.id}" data-act="togglePin" data-arg="${esc(card.id)}" style="margin-left:auto">👁️</button>
+          <span class="pin-reveal" id="pin-${esc(card.id)}">${esc(card.pin)}</span>
+          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)" id="pin-masked-${esc(card.id)}">••••</span>
+          <button class="card-btn" id="pin-btn-${esc(card.id)}" data-act="togglePin" data-arg="${esc(card.id)}" style="margin-left:auto">👁️</button>
         </div>`:''}
         <button class="card-btn" data-act="openCardModal" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ${t('btnEdit')}</button>
         <button class="card-btn" data-act="archiveCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>
@@ -4370,8 +4370,8 @@ function renderAssets(kind){
 
     let keyRow='';
     if(a.kind==='license'&&a.key){
-      keyRow='<div class="asset-key"><span class="asset-key-val" id="ak-'+a.id+'">••••••••••••</span>'+
-        '<button class="asset-mini" data-act="toggleAssetKey" data-arg="'+esc(a.id)+'" id="akb-'+a.id+'">'+(en?'Show':'Ver')+'</button>'+
+      keyRow='<div class="asset-key"><span class="asset-key-val" id="ak-'+esc(a.id)+'">••••••••••••</span>'+
+        '<button class="asset-mini" data-act="toggleAssetKey" data-arg="'+esc(a.id)+'" id="akb-'+esc(a.id)+'">'+(en?'Show':'Ver')+'</button>'+
         '<button class="asset-mini" data-act="copyAssetKey" data-arg="'+esc(a.id)+'">'+(en?'Copy':'Copiar')+'</button></div>';
     }
     return '<div class="asset-card">'+
@@ -5570,7 +5570,8 @@ function populateDocCatSelect(){
   if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
 }
 function getDocCatLabel(cat){
-  return (DOC_CATS[cat]?.label[currentLang]||cat);
+  const c=DOC_CATS[cat]||DOC_CATS.outro;
+  return c.label[currentLang]||c.label.pt;
 }
 
 let currentDocFilter='all';
@@ -5817,7 +5818,7 @@ function renderRenewals(){
   };
   document.getElementById('dash-renewals').innerHTML=soon.map((i,idx)=>`
     <div class="renewal-row ${i.status.cls}" data-act="_renewalGo" data-args='[${idx}]'>
-      <span class="renewal-icon">${i.icon}</span>
+      <span class="renewal-icon">${avSafeIcon(i.icon)}</span>
       <div class="renewal-body">
         <div class="renewal-name">${esc(i.name)}</div>
         <div class="renewal-meta">${i.kind}</div>
@@ -5863,7 +5864,7 @@ function renderDocs(){
     let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>🏠 ${en?'Documents':'Documentos'}</button>`;
     path.forEach((f,i)=>{
       const isLast=i===path.length-1;
-      html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToFolder" data-arg="${esc(f.id)}"`}>${f.icon||'📁'} ${esc(f.name)}</button>`;
+      html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
     });
     if(currentFolderId){
       const cf=folderById(currentFolderId);
@@ -5921,7 +5922,7 @@ function renderDocs(){
     if(cnt.folders)parts.push(`${cnt.folders} ${en?(cnt.folders===1?'folder':'folders'):(cnt.folders===1?'pasta':'pastas')}`);
     parts.push(`${cnt.docs} ${en?(cnt.docs===1?'doc':'docs'):(cnt.docs===1?'doc':'docs')}`);
     return `<div class="folder-card" data-act="openFolder" data-arg="${esc(f.id)}" title="${esc(f.name)}">
-      <div class="folder-icon">${f.icon||'📁'}</div>
+      <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info">
         <div class="folder-name">${esc(f.name)}</div>
         <div class="folder-count">${parts.join(' · ')}</div>
@@ -6438,7 +6439,7 @@ function renderInfo(){
   grid.innerHTML=personalInfo.map(person=>{
     const fields=(person.fields||[]).map(f=>{
       const val=esc(f.value||'');
-      const masked=f.sensitive?`<span class="info-val masked" id="infoval-${f.id}" data-real="${val}">••••••••</span>`:`<span class="info-val" id="infoval-${f.id}">${val}</span>`;
+      const masked=f.sensitive?`<span class="info-val masked" id="infoval-${esc(f.id)}" data-real="${val}">••••••••</span>`:`<span class="info-val" id="infoval-${esc(f.id)}">${val}</span>`;
       return `<div class="info-field">
         <div class="info-field-head">
           <span class="info-label">${esc(f.label||'')}</span>
@@ -6751,12 +6752,12 @@ function renderTotp(){
       ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
       ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">🔑 ${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">📋 ${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
       <div class="totp-code-row">
-        <div class="totp-code" id="totp-code-${t2.id}" data-code="" data-act="copyTotpCode" data-arg="${esc(t2.id)}" title="${currentLang==='en'?'Click to copy':'Clica para copiar'}">${fmtTotpCode(null,t2.digits)}</div>
+        <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" data-act="copyTotpCode" data-arg="${esc(t2.id)}" title="${currentLang==='en'?'Click to copy':'Clica para copiar'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
           <circle cx="15" cy="15" r="12" fill="none" stroke="var(--border)" stroke-width="3"/>
-          <circle class="totp-ring-fg" id="totp-ring-${t2.id}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
+          <circle class="totp-ring-fg" id="totp-ring-${esc(t2.id)}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
         </svg>
-        <span class="totp-secs" id="totp-secs-${t2.id}">--</span>
+        <span class="totp-secs" id="totp-secs-${esc(t2.id)}">--</span>
       </div>
       <div class="card-actions" style="margin-top:10px">
         <button class="card-btn" data-act="copyTotpCode" data-arg="${esc(t2.id)}">
@@ -7570,7 +7571,7 @@ function refreshBreachButton(){
 function populateCatSelect(){
   const fc=document.getElementById('f-cat');if(!fc)return;
   const cur=fc.value;
-  fc.innerHTML=allEntryCats().map(ci=>`<option value="${ci.key}">${ci.icon} ${esc(ci.label)}</option>`).join('');
+  fc.innerHTML=allEntryCats().map(ci=>`<option value="${esc(ci.key)}">${ci.icon} ${esc(ci.label)}</option>`).join('');
   if([...fc.options].some(o=>o.value===cur))fc.value=cur;
 }
 function renderCatManager(){
@@ -8209,7 +8210,7 @@ function populateFolderSelect(selectedId){
   const opts=[`<option value="">${en?'🏠 Documents (root)':'🏠 Documentos (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     docFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${f.id}">${'　'.repeat(depth)}${f.icon||'📁'} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };
@@ -8596,7 +8597,7 @@ function renderVaultBreadcrumb(filterActive){
   let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>🏠 ${en?'Vault':'Cofre'}</button>`;
   path.forEach((f,i)=>{
     const isLast=i===path.length-1;
-    html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToVaultFolder" data-arg="${esc(f.id)}"`}>${f.icon||'📁'} ${esc(f.name)}</button>`;
+    html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToVaultFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
   });
   if(currentVaultFolderId){
     html+=`<span style="margin-left:auto;display:flex;gap:5px">
@@ -8612,7 +8613,7 @@ function populateEntryFolderSelect(selectedId){
   const opts=[`<option value="">${en?'🏠 Vault (root)':'🏠 Cofre (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     vaultFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${f.id}">${'　'.repeat(depth)}${f.icon||'📁'} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };
@@ -12280,22 +12281,22 @@ renderBankCards=function(){
   const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
   grid.innerHTML=activeCards.map(card=>{
     const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=avSafeColor(card.color,'#1a3a6b');
-    return '<div class="bank-card-wrap av-cc" id="cc-'+card.id+'">'
+    return '<div class="bank-card-wrap av-cc" id="cc-'+esc(card.id)+'">'
      +'<div class="av-cc-scene" data-act="avCardSceneTap" data-arg="'+esc(card.id)+'"><div class="av-cc-card">'
      +'<div class="av-cc-face av-cc-front" style="background:linear-gradient(135deg,'+col+','+col+'cc)">'
      +'<div class="av-cc-top"><span class="av-cc-bank">'+esc(card.bank||'')+'</span>'+(card.type&&TL[card.type]?'<span class="av-cc-badge">'+esc(TL[card.type])+'</span>':'')+'</div>'
      +'<div class="av-cc-chip"></div><svg class="av-cc-nfc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>'
      +'<div class="av-cc-num">•••• •••• •••• '+esc(last4)+'</div><div class="av-cc-holder">'+esc(card.holder||'')+'</div>'+avCardNetHTML(d)
-     +'</div><div class="av-cc-face av-cc-back" id="cc-back-'+card.id+'" style="background:linear-gradient(135deg,'+col+','+col+'cc)"></div>'
+     +'</div><div class="av-cc-face av-cc-back" id="cc-back-'+esc(card.id)+'" style="background:linear-gradient(135deg,'+col+','+col+'cc)"></div>'
      +'</div></div>'
      +'<div class="av-cc-bar">'
-     +'<button class="av-cc-reveal" id="cc-btn-'+card.id+'" data-act="avCardReveal" data-arg="'+esc(card.id)+'">'+AV_EYE+'<span>'+(en?'Show details':'Mostrar dados')+'</span></button>'
+     +'<button class="av-cc-reveal" id="cc-btn-'+esc(card.id)+'" data-act="avCardReveal" data-arg="'+esc(card.id)+'">'+AV_EYE+'<span>'+(en?'Show details':'Mostrar dados')+'</span></button>'
      +'<div class="av-cc-acts">'
      +ib("openCardModal('"+card.id+"')",'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',en?'Edit':'Editar')
      +ib("archiveCard('"+card.id+"')",'<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',en?'Archive':'Arquivar')
      +ib("deleteCard('"+card.id+"')",'<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',en?'Delete':'Apagar','danger')
      +'</div></div>'
-     +'<div class="av-cc-timer" id="cc-timer-'+card.id+'"></div>'
+     +'<div class="av-cc-timer" id="cc-timer-'+esc(card.id)+'"></div>'
      +(card.notes?'<div class="av-cc-notes">'+esc(card.notes)+'</div>':'')+'</div>';
   }).join('');
 };
