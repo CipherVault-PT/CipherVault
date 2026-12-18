@@ -1,6 +1,11 @@
 package pt.ciphervault.auroravault;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.IDN;
+import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -17,20 +22,56 @@ final class Domains {
 
     private Domains() {}
 
-    /** Sufixos com mais de uma etiqueta (o domínio registável fica com mais uma) e alojamentos em que cada cliente tem o seu subdomínio. */
-    private static final Set<String> SUFFIXES = new HashSet<>(Arrays.asList(
-        "com.pt", "org.pt", "gov.pt", "edu.pt", "net.pt", "int.pt", "publ.pt", "nome.pt",
-        "co.uk", "org.uk", "ac.uk", "gov.uk", "ltd.uk", "plc.uk", "me.uk", "net.uk", "nhs.uk",
-        "com.br", "net.br", "org.br", "gov.br", "edu.br", "co.ao", "it.ao", "gov.ao", "co.mz", "gov.mz", "gov.cv",
-        "com.au", "net.au", "org.au", "gov.au", "edu.au", "co.nz", "org.nz", "co.za", "org.za", "gov.za",
-        "co.jp", "ne.jp", "or.jp", "ac.jp", "go.jp", "co.kr", "or.kr", "co.in", "net.in", "org.in", "gov.in", "co.il", "co.id",
-        "com.mx", "com.ar", "com.co", "com.es", "nom.es", "org.es", "gob.es", "com.tr", "com.cn", "com.hk", "com.sg", "com.tw",
-        "com.my", "com.ph", "com.ua", "com.pl", "com.ve", "com.pe", "com.ec", "com.uy", "com.py", "com.bo", "com.gt", "com.do",
-        "github.io", "gitlab.io", "blogspot.com", "herokuapp.com", "netlify.app", "vercel.app", "pages.dev", "workers.dev",
-        "web.app", "firebaseapp.com", "appspot.com", "azurewebsites.net", "cloudfront.net", "s3.amazonaws.com",
-        "wordpress.com", "wixsite.com", "weebly.com", "glitch.me", "onrender.com", "fly.dev", "repl.co", "ngrok.io",
-        "ngrok-free.app", "sharepoint.com", "myshopify.com", "translate.goog", "duckdns.org", "no-ip.org", "ddns.net"
-    ));
+    /**
+     * Lista pública de sufixos (publicsuffix.org, com a secção de alojamentos partilhados: github.io, myshopify.com…),
+     * no APK em assets/public_suffix_list.dat. Sem ela carregada, cada endereço só corresponde a si próprio.
+     */
+    private static final class Psl {
+        final Set<String> rules = new HashSet<>(), wild = new HashSet<>(), except = new HashSet<>();
+    }
+
+    private static volatile Psl psl;
+
+    static boolean suffixesLoaded() {
+        return psl != null;
+    }
+
+    static synchronized void loadSuffixes(InputStream in) throws IOException {
+        if (psl != null) return;
+        Psl p = new Psl();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("//")) continue;
+                int sp = line.indexOf(' ');
+                if (sp > 0) line = line.substring(0, sp);
+                boolean ex = line.startsWith("!"), wc = line.startsWith("*.");
+                if (ex) line = line.substring(1);
+                else if (wc) line = line.substring(2);
+                try {
+                    line = IDN.toASCII(line, IDN.ALLOW_UNASSIGNED).toLowerCase(Locale.ROOT);
+                } catch (IllegalArgumentException e) {
+                    continue;
+                }
+                (ex ? p.except : wc ? p.wild : p.rules).add(line);
+            }
+        }
+        if (p.rules.size() < 1000) throw new IOException("lista de sufixos incompleta");
+        psl = p;
+    }
+
+    /** O sufixo público de um endereço (regra mais longa; exceções e «*.» como na especificação). */
+    private static String publicSuffix(Psl p, String[] l) {
+        int n = l.length;
+        for (int i = 0; i < n; i++) {
+            String s = join(l, i);
+            if (p.except.contains(s)) return join(l, i + 1);
+            if (p.rules.contains(s)) return s;
+            if (i + 1 < n && p.wild.contains(join(l, i + 1))) return s;
+        }
+        return l[n - 1];
+    }
 
     /** Palavras que aparecem em nomes de pacotes de quase todas as apps e não dizem de quem é a app. */
     private static final Set<String> GENERIC = new HashSet<>(Arrays.asList(
@@ -92,16 +133,19 @@ final class Domains {
         return h.startsWith("[") || h.matches("\\d{1,3}(\\.\\d{1,3}){3}");
     }
 
-    /** O domínio que alguém registou: «contas.cgd.pt» → «cgd.pt»; «a.b.com.pt» → «b.com.pt»; «eu.github.io» → «eu.github.io». */
+    /**
+     * O domínio que alguém registou: «contas.cgd.pt» → «cgd.pt»; «a.b.com.pt» → «b.com.pt»; «eu.github.io» → «eu.github.io».
+     * Um sufixo público sozinho («github.io», «co.uk») fica como está. Sem a lista carregada: o próprio endereço.
+     */
     static String registrable(String h) {
         if (h == null || h.isEmpty() || isIp(h)) return h == null ? "" : h;
-        String[] p = h.split("\\.");
-        int n = p.length;
-        if (n < 2) return h;
-        for (int k = Math.min(3, n); k >= 2; k--) {
-            if (SUFFIXES.contains(join(p, n - k))) return n > k ? join(p, n - k - 1) : h;
-        }
-        return join(p, n - 2);
+        Psl p = psl;
+        if (p == null) return h;
+        String[] l = h.split("\\.");
+        if (l.length < 2) return h;
+        String ps = publicSuffix(p, l);
+        int psLabels = ps.split("\\.").length;
+        return l.length > psLabels ? join(l, l.length - psLabels - 1) : h;
     }
 
     private static String join(String[] p, int from) {
@@ -113,8 +157,28 @@ final class Domains {
         return b.toString();
     }
 
-    private static String noWww(String h) {
+    static String noWww(String h) {
         return h.startsWith("www.") ? h.substring(4) : h;
+    }
+
+    /**
+     * Num browser, só se preenchem campos da página principal ou de molduras do mesmo site: um iframe de outro
+     * domínio (anúncio, widget) não recebe a conta do site onde se está. Numa app (sem domínio), só campos da app.
+     */
+    static boolean sameFrame(String fieldDomain, String formDomain) {
+        if (formDomain == null || formDomain.isEmpty()) return fieldDomain == null || fieldDomain.isEmpty();
+        if (fieldDomain == null || fieldDomain.isEmpty()) return false;
+        return webMatch(formDomain, fieldDomain) >= SITE;
+    }
+
+    /** Lojas de apps em que um nome de pacote não pode ser de outra pessoa (o browser verdadeiro, não uma cópia). */
+    private static final Set<String> STORES = new HashSet<>(Arrays.asList(
+        "com.android.vending", "com.sec.android.app.samsungapps", "com.huawei.appmarket"
+    ));
+
+    /** Um pacote da lista de browsers só conta como browser se veio com o telemóvel ou de uma destas lojas. */
+    static boolean trustedSource(boolean systemApp, String installer) {
+        return systemApp || (installer != null && STORES.contains(installer));
     }
 
     /** Conta com o site entryHost numa página de pageHost. */

@@ -49,7 +49,7 @@ final class Inbox {
         long now = System.currentTimeMillis();
         JSONObject o = new JSONObject()
             .put("user", s.user).put("password", s.password).put("domain", s.domain)
-            .put("pkg", s.pkg).put("label", s.label).put("browser", Domains.isBrowser(s.pkg)).put("at", now);
+            .put("pkg", s.pkg).put("label", s.label).put("browser", s.browser).put("site", s.site()).put("at", now);
         String env = InboxCrypto.seal(InboxCrypto.publicKey(prefs(c).getString(PUB, "")), o.toString().getBytes(StandardCharsets.UTF_8));
         File d = dir(c);
         if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException("pasta");

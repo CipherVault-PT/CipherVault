@@ -16,14 +16,14 @@ final class AutofillRecent {
 
     private AutofillRecent() {}
 
-    /** Mesmo site (domínio registável) no mesmo browser, ou a mesma app. */
-    static String key(String pkg, String domain) {
+    /** Mesmo endereço no mesmo browser (verificado), ou a mesma app. */
+    static String key(String pkg, String domain, boolean browser) {
         if (pkg == null || pkg.isEmpty()) return "";
-        return Domains.isBrowser(pkg) ? pkg + "|" + Domains.registrable(domain == null ? "" : domain) : pkg;
+        return browser ? pkg + "|" + Domains.noWww(domain == null ? "" : domain) : pkg;
     }
 
     static synchronized void put(String k, Accounts.Account a, long now) {
-        if (k == null || k.isEmpty() || a == null || (Domains.isBrowser(k.split("\\|")[0]) && k.endsWith("|"))) return;
+        if (k == null || k.isEmpty() || a == null || k.endsWith("|")) return;
         key = k;
         account = a;
         at = now;

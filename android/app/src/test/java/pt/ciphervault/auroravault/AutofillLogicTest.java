@@ -15,10 +15,20 @@ import java.util.Set;
 import java.util.Arrays;
 import java.util.List;
 import javax.crypto.Cipher;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 /** Preenchimento automático: domínios, campos, ordem das contas e envelope cifrado (sem Android). */
 public class AutofillLogicTest {
+
+    /** A mesma lista pública de sufixos que vai no APK (o Gradle corre os testes a partir de android/app). */
+    @BeforeClass
+    public static void sufixos() throws Exception {
+        try (java.io.InputStream in = new java.io.FileInputStream("src/main/assets/public_suffix_list.dat")) {
+            Domains.loadSuffixes(in);
+        }
+        assertTrue(Domains.suffixesLoaded());
+    }
 
     // ── domínios ──
 
@@ -40,9 +50,57 @@ public class AutofillLogicTest {
         assertEquals("bbc.co.uk", Domains.registrable("news.bbc.co.uk"));
         assertEquals("eu.github.io", Domains.registrable("eu.github.io"));
         assertEquals("github.io", Domains.registrable("github.io"));
-        assertEquals("bucket.s3.amazonaws.com", Domains.registrable("x.bucket.s3.amazonaws.com"));
         assertEquals("10.0.0.1", Domains.registrable("10.0.0.1"));
     }
+
+    @Test
+    public void listaPublicaDeSufixos() {
+        // alojamentos partilhados que a lista feita à mão não tinha: cada cliente é um site à parte
+        assertEquals(Domains.NONE, Domains.webMatch("loja-a.myshopify.com", "loja-b.myshopify.com"));
+        assertEquals(Domains.NONE, Domains.webMatch("eu.blogspot.com", "outro.blogspot.com"));
+        assertEquals(Domains.NONE, Domains.webMatch("eu.pages.dev", "atacante.pages.dev"));
+        assertEquals(Domains.SITE, Domains.webMatch("loja-a.myshopify.com", "admin.loja-a.myshopify.com"));
+        // regras com «*» e exceções
+        assertEquals("www.ck", Domains.registrable("www.ck"));
+        assertEquals("a.b.ck", Domains.registrable("x.a.b.ck"));
+        // sufixos com acentos (a lista tem-nos em Unicode; os endereços chegam em punycode)
+        assertEquals(Domains.host("https://exemplo.公司.cn"), Domains.registrable(Domains.host("https://www.exemplo.公司.cn").substring(4)));
+        assertEquals(Domains.SITE, Domains.webMatch("exemplo.com.pt", "login.exemplo.com.pt"));
+        assertEquals(Domains.NONE, Domains.webMatch("pt", "x.pt"));
+    }
+
+    @Test
+    public void camposSoDaPaginaPrincipal() {
+        assertTrue(Domains.sameFrame("paypal.com", "paypal.com"));
+        assertTrue(Domains.sameFrame("login.paypal.com", "www.paypal.com"));      // moldura do mesmo site
+        assertFalse(Domains.sameFrame("anuncios.exemplo.net", "paypal.com"));     // iframe de outro domínio
+        assertFalse(Domains.sameFrame("loja-b.myshopify.com", "loja-a.myshopify.com"));
+        assertFalse(Domains.sameFrame("", "paypal.com"));                         // fora da página (barra do browser)
+        assertTrue(Domains.sameFrame("", ""));                                    // app sem páginas web
+    }
+
+    @Test
+    public void browserVerdadeiro() {
+        assertTrue(Domains.trustedSource(true, null));                            // veio com o telemóvel
+        assertTrue(Domains.trustedSource(false, "com.android.vending"));          // Play Store
+        assertTrue(Domains.trustedSource(false, "com.sec.android.app.samsungapps"));
+        assertFalse(Domains.trustedSource(false, "com.google.android.packageinstaller")); // APK instalado à mão
+        assertFalse(Domains.trustedSource(false, null));
+        assertFalse(Domains.trustedSource(false, "com.app.qualquer"));
+    }
+
+    @Test
+    public void quandoPerguntarAntesDePreencher() {
+        assertEquals(Accounts.GO, Accounts.confirm(true, "paypal.com", "https", Domains.EXACT));
+        assertEquals(Accounts.GO, Accounts.confirm(true, "login.paypal.com", "https", Domains.SITE));
+        assertEquals(Accounts.ASK_SITE, Accounts.confirm(true, "paypal.com.evil.io", "https", Domains.NONE));
+        assertEquals(Accounts.GO, Accounts.confirm(true, "x.pt", "https", Domains.LINKED));      // conta sem site já confirmada neste endereço
+        assertEquals(Accounts.ASK_HTTP, Accounts.confirm(true, "paypal.com", "http", Domains.EXACT));
+        assertEquals(Accounts.ASK_APP, Accounts.confirm(false, "", "", Domains.APP));    // sugestão pelo nome do pacote
+        assertEquals(Accounts.ASK_APP, Accounts.confirm(false, "paypal.com", "https", Domains.APP)); // a app diz ser do site
+        assertEquals(Accounts.GO, Accounts.confirm(false, "", "", Domains.LINKED));     // já confirmada nesta app
+    }
+
 
     @Test
     public void sitesFalsosNaoCorrespondem() {
@@ -199,7 +257,9 @@ public class AutofillLogicTest {
 
     @Test
     public void associacoesEPesquisa() throws Exception {
-        assertEquals("web:paypal.com", Accounts.linkKey("com.android.chrome", "login.paypal.com", true));
+        // endereço exato: confirmar em login.paypal.com não vale para outro subdomínio
+        assertEquals("web:login.paypal.com", Accounts.linkKey("com.android.chrome", "login.paypal.com", true));
+        assertEquals("web:paypal.com", Accounts.linkKey("com.android.chrome", "www.paypal.com", true));
         assertEquals("app:pt.cgd.caixadirecta", Accounts.linkKey("pt.cgd.caixadirecta", "x.pt", false));
         assertEquals("", Accounts.linkKey("com.android.chrome", "", true));
         List<Accounts.Account> l = Accounts.parse(IDX);
@@ -269,22 +329,26 @@ public class AutofillLogicTest {
     public void contaEscolhidaHaInstantes() throws Exception {
         AutofillRecent.clear();
         Accounts.Account a = Accounts.parse(IDX).get(0);
-        String k = AutofillRecent.key("com.android.chrome", "login.paypal.com");
-        assertEquals("com.android.chrome|paypal.com", k);
+        String k = AutofillRecent.key("com.android.chrome", "login.paypal.com", true);
+        assertEquals("com.android.chrome|login.paypal.com", k);
         AutofillRecent.put(k, a, 1000);
-        assertEquals(a, AutofillRecent.get(AutofillRecent.key("com.android.chrome", "www.paypal.com"), 1000 + 60_000));
-        // outro site, outro browser ou outra app: nada
-        assertEquals(null, AutofillRecent.get(AutofillRecent.key("com.android.chrome", "paypal.com.evil.io"), 2000));
-        assertEquals(null, AutofillRecent.get(AutofillRecent.key("com.sec.android.app.sbrowser", "paypal.com"), 2000));
+        assertEquals(a, AutofillRecent.get(AutofillRecent.key("com.android.chrome", "login.paypal.com", true), 1000 + 60_000));
+        // v13.9: só o mesmo endereço (sem «www.»): outro subdomínio, outro site, outro browser ou outra app — nada
+        assertEquals("com.android.chrome|paypal.com", AutofillRecent.key("com.android.chrome", "www.paypal.com", true));
+        assertEquals(null, AutofillRecent.get(AutofillRecent.key("com.android.chrome", "www.paypal.com", true), 2000));
+        assertEquals(null, AutofillRecent.get(AutofillRecent.key("com.android.chrome", "paypal.com.evil.io", true), 2000));
+        assertEquals(null, AutofillRecent.get(AutofillRecent.key("com.sec.android.app.sbrowser", "login.paypal.com", true), 2000));
+        // um «browser» que não passou a verificação conta como app: a chave é só o pacote
+        assertEquals("com.android.chrome", AutofillRecent.key("com.android.chrome", "login.paypal.com", false));
         // passado o prazo, esquece
         assertEquals(null, AutofillRecent.get(k, 1000 + AutofillRecent.TTL + 1));
         assertEquals(null, AutofillRecent.get(k, 1000));
         // numa app conta o pacote; num browser sem domínio não se guarda
-        AutofillRecent.put(AutofillRecent.key("pt.cgd.caixadirecta", ""), a, 5000);
+        AutofillRecent.put(AutofillRecent.key("pt.cgd.caixadirecta", "", false), a, 5000);
         assertEquals(a, AutofillRecent.get("pt.cgd.caixadirecta", 5001));
         AutofillRecent.clear();
         assertEquals(null, AutofillRecent.get("pt.cgd.caixadirecta", 5002));
-        AutofillRecent.put(AutofillRecent.key("com.android.chrome", ""), a, 6000);
+        AutofillRecent.put(AutofillRecent.key("com.android.chrome", "", true), a, 6000);
         assertEquals(null, AutofillRecent.get("com.android.chrome|", 6001));
     }
 

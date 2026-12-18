@@ -58,7 +58,9 @@ public class AuroraAutofillService extends AutofillService {
         List<FillContext> ctxs = request.getFillContexts();
         if (ctxs == null || ctxs.isEmpty()) return null;
         AssistStructure st = ctxs.get(ctxs.size() - 1).getStructure();
-        AutofillForm f = AutofillForm.parse(st);
+        BrowserCheck.init(this);
+        boolean browser = BrowserCheck.trusted(this, AutofillForm.pkgOf(st));
+        AutofillForm f = AutofillForm.parse(st, browser);
         if (f.pkg.isEmpty() || f.pkg.equals(getPackageName()) || SKIP.contains(f.pkg)) return null;
         diag(f, (request.getFlags() & FillRequest.FLAG_COMPATIBILITY_MODE_REQUEST) != 0);
         boolean fill = f.fillable(), gen = !f.newPass.isEmpty();
@@ -68,7 +70,9 @@ public class AuroraAutofillService extends AutofillService {
         FillResponse.Builder rb = new FillResponse.Builder();
         int inlineIdx = 0;
         // conta escolhida há instantes neste site/app (o browser perdeu o preenchimento): já pronta, sem nova impressão digital
-        Accounts.Account recent = fill ? AutofillRecent.get(AutofillRecent.key(f.pkg, f.domain), System.currentTimeMillis()) : null;
+        // (numa página sem https não: aí pergunta-se sempre)
+        Accounts.Account recent = fill && !(browser && "http".equals(f.scheme))
+            ? AutofillRecent.get(AutofillRecent.key(f.pkg, f.domain, browser), System.currentTimeMillis()) : null;
         if (recent != null) {
             String title = recent.name.isEmpty() ? getString(R.string.af_unlock_title) : recent.name;
             String sub = recent.user.isEmpty() ? getString(R.string.af_recent_sub) : recent.user;
@@ -101,7 +105,7 @@ public class AuroraAutofillService extends AutofillService {
             List<AutofillId> ids = new ArrayList<>(f.user);
             ids.addAll(f.pass);
             for (AutofillId id : ids) setNull(db, id, pres, inl);
-            db.setAuthentication(AutofillPickerActivity.sender(this, REQ.getAndIncrement(), f));
+            db.setAuthentication(AutofillPickerActivity.sender(this, REQ.getAndIncrement(), f, browser));
             rb.addDataset(db.build());
         }
         if (gen) {
@@ -159,12 +163,14 @@ public class AuroraAutofillService extends AutofillService {
     @Override
     public void onSaveRequest(SaveRequest request, SaveCallback callback) {
         try {
-            AutofillForm.Saved s = AutofillForm.collect(request.getFillContexts());
+            BrowserCheck.init(this);
+            AutofillForm.Saved s = AutofillForm.collect(request.getFillContexts(), p -> BrowserCheck.trusted(this, p));
             if (s.password.isEmpty() || s.pkg.equals(getPackageName())) {
                 callback.onSuccess();
                 return;
             }
-            s.label = Domains.isBrowser(s.pkg) && !s.domain.isEmpty() ? s.domain : AutofillUi.appLabel(this, s.pkg);
+            s.browser = BrowserCheck.trusted(this, s.pkg) && !s.domain.isEmpty();
+            s.label = s.browser ? s.domain : AutofillUi.appLabel(this, s.pkg);
             if (Inbox.ready(this)) {
                 // um toque: fica na caixa de entrada cifrada e entra sozinha no cofre quando ele abrir (ou já, se está aberto)
                 Inbox.put(this, s);

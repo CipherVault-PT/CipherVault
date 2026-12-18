@@ -81,10 +81,27 @@ final class Accounts {
         return !browser || a.hosts.length == 0;
     }
 
-    /** Chave da associação «este site/esta app → esta conta», lembrada depois de escolheres uma conta. */
+    /**
+     * Chave da associação «este site/esta app → esta conta», lembrada depois de escolheres uma conta. Num browser é o
+     * endereço exato (sem «www.»): confirmar uma vez em loja-a.exemplo.com não passa a valer para loja-b.exemplo.com.
+     */
     static String linkKey(String pkg, String domain, boolean browser) {
-        if (browser) return domain == null || domain.isEmpty() ? "" : "web:" + Domains.registrable(domain);
+        if (browser) return domain == null || domain.isEmpty() ? "" : "web:" + Domains.noWww(domain);
         return pkg == null || pkg.isEmpty() ? "" : "app:" + pkg;
+    }
+
+    static final int GO = 0, ASK_SITE = 1, ASK_HTTP = 2, ASK_APP = 3;
+
+    /**
+     * Preencher já, ou perguntar antes? Browser: conta de outro site (site falso?) ou página sem https. App: a primeira
+     * vez em cada app (o nome do pacote e o que a app diz ser não provam de quem é); depois fica lembrada (LINKED).
+     */
+    static int confirm(boolean browser, String domain, String scheme, int level) {
+        if (browser) {
+            if (domain != null && !domain.isEmpty() && level < Domains.SITE) return ASK_SITE;
+            return "http".equals(scheme) ? ASK_HTTP : GO;
+        }
+        return level == Domains.LINKED ? GO : ASK_APP;
     }
 
     static boolean matches(Account a, String q) {

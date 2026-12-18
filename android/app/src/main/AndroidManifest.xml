@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- impressão digital -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- ecrã de escolha do preenchimento automático: esconder janelas de outras apps por cima dele (Android 12+) -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
     <!-- instalar a versão nova da app quando tocas em «Atualizar» -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />

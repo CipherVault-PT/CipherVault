@@ -50,6 +50,7 @@ const fakeNative = () => {
     afSetSave: async o => { N.afSave = o.on; return {}; },
     afTakeSave: async () => { const v = N.save; N.save = null; return v || {}; },
     afLink: async o => { (N.links = N.links || {})[o.key] = o.id; return {}; },
+    afLinked: async o => { const id = (N.links || {})[o.key]; return id ? { id } : {}; },
     takeLaunch: async () => { const r = { go: N.go || '', save: !!N.save, share: !!N.share, inbox: (N.inbox || []).length }; N.go = ''; return r; },
     takeShare: async () => {
       const v = N.share; N.share = null; N.sharing = v;
@@ -306,12 +307,25 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.locator('#s-afsave-off').click();
     await expect.poll(async () => (await calls(page, 'afSetSave')).at(-1)).toEqual({ on: false });
     await expect(page.locator('#s-afsave-off')).toHaveClass(/\bon\b/);
-    // impressões digitais novas no telemóvel apagam a chave; ao abrir o cofre cria-se outra
+    // impressões digitais novas no telemóvel apagam a chave: o preenchimento desliga-se e pede para ser ligado outra vez
+    // (v13.9: nunca se cria outra chave sozinha — aceitaria a impressão digital que alguém tenha acabado de registar)
+    const enableBefore = (await calls(page, 'afEnable')).length;
     await page.evaluate(() => { window.__nat.afKey = false; });
-    await page.evaluate(() => avAfPush(true));
-    expect(await page.evaluate(() => window.__nat.afKey && window.__nat.afIdx.e.length)).toBe(3);
-    await page.locator('#s-af-off').click();
+    const said = await page.evaluate(async () => {
+      const out = [], real = window.avNudge; window.avNudge = (m, ...a) => { out.push(m); return real(m, ...a); };
+      try { await avAfPush(true); } finally { window.avNudge = real; }
+      return out.join(' | ');
+    });
+    expect(said).toContain('impressões digitais do telemóvel mudaram');
+    expect(await page.evaluate(() => ({ key: !!window.__nat.afKey, on: avAfOn() }))).toEqual({ key: false, on: false });
+    expect((await calls(page, 'afEnable')).length).toBe(enableBefore);
     await expect.poll(async () => (await calls(page, 'afDisable')).length).toBe(1);
+    // ligar outra vez (pede a impressão digital no telemóvel): a chave e o índice voltam
+    await page.evaluate(() => avAfSet(true));
+    await expect.poll(() => page.evaluate(() => !!window.__nat.afKey && window.__nat.afIdx.e.length)).toBe(3);
+    await page.evaluate(() => { document.getElementById('av-nudge')?.remove(); openSettings(); switchSettingsTab('seguranca'); return avAfRender(); });
+    await page.locator('#s-af-off').click();
+    await expect.poll(async () => (await calls(page, 'afDisable')).length).toBe(2);
     await expect(page.locator('#s-af-more')).toBeHidden();
     // desligado: nada vai para o telemóvel
     const n = (await calls(page, 'afUpdate')).length;
@@ -358,6 +372,14 @@ test.describe('App Android (ponte nativa simulada)', () => {
     // a mesma conta outra vez: já está no cofre
     await page.evaluate(() => { window.__nat.save = { user: '123', password: '456', domain: '', pkg: 'pt.cgd.caixadirecta', label: 'Caixadirecta', browser: false }; avNativeGo(); });
     await expect(page.locator('#toast')).toContainText('já está no cofre');
+    // formulário de outra app fechado sem guardar: a próxima conta que gravares não fica associada a essa app
+    await page.evaluate(() => { window.__nat.save = { user: 'x', password: 'y', domain: '', pkg: 'com.outra.app', label: 'Outra', browser: false }; avNativeGo(); });
+    await expect(page.locator('#f-name')).toHaveValue('Outra');
+    await page.evaluate(() => { closeModal(); openModal(); });
+    await page.fill('#f-name', 'Conta à parte'); await page.fill('#f-pw', 'qualquer');
+    await page.evaluate(() => saveEntry());
+    await page.waitForTimeout(200);
+    expect((await calls(page, 'afLink')).map(c => c.key)).not.toContain('app:com.outra.app');
     // com o cofre fechado fica à espera
     await page.evaluate(() => { lockApp(); window.__nat.save = { user: 'a', password: 'b', domain: 'x.pt', pkg: 'com.android.chrome', label: 'x.pt', browser: true }; avNativeGo(); });
     await expect(page.locator('#toast')).toContainText('Desbloqueia o cofre');
@@ -424,31 +446,47 @@ test.describe('App Android (ponte nativa simulada)', () => {
     expect((await calls(page, 'afInbox')).length).toBe(1);
     // duas contas guardadas noutras apps/sites: uma nova, e a do PayPal com password nova
     const nova = await sealInbox(pub, { user: 'eu@loja.pt', password: 'N0va!Pw', domain: 'www.loja.pt', pkg: 'com.android.chrome', label: 'www.loja.pt', browser: true, at: 1 })(page);
-    const pp = await sealInbox(pub, { user: 'ana@x.pt', password: 'Outra#2', domain: 'login.paypal.com', pkg: 'com.android.chrome', label: 'login.paypal.com', browser: true, at: 2 })(page);
+    const pp = await sealInbox(pub, { user: 'ana@x.pt', password: 'Outra#2', domain: 'login.paypal.com', site: 'paypal.com', pkg: 'com.android.chrome', label: 'login.paypal.com', browser: true, at: 2 })(page);
     const app = await sealInbox(pub, { user: '123', password: '456', domain: '', pkg: 'pt.cgd.caixadirecta', label: 'Caixadirecta', browser: false, at: 3 })(page);
-    await page.evaluate(([a, b, c]) => {
+    // v13.9: uma app que se chama «PayPal» não substitui a password da conta PayPal (não está associada a ela)…
+    const fake = await sealInbox(pub, { user: 'ana@x.pt', password: 'Roubada!1', domain: '', pkg: 'com.falso.paypal', label: 'PayPal', browser: false, at: 4 })(page);
+    // …e um site parecido (outro domínio registável) também não
+    const phish = await sealInbox(pub, { user: 'ana@x.pt', password: 'Roubada!2', domain: 'paypal.com.conta-segura.net', site: 'conta-segura.net', pkg: 'com.android.chrome', label: 'paypal.com.conta-segura.net', browser: true, at: 5 })(page);
+    await page.evaluate(([a, b, c, d, e]) => {
       document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
-      window.__nat.inbox = [{ name: '1765000000001-0000000a.json', data: a }, { name: '1765000000002-0000000b.json', data: b }, { name: '1765000000003-0000000c.json', data: c }, { name: '1765000000004-0000000d.json', data: '{"v":1,"k":"AA==","iv":"AA==","d":"AA=="}' }];
+      window.__nat.inbox = [{ name: '1765000000001-0000000a.json', data: a }, { name: '1765000000002-0000000b.json', data: b }, { name: '1765000000003-0000000c.json', data: c }, { name: '1765000000004-0000000d.json', data: '{"v":1,"k":"AA==","iv":"AA==","d":"AA=="}' },
+        { name: '1765000000006-0000000f.json', data: d }, { name: '1765000000007-00000010.json', data: e }];
       avNativeGo();
-    }, [nova, pp, app]);
-    await expect.poll(() => page.evaluate(() => vault.length)).toBe(3);
+    }, [nova, pp, app, fake, phish]);
+    await expect.poll(() => page.evaluate(() => vault.length)).toBe(5);
     const r = await page.evaluate(() => ({
       loja: vault.find(v => v.name === 'loja.pt'), pp: vault.find(v => v.id === 'p1'), cgd: vault.find(v => v.name === 'Caixadirecta'),
+      fake: vault.find(v => v.pw === 'Roubada!1'), phish: vault.find(v => v.pw === 'Roubada!2'),
     }));
     expect(r.loja).toMatchObject({ user: 'eu@loja.pt', pw: 'N0va!Pw', url: 'https://loja.pt', cat: 'outro', archived: false });
     expect(r.pp).toMatchObject({ pw: 'Outra#2', pwHistory: ['velha'] });
     expect(r.cgd).toMatchObject({ user: '123', pw: '456', url: '' });
-    expect((await calls(page, 'afLink')).map(c => c.key)).toEqual(['app:pt.cgd.caixadirecta']);
-    await expect(page.locator('#av-nudge')).toContainText('Guardei 3 contas');
+    expect(r.fake).toMatchObject({ name: 'PayPal', user: 'ana@x.pt' });
+    expect(r.fake.id).not.toBe('p1');
+    expect(r.phish).toMatchObject({ url: 'https://paypal.com.conta-segura.net' });
+    expect((await calls(page, 'afLink')).map(c => c.key)).toEqual(['app:pt.cgd.caixadirecta', 'app:com.falso.paypal']);
+    await expect(page.locator('#av-nudge')).toContainText('Guardei 5 contas');
     // só saem do telemóvel depois de o cofre estar gravado; a que não abre (de outro cofre) fica à espera
     expect(await page.evaluate(() => (window.__nat.inboxDone || []).length)).toBe(0);
     await page.evaluate(() => { hasUnsaved = false; markSaved(); });
     await expect.poll(() => page.evaluate(() => (window.__nat.inbox || []).map(i => i.name))).toEqual(['1765000000004-0000000d.json']);
+    // password mudada na app do banco (já associada à conta): essa sim é atualizada
+    const cgd2 = await sealInbox(pub, { user: '123', password: '789', domain: '', pkg: 'pt.cgd.caixadirecta', label: 'Caixadirecta', browser: false, at: 8 })(page);
+    await page.evaluate(d => { window.__nat.inbox = [{ name: '1765000000008-00000011.json', data: d }]; avNativeGo(); }, cgd2);
+    await expect.poll(() => page.evaluate(() => vault.find(v => v.name === 'Caixadirecta').pw)).toBe('789');
+    expect(await page.evaluate(() => ({ n: vault.length, h: vault.find(v => v.name === 'Caixadirecta').pwHistory }))).toEqual({ n: 5, h: ['456'] });
+    await page.evaluate(() => { hasUnsaved = false; markSaved(); });
+    await expect.poll(() => page.evaluate(() => (window.__nat.inbox || []).length)).toBe(0);
     // outra vez a mesma conta: não duplica
     const again = await sealInbox(pub, { user: 'eu@loja.pt', password: 'N0va!Pw', domain: 'loja.pt', pkg: 'com.android.chrome', label: 'loja.pt', browser: true, at: 5 })(page);
     await page.evaluate(d => { window.__nat.inbox = [{ name: '1765000000005-0000000e.json', data: d }]; avNativeGo(); }, again);
     await expect.poll(() => page.evaluate(() => (window.__nat.inbox || []).length)).toBe(0);
-    expect(await page.evaluate(() => vault.length)).toBe(3);
+    expect(await page.evaluate(() => vault.length)).toBe(5);
   });
 
   test('caixa de entrada: o cofre abre o que o código Java cifrou (mesmo formato dos dois lados)', async ({ page }) => {
