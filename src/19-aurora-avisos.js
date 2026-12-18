@@ -95,6 +95,6 @@ function auriBadge(){
     // os avisos escrevem-se na língua da app (a Aurora pode estar a falar noutra: «Bday em 5 dias» com a app em inglês)
     const keep=AUR.lang;AUR.lang=aurAppLang();let u;try{u=aurInsights().filter(i=>i.sev>=3);}finally{AUR.lang=keep;}
     if(!u.length||typeof toast!=='function')return;const day=new Date().toDateString();
-    if(localStorage.getItem('av_aur_toast')===day)return;localStorage.setItem('av_aur_toast',day);
+    if(localStorage.getItem('av_aur_toast')===day)return;if(typeof avBootSlot==='function'&&!avBootSlot())return;localStorage.setItem('av_aur_toast',day);
     const en=aurAppLang()==='en';toast('✨ Aurora: '+u[0].text.replace(/<[^>]+>/g,'')+(u.length>1?(en?' (+'+(u.length-1)+' more)':' (+'+(u.length-1)+')'):''));}catch(e){}},2500);});
 })();

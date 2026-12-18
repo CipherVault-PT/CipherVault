@@ -93,7 +93,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -126,9 +126,7 @@ function applyLangStatic(){
    t2('lnav-como',en3?'How to use':'Como usar');
    t2('lnav-seg',en3?'Security':'Segurança');
    t2('lnav-sobre',en3?'About':'Sobre');
-   t2('lnav-offline',en3?'100% Offline':'100% Offline');
-   t2('l-hero-eyebrow',en3?'◆ Encrypted · 100% Offline':'◆ Encriptado · 100% Offline');
-   t2('l-hero-desc',en3?'Store passwords, documents, notes and cards with military-grade encryption. Everything stays on this device — never in the cloud, never on servers.':'Guarda passwords, documentos, notas e cartões com encriptação de nível militar. Tudo fica neste dispositivo — nunca na nuvem, nunca em servidores.');
+   {const sl=avSeal();t2('lnav-offline',sl.badge);t2('l-hero-eyebrow',sl.eyebrow);t2('l-hero-desc',sl.desc);}
    t2('l-hero-s1',en3?'Encryption':'Encriptação');
    t2('l-hero-s2',en3?'Offline':'Offline');
    t2('l-hero-s3',en3?'Servers':'Servidores');
@@ -218,8 +216,7 @@ function applyLangStatic(){
   const cnotesph=document.getElementById('card-notes');if(cnotesph)cnotesph.placeholder=t('cardNotesPh');
   const ctypesel=document.getElementById('card-type');if(ctypesel){ctypesel.options[0].text=t('cardTypeDebito');ctypesel.options[1].text=t('cardTypeCredito');ctypesel.options[2].text=t('cardTypePrepago');ctypesel.options[3].text=t('cardTypeOutro');}
   const dragTxt=document.getElementById('drag-overlay-txt');if(dragTxt)dragTxt.textContent=t('dragOverlay');
-  const lockEncryptTxt=document.getElementById('lock-encrypt-txt');if(lockEncryptTxt)lockEncryptTxt.textContent=currentLang==='en'?'100% Encrypted — Your data never leaves your device':'100% Encriptado — Os teus dados nunca saem do teu dispositivo';
-  const footerTxt=document.getElementById('footer-encrypt-txt');if(footerTxt)footerTxt.textContent=currentLang==='en'?'100% Encrypted — Your data never leaves your device':'100% Encriptado — Os teus dados nunca saem do teu dispositivo';
+  avSealRefresh();
   // Security section
   const secTitle=document.getElementById('l-security-title');if(secTitle)secTitle.textContent=currentLang==='en'?'🔒 How does the security work?':'🔒 Como funciona a segurança?';
   const secTexts=currentLang==='en'?[
@@ -363,3 +360,20 @@ function closeLoginModal(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLoginModal();});
 
+
+/* v13.11 — o selo diz o que é verdade (antes «100% offline» mesmo com o Google Drive ligado): sem Drive tudo fica
+   neste dispositivo; com o Drive só sai a cópia encriptada. A verificação de fugas diz à parte que usa a internet. */
+function avSeal(){
+  const en=currentLang==='en',dr=typeof driveOn==='function'&&driveOn();
+  const desc=en?'Store passwords, documents, notes and cards with AES-256 encryption. Everything stays on this device; if you turn on Google Drive, only an encrypted copy that only you can open goes there.'
+    :'Guarda palavras-passe, documentos, notas e cartões com encriptação AES-256. Tudo fica neste dispositivo; se ligares o Google Drive, só lá vai uma cópia encriptada que só tu abres.';
+  return dr?{badge:en?'Encrypted · Drive copy':'Encriptado · cópia no Drive',eyebrow:en?'◆ Encrypted · encrypted copy on your Drive':'◆ Encriptado · cópia encriptada no teu Drive',
+      short:en?'Encrypted · copy on your Google Drive':'Encriptado · cópia no teu Google Drive',long:en?'Encrypted — only the encrypted copy leaves this device, to your Google Drive':'Encriptado — só sai do dispositivo a cópia encriptada, para o teu Google Drive',desc}
+    :{badge:en?'Only on this device':'Só neste dispositivo',eyebrow:en?'◆ Encrypted · only on this device':'◆ Encriptado · só neste dispositivo',
+      short:en?'Encrypted · only on this device':'Encriptado · só neste dispositivo',long:en?'Encrypted — your data stays on this device':'Encriptado — os teus dados ficam neste dispositivo',desc};
+}
+function avSealRefresh(){
+  const sl=avSeal();
+  [['lnav-offline','badge'],['l-hero-eyebrow','eyebrow'],['l-hero-desc','desc'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
+    .forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.textContent=sl[k];});
+}

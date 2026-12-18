@@ -184,7 +184,7 @@ function lockLangExtras(){
   s('l-enter-txt',en?'Enter the Vault':'Entrar no Cofre');
   s('l-back-mine',en?'← Back to my vault':'← Voltar ao meu cofre');
   s('l-forget-mine',en?'Forget':'Esquecer');
-  s('lock-encrypt-short',en?'100% Encrypted · 100% Offline':'100% Encriptado · 100% Offline');
+  s('lock-encrypt-short',avSeal().short);
   s('l-master-label',en?'Master password':'Palavra-passe mestra');
   s('lk-start-label',en?'Master password':'Palavra-passe mestra');
   s('lk-start-msg',en?'Create a new vault or load one you already have.':'Cria um cofre novo ou carrega um que já tenhas.');
@@ -382,7 +382,7 @@ function lockStartOpen(){
 function lockStartNew(){
   const pw=lockStartPw(),en=currentLang==='en';
   if(!pw){setLockError(en?'Type the master password you want to use first.':'Escreve primeiro a palavra-passe mestra que queres usar.');const el=document.getElementById('start-pw');if(el)el.focus();return;}
-  if(pw.length<4){setLockError(t('lockMinChars'));return;}
+  if(pw.length<8){setLockError(t('newMinChars'));return;}   // v13.11: a mesma regra do passo seguinte (antes aceitava 4 e depois recusava)
   document.getElementById('start-pw').value='';
   startNewVault();
   const p1=document.getElementById('new-pw1');p1.value=pw;

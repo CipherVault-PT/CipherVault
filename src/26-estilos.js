@@ -316,6 +316,7 @@ function skIntro(){
   if(!mine&&typeof avNudge==='function'&&avNudgesOn()){if(!SKG.inv){SKG.inv=true;setTimeout(()=>skInvite(0),6500);}return;}
   skSet('av_skin_intro','2');
   setTimeout(()=>{try{
+    if(typeof avBootSlot==='function'&&!avBootSlot()){skSet('av_skin_intro','');return;}   // já houve outra mensagem: fica para a próxima
     const t2=document.getElementById('toast');if(!t2)return;
     t2.textContent=mine?(en?'✨ New look: Sapphire & Platinum. The other styles are still in Settings → Appearance.':'✨ Aspeto novo: Safira & Platina. Os outros estilos continuam em Definições → Aspeto.')
       :(en?'✨ New style, Sapphire & Platinum, in Settings → Appearance.':'✨ Estilo novo, Safira & Platina, em Definições → Aspeto.');

@@ -355,12 +355,12 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await expect(page.locator('#f-user')).toHaveValue('eu@x.pt');
     await expect(page.locator('#f-url')).toHaveValue('https://loja.pt');
     await expect(page.locator('#toast')).toContainText('Conta nova de loja.pt');
-    await page.evaluate(() => closeModal());
+    await page.evaluate(() => closeModal(true));
     // password mudada numa conta que já existe (mesmo site, mesmo utilizador)
     await page.evaluate(() => { window.__nat.save = { user: 'ana@x.pt', password: 'Outra#2', domain: 'login.paypal.com', pkg: 'com.android.chrome', label: 'login.paypal.com', browser: true }; avNativeGo(); });
     await expect(page.locator('#f-pw')).toHaveValue('Outra#2');
     await expect(page.locator('#f-name')).toHaveValue('PayPal');
-    await page.evaluate(() => closeModal());
+    await page.evaluate(() => closeModal(true));
     // numa app: ao guardar, fica lembrado «esta app → esta conta»
     await page.evaluate(() => { window.__nat.save = { user: '123', password: '456', domain: '', pkg: 'pt.cgd.caixadirecta', label: 'Caixadirecta', browser: false }; avNativeGo(); });
     await expect(page.locator('#f-name')).toHaveValue('Caixadirecta');
@@ -375,7 +375,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     // formulário de outra app fechado sem guardar: a próxima conta que gravares não fica associada a essa app
     await page.evaluate(() => { window.__nat.save = { user: 'x', password: 'y', domain: '', pkg: 'com.outra.app', label: 'Outra', browser: false }; avNativeGo(); });
     await expect(page.locator('#f-name')).toHaveValue('Outra');
-    await page.evaluate(() => { closeModal(); openModal(); });
+    await page.evaluate(() => { closeModal(true); openModal(); });
     await page.fill('#f-name', 'Conta à parte'); await page.fill('#f-pw', 'qualquer');
     await page.evaluate(() => saveEntry());
     await page.waitForTimeout(200);

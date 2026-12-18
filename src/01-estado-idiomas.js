@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.10';
+const APP_VERSION='13.11';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -19,6 +19,12 @@ if(AV_IS_APP)try{document.documentElement.classList.add('av-app');}catch(e){}
    primeiro, como faziam as camadas; os «depois» pela ordem de registo), mas cada gancho corre protegido:
    uma limpeza que falhe já não impede, por exemplo, o cofre de bloquear. */
 const AV_HOOKS={};
+// v13.11: põe o foco num campo pouco depois de abrir uma janela — mas não o rouba se já estiveres a escrever noutro
+// campo da mesma janela (antes, quem escrevia depressa via o texto ir parar ao primeiro campo)
+function avFocusSoon(id,ms){setTimeout(()=>{const el=document.getElementById(id);if(!el)return;
+  const box=el.closest('.modal-overlay,[id$="-overlay"],.login-modal,.modal')||el.parentElement,a=document.activeElement;
+  if(a&&a!==document.body&&a!==el&&box&&box.contains(a)&&a.matches&&a.matches('input,textarea,select'))return;
+  try{el.focus();}catch(e){}},ms||100);}
 function avHook(name,when,fn){const h=AV_HOOKS[name]||(AV_HOOKS[name]={before:[],after:[]});h[when].push(fn);}
 function avRunHooks(name,when,ctx){
   const h=AV_HOOKS[name];if(!h)return;
@@ -83,7 +89,7 @@ const T={
     btnEdit:'Editar',btnDel:'Apagar',btnArchive:'Arquivar',btnRestore:'Restaurar',btnGoSite:'Ir para o site',btnRead:'Ver',
     globalSearchResults:'Resultados da pesquisa',globalSearchEmpty:'Nenhum resultado para',
     welcomeSteps:[
-      {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda passwords, documentos, notas, cartões bancários e muito mais.<br><br><strong>100% encriptado, 100% offline, 100% teu.</strong>'},
+      {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda passwords, documentos, notas, cartões bancários e muito mais.<br><br><strong>Encriptado, guardado no teu dispositivo, 100% teu.</strong>'},
       {icon:'🔐',title:'O teu Cofre',text:'Guarda os teus <strong>utilizadores e passwords</strong> no separador <strong>Cofre</strong>.<br><br>Organiza por categorias e adiciona <strong>tags personalizadas</strong> para encontrar tudo rapidamente.'},
       {icon:'💳',title:'Cartões & Notas',text:'Guarda os teus <strong>cartões bancários com PIN</strong> no separador Cartões.<br><br>Usa as <strong>Notas seguras</strong> para PINs, IBANs, documentos ou qualquer texto encriptado.'},
       {icon:'💾',title:'Guarda sempre!',text:'Após cada alteração, clica em <strong>Guardar ficheiro</strong> na barra de topo.<br><br>Ficheiro <strong>ciphervault.vault</strong> encriptado com <strong>AES-256-GCM</strong>.<br><br>⚠️ <strong>Nunca percas a palavra-passe mestra</strong> — não há recuperação.'},
@@ -110,8 +116,8 @@ const T={
     toastArchived:'Entrada arquivada.',toastRestored:'Entrada restaurada.',
     toastInstalled:'Aurora Vault instalado! ✓',toastNoteSaved:'Nota guardada! ✓',toastNoteDeleted:'Nota apagada.',
     confirmDelete:'Apagar esta entrada?',confirmDeleteNote:'Apagar esta nota?',
-    lockErr:'Palavra-passe incorreta ou ficheiro inválido.',lockErrTooMany:'Demasiadas tentativas! Cofre bloqueado.',
-    lockErrReload:'🔒 Recarrega a página para tentar novamente.',lockErrRemaining:'tentativa(s) restante(s).',
+    lockErr:'Palavra-passe errada.',lockErrFile:'Este ficheiro não é um cofre do Aurora Vault (.vault).',lockErrTooMany:'Palavra-passe errada.',
+    
     lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 8 caracteres (de preferência 12 ou mais).',lockFirstRequired:'Insere a palavra-passe primeiro!',
     sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
     userCopied:'Utilizador copiado!',pwCopied:'Password copiada!',
@@ -168,7 +174,7 @@ const T={
     btnEdit:'Edit',btnDel:'Delete',btnArchive:'Archive',btnRestore:'Restore',btnGoSite:'Go to site',btnRead:'View',
     globalSearchResults:'Search results',globalSearchEmpty:'No results for',
     welcomeSteps:[
-      {icon:'⬡',title:'Aurora Vault',text:'Welcome to your <strong>personal digital vault</strong>.<br>Store passwords, documents, notes, bank cards and more.<br><br><strong>100% encrypted, 100% offline, 100% yours.</strong>'},
+      {icon:'⬡',title:'Aurora Vault',text:'Welcome to your <strong>personal digital vault</strong>.<br>Store passwords, documents, notes, bank cards and more.<br><br><strong>Encrypted, kept on your device, 100% yours.</strong>'},
       {icon:'🔐',title:'Your Vault',text:'Store your <strong>usernames and passwords</strong> in the <strong>Vault</strong> tab.<br><br>Organise by category and add <strong>custom tags</strong> to find everything quickly.'},
       {icon:'💳',title:'Cards & Notes',text:'Store your <strong>bank cards with PIN</strong> in the Cards tab.<br><br>Use <strong>Secure Notes</strong> for PINs, IBANs, documents or any encrypted text.'},
       {icon:'💾',title:'Always save!',text:'After every change, click <strong>Save file</strong> in the top bar.<br><br>A <strong>ciphervault.vault</strong> file encrypted with <strong>AES-256-GCM</strong> will be created.<br><br>⚠️ <strong>Never lose your master password</strong> — there is no recovery.'},
@@ -195,8 +201,8 @@ const T={
     toastArchived:'Entry archived.',toastRestored:'Entry restored.',
     toastInstalled:'Aurora Vault installed! ✓',toastNoteSaved:'Note saved! ✓',toastNoteDeleted:'Note deleted.',
     confirmDelete:'Delete this entry?',confirmDeleteNote:'Delete this note?',
-    lockErr:'Incorrect password or invalid file.',lockErrTooMany:'Too many attempts! Vault locked.',
-    lockErrReload:'🔒 Reload the page to try again.',lockErrRemaining:'attempt(s) remaining.',
+    lockErr:'Wrong password.',lockErrFile:'This file isn’t an Aurora Vault vault (.vault).',lockErrTooMany:'Wrong password.',
+    
     lockMinChars:'Minimum 4 characters!',newMinChars:'The master password must have at least 8 characters (ideally 12 or more).',lockFirstRequired:'Enter your password first!',
     sbCats:'Categories',sbTags:'Tags',tagAll:'All Tags',
     userCopied:'Username copied!',pwCopied:'Password copied!',

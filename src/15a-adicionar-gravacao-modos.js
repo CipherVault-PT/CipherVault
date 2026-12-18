@@ -198,5 +198,12 @@ async function avOnboardRender(){
   setInterval(()=>{const on=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode&&document.getElementById('app')&&document.getElementById('app').classList.contains('visible');document.body.classList.toggle('av-app-on',!!on);},800);
   avAddLabel();avRenderSaveState();avApplyMode();avRenderSettings();
 })();
-
-
+/* v13.11: no telemóvel o ＋ esconde-se ao deslizar para baixo (deixa ver e tocar no fim das linhas) e volta ao subir */
+(function(){
+  let y0=0,busy=false;
+  const run=()=>{busy=false;const y=window.scrollY||document.documentElement.scrollTop||0,d=y-y0;
+    if(Math.abs(d)<10)return;
+    document.body.classList.toggle('av-fab-off',d>0&&y>80);y0=y;};
+  window.addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(run);}},{passive:true});
+  avHook('tab','after',()=>{document.body.classList.remove('av-fab-off');y0=window.scrollY||0;});
+})();

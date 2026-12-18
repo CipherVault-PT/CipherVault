@@ -1,4 +1,4 @@
-import { test, expect, openApp, createVault } from './fixtures.mjs';
+import { test, expect, openApp, createVault, confirmIdentity } from './fixtures.mjs';
 
 // Cofre de passwords usado com cliques (cada botão dos cartões, barra lateral, pastas, arrastar)
 const SEED = () => {
@@ -44,6 +44,7 @@ test.describe('Cofre de passwords', () => {
 
     await card.locator('[data-act="copyText"]').first().click();                 // utilizador (com apóstrofo)
     await card.locator('[data-act="togglePw"]').click();                         // mostrar password
+    await confirmIdentity(page);                                                  // pede confirmação (depois 60 s de folga)
     await expect(page.locator('#pw-a1')).toHaveText('Segredo#1');
     await card.locator('[data-act="copyText"][data-arg2="✓"]').click();         // campo extra
     await card.locator('[data-act="toggleHistory"]').click();
@@ -59,7 +60,7 @@ test.describe('Cofre de passwords', () => {
     await page.locator('#card-a1 [data-act="editEntry"]').click();
     await expect(page.locator('#modal-overlay')).toHaveClass(/open/);
     await expect(page.locator('#f-name')).toHaveValue('Gmail');
-    await page.evaluate(() => closeModal());
+    await page.evaluate(() => closeModal(true));
 
     await page.locator('#card-a1 [data-act="openReadMode"]').click();
     await expect(page.locator('#read-modal')).toHaveClass(/open/);
@@ -108,7 +109,7 @@ test.describe('Cofre de passwords', () => {
   test('ids e textos com aspas não executam código', async ({ page }) => {
     await page.evaluate(() => {
       vault.push({ id: `x'");window.__xss=1;//`, name: '"><img src=x onerror=window.__xss=2>', cat: 'email', user: `'");window.__xss=3;//`, pw: 'p', fields: [{ k: 'k', v: `');window.__xss=4;//` }] });
-      renderAll(); avFlushChunks();
+      renderAll(); avFlushChunks(); AV_CC.authAt = Date.now();
     });
     const card = page.locator('.entry-card', { hasText: '"><img' });
     await card.locator('[data-act="togglePw"]').click();

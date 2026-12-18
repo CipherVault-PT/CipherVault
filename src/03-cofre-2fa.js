@@ -241,6 +241,9 @@ async function has2faBio(){try{return !!(await idbGet('t2_bio'));}catch(e){retur
 // ══ COFRE 2FA — INTERFACE ══
 let t2Mode='pin',t2PendingCode=null,t2ReviewMode=false,t2PinLen=PIN_LEN,_t2PinUpgradeDue=false;
 function t2Err(msg){const e=document.getElementById('t2-err');if(e)e.textContent=msg||'';}
+function t2LaterOn(){try{return localStorage.getItem('av_2fa_later')==='1';}catch(e){return false;}}
+function t2Later(){try{localStorage.setItem('av_2fa_later','1');}catch(e){}render2faGate();}
+avAllow('t2Later');
 async function render2faGate(){
   const lockedEl=document.getElementById('totp-locked');
   if(!lockedEl)return;
@@ -253,7 +256,13 @@ async function render2faGate(){
   const isProtected=!!totpRecWrap;
   const locked=isProtected&&!totpUnlocked;
   lockedEl.style.display=locked?'block':'none';
-  if(setupEl)setupEl.style.display=(!isProtected&&!presentationMode)?'block':'none';
+  if(setupEl){
+    setupEl.style.display=(!isProtected&&!presentationMode)?'block':'none';
+    // v13.11: «Agora não» encolhe o convite para uma linha por baixo dos códigos (antes ficava sempre por cima)
+    const later=t2LaterOn()&&!!totp.length;setupEl.classList.toggle('t2-later',later);
+    if(grid&&setupEl.parentNode===grid.parentNode){if(later){if(grid.nextElementSibling!==setupEl)grid.after(setupEl);}else if(setupEl.nextElementSibling!==grid)grid.before(setupEl);}
+    const lb=document.getElementById('t2-later-btn');if(lb)lb.textContent=en?'Not now':'Agora não';
+  }
   if(grid)grid.style.display=locked?'none':'grid';
   if(addBtn)addBtn.style.display=locked?'none':'';
   if(info)info.style.display=locked?'none':'';
@@ -412,7 +421,7 @@ function open2faSetup(isDeviceOnly){
   ['t2s-pin1','t2s-pin2'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('t2s-err').textContent='';
   document.getElementById('t2setup-overlay').classList.add('open');
-  setTimeout(()=>document.getElementById('t2s-pin1').focus(),100);
+  avFocusSoon('t2s-pin1',100);
 }
 function close2faSetup(){document.getElementById('t2setup-overlay').classList.remove('open');t2SetupMode='new';}
 async function confirm2faSetup(){

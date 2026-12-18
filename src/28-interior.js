@@ -77,7 +77,7 @@ function avnOpen(id){
     <div class="avn-sh-head">${avnIcon(x)}<div class="avn-sh-t"><b>${esc(x.name)}</b>${x.url?`<small>${esc(avnHost(x.url))}</small>`:''}</div>
       <button type="button" class="avn-x" data-act="avnClose" aria-label="${en?'Close':'Fechar'}">✕</button></div>
     ${x.user?fld(t('cardUser'),esc(x.user),`<button type="button" class="avn-ib" data-act="copyText" data-arg="${esc(x.user)}" aria-label="${en?'Copy user':'Copiar utilizador'}">${COPY}</button>`):''}
-    ${x.pw?fld(t('cardPw')+(weak?` <span class="avn-weak">${en?'weak':'fraca'}</span>`:''),`<span id="avn-pw" class="avn-mask">••••••••••</span>`,`<button type="button" class="avn-ib" data-act="avnPw" data-arg="${esc(x.id)}" aria-label="${en?'Show password':'Mostrar password'}">${EYE}</button>`):''}
+    ${x.pw?fld(t('cardPw')+(weak?` <span class="avn-weak">${en?'weak':'fraca'}</span>`:''),`<span id="avn-pw" class="avn-mask">••••••••••</span><small id="avn-pw-cd" class="avn-cd" aria-live="polite"></small>`,`<button type="button" class="avn-ib" data-act="avnPw" data-arg="${esc(x.id)}" aria-label="${en?'Show password':'Mostrar password'}">${EYE}</button>`):''}
     ${x.notes?fld(t('cardNotes'),`<span class="avn-notes">${esc(x.notes)}</span>`):''}
     ${x.pw?`<button type="button" class="btn btn-gold avn-main" data-act="avCopyPw" data-arg="${esc(x.id)}">${en?'Copy password':'Copiar password'}</button>`:''}
     <div class="avn-acts">${x.url?act('avGoSite',en?'Open site':'Abrir site'):''}${act('openReadMode',en?'View':'Ver')}${act('editEntry',en?'Edit':'Editar')}${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}${act('deleteEntry',en?'Delete':'Apagar')}</div>
@@ -87,16 +87,23 @@ function avnOpen(id){
 }
 function avnClose(){
   const ov=document.getElementById('avn-sheet');if(!ov||!ov.classList.contains('open'))return;
-  ov.classList.remove('open');ov.innerHTML='';AVN.sheet=null;clearTimeout(AVN.pwT);
+  ov.classList.remove('open');ov.innerHTML='';AVN.sheet=null;clearInterval(AVN.pwT);
   // o foco volta à linha ou ao botão que abriu a folha
   const r=AVN.ret;AVN.ret=null;if(r&&r.isConnected&&r!==document.body)try{r.focus({preventScroll:true});}catch(e){}
 }
-// mostrar a password por 20 s (depois volta a esconder sozinha)
+// mostrar a palavra-passe: confirma que és tu; esconde-se sozinha em 30 s, com contagem (como o cartão)
 function avnPw(id){
   const x=avEntry(id),el=document.getElementById('avn-pw');if(!x||!el)return;
-  clearTimeout(AVN.pwT);
-  if(el.classList.contains('avn-mask')){el.textContent=x.pw;el.classList.remove('avn-mask');AVN.pwT=setTimeout(()=>{const e2=document.getElementById('avn-pw');if(e2){e2.textContent='••••••••••';e2.classList.add('avn-mask');}},20000);}
-  else{el.textContent='••••••••••';el.classList.add('avn-mask');}
+  clearInterval(AVN.pwT);
+  const cd=document.getElementById('avn-pw-cd');
+  const hide=()=>{clearInterval(AVN.pwT);const e2=document.getElementById('avn-pw');if(e2){e2.textContent='••••••••••';e2.classList.add('avn-mask');}const c2=document.getElementById('avn-pw-cd');if(c2)c2.textContent='';};
+  if(!el.classList.contains('avn-mask')){avPwForget(el);hide();return;}
+  avPwGate(()=>{
+    if(!el.isConnected)return;
+    el.classList.remove('avn-mask');avPwReveal(el,x.pw,hide);
+    let left=AV_PWV.secs;const en=currentLang==='en',tick=()=>{if(cd)cd.textContent=en?'Hides in '+left+' s':'Esconde-se em '+left+' s';left--;};
+    tick();AVN.pwT=setInterval(()=>{if(left<0){clearInterval(AVN.pwT);return;}tick();},1000);
+  });
 }
 // ações da folha: fecha-a e faz a mesma ação que o cartão faria
 const AVN_ACTS=new Set(['avGoSite','openReadMode','editEntry','toggleFav','openMoveModal','archiveEntry','deleteEntry']);

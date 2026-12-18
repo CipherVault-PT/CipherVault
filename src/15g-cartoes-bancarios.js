@@ -109,6 +109,29 @@ function avAuth(sub,opt){
     show(hasBio?'bio':(hasPin?'pin':'master'));
   });
 }
+/* v13.11 — ver uma palavra-passe pede a mesma confirmação que os dados do cartão (impressão digital → PIN →
+   palavra-passe mestra), com os mesmos 60 s de folga. Copiar não pede: não mostra nada no ecrã.
+   O que se mostra esconde-se sozinho ao fim de 30 s, ao mudar de aba, ao ir para segundo plano e ao bloquear. */
+const AV_PWV={list:new Set(),secs:30};
+function avPwGate(fn){
+  if(typeof presentationMode!=='undefined'&&presentationMode)return Promise.resolve(fn());
+  return avAuth(avEn()?'To show the password':'Para mostrar a palavra-passe').then(ok=>ok?fn():undefined);
+}
+// mostra o texto num elemento e regista como esconder (hide) — volta a esconder ao fim de 30 s
+function avPwReveal(el,pw,hide){
+  if(!el)return;
+  el.textContent=pw;
+  const rec={el,hide,t:setTimeout(()=>avPwHideOne(rec),AV_PWV.secs*1000)};
+  AV_PWV.list.add(rec);
+}
+function avPwHideOne(rec){clearTimeout(rec.t);AV_PWV.list.delete(rec);try{rec.hide();}catch(e){}}
+function avPwHideAll(){[...AV_PWV.list].forEach(avPwHideOne);try{if(typeof entryPwMask==='function'&&document.getElementById('f-pw')?.type==='text'&&editingId)entryPwMask();}catch(e){}}
+function avPwForget(el){[...AV_PWV.list].filter(r=>r.el===el).forEach(r=>{clearTimeout(r.t);AV_PWV.list.delete(r);});}
+(function(){
+  avHook('tab','before',()=>avPwHideAll());
+  avHook('lock','before',()=>{avPwHideAll();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)avPwHideAll();});
+})();
 (function(){
   avHook('tab','before',()=>{avCardHideAll(true);});
   avHook('lock','before',()=>{avCardHideAll(true);AV_CC.authAt=0;});

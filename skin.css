@@ -578,3 +578,32 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:ca
    (no Nórdico os campos são arredondados e estes botões ficavam quadrados) */
 html.sk-new :is(.pw-gen-btn,.timeout-btn,#f-icon-btn){border-radius:var(--sk-pill)}
 html.sk-new #f-icon-preview{border-radius:var(--sk-pill)!important}
+
+/* ══ v13.11 — nada por cima do conteúdo no telemóvel ══
+   o fim da lista passa acima do ＋; os avisos curtos aparecem em cima; o «Copiado — apaga em» fica numa faixa
+   própria acima da barra (o ＋ sobe enquanto ela está); o ＋ esconde-se ao deslizar para baixo */
+@media(max-width:768px){
+  body.av-app-on #app{padding-bottom:calc(96px + var(--sa-bottom))}
+  html.sk-new body.av-app-on #app{padding-bottom:calc(156px + var(--sa-bottom))}
+  html.sk-new .toast{top:calc(var(--sa-top) + 10px);bottom:auto;left:12px;right:12px;margin:0 auto;transform:translateY(-10px)}
+  html.sk-new .toast.show{transform:translateY(0)}
+  html.sk-new .clipboard-toast{left:0;right:0;bottom:calc(var(--sa-bottom) + 70px);border-radius:0;border-left:0;border-right:0;text-align:center;font-size:.78rem;letter-spacing:.3px;padding:9px 16px}
+  html.sk-new body.av-app-on #av-fab-add{transition:transform .22s ease,opacity .22s ease,bottom .22s ease}
+  html.sk-new body.av-app-on.av-clip-on #av-fab-add{bottom:calc(var(--sa-bottom) + 126px)}
+  body.av-app-on.av-fab-off #av-fab-add{transform:translateY(calc(100% + 120px));opacity:0;pointer-events:none}
+}
+@media(max-width:768px) and (prefers-reduced-motion:reduce){html.sk-new body.av-app-on #av-fab-add{transition:none}}
+/* v13.11 — convite da proteção 2FA: «Agora não» deixa só uma linha por baixo dos códigos */
+.t2-later-btn{display:block;margin:12px auto 0;min-height:44px;padding:10px 18px;border:none;background:none;color:var(--text-muted);font-size:.82rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#totp-setup.t2-later{margin-top:16px}
+#totp-setup.t2-later .t2-lock{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;text-align:left}
+#totp-setup.t2-later .t2-lock>div:first-child{font-size:1.3rem!important}
+#totp-setup.t2-later .t2-lock-title{font-size:.9rem;margin:0;flex:1;min-width:160px}
+#totp-setup.t2-later .t2-lock-sub,#totp-setup.t2-later .t2-later-btn{display:none}
+#totp-setup.t2-later #t2-setup-btn{margin-top:0!important;width:auto!important;padding:10px 16px!important}
+/* v13.11 — telemóvel: os avisos e o Wi-Fi ocupam a largura toda (antes ficavam a ~80% com um vazio à direita) */
+@media(max-width:768px){
+  html.sk-new #tab-dashboard #dash-greeting>:is(#av-side,.aur-alerts){flex:1 1 100%;max-width:none;width:100%;box-sizing:border-box}
+  html.sk-new #tab-dashboard #av-side>*{max-width:none;width:100%;box-sizing:border-box}
+}
+

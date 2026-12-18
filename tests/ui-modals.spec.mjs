@@ -81,7 +81,7 @@ test.describe('Janelas, definições e menus', () => {
     const weak = await page.locator('#pw-strength-label').textContent();
     await page.locator('#f-pw').fill('Muito-Forte#2031!xQ');
     await expect(page.locator('#pw-strength-label')).not.toHaveText(weak);
-    await page.evaluate(() => { closeModal(); openPwGen(); });
+    await page.evaluate(() => { closeModal(true); openPwGen(); });
     const before = await page.locator('#pwgen-result').inputValue();
     await page.locator('#pwgen-overlay input[type=checkbox][data-change="updatePwGen"]:visible').first().click();
     expect(await page.locator('#pwgen-result').inputValue()).not.toBe(before);
