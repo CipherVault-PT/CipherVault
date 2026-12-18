@@ -40,9 +40,10 @@ test.describe('Aurora avisa sozinha', () => {
     expect(await talk(page, 'what needs my attention')).toMatch(/to look at/);
   });
 
-  test('a saudação mostra os avisos e a bolha mostra quantos são', async ({ page }) => {
+  test('a saudação diz quantos avisos há (sem repetir a lista do Início) e a bolha mostra quantos são', async ({ page }) => {
     await page.evaluate(() => auroraOpen());
-    await expect(page.locator('#aurora-msgs')).toContainText(/avisos para ti/);
+    await expect(page.locator('#aurora-msgs')).toContainText(/Tens \d+ avisos — estão também no Início/);
+    await expect(page.locator('#aurora-msgs')).toContainText('Ver os avisos');
     await expect.poll(() => page.evaluate(() => document.getElementById('aurora-fab').dataset.n)).toBe('4');
     await page.evaluate(() => { documents.find(d => d.id === 'e2').paid = true; renderAll(); });
     await expect.poll(() => page.evaluate(() => document.getElementById('aurora-fab').dataset.n)).toBe('3');

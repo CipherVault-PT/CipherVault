@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.12';
+const APP_VERSION='13.13';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -799,7 +799,8 @@ async function renderQuickSettings(){
   document.getElementById('pin-cfg-txt').textContent=pinRec?(en?'Change / remove PIN':'Alterar / remover PIN'):(en?'Set up PIN':'Configurar PIN');
   const bcb=document.getElementById('bio-cfg-btn');
   document.getElementById('bio-cfg-txt').textContent=bioRec?(en?'Remove biometrics':'Remover biometria'):(en?'Enable biometrics':'Ativar biometria');
-  if(bcb)bcb.style.opacity=(bioOk||bioRec)?'1':'.5';
+  // v13.13: sem sensor fica com ar de desligado mas legível (era 50% de opacidade, ~2,5:1) e diz-se aos leitores de ecrã
+  if(bcb){const off=!(bioOk||bioRec);bcb.style.opacity=off?'.78':'1';bcb.style.borderStyle=off?'dashed':'';if(off)bcb.setAttribute('aria-disabled','true');else bcb.removeAttribute('aria-disabled');}
   const durSel=document.getElementById('pin-dur');
   if(durSel){
     durSel.innerHTML=Object.keys(PIN_DURATIONS).map(k=>`<option value="${k}">${pinDurationLabel(k)}</option>`).join('');
@@ -812,6 +813,9 @@ async function renderQuickSettings(){
   document.getElementById('quick-note').textContent=avIsApp()
     ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
         :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
+    :(window.matchMedia&&matchMedia('(pointer:coarse)').matches)   // v13.13: no browser do telemóvel não se fala de computador nem de BitLocker
+    ?(en?'Stored only in this browser, encrypted and tied to it. A browser has no security chip: a 6-digit PIN does not hold against someone who copies this phone’s data — for the PIN to be sealed in the phone’s chip, use the Android app. The master password is always required on new devices and after the PIN expires.'
+        :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar os dados deste telemóvel — para o PIN ficar selado no chip do telemóvel, usa a app Android. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
     :en?'Stored only in this browser, encrypted and tied to it. A browser has no security chip: a 6-digit PIN does not hold against someone who copies this computer’s disk — use it only on your own computer, with disk encryption (BitLocker) on. The master password is always required on new devices and after the PIN expires.'
     :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar o disco deste computador — usa-o só no teu computador, com a encriptação do disco (BitLocker) ligada. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
 }
@@ -2275,7 +2279,7 @@ function applySettingsLang(){
   setTxt('doc-save-btn',en2?'Save document':'Guardar documento');
   setTxt('doc-cancel-btn',en2?'Cancel':'Cancelar');
   const del2=document.getElementById('doc-expiry-lbl');
-  if(del2)del2.innerHTML=(en2?'Expiry':'Validade')+' <span style="font-size:.56rem;color:var(--text-muted)">('+(en2?'optional':'opcional')+')</span>';
+  if(del2)del2.innerHTML=(en2?'Expiry':'Validade')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en2?'optional':'opcional')+')</span>';
   populateDocCatSelect();
   // ── Dashboard / gerador / demo ──
   setTxt('dash-alerts-title',en2?'Alerts & Report':'Alertas & Relatório');
@@ -2297,9 +2301,9 @@ function applySettingsLang(){
   const tbm=document.getElementById('tb-more');if(tbm)tbm.title=en2?'More options':'Mais opções';
   renderWifiBar();
   try{renderQuickSettings();}catch(e){}
-  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML='🔑 '+(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:.5rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML='🔑 '+(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const trh=document.getElementById('tf-recovery-hint');if(trh)trh.textContent=currentLang==='en'?'Many services give backup codes in case you lose your phone. Store them here, inside the protected 2FA vault.':'Muitos serviços dão códigos de emergência para o caso de perderes o telemóvel. Guarda-os aqui, dentro do cofre 2FA protegido.';
-  const ffl=document.getElementById('f-fields-lbl');if(ffl)ffl.innerHTML=(currentLang==='en'?'Extra fields':'Campos extra')+' <span style="font-size:.5rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  const ffl=document.getElementById('f-fields-lbl');if(ffl)ffl.innerHTML=(currentLang==='en'?'Extra fields':'Campos extra')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const ffa=document.getElementById('f-fields-add');if(ffa)ffa.textContent=(currentLang==='en'?'＋ Add field':'＋ Adicionar campo');
   s('s-cats-title',currentLang==='en'?'🗂️ Categories':'🗂️ Categorias');
   s('s-close-btn',t('sClose'));
@@ -2435,7 +2439,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -2460,7 +2464,7 @@ function applyLangStatic(){
   const nsub=document.getElementById('l-btn-new-sub');if(nsub)nsub.textContent=currentLang==='en'?'Start fresh — free and offline':'Começar do zero — grátis e offline';
   const pit=document.getElementById('pwa-install-txt');if(pit)pit.textContent=currentLang==='en'?'Install as app':'Instalar como app';
   const lct=document.getElementById('l-continue-title');if(lct)lct.textContent=currentLang==='en'?'Continue':'Continuar';
-  const ldt=document.getElementById('l-demo-txt');if(ldt)ldt.textContent=currentLang==='en'?'View demo':'Ver demonstração';
+  const ldt=document.getElementById('l-demo-txt');if(ldt)ldt.textContent=currentLang==='en'?'Try it with sample data':'Experimentar com dados de exemplo';
   // ── Novo login 2 colunas ──
   {const en3=currentLang==='en';
    const t2=(id,txt)=>{const e=document.getElementById(id);if(e)e.textContent=txt;};
@@ -2547,7 +2551,7 @@ function applyLangStatic(){
   const cnumber=document.getElementById('card-number-lbl');if(cnumber)cnumber.textContent=t('cardNumber');
   const cexpiry=document.getElementById('card-expiry-lbl');if(cexpiry)cexpiry.textContent=t('cardExpiry');
   const ctype=document.getElementById('card-type-lbl');if(ctype)ctype.textContent=t('cardType');
-  const cpin=document.getElementById('card-pin-lbl');if(cpin)cpin.innerHTML=`${t('cardPin')} <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">${t('cardPinHint')}</span>`;
+  const cpin=document.getElementById('card-pin-lbl');if(cpin)cpin.innerHTML=`${t('cardPin')} <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:1px">${t('cardPinHint')}</span>`;
   const cnotes=document.getElementById('card-notes-lbl');if(cnotes)cnotes.textContent=t('cardNotes');
   const ccolor=document.getElementById('card-color-lbl');if(ccolor)ccolor.textContent=t('cardColor');
   const csave=document.getElementById('card-save-btn');if(csave)csave.textContent=t('cardSave');
@@ -2684,7 +2688,7 @@ function renderAllCore(){renderWifiBar();avTabDraw(avActiveTab());renderHowTo();
 function renderHowTo(){
   const cards=T[currentLang].howCards;
   const el=document.getElementById('lock-how-grid');if(!el)return;
-  el.innerHTML=cards.map(([num,title,text])=>`<div class="lock-how-card"><div style="font-family:var(--f-display);font-size:1.3rem;color:var(--accent-dim);margin-bottom:5px;line-height:1">${num}</div><div style="font-size:.68rem;font-weight:600;color:var(--text);margin-bottom:4px">${title}</div><div style="font-size:.62rem;color:var(--text-muted);line-height:1.6">${text}</div></div>`).join('');
+  el.innerHTML=cards.map(([num,title,text])=>`<div class="lock-how-card"><div style="font-family:var(--f-display);font-size:1.3rem;color:var(--accent-dim);margin-bottom:5px;line-height:1">${num}</div><div style="font-size:0.736rem;font-weight:600;color:var(--text);margin-bottom:4px">${title}</div><div style="font-size:0.724rem;color:var(--text-muted);line-height:1.6">${text}</div></div>`).join('');
   const titleEl=document.getElementById('l-howto-title');if(titleEl)titleEl.textContent=t('howToTitle');
 }
 function openLoginModal(which){
@@ -2885,14 +2889,14 @@ function renderVaultSecureBar(){
   const scoreInk=score>=80?'var(--green)':score>=50?'var(--accent-ink)':'var(--red)';
   const scoreIdx=score>=80?4:score>=60?3:score>=40?2:score>=20?1:0;
   let scoreLbl='';try{scoreLbl=(T[currentLang].scoreLabels||T.pt.scoreLabels)[scoreIdx];}catch(e){}
-  const circ=2*Math.PI*22;
-  const off=circ-(score/100)*circ;
+  // v13.12/13: a saúde do cofre é a joia da marca — 8 facetas que se acendem com a nota (antes um anel genérico)
+  const lit=Math.round(score/100*8),P=(r,k)=>{const a=(-90+22.5+45*k)*Math.PI/180;return (26+r*Math.cos(a)).toFixed(2)+','+(26+r*Math.sin(a)).toFixed(2);};
+  const facets=[...Array(8)].map((_,k)=>`<polygon class="vsb-facet${k<lit?' on':''}" points="${P(24,k)} ${P(24,k+1)} ${P(12,k+1)} ${P(12,k)}" style="${k<lit?'fill:'+scoreColor:''}"/>`).join('');
+  const table=[...Array(8)].map((_,k)=>P(12,k)).join(' ');
+  const gemLbl=(en?'Vault health: ':'Saúde do cofre: ')+score+(en?' out of 100, ':' em 100, ')+scoreLbl+' — '+lit+(en?' of 8 facets lit':' de 8 facetas acesas');
   bar.innerHTML=`
-    <div class="vsb-score">
-      <svg width="52" height="52" viewBox="0 0 52 52">
-        <circle cx="26" cy="26" r="22" fill="none" stroke="var(--border)" stroke-width="5"/>
-        <circle cx="26" cy="26" r="22" fill="none" stroke="${scoreColor}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 26 26)"/>
-      </svg>
+    <div class="vsb-score vsb-gem" role="img" aria-label="${esc(gemLbl)}">
+      <svg width="56" height="56" viewBox="0 0 52 52" aria-hidden="true">${facets}<polygon class="vsb-table" points="${table}"/></svg>
       <div class="vsb-score-num" style="color:${scoreInk}">${score}</div>
     </div>
     <div class="vsb-score-lbl" style="color:${scoreInk}">${scoreLbl}</div>
@@ -2903,14 +2907,13 @@ function renderVaultSecureBar(){
       <div class="vsb-stat ${dups>0?'warn':''}"><span class="vsb-num">${dups}</span><span class="vsb-lbl">${t('dashDups')}</span></div>
       <div class="vsb-stat ${old>0?'warn':''}"><span class="vsb-num">${old}</span><span class="vsb-lbl">${t('dashOld')}</span></div>
       <div class="vsb-stat"><span class="vsb-num">${favs}</span><span class="vsb-lbl">${t('dashFavs')}</span></div>
-      <div class="vsb-stat"><span class="vsb-num" style="font-size:.9rem">🔒</span><span class="vsb-lbl">AES-256</span></div>
     </div>
     <div class="vsb-breach">
-      <button class="breach-cta" id="hc-btn" data-act="openHealthCheck" style="padding:9px 14px;font-size:.58rem;background:transparent;color:var(--accent-ink);border:1px solid var(--accent-dim)">🩺 <span id="hc-btn-txt">${en?'Health check':'Auditoria'}</span></button>
-      <button class="breach-cta" id="breach-btn" data-act="checkBreaches" title="${en?'Uses the internet: sends only 5 characters of a fingerprint of each password':'Usa a internet: envia só 5 caracteres de um resumo de cada palavra-passe'}" style="padding:9px 14px;font-size:.58rem">🛡️ <span id="breach-btn-txt">${en?'Check leaks':'Verificar fugas'}</span></button>
+      <button class="breach-cta" id="hc-btn" data-act="openHealthCheck" style="padding:9px 14px;font-size:0.716rem;background:transparent;color:var(--accent-ink);border:1px solid var(--accent-dim)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg> <span id="hc-btn-txt">${en?'Health check':'Auditoria'}</span></button>
+      <button class="breach-cta" id="breach-btn" data-act="checkBreaches" title="${en?'Uses the internet: sends only 5 characters of a fingerprint of each password':'Usa a internet: envia só 5 caracteres de um resumo de cada palavra-passe'}" style="padding:9px 14px;font-size:0.716rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M9 11l2 2 4-4"/><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg> <span id="breach-btn-txt">${en?'Check leaks':'Verificar fugas'}</span></button>
       <span class="breach-help" tabindex="0" data-hover="positionBreachTip">?<span class="breach-tip" id="breach-tip"></span></span>
     </div>
-    <div id="breach-status" style="font-size:.66rem;color:var(--text-muted);width:100%;text-align:center;margin-top:4px"></div>
+    <div id="breach-status" style="font-size:0.732rem;color:var(--text-muted);width:100%;text-align:center;margin-top:4px"></div>
     <div id="breach-results" style="width:100%;margin-top:8px"></div>
   `;
   renderBreachTip();
@@ -3054,7 +3057,7 @@ function renderDashboard(){
       </div>`).join('');
     // (as barras crescem por CSS, só com «transform»: a animar a largura, o browser recalculava a página 60×/s durante 0,8 s a cada desenho do Início)
   } else if(chartEl){
-    chartEl.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No entries yet.':'Sem entradas ainda.'}</div>`;
+    chartEl.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No entries yet.':'Sem entradas ainda.'}</div>`;
   }
 
   // ── OLDEST PASSWORDS ──
@@ -3064,7 +3067,7 @@ function renderDashboard(){
   const oldestList=document.getElementById('dash-oldest-list');
   if(oldestList){
     if(!withDates.length){
-      oldestList.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No data yet.':'Sem dados ainda.'}</div>`;
+      oldestList.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No data yet.':'Sem dados ainda.'}</div>`;
     } else {
       const enO=currentLang==='en';
       oldestList.innerHTML=withDates.map(e=>{
@@ -3086,7 +3089,7 @@ function renderDashboard(){
   const actList=document.getElementById('dash-activity-list');
   if(actList){
     if(!activityLog.length){
-      actList.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No activity yet.':'Sem atividade ainda.'}</div>`;
+      actList.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No activity yet.':'Sem atividade ainda.'}</div>`;
     } else {
       const actionLabels={
         add:currentLang==='en'?'Added':'Adicionado',
@@ -3122,7 +3125,7 @@ function renderSidebar(){
   const catCount={};active.forEach(e=>{catCount[e.cat]=(catCount[e.cat]||0)+1;});
   const sideCats=[{key:'all',icon:CATS.all.icon,label:getCatLabel('all')}].concat(allEntryCats());
   // Uma só escrita no DOM (o «innerHTML +=» dentro do ciclo voltava a analisar tudo a cada item)
-  el.innerHTML=sideCats.map(({key,icon,label})=>{
+  el.innerHTML=sideCats.filter(({key})=>key==='all'||key===currentCat||(catCount[key]||0)>0||customCats.some(c=>c.key===key)).map(({key,icon,label})=>{   // v13.13: sem as categorias de origem vazias (as que criaste aparecem sempre)
     const count=key==='all'?active.length:(catCount[key]||0);
     return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" role="button" tabindex="0" aria-pressed="${currentCat===key&&!currentTag}" data-act="selectCat" data-enter="selectCat" data-arg="${esc(key)}"><span>${icon}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
   }).join('')+`<div class="cat-item cat-manage" role="button" tabindex="0" data-act="openCatManager" data-enter="openCatManager"><span>＋</span><span>${currentLang==='en'?'Categories':'Categorias'}</span></div>`;
@@ -3226,10 +3229,10 @@ function renderCards(){
       ${(()=>{const ats=normalizeAttachments(entry);const im=ats.find(x=>(x.type||'').startsWith('image/'));return im?`<img class="card-attachment" src="${esc(im.data)}" alt="anexo">`:'';})()}
       ${entry.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(entry.user)}</span><button class="card-btn" data-act="copyText" data-arg="${esc(entry.user)}" data-arg2="${esc(t('userCopied'))}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div>`:''}
       ${entry.pw?`<div class="card-field"><span class="card-field-label">${t('cardPw')}</span><div class="card-field-inner"><span class="card-field-value masked" id="pw-${esc(entry.id)}">••••••••</span><button class="card-btn" data-act="togglePw" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="card-btn" data-act="avCopyPw" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div>`:''}
-      ${entry.url?`<div class="card-field"><span class="card-field-label">${t('cardUrl')}</span><div class="card-field-inner"><a${siteHref(entry.url)?` href="${esc(siteHref(entry.url))}"`:''} target="_blank" rel="noopener noreferrer" class="card-field-value" style="color:var(--accent-dim);text-decoration:none;font-size:.7rem">${esc(entry.url)}</a></div></div>`:''}
+      ${entry.url?`<div class="card-field"><span class="card-field-label">${t('cardUrl')}</span><div class="card-field-inner"><a${siteHref(entry.url)?` href="${esc(siteHref(entry.url))}"`:''} target="_blank" rel="noopener noreferrer" class="card-field-value" style="color:var(--accent-dim);text-decoration:none;font-size:0.74rem">${esc(entry.url)}</a></div></div>`:''}
       ${(entry.fields||[]).map(f=>`<div class="card-field"><span class="card-field-label">${esc(f.k)}</span><div class="card-field-inner"><span class="card-field-value">${esc(f.v)}</span><button class="card-btn" data-act="copyText" data-arg="${esc(f.v)}" data-arg2="✓"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div>`).join('')}
-      ${entry.notes?`<div class="card-field"><span class="card-field-label">${t('cardNotes')}</span><div class="card-field-inner"><span class="card-field-value" style="white-space:normal;font-size:.65rem;color:var(--text-muted)">${esc(entry.notes)}</span></div></div>`:''}
-      ${entry.pwHistory&&entry.pwHistory.length?`<div class="card-field"><span class="card-field-label" style="cursor:pointer" data-act="toggleHistory" data-arg="${esc(entry.id)}">🕒 ${t('pwHistory')} (${entry.pwHistory.length})</span><div id="hist-${esc(entry.id)}" style="display:none;margin-top:4px;display:flex;flex-direction:column;gap:3px;display:none">${entry.pwHistory.map((p,i)=>`<div style="display:flex;align-items:center;gap:6px;font-size:.65rem;color:var(--text-muted)"><span style="width:14px;opacity:.5">${i+1}.</span><span class="card-field-value masked" id="hist-pw-${esc(entry.id)}-${i}">••••••••</span><button class="card-btn" data-act="toggleHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="card-btn" data-act="avCopyHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>`).join('')}</div></div>`:''}
+      ${entry.notes?`<div class="card-field"><span class="card-field-label">${t('cardNotes')}</span><div class="card-field-inner"><span class="card-field-value" style="white-space:normal;font-size:0.73rem;color:var(--text-muted)">${esc(entry.notes)}</span></div></div>`:''}
+      ${entry.pwHistory&&entry.pwHistory.length?`<div class="card-field"><span class="card-field-label" style="cursor:pointer" data-act="toggleHistory" data-arg="${esc(entry.id)}">🕒 ${t('pwHistory')} (${entry.pwHistory.length})</span><div id="hist-${esc(entry.id)}" style="display:none;margin-top:4px;display:flex;flex-direction:column;gap:3px;display:none">${entry.pwHistory.map((p,i)=>`<div style="display:flex;align-items:center;gap:6px;font-size:0.73rem;color:var(--text-muted)"><span style="width:14px;opacity:.5">${i+1}.</span><span class="card-field-value masked" id="hist-pw-${esc(entry.id)}-${i}">••••••••</span><button class="card-btn" data-act="toggleHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="card-btn" data-act="avCopyHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>`).join('')}</div></div>`:''}
       ${attachChips(entry,'vault')}
       <div class="card-actions">
         ${entry.url?`<button class="card-btn" data-act="avGoSite" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> ${t('btnGoSite')}</button>`:''}
@@ -3357,30 +3360,30 @@ function gsRun(){
   const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length;
   resultsEl.style.display='block';
   if(!total){resultsEl.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>${t('globalSearchEmpty')} "<strong>${esc(q)}</strong>"</p></div>`;return;}
-  let html=`<div style="font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">${t('globalSearchResults')}: <strong style="color:var(--accent-ink)">${total}</strong></div>`;
+  let html=`<div style="font-size:0.744rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">${t('globalSearchResults')}: <strong style="color:var(--accent-ink)">${total}</strong></div>`;
   if(vaultMatches.length){
-    html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔐 ${t('tabVault')} (${vaultMatches.length})</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔐 ${t('tabVault')} (${vaultMatches.length})</div>`;
     html+=`<div class="cards-grid" style="margin-bottom:18px">${vaultMatches.slice(0,GS_MAX).map(e=>`<div class="entry-card" data-act="gsOpenEntry" data-arg="${esc(e.id)}" style="cursor:pointer"><div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span>${e.fav?'⭐':''}</div><div class="card-name">${esc(e.name)}</div>${e.user?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(e.user)}</div>`:''}</div>`).join('')}</div>`;
   }
   if(totpMatches.length){
     const en=currentLang==='en';
-    html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔢 2FA (${totpMatches.length})</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔢 2FA (${totpMatches.length})</div>`;
     html+=`<div class="cards-grid" style="margin-bottom:18px">${totpMatches.slice(0,GS_MAX).map(t2=>`<div class="entry-card gs-totp" data-act="gsOpen2fa" data-arg="${esc(t2.id)}" style="cursor:pointer"><div class="card-name">${esc(t2.name)}</div>${t2.account?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(t2.account)}</div>`:''}<button type="button" class="card-btn gs-totp-copy" data-act="copyTotpCode" data-arg="${esc(t2.id)}" data-stop>${en?'Copy code':'Copiar código'}</button></div>`).join('')}</div>`;
   }
   if(noteMatches.length){
-    html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📝 ${t('tabNotes')} (${noteMatches.length})</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📝 ${t('tabNotes')} (${noteMatches.length})</div>`;
     html+=`<div class="cards-grid" style="margin-bottom:18px">${noteMatches.slice(0,GS_MAX).map(n=>`<div class="entry-card" data-act="gsOpenNote" data-arg="${esc(n.id)}" style="cursor:pointer"><div class="card-name">${esc(n.title||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc((n.body||'').slice(0,60))}</div></div>`).join('')}</div>`;
   }
   if(cardMatches.length){
-    html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">💳 ${t('tabCards')} (${cardMatches.length})</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">💳 ${t('tabCards')} (${cardMatches.length})</div>`;
     html+=`<div class="cards-grid" style="margin-bottom:18px">${cardMatches.slice(0,GS_MAX).map(c=>`<div class="entry-card" data-act="gsOpenCards" style="cursor:pointer"><div class="card-name">${esc(c.bank)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(c.holder||'')} ${c.expiry?'· '+esc(c.expiry):''}</div></div>`).join('')}</div>`;
   }
   if(docMatches.length){
-    html+=`<div style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
     html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
   const cut=[vaultMatches,totpMatches,noteMatches,cardMatches,docMatches].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
-  if(cut)html+=`<div style="font-size:.7rem;color:var(--text-muted);text-align:center;margin:6px 0 14px">${currentLang==='en'?`+${cut} more — keep typing to narrow it down`:`+${cut} — escreve mais para afinar`}</div>`;
+  if(cut)html+=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin:6px 0 14px">${currentLang==='en'?`+${cut} more — keep typing to narrow it down`:`+${cut} — escreve mais para afinar`}</div>`;
   resultsEl.innerHTML=html;
 }
 function closeGlobalSearch(){
@@ -3522,7 +3525,7 @@ function calShowDay(day){
   if(!events.length){box.innerHTML='';return;}
   const en=currentLang==='en';
   const n=calDaysUntil(new Date(calYear,calMonth,day));
-  box.innerHTML='<div class="cal-detail-head">'+day+' '+document.getElementById('cal-month-label').textContent+' · <span style="color:var(--text-muted);font-size:.7rem">'+calWhenLabel(n)+'</span></div>'+
+  box.innerHTML='<div class="cal-detail-head">'+day+' '+document.getElementById('cal-month-label').textContent+' · <span style="color:var(--text-muted);font-size:0.74rem">'+calWhenLabel(n)+'</span></div>'+
     events.map(e=>{
       let extra='';
       if(e.type==='renew'&&e.amount)extra='<span class="cal-detail-amount">'+fmtMoney(parseFloat(e.amount)||0)+(e.cycle==='yearly'?(en?'/yr':'/ano'):(en?'/mo':'/mês'))+'</span>';
@@ -3642,7 +3645,7 @@ function renderUpcoming(){
   all=all.filter(e=>{const d=new Date(e.date);d.setHours(0,0,0,0);return d>=today;}).sort((a,b)=>a.date-b.date).slice(0,6);
   const months=en?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   let inner='<div class="cal-up-title">'+(en?'Upcoming':'Próximos eventos')+'</div>';
-  if(!all.length){inner+='<div style="font-size:.7rem;color:var(--text-muted)">'+(en?'Nothing coming up.':'Nada à vista.')+'</div>';}
+  if(!all.length){inner+='<div style="font-size:0.74rem;color:var(--text-muted)">'+(en?'Nothing coming up.':'Nada à vista.')+'</div>';}
   else inner+=all.map(e=>{
     const d=new Date(e.date);const n=calDaysUntil(d);
     let extra='';
@@ -3922,7 +3925,7 @@ function renderArchive(){
     const cards=aNotes.map(n=>`
       <div class="entry-card" style="opacity:.85">
         <div class="card-name">📝 ${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
-        ${n.body?`<div style="font-size:.62rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
+        ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
           <button class="card-btn danger" data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
@@ -4265,7 +4268,7 @@ function renderExportList(){
   const en=currentLang==='en';
   const items=vault.filter(e=>!e.archived).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   const el=document.getElementById('export-list');
-  if(!items.length){el.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No entries to export.':'Sem entradas para exportar.'}</div>`;return;}
+  if(!items.length){el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No entries to export.':'Sem entradas para exportar.'}</div>`;return;}
   el.innerHTML=items.map(e=>{
     const ci=vaultCatInfo(e.cat);
     const on=exportSelection.has(e.id);
@@ -4273,7 +4276,7 @@ function renderExportList(){
       <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
       <span style="flex-shrink:0">${ci.icon}</span>
       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name||'')}</span>
-      <span style="font-size:.6rem;color:var(--text-muted);white-space:nowrap">${esc(e.user||'')}</span>
+      <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap">${esc(e.user||'')}</span>
     </label>`;
   }).join('');
 }
@@ -4344,15 +4347,15 @@ function renderDedupeList(){
   const en=currentLang==='en';
   const groups=findDuplicateEntries();
   const el=document.getElementById('dedupe-list');
-  if(!groups.length){el.innerHTML=`<div style="font-size:.74rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No duplicates left ✓':'Sem duplicados ✓'}</div>`;return;}
+  if(!groups.length){el.innerHTML=`<div style="font-size:0.748rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No duplicates left ✓':'Sem duplicados ✓'}</div>`;return;}
   el.innerHTML=groups.map(g=>{
     const rows=g.entries.map((e,i)=>{
       const cat=vaultCatInfo(e.cat);
       const when=e.pwUpdated?new Date(e.pwUpdated).toLocaleDateString(en?'en-GB':'pt-PT'):'—';
       return `<div class="dedupe-entry">
         <div style="flex:1;min-width:0">
-          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:.6rem">· ${en?'keep':'manter'}</span>`:''}</div>
-          <div style="font-size:.62rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
+          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'keep':'manter'}</span>`:''}</div>
+          <div style="font-size:0.724rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
         </div>
         ${i>0?`<button class="snap-restore" style="border-color:var(--red);color:var(--red)" data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>`:''}
       </div>`;
@@ -4434,7 +4437,7 @@ function renderNotesList(){
   const el=document.getElementById('notes-list-items');el.innerHTML='';
   const titleEl=document.getElementById('notes-title');if(titleEl)titleEl.textContent=t('notesTitle');
   if(!notes.filter(n=>!n.archived).length){
-    el.innerHTML=`<div style="padding:14px;font-size:.62rem;color:var(--text-muted);text-align:center">${currentLang==='en'?'No notes yet':'Sem notas'}</div>`;
+    el.innerHTML=`<div style="padding:14px;font-size:0.724rem;color:var(--text-muted);text-align:center">${currentLang==='en'?'No notes yet':'Sem notas'}</div>`;
     hideNoteEditor();return;
   }
   notes.filter(n=>!n.archived).forEach(note=>{
@@ -4586,16 +4589,16 @@ function renderBankCards(){
       </div>
       <div class="bank-card-actions">
         ${card.pin?`<div style="display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:5px 10px;flex:1">
-          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)">PIN</span>
+          <span style="font-size:0.704rem;letter-spacing:0.8px;color:var(--text-muted)">PIN</span>
           <span class="pin-reveal" id="pin-${esc(card.id)}">${esc(card.pin)}</span>
-          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)" id="pin-masked-${esc(card.id)}">••••</span>
+          <span style="font-size:0.704rem;letter-spacing:0.8px;color:var(--text-muted)" id="pin-masked-${esc(card.id)}">••••</span>
           <button class="card-btn" id="pin-btn-${esc(card.id)}" data-act="togglePin" data-arg="${esc(card.id)}" style="margin-left:auto">👁️</button>
         </div>`:''}
         <button class="card-btn" data-act="openCardModal" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ${t('btnEdit')}</button>
         <button class="card-btn" data-act="archiveCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>
         <button class="card-btn danger" data-act="deleteCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg> ${t('btnDel')}</button>
       </div>
-      ${card.notes?`<div style="font-size:.62rem;color:var(--text-muted);padding:8px 2px;line-height:1.5">${esc(card.notes)}</div>`:''}
+      ${card.notes?`<div style="font-size:0.724rem;color:var(--text-muted);padding:8px 2px;line-height:1.5">${esc(card.notes)}</div>`:''}
     </div>`;
   }).join('');
 }
@@ -4786,7 +4789,7 @@ function openAssetModal(kind,id){
     return '<div class="form-group"><label>'+lbl+'</label><input type="'+f.t+'" id="as-'+f.k+'" value="'+esc(v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
-    '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:.7rem">'+
+    '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+
     '<div id="asset-attach-list" class="att-list"></div></div>';
   renderAttachList('asset');
   document.getElementById('asset-cancel-btn').textContent=en?'Cancel':'Cancelar';
@@ -5371,7 +5374,7 @@ function syncModal(title,html,extra){
   let ov=document.getElementById('sync-modal');
   if(!ov){ov=document.createElement('div');ov.id='sync-modal';ov.className='modal-overlay';ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');});document.body.appendChild(ov);}
   const en=currentLang==='en';
-  ov.innerHTML='<div class="modal" style="max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-family:var(--f-display);font-size:1.15rem;color:var(--text)">'+title+'</div><button class="btn btn-ghost" style="padding:6px 12px" data-act="closeSyncModal">'+(en?'Close':'Fechar')+'</button></div><div style="font-size:.74rem;color:var(--text-muted);line-height:1.7">'+html+'</div>'+(extra||'')+'</div>';
+  ov.innerHTML='<div class="modal" style="max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-family:var(--f-display);font-size:1.15rem;color:var(--text)">'+title+'</div><button class="btn btn-ghost" style="padding:6px 12px" data-act="closeSyncModal">'+(en?'Close':'Fechar')+'</button></div><div style="font-size:0.748rem;color:var(--text-muted);line-height:1.7">'+html+'</div>'+(extra||'')+'</div>';
   ov.classList.add('open');
   return ov;
 }
@@ -5447,7 +5450,7 @@ async function openSyncHistory(){
   try{
     const files=await driveHistList(true);
     const fmtD=s=>new Date(s).toLocaleString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    const rows=files.map(f=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text);font-size:.78rem">'+esc(fmtD(f.createdTime))+'</div><div style="font-size:.62rem;opacity:.7">'+Math.max(1,Math.round((+f.size||0)/1024))+' KB</div></div><button class="btn btn-ghost" style="padding:7px 14px;font-size:.7rem" data-act="syncRestoreFrom" data-arg="'+esc(f.id)+'" data-arg2="'+esc(fmtD(f.createdTime))+'">'+(en?'Restore':'Restaurar')+'</button></div>').join('');
+    const rows=files.map(f=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text);font-size:.78rem">'+esc(fmtD(f.createdTime))+'</div><div style="font-size:0.724rem;opacity:.7">'+Math.max(1,Math.round((+f.size||0)/1024))+' KB</div></div><button class="btn btn-ghost" style="padding:7px 14px;font-size:0.74rem" data-act="syncRestoreFrom" data-arg="'+esc(f.id)+'" data-arg2="'+esc(fmtD(f.createdTime))+'">'+(en?'Restore':'Restaurar')+'</button></div>').join('');
     syncModal(en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive',
       (en?'Encrypted copies kept automatically before Drive is overwritten (all from the last 48 h, one per day for 14 days, one per month for 6 months). Restoring loads that version here — then save to confirm.':'Cópias encriptadas guardadas automaticamente antes de o Drive ser substituído (todas das últimas 48 h, uma por dia durante 14 dias, uma por mês durante 6 meses). Restaurar carrega essa versão aqui — depois gravas para confirmar.')
       +'<div style="margin-top:10px">'+(rows||'<div style="padding:14px 0">'+(en?'No copies yet — the first one is made on the next save.':'Ainda não há cópias — a primeira é feita na próxima gravação.')+'</div>')+'</div>');
@@ -5832,12 +5835,12 @@ function importCSV(e){
     if(!pendingImportData.length){toast(currentLang==='en'?'No valid entries found!':'Nenhuma entrada válida!');return;}
     const count=pendingImportData.length;
     document.getElementById('import-preview').innerHTML=`
-      <div style="font-size:.62rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
+      <div style="font-size:0.724rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
         ${currentLang==='en'?`Found <strong style="color:var(--accent-ink)">${count}</strong> entries.<br>⚠️ <strong style="color:var(--red)">Delete the CSV file</strong> after importing!`:`Encontradas <strong style="color:var(--accent-ink)">${count}</strong> entradas.<br>⚠️ <strong style="color:var(--red)">Apaga o ficheiro CSV</strong> após importar!`}
       </div>
       <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
-        ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:.62rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
-        ${pendingImportData.length>8?`<div style="font-size:.58rem;color:var(--text-muted);text-align:center;padding:5px">...+${pendingImportData.length-8}</div>`:''}
+        ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:0.724rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
+        ${pendingImportData.length>8?`<div style="font-size:0.716rem;color:var(--text-muted);text-align:center;padding:5px">...+${pendingImportData.length-8}</div>`:''}
       </div>`;
     document.getElementById('import-overlay').classList.add('open');
   };
@@ -6285,7 +6288,8 @@ function renderDocs(){
   const allCats=['all',...Object.keys(DOC_CATS)];
   const scope=documents.filter(d=>!d.archived&&(d.folderId||null)===(currentFolderId||null));
   const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
-  filterRow.innerHTML=allCats.map(cat=>{
+  // v13.13: as duas filas de filtros dizem o que filtram («Tipo» e «Validade»; antes «Todas» por cima de «Todos»)
+  filterRow.innerHTML='<span class="filter-lbl" aria-hidden="true">'+(currentLang==='en'?'Type':'Tipo')+'</span>'+allCats.map(cat=>{
     const count=cat==='all'?scope.length:(catCount[cat]||0);
     if(cat!=='all'&&count===0)return '';
     const label=cat==='all'?(currentLang==='en'?'All':'Todas'):getDocCatLabel(cat);
@@ -6463,7 +6467,7 @@ function renderStoreCards(){
   const ti=document.getElementById('store-tab-intro');if(ti)ti.textContent=en?'Your loyalty cards — show the barcode at checkout without carrying the plastic.':'Os teus cartões de fidelização — mostra o código de barras na caixa sem andar com o plástico.';
   let html='';
   if(!storeCards.length){
-    html+=`<div class="av-empty" style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:.74rem;line-height:1.7">${en?'No store cards yet. Add your Continente, Pingo Doce… and show the barcode at checkout.':'Sem cartões de loja. Adiciona o Continente, Pingo Doce… e mostra o código de barras na caixa.'}</div>`;
+    html+=`<div class="av-empty" style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:0.748rem;line-height:1.7">${en?'No store cards yet. Add your Continente, Pingo Doce… and show the barcode at checkout.':'Sem cartões de loja. Adiciona o Continente, Pingo Doce… e mostra o código de barras na caixa.'}</div>`;
     box.innerHTML=html;return;
   }
   html+=`<div class="store-list">`+storeCards.map(sc=>{
@@ -6727,13 +6731,13 @@ function renderSubs(){
   const totalY=totalM*12;
   if(badge){badge.textContent=subscriptions.length?fmtMoney(totalM)+(en?'/mo':'/mês'):'';badge.className='dcard-badge'+(subscriptions.length?'':' ');}
   let html=`<div class="subs-head">
-    <button class="btn btn-gold" data-act="openSubModal" style="display:inline-flex;align-items:center;gap:5px;padding:8px 15px;font-size:.56rem;letter-spacing:2px">
+    <button class="btn btn-gold" data-act="openSubModal" style="display:inline-flex;align-items:center;gap:5px;padding:8px 15px;font-size:0.712rem;letter-spacing:0.8px">
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       ${en?'Add subscription':'Adicionar subscrição'}
     </button>
   </div>`;
   if(!subscriptions.length){
-    html+=`<div style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:.74rem;line-height:1.7">${en?'No subscriptions yet. Add Netflix, gym, insurance… and see how much you spend per month.':'Sem subscrições. Adiciona a Netflix, ginásio, seguro… e vê quanto gastas por mês.'}</div>`;
+    html+=`<div style="text-align:center;padding:26px 16px;color:var(--text-muted);font-size:0.748rem;line-height:1.7">${en?'No subscriptions yet. Add Netflix, gym, insurance… and see how much you spend per month.':'Sem subscrições. Adiciona a Netflix, ginásio, seguro… e vê quanto gastas por mês.'}</div>`;
     box.innerHTML=html;return;
   }
   html+=`<div class="subs-totals">
@@ -6897,7 +6901,7 @@ function renderInfo(){
           <button class="card-btn danger" data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </div>
       </div>
-      <div class="info-fields">${fields||`<div style="font-size:.68rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>
+      <div class="info-fields">${fields||`<div style="font-size:0.736rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>
       <button class="info-add-field" data-act="openInfoModal" data-arg="${esc(person.id)}">＋ ${en?'Add detail':'Adicionar dado'}</button>
     </div>`;
   }).join('');
@@ -7069,7 +7073,7 @@ function openTotpModal(id=null){
     ?(currentLang==='en'?'🔢 Edit 2FA Code':'🔢 Editar Código 2FA')
     :(currentLang==='en'?'🔢 New 2FA Code':'🔢 Novo Código 2FA');
   document.getElementById('tf-name-lbl').textContent=currentLang==='en'?'Service':'Serviço';
-  document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:.56rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   document.getElementById('tf-secret-lbl').textContent=currentLang==='en'?'Secret':'Segredo';
   document.getElementById('tf-secret-hint').textContent=currentLang==='en'
     ?'Paste the secret key the site shows when enabling 2FA (below the QR code), or the full otpauth:// link.'
@@ -7212,8 +7216,9 @@ function renderTotp(){
     </div>`).join('');
   totpCounters={};
   refreshTotpCodes();
+  totpTick();   // v13.13: os segundos e o anel aparecem logo (antes «--» e anel cheio até ao 1.º segundo)
 }
-setInterval(()=>{
+function totpTick(){
   if((!masterKey&&!presentationMode)||!totp.length||document.hidden)return;
   const tabT=document.getElementById('tab-totp');
   if(!tabT||!tabT.classList.contains('active')||!document.getElementById('app').classList.contains('visible'))return; // sem medir a página (offsetParent obrigava a calcular o layout a cada segundo)
@@ -7236,7 +7241,8 @@ setInterval(()=>{
     }
   }
   if(needRefresh)refreshTotpCodes();
-},1000);
+}
+setInterval(totpTick,1000);
 
 // ══ EFEITOS: CASCATA + BRILHO DOS BOTÕES ══
 function applyStagger(){
@@ -7899,7 +7905,7 @@ async function renderSnapshotList(){
   const list=await getSnapshots();
   const el=document.getElementById('snap-list');
   if(!list.length){
-    el.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No snapshots yet. They are created each time you save.':'Ainda sem cópias. São criadas sempre que gravas.'}</div>`;
+    el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No snapshots yet. They are created each time you save.':'Ainda sem cópias. São criadas sempre que gravas.'}</div>`;
     return;
   }
   el.innerHTML=list.map((s,i)=>{
@@ -7914,7 +7920,7 @@ async function renderSnapshotList(){
     return `<div class="snap-item ${i===0?'latest':''}">
       <span style="font-size:1.2rem">${i===0?'🟢':'💾'}</span>
       <div class="snap-body">
-        <div class="snap-when">${when}${i===0?` · <span style="color:var(--accent-ink);font-size:.66rem">${en?'most recent':'mais recente'}</span>`:''}</div>
+        <div class="snap-when">${when}${i===0?` · <span style="color:var(--accent-ink);font-size:0.732rem">${en?'most recent':'mais recente'}</span>`:''}</div>
         <div class="snap-meta">${bits.join(' · ')}</div>
       </div>
       <button class="snap-restore" data-act="restoreSnapshot" data-args='[${i}]'>${en?'Restore':'Restaurar'}</button>
@@ -7980,8 +7986,8 @@ function renderBreachTip(){
   const en=currentLang==='en';
   const tip=document.getElementById('breach-tip');
   if(tip)tip.innerHTML=en
-    ? `<b>Is this safe?</b> Yes — your password never leaves your device.<br><br>The app turns it into a one-way fingerprint and sends only the <b>first 5 characters</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">Your password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Full hash:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>What is <b style="color:var(--accent-ink)">SENT</b>:&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← only this</span><br>What <b style="color:var(--green)">STAYS</b>:&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← never sent</span></span>Those 5 characters match <b>hundreds</b> of different passwords, so no one can tell which is yours — and a fingerprint can't be turned back into a password. Same method used by 1Password and Firefox.`
-    : `<b>Isto é seguro?</b> Sim — a tua palavra-passe nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua palavra-passe:&nbsp;&nbsp;<b style="color:var(--text)">palavra-passe</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de palavras-passe diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a palavra-passe. É o mesmo método do 1Password e do Firefox.`;
+    ? `<b>Is this safe?</b> Yes — your password never leaves your device.<br><br>The app turns it into a one-way fingerprint and sends only the <b>first 5 characters</b>:<br><span style="display:block;font-family:monospace;font-size:0.72rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">Your password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Full hash:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>What is <b style="color:var(--accent-ink)">SENT</b>:&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← only this</span><br>What <b style="color:var(--green)">STAYS</b>:&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← never sent</span></span>Those 5 characters match <b>hundreds</b> of different passwords, so no one can tell which is yours — and a fingerprint can't be turned back into a password. Same method used by 1Password and Firefox.`
+    : `<b>Isto é seguro?</b> Sim — a tua palavra-passe nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:0.72rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua palavra-passe:&nbsp;&nbsp;<b style="color:var(--text)">palavra-passe</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de palavras-passe diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a palavra-passe. É o mesmo método do 1Password e do Firefox.`;
   const bt=document.getElementById('breach-btn-txt');
   if(bt)bt.textContent=en?'Check for password breaches':'Verificar fugas de palavras-passe';
 }
@@ -8032,7 +8038,7 @@ async function checkBreaches(){
   }else if(failed<uniquePws.length){
     html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} palavras-passe aparece em fugas conhecidas.`}</div>`;
   }
-  if(failed>0)html+=`<div style="font-size:.68rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
+  if(failed>0)html+=`<div style="font-size:0.736rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
   out.innerHTML=html;
   status.textContent=en?`Done · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`Concluído · ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`;
   btn.disabled=false;
@@ -8065,7 +8071,7 @@ function renderCatManager(){
   const nameInp=document.getElementById('catmgr-name');
   if(nameInp)nameInp.placeholder=currentLang==='en'?'Category name':'Nome da categoria';
   if(!customCats.length){
-    list.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);padding:6px 0 2px">${currentLang==='en'?'No custom categories yet.':'Ainda sem categorias personalizadas.'}</div>`;
+    list.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:6px 0 2px">${currentLang==='en'?'No custom categories yet.':'Ainda sem categorias personalizadas.'}</div>`;
     return;
   }
   list.innerHTML=customCats.map(cu=>{
@@ -8074,7 +8080,7 @@ function renderCatManager(){
       <span class="catmgr-dot" style="background:${avSafeColor(cu.color,'#888888')}"></span>
       <span style="font-size:1rem">${avSafeIcon(cu.icon||'📁')}</span>
       <span style="flex:1;color:var(--text)">${esc(cu.name)}</span>
-      <span style="color:var(--text-muted);font-size:.68rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
+      <span style="color:var(--text-muted);font-size:0.736rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
       <button class="card-btn danger" data-act="deleteCustomCat" data-arg="${esc(cu.key)}" style="padding:5px 9px">✕</button>
     </div>`;
   }).join('');
@@ -8753,7 +8759,7 @@ function openMoveModal(id,kind='doc'){
     const isCur=(o.id||null)===cur;
     return `<button class="move-opt${isCur?' current':''}" ${isCur?'disabled':`data-act="confirmMoveDoc" data-arg="${esc(o.id||'')}"`}>
       <span style="padding-left:${o.depth*14}px">${o.label}</span>
-      ${isCur?`<span style="margin-left:auto;font-size:.6rem;color:var(--text-muted)">${en?'current':'atual'}</span>`:''}
+      ${isCur?`<span style="margin-left:auto;font-size:0.72rem;color:var(--text-muted)">${en?'current':'atual'}</span>`:''}
     </button>`;
   }).join('');
   document.getElementById('move-overlay').classList.add('open');
@@ -9100,10 +9106,12 @@ function renderVaultBreadcrumb(filterActive){
   const en=currentLang==='en';
   const nf=document.getElementById('vault-newfolder-txt');if(nf)nf.textContent=en?'New folder':'Nova pasta';
   if(filterActive){
-    bc.innerHTML=`<span style="font-size:.66rem;color:var(--text-muted)">🔎 ${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
+    bc.innerHTML=`<span style="font-size:0.732rem;color:var(--text-muted)">🔎 ${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
     return;
   }
   const path=folderPath(currentVaultFolderId,vaultFolders);
+  if(!currentVaultFolderId){bc.innerHTML='';bc.style.display='none';return;}   // v13.13: na raiz não repete «Cofre»
+  bc.style.display='flex';
   let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>🏠 ${en?'Vault':'Cofre'}</button>`;
   path.forEach((f,i)=>{
     const isLast=i===path.length-1;
@@ -9336,7 +9344,7 @@ function openWifiManager(){
   document.getElementById('wifimgr-intro').textContent=en
     ?'Stored separately from your passwords. Tap a network to generate the QR your guests scan with their camera.'
     :'Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
-  document.getElementById('wf-name-lbl').innerHTML=(en?'Label':'Nome')+' <span style="font-size:.56rem;color:var(--text-muted)">('+(en?'e.g. Home, Office':'ex: Casa, Escritório')+')</span>';
+  document.getElementById('wf-name-lbl').innerHTML=(en?'Label':'Nome')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en?'e.g. Home, Office':'ex: Casa, Escritório')+')</span>';
   document.getElementById('wf-ssid-lbl').textContent=en?'Network name (SSID)':'Nome da rede (SSID)';
   document.getElementById('wf-pw-lbl').textContent=en?'Network password':'Palavra-passe da rede';
   document.getElementById('wf-open-lbl').textContent=en?'Open network (no password)':'Rede aberta (sem palavra-passe)';
@@ -9350,7 +9358,7 @@ function renderWifiList(){
   const list=document.getElementById('wifimgr-list');if(!list)return;
   const en=currentLang==='en';
   if(!wifiNets.length){
-    list.innerHTML=`<div style="font-size:.7rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
+    list.innerHTML=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
     return;
   }
   list.innerHTML=wifiNets.map(n=>`<div class="wifi-row">
@@ -9728,7 +9736,7 @@ function openReadMode(id){
   if(entry.pw)html+=`<div class="read-field"><span class="read-field-label">${t('cardPw')}</span><div class="read-field-value masked" id="read-pw">••••••••••••</div></div>`;
   if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-dim)">${esc(entry.url)}</div></div>`;
   if(entry.notes)html+=`<div class="read-field"><span class="read-field-label">${t('cardNotes')}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted)">${esc(entry.notes)}</div></div>`;
-  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">Tags</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:.68rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
+  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">Tags</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
   (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-field-value">${esc(f.v)}</div></div>`;});
   content.innerHTML=html;
   const actions=document.getElementById('read-actions');
@@ -9757,7 +9765,7 @@ function openDocPreview(id){
   if(doc.desc)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Description':'Descrição'}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted);line-height:1.6">${esc(doc.desc)}</div></div>`;
   if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(doc.date)}</div></div>`;
   if(doc.expiry){
-    const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:.72rem;padding:4px 10px;margin-left:10px">⏰ ${expStatus.label}</span>`:'';
+    const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:0.744rem;padding:4px 10px;margin-left:10px">⏰ ${expStatus.label}</span>`:'';
     html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(doc.expiry)}${badge}</div></div>`;
   }
   if(doc.file)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'File':'Ficheiro'}</span><div class="read-field-value" style="font-size:.85rem">${fileIcon} ${esc(doc.file.name)} <span style="color:var(--text-muted);font-size:.75rem">(${formatFileSize(docFileBytes(doc.file))})</span></div></div>`;
@@ -11426,7 +11434,7 @@ function aurGreetExamples(){
     if(aurEvents().some(ev=>{const v=ev.date;let dt=v instanceof Date?new Date(v.getTime()):(/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(String(v).slice(0,10)+'T00:00:00'):new Date(v));if(isNaN(dt))return false;dt.setHours(0,0,0,0);return dt>=t0&&dt.getFullYear()===y&&dt.getMonth()===m;}))out.push(['⏳ '+L('O que expira este mês','What expires this month'),L('o que expira este mês','what expires this month')]);}catch(e){}
   try{const P=typeof personalInfo!=='undefined'?personalInfo:[];if(P.some(p=>(p.fields||[]).some(f=>f&&f.value&&/\b(nif|contribuinte|tax)\b/i.test(aurNorm(f.label||'')))))out.push(['🪪 '+L('Qual o meu NIF','What’s my tax number'),L('qual o meu nif','what is my tax number')]);}catch(e){}
   if(out.length<3&&V.length){const v=V.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||((b.pwUpdated||b.updatedAt||b.createdAt||0)-(a.pwUpdated||a.updatedAt||a.createdAt||0)))[0];
-    out.push(['🔑 Password · '+v.name,L('palavra-passe de '+v.name,v.name+' password')]);}
+    out.push([L('🔑 Palavra-passe · ','🔑 Password · ')+v.name,L('palavra-passe de '+v.name,v.name+' password')]);}
   if(out.length<3)out.push(['✨ '+L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')]);
   if(out.length<3)out.push(['📊 '+L('Resumo do cofre','Vault summary'),L('resumo do cofre','vault summary')]);
   return {fresh:false,list:out.slice(0,3)};
@@ -11514,7 +11522,7 @@ function aurLaunchIdeas(){
   +'.aur-launch-in{position:relative;overflow:hidden;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14.5px;background:var(--panel)}'
   +'.aur-launch-in::before{content:"";position:absolute;inset:-60% -20%;background:radial-gradient(38% 55% at 18% 50%,rgba(0,230,168,.24),transparent 70%),radial-gradient(34% 55% at 52% 45%,rgba(123,92,255,.22),transparent 70%),radial-gradient(30% 50% at 84% 58%,rgba(31,182,255,.2),transparent 70%);animation:aurDrift 13s ease-in-out infinite;pointer-events:none}'
   +'.aur-launch-in>*{position:relative}'
-  +'.aur-launch-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#5ef2c9;background:linear-gradient(135deg,rgba(0,230,168,.2),rgba(123,92,255,.26));box-shadow:inset 0 0 0 1px rgba(94,242,201,.25)}'
+  +'.aur-launch-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--accent-ink);background:linear-gradient(135deg,rgba(0,230,168,.2),rgba(123,92,255,.26));box-shadow:inset 0 0 0 1px rgba(94,242,201,.25)}'
   +'.aur-launch-ico svg{width:19px;height:19px;animation:aurSpark 3.4s ease-in-out infinite}'
   +'.aur-launch-txt{flex:1;min-width:0;font-size:.85rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
   +'.aur-launch-txt b{color:var(--text);font-weight:600;letter-spacing:.3px}'
@@ -11524,7 +11532,7 @@ function aurLaunchIdeas(){
   +'@media(max-width:760px){.aur-launch{flex-basis:100%;max-width:none}}'
   /* botão flutuante (fora do Dashboard) */
   +'#aurora-fab{position:fixed;right:18px;bottom:calc(20px + var(--sa-bottom));z-index:140;width:56px;height:56px;border-radius:50%;border:none;padding:0;cursor:pointer;display:none;align-items:center;justify-content:center;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurFlow 9s steps(180) infinite;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px rgba(94,242,201,.35);transition:transform .2s}'
-  +'#aurora-fab span{position:absolute;inset:2px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;color:#5ef2c9}'
+  +'#aurora-fab span{position:absolute;inset:2px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--accent-ink)}'
   +'#aurora-fab svg{width:24px;height:24px;animation:aurSpark 3.4s ease-in-out infinite}#aurora-fab:hover{transform:scale(1.07)}'
   /* painel lateral */
   +'#aurora-panel{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:var(--aur-w);max-width:100vw;z-index:150;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--border);box-shadow:-18px 0 50px rgba(0,0,0,.35);transform:translateX(105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s}'
@@ -11537,12 +11545,12 @@ function aurLaunchIdeas(){
   +'.aurora-grab{display:none}'
   +'@media(min-width:761px){body.aur-docked .toast,body.aur-docked .clipboard-toast{right:calc(var(--aur-w) + 20px)}}'
   +'.aurora-head{display:flex;align-items:center;gap:11px;padding:14px 14px 14px 16px;padding-top:calc(14px + var(--sa-top));border-bottom:1px solid var(--border)}'
-  +'.a-logo{position:relative;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#5ef2c9;background:linear-gradient(135deg,rgba(0,230,168,.2),rgba(123,92,255,.28));box-shadow:inset 0 0 0 1px rgba(94,242,201,.28),0 0 18px rgba(94,242,201,.18)}'
+  +'.a-logo{position:relative;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--accent-ink);background:linear-gradient(135deg,rgba(0,230,168,.2),rgba(123,92,255,.28));box-shadow:inset 0 0 0 1px rgba(94,242,201,.28),0 0 18px rgba(94,242,201,.18)}'
   +'.a-logo svg{width:21px;height:21px;animation:aurSpark 3.4s ease-in-out infinite}'
   +'.a-ttl{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}'
   +'.a-ttl b{font-family:var(--f-display);color:var(--text);font-size:1.12rem;letter-spacing:.4px;font-weight:600}'
   +'.a-ttl span{font-size:.58rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--text-muted);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}'
-  +'.a-ttl span i{width:6px;height:6px;border-radius:50%;background:#2ee6a6;box-shadow:0 0 8px #2ee6a6}'
+  +'.a-ttl span i{width:6px;height:6px;border-radius:50%;background:var(--green,#4caf82);box-shadow:0 0 8px rgba(76,175,130,.6)}'
   +'.a-hbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;transition:color .2s,border-color .2s}'
   +'.a-hbtn:hover{color:var(--text);border-color:var(--accent)}.a-hbtn svg{width:16px;height:16px;transition:transform .3s}.a-hbtn.min-only{display:none}'
   +'.aurora-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}'
@@ -11555,7 +11563,7 @@ function aurLaunchIdeas(){
   +'.a-btn:hover{background:rgba(201,168,76,.12)}.a-btn.danger{border-color:#e05270;color:#e05270}'
   +'.a-code{display:inline-block;font-family:var(--f-mono);font-size:1.05rem;letter-spacing:1.5px;color:var(--accent-ink);background:rgba(0,0,0,.25);padding:4px 10px;border-radius:8px;margin:3px 0;word-break:break-all}'
   +'.a-dim{color:var(--text-muted);font-size:.77rem}'
-  +'.a-typing{display:inline-flex;gap:4px;padding:3px 2px}.a-typing i{width:6px;height:6px;border-radius:50%;background:#5ef2c9;animation:aurDot 1.1s ease-in-out infinite}.a-typing i:nth-child(2){animation-delay:.15s;background:#1fb6ff}.a-typing i:nth-child(3){animation-delay:.3s;background:#7b5cff}'
+  +'.a-typing{display:inline-flex;gap:4px;padding:3px 2px}.a-typing i{width:6px;height:6px;border-radius:50%;background:var(--accent-ink);animation:aurDot 1.1s ease-in-out infinite}.a-typing i:nth-child(2){animation-delay:.15s;background:#1fb6ff}.a-typing i:nth-child(3){animation-delay:.3s;background:#7b5cff}'
   +'.aurora-in{padding:12px 14px calc(14px + var(--sa-bottom));border-top:1px solid var(--border)}'
   +'.aurora-in-box{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:14.5px;padding:5px 5px 5px 14px}'
   +'.aurora-in input,.aurora-in input:focus{flex:1;min-width:0;width:auto!important;height:auto!important;margin:0!important;background:transparent!important;border:0 solid transparent!important;box-shadow:none!important;outline:none!important;border-radius:0!important;color:var(--text);font:inherit;font-size:.9rem;padding:9px 0!important}'
@@ -11571,7 +11579,7 @@ function aurLaunchIdeas(){
   +'.a-sub2{display:none}'
   +'.aurora-head{padding-top:8px;cursor:pointer}.a-hbtn.min-only{display:flex}'
   +'#aurora-panel.min .a-hbtn.min-only svg{transform:rotate(180deg)}'
-  +'#aurora-panel.has-new .a-logo::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff5fb8;box-shadow:0 0 10px #ff5fb8}'
+  +'#aurora-panel.has-new .a-logo::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.7)}'
   +'}'
   +'@media(prefers-reduced-motion:reduce){.aur-ring,.aur-ring::before,.aur-launch-in::before,#aurora-panel::before,#aurora-fab,.aur-launch-ico svg,.a-logo svg,#aurora-fab svg,.aur-caret{animation:none!important}}';
   const st=document.createElement('style');st.id='aurora-css';st.textContent=css;document.head.appendChild(st);
@@ -11725,7 +11733,7 @@ function aurCardSecret(F){
     Promise.resolve(ask).then(ok=>{
       if(!ok)return aurSay(aurL('Ok, não mostrei.','Ok, I didn’t show it.'));
       const id='aurs'+Date.now().toString(36);
-      aurSay('💳 '+lbl+aurL(' do cartão <b>',' of the <b>')+nm+'</b>'+aurL(': ',' card: ')+'<b id="'+id+'" style="letter-spacing:3px">'+aurEsc(val)+'</b>'+aurL(' · esconde-se em 20 s',' · hides in 20 s'),[{label:aurL('Copiar','Copy'),fn:()=>aurCopy(val,aurL(lbl+' copiado','Copied'))}]);
+      aurSay('💳 '+lbl+aurL(' do cartão <b>',' of the <b>')+nm+'</b>'+aurL(': ',' card: ')+'<b id="'+id+'" style="letter-spacing:1.05px">'+aurEsc(val)+'</b>'+aurL(' · esconde-se em 20 s',' · hides in 20 s'),[{label:aurL('Copiar','Copy'),fn:()=>aurCopy(val,aurL(lbl+' copiado','Copied'))}]);
       setTimeout(()=>{const el=document.getElementById(id);if(el)el.textContent='••••';},20000);
     });
     return true;
@@ -11966,7 +11974,7 @@ async function avOnbSteps(){
     {k:'create',done:true,t:['Criar o teu cofre','Create your vault']},
     {k:'pw',done:V.length>0,t:['Guardar a primeira palavra-passe','Store your first password'],d:['Por exemplo, a do teu email. Demora 30 segundos.','For example, your email. Takes 30 seconds.'],b:['Adicionar','Add'],fn:"avAddType('password')"},
     {k:'quick',done:quick,t:['Entrar com PIN ou impressão digital','Unlock with PIN or fingerprint'],d:['Para não teres de escrever a palavra-passe mestra sempre.','So you don’t have to type the master password every time.'],b:['Configurar','Set up'],fn:"openSettingsTab('seguranca')"},
-    {k:'bk',done:bk,t:['Guardar uma cópia de segurança','Make a backup copy'],d:['Se perderes o telemóvel, não perdes nada.','If you lose your phone, you lose nothing.'],b:['Fazer cópia','Back up'],fn:'avOnbBackup()'},
+    {k:'bk',done:bk,t:['Guardar uma cópia de segurança','Make a backup copy'],d:(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?['Se perderes o telemóvel, não perdes nada.','If you lose your phone, you lose nothing.']:['Se o computador avariar, não perdes nada.','If your computer breaks, you lose nothing.'],b:['Fazer cópia','Back up'],fn:'avOnbBackup()'},
     {k:'imp',opt:true,done:localStorage.getItem('av_imp_done')==='1',t:['Trazer as palavras-passe do Chrome','Bring your passwords from Chrome'],d:['Importa tudo de uma vez em vez de escrever.','Import everything at once instead of typing.'],b:['Importar','Import'],fn:"openSettingsTab('dados')"}
   ];
 }
@@ -11985,7 +11993,7 @@ async function avOnboardRender(){
   if(box.previousElementSibling!==host)host.insertAdjacentElement('afterend',box);
   const en=avEn(),nextK=(st.find(s=>!s.done&&!s.opt)||{}).k;let n=0;
   if(avMode()==='simple')avTourOffer();
-  box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">🎓 '+(en?'Guided tour':'Ver apresentação')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
+  box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">🎓 '+(en?'Guided tour':'Visita guiada')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
    +'<p class="av-onb-lead">'+(en?'A few quick steps and your vault is ready to use.':'Uns passos rápidos e o teu cofre fica pronto a usar.')+'</p>'
    +'<div class="av-onb-bar"><i style="width:'+Math.round(done/req.length*100)+'%"></i></div><div class="av-onb-prog">'+done+(en?' of ':' de ')+req.length+(en?' done':' concluídos')+'</div>'
    +st.map(s=>{if(!s.opt)n++;return '<div class="av-step'+(s.done?' done':'')+(s.k===nextK?' next':'')+'"><div class="dot">'+(s.done?'✓':(s.opt?'＋':n))+'</div><div><div class="st">'+avT(s.t)+(s.opt?'<span class="av-opt">'+(en?'optional':'opcional')+'</span>':'')+'</div>'+(s.done||!s.d?'':'<div class="sd">'+avT(s.d)+'</div>')+'</div>'+(s.done||!s.fn?'':'<button class="sb" '+avActAttrs(s.fn)+'>'+avT(s.b)+'</button>')+'</div>';}).join('')
@@ -12927,7 +12935,7 @@ function avCardBackHTML(c){
    +'<div class="av-cc-row"><div><small>'+(en?'Expiry':'Validade')+'</small><div class="av-cc-mid">'+esc(c.expiry||'—')+'</div></div>'
    +'<div><small>CVV</small><div class="av-cc-mid">'+esc(c.cvv||'—')+'</div></div>'
    +(c.pin?'<div><small>PIN</small><div class="av-cc-mid av-cc-pin" data-act="avCardPinTap" data-arg="'+esc(c.id)+'" data-this data-stop>••••</div></div>':'')
-   +'<div style="flex:1;text-align:right"><small>'+(en?'Holder':'Titular')+'</small><div class="av-cc-mid" style="font-size:.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.holder||'—')+'</div></div>'
+   +'<div style="flex:1;text-align:right"><small>'+(en?'Holder':'Titular')+'</small><div class="av-cc-mid" style="font-size:0.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.holder||'—')+'</div></div>'
    +(c.cvv?'<button class="av-cc-cp" title="'+(en?'Copy CVV':'Copiar CVV')+'" data-act="avCardCopy" data-arg="'+esc(c.id)+'" data-arg2="cvv" data-stop>'+AV_COPY+'</button>':'')+'</div>';
 }
 function avCardPin(el,id){const c=bankCards.find(x=>x.id===id);if(!c||AV_CC.open!==id)return;el.textContent=el.textContent==='••••'?c.pin:'••••';}
@@ -13022,13 +13030,19 @@ function avPwForget(el){[...AV_PWV.list].filter(r=>r.el===el).forEach(r=>{clearT
   if(typeof openCardModal==='function'){const oa=openCardModal;openCardModal=async function(id){
     if(id&&typeof id==='string'&&!(await avAuth(avEn()?'To edit the card details':'Para editar os dados do cartão')))return;
     return oa.apply(this,arguments);};}
-  if(typeof openCardModal==='function'){const oc=openCardModal;openCardModal=function(){const r=oc.apply(this,arguments);try{const l=document.getElementById('card-cvv-lbl');if(l)l.innerHTML='CVV <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">'+(avEn()?'(optional · encrypted)':'(opcional · encriptado)')+'</span>';}catch(e){}return r;};}
+  if(typeof openCardModal==='function'){const oc=openCardModal;openCardModal=function(){const r=oc.apply(this,arguments);try{const l=document.getElementById('card-cvv-lbl');if(l)l.innerHTML='CVV <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:1px">'+(avEn()?'(optional · encrypted)':'(opcional · encriptado)')+'</span>';}catch(e){}return r;};}
 })();
 
 
 /* ══ v9.83 — BLOQUEAR EM SEGUNDO PLANO (com margem para copiar/colar) · BOTÃO «VOLTAR» DENTRO DA APP ══ */
 function avBgLockSecs(){try{const v=localStorage.getItem('av_bg_lock');if(v===null||v==='')return 15;const n=parseInt(v,10);return [0,15,60,300,-1].includes(n)?n:15;}catch(e){return 15;}}
-function avSetBgLock(v){try{localStorage.setItem('av_bg_lock',String(v));}catch(e){}avRenderSettings();const en=avEn();
+async function avSetBgLock(v){
+  // v13.13: «Nunca» continua a existir, mas diz o que significa antes de ficar escolhido
+  if(v<0&&(function(){try{return localStorage.getItem('av_bg_lock')!=='-1';}catch(e){return true;}})()){
+    const en0=avEn();
+    if(!await avConfirm(en0?'With «Never», the vault stays open when you leave the app — anyone who picks up your unlocked phone sees everything. Use it only if you lock the phone itself.':'Com «Nunca», o cofre fica aberto quando sais da app — quem pegar no telemóvel desbloqueado vê tudo. Usa só se bloqueias sempre o próprio telemóvel.',{title:en0?'Never lock in the background?':'Nunca bloquear em segundo plano?',ok:en0?'Use «Never»':'Usar «Nunca»',danger:true}))return;
+  }
+  try{localStorage.setItem('av_bg_lock',String(v));}catch(e){}avRenderSettings();const en=avEn();
   toast(v<0?(en?'The app won’t lock when you leave it.':'A app não bloqueia ao sair.'):v===0?(en?'Locks as soon as you leave the app.':'Bloqueia logo que saíres da app.'):(en?'Locks '+(v<60?v+' s':(v/60)+' min')+' after you leave the app.':'Bloqueia '+(v<60?v+' s':(v/60)+' min')+' depois de saíres da app.'));}
 let _avHiddenAt=0,_avBgT=0,_avExtUntil=0,_avFlushP=null;
 // a escolher um ficheiro / partilhar / nas definições do Android: dá-se este tempo a mais, não um passe livre de 10 min
@@ -13084,6 +13098,7 @@ function avCloseOverlay(o){
 function avBackHandle(){
   const q=s=>document.querySelector(s);
   if(typeof avAskOpen==='function'&&avAskOpen()){avAskClose(false);return true;}
+  if(typeof AV_SEL!=='undefined'&&AV_SEL.on&&!document.querySelector('.modal-overlay.open')){selToggleMode(false);return true;}
   if(q('#av-tabs-pop.open')){avTabsClose();return true;}
   const auth=q('#av-auth.open');if(auth){const x=auth.querySelector('.av-auth-x');if(x)x.click();else auth.classList.remove('open');return true;}
   if(typeof AVT!=='undefined'&&AVT.on){avTourEnd();return true;}
@@ -14220,9 +14235,10 @@ function auriBadge(){
   });
   // saudação: junta os avisos mais importantes
   const g=aurGreet;
-  aurGreet=function(){g();try{const L=aurInsights();if(!L.length)return;const top=L.slice(0,3);
-    aurSay(aurL('📌 <b>Tenho '+L.length+(L.length===1?' aviso':' avisos')+' para ti:</b>\n','📌 <b>I have '+L.length+(L.length===1?' alert':' alerts')+' for you:</b>\n')+top.map(auriLine).join('\n'),
-      (top[0].chips||[]).slice(0,1).concat(L.length>1?[{label:aurL('Ver todos','See all'),fn:aurInsightsSay}]:[]));}catch(e){}};
+  // v13.13: a saudação diz quantos avisos há e deixa vê-los (antes repetia a lista que já está no Início e no aviso)
+  aurGreet=function(){g();try{const L=aurInsights();if(!L.length)return;
+    aurSay(aurL('📌 Tens <b>'+L.length+(L.length===1?' aviso':' avisos')+'</b> — estão também no Início.','📌 You have <b>'+L.length+(L.length===1?' alert':' alerts')+'</b> — they’re also on Home.'),
+      [{label:aurL(L.length===1?'Ver o aviso':'Ver os avisos',L.length===1?'See it':'See them'),fn:aurInsightsSay}]);}catch(e){}};
   // manter o contador em dia
   avHook('renderAll','after',()=>auriBadge());
   // ao abrir o cofre: um aviso discreto se houver algo urgente (uma vez por dia)
@@ -17142,3 +17158,71 @@ avHook('lock','before',()=>{const b=document.getElementById('dash-quick');if(b)b
 avHook('renderTabNav','after',ctx=>{const t=ctx&&ctx.args?ctx.args[0]:null,b=document.getElementById('nav-2fa-btn'),c=document.getElementById('grp-btn-cofre');
   if(b)b.classList.toggle('active',t==='totp');if(c&&t==='totp')c.classList.remove('active');
   const tx=document.getElementById('nav-2fa-txt');if(tx)tx.textContent='2FA';});
+/* ══ v13.14 — selecionar várias contas no Cofre ══
+   «Selecionar» na barra do Cofre: tocar numa conta marca-a em vez de a abrir; em baixo aparece a barra com
+   Mover, Arquivar e Apagar (com «Desfazer»). Esc, «voltar», bloquear ou mudar de aba terminam a seleção. */
+const AV_SEL={on:false,ids:new Set(),moving:null};
+function selIdOf(card){return card&&card.id?card.id.replace(/^card-/,''):null;}
+function selPaint(){
+  document.querySelectorAll('#cards-grid .entry-card').forEach(c=>{const on=AV_SEL.ids.has(selIdOf(c));c.classList.toggle('sel',on);if(AV_SEL.on)c.setAttribute('aria-selected',String(on));else c.removeAttribute('aria-selected');});
+  const bar=document.getElementById('av-selbar');if(!bar)return;
+  const en=currentLang==='en',n=AV_SEL.ids.size;
+  bar.querySelector('.selbar-n').textContent=n?(en?n+' selected':(n===1?'1 selecionada':n+' selecionadas')):(en?'Tap accounts to select':'Toca nas contas para selecionar');
+  bar.querySelectorAll('[data-need]').forEach(b=>b.disabled=!n);
+}
+function selToggleMode(on){
+  AV_SEL.on=typeof on==='boolean'?on:!AV_SEL.on;AV_SEL.ids.clear();
+  document.body.classList.toggle('av-sel',AV_SEL.on);
+  const en=currentLang==='en';
+  let bar=document.getElementById('av-selbar');
+  if(AV_SEL.on&&!bar){
+    bar=document.createElement('div');bar.id='av-selbar';bar.setAttribute('role','toolbar');
+    bar.innerHTML='<span class="selbar-n" aria-live="polite"></span><button type="button" data-act="selMove" data-need>'+(en?'Move':'Mover')+'</button><button type="button" data-act="selArchive" data-need>'+(en?'Archive':'Arquivar')+'</button><button type="button" class="selbar-del" data-act="selDelete" data-need>'+(en?'Delete':'Apagar')+'</button><button type="button" class="selbar-x" data-act="selToggleMode" aria-label="'+(en?'Done':'Concluir')+'">✕</button>';
+    document.body.appendChild(bar);
+  }
+  if(bar)bar.classList.toggle('show',AV_SEL.on);
+  const b=document.getElementById('vault-select-btn');if(b){b.classList.toggle('on',AV_SEL.on);b.setAttribute('aria-pressed',String(AV_SEL.on));}
+  selPaint();
+}
+function selChosen(){return vault.filter(v=>AV_SEL.ids.has(v.id));}
+function selDelete(){
+  const L=selChosen();if(!L.length)return;const en=currentLang==='en',recs=[];
+  L.forEach(e=>{logActivity('delete',e.name,'🗑️');const r={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(r);recs.push(r);});
+  const ids=new Set(L.map(e=>e.id));vault=vault.filter(v=>!ids.has(v.id));
+  selToggleMode(false);renderAll();markUnsaved();
+  avUndoSnack(en?L.length+' moved to the recycle bin':(L.length===1?'1 conta movida':L.length+' contas movidas')+' para a reciclagem',()=>{
+    recs.slice().reverse().forEach(r=>{const i=trash.indexOf(r);if(i>=0){trash.splice(i,1);vault.push(r.data);}});renderAll();markUnsaved();});
+}
+function selArchive(){
+  const L=selChosen();if(!L.length)return;const en=currentLang==='en';
+  L.forEach(e=>{e.archived=true;logActivity('archive',e.name,'📦');});
+  selToggleMode(false);renderAll();markUnsaved();
+  avUndoSnack(en?L.length+' archived':(L.length===1?'1 conta arquivada':L.length+' contas arquivadas'),()=>{L.forEach(e=>{delete e.archived;});renderAll();markUnsaved();});
+}
+function selMove(){
+  const L=selChosen();if(!L.length)return;
+  AV_SEL.moving=L.map(e=>e.id);openMoveModal(L[0].id,'vault');
+  const en=currentLang==='en',nm=document.getElementById('move-doc-name');
+  if(nm&&L.length>1)nm.textContent=en?L.length+' accounts':L.length+' contas';
+  document.querySelectorAll('#move-list .move-opt[disabled]').forEach(b=>{b.disabled=false;b.dataset.act='confirmMoveDoc';});
+}
+avAllow('selToggleMode','selDelete','selArchive','selMove');
+if(typeof confirmMoveDoc==='function'){const cm0=confirmMoveDoc;confirmMoveDoc=function(folderId){
+  if(!AV_SEL.moving)return cm0.apply(this,arguments);
+  const ids=new Set(AV_SEL.moving);AV_SEL.moving=null;
+  vault.forEach(v=>{if(ids.has(v.id))v.folderId=folderId||null;});
+  closeMoveModal();selToggleMode(false);rerenderScope('vault');markUnsaved();
+  toast((currentLang==='en'?'Moved to ':'Movidas para ')+scopePathLabel(folderId||null,'vault')+' ✓');};}
+if(typeof closeMoveModal==='function'){const cl0=closeMoveModal;closeMoveModal=function(){AV_SEL.moving=null;return cl0.apply(this,arguments);};}
+(function(){
+  // em modo de seleção, tocar numa conta marca-a (antes de qualquer outro botão da linha reagir)
+  document.addEventListener('click',e=>{
+    if(!AV_SEL.on)return;const card=e.target.closest&&e.target.closest('#cards-grid .entry-card');if(!card)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const id=selIdOf(card);if(!id)return;if(AV_SEL.ids.has(id))AV_SEL.ids.delete(id);else AV_SEL.ids.add(id);selPaint();
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&AV_SEL.on&&!document.querySelector('.modal-overlay.open,#av-ask.open')){e.stopImmediatePropagation();selToggleMode(false);}},true);
+  const g=document.getElementById('cards-grid');if(g)new MutationObserver(()=>{if(AV_SEL.on)selPaint();}).observe(g,{childList:true});
+  avHook('tab','before',()=>{if(AV_SEL.on)selToggleMode(false);});
+  avHook('lock','before',()=>{if(AV_SEL.on)selToggleMode(false);});
+})();

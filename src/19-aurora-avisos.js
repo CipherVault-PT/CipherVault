@@ -85,9 +85,10 @@ function auriBadge(){
   });
   // saudação: junta os avisos mais importantes
   const g=aurGreet;
-  aurGreet=function(){g();try{const L=aurInsights();if(!L.length)return;const top=L.slice(0,3);
-    aurSay(aurL('📌 <b>Tenho '+L.length+(L.length===1?' aviso':' avisos')+' para ti:</b>\n','📌 <b>I have '+L.length+(L.length===1?' alert':' alerts')+' for you:</b>\n')+top.map(auriLine).join('\n'),
-      (top[0].chips||[]).slice(0,1).concat(L.length>1?[{label:aurL('Ver todos','See all'),fn:aurInsightsSay}]:[]));}catch(e){}};
+  // v13.13: a saudação diz quantos avisos há e deixa vê-los (antes repetia a lista que já está no Início e no aviso)
+  aurGreet=function(){g();try{const L=aurInsights();if(!L.length)return;
+    aurSay(aurL('📌 Tens <b>'+L.length+(L.length===1?' aviso':' avisos')+'</b> — estão também no Início.','📌 You have <b>'+L.length+(L.length===1?' alert':' alerts')+'</b> — they’re also on Home.'),
+      [{label:aurL(L.length===1?'Ver o aviso':'Ver os avisos',L.length===1?'See it':'See them'),fn:aurInsightsSay}]);}catch(e){}};
   // manter o contador em dia
   avHook('renderAll','after',()=>auriBadge());
   // ao abrir o cofre: um aviso discreto se houver algo urgente (uma vez por dia)

@@ -569,7 +569,8 @@ async function renderQuickSettings(){
   document.getElementById('pin-cfg-txt').textContent=pinRec?(en?'Change / remove PIN':'Alterar / remover PIN'):(en?'Set up PIN':'Configurar PIN');
   const bcb=document.getElementById('bio-cfg-btn');
   document.getElementById('bio-cfg-txt').textContent=bioRec?(en?'Remove biometrics':'Remover biometria'):(en?'Enable biometrics':'Ativar biometria');
-  if(bcb)bcb.style.opacity=(bioOk||bioRec)?'1':'.5';
+  // v13.13: sem sensor fica com ar de desligado mas legível (era 50% de opacidade, ~2,5:1) e diz-se aos leitores de ecrã
+  if(bcb){const off=!(bioOk||bioRec);bcb.style.opacity=off?'.78':'1';bcb.style.borderStyle=off?'dashed':'';if(off)bcb.setAttribute('aria-disabled','true');else bcb.removeAttribute('aria-disabled');}
   const durSel=document.getElementById('pin-dur');
   if(durSel){
     durSel.innerHTML=Object.keys(PIN_DURATIONS).map(k=>`<option value="${k}">${pinDurationLabel(k)}</option>`).join('');
@@ -582,6 +583,9 @@ async function renderQuickSettings(){
   document.getElementById('quick-note').textContent=avIsApp()
     ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
         :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
+    :(window.matchMedia&&matchMedia('(pointer:coarse)').matches)   // v13.13: no browser do telemóvel não se fala de computador nem de BitLocker
+    ?(en?'Stored only in this browser, encrypted and tied to it. A browser has no security chip: a 6-digit PIN does not hold against someone who copies this phone’s data — for the PIN to be sealed in the phone’s chip, use the Android app. The master password is always required on new devices and after the PIN expires.'
+        :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar os dados deste telemóvel — para o PIN ficar selado no chip do telemóvel, usa a app Android. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
     :en?'Stored only in this browser, encrypted and tied to it. A browser has no security chip: a 6-digit PIN does not hold against someone who copies this computer’s disk — use it only on your own computer, with disk encryption (BitLocker) on. The master password is always required on new devices and after the PIN expires.'
     :'Guardado só neste browser, encriptado e preso a ele. Um browser não tem chip de segurança: um PIN de 6 dígitos não resiste a quem copiar o disco deste computador — usa-o só no teu computador, com a encriptação do disco (BitLocker) ligada. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.';
 }

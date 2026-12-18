@@ -16,12 +16,12 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.12">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.12' -->
+<meta name="app-version" content="13.13">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.13' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.12"></script>
-<link rel="stylesheet" href="styles.css?v=13.12">
-<link rel="stylesheet" href="skin.css?v=13.12">
+<script src="js/skin-boot.js?v=13.13"></script>
+<link rel="stylesheet" href="styles.css?v=13.13">
+<link rel="stylesheet" href="skin.css?v=13.13">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -30,8 +30,8 @@
 <div id="drop-overlay">
   <div class="drop-box">
     <div style="font-size:3rem;line-height:1">📥</div>
-    <div id="drop-title" style="font-family:var(--f-body);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent-ink);margin-top:12px">Larga para adicionar</div>
-    <div id="drop-sub" style="font-size:.68rem;color:var(--text-muted);margin-top:6px"></div>
+    <div id="drop-title" style="font-family:var(--f-body);font-size:.78rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--accent-ink);margin-top:12px">Larga para adicionar</div>
+    <div id="drop-sub" style="font-size:0.736rem;color:var(--text-muted);margin-top:6px"></div>
   </div>
 </div>
 <div id="vault-door">
@@ -179,8 +179,8 @@
       <button id="l-continue-wrap" data-act="continueLastVault" style="display:none;width:100%;margin-bottom:12px;align-items:center;gap:10px;padding:13px 16px;border-radius:6px;border:1px solid var(--accent);background:linear-gradient(150deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.05)),var(--card);cursor:pointer;font-family:inherit;color:var(--text);transition:all .2s">
         <span style="font-size:1.2rem">▶️</span>
         <span style="flex:1;text-align:left;min-width:0">
-          <span style="display:block;font-family:var(--f-body);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent-ink)" id="l-continue-title">Continuar</span>
-          <span style="display:block;font-size:.66rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="l-continue-name"></span>
+          <span style="display:block;font-family:var(--f-body);font-size:0.72rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--accent-ink)" id="l-continue-title">Continuar</span>
+          <span style="display:block;font-size:0.732rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="l-continue-name"></span>
         </span>
         <span data-act="forgetLastVault" data-ev title="Esquecer" style="padding:4px 8px;color:var(--text-muted);font-size:.8rem">✕</span>
       </button>
@@ -206,7 +206,7 @@
           <span class="lock-choice-arrow">→</span>
         </button>
       </div>
-      <button class="btn btn-ghost" id="l-demo-btn" data-act="enterPresentationMode" style="width:100%;margin-top:12px;font-size:.6rem;padding:11px">🎭 <span id="l-demo-txt">Ver demonstração</span></button>
+      <button class="btn btn-ghost" id="l-demo-btn" data-act="enterPresentationMode" style="width:100%;margin-top:12px;font-size:0.72rem;padding:11px">🎭 <span id="l-demo-txt">Experimentar com dados de exemplo</span></button>
       <div class="lk-mine" id="l-mine-links" style="display:none"><button type="button" class="unlock-link" id="l-back-mine" data-act="lockBackToMine">← Voltar ao meu cofre</button><span class="link-sep">·</span><button type="button" class="unlock-link lk-forget" id="l-forget-mine" data-act="lockForgetMine">Esquecer</button></div>
       <div class="new-vault-info" id="l-first-use" style="margin-top:16px">
         <strong>Primeiro uso?</strong> Clica em <strong>Criar Novo Cofre</strong> e define a tua palavra-passe.<br>
@@ -218,26 +218,26 @@
     <div id="login-state-open" style="display:none">
       <!-- Passo 1: Selecionar ficheiro -->
       <div id="open-step-file">
-        <div style="font-size:.56rem;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px" id="l-open-title">Abrir Cofre Existente</div>
+        <div style="font-size:0.712rem;letter-spacing:1.05px;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px" id="l-open-title">Abrir Cofre Existente</div>
         <div id="file-drop-zone" data-act="pickVaultFile" style="border:2px dashed var(--border);border-radius:4px;padding:28px;text-align:center;cursor:pointer;transition:all .2s">
           <div style="font-size:2rem;margin-bottom:8px">📂</div>
-          <div style="font-size:.68rem;color:var(--text-muted)" id="l-file-hint">Clica para selecionar o ficheiro .vault</div>
-          <div style="font-size:.58rem;color:var(--text-muted);margin-top:4px" id="l-file-hint2">ou arrasta para aqui</div>
+          <div style="font-size:0.736rem;color:var(--text-muted)" id="l-file-hint">Clica para selecionar o ficheiro .vault</div>
+          <div style="font-size:0.716rem;color:var(--text-muted);margin-top:4px" id="l-file-hint2">ou arrasta para aqui</div>
         </div>
         <input type="file" id="file-input" accept=".vault,.cofre" style="display:none" data-change="onFileSelected" data-ev>
-        <button class="btn btn-ghost" data-act="backToInitial" style="width:100%;margin-top:10px;font-size:.6rem" id="l-back-btn">← Voltar</button>
+        <button class="btn btn-ghost" data-act="backToInitial" style="width:100%;margin-top:10px;font-size:0.72rem" id="l-back-btn">← Voltar</button>
       </div>
       <!-- Passo 2: Inserir password -->
       <div id="open-step-pw" style="display:none">
-        <div style="font-size:.56rem;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px" id="l-file-chosen-label">Ficheiro carregado</div>
+        <div style="font-size:0.712rem;letter-spacing:1.05px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px" id="l-file-chosen-label">Ficheiro carregado</div>
         <div id="l-file-name" style="font-size:.78rem;color:var(--accent-ink);margin-bottom:10px;padding:8px 12px;background:rgba(var(--accent-rgb),.08);border-radius:2px;border:1px solid var(--accent-dim)"></div>
-        <div id="l-file-meta" style="display:none;font-size:.62rem;color:var(--text-muted);margin-bottom:18px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:4px;line-height:1.9"></div>
+        <div id="l-file-meta" style="display:none;font-size:0.724rem;color:var(--text-muted);margin-bottom:18px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:4px;line-height:1.9"></div>
         <div id="lk-swipe" class="lk-swipe" role="button" tabindex="0" aria-label="Desliza para cima para desbloquear" data-enter="lockSwipeGo" style="display:none">
           <div class="lk-swipe-arrows" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>
           <div class="lk-swipe-txt" id="lk-swipe-txt">Desliza para cima para desbloquear</div>
         </div>
         <div id="quick-unlock" style="display:none;margin-bottom:18px">
-          <button class="btn btn-gold" id="bio-btn" data-act="doBioUnlock" style="display:none;width:100%;padding:14px;font-size:.68rem">👆 <span id="bio-btn-txt">Desbloquear com biometria</span></button>
+          <button class="btn btn-gold" id="bio-btn" data-act="doBioUnlock" style="display:none;width:100%;padding:14px;font-size:0.736rem">👆 <span id="bio-btn-txt">Desbloquear com biometria</span></button>
           <div id="pin-entry" style="display:none">
             <div class="lk-field" data-act="lockFieldTap" data-arg="pin">
               <label id="l-pin-label">PIN rápido</label>
@@ -246,7 +246,7 @@
                 <button type="button" class="lk-eye" data-act="lockToggleEye" data-arg="pin-input" aria-label="Mostrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
               </div>
             </div>
-            <div id="pin-err" style="font-size:.66rem;color:var(--red);min-height:16px;margin-top:6px;text-align:center"></div>
+            <div id="pin-err" style="font-size:0.732rem;color:var(--red);min-height:16px;margin-top:6px;text-align:center"></div>
           </div>
         </div>
         <div id="master-entry" style="display:none">
@@ -261,7 +261,7 @@
         </div>
         <button type="button" class="lk-enter" id="l-enter-btn" data-act="lockEnter"><span id="l-enter-txt">Entrar no Cofre</span></button>
         <div id="unlock-links" style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px"></div>
-        <div id="l-version" style="text-align:center;font-size:.56rem;color:var(--text-muted);letter-spacing:2px;margin-top:14px;opacity:.7"></div>
+        <div id="l-version" style="text-align:center;font-size:0.712rem;color:var(--text-muted);letter-spacing:0.8px;margin-top:14px;opacity:.7"></div>
         <div class="lock-actions" style="margin-top:14px">
           <button class="btn btn-ghost" data-act="backToFileStep" id="l-change-file-btn" style="width:100%">📂 Outro ficheiro</button>
         </div>
@@ -270,14 +270,14 @@
 
     <!-- ESTADO 3: Novo cofre -->
     <div id="login-state-new" style="display:none">
-      <div style="font-size:.56rem;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px" id="l-new-title">Criar Novo Cofre</div>
+      <div style="font-size:0.712rem;letter-spacing:1.05px;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px" id="l-new-title">Criar Novo Cofre</div>
       <div style="margin-bottom:12px">
-        <label style="display:block;font-size:.54rem;letter-spacing:4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px" id="l-new-name-label">O teu nome</label>
+        <label style="display:block;font-size:0.708rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px" id="l-new-name-label">O teu nome</label>
         <input type="text" id="new-name" placeholder="Como te chamas?" autocomplete="off" maxlength="30" style="width:100%;padding:12px 14px;font-family:inherit;font-size:.9rem;background:var(--bg);border:1px solid var(--border);border-radius:3px;color:var(--text);outline:none" data-enter-focus="new-pw1">
-        <div style="font-size:.56rem;color:var(--text-muted);margin-top:6px;line-height:1.6" id="l-new-name-hint">Para te saudar quando abrires a app. Fica guardado só no teu cofre.</div>
+        <div style="font-size:0.712rem;color:var(--text-muted);margin-top:6px;line-height:1.6" id="l-new-name-hint">Para te saudar quando abrires a app. Fica guardado só no teu cofre.</div>
       </div>
       <div style="margin-bottom:12px">
-        <label style="display:block;font-size:.54rem;letter-spacing:4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px" id="l-new-pw-label">Escolhe uma palavra-passe</label>
+        <label style="display:block;font-size:0.708rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px" id="l-new-pw-label">Escolhe uma palavra-passe</label>
         <div class="lock-input-wrap">
           <input type="password" id="new-pw1" placeholder="••••••••••" autocomplete="new-password" data-input="onNewPw1Input" data-enter-focus="new-pw2">
           <button class="toggle-pw" data-act="toggleField" data-arg="new-pw1">
@@ -288,14 +288,14 @@
         <div id="new-pw-strength" style="display:none"></div>
       </div>
       <div style="margin-bottom:14px">
-        <label style="display:block;font-size:.54rem;letter-spacing:4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px" id="l-conf-pw-label">Confirma a palavra-passe</label>
+        <label style="display:block;font-size:0.708rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px" id="l-conf-pw-label">Confirma a palavra-passe</label>
         <div class="lock-input-wrap">
           <input type="password" id="new-pw2" placeholder="••••••••••" autocomplete="new-password" data-input="checkNewPwMatch" data-enter="submitNewVault">
           <button class="toggle-pw" data-act="toggleField" data-arg="new-pw2">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
-        <div id="new-pw-match" style="font-size:.58rem;margin-top:6px;min-height:16px"></div>
+        <div id="new-pw-match" style="font-size:0.716rem;margin-top:6px;min-height:16px"></div>
       </div>
       <div class="lock-actions">
         <button class="btn btn-gold" data-act="submitNewVault" id="l-create-btn">✦ Criar Cofre</button>
@@ -327,34 +327,34 @@
       <div class="login-modal-title" id="l-security-title">🔒 Como funciona a segurança?</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
         <div class="lock-how-card">
-          <div style="font-size:1.8rem;margin-bottom:8px">🔐</div>
-          <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t1">Encriptação Militar</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d1">Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.</div>
+          <div class="s-emoji-h">🔐</div>
+          <div id="sec-t1" class="s-subh">Encriptação Militar</div>
+          <div id="sec-d1" class="s-help">Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.</div>
         </div>
         <div class="lock-how-card">
-          <div style="font-size:1.8rem;margin-bottom:8px">💾</div>
-          <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t2">Ficheiro Local</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d2">Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.</div>
+          <div class="s-emoji-h">💾</div>
+          <div id="sec-t2" class="s-subh">Ficheiro Local</div>
+          <div id="sec-d2" class="s-help">Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.</div>
         </div>
         <div class="lock-how-card">
-          <div style="font-size:1.8rem;margin-bottom:8px">🌐</div>
-          <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t3">Zero Servidores</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d3">O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.</div>
+          <div class="s-emoji-h">🌐</div>
+          <div id="sec-t3" class="s-subh">Zero Servidores</div>
+          <div id="sec-d3" class="s-help">O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.</div>
         </div>
         <div class="lock-how-card">
-          <div style="font-size:1.8rem;margin-bottom:8px">👁️</div>
-          <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t4">Zero Knowledge</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d4"><strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.</div>
+          <div class="s-emoji-h">👁️</div>
+          <div id="sec-t4" class="s-subh">Zero Knowledge</div>
+          <div id="sec-d4" class="s-help"><strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.</div>
         </div>
         <div class="lock-how-card">
-          <div style="font-size:1.8rem;margin-bottom:8px">📡</div>
-          <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t5">Funciona Offline</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d5">Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.</div>
+          <div class="s-emoji-h">📡</div>
+          <div id="sec-t5" class="s-subh">Funciona Offline</div>
+          <div id="sec-d5" class="s-help">Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.</div>
         </div>
         <div class="lock-how-card">
-          <div style="font-size:1.8rem;margin-bottom:8px">🔑</div>
-          <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t6">A tua Chave, o teu Cofre</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d6">A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!</div>
+          <div class="s-emoji-h">🔑</div>
+          <div id="sec-t6" class="s-subh">A tua Chave, o teu Cofre</div>
+          <div id="sec-d6" class="s-help">A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!</div>
         </div>
       </div>
     </div>
@@ -368,7 +368,7 @@
       <div class="login-modal-body">
         <p id="l-sobre-p1">O <strong>Aurora Vault</strong> é um cofre digital pessoal para guardares tudo o que é importante — palavras-passe, documentos, notas, cartões e muito mais — encriptado e totalmente sob o teu controlo.</p>
         <p id="l-sobre-p2">Funciona <strong>sem internet</strong>, sem depender de nenhuma empresa ou servidor. Os teus dados são teus, ficam contigo, e ninguém mais lhes toca.</p>
-        <p style="color:var(--accent-dim);font-size:.64rem;margin-top:20px;">Aurora Vault © 2026 · Made by Carlos Silva 🔒</p>
+        <p style="color:var(--accent-dim);font-size:0.728rem;margin-top:20px;">Aurora Vault © 2026 · <span class="made-by-w">Feito por</span> Carlos Silva 🔒</p>
       </div>
     </div>
   </div>
@@ -377,12 +377,12 @@
   <div class="lock-footer" style="flex-direction:column;align-items:center;gap:10px;">
     <div style="display:flex;align-items:center;gap:8px;background:rgba(var(--accent-rgb),.08);border:1px solid var(--accent-dim);border-radius:20px;padding:6px 16px;">
       <span style="font-size:.9rem">🔒</span>
-      <span class="lk-foot-short" id="lock-encrypt-short">Encriptado · só neste dispositivo</span><span style="font-size:.6rem;letter-spacing:1px;color:var(--accent-ink)" id="lock-encrypt-txt">Encriptado — os teus dados ficam neste dispositivo</span>
+      <span class="lk-foot-short" id="lock-encrypt-short">Encriptado · só neste dispositivo</span><span style="font-size:0.72rem;letter-spacing:1px;color:var(--accent-ink)" id="lock-encrypt-txt">Encriptado — os teus dados ficam neste dispositivo</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
-      <span>Made by <strong>Carlos Silva</strong></span>
+      <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.12</span>
+      <span>Aurora Vault © 2026 · v13.13</span>
     </div>
   </div>
 </div>
@@ -392,7 +392,7 @@
 <h1 class="sr-only">Aurora Vault</h1>
   <div id="presentation-banner">
     <div class="presentation-badge">🎭 <span id="pres-label">MODO DE APRESENTAÇÃO — dados fictícios</span></div>
-    <button class="btn btn-ghost" id="pres-exit-btn" style="font-size:.65rem;padding:6px 14px" data-act="exitPresentationMode">✕ Sair</button>
+    <button class="btn btn-ghost" id="pres-exit-btn" style="font-size:0.73rem;padding:6px 14px" data-act="exitPresentationMode">✕ Sair</button>
   </div>
 
   <div class="topbar">
@@ -463,7 +463,7 @@
   <!-- DASHBOARD -->
   <div id="tab-dashboard" class="active">
     <div class="dashboard">
-      <!-- v13.12: acesso rápido — procurar e as contas favoritas, logo ao abrir o cofre -->
+      <!-- v13.13: acesso rápido — procurar e as contas favoritas, logo ao abrir o cofre -->
       <div id="dash-quick" class="dash-quick"></div>
       <!-- SAUDAÇÃO -->
       <div id="dash-greeting" class="dash-greeting"></div>
@@ -546,7 +546,7 @@
         <div id="sidebar-tags"></div>
       </div>
       <div class="content">
-        <!-- v13.12: procurar no cofre, sempre à mão (antes só no ícone do canto) -->
+        <!-- v13.13: procurar no cofre, sempre à mão (antes só no ícone do canto) -->
         <div class="vault-find">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="search" id="vault-find" placeholder="Procurar no cofre" aria-label="Procurar no cofre" autocomplete="off" spellcheck="false" data-input="renderCards" data-esc="vaultFindClear">
@@ -554,14 +554,15 @@
         <!-- BARRA DE SEGURANÇA DO COFRE (score + números + fugas) -->
         <div id="vault-securebar" class="vault-securebar"></div>
         <div class="content-header">
-          <div class="content-title" role="heading" aria-level="2" id="content-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Todas as Entradas</div>
+          <div class="content-title s-ellip" role="heading" aria-level="2" id="content-title">Todas as Entradas</div>
           <div class="header-controls">
-            <button class="btn btn-gold" data-act="openModal" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px;white-space:nowrap;flex-shrink:0">
+            <button class="btn btn-gold" data-act="openModal" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px;white-space:nowrap;flex-shrink:0">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span id="tb-new-txt">Nova entrada</span>
             </button>
-            <button class="btn btn-ghost" data-act="openFolderModal" data-arg2="vault" id="vault-newfolder-btn" title="Nova pasta" aria-label="Nova pasta" style="padding:8px 12px;font-size:.56rem;letter-spacing:1px;white-space:nowrap">📁+ <span id="vault-newfolder-txt">Nova pasta</span></button>
-            <button class="btn btn-ghost" data-act="openQrScanner" data-arg="share" id="tb-qrimport-btn" title="Importar entrada por QR" style="padding:8px 12px;font-size:.56rem;letter-spacing:1px;white-space:nowrap">📥 QR</button>
+            <button class="btn btn-ghost" data-act="openFolderModal" data-arg2="vault" id="vault-newfolder-btn" title="Nova pasta" aria-label="Nova pasta" style="padding:8px 12px;font-size:0.712rem;letter-spacing:1px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/></svg><span id="vault-newfolder-txt">Nova pasta</span></button>
+            <button class="btn btn-ghost" data-act="openQrScanner" data-arg="share" id="tb-qrimport-btn" title="Importar entrada por QR" aria-label="Importar entrada por QR" style="padding:8px 12px;font-size:0.712rem;letter-spacing:1px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span>QR</span></button>
+            <button class="btn btn-ghost" data-act="selToggleMode" id="vault-select-btn" aria-pressed="false" title="Selecionar várias" aria-label="Selecionar várias" style="padding:8px 12px;font-size:0.712rem;letter-spacing:1px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg></button>
             <select class="sort-select" id="sort-select" data-change="renderCards" aria-label="Ordenar">
               <option value="fav">⭐ Favoritos</option>
               <option value="name">A→Z</option>
@@ -607,15 +608,15 @@
   <!-- INFO PESSOAL -->
   <div id="tab-info">
     <div class="content-header">
-      <div class="content-title" role="heading" aria-level="2" id="info-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Informação Pessoal</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="info-title">Informação Pessoal</div>
       <div class="header-controls">
-        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px;white-space:nowrap;flex-shrink:0" data-act="addPerson">
+        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px;white-space:nowrap;flex-shrink:0" data-act="addPerson">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span id="info-add-txt">Nova pessoa</span>
         </button>
       </div>
     </div>
-    <div id="info-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:20px;max-width:640px"></div>
+    <div id="info-intro" style="font-size:0.744rem;color:var(--text-muted);line-height:1.7;margin-bottom:20px;max-width:640px"></div>
     <div id="info-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-items:start"></div>
   </div>
 
@@ -624,7 +625,7 @@
     <div class="content" style="width:100%;overflow-y:auto">
       <div class="content-header" style="margin-bottom:4px">
         <div class="content-title" role="heading" aria-level="2" id="cards-title">Cartões Bancários</div>
-        <button class="topbar-actions" style="font-family:var(--f-body);font-size:.56rem;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;border-radius:2px;border:1px solid var(--accent-dim);background:transparent;color:var(--accent-ink);cursor:pointer;" data-act="openCardModal">＋ <span id="cards-add-txt">Adicionar cartão</span></button>
+        <button class="topbar-actions" style="font-family:var(--f-body);font-size:0.712rem;letter-spacing:0.8px;text-transform:uppercase;padding:8px 14px;border-radius:2px;border:1px solid var(--accent-dim);background:transparent;color:var(--accent-ink);cursor:pointer;" data-act="openCardModal">＋ <span id="cards-add-txt">Adicionar cartão</span></button>
       </div>
       <div id="cards-grid-area" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:16px"></div>
     </div>
@@ -633,15 +634,15 @@
   <!-- STORE CARDS -->
   <div id="tab-store">
     <div class="content-header">
-      <div class="content-title" role="heading" aria-level="2" id="store-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Cartões de Loja</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="store-tab-title">Cartões de Loja</div>
       <div class="header-controls">
-        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px;white-space:nowrap;flex-shrink:0" data-act="openStoreModal">
+        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px;white-space:nowrap;flex-shrink:0" data-act="openStoreModal">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span id="store-tab-add-txt">Adicionar cartão</span>
         </button>
       </div>
     </div>
-    <div id="store-tab-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;max-width:640px"></div>
+    <div id="store-tab-intro" class="s-help mb18 mw640"></div>
     <div id="store-content"></div>
   </div>
 
@@ -663,9 +664,9 @@
       <div class="content-header">
         <div class="content-title" role="heading" aria-level="2" id="docs-title">Documentos</div>
         <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-        <button id="docs-newfolder-btn" style="font-family:var(--f-body);font-size:.62rem;letter-spacing:1px;padding:9px 13px;border-radius:2px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;white-space:nowrap;transition:all .15s" data-act="openFolderModal" data-hoverline>📁+ <span id="docs-newfolder-txt">Nova pasta</span></button>
+        <button id="docs-newfolder-btn" style="font-family:var(--f-body);font-size:0.724rem;letter-spacing:1px;padding:9px 13px;border-radius:2px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;white-space:nowrap;transition:all .15s" data-act="openFolderModal" data-hoverline>📁+ <span id="docs-newfolder-txt">Nova pasta</span></button>
         <select class="sort-select" id="doc-sort" data-change="setDocSort" data-value aria-label="Ordenar"></select>
-        <button style="font-family:var(--f-body);font-size:.68rem;letter-spacing:2px;text-transform:uppercase;padding:9px 16px;border-radius:2px;border:1px solid var(--accent-dim);background:transparent;color:var(--accent-ink);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s" id="docs-add-btn" data-act="openDocModal">
+        <button style="font-family:var(--f-body);font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;padding:9px 16px;border-radius:2px;border:1px solid var(--accent-dim);background:transparent;color:var(--accent-ink);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s" id="docs-add-btn" data-act="openDocModal">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span id="docs-add-txt">Adicionar documento</span>
         </button>
@@ -673,9 +674,10 @@
       </div>
       <!-- FILTER TABS -->
       <div id="docs-breadcrumb" style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:12px"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" id="docs-filter-row"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px" id="docs-filter-row" role="group" aria-label="Tipo"></div>
       <!-- VALIDITY QUICK FILTER -->
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="docs-validity-row">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px" id="docs-validity-row" role="group" aria-label="Validade">
+        <span class="filter-lbl" id="vf-lbl" aria-hidden="true">Validade</span>
         <button class="doc-filter-btn active" id="vf-all" data-act="setDocValidityFilter" data-arg="all">📋 <span id="vf-all-txt">Todos</span></button>
         <button class="doc-filter-btn" id="vf-expiring" data-act="setDocValidityFilter" data-arg="expiring">⚠️ <span id="vf-expiring-txt">A expirar</span></button>
         <button class="doc-filter-btn" id="vf-expired" data-act="setDocValidityFilter" data-arg="expired">🔴 <span id="vf-expired-txt">Expirados</span></button>
@@ -692,11 +694,11 @@
     <div class="content" style="width:100%;overflow-y:auto">
       <div class="content-header">
         <div class="content-title" role="heading" aria-level="2" id="totp-title">Autenticador 2FA</div>
-        <button class="btn btn-gold" id="totp-add-btn" style="flex:0 0 auto;padding:8px 16px;font-size:.6rem;white-space:nowrap" data-act="openTotpModal">+ Adicionar 2FA</button>
-        <button class="btn btn-ghost" id="totp-shield-btn" style="flex:0 0 auto;padding:8px 14px;font-size:.6rem;white-space:nowrap" data-act="open2faManager">🛡️ <span id="totp-shield-txt">Proteção</span></button>
+        <button class="btn btn-gold" id="totp-add-btn" style="flex:0 0 auto;padding:8px 16px;font-size:0.72rem;white-space:nowrap" data-act="openTotpModal">+ Adicionar 2FA</button>
+        <button class="btn btn-ghost" id="totp-shield-btn" style="flex:0 0 auto;padding:8px 14px;font-size:0.72rem;white-space:nowrap" data-act="open2faManager">🛡️ <span id="totp-shield-txt">Proteção</span></button>
         <button class="btn btn-ghost" id="totp-ga-btn" data-act="avGaOpen">📲 <span id="totp-ga-txt">Importar do Google</span></button>
       </div>
-      <div id="totp-info" style="font-size:.72rem;color:var(--text-muted);margin-top:6px"></div>
+      <div id="totp-info" style="font-size:0.744rem;color:var(--text-muted);margin-top:6px"></div>
       <div id="totp-locked" style="display:none">
         <div class="t2-lock">
           <div style="font-size:2.6rem;line-height:1">🔒</div>
@@ -705,14 +707,14 @@
           <button class="btn btn-gold" id="t2-bio-btn" style="display:none;width:100%;max-width:300px;padding:14px;margin-top:18px" data-act="do2faBioUnlock">👆 <span id="t2-bio-txt">Abrir com biometria</span></button>
           <div id="t2-pin-wrap" style="display:none;margin-top:16px;width:100%;max-width:240px">
             <input type="password" id="t2-pin-input" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off"
-              style="width:100%;text-align:center;font-size:1.6rem;letter-spacing:16px;padding:12px;font-family:var(--f-mono);background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);outline:none" data-input="on2faPinInput">
+              style="width:100%;text-align:center;font-size:1.6rem;letter-spacing:5.6px;padding:12px;font-family:var(--f-mono);background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);outline:none" data-input="on2faPinInput">
           </div>
           <div id="t2-rec-wrap" style="display:none;margin-top:16px;width:100%;max-width:360px">
             <input type="text" id="t2-rec-input" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"
-              style="width:100%;text-align:center;font-size:.95rem;letter-spacing:2px;padding:12px;font-family:var(--f-mono);background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);outline:none;text-transform:uppercase" data-input="on2faRecInput" data-enter="do2faRecoveryUnlock">
+              style="width:100%;text-align:center;font-size:.95rem;letter-spacing:0.8px;padding:12px;font-family:var(--f-mono);background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);outline:none;text-transform:uppercase" data-input="on2faRecInput" data-enter="do2faRecoveryUnlock">
             <button class="btn btn-gold" id="t2-rec-btn" style="width:100%;margin-top:10px;padding:12px" data-act="do2faRecoveryUnlock">Abrir cofre 2FA</button>
           </div>
-          <div id="t2-err" style="font-size:.7rem;color:var(--red);min-height:18px;margin-top:10px;text-align:center"></div>
+          <div id="t2-err" style="font-size:0.74rem;color:var(--red);min-height:18px;margin-top:10px;text-align:center"></div>
           <div id="t2-links" style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px"></div>
         </div>
       </div>
@@ -732,57 +734,57 @@
   <!-- RECICLAGEM -->
   <div id="tab-warranty">
     <div class="content-header">
-      <div class="content-title" role="heading" aria-level="2" id="warranty-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🧾 Garantias</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="warranty-tab-title">🧾 Garantias</div>
       <div class="header-controls">
-        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="warranty">
+        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="openAssetModal" data-arg="warranty">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span id="warranty-add-txt">Adicionar garantia</span>
         </button>
       </div>
     </div>
-    <div id="warranty-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;max-width:640px">Guarda as tuas compras com garantia. A app avisa-te antes de expirar.</div>
+    <div id="warranty-intro" class="s-help mb18 mw640">Guarda as tuas compras com garantia. A app avisa-te antes de expirar.</div>
     <div id="warranty-content"></div>
   </div>
 
   <div id="tab-license">
     <div class="content-header">
-      <div class="content-title" role="heading" aria-level="2" id="license-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🔑 Licenças de Software</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="license-tab-title">🔑 Licenças de Software</div>
       <div class="header-controls">
-        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="license">
+        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="openAssetModal" data-arg="license">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span id="license-add-txt">Adicionar licença</span>
         </button>
       </div>
     </div>
-    <div id="license-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;max-width:640px">Chaves do Windows, Office, jogos e apps que compraste.</div>
+    <div id="license-intro" class="s-help mb18 mw640">Chaves do Windows, Office, jogos e apps que compraste.</div>
     <div id="license-content"></div>
   </div>
 
   <div id="tab-vehicle">
     <div class="content-header">
-      <div class="content-title" role="heading" aria-level="2" id="vehicle-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🚗 Veículos</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="vehicle-tab-title">🚗 Veículos</div>
       <div class="header-controls">
-        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="vehicle">
+        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="openAssetModal" data-arg="vehicle">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span id="vehicle-add-txt">Adicionar veículo</span>
         </button>
       </div>
     </div>
-    <div id="vehicle-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;max-width:640px">Seguro, inspeção e revisão — as datas entram no calendário.</div>
+    <div id="vehicle-intro" class="s-help mb18 mw640">Seguro, inspeção e revisão — as datas entram no calendário.</div>
     <div id="vehicle-content"></div>
   </div>
 
   <div id="tab-dates">
     <div class="content-header">
-      <div class="content-title" role="heading" aria-level="2" id="dates-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🎂 Datas Importantes</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="dates-tab-title">🎂 Datas Importantes</div>
       <div class="header-controls">
-        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="dates">
+        <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="openAssetModal" data-arg="dates">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span id="dates-add-txt">Adicionar data</span>
         </button>
       </div>
     </div>
-    <div id="dates-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;max-width:640px">Aniversários e datas que não podes esquecer.</div>
+    <div id="dates-intro" class="s-help mb18 mw640">Aniversários e datas que não podes esquecer.</div>
     <div id="dates-content"></div>
   </div>
 
@@ -790,22 +792,22 @@
     <div class="content" style="width:100%;overflow-y:auto">
       <div class="content-header">
         <div class="content-title" role="heading" aria-level="2" id="trash-title">Reciclagem</div>
-        <button class="btn btn-ghost" id="trash-empty-btn" style="flex:0 0 auto;padding:8px 16px;font-size:.62rem;white-space:nowrap;display:none" data-act="emptyTrash">🗑️ Esvaziar tudo</button>
+        <button class="btn btn-ghost" id="trash-empty-btn" style="flex:0 0 auto;padding:8px 16px;font-size:0.724rem;white-space:nowrap;display:none" data-act="emptyTrash">🗑️ Esvaziar tudo</button>
       </div>
-      <div id="trash-info" style="font-size:.72rem;color:var(--text-muted);margin-top:6px"></div>
+      <div id="trash-info" style="font-size:0.744rem;color:var(--text-muted);margin-top:6px"></div>
       <div id="trash-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:14px"></div>
     </div>
   </div>
 
-  <div class="app-footer" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;font-size:.58rem;letter-spacing:1px;color:var(--text-muted);border-top:1px solid var(--border);background:var(--panel);">
+  <div class="app-footer" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;font-size:0.716rem;letter-spacing:1px;color:var(--text-muted);border-top:1px solid var(--border);background:var(--panel);">
     <div style="display:flex;align-items:center;gap:8px;background:rgba(var(--accent-rgb),.08);border:1px solid var(--accent-dim);border-radius:20px;padding:5px 14px;">
       <span style="font-size:.85rem">🔒</span>
-      <span style="font-size:.56rem;letter-spacing:1px;color:var(--accent-ink)" id="footer-encrypt-txt">Encriptado — os teus dados ficam neste dispositivo</span>
+      <span style="font-size:0.712rem;letter-spacing:1px;color:var(--accent-ink)" id="footer-encrypt-txt">Encriptado — os teus dados ficam neste dispositivo</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
-      <span>Made by <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
+      <span><span class="made-by-w">Feito por</span> <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.12</span>
+      <span>Aurora Vault © 2026 · v13.13</span>
     </div>
   </div>
   </div>
@@ -871,7 +873,7 @@
         </select>
     </div>
     <div class="form-group">
-      <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.72rem;color:var(--text);text-transform:none;letter-spacing:0">
+      <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:0.744rem;color:var(--text);text-transform:none;letter-spacing:0">
         <input type="checkbox" id="f-wifi" style="accent-color:var(--accent);flex-shrink:0">
         <span id="f-wifi-lbl">📶 É uma rede WiFi (gera QR para partilhar)</span>
       </label>
@@ -887,14 +889,14 @@
         <input type="text" id="tag-input" class="tags-input" placeholder="+ tag" data-keydown="handleTagKey">
       </div>
       <div class="form-group" style="margin-top:12px">
-        <label id="f-fields-lbl">Campos extra <span style="font-size:.5rem;color:var(--text-muted)">(opcional)</span></label>
+        <label id="f-fields-lbl">Campos extra <span style="font-size:0.7rem;color:var(--text-muted)">(opcional)</span></label>
         <div id="field-rows"></div>
-        <button type="button" class="btn btn-ghost" id="f-fields-add" style="width:100%;margin-top:6px;font-size:.58rem;padding:8px" data-act="addFieldRow">＋ Adicionar campo</button>
+        <button type="button" class="btn btn-ghost" id="f-fields-add" style="width:100%;margin-top:6px;font-size:0.716rem;padding:8px" data-act="addFieldRow">＋ Adicionar campo</button>
       </div>
     </div>
     <div class="form-group">
       <label id="f-attach-lbl">Anexos (imagens ou PDF)</label>
-      <input type="file" id="f-attach" accept="image/*,application/pdf" multiple style="font-size:.7rem" data-change="handleAttachment" data-arg="entry" data-ev>
+      <input type="file" id="f-attach" accept="image/*,application/pdf" multiple style="font-size:0.74rem" data-change="handleAttachment" data-arg="entry" data-ev>
       <div id="attach-list" class="att-list"></div>
     </div>
     <div class="form-group">
@@ -917,7 +919,7 @@
 <div class="modal-overlay" id="changepw-overlay" data-act="closeChangePwModal" data-self>
   <div class="modal" style="max-width:420px">
     <div class="modal-title" id="cp-title">🔑 Alterar Palavra-passe Mestra</div>
-    <div id="cp-info" style="font-size:.6rem;color:var(--text-muted);margin-bottom:16px;line-height:1.7">Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!</div>
+    <div id="cp-info" style="font-size:0.72rem;color:var(--text-muted);margin-bottom:16px;line-height:1.7">Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!</div>
     <div class="form-group"><label id="cp-cur-lbl">Palavra-passe atual</label><div class="lock-input-wrap"><input type="password" id="cp-current" autocomplete="off"><button class="toggle-pw" data-act="toggleField" data-arg="cp-current"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="form-group"><label id="cp-new-lbl">Nova palavra-passe</label><div class="lock-input-wrap"><input type="password" id="cp-new" autocomplete="off" data-input="renderPwStrength" data-args='["cp-new", "cp-new-strength"]'><button class="toggle-pw" data-act="toggleField" data-arg="cp-new"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="cp-new-strength" style="display:none"></div></div>
     <div class="form-group"><label id="cp-conf-lbl">Confirmar nova</label><div class="lock-input-wrap"><input type="password" id="cp-confirm" autocomplete="off"><button class="toggle-pw" data-act="toggleField" data-arg="cp-confirm"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
@@ -952,7 +954,7 @@
     </div>
     <!-- MODO MEMORÁVEL -->
     <div id="pgmode-memorable" style="display:none">
-      <div style="font-size:.68rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px" id="pgm-desc">Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.</div>
+      <div style="font-size:0.736rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px" id="pgm-desc">Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.</div>
       <div class="form-group">
         <label><span id="pgm-words-lbl">Número de palavras:</span> <span id="pgm-words-val">4</span></label>
         <input type="range" id="pgm-words" min="3" max="6" value="4" style="width:100%;accent-color:var(--accent);margin-top:8px" data-input="updatePwGen">
@@ -987,11 +989,11 @@
 
     <!-- NAV DAS ABAS -->
     <div class="settings-nav" id="settings-nav">
-      <button class="settings-nav-btn active" data-stab="geral" data-act="switchSettingsTab" data-arg="geral">👤 <span id="snav-geral">Geral</span></button>
-      <button class="settings-nav-btn" data-stab="aspeto" data-act="switchSettingsTab" data-arg="aspeto">🎨 <span id="snav-aspeto">Aspeto</span></button>
-      <button class="settings-nav-btn" data-stab="seguranca" data-act="switchSettingsTab" data-arg="seguranca">🔒 <span id="snav-seguranca">Segurança</span></button>
-      <button class="settings-nav-btn" data-stab="dados" data-act="switchSettingsTab" data-arg="dados">☁️ <span id="snav-dados">Dados</span></button>
-      <button class="settings-nav-btn" data-stab="sobre" data-act="switchSettingsTab" data-arg="sobre">ℹ️ <span id="snav-sobre">Sobre</span></button>
+      <button class="settings-nav-btn active" data-stab="geral" data-act="switchSettingsTab" data-arg="geral"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="snav-geral">Geral</span></button>
+      <button class="settings-nav-btn" data-stab="aspeto" data-act="switchSettingsTab" data-arg="aspeto"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1-.2-2.2 1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span id="snav-aspeto">Aspeto</span></button>
+      <button class="settings-nav-btn" data-stab="seguranca" data-act="switchSettingsTab" data-arg="seguranca"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="snav-seguranca">Segurança</span></button>
+      <button class="settings-nav-btn" data-stab="dados" data-act="switchSettingsTab" data-arg="dados"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="snav-dados">Dados</span></button>
+      <button class="settings-nav-btn" data-stab="sobre" data-act="switchSettingsTab" data-arg="sobre"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span id="snav-sobre">Sobre</span></button>
     </div>
 
     <!-- ═══ ABA GERAL ═══ -->
@@ -999,8 +1001,8 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-name-title">👤 O teu nome</div>
-      <div id="s-name-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px">Usado para te saudar no ecrã inicial. Guardado só no teu cofre.</div>
-      <div style="display:flex;gap:8px">
+      <div id="s-name-desc" class="s-help mb12">Usado para te saudar no ecrã inicial. Guardado só no teu cofre.</div>
+      <div class="s-row8">
         <input type="text" id="s-name-input" maxlength="30" placeholder="O teu nome" style="flex:1;font-family:inherit;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:.85rem;padding:11px 13px;border-radius:2px;outline:none">
         <button class="btn btn-gold" id="s-name-save" style="flex:0 0 auto;padding:11px 18px" data-act="saveVaultName">✓</button>
       </div>
@@ -1016,7 +1018,7 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-notif-title">🔔 Avisos de validades</div>
-      <div id="s-notif-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px">Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes).</div>
+      <div id="s-notif-desc" class="s-help mb12">Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes).</div>
       <button class="btn btn-ghost" style="width:100%;padding:11px" data-act="toggleNotifs">🔔 <span id="s-notif-btn-txt">Avisos</span>: <span id="notif-state">Desligadas</span></button>
     </div>
 
@@ -1036,7 +1038,7 @@
 
     <div class="settings-section sk-classic-only">
       <div class="settings-title" id="s-bg-title">🌌 Fundo Animado</div>
-      <div id="s-bg-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px">Escolhe o ambiente visual da tua app. Cada um é leve e adapta-se às tuas cores.</div>
+      <div id="s-bg-desc" class="s-help mb14">Escolhe o ambiente visual da tua app. Cada um é leve e adapta-se às tuas cores.</div>
       <div class="bg-picker" id="bg-picker"></div>
     </div>
 
@@ -1070,10 +1072,10 @@
 
         <!-- PREVIEW BAR -->
         <div class="color-preview" id="color-preview-bar">
-          <span style="color:var(--accent-ink);letter-spacing:3px;font-size:.7rem">PREVIEW — Aurora Vault</span>
+          <span style="color:var(--accent-ink);letter-spacing:1.05px;font-size:0.74rem">PREVIEW — Aurora Vault</span>
         </div>
 
-        <button class="btn btn-ghost" id="s-reset-btn" style="margin-top:4px;font-size:.65rem" data-act="resetColors">↺ Repor cores padrão</button>
+        <button class="btn btn-ghost" id="s-reset-btn" style="margin-top:4px;font-size:0.73rem" data-act="resetColors">↺ Repor cores padrão</button>
       </div>
     </details>
     </div>
@@ -1085,27 +1087,27 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-changepw-title">🔑 Palavra-passe mestra</div>
-      <div id="s-changepw-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px">Muda a palavra-passe que protege todo o cofre.</div>
+      <div id="s-changepw-desc" class="s-help mb12">Muda a palavra-passe que protege todo o cofre.</div>
       <button class="btn btn-ghost" style="width:100%;padding:11px" data-act="openChangePwModal"><span id="s-changepw-btn-txt">🔑 Alterar palavra-passe</span></button>
     </div>
 
     <div class="settings-section">
       <div class="settings-title" id="s-quick-title">🔓 Desbloqueio Rápido</div>
-      <div id="quick-status" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div id="quick-status" class="s-help mb12"></div>
+      <div class="s-row8 s-wrap">
         <button class="btn btn-ghost" id="pin-cfg-btn" style="flex:1;min-width:150px;padding:11px" data-act="openPinSetup">🔢 <span id="pin-cfg-txt">Configurar PIN</span></button>
         <button class="btn btn-ghost" id="bio-cfg-btn" style="flex:1;min-width:150px;padding:11px" data-act="doBioSetup">👆 <span id="bio-cfg-txt">Ativar biometria</span></button>
       </div>
       <div id="pin-dur-row" style="display:flex;align-items:center;gap:10px;margin-top:12px">
-        <span id="pin-dur-lbl" style="font-size:.7rem;color:var(--text);white-space:nowrap">Validade do PIN</span>
+        <span id="pin-dur-lbl" style="font-size:0.74rem;color:var(--text);white-space:nowrap">Validade do PIN</span>
         <select id="pin-dur" class="sort-select" style="flex:1;min-width:140px" data-change="setPinDuration" data-value></select>
       </div>
-      <div id="quick-note" style="font-size:.62rem;color:var(--text-muted);margin-top:10px;line-height:1.6"></div>
+      <div id="quick-note" style="font-size:0.724rem;color:var(--text-muted);margin-top:10px;line-height:1.6"></div>
     </div>
 
     <div class="settings-section">
       <div class="settings-title" id="s-timeout-title">⏱️ Bloqueio automático</div>
-      <div style="font-size:.72rem;color:var(--text);margin-bottom:8px"><span id="s-lockhide-lbl">Ao sair da app (segundo plano), bloquear:</span></div>
+      <div style="font-size:0.744rem;color:var(--text);margin-bottom:8px"><span id="s-lockhide-lbl">Ao sair da app (segundo plano), bloquear:</span></div>
       <div class="timeout-btns" style="margin-bottom:6px">
         <button class="timeout-btn" id="bg-0" data-act="avSetBgLock" data-args='[0]'>Logo</button>
         <button class="timeout-btn" id="bg-15" data-act="avSetBgLock" data-args='[15]'>15 s</button>
@@ -1113,8 +1115,8 @@
         <button class="timeout-btn" id="bg-300" data-act="avSetBgLock" data-args='[300]'>5 min</button>
         <button class="timeout-btn" id="bg--1" data-act="avSetBgLock" data-args='[-1]'>∞ Nunca</button>
       </div>
-      <div id="s-bglock-hint" style="font-size:.62rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.</div>
-      <div style="font-size:.72rem;color:var(--text);margin-bottom:8px"><span id="s-idlelock-lbl">Sem mexer na app, bloquear depois de:</span></div>
+      <div id="s-bglock-hint" style="font-size:0.724rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.</div>
+      <div style="font-size:0.744rem;color:var(--text);margin-bottom:8px"><span id="s-idlelock-lbl">Sem mexer na app, bloquear depois de:</span></div>
       <div class="timeout-btns">
         <button class="timeout-btn" id="to-1" data-act="setTimeout2" data-args='[1]'>1 min</button>
         <button class="timeout-btn active" id="to-5" data-act="setTimeout2" data-args='[5]'>5 min</button>
@@ -1135,9 +1137,9 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-heranca-title">📜 Herança Digital</div>
-      <div id="s-heranca-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px">Um documento para a tua família aceder às tuas contas e ao que é importante, caso te aconteça alguma coisa. Preenche os dados e gera um PDF para guardar em segurança.</div>
+      <div id="s-heranca-desc" class="s-help mb14">Um documento para a tua família aceder às tuas contas e ao que é importante, caso te aconteça alguma coisa. Preenche os dados e gera um PDF para guardar em segurança.</div>
       <button class="btn btn-ghost" style="width:100%;padding:12px" data-act="openLegacyModal"><span id="s-heranca-btn-txt">📜 Abrir Herança Digital</span></button>
-      <div id="s-pen-desc" style="font-size:.68rem;color:var(--text-muted);line-height:1.7;margin:14px 0 8px">Para guardar com os papéis: uma pasta com a app e uma cópia encriptada do cofre, que abre num computador sem internet.</div>
+      <div id="s-pen-desc" style="font-size:0.736rem;color:var(--text-muted);line-height:1.7;margin:14px 0 8px">Para guardar com os papéis: uma pasta com a app e uma cópia encriptada do cofre, que abre num computador sem internet.</div>
       <button class="btn btn-ghost" id="s-pen-btn" style="width:100%;padding:12px" data-act="avPenDownload">📦 <span id="s-pen-btn-txt">Descarregar a app para uma pen</span></button>
     </div>
 
@@ -1148,11 +1150,11 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-drive-title">☁️ Sincronizar com a Google Drive</div>
-      <div id="s-drive-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px">Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.</div>
+      <div id="s-drive-desc" class="s-help mb12">Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.</div>
       <div class="form-group">
         <div id="drive-quick"></div>
         <label id="s-drive-cid-lbl">Credencial da Google (Client ID)</label>
-        <input type="text" id="drive-cid" placeholder="000000000000-xxxxxxxx.apps.googleusercontent.com" style="font-size:.66rem">
+        <input type="text" id="drive-cid" placeholder="000000000000-xxxxxxxx.apps.googleusercontent.com" style="font-size:0.732rem">
       </div>
       <button class="btn btn-ghost" id="drive-save-cid-btn" style="width:100%;padding:10px;margin-bottom:7px" data-act="saveDriveCid">Guardar credencial</button>
       <button class="btn btn-gold" id="drive-upload-btn" style="width:100%;padding:10px;margin-bottom:7px" data-act="driveFirstUpload">☁️ Enviar o cofre atual para o Drive</button>
@@ -1160,18 +1162,18 @@
       <button class="btn btn-ghost" id="drive-toggle-btn" style="width:100%;padding:10px;margin-bottom:7px" data-act="driveToggle">Ligar sincronização</button>
       <button class="btn btn-ghost" id="drive-hist-btn" style="width:100%;padding:10px;margin-bottom:7px" data-act="openSyncHistory">🕘 Histórico de versões no Drive</button>
       <button class="btn btn-ghost" id="drive-forget-btn" style="width:100%;padding:10px" data-act="driveForget">Desligar e esquecer</button>
-      <div id="drive-state" style="font-size:.68rem;color:var(--text-muted);line-height:1.6;margin-top:11px"></div>
+      <div id="drive-state" style="font-size:0.736rem;color:var(--text-muted);line-height:1.6;margin-top:11px"></div>
     </div>
 
     <div class="settings-section">
       <div class="settings-title" id="s-snap-title">💾 Cópias de Segurança</div>
-      <div id="snap-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px"></div>
+      <div id="snap-desc" class="s-help mb12"></div>
       <button class="btn btn-ghost" id="snap-open-btn" style="width:100%;padding:11px" data-act="openSnapshotModal">⏳ <span id="snap-open-txt">Ver e restaurar cópias</span></button>
     </div>
 
     <div class="settings-section">
       <div class="settings-title" id="s-csv-title">📄 Importar / Exportar</div>
-      <div id="s-csv-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px">Importa ou exporta as tuas entradas em CSV, ou gera um PDF do cofre.</div>
+      <div id="s-csv-desc" class="s-help mb12">Importa ou exporta as tuas entradas em CSV, ou gera um PDF do cofre.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button class="btn btn-ghost" style="padding:11px" data-click="csv-input-app"><span id="s-csv-import-txt">⬆️ Importar CSV</span></button>
         <button class="btn btn-ghost" style="padding:11px" data-act="exportCSV"><span id="s-csv-export-txt">⬇️ Exportar CSV</span></button>
@@ -1181,7 +1183,7 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-export-title">📤 Partilhar entradas selecionadas</div>
-      <div id="export-desc" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px"></div>
+      <div id="export-desc" class="s-help mb12"></div>
       <button class="btn btn-ghost" id="export-open-btn" style="width:100%;padding:11px" data-act="openSelectiveExport">📤 <span id="export-open-txt">Escolher e exportar</span></button>
     </div>
 
@@ -1200,7 +1202,7 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-diag-title">🩺 Diagnóstico</div>
-      <div id="av-diag" style="font-size:.7rem;line-height:1.95;color:var(--text-muted)"></div>
+      <div id="av-diag" style="font-size:0.74rem;line-height:1.95;color:var(--text-muted)"></div>
     </div>
 
     <div class="settings-section">
@@ -1218,9 +1220,9 @@
 
 <!-- CATEGORIAS DO COFRE -->
 <div class="modal-overlay" id="cats-overlay" data-act="closeCatManager" data-self>
-  <div class="modal" style="max-width:440px">
+  <div class="modal mw440">
     <div class="modal-title" id="s-cats-title">🗂️ Categorias</div>
-    <div id="cats-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px">Cria as tuas categorias para organizar o cofre. Escolhe um ícone, um nome e uma cor.</div>
+    <div id="cats-intro" class="s-help mb12">Cria as tuas categorias para organizar o cofre. Escolhe um ícone, um nome e uma cor.</div>
     <div>
       
       <div id="catmgr-list"></div>
@@ -1240,8 +1242,8 @@
 <div class="modal-overlay" id="folder-overlay" data-act="closeFolderModal" data-self>
   <div class="modal" style="max-width:400px">
     <div class="modal-title" id="folder-modal-title">📁 Nova Pasta</div>
-    <div id="folder-parent-line" style="font-size:.66rem;color:var(--text-muted);margin-bottom:12px"></div>
-    <div style="display:flex;gap:8px">
+    <div id="folder-parent-line" style="font-size:0.732rem;color:var(--text-muted);margin-bottom:12px"></div>
+    <div class="s-row8">
       <input id="folder-icon" maxlength="4" placeholder="📁" style="width:54px;text-align:center;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:1rem;padding:10px 4px;border-radius:2px;outline:none">
       <input id="folder-name" placeholder="Nome da pasta" style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--f-body);font-size:.85rem;padding:11px 12px;border-radius:2px;outline:none" data-enter="saveFolder">
     </div>
@@ -1256,7 +1258,7 @@
 <div class="modal-overlay" id="move-overlay" data-act="closeMoveModal" data-self>
   <div class="modal" style="max-width:420px">
     <div class="modal-title" id="move-modal-title">📂 Mover para...</div>
-    <div id="move-doc-name" style="font-size:.72rem;color:var(--text-muted);margin-bottom:12px"></div>
+    <div id="move-doc-name" style="font-size:0.744rem;color:var(--text-muted);margin-bottom:12px"></div>
     <div id="move-list" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto"></div>
     <div class="modal-actions" style="margin-top:16px">
       <button class="btn btn-ghost" id="move-cancel-btn" style="width:100%" data-act="closeMoveModal">Cancelar</button>
@@ -1269,7 +1271,7 @@
   <div class="modal" style="max-width:420px;text-align:center">
     <div class="modal-title" id="share-title" style="justify-content:center">🔗 Partilhar por QR</div>
     <div id="share-step-pw">
-      <div style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px" id="share-explain">Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever esta palavra-passe para importar a entrada.</div>
+      <div id="share-explain" class="s-help mb14">Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever esta palavra-passe para importar a entrada.</div>
       <div class="form-group" style="text-align:left">
         <label id="share-pw-lbl">Palavra-passe temporária</label>
         <input type="text" id="share-pw" placeholder="ex: K7RM-2QXP-9FHT" autocomplete="off" spellcheck="false">
@@ -1284,7 +1286,7 @@
         <canvas id="share-canvas"></canvas>
       </div>
       <div id="share-entry-name" style="font-size:.85rem;color:var(--text);margin-top:14px;font-weight:600"></div>
-      <div id="share-hint" style="font-size:.68rem;color:var(--text-muted);margin-top:8px;line-height:1.7">No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a palavra-passe temporária.</div>
+      <div id="share-hint" style="font-size:0.736rem;color:var(--text-muted);margin-top:8px;line-height:1.7">No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a palavra-passe temporária.</div>
       <div class="modal-actions" style="margin-top:16px">
         <button class="btn btn-gold" id="share-done-btn" data-act="closeShareModal">Concluído</button>
       </div>
@@ -1296,12 +1298,12 @@
 <div class="modal-overlay" id="shimport-overlay" data-act="closeShareImport" data-self>
   <div class="modal" style="max-width:400px;text-align:center">
     <div class="modal-title" id="shimport-title" style="justify-content:center">📥 Importar entrada</div>
-    <div style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px" id="shimport-explain">QR lido! Escreve a palavra-passe temporária definida no outro dispositivo.</div>
+    <div id="shimport-explain" class="s-help mb12">QR lido! Escreve a palavra-passe temporária definida no outro dispositivo.</div>
     <div class="form-group" style="text-align:left">
       <label id="shimport-pw-lbl">Palavra-passe temporária</label>
       <input type="text" id="shimport-pw" autocomplete="off" spellcheck="false" data-enter="confirmShareImport">
     </div>
-    <div id="shimport-err" style="font-size:.68rem;color:var(--red);min-height:16px;margin-top:4px"></div>
+    <div id="shimport-err" style="font-size:0.736rem;color:var(--red);min-height:16px;margin-top:4px"></div>
     <div class="modal-actions">
       <button class="btn btn-gold" id="shimport-ok-btn" data-act="confirmShareImport">Importar</button>
       <button class="btn btn-ghost" id="shimport-cancel-btn" data-act="closeShareImport">Cancelar</button>
@@ -1317,7 +1319,7 @@
       <video id="qrscan-video" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
       <div class="qrscan-frame"></div>
     </div>
-    <div id="qrscan-status" style="font-size:.72rem;color:var(--text-muted);margin-top:12px;min-height:18px;line-height:1.6">A iniciar câmara...</div>
+    <div id="qrscan-status" style="font-size:0.744rem;color:var(--text-muted);margin-top:12px;min-height:18px;line-height:1.6">A iniciar câmara...</div>
     <div class="modal-actions col" style="margin-top:14px">
       <button class="btn btn-ghost" id="qrscan-file-btn" style="width:100%" data-click="qrscan-file">🖼️ Ler de uma imagem</button>
       <input type="file" id="qrscan-file" accept="image/*" style="display:none" data-change="scanQrFromFile" data-ev>
@@ -1328,7 +1330,7 @@
 
 <!-- TOTP MODAL -->
 <div class="modal-overlay" id="totp-overlay" data-act="closeTotpModal" data-self>
-  <div class="modal" style="max-width:460px">
+  <div class="modal mw460">
     <div class="modal-title" id="totp-modal-title">🔢 Novo Código 2FA</div>
     <button type="button" class="av-ga-link" data-act="totpOpenGaImport">📲 <span id="tf-ga-txt">Importar tudo do Google Authenticator</span></button>
     <div class="form-group">
@@ -1336,21 +1338,21 @@
       <input type="text" id="tf-name" placeholder="ex: Google, Discord, PayPal...">
     </div>
     <div class="form-group">
-      <label id="tf-account-lbl">Conta <span style="font-size:.56rem;color:var(--text-muted)">(opcional)</span></label>
+      <label id="tf-account-lbl">Conta <span style="font-size:0.712rem;color:var(--text-muted)">(opcional)</span></label>
       <input type="text" id="tf-account" placeholder="ex: nome@gmail.com">
     </div>
     <div class="form-group">
       <label id="tf-secret-lbl">Segredo</label>
-      <div style="display:flex;gap:8px">
+      <div class="s-row8">
         <input type="text" id="tf-secret" placeholder="Base32 (ex: JBSW Y3DP EHPK 3PXP) ou otpauth://..." autocomplete="off" spellcheck="false" style="flex:1">
         <button type="button" class="pw-gen-btn" id="tf-scan-btn" style="display:none;white-space:nowrap" data-act="openQrScanner">📷 <span id="tf-scan-txt">Ler QR</span></button>
       </div>
-      <div id="tf-secret-hint" style="font-size:.66rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Cola aqui a chave secreta que o site mostra ao ativar 2FA (por baixo do QR code), ou o link otpauth:// completo.</div>
+      <div id="tf-secret-hint" style="font-size:0.732rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Cola aqui a chave secreta que o site mostra ao ativar 2FA (por baixo do QR code), ou o link otpauth:// completo.</div>
     </div>
     <div class="form-group">
-      <label id="tf-recovery-lbl">🔑 Códigos de recuperação <span style="font-size:.5rem;color:var(--text-muted)">(opcional)</span></label>
-      <textarea id="tf-recovery" rows="3" placeholder="Cola aqui os códigos de recuperação que o serviço te deu (um por linha)" style="font-family:var(--f-mono);font-size:.72rem"></textarea>
-      <div id="tf-recovery-hint" style="font-size:.62rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Muitos serviços dão códigos de emergência para o caso de perderes o telemóvel. Guarda-os aqui, dentro do cofre 2FA protegido.</div>
+      <label id="tf-recovery-lbl">🔑 Códigos de recuperação <span style="font-size:0.7rem;color:var(--text-muted)">(opcional)</span></label>
+      <textarea id="tf-recovery" rows="3" placeholder="Cola aqui os códigos de recuperação que o serviço te deu (um por linha)" style="font-family:var(--f-mono);font-size:0.744rem"></textarea>
+      <div id="tf-recovery-hint" style="font-size:0.724rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Muitos serviços dão códigos de emergência para o caso de perderes o telemóvel. Guarda-os aqui, dentro do cofre 2FA protegido.</div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-gold" id="totp-save-btn" data-act="saveTotp">Guardar</button>
@@ -1370,7 +1372,7 @@
       <div class="hc-score-ring" id="hc-score-ring"><div class="hc-score-inner"><span id="hc-score-num">0</span></div></div>
       <div>
         <div class="hc-score-lbl" id="hc-score-lbl">—</div>
-        <div style="font-size:.64rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase" id="hc-score-cap">Pontuação de segurança</div>
+        <div style="font-size:0.728rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase" id="hc-score-cap">Pontuação de segurança</div>
       </div>
     </div>
     <div id="hc-body"></div>
@@ -1415,7 +1417,7 @@
   </div>
 </div>
 <div class="modal-overlay" id="store-overlay" data-act="closeStoreModal" data-self>
-  <div class="modal" style="max-width:440px">
+  <div class="modal mw440">
     <div class="modal-title" id="store-modal-title">Adicionar cartão</div>
     <div class="form-group">
       <label id="sc-name-lbl">Loja</label>
@@ -1425,12 +1427,12 @@
     <div class="form-group">
       <label id="sc-number-lbl">Número do cartão</label>
       <input type="text" id="sc-number" placeholder="O número por baixo do código de barras" inputmode="numeric">
-      <div id="sc-number-hint" style="font-size:.62rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Escreve os dígitos que aparecem no teu cartão (por baixo do código de barras).</div>
+      <div id="sc-number-hint" style="font-size:0.724rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Escreve os dígitos que aparecem no teu cartão (por baixo do código de barras).</div>
       <button type="button" class="btn btn-ghost" id="sc-scan-btn" style="display:none;width:100%;margin-top:8px;padding:9px" data-act="avScanStore">📷 Ler com a câmara</button>
     </div>
     <div class="form-group">
       <label id="sc-color-lbl">Cor</label>
-      <div id="sc-colors" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="sc-colors" class="s-row8 s-wrap"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-gold" id="sc-save" data-act="saveStoreCard">Guardar</button>
@@ -1443,10 +1445,10 @@
 <div class="modal-overlay" id="barcode-overlay" data-act="closeBarcode" data-self>
   <div class="modal" style="max-width:420px;text-align:center">
     <div class="modal-title" id="barcode-name" style="margin-bottom:6px"></div>
-    <div id="barcode-hint" style="font-size:.68rem;color:var(--text-muted);margin-bottom:18px"></div>
+    <div id="barcode-hint" style="font-size:0.736rem;color:var(--text-muted);margin-bottom:18px"></div>
     <div class="barcode-frame">
       <div id="barcode-svg" style="width:100%;height:110px"></div>
-      <div id="barcode-number" style="font-family:var(--f-mono);font-size:1rem;letter-spacing:3px;color:#000;margin-top:10px"></div>
+      <div id="barcode-number" style="font-family:var(--f-mono);font-size:1rem;letter-spacing:1.05px;color:#000;margin-top:10px"></div>
     </div>
     <div class="modal-actions" style="margin-top:20px">
       <button class="btn btn-ghost" id="barcode-close" style="width:100%" data-act="closeBarcode">Fechar</button>
@@ -1473,7 +1475,7 @@
       <div class="modal-title" id="calendar-title" style="margin:0">📅 Calendário</div>
       <button class="docview-close" title="Fechar" data-act="closeCalendar">✕</button>
     </div>
-    <div id="cal-sub" style="font-size:.72rem;color:var(--text-muted);margin-bottom:16px">Renovações e validades ao longo do mês.</div>
+    <div id="cal-sub" style="font-size:0.744rem;color:var(--text-muted);margin-bottom:16px">Renovações e validades ao longo do mês.</div>
     <div class="cal-nav">
       <button class="cal-nav-btn" data-act="calShiftMonth" data-args='[-1]'>‹</button>
       <span class="cal-month-label" id="cal-month-label"></span>
@@ -1494,7 +1496,7 @@
 </div>
 
 <div class="modal-overlay" id="sub-overlay" data-act="closeSubModal" data-self>
-  <div class="modal" style="max-width:460px">
+  <div class="modal mw460">
     <div class="modal-title" id="sub-modal-title">Adicionar subscrição</div>
     <div class="form-group">
       <label id="sub-name-lbl">Nome</label>
@@ -1524,7 +1526,7 @@
     </div>
     <div class="form-group">
       <label id="sub-color-lbl">Cor</label>
-      <div id="sub-colors" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="sub-colors" class="s-row8 s-wrap"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-gold" id="sub-save" data-act="saveSub">Guardar</button>
@@ -1535,7 +1537,7 @@
 
 <!-- INFO PESSOAL MODAL -->
 <div class="modal-overlay" id="info-overlay" data-act="closeInfoModal" data-self>
-  <div class="modal" style="max-width:460px">
+  <div class="modal mw460">
     <div class="modal-title" id="info-modal-title">Adicionar info</div>
     <div class="form-group">
       <label id="im-label-lbl">Nome</label>
@@ -1563,7 +1565,7 @@
     <div class="docview-head">
       <div style="min-width:0;flex:1">
         <div id="docview-title" style="font-size:.82rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
-        <div id="docview-sub" style="font-size:.62rem;color:var(--text-muted);margin-top:2px"></div>
+        <div id="docview-sub" style="font-size:0.724rem;color:var(--text-muted);margin-top:2px"></div>
       </div>
       <button class="card-btn" id="docview-dl" style="flex-shrink:0" data-act="downloadDocFromPreview">
         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1579,18 +1581,18 @@
 <div class="modal-overlay" id="export-overlay" data-act="closeSelectiveExport" data-self>
   <div class="modal" style="max-width:520px">
     <div class="modal-title" id="export-title">📤 Partilhar entradas selecionadas</div>
-    <div id="export-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px"></div>
+    <div id="export-intro" class="s-help mb14"></div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
-      <button class="btn btn-ghost" id="export-all-btn" style="flex:1;padding:9px;font-size:.6rem" data-act="exportSelectAll" data-args='[true]'>Selecionar todas</button>
-      <button class="btn btn-ghost" id="export-none-btn" style="flex:1;padding:9px;font-size:.6rem" data-act="exportSelectAll" data-args='[false]'>Limpar</button>
+      <button class="btn btn-ghost" id="export-all-btn" style="flex:1;padding:9px;font-size:0.72rem" data-act="exportSelectAll" data-args='[true]'>Selecionar todas</button>
+      <button class="btn btn-ghost" id="export-none-btn" style="flex:1;padding:9px;font-size:0.72rem" data-act="exportSelectAll" data-args='[false]'>Limpar</button>
     </div>
     <div id="export-list" style="display:flex;flex-direction:column;gap:5px;max-height:280px;overflow-y:auto;margin-bottom:14px;padding-right:4px"></div>
     <div class="form-group">
       <label id="export-pw-lbl">Palavra-passe para o ficheiro exportado</label>
       <input type="password" id="export-pw" autocomplete="new-password" placeholder="••••••••">
-      <div id="export-pw-hint" style="font-size:.62rem;color:var(--text-muted);margin-top:6px;line-height:1.6"></div>
+      <div id="export-pw-hint" style="font-size:0.724rem;color:var(--text-muted);margin-top:6px;line-height:1.6"></div>
     </div>
-    <div id="export-err" style="font-size:.68rem;color:var(--red);min-height:16px;margin-bottom:6px"></div>
+    <div id="export-err" style="font-size:0.736rem;color:var(--red);min-height:16px;margin-bottom:6px"></div>
     <div class="modal-actions col">
       <button class="btn btn-gold" id="export-do-btn" style="width:100%" data-act="doSelectiveExport">📤 Exportar (<span id="export-count">0</span>)</button>
       <button class="btn btn-ghost" id="export-close-btn" style="width:100%" data-act="closeSelectiveExport">Fechar</button>
@@ -1602,7 +1604,7 @@
 <div class="modal-overlay" id="dedupe-overlay" data-act="closeDedupeModal" data-self>
   <div class="modal" style="max-width:520px">
     <div class="modal-title" id="dedupe-title">👥 Entradas duplicadas</div>
-    <div id="dedupe-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px"></div>
+    <div id="dedupe-intro" class="s-help mb16"></div>
     <div id="dedupe-list" style="display:flex;flex-direction:column;gap:14px;margin-bottom:16px"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="dedupe-close" style="width:100%" data-act="closeDedupeModal">Fechar</button>
@@ -1614,7 +1616,7 @@
 <div class="modal-overlay" id="snap-overlay" data-act="closeSnapshotModal" data-self>
   <div class="modal" style="max-width:500px">
     <div class="modal-title" id="snap-title">💾 Cópias de Segurança</div>
-    <div id="snap-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px"></div>
+    <div id="snap-intro" class="s-help mb16"></div>
     <div id="snap-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px"></div>
     <div class="modal-actions col">
       <button class="btn btn-ghost" id="snap-clear-btn" style="width:100%;color:var(--red);border-color:var(--red)" data-act="clearSnapshotsConfirm">🗑️ <span id="snap-clear-txt">Apagar todas as cópias</span></button>
@@ -1625,18 +1627,18 @@
 
 <!-- 2FA SETUP MODAL -->
 <div class="modal-overlay" id="t2setup-overlay" data-act="close2faSetup" data-self>
-  <div class="modal" style="max-width:440px">
+  <div class="modal mw440">
     <div class="modal-title" id="t2setup-title">🛡️ Proteger o cofre 2FA</div>
-    <div id="t2setup-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px"></div>
+    <div id="t2setup-intro" class="s-help mb16"></div>
     <div class="form-group">
       <label id="t2s-pin1-lbl">PIN do separador 2FA (6 dígitos)</label>
-      <input type="password" id="t2s-pin1" inputmode="numeric" maxlength="6" autocomplete="off" style="text-align:center;font-size:1.4rem;letter-spacing:14px;font-family:var(--f-mono)">
+      <input type="password" id="t2s-pin1" inputmode="numeric" maxlength="6" autocomplete="off" class="s-code-in">
     </div>
     <div class="form-group">
       <label id="t2s-pin2-lbl">Confirmar PIN</label>
-      <input type="password" id="t2s-pin2" inputmode="numeric" maxlength="6" autocomplete="off" style="text-align:center;font-size:1.4rem;letter-spacing:14px;font-family:var(--f-mono)" data-enter="confirm2faSetup">
+      <input type="password" id="t2s-pin2" inputmode="numeric" maxlength="6" autocomplete="off" data-enter="confirm2faSetup" class="s-code-in">
     </div>
-    <div id="t2s-err" style="font-size:.68rem;color:var(--red);min-height:16px;margin-bottom:6px"></div>
+    <div id="t2s-err" style="font-size:0.736rem;color:var(--red);min-height:16px;margin-bottom:6px"></div>
     <div class="modal-actions">
       <button class="btn btn-gold" id="t2s-ok-btn" data-act="confirm2faSetup">Ativar</button>
       <button class="btn btn-ghost" id="t2s-cancel-btn" data-act="close2faSetup">Cancelar</button>
@@ -1646,16 +1648,16 @@
 
 <!-- 2FA RECOVERY CODE MODAL -->
 <div class="modal-overlay" id="t2rec-overlay">
-  <div class="modal" style="max-width:460px">
+  <div class="modal mw460">
     <div class="modal-title" id="t2rec-title">🔑 Código de recuperação</div>
-    <div id="t2rec-intro" style="font-size:.74rem;color:var(--text);line-height:1.7"></div>
+    <div id="t2rec-intro" style="font-size:0.748rem;color:var(--text);line-height:1.7"></div>
     <div class="rc-display" id="t2rec-code">----</div>
-    <div id="t2rec-warn" style="font-size:.7rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div id="t2rec-warn" style="font-size:0.74rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px"></div>
+    <div class="s-row8 s-wrap">
       <button class="btn btn-ghost" id="t2rec-copy" style="flex:1;min-width:120px;padding:11px" data-act="copyRecoveryCode">📋 Copiar</button>
       <button class="btn btn-ghost" id="t2rec-print" style="flex:1;min-width:120px;padding:11px" data-act="printRecoveryCode">🖨️ Imprimir</button>
     </div>
-    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.72rem;color:var(--text);line-height:1.5;margin-top:16px">
+    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.744rem;color:var(--text);line-height:1.5;margin-top:16px">
       <input type="checkbox" id="t2rec-ack" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;margin-top:2px" data-enables="t2rec-done">
       <span id="t2rec-ack-lbl">Guardei o código num sítio seguro</span>
     </label>
@@ -1667,9 +1669,9 @@
 
 <!-- 2FA MANAGER MODAL -->
 <div class="modal-overlay" id="t2mgr-overlay" data-act="close2faManager" data-self>
-  <div class="modal" style="max-width:440px">
+  <div class="modal mw440">
     <div class="modal-title" id="t2mgr-title">🛡️ Proteção do cofre 2FA</div>
-    <div id="t2mgr-status" style="font-size:.74rem;color:var(--text-muted);line-height:1.8;margin-bottom:16px"></div>
+    <div id="t2mgr-status" style="font-size:0.748rem;color:var(--text-muted);line-height:1.8;margin-bottom:16px"></div>
     <div id="t2mgr-actions" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="t2mgr-close" style="width:100%" data-act="close2faManager">Fechar</button>
@@ -1681,10 +1683,10 @@
 <div class="modal-overlay" id="legacy-overlay" data-act="closeLegacyModal" data-self>
   <div class="modal" style="max-width:480px">
     <div class="modal-title" id="legacy-title">📜 Herança Digital</div>
-    <div id="legacy-intro" style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px"></div>
+    <div id="legacy-intro" class="s-help mb16"></div>
     <div class="form-group">
       <label id="legacy-lang-lbl">Idioma do documento</label>
-      <div style="display:flex;gap:8px">
+      <div class="s-row8">
         <button type="button" class="btn btn-ghost legacy-lang-btn" id="legacy-lang-pt" style="flex:1;padding:11px" data-act="setLegacyLang" data-arg="pt">🇵🇹 Português</button>
         <button type="button" class="btn btn-ghost legacy-lang-btn" id="legacy-lang-en" style="flex:1;padding:11px" data-act="setLegacyLang" data-arg="en">🇬🇧 English</button>
       </div>
@@ -1697,16 +1699,16 @@
       <label id="legacy-msg-lbl">Mensagem pessoal (opcional)</label>
       <textarea id="legacy-msg" rows="5" style="resize:vertical"></textarea>
     </div>
-    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.72rem;color:var(--text);line-height:1.5">
+    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.744rem;color:var(--text);line-height:1.5">
       <input type="checkbox" id="legacy-pwbox" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;margin-top:2px">
       <span id="legacy-pwbox-lbl">Incluir espaço para escrever a palavra-passe nesta folha</span>
     </label>
-    <div id="legacy-pwwarn" style="font-size:.64rem;color:var(--text-muted);line-height:1.6;margin-top:8px;padding-left:26px"></div>
-    <label id="legacy-rec-row" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.72rem;color:var(--text);line-height:1.5;margin-top:14px">
+    <div id="legacy-pwwarn" style="font-size:0.728rem;color:var(--text-muted);line-height:1.6;margin-top:8px;padding-left:26px"></div>
+    <label id="legacy-rec-row" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.744rem;color:var(--text);line-height:1.5;margin-top:14px">
       <input type="checkbox" id="legacy-recbox" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;margin-top:2px">
       <span id="legacy-recbox-lbl">Incluir os códigos de recuperação da 2FA</span>
     </label>
-    <div id="legacy-recwarn" style="font-size:.64rem;color:var(--text-muted);line-height:1.6;margin-top:8px;padding-left:26px"></div>
+    <div id="legacy-recwarn" style="font-size:0.728rem;color:var(--text-muted);line-height:1.6;margin-top:8px;padding-left:26px"></div>
     <div class="modal-actions">
       <button class="btn btn-gold" id="legacy-gen-btn" data-act="generateLegacyDoc">Gerar folha</button>
       <button class="btn btn-ghost" id="legacy-cancel-btn" data-act="closeLegacyModal">Cancelar</button>
@@ -1718,16 +1720,16 @@
 <div class="modal-overlay" id="pinsetup-overlay" data-act="closePinSetup" data-self>
   <div class="modal" style="max-width:380px;text-align:center">
     <div class="modal-title" id="pinsetup-title" style="justify-content:center">🔢 PIN Rápido</div>
-    <div id="pinsetup-intro" style="font-size:.7rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px"></div>
+    <div id="pinsetup-intro" style="font-size:0.74rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px"></div>
     <div class="form-group" style="text-align:left">
       <label id="ps-pin1-lbl">PIN (6 dígitos)</label>
-      <input type="password" id="ps-pin1" inputmode="numeric" maxlength="6" autocomplete="off" style="text-align:center;font-size:1.4rem;letter-spacing:14px;font-family:var(--f-mono)">
+      <input type="password" id="ps-pin1" inputmode="numeric" maxlength="6" autocomplete="off" class="s-code-in">
     </div>
     <div class="form-group" style="text-align:left">
       <label id="ps-pin2-lbl">Confirmar PIN</label>
-      <input type="password" id="ps-pin2" inputmode="numeric" maxlength="6" autocomplete="off" style="text-align:center;font-size:1.4rem;letter-spacing:14px;font-family:var(--f-mono)" data-enter="confirmPinSetup">
+      <input type="password" id="ps-pin2" inputmode="numeric" maxlength="6" autocomplete="off" data-enter="confirmPinSetup" class="s-code-in">
     </div>
-    <div id="ps-err" style="font-size:.68rem;color:var(--red);min-height:16px;margin-bottom:6px"></div>
+    <div id="ps-err" style="font-size:0.736rem;color:var(--red);min-height:16px;margin-bottom:6px"></div>
     <div class="modal-actions">
       <button class="btn btn-gold" id="ps-ok-btn" data-act="confirmPinSetup">Ativar</button>
       <button class="btn btn-ghost" id="ps-cancel-btn" data-act="closePinSetup">Cancelar</button>
@@ -1737,14 +1739,14 @@
 
 <!-- WIFI MANAGER MODAL -->
 <div class="modal-overlay" id="wifimgr-overlay" data-act="closeWifiManager" data-self>
-  <div class="modal" style="max-width:460px">
+  <div class="modal mw460">
     <div class="modal-title" id="wifimgr-title">📶 Redes WiFi</div>
-    <div id="wifimgr-intro" style="font-size:.68rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.</div>
+    <div id="wifimgr-intro" style="font-size:0.736rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.</div>
     <div id="wifimgr-list" style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px"></div>
     <div style="border-top:1px solid var(--border);padding-top:14px">
-      <div id="wifimgr-form-title" style="font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px">Adicionar rede</div>
+      <div id="wifimgr-form-title" style="font-size:0.724rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px">Adicionar rede</div>
       <div class="form-group" style="margin-bottom:9px">
-        <label id="wf-name-lbl">Nome <span style="font-size:.56rem;color:var(--text-muted)">(ex: Casa, Escritório)</span></label>
+        <label id="wf-name-lbl">Nome <span style="font-size:0.712rem;color:var(--text-muted)">(ex: Casa, Escritório)</span></label>
         <input type="text" id="wf-name" placeholder="Casa">
       </div>
       <div class="form-group" style="margin-bottom:9px">
@@ -1756,12 +1758,12 @@
         <input type="text" id="wf-pw" autocomplete="off" spellcheck="false">
       </div>
       <div class="form-group" style="margin-bottom:12px">
-        <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.72rem;color:var(--text);text-transform:none;letter-spacing:0">
+        <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:0.744rem;color:var(--text);text-transform:none;letter-spacing:0">
           <input type="checkbox" id="wf-open" style="accent-color:var(--accent);width:16px;height:16px" data-disables="wf-pw">
           <span id="wf-open-lbl">Rede aberta (sem palavra-passe)</span>
         </label>
       </div>
-      <div style="display:flex;gap:8px">
+      <div class="s-row8">
         <button class="btn btn-gold" id="wf-save-btn" style="flex:1" data-act="saveWifiNet">Guardar rede</button>
         <button class="btn btn-ghost" id="wf-clear-btn" style="flex:0 0 auto;padding:11px 16px" data-act="resetWifiForm">✕</button>
       </div>
@@ -1780,7 +1782,7 @@
       <canvas id="qr-canvas"></canvas>
     </div>
     <div id="qr-ssid" style="font-size:.85rem;color:var(--text);margin-top:16px;font-weight:600"></div>
-    <div id="qr-hint" style="font-size:.7rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Aponta a câmara do telemóvel para ligar automaticamente</div>
+    <div id="qr-hint" style="font-size:0.74rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Aponta a câmara do telemóvel para ligar automaticamente</div>
     <div class="modal-actions" style="margin-top:18px">
       <button class="btn btn-gold" id="qr-close-btn" data-act="closeQrModal">Fechar</button>
     </div>
@@ -1818,10 +1820,10 @@
       <select id="doc-folder"></select>
     </div>
     <div class="form-group">
-      <label id="doc-expiry-lbl">Validade <span style="font-size:.56rem;color:var(--text-muted)">(opcional)</span></label>
+      <label id="doc-expiry-lbl">Validade <span style="font-size:0.712rem;color:var(--text-muted)">(opcional)</span></label>
       <input type="date" id="doc-expiry">
       <button type="button" class="btn btn-ghost" id="doc-ocr-btn" style="width:100%;margin-top:8px;padding:9px" data-act="avOcrDoc">🔍 Ler a validade da foto</button>
-      <div id="doc-ocr-status" style="display:none;font-size:.62rem;color:var(--text-muted);margin-top:6px;line-height:1.6"></div>
+      <div id="doc-ocr-status" style="display:none;font-size:0.724rem;color:var(--text-muted);margin-top:6px;line-height:1.6"></div>
     </div>
     <div class="form-group">
       <label id="doc-desc-lbl">Descrição</label>
@@ -1831,8 +1833,8 @@
       <label id="doc-file-lbl">Ficheiro</label>
       <div id="doc-drop-zone" style="border:2px dashed var(--border);border-radius:4px;padding:24px;text-align:center;cursor:pointer;transition:all .2s" data-click="doc-file-input" data-drop="handleDocFileDrop">
         <div id="doc-drop-icon" style="font-size:2rem;margin-bottom:8px">📎</div>
-        <div id="doc-drop-text" style="font-size:.72rem;color:var(--text-muted)">Clica ou arrasta o ficheiro aqui</div>
-        <div style="font-size:.62rem;color:var(--text-muted);margin-top:4px">PDF, imagem, Word, Excel...</div>
+        <div id="doc-drop-text" style="font-size:0.744rem;color:var(--text-muted)">Clica ou arrasta o ficheiro aqui</div>
+        <div style="font-size:0.724rem;color:var(--text-muted);margin-top:4px">PDF, imagem, Word, Excel...</div>
       </div>
       <input type="file" id="doc-file-input" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.txt,.csv" data-change="handleDocFileSelect" data-ev>
       <div id="doc-file-preview" style="display:none;margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:12px">
@@ -1840,7 +1842,7 @@
           <span id="doc-file-icon" style="font-size:1.6rem"></span>
           <div style="flex:1;min-width:0">
             <div id="doc-file-name" style="font-size:.78rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
-            <div id="doc-file-size" style="font-size:.64rem;color:var(--text-muted)"></div>
+            <div id="doc-file-size" style="font-size:0.728rem;color:var(--text-muted)"></div>
           </div>
           <button style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.8rem;padding:4px" data-act="clearDocFile">✕</button>
         </div>
@@ -1855,7 +1857,7 @@
 
 <!-- CSV IMPORT MODAL -->
 <div class="modal-overlay" id="import-overlay" data-act="closeImport" data-self>
-  <div class="modal" style="max-width:440px">
+  <div class="modal mw440">
     <div class="modal-title" id="import-title">📥 Importar do Chrome</div>
     <div id="import-preview"></div>
     <div class="modal-actions" style="margin-top:18px">
@@ -1867,7 +1869,7 @@
 
 <!-- CARD MODAL -->
 <div class="modal-overlay" id="card-overlay" data-act="closeCardModal" data-self>
-  <div class="modal" style="max-width:440px">
+  <div class="modal mw440">
     <div class="modal-title" id="card-modal-title">💳 Novo Cartão</div>
     <div class="form-group">
       <label id="card-bank-lbl">Banco / Emissor</label>
@@ -1897,16 +1899,16 @@
       </div>
     </div>
     <div class="form-group">
-      <label id="card-cvv-lbl">CVV <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">(opcional · encriptado)</span></label>
+      <label id="card-cvv-lbl">CVV <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:1px">(opcional · encriptado)</span></label>
       <div class="lock-input-wrap">
-        <input type="password" id="card-cvv" placeholder="•••" maxlength="4" inputmode="numeric" autocomplete="off" style="letter-spacing:6px">
+        <input type="password" id="card-cvv" placeholder="•••" maxlength="4" inputmode="numeric" autocomplete="off" style="letter-spacing:2.1px">
         <button class="toggle-pw" data-act="toggleField" data-arg="card-cvv"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </div>
     <div class="form-group">
-      <label id="card-pin-lbl">PIN <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">(encriptado)</span></label>
+      <label id="card-pin-lbl">PIN <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:1px">(encriptado)</span></label>
       <div class="lock-input-wrap">
-        <input type="password" id="card-pin" placeholder="••••" maxlength="8" autocomplete="off" style="letter-spacing:6px">
+        <input type="password" id="card-pin" placeholder="••••" maxlength="8" autocomplete="off" style="letter-spacing:2.1px">
         <button class="toggle-pw" data-act="toggleField" data-arg="card-pin">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -1918,7 +1920,7 @@
     </div>
     <div class="form-group">
       <label id="card-color-lbl">Cor do cartão</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap" id="card-color-swatches">
+      <div id="card-color-swatches" class="s-row8 s-wrap">
         <div class="card-color-swatch active" data-color="#1a237e" style="background:#1a237e" data-act="selectCardColor" data-arg="#1a237e"></div>
         <div class="card-color-swatch" data-color="#1b5e20" style="background:#1b5e20" data-act="selectCardColor" data-arg="#1b5e20"></div>
         <div class="card-color-swatch" data-color="#880e4f" style="background:#880e4f" data-act="selectCardColor" data-arg="#880e4f"></div>
@@ -1939,8 +1941,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv" style="position:fixed;top:-999px;left:-999px;opacity:0;width:1px;height:1px">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.12"></script>
-<script src="js/crypto.js?v=13.12"></script>
-<script src="app.js?v=13.12"></script>
+<script src="js/actions.js?v=13.13"></script>
+<script src="js/crypto.js?v=13.13"></script>
+<script src="app.js?v=13.13"></script>
 </body>
 </html>

@@ -61,7 +61,7 @@ function renderArchive(){
     const cards=aNotes.map(n=>`
       <div class="entry-card" style="opacity:.85">
         <div class="card-name">📝 ${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
-        ${n.body?`<div style="font-size:.62rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
+        ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
           <button class="card-btn danger" data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
@@ -404,7 +404,7 @@ function renderExportList(){
   const en=currentLang==='en';
   const items=vault.filter(e=>!e.archived).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   const el=document.getElementById('export-list');
-  if(!items.length){el.innerHTML=`<div style="font-size:.72rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No entries to export.':'Sem entradas para exportar.'}</div>`;return;}
+  if(!items.length){el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No entries to export.':'Sem entradas para exportar.'}</div>`;return;}
   el.innerHTML=items.map(e=>{
     const ci=vaultCatInfo(e.cat);
     const on=exportSelection.has(e.id);
@@ -412,7 +412,7 @@ function renderExportList(){
       <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
       <span style="flex-shrink:0">${ci.icon}</span>
       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name||'')}</span>
-      <span style="font-size:.6rem;color:var(--text-muted);white-space:nowrap">${esc(e.user||'')}</span>
+      <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap">${esc(e.user||'')}</span>
     </label>`;
   }).join('');
 }
@@ -483,15 +483,15 @@ function renderDedupeList(){
   const en=currentLang==='en';
   const groups=findDuplicateEntries();
   const el=document.getElementById('dedupe-list');
-  if(!groups.length){el.innerHTML=`<div style="font-size:.74rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No duplicates left ✓':'Sem duplicados ✓'}</div>`;return;}
+  if(!groups.length){el.innerHTML=`<div style="font-size:0.748rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No duplicates left ✓':'Sem duplicados ✓'}</div>`;return;}
   el.innerHTML=groups.map(g=>{
     const rows=g.entries.map((e,i)=>{
       const cat=vaultCatInfo(e.cat);
       const when=e.pwUpdated?new Date(e.pwUpdated).toLocaleDateString(en?'en-GB':'pt-PT'):'—';
       return `<div class="dedupe-entry">
         <div style="flex:1;min-width:0">
-          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:.6rem">· ${en?'keep':'manter'}</span>`:''}</div>
-          <div style="font-size:.62rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
+          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'keep':'manter'}</span>`:''}</div>
+          <div style="font-size:0.724rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
         </div>
         ${i>0?`<button class="snap-restore" style="border-color:var(--red);color:var(--red)" data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>`:''}
       </div>`;
@@ -573,7 +573,7 @@ function renderNotesList(){
   const el=document.getElementById('notes-list-items');el.innerHTML='';
   const titleEl=document.getElementById('notes-title');if(titleEl)titleEl.textContent=t('notesTitle');
   if(!notes.filter(n=>!n.archived).length){
-    el.innerHTML=`<div style="padding:14px;font-size:.62rem;color:var(--text-muted);text-align:center">${currentLang==='en'?'No notes yet':'Sem notas'}</div>`;
+    el.innerHTML=`<div style="padding:14px;font-size:0.724rem;color:var(--text-muted);text-align:center">${currentLang==='en'?'No notes yet':'Sem notas'}</div>`;
     hideNoteEditor();return;
   }
   notes.filter(n=>!n.archived).forEach(note=>{
@@ -725,16 +725,16 @@ function renderBankCards(){
       </div>
       <div class="bank-card-actions">
         ${card.pin?`<div style="display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:5px 10px;flex:1">
-          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)">PIN</span>
+          <span style="font-size:0.704rem;letter-spacing:0.8px;color:var(--text-muted)">PIN</span>
           <span class="pin-reveal" id="pin-${esc(card.id)}">${esc(card.pin)}</span>
-          <span style="font-size:.52rem;letter-spacing:2px;color:var(--text-muted)" id="pin-masked-${esc(card.id)}">••••</span>
+          <span style="font-size:0.704rem;letter-spacing:0.8px;color:var(--text-muted)" id="pin-masked-${esc(card.id)}">••••</span>
           <button class="card-btn" id="pin-btn-${esc(card.id)}" data-act="togglePin" data-arg="${esc(card.id)}" style="margin-left:auto">👁️</button>
         </div>`:''}
         <button class="card-btn" data-act="openCardModal" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ${t('btnEdit')}</button>
         <button class="card-btn" data-act="archiveCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>
         <button class="card-btn danger" data-act="deleteCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg> ${t('btnDel')}</button>
       </div>
-      ${card.notes?`<div style="font-size:.62rem;color:var(--text-muted);padding:8px 2px;line-height:1.5">${esc(card.notes)}</div>`:''}
+      ${card.notes?`<div style="font-size:0.724rem;color:var(--text-muted);padding:8px 2px;line-height:1.5">${esc(card.notes)}</div>`:''}
     </div>`;
   }).join('');
 }
