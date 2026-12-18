@@ -35,8 +35,8 @@ test('partilha: outro site não consegue pôr nada no cofre, e nada entra sem co
 
   // «Cancelar»: nada entra e a partilha é apagada
   const msg = await page.evaluate(async () => {
-    const real = window.confirm; let m = ''; window.confirm = t => { m = t; return false; };
-    try { await avShareImport(); } finally { window.confirm = real; }
+    const real = window.avConfirm; let m = ''; window.avConfirm = t => { m = t; return Promise.resolve(false); };
+    try { await avShareImport(); } finally { window.avConfirm = real; }
     return m;
   });
   expect(msg).toContain('Chegou uma partilha');

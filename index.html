@@ -16,12 +16,12 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.11">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.11' -->
+<meta name="app-version" content="13.12">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.12' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.11"></script>
-<link rel="stylesheet" href="styles.css?v=13.11">
-<link rel="stylesheet" href="skin.css?v=13.11">
+<script src="js/skin-boot.js?v=13.12"></script>
+<link rel="stylesheet" href="styles.css?v=13.12">
+<link rel="stylesheet" href="skin.css?v=13.12">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -329,17 +329,17 @@
         <div class="lock-how-card">
           <div style="font-size:1.8rem;margin-bottom:8px">🔐</div>
           <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t1">Encriptação Militar</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d1">Passwords, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.</div>
+          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d1">Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.</div>
         </div>
         <div class="lock-how-card">
           <div style="font-size:1.8rem;margin-bottom:8px">💾</div>
           <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t2">Ficheiro Local</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d2">Passwords, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.</div>
+          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d2">Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.</div>
         </div>
         <div class="lock-how-card">
           <div style="font-size:1.8rem;margin-bottom:8px">🌐</div>
           <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t3">Zero Servidores</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d3">O Aurora Vault é uma <strong>app local</strong> para guardar passwords, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.</div>
+          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d3">O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.</div>
         </div>
         <div class="lock-how-card">
           <div style="font-size:1.8rem;margin-bottom:8px">👁️</div>
@@ -349,7 +349,7 @@
         <div class="lock-how-card">
           <div style="font-size:1.8rem;margin-bottom:8px">📡</div>
           <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px" id="sec-t5">Funciona Offline</div>
-          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d5">Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas passwords, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.</div>
+          <div style="font-size:.64rem;color:var(--text-muted);line-height:1.7" id="sec-d5">Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.</div>
         </div>
         <div class="lock-how-card">
           <div style="font-size:1.8rem;margin-bottom:8px">🔑</div>
@@ -366,7 +366,7 @@
       <div class="login-modal-icon">✦</div>
       <div class="login-modal-title" id="l-sobre-title">Sobre o Aurora Vault</div>
       <div class="login-modal-body">
-        <p id="l-sobre-p1">O <strong>Aurora Vault</strong> é um cofre digital pessoal para guardares tudo o que é importante — passwords, documentos, notas, cartões e muito mais — encriptado e totalmente sob o teu controlo.</p>
+        <p id="l-sobre-p1">O <strong>Aurora Vault</strong> é um cofre digital pessoal para guardares tudo o que é importante — palavras-passe, documentos, notas, cartões e muito mais — encriptado e totalmente sob o teu controlo.</p>
         <p id="l-sobre-p2">Funciona <strong>sem internet</strong>, sem depender de nenhuma empresa ou servidor. Os teus dados são teus, ficam contigo, e ninguém mais lhes toca.</p>
         <p style="color:var(--accent-dim);font-size:.64rem;margin-top:20px;">Aurora Vault © 2026 · Made by Carlos Silva 🔒</p>
       </div>
@@ -382,13 +382,14 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong>Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.11</span>
+      <span>Aurora Vault © 2026 · v13.12</span>
     </div>
   </div>
 </div>
 
 <!-- MAIN APP -->
 <div id="app">
+<h1 class="sr-only">Aurora Vault</h1>
   <div id="presentation-banner">
     <div class="presentation-badge">🎭 <span id="pres-label">MODO DE APRESENTAÇÃO — dados fictícios</span></div>
     <button class="btn btn-ghost" id="pres-exit-btn" style="font-size:.65rem;padding:6px 14px" data-act="exitPresentationMode">✕ Sair</button>
@@ -398,7 +399,7 @@
     <div class="topbar-logo" role="button" tabindex="0" title="Painel" aria-label="Ir para o painel" data-act="switchTab" data-arg="dashboard" data-enter="switchTab">⬡ AURORA VAULT</div>
     <div class="search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="search-input" placeholder="Pesquisar em tudo..." autocomplete="off" spellcheck="false" style="width:100%" data-input="onSearchInput" data-esc="closeGlobalSearch">
+      <input type="search" id="search-input" placeholder="Pesquisar em tudo..." aria-label="Pesquisar em tudo" autocomplete="off" spellcheck="false" style="width:100%" data-input="onSearchInput" data-esc="closeGlobalSearch">
       <button id="search-clear" title="Limpar" style="display:none" data-act="closeGlobalSearch">✕</button>
     </div>
     <div class="topbar-actions">
@@ -434,6 +435,7 @@
   <div class="tabs">
     <button class="tab-btn active" id="grp-btn-dashboard" data-act="switchGroup" data-arg="dashboard">📊 <span id="grp-dash-txt">Dashboard</span></button>
     <button class="tab-btn" id="grp-btn-cofre" data-act="switchGroup" data-arg="cofre">🔐 <span id="grp-cofre-txt">Cofre</span></button>
+    <button class="tab-btn" id="nav-2fa-btn" data-act="switchTab" data-arg="totp">🔢 <span id="nav-2fa-txt">2FA</span></button>
     <button class="tab-btn" id="grp-btn-cards" data-act="switchGroup" data-arg="cards">💳 <span id="grp-cards-txt">Cartões</span></button>
     <button class="tab-btn" id="grp-btn-docs" data-act="switchGroup" data-arg="docs">📁 <span id="grp-docs-txt">Documentos</span></button>
     <button class="tab-btn" id="grp-btn-bens" data-act="switchGroup" data-arg="bens">🏠 <span id="grp-bens-txt">Bens</span></button>
@@ -461,6 +463,8 @@
   <!-- DASHBOARD -->
   <div id="tab-dashboard" class="active">
     <div class="dashboard">
+      <!-- v13.12: acesso rápido — procurar e as contas favoritas, logo ao abrir o cofre -->
+      <div id="dash-quick" class="dash-quick"></div>
       <!-- SAUDAÇÃO -->
       <div id="dash-greeting" class="dash-greeting"></div>
 
@@ -515,7 +519,7 @@
 
         <div class="dcard" id="dcard-oldest">
           <button class="dcard-head" data-act="toggleDashCard" data-arg="oldest">
-            <span class="dcard-head-left"><span class="dcard-icon">⏳</span><span class="dcard-title" id="dcard-oldest-title">Passwords mais antigas</span></span>
+            <span class="dcard-head-left"><span class="dcard-icon">⏳</span><span class="dcard-title" id="dcard-oldest-title">Palavras-passe mais antigas</span></span>
             <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
           </button>
           <div class="dcard-body" id="dcard-oldest-body"><div id="dash-oldest-list" style="display:flex;flex-direction:column;gap:6px"></div></div>
@@ -542,7 +546,7 @@
         <div id="sidebar-tags"></div>
       </div>
       <div class="content">
-        <!-- v13.11: procurar no cofre, sempre à mão (antes só no ícone do canto) -->
+        <!-- v13.12: procurar no cofre, sempre à mão (antes só no ícone do canto) -->
         <div class="vault-find">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="search" id="vault-find" placeholder="Procurar no cofre" aria-label="Procurar no cofre" autocomplete="off" spellcheck="false" data-input="renderCards" data-esc="vaultFindClear">
@@ -550,7 +554,7 @@
         <!-- BARRA DE SEGURANÇA DO COFRE (score + números + fugas) -->
         <div id="vault-securebar" class="vault-securebar"></div>
         <div class="content-header">
-          <div class="content-title" id="content-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Todas as Entradas</div>
+          <div class="content-title" role="heading" aria-level="2" id="content-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Todas as Entradas</div>
           <div class="header-controls">
             <button class="btn btn-gold" data-act="openModal" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px;white-space:nowrap;flex-shrink:0">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -603,7 +607,7 @@
   <!-- INFO PESSOAL -->
   <div id="tab-info">
     <div class="content-header">
-      <div class="content-title" id="info-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Informação Pessoal</div>
+      <div class="content-title" role="heading" aria-level="2" id="info-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Informação Pessoal</div>
       <div class="header-controls">
         <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px;white-space:nowrap;flex-shrink:0" data-act="addPerson">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -619,7 +623,7 @@
   <div id="tab-cards">
     <div class="content" style="width:100%;overflow-y:auto">
       <div class="content-header" style="margin-bottom:4px">
-        <div class="content-title" id="cards-title">Cartões Bancários</div>
+        <div class="content-title" role="heading" aria-level="2" id="cards-title">Cartões Bancários</div>
         <button class="topbar-actions" style="font-family:var(--f-body);font-size:.56rem;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;border-radius:2px;border:1px solid var(--accent-dim);background:transparent;color:var(--accent-ink);cursor:pointer;" data-act="openCardModal">＋ <span id="cards-add-txt">Adicionar cartão</span></button>
       </div>
       <div id="cards-grid-area" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:16px"></div>
@@ -629,7 +633,7 @@
   <!-- STORE CARDS -->
   <div id="tab-store">
     <div class="content-header">
-      <div class="content-title" id="store-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Cartões de Loja</div>
+      <div class="content-title" role="heading" aria-level="2" id="store-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">Cartões de Loja</div>
       <div class="header-controls">
         <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px;white-space:nowrap;flex-shrink:0" data-act="openStoreModal">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -646,7 +650,7 @@
     <div class="archive-layout">
       <div class="content" style="width:100%">
         <div class="content-header">
-          <div class="content-title" id="archive-title">Arquivo</div>
+          <div class="content-title" role="heading" aria-level="2" id="archive-title">Arquivo</div>
         </div>
         <div class="cards-grid" id="archive-grid"></div>
       </div>
@@ -657,7 +661,7 @@
   <div id="tab-docs">
     <div class="content" style="width:100%;overflow-y:auto">
       <div class="content-header">
-        <div class="content-title" id="docs-title">Documentos</div>
+        <div class="content-title" role="heading" aria-level="2" id="docs-title">Documentos</div>
         <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
         <button id="docs-newfolder-btn" style="font-family:var(--f-body);font-size:.62rem;letter-spacing:1px;padding:9px 13px;border-radius:2px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;white-space:nowrap;transition:all .15s" data-act="openFolderModal" data-hoverline>📁+ <span id="docs-newfolder-txt">Nova pasta</span></button>
         <select class="sort-select" id="doc-sort" data-change="setDocSort" data-value aria-label="Ordenar"></select>
@@ -687,7 +691,7 @@
   <div id="tab-totp">
     <div class="content" style="width:100%;overflow-y:auto">
       <div class="content-header">
-        <div class="content-title" id="totp-title">Autenticador 2FA</div>
+        <div class="content-title" role="heading" aria-level="2" id="totp-title">Autenticador 2FA</div>
         <button class="btn btn-gold" id="totp-add-btn" style="flex:0 0 auto;padding:8px 16px;font-size:.6rem;white-space:nowrap" data-act="openTotpModal">+ Adicionar 2FA</button>
         <button class="btn btn-ghost" id="totp-shield-btn" style="flex:0 0 auto;padding:8px 14px;font-size:.6rem;white-space:nowrap" data-act="open2faManager">🛡️ <span id="totp-shield-txt">Proteção</span></button>
         <button class="btn btn-ghost" id="totp-ga-btn" data-act="avGaOpen">📲 <span id="totp-ga-txt">Importar do Google</span></button>
@@ -697,7 +701,7 @@
         <div class="t2-lock">
           <div style="font-size:2.6rem;line-height:1">🔒</div>
           <div class="t2-lock-title" id="t2-lock-title">Cofre 2FA protegido</div>
-          <div class="t2-lock-sub" id="t2-lock-sub">Os teus códigos estão encriptados com uma chave separada da chave mestra.</div>
+          <div class="t2-lock-sub" id="t2-lock-sub">Os teus códigos estão encriptados com uma chave separada da palavra-passe mestra.</div>
           <button class="btn btn-gold" id="t2-bio-btn" style="display:none;width:100%;max-width:300px;padding:14px;margin-top:18px" data-act="do2faBioUnlock">👆 <span id="t2-bio-txt">Abrir com biometria</span></button>
           <div id="t2-pin-wrap" style="display:none;margin-top:16px;width:100%;max-width:240px">
             <input type="password" id="t2-pin-input" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off"
@@ -728,7 +732,7 @@
   <!-- RECICLAGEM -->
   <div id="tab-warranty">
     <div class="content-header">
-      <div class="content-title" id="warranty-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🧾 Garantias</div>
+      <div class="content-title" role="heading" aria-level="2" id="warranty-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🧾 Garantias</div>
       <div class="header-controls">
         <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="warranty">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -742,7 +746,7 @@
 
   <div id="tab-license">
     <div class="content-header">
-      <div class="content-title" id="license-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🔑 Licenças de Software</div>
+      <div class="content-title" role="heading" aria-level="2" id="license-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🔑 Licenças de Software</div>
       <div class="header-controls">
         <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="license">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -756,7 +760,7 @@
 
   <div id="tab-vehicle">
     <div class="content-header">
-      <div class="content-title" id="vehicle-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🚗 Veículos</div>
+      <div class="content-title" role="heading" aria-level="2" id="vehicle-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🚗 Veículos</div>
       <div class="header-controls">
         <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="vehicle">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -770,7 +774,7 @@
 
   <div id="tab-dates">
     <div class="content-header">
-      <div class="content-title" id="dates-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🎂 Datas Importantes</div>
+      <div class="content-title" role="heading" aria-level="2" id="dates-tab-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">🎂 Datas Importantes</div>
       <div class="header-controls">
         <button class="btn btn-gold" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:.56rem;letter-spacing:2px" data-act="openAssetModal" data-arg="dates">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -785,7 +789,7 @@
   <div id="tab-trash">
     <div class="content" style="width:100%;overflow-y:auto">
       <div class="content-header">
-        <div class="content-title" id="trash-title">Reciclagem</div>
+        <div class="content-title" role="heading" aria-level="2" id="trash-title">Reciclagem</div>
         <button class="btn btn-ghost" id="trash-empty-btn" style="flex:0 0 auto;padding:8px 16px;font-size:.62rem;white-space:nowrap;display:none" data-act="emptyTrash">🗑️ Esvaziar tudo</button>
       </div>
       <div id="trash-info" style="font-size:.72rem;color:var(--text-muted);margin-top:6px"></div>
@@ -801,7 +805,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <span>Made by <strong style="color:var(--accent-ink)">Carlos Silva</strong></span>
       <span style="color:var(--text-muted)" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.11</span>
+      <span>Aurora Vault © 2026 · v13.12</span>
     </div>
   </div>
   </div>
@@ -809,44 +813,11 @@
 
 <!-- ENTRY MODAL -->
 <div class="modal-overlay" id="modal-overlay" data-act="closeModal" data-self>
-  <div class="modal">
-    <div class="modal-title" id="modal-title">Nova Entrada</div>
-    <div class="form-row">
-      <div class="form-group">
+  <div class="modal f-entry">
+    <div class="f-head"><div class="modal-title" id="modal-title">Nova Entrada</div><button type="button" class="f-x" id="f-x" data-act="closeModal" aria-label="Fechar">✕</button></div>
+    <div class="form-group">
         <label id="f-name-lbl">Nome / Serviço</label>
         <input type="text" id="f-name" placeholder="ex: Gmail">
-      </div>
-      <div class="form-group">
-        <label id="f-icon-lbl">Ícone</label>
-        <div style="display:flex;gap:6px;align-items:center">
-          <div id="f-icon-preview" style="font-size:1.6rem;cursor:pointer;padding:4px 8px;border:1px solid var(--border);border-radius:2px;min-width:44px;text-align:center" title="Escolher ícone" data-act="toggleEmojiPicker">⭐</div>
-          <button type="button" class="pw-gen-btn" id="f-icon-btn" data-act="toggleEmojiPicker">Escolher</button>
-        </div>
-        <div id="emoji-picker-wrap" style="display:none;margin-top:6px">
-          <div class="emoji-picker" id="emoji-picker"></div>
-        </div>
-      </div>
-    </div>
-    <div class="form-group">
-      <label id="f-cat-lbl">Categoria</label>
-      <select id="f-cat">
-          <option value="email">📧 Email</option>
-          <option value="banco">🏦 Banco</option>
-          <option value="jogo">🎮 Jogo</option>
-          <option value="social">💬 Social</option>
-          <option value="trabalho">💼 Trabalho</option>
-          <option value="outro">📁 Outro</option>
-        </select>
-    </div>
-    <div class="form-group">
-      <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.72rem;color:var(--text);text-transform:none;letter-spacing:0">
-        <input type="checkbox" id="f-wifi" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
-        <span id="f-wifi-lbl">📶 É uma rede WiFi (gera QR para partilhar)</span>
-      </label>
-    </div>
-    <div class="form-group">
-      <label id="f-folder-lbl">Pasta</label>
-      <select id="entry-folder"></select>
     </div>
     <div class="form-group">
       <label id="f-user-lbl">Utilizador / Email</label>
@@ -876,8 +847,41 @@
         <button class="pw-gen-btn" id="f-url-go" title="Abrir site" data-act="goToSite">🌐</button>
       </div>
     </div>
+    <details class="f-more" id="f-more">
+    <summary id="f-more-sum"><span id="f-more-sum-t">Mais opções</span> <small id="f-more-sum-s">ícone, categoria, pasta, etiquetas, anexos, notas, cor</small></summary>
     <div class="form-group">
-      <label id="f-tags-lbl">Tags <span style="font-size:.5rem;color:var(--text-muted);letter-spacing:1px">(Enter ou vírgula para adicionar)</span></label>
+      <label id="f-icon-lbl">Ícone</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <div id="f-icon-preview" style="font-size:1.6rem;cursor:pointer;padding:4px 8px;border:1px solid var(--border);border-radius:2px;min-width:44px;text-align:center" title="Escolher ícone" data-act="toggleEmojiPicker">⭐</div>
+        <button type="button" class="pw-gen-btn" id="f-icon-btn" data-act="toggleEmojiPicker">Escolher</button>
+      </div>
+      <div id="emoji-picker-wrap" style="display:none;margin-top:6px">
+        <div class="emoji-picker" id="emoji-picker"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label id="f-cat-lbl">Categoria</label>
+      <select id="f-cat">
+          <option value="email">📧 Email</option>
+          <option value="banco">🏦 Banco</option>
+          <option value="jogo">🎮 Jogo</option>
+          <option value="social">💬 Social</option>
+          <option value="trabalho">💼 Trabalho</option>
+          <option value="outro">📁 Outro</option>
+        </select>
+    </div>
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.72rem;color:var(--text);text-transform:none;letter-spacing:0">
+        <input type="checkbox" id="f-wifi" style="accent-color:var(--accent);flex-shrink:0">
+        <span id="f-wifi-lbl">📶 É uma rede WiFi (gera QR para partilhar)</span>
+      </label>
+    </div>
+    <div class="form-group">
+      <label id="f-folder-lbl">Pasta</label>
+      <select id="entry-folder"></select>
+    </div>
+    <div class="form-group">
+      <label id="f-tags-lbl">Etiquetas <span class="f-hint">(Enter ou vírgula para adicionar)</span></label>
       <div class="tags-wrap" data-focus="tag-input">
         <div id="tag-pills" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
         <input type="text" id="tag-input" class="tags-input" placeholder="+ tag" data-keydown="handleTagKey">
@@ -898,10 +902,11 @@
       <textarea id="f-notes" rows="2" placeholder="Informação adicional..."></textarea>
     </div>
     <div class="form-group">
-      <label id="f-flag-lbl">Etiqueta</label>
+      <label id="f-flag-lbl">Cor</label>
       <div class="flag-picker" id="f-flag-picker"></div>
     </div>
-    <div class="modal-actions">
+    </details>
+    <div class="modal-actions f-foot">
       <button class="btn btn-gold" id="modal-save-btn" data-act="saveEntry">Guardar</button>
       <button class="btn btn-ghost" id="modal-cancel-btn" data-act="closeModal">Cancelar</button>
     </div>
@@ -958,7 +963,7 @@
       </div>
     </div>
     <div class="form-group">
-      <label id="pwgen-result-lbl">Password Gerada</label>
+      <label id="pwgen-result-lbl">Palavra-passe gerada</label>
       <div style="display:flex;gap:7px">
         <input type="text" id="pwgen-result" readonly style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--accent-ink);font-family:var(--f-mono);font-size:.78rem;padding:9px 12px;border-radius:2px;outline:none;letter-spacing:1px">
         <button class="pw-gen-btn" style="padding:0 12px" data-act="updatePwGen">⟳</button>
@@ -969,7 +974,7 @@
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-gold" id="pwgen-use-btn" data-act="usePwGen">Usar esta password</button>
+      <button class="btn btn-gold" id="pwgen-use-btn" data-act="usePwGen">Usar esta palavra-passe</button>
       <button class="btn btn-ghost" id="pwgen-cancel-btn" data-act="closePwGen">Cancelar</button>
     </div>
   </div>
@@ -1108,7 +1113,7 @@
         <button class="timeout-btn" id="bg-300" data-act="avSetBgLock" data-args='[300]'>5 min</button>
         <button class="timeout-btn" id="bg--1" data-act="avSetBgLock" data-args='[-1]'>∞ Nunca</button>
       </div>
-      <div id="s-bglock-hint" style="font-size:.62rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Dá-te tempo para copiares uma password e colares noutra app. Depois disso, pede a impressão digital / PIN.</div>
+      <div id="s-bglock-hint" style="font-size:.62rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.</div>
       <div style="font-size:.72rem;color:var(--text);margin-bottom:8px"><span id="s-idlelock-lbl">Sem mexer na app, bloquear depois de:</span></div>
       <div class="timeout-btns">
         <button class="timeout-btn" id="to-1" data-act="setTimeout2" data-args='[1]'>1 min</button>
@@ -1118,12 +1123,12 @@
         <button class="timeout-btn" id="to-0" data-act="setTimeout2" data-args='[0]'>∞ Nunca</button>
       </div>
       <div class="av-set-row av-app-only" style="margin-top:14px"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe e só dura até o cofre bloquear.</small></div><div class="av-seg"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
-      <div class="av-set-row av-app-only" id="s-af-row"><div><b id="s-af-lbl">Preenchimento automático</b><small id="s-af-desc">As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere passwords fortes nas contas novas.</small><small id="s-af-state" class="av-af-state" hidden></small></div><div class="av-seg"><button id="s-af-on" data-act="avAfSet" data-args='[true]'>Ligado</button><button id="s-af-off" data-act="avAfSet" data-args='[false]'>Desligado</button></div></div>
+      <div class="av-set-row av-app-only" id="s-af-row"><div><b id="s-af-lbl">Preenchimento automático</b><small id="s-af-desc">As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas.</small><small id="s-af-state" class="av-af-state" hidden></small></div><div class="av-seg"><button id="s-af-on" data-act="avAfSet" data-args='[true]'>Ligado</button><button id="s-af-off" data-act="avAfSet" data-args='[false]'>Desligado</button></div></div>
       <div class="av-af-more av-app-only" id="s-af-more" hidden>
         <button class="btn btn-gold av-af-pick" id="s-af-pick" data-act="avAfPick" hidden>⚙️ <span id="s-af-pick-txt">Escolher o Aurora Vault no Android</span></button>
         <div class="av-set-row"><div><b id="s-afsave-lbl">Oferecer para guardar contas novas</b><small id="s-afsave-desc">Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar — um toque e ela entra no cofre.</small></div><div class="av-seg"><button id="s-afsave-on" data-act="avAfSaveSet" data-args='[true]'>Ligado</button><button id="s-afsave-off" data-act="avAfSaveSet" data-args='[false]'>Desligado</button></div></div>
         <small class="av-af-tip av-af-diag" id="s-af-diag"></small>
-        <small class="av-af-tip" id="s-af-chrome">Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a password na app.</small>
+        <small class="av-af-tip" id="s-af-chrome">Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a palavra-passe na app.</small>
       </div>
       <div class="av-set-row av-app-only"><div><b id="s-tile-lbl">Botão «Bloquear» nas definições rápidas</b><small id="s-tile-desc">Puxa a barra de cima e bloqueia o cofre num toque.</small></div><button class="btn btn-ghost av-set-btn" id="s-tile-add" data-act="avTileAdd">Adicionar</button></div>
     </div>
@@ -1190,7 +1195,7 @@
       <div class="av-set-row"><div><b id="s-ai-lbl">Testar a IA do telemóvel</b><small id="s-ai-desc">Vê se este telemóvel deixa o Aurora Vault usar a IA que corre dentro dele (Gemini Nano), sem internet. O teste faz uma pergunta fixa — nada do teu cofre é enviado.</small></div><button class="btn btn-ghost av-set-btn" id="s-ai-test" data-act="avAiTest">Testar</button></div>
       <div class="av-ai-out" id="s-ai-out" role="status" hidden></div>
       <div class="av-ai-btns"><button class="btn btn-gold av-set-btn" id="s-ai-dl" data-act="avAiDownload" hidden>Descarregar o modelo</button><button class="btn btn-ghost av-set-btn" id="s-ai-copy" data-act="avAiCopy" hidden>Copiar resultado</button></div>
-      <div class="av-set-row" id="s-ainano-row" hidden><div><b id="s-ainano-lbl">Aurora com IA do telemóvel</b><small id="s-ainano-desc">A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com passwords, emails ou números. A IA não consegue apagar nem alterar nada.</small></div><div class="av-seg"><button id="s-ainano-on" data-act="avNanoSet" data-args='[true]'>Ligado</button><button id="s-ainano-off" data-act="avNanoSet" data-args='[false]'>Desligado</button></div></div>
+      <div class="av-set-row" id="s-ainano-row" hidden><div><b id="s-ainano-lbl">Aurora com IA do telemóvel</b><small id="s-ainano-desc">A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com palavras-passe, emails ou números. A IA não consegue apagar nem alterar nada.</small></div><div class="av-seg"><button id="s-ainano-on" data-act="avNanoSet" data-args='[true]'>Ligado</button><button id="s-ainano-off" data-act="avNanoSet" data-args='[false]'>Desligado</button></div></div>
     </div>
 
     <div class="settings-section">
@@ -1264,9 +1269,9 @@
   <div class="modal" style="max-width:420px;text-align:center">
     <div class="modal-title" id="share-title" style="justify-content:center">🔗 Partilhar por QR</div>
     <div id="share-step-pw">
-      <div style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px" id="share-explain">Define uma password temporária. No outro dispositivo vais lê-la o QR e escrever esta password para importar a entrada.</div>
+      <div style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px" id="share-explain">Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever esta palavra-passe para importar a entrada.</div>
       <div class="form-group" style="text-align:left">
-        <label id="share-pw-lbl">Password temporária</label>
+        <label id="share-pw-lbl">Palavra-passe temporária</label>
         <input type="text" id="share-pw" placeholder="ex: K7RM-2QXP-9FHT" autocomplete="off" spellcheck="false">
       </div>
       <div class="modal-actions">
@@ -1279,7 +1284,7 @@
         <canvas id="share-canvas"></canvas>
       </div>
       <div id="share-entry-name" style="font-size:.85rem;color:var(--text);margin-top:14px;font-weight:600"></div>
-      <div id="share-hint" style="font-size:.68rem;color:var(--text-muted);margin-top:8px;line-height:1.7">No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a password temporária.</div>
+      <div id="share-hint" style="font-size:.68rem;color:var(--text-muted);margin-top:8px;line-height:1.7">No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a palavra-passe temporária.</div>
       <div class="modal-actions" style="margin-top:16px">
         <button class="btn btn-gold" id="share-done-btn" data-act="closeShareModal">Concluído</button>
       </div>
@@ -1291,9 +1296,9 @@
 <div class="modal-overlay" id="shimport-overlay" data-act="closeShareImport" data-self>
   <div class="modal" style="max-width:400px;text-align:center">
     <div class="modal-title" id="shimport-title" style="justify-content:center">📥 Importar entrada</div>
-    <div style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px" id="shimport-explain">QR lido! Escreve a password temporária definida no outro dispositivo.</div>
+    <div style="font-size:.72rem;color:var(--text-muted);line-height:1.7;margin-bottom:12px" id="shimport-explain">QR lido! Escreve a palavra-passe temporária definida no outro dispositivo.</div>
     <div class="form-group" style="text-align:left">
-      <label id="shimport-pw-lbl">Password temporária</label>
+      <label id="shimport-pw-lbl">Palavra-passe temporária</label>
       <input type="text" id="shimport-pw" autocomplete="off" spellcheck="false" data-enter="confirmShareImport">
     </div>
     <div id="shimport-err" style="font-size:.68rem;color:var(--red);min-height:16px;margin-top:4px"></div>
@@ -1734,7 +1739,7 @@
 <div class="modal-overlay" id="wifimgr-overlay" data-act="closeWifiManager" data-self>
   <div class="modal" style="max-width:460px">
     <div class="modal-title" id="wifimgr-title">📶 Redes WiFi</div>
-    <div id="wifimgr-intro" style="font-size:.68rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Guardadas à parte das tuas passwords. Clica numa rede para gerar o QR que as visitas leem com a câmara.</div>
+    <div id="wifimgr-intro" style="font-size:.68rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.</div>
     <div id="wifimgr-list" style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px"></div>
     <div style="border-top:1px solid var(--border);padding-top:14px">
       <div id="wifimgr-form-title" style="font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px">Adicionar rede</div>
@@ -1747,13 +1752,13 @@
         <input type="text" id="wf-ssid" placeholder="MEO-A1B2C3" autocomplete="off" spellcheck="false">
       </div>
       <div class="form-group" style="margin-bottom:9px">
-        <label id="wf-pw-lbl">Password da rede</label>
+        <label id="wf-pw-lbl">Palavra-passe da rede</label>
         <input type="text" id="wf-pw" autocomplete="off" spellcheck="false">
       </div>
       <div class="form-group" style="margin-bottom:12px">
         <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.72rem;color:var(--text);text-transform:none;letter-spacing:0">
           <input type="checkbox" id="wf-open" style="accent-color:var(--accent);width:16px;height:16px" data-disables="wf-pw">
-          <span id="wf-open-lbl">Rede aberta (sem password)</span>
+          <span id="wf-open-lbl">Rede aberta (sem palavra-passe)</span>
         </label>
       </div>
       <div style="display:flex;gap:8px">
@@ -1934,8 +1939,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv" style="position:fixed;top:-999px;left:-999px;opacity:0;width:1px;height:1px">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.11"></script>
-<script src="js/crypto.js?v=13.11"></script>
-<script src="app.js?v=13.11"></script>
+<script src="js/actions.js?v=13.12"></script>
+<script src="js/crypto.js?v=13.12"></script>
+<script src="app.js?v=13.12"></script>
 </body>
 </html>

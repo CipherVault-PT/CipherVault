@@ -79,7 +79,7 @@ test('mudar a palavra-passe mestra: as cópias locais deixam de abrir com a anti
     const ks = keySnap(); await pushSnapshot(mkContainer(ks, await encrypt(ks.key, vaultPayload())));
     document.getElementById('cp-current').value = 'test-pass-1';
     document.getElementById('cp-new').value = document.getElementById('cp-confirm').value = 'outra-pass-2';
-    window.confirm = () => false;
+    window.avConfirm = () => Promise.resolve(false);
     await changeMasterPw();
     await snapSerial(async () => {});
     const opens = async (pw, s) => { try { await decrypt(await deriveKey(pw, new Uint8Array(s.container.salt), containerIter(s.container)), s.container.payload); return true; } catch (e) { return false; } };
@@ -94,10 +94,10 @@ test('mudar a palavra-passe mestra: as cópias locais deixam de abrir com a anti
 test('Drive: versão antiga reposta é recusada se o utilizador cancelar; outro cofre não sincroniza', async ({ page }) => {
   const r = await page.evaluate(async () => {
     const out = {};
-    window.confirm = () => false;
-    out.older = driveOlderOk(Date.now() - 864e5, Date.now());       // um dia mais antiga: pergunta (e recusou)
-    out.skew = driveOlderOk(Date.now() - 60e3, Date.now());         // 1 minuto (relógios): sem perguntar
-    out.newer = driveOlderOk(Date.now(), Date.now() - 864e5);
+    window.avConfirm = () => Promise.resolve(false);
+    out.older = await driveOlderOk(Date.now() - 864e5, Date.now());       // um dia mais antiga: pergunta (e recusou)
+    out.skew = await driveOlderOk(Date.now() - 60e3, Date.now());         // 1 minuto (relógios): sem perguntar
+    out.newer = await driveOlderOk(Date.now(), Date.now() - 864e5);
     dCfg('vsalt', '1,2,3');
     let err = ''; try { await driveSafeUpload('{}', false); } catch (e) { err = e.message; }
     out.other = err;

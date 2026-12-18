@@ -64,7 +64,7 @@ test.describe('Aurora: desfazer, gastos, limpeza e sugestões', () => {
     await expect(page.locator('#aurora-msgs .aurora-msg').last()).toContainText('cartão CGD expirou');
     await click('Arquivar');
     await click('Apagar');
-    await expect(page.locator('#aurora-msgs .aurora-msg').last()).toContainText('passwords fracas ou repetidas');
+    await expect(page.locator('#aurora-msgs .aurora-msg').last()).toContainText('palavras-passe fracas ou repetidas');
     await click('Saltar');
     await expect(page.locator('#aurora-msgs .aurora-msg').last()).toContainText('resolvi 4 de 5');
     const r = await page.evaluate(() => ({ gmail: vault.filter(v => v.name === 'Gmail').length, loja: vault.some(v => v.id === 'x'), card: bankCards[0].archived, notes: notes.length }));
@@ -77,7 +77,7 @@ test.describe('Aurora: desfazer, gastos, limpeza e sugestões', () => {
   test('sugestões enquanto escreves, com os nomes do cofre', async ({ page }) => {
     const inp = page.locator('#aurora-input');
     await inp.pressSequentially('pass net');
-    await expect(page.locator('#aurora-sugg .a-sug').first()).toHaveText('password do Netflix');
+    await expect(page.locator('#aurora-sugg .a-sug').first()).toHaveText('palavra-passe do Netflix');
     await inp.fill(''); await inp.pressSequentially('gast');
     await expect(page.locator('#aurora-sugg')).toContainText('quanto gastei este mês no total');
     await inp.fill(''); await inp.pressSequentially('pass net');

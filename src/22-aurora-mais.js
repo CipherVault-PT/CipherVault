@@ -82,7 +82,7 @@ function aurCleanIssues(){
 }
 function aurCleanStart(){
   AURL.q=aurCleanIssues();AURL.i=0;AURL.fixed=0;
-  if(!AURL.q.length)return aurSay(aurL('✨ O teu cofre está arrumado — não encontrei duplicados, entradas sem password, cartões ou documentos expirados, notas vazias nem passwords fracas.','✨ Your vault is tidy — no duplicates, empty entries, expired cards or documents, empty notes or weak passwords.'));
+  if(!AURL.q.length)return aurSay(aurL('✨ O teu cofre está arrumado — não encontrei duplicados, entradas sem palavra-passe, cartões ou documentos expirados, notas vazias nem palavras-passe fracas.','✨ Your vault is tidy — no duplicates, empty entries, expired cards or documents, empty notes or weak passwords.'));
   aurSay(aurL('🧹 Encontrei <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'coisa':'coisas')+' para arrumar. Vamos uma a uma — podes saltar ou parar quando quiseres.','🧹 I found <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'thing':'things')+' to tidy. One at a time — skip or stop whenever you like.'));
   return aurCleanStep();
 }
@@ -96,8 +96,8 @@ function aurCleanStep(){
     case 'dup':{const G=it.G,keep=G.slice().sort((a,b)=>(b.pwUpdated||b.updatedAt||b.createdAt||0)-(a.pwUpdated||a.updatedAt||a.createdAt||0))[0];
       return aurSay(hd+aurL('<b>'+aurEsc(keep.name)+'</b> está repetida '+G.length+' vezes (mesmo utilizador). Fico com a mais recente e mando as outras para a reciclagem?','<b>'+aurEsc(keep.name)+'</b> appears '+G.length+' times (same username). Keep the newest and move the others to the trash?'),
         [{label:aurL('Sim, limpar','Yes, clean up'),fn:()=>{G.filter(e=>e!==keep).forEach(e=>{trash.unshift({type:'vault',data:e,deletedAt:Date.now()});vault=vault.filter(v=>v!==e);aurLog('delete',e.name,'🗑️');});return done(aurL('✓ Fiquei com uma só <b>'+aurEsc(keep.name)+'</b>.','✓ Kept a single <b>'+aurEsc(keep.name)+'</b>.'));}},skip,stop]);}
-    case 'nopw':{const v=it.v;return aurSay(hd+aurL('<b>'+aurEsc(v.name)+'</b> não tem password guardada.','<b>'+aurEsc(v.name)+'</b> has no password saved.'),
-        [{label:aurL('Gerar uma forte','Generate a strong one'),fn:()=>{v.pw=aurGenPw(20);v.pwUpdated=Date.now();return done(aurL('✓ Pus uma password forte em <b>'+aurEsc(v.name)+'</b> — muda-a também no site.','✓ Set a strong password on <b>'+aurEsc(v.name)+'</b> — change it on the site too.'));}},
+    case 'nopw':{const v=it.v;return aurSay(hd+aurL('<b>'+aurEsc(v.name)+'</b> não tem palavra-passe guardada.','<b>'+aurEsc(v.name)+'</b> has no password saved.'),
+        [{label:aurL('Gerar uma forte','Generate a strong one'),fn:()=>{v.pw=aurGenPw(20);v.pwUpdated=Date.now();return done(aurL('✓ Pus uma palavra-passe forte em <b>'+aurEsc(v.name)+'</b> — muda-a também no site.','✓ Set a strong password on <b>'+aurEsc(v.name)+'</b> — change it on the site too.'));}},
          {label:aurL('Apagar entrada','Delete entry'),fn:()=>{trash.unshift({type:'vault',data:v,deletedAt:Date.now()});vault=vault.filter(x=>x!==v);return done(aurL('🗑️ Apaguei <b>'+aurEsc(v.name)+'</b>.','🗑️ Deleted <b>'+aurEsc(v.name)+'</b>.'));}},skip,stop]);}
     case 'card':{const c=it.c;return aurSay(hd+aurL('O cartão <b>'+aurEsc(c.name||c.bank)+'</b> expirou ('+aurEsc(c.expiry)+').','The <b>'+aurEsc(c.name||c.bank)+'</b> card expired ('+aurEsc(c.expiry)+').'),
         [{label:aurL('Arquivar','Archive'),fn:()=>{c.archived=true;return done(aurL('📦 Arquivei o cartão <b>'+aurEsc(c.name||c.bank)+'</b>.','📦 Archived the <b>'+aurEsc(c.name||c.bank)+'</b> card.'));}},skip,stop]);}
@@ -107,7 +107,7 @@ function aurCleanStep(){
     case 'note':{const x=it.x;return aurSay(hd+aurL('Tens uma nota vazia.','You have an empty note.'),[{label:aurL('Apagar','Delete'),fn:()=>{trash.unshift({type:'note',data:x,deletedAt:Date.now()});notes=notes.filter(o=>o!==x);return done(aurL('🗑️ Apaguei a nota vazia.','🗑️ Deleted the empty note.'));}},skip,stop]);}
     case 'unread':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'documento que ainda não li':'documentos que ainda não li')+' — lendo-os consigo responder sobre eles e avisar-te de prazos.','You have <b>'+it.n+'</b> unread '+(it.n===1?'document':'documents')+' — once read I can answer about them and warn you of deadlines.'),
         [{label:aurL('Lê agora','Read now'),fn:()=>{aurQuick(aurL('lê os meus documentos','read my documents'));return aurCleanNext(true);}},skip,stop]);
-    case 'weak':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'password fraca ou repetida':'passwords fracas ou repetidas')+'. Queres revê-las agora, uma a uma?','You have <b>'+it.n+'</b> weak or reused '+(it.n===1?'password':'passwords')+'. Review them now, one by one?'),
+    case 'weak':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'palavra-passe fraca ou repetida':'palavras-passe fracas ou repetidas')+'. Queres revê-las agora, uma a uma?','You have <b>'+it.n+'</b> weak or reused '+(it.n===1?'password':'passwords')+'. Review them now, one by one?'),
         [{label:aurL('Rever agora','Review now'),fn:()=>{AURL.i++;AURL.fixed++;if(typeof avCleanupStart==='function')avCleanupStart();return true;}},skip,stop]);
   }
   return aurCleanNext(false);
@@ -127,19 +127,20 @@ function aurSugPool(){
   const P=aurSugPoolBuild();AUR_SUGP=Object.assign(aurDataStamp(),{key,P});return P;
 }
 function aurSugPoolBuild(){
-  const en=aurAppLang()==='en',P=[];const add=(t,w)=>P.push({t,n:aurNorm(t),w:w||1});
+  // «palavra-passe» também se encontra a escrever «pass» ou «password» (v13.12: o texto passou a «palavra-passe»)
+  const en=aurAppLang()==='en',P=[];const add=(t,w)=>{const n=aurNorm(t);P.push({t,n:/palavras?-passe/.test(n)?n+' password':n,w:w||1});};
   (en?['what expires this month','what needs my attention','how much did I spend this month','compare with last month','tidy up my vault','any weak passwords','generate a strong password','what have you learned','what didn\'t you understand','undo','unpaid bills','status overview','2fa codes','my tax number','my iban']
-    :['o que expira este mês','o que devo tratar','quanto gastei este mês no total','compara com o mês passado','arruma o meu cofre','tenho passwords fracas','gera uma password forte','o que aprendeste','o que não percebeste','desfaz','faturas por pagar','ponto de situação','códigos 2fa','qual o meu nif','qual o meu iban']).forEach(t=>add(t,2));
-  aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.name).slice(0,300).forEach(v=>{add((en?'password for ':'password do ')+v.name,3);add((en?'copy the password for ':'copia a password do ')+v.name);add((en?'username for ':'utilizador do ')+v.name);});
+    :['o que expira este mês','o que devo tratar','quanto gastei este mês no total','compara com o mês passado','arruma o meu cofre','tenho palavras-passe fracas','gera uma palavra-passe forte','o que aprendeste','o que não percebeste','desfaz','faturas por pagar','ponto de situação','códigos 2fa','qual o meu nif','qual o meu iban']).forEach(t=>add(t,2));
+  aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.name).slice(0,300).forEach(v=>{add((en?'password for ':'palavra-passe do ')+v.name,3);add((en?'copy the password for ':'copia a palavra-passe do ')+v.name);add((en?'username for ':'utilizador do ')+v.name);});
   if(!aurTotpLocked())aurA(typeof totp!=='undefined'?totp:[]).forEach(t=>{const nm=t.name||t.issuer;if(nm)add((en?'code for ':'código do ')+nm,3);});
   aurA(typeof bankCards!=='undefined'?bankCards:[]).filter(c=>!c.archived).forEach(c=>{const nm=c.name||c.bank;if(nm){add((en?'pin for card ':'pin do cartão ')+nm);add((en?'when does card ':'quando expira o cartão ')+nm+(en?' expire':''));}});
   aurA(typeof documents!=='undefined'?documents:[]).filter(d=>!d.archived&&(d.title||d.name)).slice(0,200).forEach(d=>{add((en?'open ':'abre o ')+(d.title||d.name));if(d.text&&d.text.length>260)add((en?'summarise ':'resume o ')+(d.title||d.name));if(d.expiry)add((en?'when does ':'quando expira o ')+(d.title||d.name)+(en?' expire':''),2);});
   aurA(typeof notes!=='undefined'?notes:[]).filter(x=>x.title).forEach(x=>add((en?'read the note ':'lê a nota ')+x.title));
-  aurA(typeof wifiNets!=='undefined'?wifiNets:[]).forEach(w=>add((en?'wifi password for ':'password do wifi ')+(w.name||w.ssid)));
+  aurA(typeof wifiNets!=='undefined'?wifiNets:[]).forEach(w=>add((en?'wifi password for ':'palavra-passe do wifi ')+(w.name||w.ssid)));
   aurA(typeof subscriptions!=='undefined'?subscriptions:[]).forEach(s=>add((en?'how much is ':'quanto pago de ')+s.name));
   return P;
 }
-function aurSugMatch(n,qw){const words=n.split(/\s+/);return qw.every(w=>words.some(x=>x.startsWith(w)));}
+function aurSugMatch(n,qw){const words=n.split(/[\s-]+/);return qw.every(w=>words.some(x=>x.startsWith(w)));}
 function aurSugQuery(q){return aurNorm(q).replace(/[^\w\s-]/g,' ').trim();}
 function aurSuggest(q){
   const qn=aurSugQuery(q);if(qn.length<2)return [];

@@ -13,7 +13,7 @@ const AUR_NANO_WEAK=new Set(['vague','find:near','find:none','suggest']);
 const AUR_NANO_UNSAFE=['ADD','CHANGE','DELETE','ARCHIVE','RESTORE','EMPTY','APPLY','ON','OFF','SCHEDULE','EXPORT','SYNC','SAVE'];
 // dom: domínios da Aurora compatíveis com a ação (se a frase tiver outro domínio, a Aurora é que sabe); sem dom: qualquer
 const AUR_NANO_ACTS={
-  VER_PASSWORD:{need:1,dom:['D_PW','D_EMAIL'],pt:i=>'password de '+i,en:i=>'password for '+i},
+  VER_PASSWORD:{need:1,dom:['D_PW','D_EMAIL'],pt:i=>'palavra-passe de '+i,en:i=>'password for '+i},
   CODIGO_2FA:{dom:['D_2FA','D_2FAW','D_PW'],pt:i=>i?'codigo 2fa do '+i:'codigos 2fa',en:i=>i?'2fa code for '+i:'2fa codes'},
   ABRIR:{need:1,pt:i=>'abre '+i,en:i=>'open '+i},
   PROCURAR:{need:1,pt:i=>'procura '+i,en:i=>'search '+i},
@@ -22,8 +22,8 @@ const AUR_NANO_ACTS={
   EXPIRA:{dom:['D_EXPIRY','D_DOC','D_CARD','D_BANK','D_SUBS','D_WARRANTY','D_LICENSE','D_VEHICLE','D_DATES','D_ASSETS','D_CAL'],pt:()=>'o que expira nos proximos 3 meses',en:()=>'what expires in the next 3 months'},
   // «resumo» logo a seguir a abrir um documento seria o resumo desse documento: aqui vai direto ao do cofre
   RESUMO:{dom:['D_SUMMARY'],pt:()=>'ponto de situação do cofre',en:()=>'vault status overview',run:()=>aurSummary()},
-  SEGURANCA:{dom:['D_SEC','D_AUDIT','D_PW','D_MASTER'],pt:()=>'tenho passwords fracas',en:()=>'any weak passwords'},
-  GERAR_PASSWORD:{dom:['D_PW'],pt:()=>'gera uma password forte',en:()=>'generate a strong password'},
+  SEGURANCA:{dom:['D_SEC','D_AUDIT','D_PW','D_MASTER'],pt:()=>'tenho palavras-passe fracas',en:()=>'any weak passwords'},
+  GERAR_PASSWORD:{dom:['D_PW'],pt:()=>'gera uma palavra-passe forte',en:()=>'generate a strong password'},
   CARTOES:{dom:['D_CARD','D_BANK','D_STORE'],pt:()=>'que cartoes tenho',en:()=>'what cards do i have'},
   DOCUMENTOS:{dom:['D_DOC'],pt:()=>'mostra os documentos',en:()=>'show my documents'},
   NOTAS:{dom:['D_NOTE'],pt:()=>'mostra as minhas notas',en:()=>'show my notes'},

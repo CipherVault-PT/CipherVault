@@ -220,7 +220,7 @@ async function check2faMismatch(){
     if(!hasDev)return;
     const en=currentLang==='en';
     setTimeout(()=>{
-      alert(en
+      avAlert(en
         ?'⚠️ This device remembers a protected 2FA vault, but the file you just opened has no protection.\n\nThis usually means the file is an older copy — the one you saved after enabling protection may be somewhere else (check your Downloads folder).\n\nNothing was deleted from this file.'
         :'⚠️ Este dispositivo tem memória de um cofre 2FA protegido, mas o ficheiro que acabaste de abrir não tem proteção nenhuma.\n\nNormalmente isto significa que este ficheiro é uma cópia mais antiga — o que gravaste depois de ativar a proteção pode estar noutro sítio (vê as Transferências).\n\nNada foi apagado deste ficheiro.');
     },900);
@@ -230,7 +230,7 @@ function checkVaultFormat(){
   if(!vaultReadOnly)return;
   const en=currentLang==='en';
   setTimeout(()=>{
-    alert(en
+    avAlert(en
       ?'⚠️ This vault was saved by a NEWER version of Aurora Vault.\n\nSaving from here would delete data this version does not understand. Saving is disabled until you update the app (reload the page twice).'
       :'⚠️ Este cofre foi gravado por uma versão MAIS RECENTE do Aurora Vault.\n\nGravar a partir daqui apagaria dados que esta versão não entende. A gravação fica bloqueada até atualizares a app (recarrega a página duas vezes).');
   },700);
@@ -290,7 +290,7 @@ async function render2faUnlockPanel(reset){
   document.getElementById('t2-lock-title').textContent=en?'2FA vault protected':'Cofre 2FA protegido';
   document.getElementById('t2-lock-sub').textContent=en
     ?'Your codes are encrypted with a key separate from the master password.'
-    :'Os teus códigos estão encriptados com uma chave separada da chave mestra.';
+    :'Os teus códigos estão encriptados com uma chave separada da palavra-passe mestra.';
   document.getElementById('t2-bio-txt').textContent=en?'Open with biometrics':'Abrir com biometria';
   document.getElementById('t2-rec-btn').textContent=en?'Open 2FA vault':'Abrir cofre 2FA';
   document.getElementById('t2-bio-btn').style.display=t2Mode==='bio'?'block':'none';
@@ -431,14 +431,14 @@ async function confirm2faSetup(){
   const err=document.getElementById('t2s-err');
   if(p1.length!==PIN_LEN){err.textContent=en?'The PIN must have 6 digits.':'O PIN tem de ter 6 dígitos.';return;}
   if(p1!==p2){err.textContent=en?'The PINs do not match.':'Os PINs não coincidem.';return;}
-  if(weakPin(p1)&&!confirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
+  if(weakPin(p1)&&!await avConfirm(en?'That PIN is very easy to guess. Use it anyway?':'Esse PIN é muito fácil de adivinhar. Usar mesmo assim?'))return;
   if(pinEnabledFlag()){
     const rec=await getPinRec();
     if(rec){
       try{
         const k=await pinKeyFrom(p1,arrToBytes(rec.salt));
         await unwrapSecret(k,rec);
-        if(!confirm(en?'That is the same PIN you use to open the app. Using a different one is safer. Continue anyway?':'Esse é o mesmo PIN que usas para abrir a app. Usar um diferente é mais seguro. Continuar mesmo assim?'))return;
+        if(!await avConfirm(en?'That is the same PIN you use to open the app. Using a different one is safer. Continue anyway?':'Esse é o mesmo PIN que usas para abrir a app. Usar um diferente é mais seguro. Continuar mesmo assim?'))return;
       }catch(e){}
     }
   }
@@ -455,7 +455,7 @@ async function confirm2faSetup(){
     t2SetupMode='new';
     close2faSetup();
     if(ok)toast(en?'PIN saved on this device ✓':'PIN guardado neste dispositivo ✓');
-    else alert(avIsApp()?(en?'The PIN could NOT be saved on this phone. Try again.':'O PIN NÃO ficou guardado neste telemóvel. Tenta outra vez.'):en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
+    else await avAlert(avIsApp()?(en?'The PIN could NOT be saved on this phone. Try again.':'O PIN NÃO ficou guardado neste telemóvel. Tenta outra vez.'):en?'The PIN could NOT be saved in this browser. Check that site data is not blocked.':'O PIN NÃO ficou guardado neste browser. Verifica se os dados do site não estão bloqueados.');
     return;
   }
   const code=await setup2faVault(p1);
@@ -528,7 +528,7 @@ async function render2faManager(){
   const S=[],A=[];
   const btn=(fn,label,danger)=>`<button class="btn ${danger?'btn-ghost':'btn-ghost'}" ${avActAttrs(fn)} style="width:100%;padding:12px;text-align:left;justify-content:flex-start${danger?';color:var(--red);border-color:var(--red)':''}">${label}</button>`;
   if(!isProt){
-    S.push(en?'The 2FA vault is <b>not protected</b> — codes are encrypted with the master password only.':'O cofre 2FA <b>não está protegido</b> — os códigos estão encriptados apenas com a chave mestra.');
+    S.push(en?'The 2FA vault is <b>not protected</b> — codes are encrypted with the master password only.':'O cofre 2FA <b>não está protegido</b> — os códigos estão encriptados apenas com a palavra-passe mestra.');
     A.push(btn('t2mgrSetup()','🛡️ '+(en?'Enable protection':'Ativar proteção')));
   }else if(!totpUnlocked){
     S.push(en?'🛡️ <b style="color:var(--accent-ink)">Protected</b> and closed.':'🛡️ <b style="color:var(--accent-ink)">Protegido</b> e fechado.');
@@ -553,7 +553,7 @@ async function regen2faRecovery(){
   const en=currentLang==='en';
   if(!session2faRaw||!totpUnlocked||!totpKey)return;
   if(vaultReadOnly){toast(en?'Update the app first — this vault cannot be saved here.':'Atualiza primeiro a app — este cofre não pode ser gravado aqui.');return;}
-  if(!confirm(en
+  if(!await avConfirm(en
     ?'A new recovery code and a new 2FA key will be created. The old code stops opening your 2FA codes (it only opens old copies of the vault, with the codes from that time).\n\nOn your other devices, open the 2FA vault once with the new code and set the PIN again.\n\nContinue?'
     :'Vão ser criados um código de recuperação novo e uma chave 2FA nova. O código antigo deixa de abrir os teus códigos 2FA (só abre cópias antigas do cofre, com os códigos dessa altura).\n\nNos outros dispositivos, abre o cofre 2FA uma vez com o código novo e define o PIN outra vez.\n\nContinuar?'))return;
   close2faManager();
@@ -586,7 +586,7 @@ function change2faPin(){
 async function toggle2faBio(){
   const en=currentLang==='en';
   if(await has2faBio()){
-    if(!confirm(en?'Remove biometric access to the 2FA vault on this device?':'Remover o acesso por biometria ao cofre 2FA neste dispositivo?'))return;
+    if(!await avConfirm(en?'Remove biometric access to the 2FA vault on this device?':'Remover o acesso por biometria ao cofre 2FA neste dispositivo?'))return;
     await bioRecDel('t2_bio');
     render2faManager();toast(en?'Biometrics removed.':'Biometria removida.');return;
   }
@@ -600,7 +600,7 @@ async function toggle2faBio(){
 async function disable2faProtection(){
   const en=currentLang==='en';
   if(!totpUnlocked)return;
-  if(!confirm(en?'The 2FA codes go back to being protected by the master password only. Continue?':'Os códigos 2FA voltam a ficar protegidos apenas pela chave mestra. Continuar?'))return;
+  if(!await avConfirm(en?'The 2FA codes go back to being protected by the master password only. Continue?':'Os códigos 2FA voltam a ficar protegidos apenas pela palavra-passe mestra. Continuar?'))return;
   await t2TrashRekey(totpKey,null);
   totpRecWrap=null;totpEnc=null;totpKey=null;session2faRaw=null;totpUnlocked=false;
   await clear2faDevice();

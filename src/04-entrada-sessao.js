@@ -174,10 +174,10 @@ function checkNewPwMatch(){
   const el=document.getElementById('new-pw-match');
   if(!p2){el.textContent='';return;}
   if(p1===p2){
-    el.textContent='✓ '+(currentLang==='en'?'Passwords match!':'Passwords iguais!');
+    el.textContent='✓ '+(currentLang==='en'?'Passwords match!':'Palavras-passe iguais!');
     el.style.color='var(--green)';
   }else{
-    el.textContent='✗ '+(currentLang==='en'?'Passwords do not match':'Passwords diferentes');
+    el.textContent='✗ '+(currentLang==='en'?'Passwords do not match':'Palavras-passe diferentes');
     el.style.color='var(--red)';
   }
 }
@@ -187,14 +187,14 @@ async function submitNewVault(){
   const p2=document.getElementById('new-pw2').value;
   // o ficheiro do cofre também vai para o Drive: uma palavra-passe curta descobre-se por tentativa e erro
   if(p1.length<8){setLockError(t('newMinChars'));return;}
-  if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As passwords não coincidem!');return;}
+  if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As palavras-passe não coincidem!');return;}
   // O cofre novo não pode herdar o destino de gravação do anterior (ficheiro memorizado, cópia no dispositivo, Drive)
   if(!FSA_OK||driveOn()){
     const en=currentLang==='en',msgs=[];
     let hasLocal=false;try{const l=await localVaultGet();hasLocal=!!(l&&l.json);}catch(e){}
     if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one will replace it here (export a copy of the old one first).':'Este dispositivo já guarda um cofre — o novo vai substituí-lo aqui (exporta antes uma cópia do antigo).');
     if(driveOn())msgs.push(en?'Google Drive sync will be turned off on this device, so the vault on Drive is not replaced.':'A sincronização com o Google Drive fica desligada neste dispositivo, para o cofre que está no Drive não ser substituído.');
-    if(msgs.length&&!confirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
+    if(msgs.length&&!await avConfirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
     if(driveOn()){dCfg('on',null);dCfg('vsalt',null);}
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;

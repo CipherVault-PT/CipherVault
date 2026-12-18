@@ -5,7 +5,7 @@ test.describe('v13.11 — design', () => {
   test('formulário com alterações: Esc/Cancelar perguntam; «Continuar a editar» mantém, «Descartar» fecha; Guardar não pergunta', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => openModal());
+    await page.evaluate(() => { window.__avAskManual = true; openModal(); });
     await page.locator('#modal-cancel-btn').click();                          // sem alterações: fecha logo
     await expect(page.locator('#modal-overlay')).not.toHaveClass(/open/);
     await expect(page.locator('#av-ask')).toHaveCount(0);

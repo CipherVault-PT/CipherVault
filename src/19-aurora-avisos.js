@@ -45,9 +45,9 @@ function aurInsights(all){
   // 5) passwords repetidas e fracas
   const map={};V.forEach(v=>{(map[v.pw]=map[v.pw]||[]).push(v);});
   const dup=Object.values(map).filter(g=>g.length>1),nd=dup.reduce((s,g)=>s+g.length,0);
-  if(nd)out.push({id:'dup:'+nd,sev:2,icon:'🔁',text:aurL('<b>'+nd+' contas</b> partilham a mesma password (','<b>'+nd+' accounts</b> share a password (')+dup[0].slice(0,3).map(v=>aurEsc(v.name)).join(', ')+(nd>3?'…':'')+')',chips:[{label:aurL('Corrigir','Fix'),fn:()=>aurQuick(aurL('quais passwords estão repetidas','which passwords are reused'))}]});
+  if(nd)out.push({id:'dup:'+nd,sev:2,icon:'🔁',text:aurL('<b>'+nd+' contas</b> partilham a mesma palavra-passe (','<b>'+nd+' accounts</b> share a password (')+dup[0].slice(0,3).map(v=>aurEsc(v.name)).join(', ')+(nd>3?'…':'')+')',chips:[{label:aurL('Corrigir','Fix'),fn:()=>aurQuick(aurL('quais palavras-passe estão repetidas','which passwords are reused'))}]});
   const weak=typeof getPwScore==='function'?V.filter(v=>getPwScore(v.pw)<2):[];
-  if(weak.length)out.push({id:'weak:'+weak.length,sev:1,icon:'⚠️',text:aurL('<b>'+weak.length+'</b> '+(weak.length===1?'password fraca':'passwords fracas'),'<b>'+weak.length+'</b> weak '+(weak.length===1?'password':'passwords')),chips:[{label:aurL('Ver','View'),fn:()=>aurQuick(aurL('tenho passwords fracas','any weak passwords'))}]});
+  if(weak.length)out.push({id:'weak:'+weak.length,sev:1,icon:'⚠️',text:aurL('<b>'+weak.length+'</b> '+(weak.length===1?'palavra-passe fraca':'palavras-passe fracas'),'<b>'+weak.length+'</b> weak '+(weak.length===1?'password':'passwords')),chips:[{label:aurL('Ver','View'),fn:()=>aurQuick(aurL('tenho palavras-passe fracas','any weak passwords'))}]});
   // 6) documentos por ler
   const unread=docs.filter(d=>d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));
   if(unread.length)out.push({id:'unread:'+unread.length,sev:1,icon:'📑',text:aurL('Tens <b>'+unread.length+'</b> '+(unread.length===1?'documento que ainda não li':'documentos que ainda não li'),'<b>'+unread.length+'</b> '+(unread.length===1?'document I haven’t read yet':'documents I haven’t read yet')),chips:[{label:aurL('Lê agora','Read now'),fn:()=>aurQuick(aurL('lê os meus documentos','read my documents'))}]});

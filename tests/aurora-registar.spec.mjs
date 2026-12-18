@@ -73,7 +73,7 @@ test.describe('Aurora regista com campos', () => {
   });
 
   test('sem campos, os pedidos de sempre continuam iguais', async ({ page }) => {
-    expect((await ask(page, 'cria uma password com 12 letras', false)).said.join(' ')).toMatch(/Password forte \(12 caracteres\)/);
+    expect((await ask(page, 'cria uma password com 12 letras', false)).said.join(' ')).toMatch(/Palavra-passe forte \(12 caracteres\)/);
     expect((await ask(page, 'nova nota', false)).said.join(' ')).toMatch(/Abri uma nota nova/);
     expect((await ask(page, 'guarda a password do Gmail', false)).said.join(' ')).toMatch(/Vou criar este acesso[\s\S]*Gmail/);
     await page.evaluate(() => aurNo());

@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.11';
+const APP_VERSION='13.12';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -56,15 +56,15 @@ const CATS={all:{icon:'◈'},email:{icon:'📧'},banco:{icon:'🏦'},jogo:{icon:
 // ══ TRANSLATIONS ══
 const T={
   pt:{
-    sub:'Cofre Digital Pessoal',sub2:'Passwords · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
+    sub:'Cofre Digital Pessoal',sub2:'Palavras-passe · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
     openVault:'📂 Abrir Cofre',newVault:'✦ Novo Cofre',
     firstUseInfo:'<strong>Primeiro uso?</strong> Escreve a palavra-passe que queres usar e toca em <strong>Criar cofre</strong>.<br>Já tens um cofre? Escreve a palavra-passe dele e toca em <strong>Carregar cofre</strong> para escolher o ficheiro <em>.vault</em>.',
     howToTitle:'📖 Como usar o Aurora Vault',
     howCards:[
       ['01','Cria o Cofre','Clica <strong>Novo Cofre</strong> e define a tua palavra-passe mestra — a única chave que precisas de decorar.'],
-      ['02','Guarda Tudo','Passwords, <strong>notas seguras</strong>, cartões bancários e <strong>documentos</strong> reais (PDF, imagens, Word...) — tudo num só sítio.'],
+      ['02','Guarda Tudo','Palavras-passe, <strong>notas seguras</strong>, cartões bancários e <strong>documentos</strong> reais (PDF, imagens, Word...) — tudo num só sítio.'],
       ['03','Autenticador 2FA','Lê o <strong>QR code</strong> dos sites com a câmara e a app gera os códigos de 6 dígitos — como o Google Authenticator.'],
-      ['04','Encontra Rápido','Pesquisa <strong>em tudo</strong> na barra do topo, marca favoritos e vê alertas de passwords fracas e documentos a expirar.'],
+      ['04','Encontra Rápido','Pesquisa <strong>em tudo</strong> na barra do topo, marca favoritos e vê alertas de palavras-passe fracas e documentos a expirar.'],
       ['05','Faz Teu','Cores totalmente personalizáveis, <strong>categorias próprias</strong>, QR do WiFi para visitas, PT/EN — e uma reciclagem de 30 dias.'],
       ['06','Guardar Ficheiro','<strong>Ctrl+S</strong> descarrega o <strong>.vault</strong> encriptado + um backup com data. Guarda na pen ou na cloud — só tu o abres.'],
     ],
@@ -75,30 +75,30 @@ const T={
     catAll:'Todas',catEmail:'Email',catBanco:'Banco',catJogo:'Jogo',catSocial:'Social',catTrabalho:'Trabalho',catOutro:'Outro',
     dashTotal:'Total',dashWeak:'Fracas',dashDups:'Repetidas',dashOld:'Antigas',dashFavs:'Favoritos',
     alertEmpty:'O teu cofre está vazio.',alertEmptySub:'Toca em «＋ Adicionar», em cima, para começar.',
-    alertWeak:'password(s) fraca(s) detetada(s).',alertCommon:'conta(s) com passwords muito comuns!',alertDups:'conta(s) com passwords repetidas.',alertOld:'password(s) com mais de 6 meses.',alertDupEntries:'entrada(s) duplicada(s).',
+    alertWeak:'palavra-passe(s) fraca(s) detetada(s).',alertCommon:'conta(s) com palavras-passe muito comuns!',alertDups:'conta(s) com palavras-passe repetidas.',alertOld:'palavra-passe(s) com mais de 6 meses.',alertDupEntries:'entrada(s) duplicada(s).',
     alertGood:'Tudo em ordem! O teu cofre está seguro.',alertGoodSub:'Continua assim.',
     scoreLabels:['Crítico','Fraco','Razoável','Bom','Excelente'],
     modalNew:'Nova Entrada',modalEdit:'Editar Entrada',
     fName:'Nome / Serviço',fNamePh:'ex: Gmail',fIcon:'Ícone',fIconBtn:'Escolher',fCat:'Categoria',fUser:'Utilizador / Email',fUserPh:'utilizador@exemplo.com',
     fPw:'Palavra-passe',fPwPh:'palavra-passe',fPwGen:'Gerar',fUrl:'URL',fUrlPh:'https://exemplo.com',
-    fTags:'Tags',fAttach:'Anexo (imagem)',fNotes:'Notas',fNotesPh:'Informação adicional...',
+    fTags:'Etiquetas',fAttach:'Anexo (imagem)',fNotes:'Notas',fNotesPh:'Informação adicional...',
     btnSave:'Guardar',btnCancel:'Cancelar',
     pwVeryWeak:'Muito fraca',pwWeak:'Fraca',pwMedium:'Média',pwGood:'Boa',pwStrong:'Forte',
-    dupWarn:'⚠️ Esta password já está a ser usada noutra conta!',
-    cardUser:'Utilizador',cardPw:'Password',cardUrl:'URL',cardNotes:'Notas',
+    dupWarn:'⚠️ Esta palavra-passe já está a ser usada noutra conta!',
+    cardUser:'Utilizador',cardPw:'Palavra-passe',cardUrl:'URL',cardNotes:'Notas',
     btnEdit:'Editar',btnDel:'Apagar',btnArchive:'Arquivar',btnRestore:'Restaurar',btnGoSite:'Ir para o site',btnRead:'Ver',
     globalSearchResults:'Resultados da pesquisa',globalSearchEmpty:'Nenhum resultado para',
     welcomeSteps:[
-      {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda passwords, documentos, notas, cartões bancários e muito mais.<br><br><strong>Encriptado, guardado no teu dispositivo, 100% teu.</strong>'},
-      {icon:'🔐',title:'O teu Cofre',text:'Guarda os teus <strong>utilizadores e passwords</strong> no separador <strong>Cofre</strong>.<br><br>Organiza por categorias e adiciona <strong>tags personalizadas</strong> para encontrar tudo rapidamente.'},
+      {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda palavras-passe, documentos, notas, cartões bancários e muito mais.<br><br><strong>Encriptado, guardado no teu dispositivo, 100% teu.</strong>'},
+      {icon:'🔐',title:'O teu Cofre',text:'Guarda os teus <strong>utilizadores e palavras-passe</strong> no separador <strong>Cofre</strong>.<br><br>Organiza por categorias e adiciona <strong>tags personalizadas</strong> para encontrar tudo rapidamente.'},
       {icon:'💳',title:'Cartões & Notas',text:'Guarda os teus <strong>cartões bancários com PIN</strong> no separador Cartões.<br><br>Usa as <strong>Notas seguras</strong> para PINs, IBANs, documentos ou qualquer texto encriptado.'},
       {icon:'💾',title:'Guarda sempre!',text:'Após cada alteração, clica em <strong>Guardar ficheiro</strong> na barra de topo.<br><br>Ficheiro <strong>ciphervault.vault</strong> encriptado com <strong>AES-256-GCM</strong>.<br><br>⚠️ <strong>Nunca percas a palavra-passe mestra</strong> — não há recuperação.'},
     ],
     wBtnStart:'Começar →',wBtnNext:'Seguinte →',wBtnPrev:'← Anterior',wBtnSkip:'Saltar',wBtnDone:'Entendido! 🎉',
     dragOverlay:'⬡ Largar para abrir cofre',
-    pwHistory:'Histórico de passwords',
+    pwHistory:'Histórico de palavras-passe',
     favAdd:'Marcar favorito',favRemove:'Remover favorito',
-    pwOld:'⏰ Password antiga (+6 meses)',pwRecent:'✓ Atualizada recentemente',
+    pwOld:'⏰ Palavra-passe antiga (+6 meses)',pwRecent:'✓ Atualizada recentemente',
     emptyState:'Nenhuma entrada encontrada',emptyArchive:'Arquivo vazio',
     notesTitle:'Notas',notesEmpty:'Seleciona ou cria uma nota',notesNew:'Nova Nota',
     noteTitlePh:'Título da nota...',noteBodyPh:'Escreve aqui...',
@@ -107,11 +107,11 @@ const T={
     settingsTitle:'⚙️ Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'🌙 Escuro',sLight:'☀️ Claro',sClose:'Fechar',
     cpTitle:'🔑 Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
     cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Alterar e Guardar',
-    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 8 caracteres (de preferência 12 ou mais)!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova password é igual à atual!',
-    pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Password Gerada',pwgenUse:'Usar esta password',
+    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 8 caracteres (de preferência 12 ou mais)!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
+    pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Importar do Chrome',importConfirm:'Importar tudo',
-    toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Password alterada! ✓',
+    toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Palavra-passe alterada! ✓',
     toastAdded:'Entrada adicionada!',toastUpdated:'Entrada atualizada!',toastDeleted:'Entrada apagada.',
     toastArchived:'Entrada arquivada.',toastRestored:'Entrada restaurada.',
     toastInstalled:'Aurora Vault instalado! ✓',toastNoteSaved:'Nota guardada! ✓',toastNoteDeleted:'Nota apagada.',
@@ -120,7 +120,7 @@ const T={
     
     lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 8 caracteres (de preferência 12 ou mais).',lockFirstRequired:'Insere a palavra-passe primeiro!',
     sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
-    userCopied:'Utilizador copiado!',pwCopied:'Password copiada!',
+    userCopied:'Utilizador copiado!',pwCopied:'Palavra-passe copiada!',
     pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
     toNever:'∞ Nunca',
     // CARDS
@@ -137,7 +137,7 @@ const T={
     cardExpired:'Cartão expirado!',cardExpiringSoon:'Cartão expira em breve',cardDaysLeft:'dias restantes',
     cardAdded:'Cartão adicionado!',cardUpdated:'Cartão atualizado!',cardDeleted:'Cartão apagado.',
     cardConfirmDelete:'Apagar este cartão?',cardEmpty:'Ainda não tens cartões.',
-    cardSave:'Guardar',cardRequired:'Indica o banco / emissor do cartão!',nameRequired:'O nome é obrigatório!',
+    cardSave:'Guardar',cardRequired:'Escreve o banco ou emissor do cartão.',nameRequired:'Escreve o nome do serviço (ex.: Gmail).',
     cardTypeLabels:{debito:'Débito',credito:'Crédito',prepago:'Pré-pago',outro:'Outro'},
   },
   en:{
@@ -222,7 +222,7 @@ const T={
     cardExpired:'Card expired!',cardExpiringSoon:'Card expiring soon',cardDaysLeft:'days left',
     cardAdded:'Card added!',cardUpdated:'Card updated!',cardDeleted:'Card deleted.',
     cardConfirmDelete:'Delete this card?',cardEmpty:'No cards yet.',
-    cardSave:'Save',cardRequired:'Enter the card bank / issuer!',nameRequired:'Name is required!',
+    cardSave:'Save',cardRequired:'Enter the card’s bank or issuer.',nameRequired:'Enter the service name (e.g. Gmail).',
     cardTypeLabels:{debito:'Debit',credito:'Credit',prepago:'Prepaid',outro:'Other'},
   }
 };

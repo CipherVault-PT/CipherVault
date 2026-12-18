@@ -42,12 +42,12 @@ test.describe('Dados fora do cofre', () => {
   for (const kind of ['CSV', 'PDF']) {
     test(`exportar ${kind} em texto simples pede aviso e a palavra-passe mestra`, async ({ page }) => {
       const run = `export${kind}`;
-      await page.evaluate(() => { window.__confirm = confirm; confirm = () => false; });
+      await page.evaluate(() => { window.__confirm = avConfirm; avConfirm = () => Promise.resolve(false); });
       await page.evaluate(fn => window[fn](), run);
       expect(await page.evaluate(() => window.__files.length)).toBe(0);
       expect(await page.locator('#av-auth.open').count()).toBe(0);
 
-      await page.evaluate(() => { confirm = window.__confirm; });
+      await page.evaluate(() => { avConfirm = window.__confirm; });
       await page.evaluate(fn => { window[fn](); }, run);
       const inp = page.locator('#av-auth-in');
       await inp.fill('errada');

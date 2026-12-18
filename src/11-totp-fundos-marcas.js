@@ -126,12 +126,12 @@ function saveTotp(){
   markUnsaved();
 }
 function deleteTotp(id){
-  if(!confirm(currentLang==='en'?'Move this 2FA code to the recycle bin?':'Mover este código 2FA para a reciclagem?'))return;
   const t2=totp.find(x=>x.id===id);
-  if(t2){logActivity('delete',t2.name,'🗑️');t2TrashPush(t2).then(()=>{markUnsaved();if(avCurTab==='trash')renderTrash();}).catch(()=>{});}
+  if(t2){logActivity('delete',t2.name,'🗑️');t2TrashPush(t2).then(()=>{markUnsaved();if(avCurTab==='trash')renderTrash();
+    const rec=trash.find(it=>it.type==='totp'&&it.data&&it.data.id===t2.id);
+    if(rec)avUndoSnack(currentLang==='en'?'2FA code moved to the recycle bin':'Código 2FA movido para a reciclagem',()=>avTrashUndo(rec));}).catch(()=>{});}
   totp=totp.filter(x=>x.id!==id);
   renderTotp();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movido para a reciclagem 🗑️');
   markUnsaved();
 }
 function fmtTotpCode(code,digits){
@@ -181,7 +181,7 @@ function renderTotp(){
       ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
       ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">🔑 ${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">📋 ${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
       <div class="totp-code-row">
-        <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" data-act="copyTotpCode" data-arg="${esc(t2.id)}" title="${currentLang==='en'?'Click to copy':'Clica para copiar'}">${fmtTotpCode(null,t2.digits)}</div>
+        <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" role="button" tabindex="0" data-act="copyTotpCode" data-enter="copyTotpCode" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Copy the code for ':'Copiar o código de '}${esc(t2.name)}" title="${currentLang==='en'?'Copy code':'Copiar código'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
           <circle cx="15" cy="15" r="12" fill="none" stroke="var(--border)" stroke-width="3"/>
           <circle class="totp-ring-fg" id="totp-ring-${esc(t2.id)}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
@@ -916,7 +916,7 @@ async function renderSnapshotList(){
 }
 async function clearSnapshotsConfirm(){
   const en=currentLang==='en';
-  if(!confirm(en?'Delete all saved snapshots? This cannot be undone.':'Apagar todas as cópias guardadas? Isto não pode ser desfeito.'))return;
+  if(!await avConfirm(en?'Delete all saved snapshots? This cannot be undone.':'Apagar todas as cópias guardadas? Isto não pode ser desfeito.'))return;
   await clearSnapshots();
   await renderSnapshotList();
   toast(en?'Snapshots deleted.':'Cópias apagadas.');
@@ -934,11 +934,11 @@ async function restoreSnapshot(idx){
     const key=await deriveKey(masterPwRaw,salt,containerIter(snap.container));
     data=await decrypt(key,snap.container.payload);
   }catch(e){
-    alert(en?'Could not open this snapshot with the current master password. It may be from before a password change.':'Não foi possível abrir esta cópia com a palavra-passe atual. Pode ser de antes de uma mudança de palavra-passe.');
+    await avAlert(en?'Could not open this snapshot with the current master password. It may be from before a password change.':'Não foi possível abrir esta cópia com a palavra-passe atual. Pode ser de antes de uma mudança de palavra-passe.');
     return;
   }
   const when=new Date(snap.at).toLocaleString(en?'en-GB':'pt-PT');
-  if(!confirm(en
+  if(!await avConfirm(en
     ?`Restore the vault to the snapshot from ${when}?\n\nYour current state will be replaced (but a fresh snapshot is kept, so this is reversible).`
     :`Restaurar o cofre para a cópia de ${when}?\n\nO estado atual será substituído (mas fica guardada uma cópia nova, por isso é reversível).`))return;
   // Guardar primeiro o estado atual, para o restauro ser reversível
@@ -974,9 +974,9 @@ function renderBreachTip(){
   const tip=document.getElementById('breach-tip');
   if(tip)tip.innerHTML=en
     ? `<b>Is this safe?</b> Yes — your password never leaves your device.<br><br>The app turns it into a one-way fingerprint and sends only the <b>first 5 characters</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">Your password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Full hash:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>What is <b style="color:var(--accent-ink)">SENT</b>:&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← only this</span><br>What <b style="color:var(--green)">STAYS</b>:&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← never sent</span></span>Those 5 characters match <b>hundreds</b> of different passwords, so no one can tell which is yours — and a fingerprint can't be turned back into a password. Same method used by 1Password and Firefox.`
-    : `<b>Isto é seguro?</b> Sim — a tua password nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de passwords diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a password. É o mesmo método do 1Password e do Firefox.`;
+    : `<b>Isto é seguro?</b> Sim — a tua palavra-passe nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:.6rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua palavra-passe:&nbsp;&nbsp;<b style="color:var(--text)">palavra-passe</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de palavras-passe diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a palavra-passe. É o mesmo método do 1Password e do Firefox.`;
   const bt=document.getElementById('breach-btn-txt');
-  if(bt)bt.textContent=en?'Check for password breaches':'Verificar fugas de passwords';
+  if(bt)bt.textContent=en?'Check for password breaches':'Verificar fugas de palavras-passe';
 }
 async function checkBreaches(){
   const en=currentLang==='en';
@@ -988,7 +988,7 @@ async function checkBreaches(){
     return;
   }
   const active=vault.filter(e=>!e.archived&&e.pw);
-  if(!active.length){status.textContent=en?'No passwords to check.':'Sem passwords para verificar.';return;}
+  if(!active.length){status.textContent=en?'No passwords to check.':'Sem palavras-passe para verificar.';return;}
   btn.disabled=true;
   out.innerHTML='';
   const uniquePws=[...new Set(active.map(e=>e.pw))];
@@ -1020,12 +1020,12 @@ async function checkBreaches(){
   const okCount=active.length-breached.length-active.filter(e=>pwCount[e.pw]===-1).length;
   let html='';
   if(breached.length){
-    html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'password(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
+    html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
     html+=breached.map(b=>`<div class="breach-row pwned"><span style="font-size:1.1rem">🚨</span><div class="breach-row-body"><div class="breach-row-name">${esc(b.name)}</div><div class="breach-row-meta">${en?'seen in':'vista em'} ${b.count.toLocaleString(en?'en':'pt')} ${en?'breaches':'fugas'}</div></div></div>`).join('');
   }else if(failed<uniquePws.length){
-    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} passwords aparece em fugas conhecidas.`}</div>`;
+    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} palavras-passe aparece em fugas conhecidas.`}</div>`;
   }
-  if(failed>0)html+=`<div style="font-size:.68rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'password(s) não puderam ser verificadas (problema de ligação).'}</div>`;
+  if(failed>0)html+=`<div style="font-size:.68rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
   out.innerHTML=html;
   status.textContent=en?`Done · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`Concluído · ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`;
   btn.disabled=false;
@@ -1088,13 +1088,13 @@ function addCustomCat(){
   toast(currentLang==='en'?'Category created! ✓':'Categoria criada! ✓');
   markUnsaved();
 }
-function deleteCustomCat(key){
+async function deleteCustomCat(key){
   const cu=customCats.find(x=>x.key===key);if(!cu)return;
   const count=vault.filter(e=>e.cat===key).length;
   const msg=count
     ?(currentLang==='en'?`Delete "${cu.name}"? ${count} entries will move to 📁 Other.`:`Apagar "${cu.name}"? ${count} entradas passam para 📁 Outro.`)
     :(currentLang==='en'?`Delete category "${cu.name}"?`:`Apagar a categoria "${cu.name}"?`);
-  if(!confirm(msg))return;
+  if(!await avConfirm(msg))return;
   vault.forEach(e=>{if(e.cat===key)e.cat='outro';});
   if(currentCat===key)currentCat='all';
   customCats=customCats.filter(x=>x.key!==key);

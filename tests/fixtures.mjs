@@ -17,6 +17,15 @@ export const test = base.extend({
       // a disposição «Nova» (v12.4) tem testes próprios; os restantes usam a «Anterior» (cartões com os botões à vista)
       try { if (!localStorage.getItem('av_layout')) localStorage.setItem('av_layout', 'atual'); } catch (e) {}
     });
+    // as perguntas da app (avAsk, que substituem o confirm() do navegador) também são aceites, como os diálogos;
+    // um teste que quer responder ele próprio põe window.__avAskManual = true
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        if (window.__avAskManual) return;
+        const ok = document.querySelector('#av-ask.open #av-ask-ok');
+        if (ok && !ok.dataset.auto) { ok.dataset.auto = '1'; setTimeout(() => ok.click(), 0); }
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    });
     await page.addInitScript(() => {
       window.__csp = [];
       document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
