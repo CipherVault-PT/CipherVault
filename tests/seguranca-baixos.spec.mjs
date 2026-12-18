@@ -109,17 +109,17 @@ test('Drive: versão antiga reposta é recusada se o utilizador cancelar; outro 
   expect(r).toEqual({ older: false, skew: true, newer: true, other: 'other-vault', same: false });
 });
 
-test('avisos «já vistos»: o resumo guardado no navegador leva uma chave que vive dentro do cofre', async ({ page }) => {
+test('avisos «já vistos»: o resumo guardado no navegador leva uma chave tirada da chave do cofre', async ({ page }) => {
   const r = await page.evaluate(async () => {
     const hex = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), x => x.toString(16).padStart(2, '0')).join('');
     const samples = ['', 'abc', 'Cartão de Cidadão|2026-12-15', 'x'.repeat(55), 'y'.repeat(56), 'z'.repeat(64), '😀'.repeat(40)];
     const same = [];
     for (const s of samples) same.push(avSha256Hex(s) === await hex(s));
-    const k1 = avHashKey('soon|Cartão de Cidadão'), nk = payloadExtras.nk;
-    const saved = vaultPayload().nk === nk;
-    payloadExtras.nk = 'f'.repeat(32);
-    const k2 = avHashKey('soon|Cartão de Cidadão');
-    return { same, k1: /^k[0-9a-f]{20}$/.test(k1), nk: /^[0-9a-f]{32}$/.test(nk), saved, differs: k1 !== k2 };
+    const k1 = avHashKey('soon|Cartão de Cidadão'), unsaved = hasUnsaved;
+    const inPayload = 'nk' in vaultPayload();
+    const fnv = (() => { let h = 0x811c9dc5; const s = 'soon|Cartão de Cidadão'; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return 'h' + (h >>> 0).toString(36); })();
+    return { same, k1: /^k[0-9a-f]{20}$/.test(k1), notFnv: k1 !== fnv, stable: avHashKey('soon|Cartão de Cidadão') === k1, unsaved, inPayload };
   });
-  expect(r).toEqual({ same: [true, true, true, true, true, true, true], k1: true, nk: true, saved: true, differs: true });
+  // a chave vem da chave do cofre: não muda o cofre (nada por gravar) nem vai para o ficheiro
+  expect(r).toEqual({ same: [true, true, true, true, true, true, true], k1: true, notFnv: true, stable: true, unsaved: false, inPayload: false });
 });

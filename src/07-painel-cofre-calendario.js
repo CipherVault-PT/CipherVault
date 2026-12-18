@@ -1080,8 +1080,8 @@ function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}
 function avSafeColor(c,def){c=String(c==null?'':c).trim();return /^#[0-9a-f]{3,8}$/i.test(c)||/^(?:rgb|hsl)a?\([\d\s.,%+-]+\)$/i.test(c)?c:def;}
 // Guardar no navegador só um resumo (hash) de nomes: o localStorage fica fora do cofre encriptado e antes guardava
 // coisas como «soon:Cartão de Cidadão:15/12/2026» à vista de quem abrisse as ferramentas do browser.
-// v13.9: o resumo leva uma chave secreta que vive DENTRO do cofre (payloadExtras.nk) — sem ela não se consegue
-// confirmar nomes por tentativa (antes era um FNV de 32 bits sem chave, fácil de testar com uma lista de nomes).
+// v13.10: o resumo leva uma chave secreta tirada da chave do cofre — sem ela não se consegue confirmar nomes por
+// tentativa (antes era um FNV de 32 bits sem chave, fácil de testar com uma lista de nomes).
 function avSha256Hex(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
     0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
@@ -1099,17 +1099,19 @@ function avSha256Hex(str){
   }
   return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
 }
-let _avNkSaved=false;
+// Chave dos resumos: tirada da chave do cofre (SHA-256 da chave + rótulo). Não fica guardada em lado nenhum e não
+// muda o cofre (antes criava-se uma e o cofre ficava «por gravar» logo ao abrir). Muda com a palavra-passe: os avisos
+// já vistos voltam a aparecer uma vez.
+let _avNk={k:null,v:''};
 function avNotifKey(){
   try{
-    if(typeof masterKey==='undefined'||!masterKey||presentationMode||typeof payloadExtras!=='object'||!payloadExtras)return '';
-    let k=payloadExtras.nk;
-    if(typeof k!=='string'||!/^[0-9a-f]{32}$/.test(k)){
-      k=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-      payloadExtras.nk=k;
-      if(!_avNkSaved){_avNkSaved=true;setTimeout(()=>{try{if(masterKey)markUnsaved();}catch(e){}},0);}
-    }
-    return k;
+    if(typeof masterKey==='undefined'||!masterKey||presentationMode)return '';
+    if(_avNk.k===masterKey)return _avNk.v;
+    const raw=typeof KEY_RAW!=='undefined'?KEY_RAW.get(masterKey):null;
+    const mat=raw?Array.from(raw,x=>x.toString(16).padStart(2,'0')).join(''):(masterPwRaw||'')+'|'+String(Array.from(window._salt||[]));
+    if(!mat)return '';
+    _avNk={k:masterKey,v:avSha256Hex('aurora-vault/avisos-vistos/v1\u0000'+mat).slice(0,32)};
+    return _avNk.v;
   }catch(e){return '';}
 }
 function avHashKey(s){
