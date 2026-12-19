@@ -3,3 +3,15 @@ test-results/
 playwright-report/
 dist-android/
 android-shots/
+
+# Segredos: nunca no repositório. (Exceção intencional: android/keystore/release.p12, que vai cifrada com o
+# segredo ANDROID_KEYSTORE_PASSWORD do GitHub e nunca com a palavra-passe ao lado.)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
