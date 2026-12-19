@@ -2054,14 +2054,15 @@ html{touch-action:pan-x pan-y}
   /* definições: nada sai da largura do ecrã */
   .av-set-row{flex-wrap:wrap}.av-set-row>div:first-child{flex:1 1 100%;min-width:0}
   .av-seg{flex-wrap:wrap;max-width:100%}.av-seg button{flex:1 1 auto}
-  /* transições: o cabeçalho, as abas e os botões flutuantes ficam parados; só a página desliza */
+  /* transições: o cabeçalho, as abas, a barra de baixo e os botões flutuantes ficam parados; só a página desliza */
   .topbar{view-transition-name:av-top}
   #app>.tabs{view-transition-name:av-tabs}
   #av-fab-add{view-transition-name:av-fab}
   #aurora-fab{view-transition-name:av-aur}
+  #sk-bnav{view-transition-name:av-bnav}   /* v13.20: a barra de baixo dos estilos novos também fica parada */
 }
 ::view-transition-group(root){animation-duration:.28s}
-::view-transition-group(av-tabs),::view-transition-group(av-top),::view-transition-group(av-fab),::view-transition-group(av-aur){animation-duration:.22s}
+::view-transition-group(av-tabs),::view-transition-group(av-top),::view-transition-group(av-fab),::view-transition-group(av-aur),::view-transition-group(av-bnav){animation-duration:.22s}
 html.av-vt::view-transition-old(root),html.av-vt::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.33,.65,.25,1);animation-fill-mode:both}
 html.av-vt-parallax::view-transition-old(root){animation-name:avVtParOut}
 html.av-vt-parallax::view-transition-new(root){animation-name:avVtParIn}

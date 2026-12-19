@@ -20,6 +20,26 @@ test.describe('Navegação (v13.19)', () => {
     await expect(nav('totp')).not.toHaveAttribute('aria-current', 'page');
   });
 
+  test('deslizar entre áreas: só a página anda — a barra de baixo fica parada (v13.20)', async ({ page }, testInfo) => {
+    test.skip(!isMobile(testInfo), 'a barra de baixo é só do telemóvel');
+    await openApp(page);
+    await createVault(page);
+    test.skip(!(await page.evaluate(() => avVTok())), 'este browser não tem transições de página');
+    const r = await page.evaluate(async () => {
+      avVTRun(() => switchGroup('cofre'), 1, 'swipe');
+      await AV_G.vt.ready;
+      const anims = document.getAnimations().filter(a => a.effect && a.effect.pseudoElement)
+        .map(a => ({ el: a.effect.pseudoElement, tf: a.effect.getKeyframes().map(k => k.transform).filter(Boolean) }));
+      await AV_G.vt.finished;
+      return { anims, tab: avCurTab };
+    });
+    const grp = r.anims.find(a => a.el === '::view-transition-group(av-bnav)');
+    expect(grp, 'a barra tem a sua própria fotografia, fora da página').toBeTruthy();
+    expect(new Set(grp.tf).size, 'a barra não muda de sítio').toBe(1);
+    expect(r.anims.some(a => a.el === '::view-transition-new(root)' && a.tf.some(t => /translate/.test(t))), 'a página desliza').toBe(true);
+    expect(r.tab).toBe('vault');
+  });
+
   test('«Mais» só tem áreas: sem privacidade, bloquear, definições, calendário nem visita guiada', async ({ page }, testInfo) => {
     test.skip(!isMobile(testInfo), 'o «Mais» de baixo é só do telemóvel');
     await openApp(page);
