@@ -40,7 +40,7 @@ function avGaParse(raw){
     const td=new TextDecoder(),r={accs:[],size:1,index:0,id:0};
     for(const t of avPbRead(buf)){
       if(t.f===1&&t.b){const a={secret:'',name:'',issuer:'',algorithm:'SHA1',digits:6,type:'totp',counter:0};
-        for(const q of avPbRead(t.b)){if(q.f===1&&q.b)a.secret=avB32enc(q.b);else if(q.f===2&&q.b)a.name=td.decode(q.b);else if(q.f===3&&q.b)a.issuer=td.decode(q.b);
+        for(const q of avPbRead(t.b)){if(q.f===1&&q.b)a.secret=avB32enc(q.b);else if(q.f===2&&q.b)a.name=td.decode(q.b).slice(0,200);else if(q.f===3&&q.b)a.issuer=td.decode(q.b).slice(0,200);
           else if(q.f===4)a.algorithm=({1:'SHA1',2:'SHA256',3:'SHA512',4:'MD5'})[q.v]||'SHA1';else if(q.f===5)a.digits=q.v===2?8:6;else if(q.f===6)a.type=q.v===1?'hotp':'totp';else if(q.f===7)a.counter=q.v;}
         if(a.secret)r.accs.push(a);}
       else if(t.f===3)r.size=t.v||1;else if(t.f===4)r.index=t.v||0;else if(t.f===5)r.id=t.v||0;}
