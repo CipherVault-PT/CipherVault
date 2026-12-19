@@ -47,13 +47,15 @@ function selMove(){
   document.querySelectorAll('#move-list .move-opt[disabled]').forEach(b=>{b.disabled=false;b.dataset.act='confirmMoveDoc';});
 }
 avAllow('selToggleMode','selDelete','selArchive','selMove');
-if(typeof confirmMoveDoc==='function'){const cm0=confirmMoveDoc;confirmMoveDoc=function(folderId){
-  if(!AV_SEL.moving)return cm0.apply(this,arguments);
+// mover várias contas de uma vez: trata ela a escolha da pasta (o original move um documento)
+avHook('confirmMoveDoc','before',ctx=>{
+  if(!AV_SEL.moving)return;
+  ctx.skip=true;const folderId=ctx.args[0];
   const ids=new Set(AV_SEL.moving);AV_SEL.moving=null;
   vault.forEach(v=>{if(ids.has(v.id))v.folderId=folderId||null;});
   closeMoveModal();selToggleMode(false);rerenderScope('vault');markUnsaved();
-  toast((currentLang==='en'?'Moved to ':'Movidas para ')+scopePathLabel(folderId||null,'vault')+' ✓');};}
-if(typeof closeMoveModal==='function'){const cl0=closeMoveModal;closeMoveModal=function(){AV_SEL.moving=null;return cl0.apply(this,arguments);};}
+  toast((currentLang==='en'?'Moved to ':'Movidas para ')+scopePathLabel(folderId||null,'vault')+' ✓');});
+avHook('closeMoveModal','before',()=>{AV_SEL.moving=null;});
 (function(){
   // em modo de seleção, tocar numa conta marca-a (antes de qualquer outro botão da linha reagir)
   document.addEventListener('click',e=>{

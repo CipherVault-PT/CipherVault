@@ -194,7 +194,8 @@ function renderVaultSecureBar(){
   renderBreachTip();
   refreshBreachButton();
 }
-function renderDashboard(){
+function renderDashboard(){return avHooked('renderDashboard',renderDashboardCore,this,arguments);}   // v13.15: extensível por avHook('renderDashboard',…)
+function renderDashboardCore(){
   renderVaultSecureBar();
   updateWalletTiles();
   renderMonthlyReport();
@@ -427,7 +428,8 @@ function setView(view){
 
 // ══ CARDS (DRAG & DROP) ══
 let dragSrcId=null;
-function renderCards(){
+function renderCards(){return avHooked('renderCards',renderCardsCore,this,arguments);}   // v13.15: extensível por avHook('renderCards',…)
+function renderCardsCore(){
   renderVaultSecureBar();
   // v13.11: a caixa «Procurar no cofre» filtra a lista ali mesmo; sem acentos («financas» encontra «Finanças»)
   const vf=document.getElementById('vault-find');
@@ -751,7 +753,8 @@ function calTypeLabel(t){
   return (en?{renew:'Renewal',doc:'Document expiry',card:'Card expiry',holiday:'Holiday',warranty:'Warranty',license:'License',vehicle:'Vehicle',date:'Important date'}
             :{renew:'Renovação',doc:'Validade de documento',card:'Validade de cartão',holiday:'Feriado',warranty:'Garantia',license:'Licença',vehicle:'Veículo',date:'Data importante'})[t]||'';
 }
-function openCalendar(){
+function openCalendar(){return avHooked('openCalendar',openCalendarCore,this,arguments);}   // v13.15: extensível por avHook('openCalendar',…)
+function openCalendarCore(){
   const now=new Date();
   calYear=now.getFullYear();calMonth=now.getMonth();
   renderCalendar();renderUpcoming();

@@ -128,12 +128,11 @@ function aurNanoAsk(raw){
   },()=>{done();AUR_NANO.last={raw,err:'bridge'};return my===AUR_NANO.seq?plain():true;});
 }
 // a Aurora de sempre continua a ser aurCoreBase; com a opção ligada, a IA lê primeiro (fora as frases privadas)
-const aurCoreBase=aurCore;
-aurCore=function(raw){
-  if(AUR_NANO.depth)return aurCoreBase(raw);
+const aurCoreBase=aurCoreCore;
+avHook('aurCore','before',ctx=>{
+  if(AUR_NANO.depth)return;
+  const raw=ctx.args[0];ctx.nano=true;
   AUR_NANO.seq++;
-  if(aurNanoCan(raw)&&!aurNanoPrivate(raw)){aurNanoAsk(raw);return true;}
-  const r=aurCoreBase(raw);
-  if(AUR_NANO_WEAK.has(AUR.trace))aurNanoHint();
-  return r;
-};
+  if(aurNanoCan(raw)&&!aurNanoPrivate(raw)){aurNanoAsk(raw);ctx.skip=true;ctx.result=true;}
+});
+avHook('aurCore','after',ctx=>{if(ctx.nano&&AUR_NANO_WEAK.has(AUR.trace))aurNanoHint();});

@@ -96,8 +96,7 @@ function avScanFill(raw){
 }
 (function(){
   if(typeof openStoreModal!=='function')return;
-  const osm=openStoreModal;
-  openStoreModal=function(){const r=osm.apply(this,arguments);const b=document.getElementById('sc-scan-btn');if(b){b.style.display=('BarcodeDetector' in window)?'block':'none';b.textContent=avEn()?'📷 Scan with the camera':'📷 Ler com a câmara';}return r;};
+  avHook('openStoreModal','after',()=>{const b=document.getElementById('sc-scan-btn');if(b){b.style.display=('BarcodeDetector' in window)?'block':'none';b.textContent=avEn()?'📷 Scan with the camera':'📷 Ler com a câmara';}});
 })();
 
 /* ── ⑤ ler a validade de uma foto (OCR local, motor descarregado 1× e guardado offline) ──
@@ -164,8 +163,7 @@ async function avOcrDoc(){
 }
 (function(){
   if(typeof openDocModal!=='function')return;
-  const odm=openDocModal;
-  openDocModal=function(){const r=odm.apply(this,arguments);const b=document.getElementById('doc-ocr-btn'),s=document.getElementById('doc-ocr-status');if(b)b.textContent=avEn()?'🔍 Read the expiry from the photo':'🔍 Ler a validade da foto';if(s){s.style.display='none';s.textContent='';}return r;};
+  avHook('openDocModal','after',()=>{const b=document.getElementById('doc-ocr-btn'),s=document.getElementById('doc-ocr-status');if(b)b.textContent=avEn()?'🔍 Read the expiry from the photo':'🔍 Ler a validade da foto';if(s){s.style.display='none';s.textContent='';}});
 })();
 
 

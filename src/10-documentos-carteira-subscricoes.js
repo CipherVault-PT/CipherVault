@@ -33,7 +33,8 @@ function csvColumns(first){
 }
 function avUid(){const b=crypto.getRandomValues(new Uint8Array(6));return Date.now().toString(36)+'_'+Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
 document.addEventListener('DOMContentLoaded',()=>{document.getElementById('csv-input-app').addEventListener('change',importCSV);});
-function importCSV(e){
+function importCSV(){return avHooked('importCSV',importCSVCore,this,arguments);}   // v13.15: extensível por avHook('importCSV',…)
+function importCSVCore(e){
   const file=(e.target||document.getElementById('csv-input-app')).files[0];if(!file)return;
   const reader=new FileReader();
   reader.onload=ev=>{
@@ -229,7 +230,9 @@ function getDocCatLabel(cat){
 
 let currentDocFilter='all';
 
-function openDocModal(id=null){
+function openDocModal(){return avHooked('openDocModal',openDocModalCore,this,arguments);}   // v13.15: extensível por avHook('openDocModal',…)
+
+function openDocModalCore(id=null){
   editingDocId=id;pendingDocFile=null;
   const isEdit=!!id;
   document.getElementById('doc-modal-title').textContent=isEdit?
@@ -674,7 +677,8 @@ function barcodeSVG(text){
   }
   return `<svg viewBox="0 0 ${x} 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">${rects}</svg>`;
 }
-function renderStoreCards(){
+function renderStoreCards(){return avHooked('renderStoreCards',renderStoreCardsCore,this,arguments);}   // v13.15: extensível por avHook('renderStoreCards',…)
+function renderStoreCardsCore(){
   const en=currentLang==='en';
   const box=document.getElementById('store-content');
   if(!box)return;
@@ -703,7 +707,8 @@ function renderStoreCards(){
   }).join('')+`</div>`;
   box.innerHTML=html;
 }
-function openStoreModal(){
+function openStoreModal(){return avHooked('openStoreModal',openStoreModalCore,this,arguments);}   // v13.15: extensível por avHook('openStoreModal',…)
+function openStoreModalCore(){
   editingStoreId=null;
   const en=currentLang==='en';
   document.getElementById('store-modal-title').textContent=en?'Add store card':'Adicionar cartão';

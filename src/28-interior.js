@@ -12,7 +12,8 @@ function setLayout(l){
 }
 avAllow('setLayout','avnOpen','avnClose','avnPw','avnDo');
 // mudar de estilo com o cofre aberto (p. ex. para o Clássico) redesenha logo o Início e o Cofre na disposição certa
-if(typeof setSkin==='function'){const _avnSs=setSkin;setSkin=function(){const was=avnOn();const r=_avnSs.apply(this,arguments);try{if(was!==avnOn()){avnClose();if(typeof masterKey!=='undefined'&&masterKey)renderAll();}}catch(e){}return r;};}
+avHook('setSkin','before',ctx=>{ctx.avnWas=avnOn();});
+avHook('setSkin','after',ctx=>{if(ctx.avnWas!==avnOn()){avnClose();if(typeof masterKey!=='undefined'&&masterKey)renderAll();}});
 
 // a v12.4 guardava aqui as contas usadas recentemente; já não são usadas
 try{localStorage.removeItem('av_recent');}catch(e){}
@@ -43,7 +44,7 @@ function avnHome(){
   box2.innerHTML=`${ev.length?`<div class="avn-rail-h"><b>${en?'Expiring soon':'A expirar'}</b><button type="button" data-act="openCalendar">${en?'Calendar':'Calendário'}</button></div>
     ${ev.map(x=>`<button type="button" class="avn-exp" data-act="openCalendar"><span class="avn-days"><b>${day(x.date)}</b><span>${en?'DAYS':'DIAS'}</span></span><span class="avn-exp-t"><b>${esc(x.label)}</b><small>${fmt(x.date)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}`:''}`;
 }
-if(typeof renderDashboard==='function'){const _avnRd=renderDashboard;renderDashboard=function(){const r=_avnRd.apply(this,arguments);try{avnHome();}catch(e){console.warn('Início:',e);}return r;};}
+avHook('renderDashboard','after',()=>avnHome());
 
 // ── Cofre: tocar numa conta abre a folha com os detalhes e as ações ──
 document.addEventListener('click',e=>{
@@ -55,7 +56,7 @@ document.addEventListener('click',e=>{
 });
 // teclado: o nome de cada conta recebe foco e abre a folha com Enter ou espaço.
 // (era a linha inteira, mas a linha tem lá dentro o botão de copiar — um botão dentro de outro os leitores de ecrã não alcançam)
-if(typeof renderCards==='function'){const _avnRc=renderCards;renderCards=function(){const r=_avnRc.apply(this,arguments);try{if(avnOn()){const en=currentLang==='en';document.querySelectorAll('#cards-grid .entry-card .card-name').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(en?'Open ':'Abrir ')+n.textContent.trim());});}}catch(e){}return r;};}
+avHook('renderCards','after',()=>{if(avnOn()){const en=currentLang==='en';document.querySelectorAll('#cards-grid .entry-card .card-name').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(en?'Open ':'Abrir ')+n.textContent.trim());});}});
 document.addEventListener('keydown',e=>{
   if((e.key!=='Enter'&&e.key!==' ')||!avnOn()||!e.target.matches||!e.target.matches('#cards-grid .entry-card .card-name'))return;
   const card=e.target.closest('.entry-card');if(!card)return;

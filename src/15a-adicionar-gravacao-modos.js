@@ -107,7 +107,8 @@ function avApplyMode(){
   if(simple&&typeof groupOfTab==='function'&&['bens','archive'].includes(groupOfTab(avCurTab))&&typeof switchTab==='function')switchTab('dashboard');
 }
 function avSetMode(m){try{localStorage.setItem('av_mode',m==='simple'?'simple':'full');}catch(e){}avApplyMode();avRenderSettings();try{renderDashboard();}catch(e){}toast(m==='simple'?(avEn()?'Simple mode — only the essentials.':'Modo Simples — só o essencial.'):(avEn()?'Complete mode — every feature visible.':'Modo Completo — todas as funções à vista.'));}
-function avRenderSettings(){
+function avRenderSettings(){return avHooked('avRenderSettings',avRenderSettingsCore,this,arguments);}   // v13.15: extensível por avHook('avRenderSettings',…)
+function avRenderSettingsCore(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-use-title',en?'🧭 Usage':'🧭 Utilização');
   s('s-autosave-lbl',en?'Autosave':'Gravação automática');
@@ -193,9 +194,11 @@ async function avOnboardRender(){
   avHook('renderGreeting','after',()=>{avApplyMode();avOnboardRender();});
   avHook('setLang','after',()=>{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();});
   avHook('openSettings','after',()=>avRenderSettings());
-  if(typeof importCSV==='function'){const ic=importCSV;importCSV=function(){try{localStorage.setItem('av_imp_done','1');}catch(e){}return ic.apply(this,arguments);};}
+  avHook('importCSV','before',()=>{try{localStorage.setItem('av_imp_done','1');}catch(e){}});
   const fab=document.createElement('button');fab.id='av-fab-add';fab.type='button';fab.textContent='＋';fab.setAttribute('aria-label','Adicionar');let _lp=0,_lpDone=false;fab.addEventListener('pointerdown',()=>{_lpDone=false;clearTimeout(_lp);_lp=setTimeout(()=>{_lpDone=true;avAddMenu();try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}},550);});['pointerup','pointerleave','pointercancel'].forEach(ev=>fab.addEventListener(ev,()=>clearTimeout(_lp)));fab.onclick=e=>{if(_lpDone){_lpDone=false;e.stopPropagation();return;}avAddMain(e);};fab.oncontextmenu=e=>e.preventDefault();document.body.appendChild(fab);
-  setInterval(()=>{const on=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode&&document.getElementById('app')&&document.getElementById('app').classList.contains('visible');document.body.classList.toggle('av-app-on',!!on);},800);
+  // «app aberta» (mostra o botão +, ajusta margens): logo ao desbloquear/bloquear; a verificação periódica fica de reserva
+  const appOnSync=()=>{const on=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode&&document.getElementById('app')&&document.getElementById('app').classList.contains('visible');document.body.classList.toggle('av-app-on',!!on);};
+  setInterval(appOnSync,800);avHook('unlock','after',()=>{appOnSync();setTimeout(appOnSync,0);});avHook('lock','after',appOnSync);avHook('tab','after',appOnSync);
   avAddLabel();avRenderSaveState();avApplyMode();avRenderSettings();
 })();
 /* v13.11: no telemóvel o ＋ esconde-se ao deslizar para baixo (deixa ver e tocar no fim das linhas) e volta ao subir */

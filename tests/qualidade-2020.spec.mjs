@@ -107,3 +107,49 @@ test('a novidade do aspeto não tapa uma mensagem que já está à vista (fica p
   await page.evaluate(() => { document.getElementById('toast').classList.remove('show'); skIntro(); });
   await expect(page.locator('#toast')).toContainText('Safira & Platina');
 });
+
+test.describe('v13.15 — estrutura interna', () => {
+  test('nenhuma parte da app substitui funções de outra: as extensões são ganchos declarados', () => {
+    const src = read('app.js');
+    const declared = new Set([...src.matchAll(/^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(m => m[1]));
+    const reassigned = [...src.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?function\b/g)].map(m => m[1]).filter(n => declared.has(n));
+    expect(reassigned).toEqual([]);
+  });
+
+  test('ganchos: «antes» pode tratar a chamada, «depois» trocar o resultado, «no fim» corre mesmo com erro — pela ordem certa', async ({ page }) => {
+    await openApp(page);
+    const r = await page.evaluate(() => {
+      const log = [];
+      window.zzCore = function (x) { log.push('core:' + x); if (x === 'erro') throw new Error('x'); return x + '!'; };
+      window.zz = function () { return avHooked('zz', zzCore, this, arguments); };
+      avHook('zz', 'before', () => log.push('b1'));
+      avHook('zz', 'after', ctx => { log.push('a1'); });
+      avHook('zz', 'before', ctx => { log.push('b2'); if (ctx.args[0] === 'atalho') { ctx.skip = true; ctx.result = 'tratado'; } });
+      avHook('zz', 'after', ctx => { log.push('a2'); if (ctx.result === 'ok!') ctx.result = 'OK!'; });
+      avHook('zz', 'finally', () => log.push('fim'));
+      const out = [zz('ok'), log.splice(0).join(','), zz('atalho'), log.splice(0).join(',')];
+      try { zz('erro'); } catch (e) { out.push('erro'); }
+      out.push(log.splice(0).join(','));
+      return out;
+    });
+    expect(r).toEqual(['OK!', 'b2,b1,core:ok,a1,a2,fim', 'tratado', 'b2,a2,fim', 'erro', 'b2,b1,core:erro,fim']);
+  });
+
+  test('menos !important: só ficam os que fazem diferença ou protegem estados que o JavaScript controla', () => {
+    const n = SHEETS.reduce((s, f) => s + (noComments(read(f)).match(/!\s*important/g) || []).length, 0);
+    expect(n).toBeLessThanOrEqual(221);
+  });
+
+  test('envios para o Drive fazem fila: um de cada vez, pela ordem', async ({ page }) => {
+    await openApp(page);
+    const order = await page.evaluate(async () => {
+      const log = []; const real = driveUploadNow;
+      driveUploadNow = async j => { log.push('início ' + j); await new Promise(r => setTimeout(r, 40)); log.push('fim ' + j); return j; };
+      const lvg = window.localVaultGet; window.localVaultGet = async () => null;
+      await Promise.all([driveSafeUpload('A', false), driveSafeUpload('B', false)]);
+      driveUploadNow = real; window.localVaultGet = lvg;
+      return log;
+    });
+    expect(order).toEqual(['início A', 'fim A', 'início B', 'fim B']);
+  });
+});

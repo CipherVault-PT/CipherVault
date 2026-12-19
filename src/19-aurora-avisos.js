@@ -84,11 +84,10 @@ function auriBadge(){
     return h(raw);
   });
   // saudação: junta os avisos mais importantes
-  const g=aurGreet;
   // v13.13: a saudação diz quantos avisos há e deixa vê-los (antes repetia a lista que já está no Início e no aviso)
-  aurGreet=function(){g();try{const L=aurInsights();if(!L.length)return;
+  avHook('aurGreet','after',ctx=>{ctx.result=undefined;const L=aurInsights();if(!L.length)return;
     aurSay(aurL('📌 Tens <b>'+L.length+(L.length===1?' aviso':' avisos')+'</b> — estão também no Início.','📌 You have <b>'+L.length+(L.length===1?' alert':' alerts')+'</b> — they’re also on Home.'),
-      [{label:aurL(L.length===1?'Ver o aviso':'Ver os avisos',L.length===1?'See it':'See them'),fn:aurInsightsSay}]);}catch(e){}};
+      [{label:aurL(L.length===1?'Ver o aviso':'Ver os avisos',L.length===1?'See it':'See them'),fn:aurInsightsSay}]);});
   // manter o contador em dia
   avHook('renderAll','after',()=>auriBadge());
   // ao abrir o cofre: um aviso discreto se houver algo urgente (uma vez por dia)

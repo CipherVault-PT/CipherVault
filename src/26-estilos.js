@@ -20,7 +20,8 @@ function skEntryFor(choice){
 }
 
 /* ── Escolhas (Definições → Aspeto) ── */
-function setSkin(s){
+function setSkin(){return avHooked('setSkin',setSkinCore,this,arguments);}   // v13.15: extensível por avHook('setSkin',…)
+function setSkinCore(s){
   if(!SK_SKINS.includes(s)||s===avSkin())return skRenderSettings();
   skSet('av_skin',s);
   document.documentElement.setAttribute('data-skin',s);
@@ -305,8 +306,8 @@ document.addEventListener('input',e=>{
   document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')move(e);},{passive:true});
 })();
 // Atualiza o selo quando o modo de desbloqueio muda
-if(typeof applyUnlockMode==='function'){const _skAum=applyUnlockMode;applyUnlockMode=function(){const r=_skAum.apply(this,arguments);try{skTyped=0;skTypeFx();skSealState();}catch(e){}return r;};}
-if(typeof lockShowPwStep==='function'){const _skSps=lockShowPwStep;lockShowPwStep=function(){const r=_skSps.apply(this,arguments);try{skTyped=0;skTypeFx();skSealState();}catch(e){}return r;};}
+avHook('applyUnlockMode','after',()=>{skTyped=0;skTypeFx();skSealState();});
+avHook('lockShowPwStep','after',()=>{skTyped=0;skTypeFx();skSealState();});
 avHook('lock','after',()=>{if(typeof avNudgeClose==='function')avNudgeClose();skTyped=0;skArtBuild();}); // a sugestão aberta não fica por cima do ecrã de entrada
 // Uma vez por dispositivo, depois da atualização: onde se escolhe o aspeto (o Clássico continua lá)
 function skIntro(){

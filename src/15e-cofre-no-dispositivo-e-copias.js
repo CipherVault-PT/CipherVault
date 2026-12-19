@@ -64,14 +64,14 @@ async function avRenderDiag(){
   el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:3px 0"><span>'+r[0]+'</span><b style="color:var(--text);font-weight:500;text-align:right">'+r[1]+'</b></div>').join('')+(tip?'<div style="margin-top:8px;line-height:1.6">'+tip+'</div>':'');
 }
 (function(){
-  if(typeof switchSettingsTab==='function'){const sst=switchSettingsTab;switchSettingsTab=function(t){const r=sst.apply(this,arguments);if(t==='sobre')avRenderDiag();return r;};}
+  avHook('switchSettingsTab','after',ctx=>{if(ctx.args[0]==='sobre')avRenderDiag();});
   avHook('openSettings','after',()=>avRenderDiag());
   // lembrete de cópia quando o cofre só vive neste dispositivo e o Drive está desligado
-  if(typeof aurAlerts==='function'){const aa=aurAlerts;aurAlerts=function(){const out=aa.apply(this,arguments);try{
+  avHook('aurAlerts','after',ctx=>{const out=ctx.result;try{
     if(!FSA_OK&&!(typeof driveOn==='function'&&driveOn())&&Date.now()-(+localStorage.getItem('av_last_export')||0)>14*864e5){
       const k='devbk:'+new Date().toISOString().slice(0,10);const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
       if(off[avHashKey(k)]!==day)out.unshift({k,ic:'💾',html:avEn()?'Your vault only lives <b>on this device</b> — export a copy or connect Google Drive':'O teu cofre só está <b>neste dispositivo</b> — exporta uma cópia ou liga o Google Drive',run:()=>avExportVault()});
-    }}catch(e){}return out.slice(0,4);};}
+    }}catch(e){}ctx.result=out.slice(0,4);});
 })();
 
 

@@ -1,16 +1,7 @@
 /* ══ v9.85 — ENVIOS PARA O DRIVE EM FILA (um de cada vez) · SEMPRE A VERSÃO MAIS RECENTE ══
    Dois envios ao mesmo tempo (ex.: ao sair da app) podiam fazer uma versão antiga chegar por último ao Drive e
    à cópia local (que, nos browsers sem acesso a ficheiros, é o próprio cofre). */
-let _avDQ=Promise.resolve();
-(function(){
-  if(typeof driveSafeUpload!=='function')return;const inner=driveSafeUpload;
-  driveSafeUpload=function(json,interactive){
-    const run=async()=>{let j=json;
-      try{const l=await localVaultGet();if(l&&l.json&&l.json!==j){if(!l.pending&&typeof l.at==='number')return null;/* já enviada uma mais recente */ j=l.json;}}catch(e){}
-      return inner(j,interactive);};
-    const p=_avDQ.then(run,run);_avDQ=p.catch(()=>{});return p;
-  };
-})();
+/* (a fila de envios para o Drive está agora em driveSafeUpload, em 09-gravar-bens-drive.js) */
 /* limpa o animation:none deixado por um gesto cancelado, para a animação de entrada normal das abas funcionar */
 avHook('tab','before',()=>{if(!(typeof AV_SW!=='undefined'&&AV_SW.on))document.querySelectorAll('.av-sw-still').forEach(el=>el.classList.remove('av-sw-still'));document.querySelectorAll('[id^="tab-"]').forEach(el=>{if(el.style.animationName==='none'&&!(typeof AV_SW!=='undefined'&&AV_SW.on))el.style.animation='';});});
 

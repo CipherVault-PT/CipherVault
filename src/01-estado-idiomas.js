@@ -7,14 +7,14 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.14';
+const APP_VERSION='13.15';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
 function avIsApp(){return AV_IS_APP;}
 function avNative(method,opts){return window.Capacitor.nativePromise('AuroraNative',method,opts||{});}
 if(AV_IS_APP)try{document.documentElement.classList.add('av-app');}catch(e){}
-/* ── Ganchos (v12.7): em vez de cada parte da app «reembrulhar» lockApp/doUnlock/switchTab (lockApp=function(){…}),
+/* ── Ganchos (v12.7): em vez de cada parte da app «reembrulhar» lockApp/doUnlock/switchTab (trocando a função por outra que chama a antiga),
    regista o que quer fazer antes ou depois. Mesma ordem de antes (os «antes» correm do último registado para o
    primeiro, como faziam as camadas; os «depois» pela ordem de registo), mas cada gancho corre protegido:
    uma limpeza que falhe já não impede, por exemplo, o cofre de bloquear. */
@@ -25,18 +25,22 @@ function avFocusSoon(id,ms){setTimeout(()=>{const el=document.getElementById(id)
   const box=el.closest('.modal-overlay,[id$="-overlay"],.login-modal,.modal')||el.parentElement,a=document.activeElement;
   if(a&&a!==document.body&&a!==el&&box&&box.contains(a)&&a.matches&&a.matches('input,textarea,select'))return;
   try{el.focus();}catch(e){}},ms||100);}
-function avHook(name,when,fn){const h=AV_HOOKS[name]||(AV_HOOKS[name]={before:[],after:[]});h[when].push(fn);}
-function avRunHooks(name,when,ctx){
-  const h=AV_HOOKS[name];if(!h)return;
-  const L=when==='before'?h.before.slice().reverse():h.after.slice();
-  for(const f of L){try{f(ctx);}catch(e){try{console.warn('Gancho '+name+'/'+when+':',e);}catch(x){}}}
-}
+/* v13.15: um gancho «antes» pode tratar ele próprio a chamada (ctx.skip=true e, se quiser, ctx.result) — o original não
+   corre, nem os «antes»/«depois» registados ANTES dele (como acontecia quando uma camada não chamava a de dentro); um
+   gancho «depois» pode trocar o resultado (ctx.result=…) e um «antes» os argumentos (ctx.args); os «no fim» (finally) correm
+   sempre, mesmo que o original dê erro. Cada gancho tem o seu n.º de registo para manter a ordem. */
+let AV_HOOK_N=0;
+function avHook(name,when,fn){const h=AV_HOOKS[name]||(AV_HOOKS[name]={before:[],after:[],finally:[]});h[when].push({f:fn,n:++AV_HOOK_N});}
+function avRunHook(name,when,f,ctx){try{f(ctx);}catch(e){try{console.warn('Gancho '+name+'/'+when+':',e);}catch(x){}}}
 function avHooked(name,core,self,args){
-  const ctx={args:Array.prototype.slice.call(args)};
-  avRunHooks(name,'before',ctx);
-  const r=core.apply(self,args);ctx.result=r;
-  avRunHooks(name,'after',ctx);
-  return r;
+  const h=AV_HOOKS[name],ctx={args:Array.prototype.slice.call(args)};
+  let cut=0;   // n.º de registo do gancho que tratou a chamada: os registados antes dele já não correm
+  if(h)for(let i=h.before.length-1;i>=0;i--){const k=h.before[i];avRunHook(name,'before',k.f,ctx);if(ctx.skip){cut=k.n;break;}}
+  try{
+    if(!ctx.skip)ctx.result=core.apply(self,ctx.args);
+    if(h)for(const k of h.after.slice())if(k.n>cut)avRunHook(name,'after',k.f,ctx);
+    return ctx.result;
+  }finally{if(h)for(const k of h.finally.slice())if(k.n>cut)avRunHook(name,'finally',k.f,ctx);}   // «no fim», mesmo com erro
 }
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];

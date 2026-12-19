@@ -198,7 +198,8 @@ async function scanQrFromFile(ev){
     status.textContent=en?'Could not read the image.':'Não foi possível ler a imagem.';
   }
 }
-function handleScannedQr(raw){
+function handleScannedQr(){return avHooked('handleScannedQr',handleScannedQrCore,this,arguments);}   // v13.15: extensível por avHook('handleScannedQr',…)
+function handleScannedQrCore(raw){
   const en=currentLang==='en';
   if(qrScanMode==='share'){
     if(!raw||!SHARE_ITER[raw.slice(0,9)]){
@@ -504,8 +505,10 @@ function openMoveModal(id,kind='doc'){
   }).join('');
   document.getElementById('move-overlay').classList.add('open');
 }
-function closeMoveModal(){document.getElementById('move-overlay').classList.remove('open');movingDocId=null;}
-function confirmMoveDoc(folderId){
+function closeMoveModal(){return avHooked('closeMoveModal',closeMoveModalCore,this,arguments);}   // v13.15: extensível por avHook('closeMoveModal',…)
+function closeMoveModalCore(){document.getElementById('move-overlay').classList.remove('open');movingDocId=null;}
+function confirmMoveDoc(){return avHooked('confirmMoveDoc',confirmMoveDocCore,this,arguments);}   // v13.15: extensível por avHook('confirmMoveDoc',…)
+function confirmMoveDocCore(folderId){
   const kind=movingKind;
   const item=kind==='vault'?vault.find(x=>x.id===movingDocId):documents.find(x=>x.id===movingDocId);
   if(!item)return;
@@ -1071,7 +1074,8 @@ const CVQR=(function(){
 })();
 
 // ══ REDES WIFI (guardadas à parte das passwords) ══
-function renderWifiBar(){
+function renderWifiBar(){return avHooked('renderWifiBar',renderWifiBarCore,this,arguments);}   // v13.15: extensível por avHook('renderWifiBar',…)
+function renderWifiBarCore(){
   const wrap=document.getElementById('tabs-wifi');if(!wrap)return;
   const en=currentLang==='en';
   const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share WiFi: ':'Partilhar WiFi: ')+esc(n.ssid)}">📶 ${esc(n.name||n.ssid)}</button>`).join('');

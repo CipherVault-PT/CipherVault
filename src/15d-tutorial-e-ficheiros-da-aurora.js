@@ -102,7 +102,7 @@ const AV_TOUR_RX=/\b(tutorial|apresentacao|visita guiada|tour|guia rapido)\b|com
     if(typeof avFileHandleText==='function'&&avFileHandleText(raw))return true;
     if(AV_TOUR_RX.test(aurNorm(raw||''))){const dl=aurDetectLang(raw);if(dl)AUR.lang=dl;aurSay(aurL('Vamos a isso! ✨','Let’s go! ✨'));setTimeout(avTourStart,500);return true;}
     return next(raw);});
-  if(typeof aurHelp==='function'){const hp=aurHelp;aurHelp=function(){const r=hp.apply(this,arguments);aurSay(aurL('🎓 Queres uma apresentação guiada? Escreve «tutorial». 📎 Para guardar ficheiros, usa o clipe ou arrasta-os para aqui.','🎓 Want a guided tour? Type “tutorial”. 📎 To store files, use the paperclip or drag them here.'),[{label:aurL('Ver a apresentação','Start the tour'),fn:()=>avTourStart()}]);return r;};}
+  avHook('aurHelp','after',()=>{aurSay(aurL('🎓 Queres uma apresentação guiada? Escreve «tutorial». 📎 Para guardar ficheiros, usa o clipe ou arrasta-os para aqui.','🎓 Want a guided tour? Type “tutorial”. 📎 To store files, use the paperclip or drag them here.'),[{label:aurL('Ver a apresentação','Start the tour'),fn:()=>avTourStart()}]);});
 })();
 
 
@@ -285,7 +285,7 @@ function avFileSave(){
       panel.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();dc=0;panel.classList.remove('av-drop');avFilesReceive(e.dataTransfer.files);});
     }
   }
-  if(typeof auroraOpen==='function'){const ao=auroraOpen;auroraOpen=function(){const r=ao.apply(this,arguments);try{wire();}catch(e){}return r;};}
+  avHook('auroraOpen','after',()=>wire());
   setInterval(()=>{try{if(document.getElementById('aurora-panel'))wire();}catch(e){}},1500);
 })();
 

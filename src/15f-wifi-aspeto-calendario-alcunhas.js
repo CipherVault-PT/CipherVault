@@ -18,7 +18,7 @@ function avWifiCard(){
 }
 (function(){
   avHook('renderGreeting','after',()=>avWifiCard());
-  if(typeof renderWifiBar==='function'){const rw=renderWifiBar;renderWifiBar=function(){const r=rw.apply(this,arguments);try{avWifiCard();}catch(e){}return r;};}
+  avHook('renderWifiBar','after',()=>avWifiCard());
 })();
 
 
@@ -38,7 +38,7 @@ function avApplyAutoTheme(){if(!avThemeAuto()||!window.matchMedia||typeof setThe
 function avSetThemeAuto(on){try{localStorage.setItem('av_theme_auto',on?'1':'0');}catch(e){}if(on)avApplyAutoTheme();avRenderSettings();toast(on?(avEn()?'Automatic theme on — follows your device.':'Tema automático ligado — segue o teu dispositivo.'):(avEn()?'Automatic theme off.':'Tema automático desligado.'));}
 (function(){
   try{if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');(mq.addEventListener?mq.addEventListener('change',avApplyAutoTheme):mq.addListener(avApplyAutoTheme));}}catch(e){}
-  if(typeof toggleTheme==='function'){const tt=toggleTheme;toggleTheme=function(){if(avThemeAuto()){try{localStorage.setItem('av_theme_auto','0');}catch(e){}toast(avEn()?'Automatic theme turned off (you chose manually).':'Tema automático desligado (escolheste à mão).');}return tt.apply(this,arguments);};}
+  avHook('toggleTheme','before',()=>{if(avThemeAuto()){try{localStorage.setItem('av_theme_auto','0');}catch(e){}toast(avEn()?'Automatic theme turned off (you chose manually).':'Tema automático desligado (escolheste à mão).');}});
   setTimeout(avApplyAutoTheme,50);
 })();
 
@@ -72,13 +72,12 @@ async function avExportICS(onlyLabel){
   return ev.length;
 }
 (function(){
-  if(typeof openCalendar!=='function')return;const oc=openCalendar;
-  openCalendar=function(){const r=oc.apply(this,arguments);setTimeout(()=>{try{
+  avHook('openCalendar','after',()=>{setTimeout(()=>{try{
     const ov=[...document.querySelectorAll('[id$="-overlay"].open,.modal-overlay.open')].find(o=>/cal/i.test(o.id))||[...document.querySelectorAll('[id$="-overlay"].open')].pop();
     const t=ov&&ov.querySelector('.modal-title');if(!t)return;let b=t.querySelector('.av-cal-exp');
     if(!b){b=document.createElement('button');b.className='av-cal-exp';b.type='button';b.onclick=e=>{e.stopPropagation();avExportICS();};t.style.display='flex';t.style.alignItems='center';t.style.gap='10px';t.appendChild(b);}
     b.textContent=avEn()?'📲 Send to phone calendar':'📲 Enviar para o calendário do telemóvel';
-  }catch(e){}},60);return r;};
+  }catch(e){}},60);});
 })();
 
 /* ── sugestões discretas da Aurora (depois de gravar) ── */
@@ -106,7 +105,8 @@ function avSuggestDoc(d){
   else if(d.file&&/^image\//.test(d.file.type||''))avNudge(en?'Want me to read the expiry date of '+nm+' from the photo?':'Queres que eu leia a validade de '+nm+' da foto?',[{label:en?'🔍 Read expiry':'🔍 Ler validade',fn:()=>{openDocModal(d.id);setTimeout(()=>{try{avOcrDoc();}catch(x){}},450);}}]);
 }
 (function(){
-  if(typeof saveEntry==='function'){const se=saveEntry;saveEntry=function(){const ids=new Set((vault||[]).map(v=>v.id));const r=se.apply(this,arguments);setTimeout(()=>{try{const nw=vault.find(v=>!ids.has(v.id));if(nw)avSuggestEntry(nw);}catch(e){}},450);return r;};}
+  avHook('saveEntry','before',ctx=>{ctx.ids15f=new Set((vault||[]).map(v=>v.id));});
+  avHook('saveEntry','after',ctx=>{const ids=ctx.ids15f;setTimeout(()=>{try{const nw=vault.find(v=>!ids.has(v.id));if(nw)avSuggestEntry(nw);}catch(e){}},450);});
   avHook('saveDoc','before',ctx=>{ctx.ids15=new Set((documents||[]).map(v=>v.id));});
   avHook('saveDoc','after',ctx=>{const ids=ctx.ids15;setTimeout(()=>{try{const nw=documents.find(v=>!ids.has(v.id));if(nw)avSuggestDoc(nw);}catch(e){}},450);});
 })();
