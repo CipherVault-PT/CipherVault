@@ -2,15 +2,15 @@
    Faz a app abrir mesmo sem internet.
    Com rede: pergunta sempre ao servidor se há versão nova do index.html (sem esperar pela cache de 10 min do GitHub) e guarda-a.
    Sem rede, ou rede tão lenta que demora mais de 4 s: abre a cópia guardada neste dispositivo.
-   styles.css, app.js e js/*.js vão com a versão no endereço (?v=…): cada versão é descarregada uma vez e depois servida
+   styles.css, app.min.js e js/*.js vão com a versão no endereço (?v=…): cada versão é descarregada uma vez e depois servida
    logo da memória. Mudar a versão no index.html é o que obriga a descarregar os ficheiros novos.
    Imagens do fundo: ficam guardadas à primeira vez e servem-se da memória (para mudar uma imagem, muda-se o nome da cache IMG).
    Partilhas («Partilhar → Aurora Vault») ficam guardadas só até a app as mostrar e a pessoa decidir (depois são apagadas).
    Bibliotecas e fontes (vendor/): a versão está no nome da pasta, por isso servem-se sempre da memória.
    Não há pedidos a servidores de terceiros: tudo vem deste site.
    Os dados do cofre nunca passam por aqui — só a própria app, as imagens do fundo e as fontes. */
-const C='av-app-v2',IMG='av-img-v1',LIB='av-vendor-v1',SHARE='av-share';
-/* Guarda a página e os ficheiros exatamente com a versão que ela usa (styles.css?v=…, app.js?v=…): vêm da cache do
+const C='av-app-v2',IMG='av-img-v2',LIB='av-vendor-v1',SHARE='av-share';
+/* Guarda a página e os ficheiros exatamente com a versão que ela usa (styles.css?v=…, app.min.js?v=…): vêm da cache do
    browser, que já os tem da visita em curso. Antes guardava-os sem versão — eram descarregados uma 2.ª vez e essa
    cópia nunca era usada — e descarregava as duas fotos do fundo, quando cada ecrã só usa uma. */
 async function precacheCore(){

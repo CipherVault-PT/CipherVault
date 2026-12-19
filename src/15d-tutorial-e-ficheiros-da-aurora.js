@@ -39,7 +39,7 @@ function avtPlace(){
   let sx,sy,sw,sh;
   if(r){sx=r.left-p;sy=r.top-p;sw=r.width+2*p;sh=r.height+2*p;spot.classList.remove('center');}
   else{sx=W/2;sy=H/2;sw=0;sh=0;spot.classList.add('center');}
-  Object.assign(spot.style,{left:sx+'px',top:sy+'px',width:sw+'px',height:sh+'px'});
+  avtMove(spot,sx,sy,{width:sw+'px',height:sh+'px'});
   // bloqueia cliques fora do foco (o elemento em foco continua clicável)
   const box=[[0,0,W,Math.max(0,sy)],[0,sy+sh,W,Math.max(0,H-sy-sh)],[0,sy,Math.max(0,sx),sh],[sx+sw,sy,Math.max(0,W-sx-sw),sh]];
   bl.forEach((b,i)=>{const q=box[i];Object.assign(b.style,{left:q[0]+'px',top:q[1]+'px',width:q[2]+'px',height:q[3]+'px'});});
@@ -49,7 +49,13 @@ function avtPlace(){
     bx=Math.min(W-bw-14,Math.max(14,r.left+r.width/2-bw/2));
     if(r.bottom+22+bh<H)by=r.bottom+22;else if(r.top-22-bh>0)by=r.top-22-bh;else{by=Math.max(14,(H-bh)/2);bx=r.left>W/2?Math.max(14,r.left-bw-24):Math.min(W-bw-14,r.right+24);}
   }
-  Object.assign(bub.style,{left:Math.round(bx)+'px',top:Math.round(by)+'px'});
+  avtMove(bub,Math.round(bx),Math.round(by));
+}
+// move com transform (sem relayout); a 1.ª vez aparece logo no sítio, sem voar desde o canto
+function avtMove(el,x,y,extra){
+  const first=!el.style.transform;if(first)el.style.transition='none';
+  Object.assign(el.style,extra||{},{transform:'translate('+x+'px,'+y+'px)'});
+  if(first){void el.offsetWidth;el.style.transition='';}
 }
 function avtRender(){
   const s=AV_TOUR[AVT.i],bub=document.getElementById('avt-bub');if(!s||!bub)return;

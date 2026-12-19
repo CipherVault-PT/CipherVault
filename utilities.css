@@ -1,0 +1,221 @@
+/* Aurora Vault — classes utilitárias (v13.14)
+   Substituem os estilos que estavam escritos dentro do index.html (style="…"). Uma classe = uma declaração.
+   Nome: u-<propriedade abreviada>-<valor> (ex.: u-mt-6px = margin-top:6px; u-c-text-muted = color:var(--text-muted)).
+   Carregado depois de styles.css e skin.css; os atalhos (margin, padding, border…) vêm antes das propriedades
+   longas para que .u-m-0 .u-mt-6px dê margin-top:6px, como dava em linha. O «display» continua em linha. */
+.u-bg-indigo-66{background:var(--indigo-66)}
+.u-bg-accent{background:var(--accent)}
+.u-bg-bg{background:var(--bg)}
+.u-bg-black{background:var(--black)}
+.u-bg-cat-email{background:var(--cat-email)}
+.u-bg-eff8f5{background:linear-gradient(150deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.05)),var(--card)}
+.u-bg-none{background:none}
+.u-bg-panel{background:var(--panel)}
+.u-bg-red-60-2{background:var(--red-60-2)}
+.u-bg-rgbaaccent-rgb-008{background:rgba(var(--accent-rgb),.08)}
+.u-bg-transparent{background:transparent}
+.u-bg-white{background:var(--white)}
+.u-bd-1px-solid-accent{border:1px solid var(--accent)}
+.u-bd-1px-solid-accent-dim{border:1px solid var(--accent-dim)}
+.u-bd-1px-solid-border{border:1px solid var(--border)}
+.u-bd-2px-dashed-border{border:2px dashed var(--border)}
+.u-bd-none{border:none}
+.u-r-10px{border-radius:10px}
+.u-r-20px{border-radius:20px}
+.u-r-2px{border-radius:2px}
+.u-r-3px{border-radius:3px}
+.u-r-4px{border-radius:4px}
+.u-r-8px{border-radius:8px}
+.u-bdt-1px-solid-border{border-top:1px solid var(--border)}
+.u-flex-0-0-auto{flex:0 0 auto}
+.u-flex-1{flex:1}
+.u-gap-10px{gap:10px}
+.u-gap-12px{gap:12px}
+.u-gap-14px{gap:14px}
+.u-gap-4px{gap:4px}
+.u-gap-5px{gap:5px}
+.u-gap-6px{gap:6px}
+.u-gap-7px{gap:7px}
+.u-gap-8px{gap:8px}
+.u-gap-9px{gap:9px}
+.u-m-0{margin:0}
+.u-m-14px-0-8px{margin:14px 0 8px}
+.u-ol-none{outline:none}
+.u-ov-hidden{overflow:hidden}
+.u-p-0{padding:0}
+.u-p-0-12px{padding:0 12px}
+.u-p-10px{padding:10px}
+.u-p-10px-12px{padding:10px 12px}
+.u-p-10px-16px{padding:10px 16px}
+.u-p-10px-4px{padding:10px 4px}
+.u-p-11px{padding:11px}
+.u-p-11px-12px{padding:11px 12px}
+.u-p-11px-13px{padding:11px 13px}
+.u-p-11px-16px{padding:11px 16px}
+.u-p-11px-18px{padding:11px 18px}
+.u-p-12px{padding:12px}
+.u-p-12px-14px{padding:12px 14px}
+.u-p-13px-16px{padding:13px 16px}
+.u-p-14px{padding:14px}
+.u-p-16px{padding:16px}
+.u-p-20px-24px{padding:20px 24px}
+.u-p-24px{padding:24px}
+.u-p-4px{padding:4px}
+.u-p-4px-8px{padding:4px 8px}
+.u-p-5px-14px{padding:5px 14px}
+.u-p-6px-14px{padding:6px 14px}
+.u-p-6px-16px{padding:6px 16px}
+.u-p-8px{padding:8px}
+.u-p-8px-12px{padding:8px 12px}
+.u-p-9px{padding:9px}
+.u-tr-015s{transition:.15s;transition-property:var(--tp)}
+.u-tr-02s{transition:.2s;transition-property:var(--tp)}
+.u-acc-accent{accent-color:var(--accent)}
+.u-ai-center{align-items:center}
+.u-ai-flex-start{align-items:flex-start}
+.u-ai-start{align-items:start}
+.u-animation-delay-2s{animation-delay:-2s}
+.u-ar-1{aspect-ratio:1}
+.u-bdc-red{border-color:var(--red)}
+.u-sh-0-4px-20px-black-03{box-shadow:0 4px 20px rgba(var(--black-rgb),.3)}
+.u-c-accent-ink{color:var(--accent-ink)}
+.u-c-black{color:var(--black)}
+.u-c-red{color:var(--red)}
+.u-c-text{color:var(--text)}
+.u-c-text-muted{color:var(--text-muted)}
+.u-cur-pointer{cursor:pointer}
+.u-fdir-column{flex-direction:column}
+.u-shrink-0{flex-shrink:0}
+.u-fwrap-wrap{flex-wrap:wrap}
+.u-ff-f-body{font-family:var(--f-body)}
+.u-ff-f-mono{font-family:var(--f-mono)}
+.u-ff-inherit{font-family:inherit}
+.u-fs-0712rem{font-size:0.712rem}
+.u-fs-0716rem{font-size:0.716rem}
+.u-fs-0724rem{font-size:0.724rem}
+.u-fs-0728rem{font-size:0.728rem}
+.u-fs-072rem{font-size:0.72rem}
+.u-fs-0732rem{font-size:0.732rem}
+.u-fs-0736rem{font-size:0.736rem}
+.u-fs-0744rem{font-size:0.744rem}
+.u-fs-0748rem{font-size:0.748rem}
+.u-fs-074rem{font-size:0.74rem}
+.u-fs-078rem{font-size:.78rem}
+.u-fs-07rem{font-size:0.7rem}
+.u-fs-082rem{font-size:.82rem}
+.u-fs-085rem{font-size:.85rem}
+.u-fs-08rem{font-size:.8rem}
+.u-fs-095rem{font-size:.95rem}
+.u-fs-09rem{font-size:.9rem}
+.u-fs-12rem{font-size:1.2rem}
+.u-fs-16rem{font-size:1.6rem}
+.u-fs-1rem{font-size:1rem}
+.u-fs-24rem{font-size:2.4rem}
+.u-fs-26rem{font-size:2.6rem}
+.u-fs-2rem{font-size:2rem}
+.u-fs-3rem{font-size:3rem}
+.u-fw-600{font-weight:600}
+.u-gcol-1-1{grid-column:1/-1}
+.u-gtc-18f96b{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.u-gtc-1fr-1fr{grid-template-columns:1fr 1fr}
+.u-gtc-728013{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.u-gtc-8de1a0{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.u-gtc-bc2b3a{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.u-gtc-c0e1c5{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.u-gtc-d79cf8{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+.u-h-100p{height:100%}
+.u-h-110px{height:110px}
+.u-h-16px{height:16px}
+.u-h-1px{height:1px}
+.u-jc-center{justify-content:center}
+.u-jc-space-between{justify-content:space-between}
+.u-left-15p{left:15%}
+.u-left-30p{left:30%}
+.u-left-44p{left:44%}
+.u-left-999px{left:-999px}
+.u-ls-08px{letter-spacing:0.8px}
+.u-ls-105px{letter-spacing:1.05px}
+.u-ls-1px{letter-spacing:1px}
+.u-ls-56px{letter-spacing:5.6px}
+.u-lh-0{line-height:0}
+.u-lh-1{line-height:1}
+.u-lh-15{line-height:1.5}
+.u-lh-16{line-height:1.6}
+.u-lh-17{line-height:1.7}
+.u-lh-18{line-height:1.8}
+.u-lh-19{line-height:1.9}
+.u-lh-195{line-height:1.95}
+.u-mb-10px{margin-bottom:10px}
+.u-mb-12px{margin-bottom:12px}
+.u-mb-14px{margin-bottom:14px}
+.u-mb-16px{margin-bottom:16px}
+.u-mb-18px{margin-bottom:18px}
+.u-mb-20px{margin-bottom:20px}
+.u-mb-4px{margin-bottom:4px}
+.u-mb-6px{margin-bottom:6px}
+.u-mb-7px{margin-bottom:7px}
+.u-mb-8px{margin-bottom:8px}
+.u-mb-9px{margin-bottom:9px}
+.u-mt-10px{margin-top:10px}
+.u-mt-11px{margin-top:11px}
+.u-mt-12px{margin-top:12px}
+.u-mt-14px{margin-top:14px}
+.u-mt-16px{margin-top:16px}
+.u-mt-18px{margin-top:18px}
+.u-mt-20px{margin-top:20px}
+.u-mt-24px{margin-top:24px}
+.u-mt-2px{margin-top:2px}
+.u-mt-4px{margin-top:4px}
+.u-mt-6px{margin-top:6px}
+.u-mt-8px{margin-top:8px}
+.u-maxh-280px{max-height:280px}
+.u-maxh-300px{max-height:300px}
+.u-maxh-340px{max-height:340px}
+.u-maxh-80vh{max-height:80vh}
+.u-maxh-90vh{max-height:90vh}
+.u-maxh-92vh{max-height:92vh}
+.u-maxw-240px{max-width:240px}
+.u-maxw-300px{max-width:300px}
+.u-maxw-360px{max-width:360px}
+.u-maxw-380px{max-width:380px}
+.u-maxw-400px{max-width:400px}
+.u-maxw-420px{max-width:420px}
+.u-maxw-440px{max-width:440px}
+.u-maxw-480px{max-width:480px}
+.u-maxw-500px{max-width:500px}
+.u-maxw-520px{max-width:520px}
+.u-maxw-560px{max-width:560px}
+.u-maxw-640px{max-width:640px}
+.u-maxw-820px{max-width:820px}
+.u-minh-16px{min-height:16px}
+.u-minh-18px{min-height:18px}
+.u-minw-0{min-width:0}
+.u-minw-120px{min-width:120px}
+.u-minw-140px{min-width:140px}
+.u-minw-150px{min-width:150px}
+.u-minw-44px{min-width:44px}
+.u-of-cover{object-fit:cover}
+.u-op-0{opacity:0}
+.u-op-07{opacity:.7}
+.u-oy-auto{overflow-y:auto}
+.u-pl-26px{padding-left:26px}
+.u-pr-4px{padding-right:4px}
+.u-pt-14px{padding-top:14px}
+.u-pos-fixed{position:fixed}
+.u-pos-relative{position:relative}
+.u-rs-vertical{resize:vertical}
+.u-stroke-accent{stroke:var(--accent)}
+.u-ta-center{text-align:center}
+.u-ta-left{text-align:left}
+.u-tov-ellipsis{text-overflow:ellipsis}
+.u-tt-uppercase{text-transform:uppercase}
+.u-top-999px{top:-999px}
+.u-va-1px{vertical-align:-1px}
+.u-va-3px{vertical-align:-3px}
+.u-ws-nowrap{white-space:nowrap}
+.u-w-100p{width:100%}
+.u-w-16px{width:16px}
+.u-w-1px{width:1px}
+.u-w-54px{width:54px}
+.u-w-94vw{width:94vw}
+.u-w-95vw{width:95vw}

@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.13';
+const APP_VERSION='13.14';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -2317,8 +2317,7 @@ function positionTabIndicator(){
   const act=document.querySelector('.tab-btn.active');
   if(!act||!act.offsetWidth){ind.style.opacity='0';return;}
   ind.style.opacity='1';
-  ind.style.width=act.offsetWidth+'px';
-  ind.style.transform=`translateX(${act.offsetLeft}px)`;
+  ind.style.transform=`translateX(${act.offsetLeft}px) scaleX(${act.offsetWidth/100})`;
 }
 window.addEventListener('resize',positionTabIndicator);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(positionTabIndicator);
@@ -4218,15 +4217,15 @@ function removeAttachment(ctx,i){
 function checkPwStrength(){
   const pw=document.getElementById('f-pw').value,score=getPwScore(pw);
   const bar=document.getElementById('pw-strength-bar'),lbl=document.getElementById('pw-strength-label');
-  if(!pw){bar.style.width='0';lbl.textContent='';return;}
+  if(!pw){bar.style.setProperty('--w','0%');lbl.textContent='';return;}
   if(isCommonPassword(pw)){
-    bar.style.width='10%';bar.style.background='#e05252';
+    bar.style.setProperty('--w','10%');bar.style.background='#e05252';
     lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Palavra-passe muito comum!';
     lbl.style.color='var(--red)';return;
   }
   // a barra mantém as cores vivas; o texto usa as cores do tema (as vivas ficavam abaixo do contraste legível nos temas claros)
   const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak',t:'var(--red)'},{w:'30%',c:'#e08852',k:'pwWeak',t:'var(--red)'},{w:'55%',c:'#e0c852',k:'pwMedium',t:'var(--accent-ink)'},{w:'80%',c:'#82c852',k:'pwGood',t:'var(--green)'},{w:'100%',c:'#4caf82',k:'pwStrong',t:'var(--green)'}];
-  const lvl=lvls[Math.min(score,4)];bar.style.width=lvl.w;bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.t;
+  const lvl=lvls[Math.min(score,4)];bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.t;
 }
 function goToEntry(id){
   const e=vault.find(v=>v.id===id);
@@ -4428,7 +4427,7 @@ function updatePwGen(){
   const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak'},{w:'30%',c:'#e08852',k:'pwWeak'},{w:'55%',c:'#e0c852',k:'pwMedium'},{w:'80%',c:'#82c852',k:'pwGood'},{w:'100%',c:'#4caf82',k:'pwStrong'}];
   const lvl=lvls[Math.min(score,4)];
   const bar=document.getElementById('pwgen-bar'),lbl=document.getElementById('pwgen-label');
-  bar.style.width=lvl.w;bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
+  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
 }
 function usePwGen(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
 
@@ -12295,7 +12294,7 @@ function avtPlace(){
   let sx,sy,sw,sh;
   if(r){sx=r.left-p;sy=r.top-p;sw=r.width+2*p;sh=r.height+2*p;spot.classList.remove('center');}
   else{sx=W/2;sy=H/2;sw=0;sh=0;spot.classList.add('center');}
-  Object.assign(spot.style,{left:sx+'px',top:sy+'px',width:sw+'px',height:sh+'px'});
+  avtMove(spot,sx,sy,{width:sw+'px',height:sh+'px'});
   // bloqueia cliques fora do foco (o elemento em foco continua clicável)
   const box=[[0,0,W,Math.max(0,sy)],[0,sy+sh,W,Math.max(0,H-sy-sh)],[0,sy,Math.max(0,sx),sh],[sx+sw,sy,Math.max(0,W-sx-sw),sh]];
   bl.forEach((b,i)=>{const q=box[i];Object.assign(b.style,{left:q[0]+'px',top:q[1]+'px',width:q[2]+'px',height:q[3]+'px'});});
@@ -12305,7 +12304,13 @@ function avtPlace(){
     bx=Math.min(W-bw-14,Math.max(14,r.left+r.width/2-bw/2));
     if(r.bottom+22+bh<H)by=r.bottom+22;else if(r.top-22-bh>0)by=r.top-22-bh;else{by=Math.max(14,(H-bh)/2);bx=r.left>W/2?Math.max(14,r.left-bw-24):Math.min(W-bw-14,r.right+24);}
   }
-  Object.assign(bub.style,{left:Math.round(bx)+'px',top:Math.round(by)+'px'});
+  avtMove(bub,Math.round(bx),Math.round(by));
+}
+// move com transform (sem relayout); a 1.ª vez aparece logo no sítio, sem voar desde o canto
+function avtMove(el,x,y,extra){
+  const first=!el.style.transform;if(first)el.style.transition='none';
+  Object.assign(el.style,extra||{},{transform:'translate('+x+'px,'+y+'px)'});
+  if(first){void el.offsetWidth;el.style.transition='';}
 }
 function avtRender(){
   const s=AV_TOUR[AVT.i],bub=document.getElementById('avt-bub');if(!s||!bub)return;
@@ -15372,8 +15377,8 @@ async function avSha256(txt){return avB64(new Uint8Array(await crypto.subtle.dig
 // que no Windows só extrai esse ficheiro para uma pasta temporária
 async function avPenHtml(){
   let html=(await avPenFetch('index.html',true)).replace(/<link rel="preload" as="font"[^>]*>\s*/g,'');
-  // as duas folhas de estilo (a base e a dos estilos Ónix & Ouro / Nórdico), com as fontes lá dentro
-  for(const sheet of ['styles.css','skin.css']){
+  // as folhas de estilo (a base, a dos estilos Ónix & Ouro / Nórdico e as classes utilitárias), com as fontes lá dentro
+  for(const sheet of ['styles.css','skin.css','utilities.css']){
     let css=await avPenFetch(sheet,true);
     const fonts=[...new Set([...css.matchAll(/url\((vendor\/fonts\/[\w.-]+\.woff2)\)/g)].map(m=>m[1]))];
     for(const u of fonts){const b=await avPenFetch(u);css=css.split('url('+u+')').join('url(data:font/woff2;base64,'+avB64(b)+')');}
@@ -15384,7 +15389,8 @@ async function avPenHtml(){
   const hashes=[];
   for(const m of [...html.matchAll(/<script src="([\w/.-]+\.js)\?v=[^"]*"><\/script>/g)]){
     let js=(await avPenFetch(m[1],true)).replace(/<\/script/gi,'<\\/script');
-    if(m[1]==='app.js')for(const [f,d] of Object.entries(imgs))js=js.split("'"+f+"'").join("'"+d+"'");
+    js=js.replace(/\n\/\/# sourceMappingURL=\S*\s*$/,'');
+    if(/^app(\.min)?\.js$/.test(m[1]))for(const [f,d] of Object.entries(imgs))for(const q of ["'",'"'])js=js.split(q+f+q).join(q+d+q);
     hashes.push("'sha256-"+await avSha256(js)+"'");
     html=html.replace(m[0],()=>'<script>'+js+'</script>');
   }
@@ -15737,6 +15743,7 @@ function skIntro(){
   setTimeout(()=>{try{
     if(typeof avBootSlot==='function'&&!avBootSlot()){skSet('av_skin_intro','');return;}   // já houve outra mensagem: fica para a próxima
     const t2=document.getElementById('toast');if(!t2)return;
+    if(t2.classList.contains('show')){skSet('av_skin_intro','');return;}   // há outra mensagem à vista (ex.: «nada foi guardado»): não a tapa, fica para a próxima
     t2.textContent=mine?(en?'✨ New look: Sapphire & Platinum. The other styles are still in Settings → Appearance.':'✨ Aspeto novo: Safira & Platina. Os outros estilos continuam em Definições → Aspeto.')
       :(en?'✨ New style, Sapphire & Platinum, in Settings → Appearance.':'✨ Estilo novo, Safira & Platina, em Definições → Aspeto.');
     t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),7000);}catch(e){}},1800);

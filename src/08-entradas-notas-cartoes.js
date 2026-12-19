@@ -354,15 +354,15 @@ function removeAttachment(ctx,i){
 function checkPwStrength(){
   const pw=document.getElementById('f-pw').value,score=getPwScore(pw);
   const bar=document.getElementById('pw-strength-bar'),lbl=document.getElementById('pw-strength-label');
-  if(!pw){bar.style.width='0';lbl.textContent='';return;}
+  if(!pw){bar.style.setProperty('--w','0%');lbl.textContent='';return;}
   if(isCommonPassword(pw)){
-    bar.style.width='10%';bar.style.background='#e05252';
+    bar.style.setProperty('--w','10%');bar.style.background='#e05252';
     lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Palavra-passe muito comum!';
     lbl.style.color='var(--red)';return;
   }
   // a barra mantém as cores vivas; o texto usa as cores do tema (as vivas ficavam abaixo do contraste legível nos temas claros)
   const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak',t:'var(--red)'},{w:'30%',c:'#e08852',k:'pwWeak',t:'var(--red)'},{w:'55%',c:'#e0c852',k:'pwMedium',t:'var(--accent-ink)'},{w:'80%',c:'#82c852',k:'pwGood',t:'var(--green)'},{w:'100%',c:'#4caf82',k:'pwStrong',t:'var(--green)'}];
-  const lvl=lvls[Math.min(score,4)];bar.style.width=lvl.w;bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.t;
+  const lvl=lvls[Math.min(score,4)];bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.t;
 }
 function goToEntry(id){
   const e=vault.find(v=>v.id===id);
@@ -564,7 +564,7 @@ function updatePwGen(){
   const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak'},{w:'30%',c:'#e08852',k:'pwWeak'},{w:'55%',c:'#e0c852',k:'pwMedium'},{w:'80%',c:'#82c852',k:'pwGood'},{w:'100%',c:'#4caf82',k:'pwStrong'}];
   const lvl=lvls[Math.min(score,4)];
   const bar=document.getElementById('pwgen-bar'),lbl=document.getElementById('pwgen-label');
-  bar.style.width=lvl.w;bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
+  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
 }
 function usePwGen(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
 

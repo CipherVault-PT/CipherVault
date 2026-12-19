@@ -318,6 +318,7 @@ function skIntro(){
   setTimeout(()=>{try{
     if(typeof avBootSlot==='function'&&!avBootSlot()){skSet('av_skin_intro','');return;}   // já houve outra mensagem: fica para a próxima
     const t2=document.getElementById('toast');if(!t2)return;
+    if(t2.classList.contains('show')){skSet('av_skin_intro','');return;}   // há outra mensagem à vista (ex.: «nada foi guardado»): não a tapa, fica para a próxima
     t2.textContent=mine?(en?'✨ New look: Sapphire & Platinum. The other styles are still in Settings → Appearance.':'✨ Aspeto novo: Safira & Platina. Os outros estilos continuam em Definições → Aspeto.')
       :(en?'✨ New style, Sapphire & Platinum, in Settings → Appearance.':'✨ Estilo novo, Safira & Platina, em Definições → Aspeto.');
     t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),7000);}catch(e){}},1800);
