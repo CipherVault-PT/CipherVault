@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.16';
+const APP_VERSION='13.17';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -48,6 +48,8 @@ let trash=[];
 let totp=[];let customCats=[];let docFolders=[];let currentFolderId=null;let vaultFolders=[];let currentVaultFolderId=null;let wifiNets=[];let editingWifiId=null;let legacyNote='';let legacyOwner='';
 let totpEnc=null,totpRecWrap=null,totpKey=null,totpUnlocked=false;
 const VAULT_FMT=2;
+// chaves de um ficheiro que nunca se copiam para objetos da app (mudariam o protótipo — «prototype pollution»)
+const AV_BAD_KEYS=new Set(['__proto__','constructor','prototype']);
 const KNOWN_KEYS=['savedAt','fmt','vault','notes','bankCards','activityLog','documents','trash','totp','customCats','docFolders','vaultFolders','wifiNets','legacyNote','legacyOwner','totpEnc','totpRecWrap','personalInfo','subscriptions','storeCards','assets','vaultName'];
 let payloadExtras={},vaultReadOnly=false;let currentDocSort='added';let lastSavedAt=null;let totpCounters={};
 let failedAttempts=0,lockedOut=false,autoLockCountdown=null,autoLockSeconds=300,autoLockSecondsLeft=300;
@@ -1551,7 +1553,7 @@ async function submitOpenVault(pwArg,qk){
   totpRecWrap=data.totpRecWrap||null;totpEnc=data.totpEnc||null;totpKey=null;totpUnlocked=false;
   totp=totpRecWrap?[]:(data.totp||[]);cleanOldTrash();
   payloadExtras={};
-  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k))payloadExtras[k]=data[k];});
+  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k)&&!AV_BAD_KEYS.has(k))payloadExtras[k]=data[k];});
   vaultReadOnly=(Number(data.fmt)||1)>VAULT_FMT;
   check2faMismatch();
   checkVaultFormat();
@@ -3763,13 +3765,14 @@ function generateUsername(){
 }
 
 // ══ GO TO SITE ══
-// Endereço seguro para abrir: sem esquema → https://; bloqueia javascript:, data:, etc.
+// Endereço seguro para abrir: sem esquema → https://; só abre http(s), mailto, tel e sms (v13.16: lista branca —
+// antes era lista negra e deixava passar, p. ex., intent:// e content://, que no telemóvel podem abrir outras apps)
 function siteHref(u){
   u=String(u||'').trim();if(!u)return '';
   const m=u.match(/^([a-z][a-z0-9+.-]*):(\/\/)?/i);
-  const isScheme=m&&(m[2]||/^(mailto|tel|sms|javascript|data|vbscript|blob|file|about)$/i.test(m[1]));
+  const isScheme=m&&(m[2]||/^(mailto|tel|sms|javascript|data|vbscript|blob|file|about|intent|content|android-app)$/i.test(m[1]));
   if(!isScheme)return 'https://'+u.replace(/^\/+/,'');
-  return /^(javascript|data|vbscript|blob|file|about)$/i.test(m[1])?'':u;
+  return /^(https?|mailto|tel|sms)$/i.test(m[1])?u:'';
 }
 // «noopener»: o site aberto deixa de poder redirecionar este separador (reverse tabnabbing).
 // A password copiada passa a ser apagada da área de transferência ao fim de 30 s, como nos outros botões.
@@ -5090,7 +5093,7 @@ function syncApplyData(data){
   totpRecWrap=data.totpRecWrap||null;totpEnc=data.totpEnc||null;totpKey=null;totpUnlocked=false;
   totp=totpRecWrap?[]:(data.totp||[]);
   payloadExtras={};
-  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k))payloadExtras[k]=data[k];});
+  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k)&&!AV_BAD_KEYS.has(k))payloadExtras[k]=data[k];});
 }
 
 // ── orquestração (sincronização blindada) ──
@@ -7982,7 +7985,7 @@ async function restoreSnapshot(idx){
   const t2=await t2ApplyRestored(data);
   await t2GuardTrash();
   payloadExtras={};
-  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k))payloadExtras[k]=data[k];});
+  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k)&&!AV_BAD_KEYS.has(k))payloadExtras[k]=data[k];});
   currentFolderId=null;currentVaultFolderId=null;
   logActivity('restore',en?'Snapshot restored':'Cópia restaurada','⏳');
   markUnsaved();
@@ -12892,7 +12895,7 @@ function avCleanupGen(){
   const v=avCleanupCur();if(!v)return avCleanupStep();
   AVC.newPw=aurGenPw(20);try{copyText(AVC.newPw,aurL('Palavra-passe nova copiada','New password copied'));}catch(e){}
   const ch=[];
-  if(v.url)ch.push({label:aurL('🌐 Abrir o site','🌐 Open the site'),fn:()=>{let u=String(v.url).trim();if(!/^https?:\/\//i.test(u))u='https://'+u;try{window.open(u,'_blank','noopener');}catch(e){}}});
+  if(v.url)ch.push({label:aurL('🌐 Abrir o site','🌐 Open the site'),fn:()=>{const u=siteHref(v.url);if(u)try{window.open(u,'_blank','noopener');}catch(e){}}});
   ch.push({label:aurL('✓ Já mudei — guardar','✓ Changed it — save'),fn:()=>avCleanupSave()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.newPw=null;AVC.i++;avCleanupStep();}});
   aurSay(aurL('📋 Copiei uma palavra-passe nova (20 caracteres).\n1) Abre o site e muda lá a palavra-passe — cola esta.\n2) Volta aqui e toca em «Já mudei — guardar».','📋 I copied a new password (20 characters).\n1) Open the site and change the password there — paste this one.\n2) Come back and tap “Changed it — save”.'),ch);
 }

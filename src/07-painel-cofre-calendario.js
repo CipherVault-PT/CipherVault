@@ -1011,13 +1011,14 @@ function generateUsername(){
 }
 
 // ══ GO TO SITE ══
-// Endereço seguro para abrir: sem esquema → https://; bloqueia javascript:, data:, etc.
+// Endereço seguro para abrir: sem esquema → https://; só abre http(s), mailto, tel e sms (v13.16: lista branca —
+// antes era lista negra e deixava passar, p. ex., intent:// e content://, que no telemóvel podem abrir outras apps)
 function siteHref(u){
   u=String(u||'').trim();if(!u)return '';
   const m=u.match(/^([a-z][a-z0-9+.-]*):(\/\/)?/i);
-  const isScheme=m&&(m[2]||/^(mailto|tel|sms|javascript|data|vbscript|blob|file|about)$/i.test(m[1]));
+  const isScheme=m&&(m[2]||/^(mailto|tel|sms|javascript|data|vbscript|blob|file|about|intent|content|android-app)$/i.test(m[1]));
   if(!isScheme)return 'https://'+u.replace(/^\/+/,'');
-  return /^(javascript|data|vbscript|blob|file|about)$/i.test(m[1])?'':u;
+  return /^(https?|mailto|tel|sms)$/i.test(m[1])?u:'';
 }
 // «noopener»: o site aberto deixa de poder redirecionar este separador (reverse tabnabbing).
 // A password copiada passa a ser apagada da área de transferência ao fim de 30 s, como nos outros botões.

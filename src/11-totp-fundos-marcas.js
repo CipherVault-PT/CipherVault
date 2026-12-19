@@ -958,7 +958,7 @@ async function restoreSnapshot(idx){
   const t2=await t2ApplyRestored(data);
   await t2GuardTrash();
   payloadExtras={};
-  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k))payloadExtras[k]=data[k];});
+  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k)&&!AV_BAD_KEYS.has(k))payloadExtras[k]=data[k];});
   currentFolderId=null;currentVaultFolderId=null;
   logActivity('restore',en?'Snapshot restored':'Cópia restaurada','⏳');
   markUnsaved();
