@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.17';
+const APP_VERSION='13.18';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();

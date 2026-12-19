@@ -113,6 +113,7 @@ async function avPenDownload(){
   toast(en?'Preparing the kit…':'A preparar o kit…');
   try{
     const {blob,vaultIn}=await avPenBuild(!!masterKey);
+    if(vaultIn)try{avBkClean();}catch(e){}
     const d=new Date(),z=n=>String(n).padStart(2,'0');
     downloadBlob(blob,'aurora-vault-pen-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.zip');
     toast(vaultIn?(en?'📦 Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')

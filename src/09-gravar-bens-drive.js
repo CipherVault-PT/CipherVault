@@ -304,6 +304,7 @@ function driveOn(){return dCfg('on')==='1'&&!!dCfg('cid');}
 // ── cópia local (dentro da app, sempre atualizada) ──
 async function localVaultSave(json,pending){
   try{await idbSet('av_local',{json,at:Date.now(),pending:!!pending});}catch(e){}
+  try{avBkPend(driveOn()&&!!pending);}catch(e){}   // v13.17: desde quando há alterações por enviar ao Drive
   try{await localVaultLink(json);}catch(e){}
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
@@ -505,6 +506,7 @@ async function driveUploadNow(json,interactive){
   try{await driveSnapshot(m,interactive,!!(rep&&rep.conflicts.length));}catch(e){}
   const j=await driveUpload(json,interactive);
   await localVaultSave(json,false);
+  try{avBkClean();}catch(e){}   // v13.17: cópia fora do dispositivo feita
   dCfg('cnt',String(syncCount(vaultPayload())));
   if(rep)syncReport(rep);
   return j;
@@ -1026,6 +1028,7 @@ async function driveForget(){
   // v13.16: o acesso dado à app é revogado na Google (antes só era esquecido aqui e continuava válido até 1 h)
   const tok=driveToken;if(tok)try{fetch('https://oauth2.googleapis.com/revoke',{method:'POST',mode:'no-cors',body:new URLSearchParams({token:tok})}).catch(()=>{});}catch(e){}
   driveToken=null;driveTokenExp=0;
+  try{avBkPend(false);}catch(e){}
   const inp=document.getElementById('drive-cid');if(inp)inp.value='';
   renderDriveSettings();
   toast(en?'Disconnected.':'Desligado.');
@@ -1054,6 +1057,7 @@ async function downloadBackupNow(){
     const pad=n=>String(n).padStart(2,'0');
     const stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
     downloadVault(container,`ciphervault_backup_${stamp}.vault`);
+    try{avBkClean();}catch(e){}
     toast(en?'Backup downloaded ✓':'Cópia descarregada ✓');
   }catch(e){
     toast(en?'Could not create the backup.':'Não foi possível criar a cópia.');

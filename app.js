@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.17';
+const APP_VERSION='13.18';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -4942,6 +4942,7 @@ function driveOn(){return dCfg('on')==='1'&&!!dCfg('cid');}
 // ── cópia local (dentro da app, sempre atualizada) ──
 async function localVaultSave(json,pending){
   try{await idbSet('av_local',{json,at:Date.now(),pending:!!pending});}catch(e){}
+  try{avBkPend(driveOn()&&!!pending);}catch(e){}   // v13.17: desde quando há alterações por enviar ao Drive
   try{await localVaultLink(json);}catch(e){}
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
@@ -5143,6 +5144,7 @@ async function driveUploadNow(json,interactive){
   try{await driveSnapshot(m,interactive,!!(rep&&rep.conflicts.length));}catch(e){}
   const j=await driveUpload(json,interactive);
   await localVaultSave(json,false);
+  try{avBkClean();}catch(e){}   // v13.17: cópia fora do dispositivo feita
   dCfg('cnt',String(syncCount(vaultPayload())));
   if(rep)syncReport(rep);
   return j;
@@ -5664,6 +5666,7 @@ async function driveForget(){
   // v13.16: o acesso dado à app é revogado na Google (antes só era esquecido aqui e continuava válido até 1 h)
   const tok=driveToken;if(tok)try{fetch('https://oauth2.googleapis.com/revoke',{method:'POST',mode:'no-cors',body:new URLSearchParams({token:tok})}).catch(()=>{});}catch(e){}
   driveToken=null;driveTokenExp=0;
+  try{avBkPend(false);}catch(e){}
   const inp=document.getElementById('drive-cid');if(inp)inp.value='';
   renderDriveSettings();
   toast(en?'Disconnected.':'Desligado.');
@@ -5692,6 +5695,7 @@ async function downloadBackupNow(){
     const pad=n=>String(n).padStart(2,'0');
     const stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
     downloadVault(container,`ciphervault_backup_${stamp}.vault`);
+    try{avBkClean();}catch(e){}
     toast(en?'Backup downloaded ✓':'Cópia descarregada ✓');
   }catch(e){
     toast(en?'Could not create the backup.':'Não foi possível criar a cópia.');
@@ -12586,6 +12590,37 @@ function avDevPersist(){
   try{if(localStorage.getItem('av_persist_asked')==='1')return;localStorage.setItem('av_persist_asked','1');}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
 }
+/* v13.17 — aviso de cópias de segurança. O cofre não vive num servidor: se o telemóvel se perder sem uma cópia noutro
+   sítio, perde-se tudo. Só avisa quando há alterações que ainda não estão em nenhuma cópia fora deste dispositivo:
+   · com o Google Drive ligado — alterações por enviar há 2 dias ou mais (p. ex. o login da Google expirou): urgente;
+   · sem Drive — alterações sem cópia exportada há 14 dias ou mais (urgente a partir de 45).
+   Contam como cópia fora do dispositivo: envio para o Drive, «Exportar», «Descarregar cópia» e o kit da pen com o cofre.
+   (As cópias automáticas para as Transferências ficam no mesmo telemóvel: não contam.) */
+const AV_BK={drivePendDays:2,warnDays:14,urgentDays:45};
+function avBkGet(k){try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
+function avBkDirty(){try{if(!localStorage.getItem('av_bk_since'))localStorage.setItem('av_bk_since',String(Date.now()));}catch(e){}}
+function avBkClean(){try{localStorage.removeItem('av_bk_since');localStorage.removeItem('av_bk_pend');localStorage.setItem('av_off_copy',String(Date.now()));}catch(e){}}
+function avBkPend(p){try{if(p){if(!localStorage.getItem('av_bk_pend'))localStorage.setItem('av_bk_pend',String(Date.now()));}else localStorage.removeItem('av_bk_pend');}catch(e){}}
+function avBackupAlert(){
+  if((typeof presentationMode!=='undefined'&&presentationMode)||typeof masterKey==='undefined'||!masterKey)return null;
+  const has=[vault,notes,documents,bankCards,totp,personalInfo].some(a=>Array.isArray(a)&&a.length);if(!has)return null;
+  const en=avEn(),now=Date.now(),D=864e5;
+  if(typeof driveOn==='function'&&driveOn()){
+    const p=avBkGet('av_bk_pend');if(!p)return null;
+    const d=Math.floor((now-p)/D);if(d<AV_BK.drivePendDays)return null;
+    return {k:'bk:drive:'+d,sev:3,n:-2,ic:'☁️',
+      t:en?'<b>Google Drive</b> hasn’t received your changes for '+d+' days':'O <b>Google Drive</b> não recebe as tuas alterações há '+d+' dias',
+      s:en?'Tap to sign in again and send them — for now they’re only on this device':'Toca para voltar a entrar e enviá-las — por agora só estão neste dispositivo',go:()=>driveSyncNow()};
+  }
+  const s=avBkGet('av_bk_since');if(!s)return null;
+  const d=Math.floor((now-s)/D);if(d<AV_BK.warnDays)return null;
+  const last=avBkGet('av_off_copy');
+  const when=last?(en?'the last one outside this device was ':'a última fora deste dispositivo foi ')+avRelDays(-Math.floor((now-last)/D),en):(en?'there’s none outside this device yet':'ainda não há nenhuma fora deste dispositivo');
+  return {k:'bk:exp:'+d,sev:d>=AV_BK.urgentDays?3:2,n:-1,ic:'💾',
+    t:en?'Changes from <b>'+d+' days</b> ago have no backup':'Há <b>'+d+' dias</b> de alterações sem cópia de segurança',
+    s:(en?'Tap to export a copy — ':'Toca para exportar uma cópia — ')+when+(en?' (or turn on Google Drive)':' (ou liga o Google Drive)'),go:()=>avExportVault()};
+}
+avHook('markUnsaved','before',()=>{if(typeof masterKey!=='undefined'&&masterKey&&!(typeof presentationMode!=='undefined'&&presentationMode))avBkDirty();});
 async function avExportVault(){
   const en=avEn();
   try{if(hasUnsaved)await saveFile({auto:true});}catch(e){}
@@ -12594,6 +12629,7 @@ async function avExportVault(){
   const d=new Date(),z=n=>String(n).padStart(2,'0');
   downloadVault(JSON.parse(l.json),'ciphervault_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.vault');
   try{localStorage.setItem('av_last_export',String(Date.now()));}catch(e){}
+  avBkClean();
   toast(en?'📤 Copy exported (encrypted) — keep it somewhere safe.':'📤 Cópia exportada (encriptada) — guarda-a num sítio seguro.');
   try{aurAlertsRender();}catch(e){}
 }
@@ -12638,10 +12674,9 @@ async function avRenderDiag(){
   avHook('openSettings','after',()=>avRenderDiag());
   // lembrete de cópia quando o cofre só vive neste dispositivo e o Drive está desligado
   avHook('aurAlerts','after',ctx=>{const out=ctx.result;try{
-    if(!FSA_OK&&!(typeof driveOn==='function'&&driveOn())&&Date.now()-(+localStorage.getItem('av_last_export')||0)>14*864e5){
-      const k='devbk:'+new Date().toISOString().slice(0,10);const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
-      if(off[avHashKey(k)]!==day)out.unshift({k,ic:'💾',html:avEn()?'Your vault only lives <b>on this device</b> — export a copy or connect Google Drive':'O teu cofre só está <b>neste dispositivo</b> — exporta uma cópia ou liga o Google Drive',run:()=>avExportVault()});
-    }}catch(e){}ctx.result=out.slice(0,4);});
+    const b=avBackupAlert(),day=new Date().toISOString().slice(0,10);
+    if(b&&aurAlertsDismissed()[avHashKey(b.k)]!==day)out.unshift({k:b.k,ic:b.ic,html:b.t+' — '+b.s,run:b.go});
+  }catch(e){}ctx.result=out.slice(0,4);});
 })();
 
 
@@ -13640,6 +13675,7 @@ function avRelDays(n,en){if(n===0)return en?'today':'hoje';if(n===1)return en?'t
 function avDayN(d){try{return calDaysUntil(d instanceof Date?d:new Date(String(d).length<=10?d+'T00:00:00':d));}catch(e){return null;}}
 function avAlertsModel(){
   const en=avEn(),out=[],names=a=>a.slice(0,3).map(e=>e.name).join(', ')+(a.length>3?' +'+(a.length-3):'');
+  try{const b=avBackupAlert();if(b)out.push(b);}catch(e){}   // v13.17: cópias de segurança
   try{(subscriptions||[]).forEach(s=>{const d=subNextCharge(s);if(!d)return;const n=avDayN(d);if(n===null||n<0||n>14)return;
     out.push({k:'sub:'+s.id+':'+n,sev:n<=3?3:2,n,ic:'🔁',t:'<b>'+esc(s.name||'')+'</b> '+(en?'renews ':'renova ')+avRelDays(n,en)+(s.amount?' · '+fmtMoney(parseFloat(s.amount)):''),s:en?'Subscription':'Subscrição',go:()=>openSubsScreen()});});}catch(e){}
   try{(documents||[]).forEach(d=>{if(!d.expiry)return;const n=avDayN(d.expiry);if(n===null||n>30||n<-90)return;
@@ -15429,6 +15465,7 @@ async function avPenDownload(){
   toast(en?'Preparing the kit…':'A preparar o kit…');
   try{
     const {blob,vaultIn}=await avPenBuild(!!masterKey);
+    if(vaultIn)try{avBkClean();}catch(e){}
     const d=new Date(),z=n=>String(n).padStart(2,'0');
     downloadBlob(blob,'aurora-vault-pen-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.zip');
     toast(vaultIn?(en?'📦 Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')
