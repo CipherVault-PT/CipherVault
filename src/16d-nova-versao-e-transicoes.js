@@ -60,7 +60,7 @@ function avUpdAfter(){  // depois de recarregar: confirma se a versão nova cheg
 
 /* ══ v9.93 — durante uma transição, os elementos que ficam parados (botões flutuantes) não mudam de visibilidade:
    o browser cancelava a transição se um deles desaparecesse a meio (ex.: botão da Aurora ao chegar ao Dashboard) ══ */
-(function(){if(typeof aurFab!=='function')return;const raw=aurFab;window.__aurFabRaw=function(){return raw.apply(this,arguments);};
-  aurFab=function(){if(document.documentElement.classList.contains('av-vt'))return;return raw.apply(this,arguments);};})();
+window.__aurFabRaw=function(){return aurFabCore.apply(this,arguments);};
+avHook('aurFab','before',ctx=>{if(document.documentElement.classList.contains('av-vt'))ctx.skip=true;});
 
 

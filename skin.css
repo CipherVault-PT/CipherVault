@@ -123,14 +123,14 @@ html.sk-new .lpanel-welcome .lhero-accent{-webkit-text-fill-color:currentColor;b
 html.sk-new .lpanel-sub{font-family:var(--f-display);font-style:italic;font-size:1.02rem;letter-spacing:0;animation:none}
 html.sk-new .lc-right .lock-card{animation:none}
 html.sk-new #lock-screen .lock-footer{font-size:0.732rem;letter-spacing:1px;padding:4px 16px 22px}
-html.sk-new #lock-screen .lock-footer>div:first-child{background:transparent!important;border-color:var(--sk-line)!important;border-radius:var(--sk-pill)!important}
+html.sk-new #lock-screen .lock-footer>div:first-child{background:transparent!important;border-color:var(--sk-line);border-radius:var(--sk-pill)}
 html.sk-new #pwa-install-btn{border-radius:var(--sk-pill);border-color:var(--sk-line);background:transparent;font-family:var(--f-body)}
 /* campos com linha por baixo, botão em folha de ouro */
 html.sk-new .lk-field{border:0;border-bottom:1px solid var(--sk-line);border-radius:0;background:transparent;padding:10px 2px 6px;box-shadow:none}
 html.sk-new .lk-field:focus-within{border-bottom-color:var(--accent);box-shadow:0 1px 0 0 var(--accent)}
-html.sk-new .lk-field label{font-family:var(--f-body);font-size:0.724rem!important;letter-spacing:0.88px!important;color:var(--text-muted)!important;font-weight:500}
+html.sk-new .lk-field label{font-family:var(--f-body);font-size:0.724rem!important;letter-spacing:0.88px;color:var(--text-muted)!important;font-weight:500}
 html.sk-new .lk-field input{font-size:1.15rem!important;letter-spacing:1.4px!important;padding:6px 0!important}
-html.sk-new .lk-enter,html.sk-new #lock-screen .btn-gold,html.sk-new #lock-screen #bio-btn{border:0!important;border-radius:var(--sk-pill)!important;background:var(--sk-gold)!important;color:var(--sk-on-gold)!important;font-family:var(--f-body);font-weight:600;font-size:0.748rem!important;letter-spacing:1.4px;text-transform:uppercase;box-shadow:0 14px 34px -18px rgba(var(--accent-rgb),.9);padding:16px!important}
+html.sk-new .lk-enter,html.sk-new #lock-screen .btn-gold,html.sk-new #lock-screen #bio-btn{border:0;border-radius:var(--sk-pill);background:var(--sk-gold);color:var(--sk-on-gold);font-family:var(--f-body);font-weight:600;font-size:0.748rem!important;letter-spacing:1.4px;text-transform:uppercase;box-shadow:0 14px 34px -18px rgba(var(--accent-rgb),.9);padding:16px!important}
 html.sk-new #lock-screen .lock-choices{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 html.sk-new #lock-screen .lock-choice{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:15px 18px;border-radius:var(--sk-pill);border:1px solid var(--sk-line);background:transparent;box-shadow:none;transform:none}
 html.sk-new #lock-screen .lock-choice:hover{background:rgba(var(--accent-rgb),.06);border-color:var(--accent)}
@@ -145,7 +145,7 @@ html.sk-new #lock-screen .lock-choice.gold .lock-choice-sub{color:rgba(var(--ink
 html[data-skin="nordico"][data-theme="light"] #lock-screen .lock-choice.gold .lock-choice-sub{color:rgba(var(--orange-97-rgb),.88)}
 html.sk-new #lock-screen #l-demo-btn{border-radius:var(--sk-pill)}
 html.sk-new #lock-screen .unlock-link{font-family:var(--f-display);font-style:italic;font-size:1rem;letter-spacing:0;color:var(--accent-ink)}
-html.sk-new #lock-screen .lk-forget{font-family:var(--f-body)!important;font-style:normal}
+html.sk-new #lock-screen .lk-forget{font-family:var(--f-body);font-style:normal}
 /* impressão digital: um toque (em vez de deslizar) */
 html.sk-new .lk-swipe{flex-direction:row;justify-content:center;gap:12px;padding:16px 14px;margin:8px auto 6px;border-radius:var(--sk-pill);border:1px solid var(--sk-line);background:rgba(var(--accent-rgb),.05);cursor:pointer;touch-action:manipulation}
 html.sk-new .lk-swipe:hover{background:rgba(var(--accent-rgb),.1)}
@@ -381,13 +381,13 @@ html[data-skin="nordico"] .aur-launch-txt b{font-style:normal;font-family:var(--
 /* «Suave»: a Aurora mantém o anel RGB, parado; a fluir, com brilho e reflexos, só no «Completo» (poupa bateria) */
 html.sk-new .topbar-logo{animation:none!important}
 html.sk-new[data-motion="suave"] .aur-ring::before,html.sk-new[data-motion="suave"] .aur-launch-in::before,html.sk-new[data-motion="suave"] .aur-launch-ico svg,html.sk-new[data-motion="suave"] #aurora-fab svg,html.sk-new[data-motion="suave"] .aur-caret{animation:none!important}
-html.sk-new[data-motion="suave"] .aur-ring,html.sk-new[data-motion="suave"] #aurora-fab{animation:none!important;background-size:100% 100%!important}
+html.sk-new[data-motion="suave"] .aur-ring,html.sk-new[data-motion="suave"] #aurora-fab{animation:none!important;background-size:100% 100%}
 html.sk-new[data-motion="suave"] .aur-caret{opacity:0}
 
 /* troca de aba imediata, como numa app nativa */
 html.sk-new #app>[id^="tab-"].active{animation:none!important}
 html.sk-new[data-motion="suave"] #aurora-panel::before,html.sk-new[data-motion="suave"] .a-logo svg{animation:none!important}
-html.sk-new[data-motion="suave"] #aurora-panel::before{background-size:100% 100%!important}
+html.sk-new[data-motion="suave"] #aurora-panel::before{background-size:100% 100%}
 html.sk-new[data-motion="suave"] .empty-state svg{animation:none!important} /* a ilustração dos ecrãs vazios não fica a flutuar sem parar */
 
 /* avisos curtos: não tapam toques */
@@ -415,12 +415,12 @@ html.sk-new .totp-code{font-weight:500;letter-spacing:1.4px}
 html[data-skin="nordico"] .totp-code{color:var(--green)}
 
 /* cofre 2FA fechado: selo, PIN numa linha dourada, impressão digital em folha de ouro */
-html.sk-new .t2-lock>div:first-child{font-size:0!important;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;border:1px solid var(--accent);box-shadow:0 0 0 5px var(--sk-seal-bg),0 0 0 6px var(--sk-line);background:var(--sk-seal-bg);display:flex;align-items:center;justify-content:center}
+html.sk-new .t2-lock>div:first-child{font-size:0;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;border:1px solid var(--accent);box-shadow:0 0 0 5px var(--sk-seal-bg),0 0 0 6px var(--sk-line);background:var(--sk-seal-bg);display:flex;align-items:center;justify-content:center}
 html.sk-new .t2-lock>div:first-child::before{content:'2FA';font-family:var(--f-display);font-weight:500;font-size:1.5rem;letter-spacing:1px;background:var(--sk-foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 html.sk-new #totp-setup .t2-lock>div:first-child::before{content:'';width:34px;height:38px;background:var(--accent-ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M12 1l10 4v7c0 6.2-4.3 10.8-10 13C6.3 22.8 2 18.2 2 12V5z' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M8 13l3 3 5-6' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M12 1l10 4v7c0 6.2-4.3 10.8-10 13C6.3 22.8 2 18.2 2 12V5z' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M8 13l3 3 5-6' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 html.sk-new .t2-lock-title{font-family:var(--f-display);font-weight:400;font-size:1.6rem;color:var(--text);letter-spacing:.2px}
 html.sk-new .t2-lock-sub{font-size:.8rem;line-height:1.6}
-html.sk-new #t2-pin-input,html.sk-new #t2-rec-input{background:transparent!important;border:0!important;border-bottom:1px solid var(--sk-line)!important;border-radius:0!important}
+html.sk-new #t2-pin-input,html.sk-new #t2-rec-input{background:transparent;border:0!important;border-bottom:1px solid var(--sk-line);border-radius:0}
 html.sk-new #t2-pin-input:focus,html.sk-new #t2-rec-input:focus{border-bottom-color:var(--accent)!important;box-shadow:0 1px 0 0 var(--accent)}
 html.sk-new #t2-bio-btn,html.sk-new #t2-rec-btn,html.sk-new #t2-setup-btn{border:0;border-radius:var(--sk-pill)}
 html.sk-new #t2-links .unlock-link{font-family:var(--f-display);font-style:italic;font-size:.98rem;letter-spacing:0;color:var(--accent-ink)}
@@ -529,9 +529,9 @@ html:not(.sk-new) #avn-home2,html[data-layout="atual"] #avn-home2,html:not(.sk-n
 .avn-sheet:focus{outline:none}
 
 /* Cofre: lista compacta (logótipo, nome, utilizador e copiar); o resto está na folha */
-html.sk-new:not([data-layout="atual"]) #cards-grid{grid-template-columns:minmax(0,1fr)!important;gap:2px}
+html.sk-new:not([data-layout="atual"]) #cards-grid{grid-template-columns:minmax(0,1fr);gap:2px}
 html.sk-new:not([data-layout="atual"]) #cards-grid .entry-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic nm cp" "ic sb cp";column-gap:13px;row-gap:1px;align-items:center;
-  padding:10px 10px;border:0!important;border-radius:calc(var(--sk-r2) + 8px);background:transparent;box-shadow:none;cursor:pointer;min-height:0;position:relative;transform:none}
+  padding:10px 10px;border:0;border-radius:calc(var(--sk-r2) + 8px);background:transparent;box-shadow:none;cursor:pointer;min-height:0;position:relative;transform:none}
 html.sk-new:not([data-layout="atual"]) #cards-grid .entry-card::after{display:none}
 html.sk-new:not([data-layout="atual"]) #cards-grid .entry-card:hover{background:var(--card)}
 html.sk-new:not([data-layout="atual"]) #cards-grid .entry-card>*{display:none}
@@ -550,7 +550,7 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:ca
 @media(min-width:1024px){html.sk-new:not([data-layout="atual"]) #cards-grid{max-width:860px}}
 
 /* folha de detalhes (de baixo no telemóvel; janela ao centro no computador) */
-.avn-sheet-ov{align-items:flex-end!important}
+.avn-sheet-ov{align-items:flex-end}
 .avn-sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:calc(var(--sk-r2) + 20px) calc(var(--sk-r2) + 20px) 0 0;padding:12px 22px calc(18px + var(--sa-bottom));background:var(--panel);border:1px solid var(--border);border-bottom:0}
 @media(min-width:769px){.avn-sheet-ov{align-items:center!important}.avn-sheet{border-radius:calc(var(--sk-r2) + 18px);border-bottom:1px solid var(--border);max-width:460px}.avn-grab{display:none}}
 .avn-grab{width:40px;height:4px;border-radius:4px;background:var(--border);margin:0 auto 14px}
@@ -568,7 +568,7 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:ca
 #avn-pw.avn-mask{letter-spacing:0.8px}
 .avn-notes{white-space:pre-wrap;word-break:normal;font-size:.86rem;color:var(--text-muted)}
 .avn-ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--accent-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-.avn-main{width:100%;margin-top:16px;padding:15px!important;font-size:.78rem!important;letter-spacing:1.05px!important;text-transform:uppercase}
+.avn-main{width:100%;margin-top:16px;padding:15px;font-size:.78rem!important;letter-spacing:1.05px!important;text-transform:uppercase}
 .avn-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .avn-a{min-height:42px;border-radius:var(--sk-r);border:1px solid var(--border);background:transparent;color:var(--text);font:500 .8rem var(--f-body);cursor:pointer;padding:0 6px}
 .avn-a:hover{border-color:rgba(var(--accent-rgb),.45)}
@@ -576,7 +576,7 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:ca
 /* botões ao lado dos campos (👤, Gerar, ⚙, 🌐), ícone da entrada e tempos de bloqueio com os mesmos cantos dos campos
    (no Nórdico os campos são arredondados e estes botões ficavam quadrados) */
 html.sk-new :is(.pw-gen-btn,.timeout-btn,#f-icon-btn){border-radius:var(--sk-pill)}
-html.sk-new #f-icon-preview{border-radius:var(--sk-pill)!important}
+html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
 
 /* ══ v13.11 — nada por cima do conteúdo no telemóvel ══
    o fim da lista passa acima do ＋; os avisos curtos aparecem em cima; o «Copiado — apaga em» fica numa faixa
@@ -608,7 +608,7 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)!important}
 /* v13.12 — folha da conta: principal em cima, secundárias numa 2.ª fila mais leve e «Apagar» à parte, a vermelho */
 .avn-acts2{margin-top:8px}
 .avn-acts2 .avn-a{color:var(--text-muted);border-style:dashed}
-.avn-del{display:block;width:100%;margin-top:16px;color:var(--danger-ink);border-color:rgba(var(--red-500-rgb),.45)!important}
+.avn-del{display:block;width:100%;margin-top:16px;color:var(--danger-ink);border-color:rgba(var(--red-500-rgb),.45)}
 /* v13.12 — formulário «Nova entrada»: ✕ no cabeçalho, o essencial primeiro, o resto em «Mais opções», Guardar sempre à vista */
 .f-entry .f-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .f-entry .f-head .modal-title{margin-bottom:0}

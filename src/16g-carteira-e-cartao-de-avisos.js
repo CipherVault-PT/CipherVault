@@ -20,7 +20,7 @@ async function avWalOpen(id){AV_WAL.open=id;avWalRender();try{window.scrollTo({t
 function avWalRelease(){try{if(AV_WAL.lock){AV_WAL.lock.release();}}catch(e){}AV_WAL.lock=null;}
 function avWalClose(noRender){AV_WAL.open=null;avWalRelease();if(!noRender)avWalRender();}
 (function(){
-  if(typeof renderStoreCards==='function'){const r=renderStoreCards;renderStoreCards=function(){const x=r.apply(this,arguments);try{if(AV_WAL.open&&!storeCards.find(s=>s.id===AV_WAL.open))avWalClose(true);avWalRender();}catch(e){}return x;};}
+  avHook('renderStoreCards','after',()=>{if(AV_WAL.open&&!storeCards.find(s=>s.id===AV_WAL.open))avWalClose(true);avWalRender();});
   avHook('tab','before',ctx=>{if(ctx.args[0]!=='store'&&AV_WAL.open){AV_WAL.open=null;avWalRelease();}});
   avHook('lock','before',()=>{AV_WAL.open=null;avWalRelease();});
 })();
@@ -53,8 +53,8 @@ function avAlertsModel(){
 function avAlGo(i){const a=AV_AL_RUN[i];if(a&&a.go)try{a.go();}catch(e){}}
 // v13.11: o ✕ diz o que faz — esconde só até amanhã (volta a aparecer se ainda não estiver tratado)
 function avAlX(i,ev){if(ev)ev.stopPropagation();const a=AV_AL_RUN[i];if(!a)return;try{aurAlertDismiss(a.k);}catch(e){}aurAlertsRender();toast(avEn()?'Hidden until tomorrow':'Escondido até amanhã');}
-aurAlertsRender=function(){
-  if(typeof document==='undefined')return;
+function aurAlertsRender(){
+  if(typeof document==='undefined'||!window.AV_LOADED)return;   // (durante o carregamento: ainda não há avisos)
   const launch=document.querySelector('.aur-launch');let box=document.getElementById('aur-alerts');
   if(!launch||typeof masterKey==='undefined'||!masterKey){if(box)box.remove();return;}
   const list=avAlertsModel();AV_AL_RUN=list;
@@ -68,5 +68,5 @@ aurAlertsRender=function(){
    +(list.length?shown.map((a,i)=>'<div class="avw-row s'+a.sev+'" tabindex="0" data-act="avAlGo" data-enter="avAlGo" data-args="['+(i)+']"><span class="avw-ic">'+a.ic+'</span><span class="avw-tx"><b>'+a.t+'</b>'+(a.s?'<i>'+esc(a.s)+'</i>':'')+(a.chips&&a.chips.length?'<span class="avw-chips">'+a.chips.map(c=>'<span>'+esc(c)+'</span>').join('')+'</span>':'')+'</span><button class="avw-x" data-act="avAlX" data-args="['+i+']" data-ev-last title="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'" aria-label="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'">✕</button></div>').join('')
      +(list.length>4?'<button class="avw-more" data-act="avAlToggleAll">'+(AV_AL_ALL?(en?'Show less ▴':'Mostrar menos ▴'):(en?'See all ('+list.length+') ▾':'Ver todos ('+list.length+') ▾'))+'</button>':'')
     :'<div class="avw-ok">✓ '+(en?'All good — no alerts':'Tudo em ordem — nenhum aviso')+'</div>');
-};
+}
 

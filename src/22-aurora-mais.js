@@ -29,8 +29,8 @@ function aurUndo(){
     const st=auruBegin(String(raw||'').trim().slice(0,80));if(st)AURU.last=AURU.op.label;
     try{return h(raw);}finally{auruEnd(st);}
   });
-  const act=aurAct;aurAct=function(i){const st=auruBegin(AURU.last||aurL('ação','action'));try{return act(i);}finally{auruEnd(st);}};
-  const yes=aurYes;aurYes=function(){const st=auruBegin(AURU.last||aurL('confirmação','confirmation'));try{return yes.apply(this,arguments);}finally{auruEnd(st);}};
+  avHook('aurAct','before',ctx=>{ctx.undoSt=auruBegin(AURU.last||aurL('ação','action'));});avHook('aurAct','finally',ctx=>auruEnd(ctx.undoSt));
+  avHook('aurYes','before',ctx=>{ctx.undoSt=auruBegin(AURU.last||aurL('confirmação','confirmation'));});avHook('aurYes','finally',ctx=>auruEnd(ctx.undoSt));
 })();
 
 /* ── gastos: «quanto gastei este mês no total», «compara com o mês passado» ── */
@@ -196,4 +196,4 @@ function aurWipe(){
   if(typeof AVDX!=='undefined')AVDX.q=[];
   if(typeof AVC!=='undefined'){AVC.q=[];AVC.newPw=null;AVC.undo=null;}
 }
-(function(){if(typeof resetVaultState!=='function')return;const r=resetVaultState;resetVaultState=function(){const x=r.apply(this,arguments);aurWipe();return x;};})();
+avHook('resetVaultState','after',()=>aurWipe());

@@ -483,7 +483,16 @@ async function driveAfterSave(json){
     const msg=syncErrMsg(e);if(msg)toast(msg);
   }
 }
-async function driveSafeUpload(json,interactive){
+/* v13.15: os envios para o Drive fazem fila (um de cada vez) e, antes de cada um, usa-se a cópia local mais recente;
+   isto vivia num embrulho em 16c. driveUploadNow é o envio em si. */
+let _avDQ=Promise.resolve();
+function driveSafeUpload(json,interactive){
+  const run=async()=>{let j=json;
+    try{const l=await localVaultGet();if(l&&l.json&&l.json!==j){if(!l.pending&&typeof l.at==='number')return null;/* já enviada uma mais recente */ j=l.json;}}catch(e){}
+    return driveUploadNow(j,interactive);};
+  const p=_avDQ.then(run,run);_avDQ=p.catch(()=>{});return p;
+}
+async function driveUploadNow(json,interactive){
   if(driveOtherVault())throw new Error('other-vault');
   const m=await driveMeta(interactive);
   if(!m)throw new Error('meta');

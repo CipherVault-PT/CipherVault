@@ -124,9 +124,8 @@ function aurcRun(steps,base,first=true){
 }
 
 (function(){
-  const say=aurSay,open=aurOpenEnt;
-  aurSay=function(html,chips,cls){if(!cls||cls==='ai'){const l=(chips||[]).filter(Boolean);AURC.chips=l.length?l:null;}return say(html,chips,cls);};
-  aurOpenEnt=function(e,F,o){if(e&&e.obj)AUR.last=e;return open(e,F,o);};
+  avHook('aurSay','before',ctx=>{const [,chips,cls]=ctx.args;if(!cls||cls==='ai'){const l=(chips||[]).filter(Boolean);AURC.chips=l.length?l:null;}});
+  avHook('aurOpenEnt','before',ctx=>{const e=ctx.args[0];if(e&&e.obj)AUR.last=e;});
   aurStage('conversa',30,(raw,base)=>{
     raw=(raw||'').trim();if(!raw)return;
     if(AURC.depth)return base(raw);

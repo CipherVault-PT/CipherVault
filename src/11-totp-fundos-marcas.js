@@ -156,7 +156,8 @@ function toggleTotpRecovery(id){
   const el=document.getElementById('totp-rec-'+id);
   if(el)el.style.display=el.style.display==='none'?'block':'none';
 }
-function renderTotp(){
+function renderTotp(){return avHooked('renderTotp',renderTotpCore,this,arguments);}   // v13.15: extensível por avHook('renderTotp',…)
+function renderTotpCore(){
   const grid=document.getElementById('totp-grid');if(!grid)return;
   render2faGate();
   const title=document.getElementById('totp-title');

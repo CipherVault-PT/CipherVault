@@ -4,7 +4,8 @@
 const AV_BUILTIN_CID='303044981135-58639c5nk2rrpv1njjoq4o5ht4vojde4.apps.googleusercontent.com';
 const AV_BUILTIN_ORIGIN='https://ciphervault-pt.github.io';
 function avBuiltinOk(){return avIsApp()||location.origin===AV_BUILTIN_ORIGIN;}
-function avDriveQuickRender(){
+function avDriveQuickRender(){return avHooked('avDriveQuickRender',avDriveQuickRenderCore,this,arguments);}   // v13.15: extensível por avHook('avDriveQuickRender',…)
+function avDriveQuickRenderCore(){
   const box=document.getElementById('drive-quick');if(!box)return;
   const en=avEn(),cid=(dCfg('cid')||'').trim(),fid=dCfg('fid'),official=avBuiltinOk(),tail=s=>'…'+s.replace('.apps.googleusercontent.com','').slice(-6);
   let o='';

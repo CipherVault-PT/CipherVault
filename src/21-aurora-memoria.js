@@ -52,10 +52,10 @@ function aurMemPick(F,e){
     }
   });
   // escolhas feitas nas listas da Aurora
-  const choose=aurChoose;
-  aurChoose=function(cs,F,title,fn){
-    return choose(cs,F,title,e=>{const r=fn?fn(e):aurOpenEnt(e,F,F.c.has('OPEN'));aurMemPick(F,e);return r;});
-  };
+  avHook('aurChoose','before',ctx=>{
+    const [,F,,fn]=ctx.args;
+    ctx.args[3]=e=>{const r=fn?fn(e):aurOpenEnt(e,F,F.c.has('OPEN'));aurMemPick(F,e);return r;};
+  });
 })();
 
 aurPre('memoria',400,F=>{

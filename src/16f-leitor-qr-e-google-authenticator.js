@@ -105,13 +105,15 @@ function avGaImport(){
   toast(n?(en?'✓ '+n+' account'+(n===1?'':'s')+' imported':'✓ '+n+' conta'+(n===1?'':'s')+' importada'+(n===1?'':'s')):(en?'Nothing new to import.':'Nada de novo para importar.'));
 }
 (function(){
-  if(typeof handleScannedQr==='function'){const h0=handleScannedQr;handleScannedQr=function(raw){
-    if(qrScanMode!=='gauth')return h0.apply(this,arguments);
-    const r=avGaParse(raw||'');
-    if(!r){const st=document.getElementById('qrscan-status');if(st)st.textContent=avEn()?'That QR is not a Google Authenticator export. Keep trying or cancel.':'Esse QR não é uma exportação do Google Authenticator. Tenta outro ou cancela.';return false;}
-    closeQrScanner();avGaAdd(r);avGaResults();return true;};}
-  if(typeof renderTotp==='function'){const rt=renderTotp;renderTotp=function(){const x=rt.apply(this,arguments);try{const en=avEn(),b=document.getElementById('totp-ga-btn'),locked=typeof totpRecWrap!=='undefined'&&totpRecWrap&&!totpUnlocked;
+  // a ler a exportação do Google Authenticator: trata ela o QR lido
+  avHook('handleScannedQr','before',ctx=>{
+    if(qrScanMode!=='gauth')return;
+    ctx.skip=true;
+    const r=avGaParse(ctx.args[0]||'');
+    if(!r){const st=document.getElementById('qrscan-status');if(st)st.textContent=avEn()?'That QR is not a Google Authenticator export. Keep trying or cancel.':'Esse QR não é uma exportação do Google Authenticator. Tenta outro ou cancela.';ctx.result=false;return;}
+    closeQrScanner();avGaAdd(r);avGaResults();ctx.result=true;});
+  avHook('renderTotp','after',()=>{const en=avEn(),b=document.getElementById('totp-ga-btn'),locked=typeof totpRecWrap!=='undefined'&&totpRecWrap&&!totpUnlocked;
     if(b)b.style.display=(locked||presentationMode)?'none':'';const t1=document.getElementById('totp-ga-txt');if(t1)t1.textContent=en?'Import from Google':'Importar do Google';
-    const t2=document.getElementById('tf-ga-txt');if(t2)t2.textContent=en?'Import everything from Google Authenticator':'Importar tudo do Google Authenticator';}catch(e){}return x;};}
+    const t2=document.getElementById('tf-ga-txt');if(t2)t2.textContent=en?'Import everything from Google Authenticator':'Importar tudo do Google Authenticator';});
 })();
 

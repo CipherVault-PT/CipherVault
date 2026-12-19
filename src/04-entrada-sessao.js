@@ -299,7 +299,8 @@ function doUnlockCore(){
 }
 // Apaga da memória TODOS os dados do cofre (antes ficavam para trás info pessoal, subscrições, cartões de loja,
 // bens e o nome — e um cofre novo criado a seguir herdava-os)
-function resetVaultState(){
+function resetVaultState(){return avHooked('resetVaultState',resetVaultStateCore,this,arguments);}   // v13.15: extensível por avHook('resetVaultState',…)
+function resetVaultStateCore(){
   vault=[];notes=[];bankCards=[];activityLog=[];documents=[];trash=[];totp=[];customCats=[];docFolders=[];currentFolderId=null;vaultFolders=[];currentVaultFolderId=null;wifiNets=[];legacyNote='';legacyOwner='';
   personalInfo=[];subscriptions=[];storeCards=[];assets=[];vaultName='';
   totpEnc=null;totpRecWrap=null;totpKey=null;totpUnlocked=false;session2faRaw=null;payloadExtras={};vaultReadOnly=false;

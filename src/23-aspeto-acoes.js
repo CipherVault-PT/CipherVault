@@ -118,12 +118,12 @@ function avDriveTidy(){
   if(guide&&!guide._avx){guide._avx=1;guide.addEventListener('toggle',avDriveTidy);}
 }
 (function(){
-  if(typeof avDriveQuickRender==='function'){const r=avDriveQuickRender;avDriveQuickRender=function(){const x=r.apply(this,arguments);try{avDriveTidy();}catch(e){}return x;};}
+  avHook('avDriveQuickRender','after',()=>avDriveTidy());
   avHook('renderDriveSettings','after',()=>avDriveTidy());
-  if(typeof avRenderSettings==='function'){const r=avRenderSettings;avRenderSettings=function(){const x=r.apply(this,arguments);
+  avHook('avRenderSettings','after',()=>{
     try{const en=avEn(),on=autoSaveOn(),a=document.getElementById('s-autosave-on'),b=document.getElementById('s-autosave-off');
       if(a){a.textContent=en?'On':'Ligada';a.classList.toggle('on',on);}if(b){b.textContent=en?'Off':'Desligada';b.classList.toggle('on',!on);}}catch(e){}
-    return x;};}
+  });
 })();
 
 /* ══ v10.29 — uma janela aberta a partir de outra fica por cima dela (antes valia a ordem no HTML: o leitor de QR

@@ -191,7 +191,8 @@ function lockLangExtras(){
   lockSwipeText();
   if(lockOnPwStep()&&typeof applyUnlockMode==='function')try{applyUnlockMode(false);}catch(e){}
 }
-function lockShowPwStep(){
+function lockShowPwStep(){return avHooked('lockShowPwStep',lockShowPwStepCore,this,arguments);}   // v13.15: extensível por avHook('lockShowPwStep',…)
+function lockShowPwStepCore(){
   ['login-state-initial','login-state-new'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none';});
   document.getElementById('login-state-open').style.display='block';
   document.getElementById('open-step-file').style.display='none';

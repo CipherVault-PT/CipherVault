@@ -696,12 +696,10 @@ function avAppGen(){
   avHook('renderAll','after',avAfSoon);
 
   // conta guardada a partir do preenchimento automático numa app: lembra «esta app → esta conta»
-  if(typeof saveEntry==='function'){
-    const se0=saveEntry;
-    saveEntry=function(){
-      const p=AV_AF.pend,ed=editingId,ids=new Set((vault||[]).map(v=>v.id));
-      const r=se0.apply(this,arguments);
-      try{
+  avHook('saveEntry','before',ctx=>{ctx.af={p:AV_AF.pend,ed:editingId,ids:new Set((vault||[]).map(v=>v.id))};});
+  avHook('saveEntry','after',ctx=>{
+      const {p,ed,ids}=ctx.af;
+      {
         const closed=!document.getElementById('modal-overlay').classList.contains('open');
         if(p&&closed&&Date.now()-p.at<30*60e3){
           // só o formulário que veio da app: a conta que se abriu (p.id) ou a conta nova criada a partir dele
@@ -709,33 +707,21 @@ function avAppGen(){
           if(nw)avNative('afLink',{key:p.key,id:nw.id}).catch(()=>{});
           AV_AF.pend=null;
         }
-      }catch(e){}
-      return r;
-    };
-  }
+      }
+  });
   // fechar o formulário sem guardar esquece a associação pendente (não passa para a próxima conta que gravares)
-  if(typeof closeModal==='function'){
-    const cm0=closeModal;
-    closeModal=function(){const r=cm0.apply(this,arguments);if(!document.getElementById('modal-overlay').classList.contains('open'))AV_AF.pend=null;return r;};
-  }
+  avHook('closeModal','after',()=>{if(!document.getElementById('modal-overlay').classList.contains('open'))AV_AF.pend=null;});
   // gerador aberto pelo atalho do ícone: copia em vez de «usar» (não há formulário aberto)
-  if(typeof usePwGen==='function'){
-    const use0=usePwGen;
-    usePwGen=function(){
-      if(!AV_APP.genAlone)return use0.apply(this,arguments);
+  avHook('usePwGen','before',ctx=>{
+      if(!AV_APP.genAlone)return;
+      ctx.skip=true;
       const v=(document.getElementById('pwgen-result')||{}).value||'';
       if(v)copyText(v,t('pwCopied'));
       closePwGen();
-    };
-  }
-  if(typeof closePwGen==='function'){
-    const close0=closePwGen;
-    closePwGen=function(){
-      const r=close0.apply(this,arguments);
+  });
+  avHook('closePwGen','after',()=>{
       if(AV_APP.genAlone){AV_APP.genAlone=false;const b=document.getElementById('pwgen-use-btn');if(b)b.textContent=t('pwgenUse');}
-      return r;
-    };
-  }
+  });
 
   // atalho, aviso ou partilha que abriu a app (o Android avisa também quando a app já está aberta)
   window.avNativeGo=avNativeGo;

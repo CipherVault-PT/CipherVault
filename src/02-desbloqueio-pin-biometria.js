@@ -376,7 +376,8 @@ async function refreshQuickUnlock(auto){
     unlockMode=(pf&&(pf==='master'||(pf==='pin'&&quickAvail.pin)||(pf==='bio'&&quickAvail.bio)))?pf:(quickAvail.bio?'bio':(quickAvail.pin?'pin':'master'));}
   applyUnlockMode(auto===true);
 }
-function applyUnlockMode(autoBio){
+function applyUnlockMode(){return avHooked('applyUnlockMode',applyUnlockModeCore,this,arguments);}   // v13.15: extensível por avHook('applyUnlockMode',…)
+function applyUnlockModeCore(autoBio){
   const en=currentLang==='en';
   const q=document.getElementById('quick-unlock');
   const bioBtn=document.getElementById('bio-btn');

@@ -150,7 +150,8 @@ function entrySnapshot(){
   return JSON.stringify([v('f-name'),v('f-user'),v('f-pw'),v('f-url'),v('f-notes'),v('f-cat'),v('entry-folder'),v('f-wifi'),entryTags,entryFields,(entryAttachments||[]).length,entryEmoji,selectedFlag]);
 }
 function entryDirty(){const ov=document.getElementById('modal-overlay');return !!(entrySnap&&ov&&ov.classList.contains('open')&&entrySnapshot()!==entrySnap);}
-function closeModal(force){
+function closeModal(){return avHooked('closeModal',closeModalCore,this,arguments);}   // v13.15: extensível por avHook('closeModal',…)
+function closeModalCore(force){
   if(force!==true&&entryDirty()){
     const en=currentLang==='en';
     avAsk({title:en?'Discard changes?':'Descartar alterações?',text:en?'What you changed in this entry will be lost.':'O que alteraste nesta entrada vai perder-se.',
@@ -172,7 +173,8 @@ function entryPwEye(){
   entryPwShow();
 }
 avAllow('entryPwEye');
-function saveEntry(){
+function saveEntry(){return avHooked('saveEntry',saveEntryCore,this,arguments);}   // v13.15: extensível por avHook('saveEntry',…)
+function saveEntryCore(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){avFieldErr('f-name',t('nameRequired'));return;}
   const pw=document.getElementById('f-pw').value;
@@ -520,7 +522,8 @@ function generatePw(){
 
 // ══ ADVANCED PW GEN ══
 function openPwGen(){updatePwGen();document.getElementById('pwgen-overlay').classList.add('open');}
-function closePwGen(){document.getElementById('pwgen-overlay').classList.remove('open');}
+function closePwGen(){return avHooked('closePwGen',closePwGenCore,this,arguments);}   // v13.15: extensível por avHook('closePwGen',…)
+function closePwGenCore(){document.getElementById('pwgen-overlay').classList.remove('open');}
 const PASSPHRASE_WORDS=['casa','gato','livro','porta','mesa','janela','flor','rio','ponte','monte','estrela','peixe','pao','vento','chuva','sol','lua','fogo','terra','mar','arvore','folha','pedra','ouro','prata','ferro','vidro','papel','tinta','musica','danca','festa','tempo','noite','manha','tarde','verde','azul','preto','branco','forte','rapido','lento','alto','baixo','grande','pequeno','doce','amargo','quente','frio','novo','velho','claro','escuro','leve','pesado','limpo','sujo','cheio','vazio','aberto','calmo','feliz','bravo','tigre','leao','aguia','lobo','urso','cavalo','coelho','raposa','coruja','falcao','golfinho','baleia','tubarao','abelha','formiga','aranha','borboleta','montanha','floresta','deserto','oceano','ilha','vale','planicie','caverna','vulcao','trovao','relampago','nuvem','neve','gelo','orvalho','bruma','aurora','cometa','planeta','galaxia','foguete','castelo','torre','muralha','espada','escudo','coroa','anel','joia','tesouro','mapa','bussola','ancora','vela','remo','farol','sino','tambor','flauta','guitarra','violino','piano','pincel','moldura','estatua'];
 const PGMODE={m:'random'};
 function setPwGenMode(mode){
@@ -566,7 +569,8 @@ function updatePwGen(){
   const bar=document.getElementById('pwgen-bar'),lbl=document.getElementById('pwgen-label');
   bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
 }
-function usePwGen(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
+function usePwGen(){return avHooked('usePwGen',usePwGenCore,this,arguments);}   // v13.15: extensível por avHook('usePwGen',…)
+function usePwGenCore(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
 
 // ══ NOTES ══
 function renderNotesList(){
@@ -634,7 +638,10 @@ function deleteCurrentNote(){
 // ══ BANK CARDS ══
 let bankCards=[];let editingCardId=null;let selectedCardColor='#1a237e';
 
-function openCardModal(id=null){
+// editar um cartão mostra o número, o CVV e o PIN: pede a mesma confirmação que «Mostrar dados» (v13.15: estava num embrulho em 15g)
+function openCardModal(){return avHooked('openCardModal',openCardModalCore,this,arguments);}   // v13.15: extensível por avHook('openCardModal',…)
+async function openCardModalCore(id=null){
+  if(id&&typeof id==='string'&&!(await avAuth(avEn()?'To edit the card details':'Para editar os dados do cartão')))return;
   editingCardId=id;selectedCardColor='#1a237e';
   document.getElementById('card-modal-title').textContent=id?t('cardModalEdit'):t('cardModalNew');
   if(id){
@@ -697,47 +704,7 @@ function deleteCard(id){
   bankCards=bankCards.filter(cc=>cc.id!==id);renderBankCards();
   if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
-function renderBankCards(){
-  const grid=document.getElementById('cards-grid-area');
-  const activeCards=bankCards.filter(cd=>!cd.archived);
-  if(!activeCards.length){
-    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><p>${t('cardEmpty')}</p></div>`;
-    return;
-  }
-  grid.innerHTML=activeCards.map(card=>{
-    const typeLabels=t('cardTypeLabels');
-    const maskedNum=card.number?card.number.replace(/\d(?=\d{4})/g,'•'):'•••• •••• •••• ••••';
-    return `<div class="bank-card-wrap">
-      <div class="bank-card" style="background:linear-gradient(135deg,${avSafeColor(card.color,'#1a237e')},${avSafeColor(card.color,'#1a237e')}dd)">
-        <div class="bank-card-top">
-          <span class="bank-card-bank">${esc(card.bank)}</span>
-          <span class="bank-card-type-badge">${typeLabels[card.type]||card.type}</span>
-        </div>
-        <div class="bank-card-chip"></div>
-        <div class="bank-card-number">${esc(maskedNum)}</div>
-        <div class="bank-card-bottom">
-          <span class="bank-card-holder">${esc(card.holder||'—')}</span>
-          <div class="bank-card-expiry-wrap">
-            <span class="bank-card-expiry-label">VALID THRU</span>
-            <span class="bank-card-expiry">${esc(card.expiry||'—/—')}</span>
-          </div>
-        </div>
-      </div>
-      <div class="bank-card-actions">
-        ${card.pin?`<div style="display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:5px 10px;flex:1">
-          <span style="font-size:0.704rem;letter-spacing:0.8px;color:var(--text-muted)">PIN</span>
-          <span class="pin-reveal" id="pin-${esc(card.id)}">${esc(card.pin)}</span>
-          <span style="font-size:0.704rem;letter-spacing:0.8px;color:var(--text-muted)" id="pin-masked-${esc(card.id)}">••••</span>
-          <button class="card-btn" id="pin-btn-${esc(card.id)}" data-act="togglePin" data-arg="${esc(card.id)}" style="margin-left:auto">👁️</button>
-        </div>`:''}
-        <button class="card-btn" data-act="openCardModal" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ${t('btnEdit')}</button>
-        <button class="card-btn" data-act="archiveCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>
-        <button class="card-btn danger" data-act="deleteCard" data-arg="${esc(card.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg> ${t('btnDel')}</button>
-      </div>
-      ${card.notes?`<div style="font-size:0.724rem;color:var(--text-muted);padding:8px 2px;line-height:1.5">${esc(card.notes)}</div>`:''}
-    </div>`;
-  }).join('');
-}
+/* renderBankCards: definida em 15g-cartoes-bancarios.js (v13.15 — antes era substituída lá ao arrancar) */
 function togglePin(id){
   const pinEl=document.getElementById('pin-'+id);
   const maskedEl=document.getElementById('pin-masked-'+id);

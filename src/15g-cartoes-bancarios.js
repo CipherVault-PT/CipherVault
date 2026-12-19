@@ -9,7 +9,8 @@ function avCardNet(num){const d=String(num||'').replace(/\D/g,'');if(/^4/.test(d
 function avCardNetHTML(num,small){const n=avCardNet(num);const st=small?' style="position:static;font-size:1rem"':'';
   if(n==='visa')return '<span class="av-cc-net"'+st+'>VISA</span>';if(n==='mc')return '<span class="av-cc-net mc"'+st+'><i></i><i></i></span>';if(n==='amex')return '<span class="av-cc-net"'+st+'>AMEX</span>';if(n==='discover')return '<span class="av-cc-net"'+st+'>DISCOVER</span>';return '';}
 function avCardGroup(num){const d=String(num||'').replace(/\D/g,'');if(!d)return '—';if(avCardNet(d)==='amex')return [d.slice(0,4),d.slice(4,10),d.slice(10)].filter(Boolean).join(' ');return d.replace(/(.{4})/g,'$1 ').trim();}
-renderBankCards=function(){
+function renderBankCards(){
+  if(!window.AV_LOADED)return;   // chamada durante o carregamento (cofre ainda fechado, sem cartões): o resto da app ainda não existe
   const grid=document.getElementById('cards-grid-area');if(!grid)return;
   avCardHideAll(true);
   const en=avEn(),activeCards=bankCards.filter(cd=>!cd.archived);
@@ -36,7 +37,7 @@ renderBankCards=function(){
      +'<div class="av-cc-timer" id="cc-timer-'+esc(card.id)+'"></div>'
      +(card.notes?'<div class="av-cc-notes">'+esc(card.notes)+'</div>':'')+'</div>';
   }).join('');
-};
+}
 function avCardBackHTML(c){
   const en=avEn(),d=String(c.number||'').replace(/\D/g,'');
   return '<div class="av-cc-stripe"></div>'
@@ -136,11 +137,8 @@ function avPwForget(el){[...AV_PWV.list].filter(r=>r.el===el).forEach(r=>{clearT
   avHook('tab','before',()=>{avCardHideAll(true);});
   avHook('lock','before',()=>{avCardHideAll(true);AV_CC.authAt=0;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){avCardHideAll(true);AV_CC.authAt=0;}});
-  // Editar um cartão mostra o número, o CVV e o PIN: pede a mesma confirmação que «Mostrar dados»
-  if(typeof openCardModal==='function'){const oa=openCardModal;openCardModal=async function(id){
-    if(id&&typeof id==='string'&&!(await avAuth(avEn()?'To edit the card details':'Para editar os dados do cartão')))return;
-    return oa.apply(this,arguments);};}
-  if(typeof openCardModal==='function'){const oc=openCardModal;openCardModal=function(){const r=oc.apply(this,arguments);try{const l=document.getElementById('card-cvv-lbl');if(l)l.innerHTML='CVV <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:1px">'+(avEn()?'(optional · encrypted)':'(opcional · encriptado)')+'</span>';}catch(e){}return r;};}
+  // (a confirmação antes de editar um cartão está agora dentro de openCardModal)
+  avHook('openCardModal','after',()=>{const l=document.getElementById('card-cvv-lbl');if(l)l.innerHTML='CVV <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:1px">'+(avEn()?'(optional · encrypted)':'(opcional · encriptado)')+'</span>';});
 })();
 
 

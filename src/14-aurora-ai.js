@@ -419,12 +419,14 @@ function aurFrame(raw){
 
 /* ── saída ── */
 AUR.out=function(h,cls){if(typeof document==='undefined')return null;const m=document.getElementById('aurora-msgs');if(!m)return null;const pn=document.getElementById('aurora-panel');if(pn&&pn.classList.contains('min')&&/ai/.test(cls))pn.classList.add('has-new');const d=document.createElement('div');d.className='aurora-msg '+cls;d.innerHTML=h;m.appendChild(d);m.scrollTop=m.scrollHeight;return d;};
-function aurSay(html,chips,cls){
+function aurSay(){return avHooked('aurSay',aurSayCore,this,arguments);}   // v13.15: extensível por avHook('aurSay',…)
+function aurSayCore(html,chips,cls){
   const list=(chips||[]).filter(Boolean);let h=html;
   if(list.length){if(AUR.acts.length>3000)AUR.acts=[];h+='<div class="a-chips">'+list.map(ch=>{const i=AUR.acts.push(ch.fn)-1;return '<span class="a-btn'+(ch.danger?' danger':'')+'" data-act="aurAct" data-args="['+i+']">'+aurEsc(ch.label)+'</span>';}).join('')+'</div>';}
   AUR.out(h,cls||'ai');return true;
 }
-function aurAct(i){const f=AUR.acts[i];if(typeof f==='function'){try{f();}catch(e){aurSay(aurL('Não consegui concluir essa ação (','I couldn’t complete that action (')+aurEsc(e.message)+').');}}}
+function aurAct(){return avHooked('aurAct',aurActCore,this,arguments);}   // v13.15: extensível por avHook('aurAct',…)
+function aurActCore(i){const f=AUR.acts[i];if(typeof f==='function'){try{f();}catch(e){aurSay(aurL('Não consegui concluir essa ação (','I couldn’t complete that action (')+aurEsc(e.message)+').');}}}
 // Barra da Aurora à vista? Um observador diz quando entra/sai do ecrã (antes media a posição a cada frame do scroll, o que obrigava a recalcular o layout)
 let _aurLaunchEl=null,_aurLaunchVis=false,_aurIO=null;
 function aurLaunchVisible(){
@@ -436,7 +438,8 @@ function aurLaunchVisible(){
   return _aurLaunchVis;
 }
 function aurIsMobile(){return typeof window!=='undefined'&&!!window.matchMedia&&window.matchMedia('(max-width:760px)').matches;}
-function aurFab(){if(typeof document==='undefined')return;const f=document.getElementById('aurora-fab'),p=document.getElementById('aurora-panel');if(!f)return;const on=typeof masterKey!=='undefined'&&!!masterKey;const lv=aurLaunchVisible();f.style.display=on&&!(p&&p.classList.contains('open'))&&!lv?'flex':'none';}
+function aurFab(){return avHooked('aurFab',aurFabCore,this,arguments);}   // v13.15: extensível por avHook('aurFab',…)
+function aurFabCore(){if(typeof document==='undefined')return;const f=document.getElementById('aurora-fab'),p=document.getElementById('aurora-panel');if(!f)return;const on=typeof masterKey!=='undefined'&&!!masterKey;const lv=aurLaunchVisible();f.style.display=on&&!(p&&p.classList.contains('open'))&&!lv?'flex':'none';}
 function aurClose(force){
   if(typeof document==='undefined')return;const p=document.getElementById('aurora-panel');if(!p)return;
   if(force){p.classList.remove('open','min','has-new');document.body.classList.remove('aur-docked');aurFab();return;}
@@ -447,13 +450,15 @@ function aurGoTab(t){aurTab(t);aurClose();return aurSay(aurL('Abri ','Opened ')+
 function aurCopy(txt,msg){if(txt==null||txt==='')return false;if(typeof copyText==='function')copyText(String(txt),msg||aurL('Copiado ✓','Copied ✓'));else if(typeof navigator!=='undefined'&&navigator.clipboard)navigator.clipboard.writeText(String(txt));return true;}
 function aurDirty(){if(typeof renderAll==='function')renderAll();if(typeof markUnsaved==='function')markUnsaved();}
 function aurLog(t,n,i){if(typeof logActivity==='function')logActivity(t,n,i);}
-function aurYes(){const p=AUR.pending;AUR.pending=null;if(p&&p.ok)return p.ok();return aurSay(aurL('Não havia nada à espera de confirmação.','There was nothing waiting for confirmation.'));}
+function aurYes(){return avHooked('aurYes',aurYesCore,this,arguments);}   // v13.15: extensível por avHook('aurYes',…)
+function aurYesCore(){const p=AUR.pending;AUR.pending=null;if(p&&p.ok)return p.ok();return aurSay(aurL('Não havia nada à espera de confirmação.','There was nothing waiting for confirmation.'));}
 function aurNo(){AUR.pending=null;return aurSay(aurL('Ok, cancelado.','Ok, cancelled.'));}
 function aurConfirmChips(){return [{label:aurL('Confirmar','Confirm'),fn:aurYes},{label:aurL('Cancelar','Cancel'),fn:aurNo}];}
 function aurQuick(t){AUR.out(aurEsc(t),'me');return aurHandle(t);}
 function aurQ(pt,en){return aurQuick(aurL(pt,en));}
 function aurEntLabel(e){const o=e.obj||{};let sub=aurTypeLbl(e.type);if(e.type==='vault'&&o.user)sub=o.user;if(e.type==='asset')sub=aurAssetLbl(o.kind)||sub;return e.name+(sub?' · '+sub:'')+(e.archived?aurL(' (arquivado)',' (archived)'):'');}
-function aurChoose(cs,F,title,fn){return aurSay(title||aurL('Encontrei várias opções — qual é?','I found several matches — which one?'),cs.slice(0,8).map(e=>({label:aurEntLabel(e),fn:()=>fn?fn(e):aurOpenEnt(e,F,F.c.has('OPEN'))})));}
+function aurChoose(){return avHooked('aurChoose',aurChooseCore,this,arguments);}   // v13.15: extensível por avHook('aurChoose',…)
+function aurChooseCore(cs,F,title,fn){return aurSay(title||aurL('Encontrei várias opções — qual é?','I found several matches — which one?'),cs.slice(0,8).map(e=>({label:aurEntLabel(e),fn:()=>fn?fn(e):aurOpenEnt(e,F,F.c.has('OPEN'))})));}
 function aurTotpLocked(){try{return typeof totpRecWrap!=='undefined'&&!!totpRecWrap&&typeof totpUnlocked!=='undefined'&&!totpUnlocked;}catch(e){return false;}}
 function aurNeed2fa(raw){AUR.resume=raw;aurTab('totp');aurClose();return aurSay(aurL('🔒 O teu cofre 2FA está bloqueado. Abri-o — desbloqueia com o PIN (ou biometria) e eu continuo o pedido sozinha.','🔒 Your 2FA vault is locked. I opened it — unlock it with your PIN (or biometrics) and I’ll carry on with your request.'));}
 function aurOwner(){const P=aurA(typeof personalInfo!=='undefined'?personalInfo:[]).filter(p=>p&&Array.isArray(p.fields));if(!P.length)return null;const vn=aurNorm(typeof vaultName!=='undefined'?vaultName:'').split(' ')[0];if(vn){const f=P.find(p=>aurNorm(p.name).split(' ')[0]===vn);if(f)return f;}return P[0];}
@@ -462,7 +467,8 @@ const AUR_QUICK=[['O que expira?','o que expira nos proximos 3 meses','What expi
 function aurQuickChips(){return AUR_QUICK.map(q=>({label:aurL(q[0],q[2]),fn:()=>aurQuick(aurL(q[1],q[3]))}));}
 
 /* ═══════════ DECISÃO ═══════════ */
-function aurCore(raw){
+function aurCore(){return avHooked('aurCore',aurCoreCore,this,arguments);}   // v13.15: extensível por avHook('aurCore',…)
+function aurCoreCore(raw){
   raw=(raw||'').trim();if(!raw)return;AUR.trace='core';
   const F=aurFrame(raw);const c=F.c;
   const skip=new Set();F.cands.filter(e=>e.score>=0.5).forEach(e=>aurNorm(e.name).replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).forEach(w=>{if(w)skip.add(w);}));
@@ -545,7 +551,8 @@ function aurDomainTab(c){
 }
 
 /* ── ajuda e cortesia ── */
-function aurHelp(){
+function aurHelp(){return avHooked('aurHelp',aurHelpCore,this,arguments);}   // v13.15: extensível por avHook('aurHelp',…)
+function aurHelpCore(){
   if(AUR.lang==='en')return aurSay('✨ <b>What I can do — across your whole vault</b>\n'+
   '🔑 <b>Passwords</b>: "open gmail", "what’s the revolut password", "copy the paypal password", "change the gmail password", "add netflix with user x and password y", "generate a strong / memorable password"\n'+
   '🔐 <b>2FA</b>: "code for trade republic", "add 2fa", "open 2fa" (if it’s locked, I’ll ask for your PIN and carry on)\n'+
@@ -759,7 +766,8 @@ function aurEntryCard(v){
 }
 
 /* ── abrir qualquer entidade ── */
-function aurOpenEnt(e,F,open){
+function aurOpenEnt(){return avHooked('aurOpenEnt',aurOpenEntCore,this,arguments);}   // v13.15: extensível por avHook('aurOpenEnt',…)
+function aurOpenEntCore(e,F,open){
   const o=e.obj,nm=aurEsc(e.name);F=F||{c:new Set(),raw:''};
   switch(e.type){
     case 'vault':AUR.last=e;if(open&&typeof openReadMode==='function'&&!F.c.has('GET')){aurClose();openReadMode(o.id);return aurSay(aurL('🔑 Abri <b>','🔑 Opened <b>')+nm+'</b>.');}return aurEntryCard(o);
@@ -1151,7 +1159,8 @@ const AUR_SVG={
  reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
 };
-function aurGreet(){
+function aurGreet(){return avHooked('aurGreet',aurGreetCore,this,arguments);}   // v13.15: extensível por avHook('aurGreet',…)
+function aurGreetCore(){
   AUR.lang=aurAppLang();
   const nm=typeof vaultName!=='undefined'&&vaultName?', '+aurEsc(String(vaultName).split(' ')[0]):'';
   const ex=aurGreetExamples();
@@ -1196,7 +1205,8 @@ function aurUILang(){
   T.forEach(([sel,t])=>{const el=document.querySelector(sel);if(el){el.title=t;el.setAttribute('aria-label',t);}});
   const log=document.getElementById('aurora-msgs');if(log)log.setAttribute('aria-label',en?'Conversation with Aurora':'Conversa com a Aurora');
 }
-function auroraOpen(){
+function auroraOpen(){return avHooked('auroraOpen',auroraOpenCore,this,arguments);}   // v13.15: extensível por avHook('auroraOpen',…)
+function auroraOpenCore(){
   if(typeof masterKey==='undefined'||!masterKey){if(typeof toast==='function')toast(aurAppLang()==='en'?'Unlock the vault first.':'Desbloqueia o cofre primeiro.');return;}
   aurUILang();
   const p=document.getElementById('aurora-panel');if(!p)return;
@@ -1364,7 +1374,8 @@ function aurLaunchIdeas(){
 /* ══ AURORA · AVISOS PROATIVOS (resumo no Dashboard; tocar abre a Aurora com o assunto resolvido) ══ */
 function aurAlertsDismissed(){try{return JSON.parse(localStorage.getItem('av_alerts_off')||'{}');}catch(e){return {};}}
 function aurAlertDismiss(k,ev){if(ev)ev.stopPropagation();const d=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);Object.keys(d).forEach(x=>{if(d[x]!==day)delete d[x];});d[avHashKey(k)]=day;try{localStorage.setItem('av_alerts_off',JSON.stringify(d));}catch(e){}aurAlertsRender();}
-function aurAlerts(){
+function aurAlerts(){return avHooked('aurAlerts',aurAlertsCore,this,arguments);}   // v13.15: extensível por avHook('aurAlerts',…)
+function aurAlertsCore(){
   const keep=AUR.lang;AUR.lang=aurAppLang();const en=AUR.lang==='en',out=[];
   try{
     const t=aurToday(),ev=aurEvents();
@@ -1386,19 +1397,7 @@ function aurAlerts(){
 }
 let AUR_ALERT_RUN=[];
 function aurAlertGo(i){const a=AUR_ALERT_RUN[i];if(!a)return;auroraOpen();setTimeout(()=>{AUR.lang=aurAppLang();try{a.run();}catch(e){}},260);}
-function aurAlertsRender(){
-  if(typeof document==='undefined')return;
-  const launch=document.querySelector('.aur-launch');let box=document.getElementById('aur-alerts');
-  if(!launch||typeof masterKey==='undefined'||!masterKey){if(box)box.remove();return;}
-  const list=aurAlerts();AUR_ALERT_RUN=list;
-  if(!list.length){if(box)box.remove();return;}
-  if(!box){box=document.createElement('div');box.id='aur-alerts';box.className='aur-alerts';}
-  const side=document.getElementById('av-side');
-  if(side&&side.previousElementSibling===launch){if(box.parentElement!==side)side.insertBefore(box,side.firstChild);}
-  else if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);
-  const en=aurAppLang()==='en';
-  box.innerHTML='<div class="aur-al-h">✨ Aurora · '+(en?'Heads-up':'Avisos')+'</div>'+list.map((a,i)=>'<div class="aur-al-row" role="button" tabindex="0" data-act="aurAlertGo" data-enter="aurAlertGo" data-args="['+i+']"><span class="aur-al-ic">'+a.ic+'</span><span class="aur-al-tx">'+a.html+'</span><button class="aur-al-x" title="'+(en?'Dismiss until tomorrow':'Dispensar até amanhã')+'" data-act="aurAlertDismiss" data-arg="'+esc(a.k)+'" data-ev-last>✕</button></div>').join('');
-}
+/* aurAlertsRender: definida em 16g-carteira-e-cartao-de-avisos.js (v13.15 — antes era substituída lá ao arrancar) */
 avHook('renderGreeting','after',()=>aurAlertsRender());
 
 

@@ -148,7 +148,9 @@ function applyThemeColors(theme){
   root.style.setProperty('--shadow',isDarkTheme?'rgba(0,0,0,.5)':'rgba(0,0,0,.15)');
 }
 
-function toggleTheme(){setTheme(currentTheme==='dark'?'light':'dark');}
+function toggleTheme(){return avHooked('toggleTheme',toggleThemeCore,this,arguments);}   // v13.15: extensível por avHook('toggleTheme',…)
+
+function toggleThemeCore(){setTheme(currentTheme==='dark'?'light':'dark');}
 function setTheme(t2){
   currentTheme=t2;
   document.documentElement.setAttribute('data-theme',t2);
@@ -334,7 +336,8 @@ async function exportCSV(){
 }
 // ══ SETTINGS ══
 let currentSettingsTab='aspeto';
-function switchSettingsTab(tab){
+function switchSettingsTab(){return avHooked('switchSettingsTab',switchSettingsTabCore,this,arguments);}   // v13.15: extensível por avHook('switchSettingsTab',…)
+function switchSettingsTabCore(tab){
   const alias={heranca:'seguranca'};const want=tab;tab=alias[tab]||tab;
   currentSettingsTab=tab;
   document.querySelectorAll('.settings-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.stab===tab));
