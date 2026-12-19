@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.16';
+const APP_VERSION='13.17';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -48,6 +48,8 @@ let trash=[];
 let totp=[];let customCats=[];let docFolders=[];let currentFolderId=null;let vaultFolders=[];let currentVaultFolderId=null;let wifiNets=[];let editingWifiId=null;let legacyNote='';let legacyOwner='';
 let totpEnc=null,totpRecWrap=null,totpKey=null,totpUnlocked=false;
 const VAULT_FMT=2;
+// chaves de um ficheiro que nunca se copiam para objetos da app (mudariam o protótipo — «prototype pollution»)
+const AV_BAD_KEYS=new Set(['__proto__','constructor','prototype']);
 const KNOWN_KEYS=['savedAt','fmt','vault','notes','bankCards','activityLog','documents','trash','totp','customCats','docFolders','vaultFolders','wifiNets','legacyNote','legacyOwner','totpEnc','totpRecWrap','personalInfo','subscriptions','storeCards','assets','vaultName'];
 let payloadExtras={},vaultReadOnly=false;let currentDocSort='added';let lastSavedAt=null;let totpCounters={};
 let failedAttempts=0,lockedOut=false,autoLockCountdown=null,autoLockSeconds=300,autoLockSecondsLeft=300;

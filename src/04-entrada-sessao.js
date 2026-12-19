@@ -106,7 +106,7 @@ async function submitOpenVault(pwArg,qk){
   totpRecWrap=data.totpRecWrap||null;totpEnc=data.totpEnc||null;totpKey=null;totpUnlocked=false;
   totp=totpRecWrap?[]:(data.totp||[]);cleanOldTrash();
   payloadExtras={};
-  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k))payloadExtras[k]=data[k];});
+  Object.keys(data).forEach(k=>{if(!KNOWN_KEYS.includes(k)&&!AV_BAD_KEYS.has(k))payloadExtras[k]=data[k];});
   vaultReadOnly=(Number(data.fmt)||1)>VAULT_FMT;
   check2faMismatch();
   checkVaultFormat();

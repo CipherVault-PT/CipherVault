@@ -41,3 +41,32 @@ test('desligar o Drive revoga o acesso na Google (não fica válido até expirar
   await expect.poll(() => revoked).toEqual({ method: 'POST', body: 'token=tok-123' });
   expect(await page.evaluate(() => driveToken)).toBeNull();
 });
+
+test('endereços das contas: só abrem http(s), mailto, tel e sms — também pela Aurora', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => ['gmail.com', 'HTTPS://x.pt', 'mailto:a@b.pt', 'javascript:alert(1)', 'data:text/html,x', 'intent://scan/#Intent;package=com.x;end', 'content://com.x/f', 'file:///etc/passwd', 'localhost:8080'].map(siteHref));
+  expect(r).toEqual(['https://gmail.com', 'HTTPS://x.pt', 'mailto:a@b.pt', '', '', '', '', '', 'https://localhost:8080']);
+  await createVault(page);
+  const opened = await page.evaluate(async () => {
+    const urls = []; window.open = u => { urls.push(u); return null; };
+    vault.push({ id: 'u1', name: 'Malandro', user: 'x', pw: 'y', url: 'intent://evil/#Intent;end', cat: 'outro', created: Date.now(), updated: Date.now() });
+    vault.push({ id: 'u2', name: 'Bom', user: 'x', pw: 'y', url: 'exemplo.pt', cat: 'outro', created: Date.now(), updated: Date.now() });
+    renderAll(); auroraOpen();
+    for (const n of ['Malandro', 'Bom']) { aurCore('abre o site ' + n); await new Promise(r => setTimeout(r, 150)); const chip = [...document.querySelectorAll('#aurora-panel button, #aurora-panel .aur-chip')].find(b => /Abrir o site|Open the site/.test(b.textContent)); if (chip) chip.click(); await new Promise(r => setTimeout(r, 100)); }
+    return urls;
+  });
+  expect(opened.some(u => /^intent:/i.test(u))).toBe(false);
+  expect(opened).toContain('https://exemplo.pt');   // o atalho funciona para um endereço normal
+});
+
+test('ficheiro com chave «__proto__» não muda o protótipo dos dados da app', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(async () => {
+    const data = JSON.parse('{"fmt":2,"vault":[],"__proto__":{"aurMem":{"words":{"banco":"X"}},"polluted":1},"extra":5}');
+    const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey('cofre-proto-123', salt, KDF_ITER);
+    startOpenVault(); pendingVaultText = JSON.stringify(mkContainer({ salt, iter: KDF_ITER }, await encrypt(key, data)));
+    document.getElementById('master-pw').value = 'cofre-proto-123'; await submitOpenVault();
+    return { open: !!masterKey, proto: Object.getPrototypeOf(payloadExtras) === Object.prototype, polluted: payloadExtras.polluted, extra: payloadExtras.extra, global: ({}).polluted };
+  });
+  expect(r).toEqual({ open: true, proto: true, polluted: undefined, extra: 5, global: undefined });
+});
