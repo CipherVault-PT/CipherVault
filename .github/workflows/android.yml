@@ -171,7 +171,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: adb install -r out/AuroraVault-debug.apk && node tests/android/smoke.mjs
+          script: adb install -r out/AuroraVault-debug.apk && node tests/android/run-smoke.mjs
       - name: Guardar as capturas
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

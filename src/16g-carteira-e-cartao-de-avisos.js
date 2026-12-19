@@ -31,6 +31,7 @@ function avRelDays(n,en){if(n===0)return en?'today':'hoje';if(n===1)return en?'t
 function avDayN(d){try{return calDaysUntil(d instanceof Date?d:new Date(String(d).length<=10?d+'T00:00:00':d));}catch(e){return null;}}
 function avAlertsModel(){
   const en=avEn(),out=[],names=a=>a.slice(0,3).map(e=>e.name).join(', ')+(a.length>3?' +'+(a.length-3):'');
+  try{const b=avBackupAlert();if(b)out.push(b);}catch(e){}   // v13.17: cópias de segurança
   try{(subscriptions||[]).forEach(s=>{const d=subNextCharge(s);if(!d)return;const n=avDayN(d);if(n===null||n<0||n>14)return;
     out.push({k:'sub:'+s.id+':'+n,sev:n<=3?3:2,n,ic:'🔁',t:'<b>'+esc(s.name||'')+'</b> '+(en?'renews ':'renova ')+avRelDays(n,en)+(s.amount?' · '+fmtMoney(parseFloat(s.amount)):''),s:en?'Subscription':'Subscrição',go:()=>openSubsScreen()});});}catch(e){}
   try{(documents||[]).forEach(d=>{if(!d.expiry)return;const n=avDayN(d.expiry);if(n===null||n>30||n<-90)return;
