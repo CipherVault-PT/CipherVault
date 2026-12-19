@@ -55,7 +55,7 @@ test.describe('Dados fora do cofre', () => {
       await expect(page.locator('#av-auth-err')).not.toBeEmpty();
       expect(await page.evaluate(() => window.__files.length)).toBe(0);
 
-      await inp.fill('test-pass-1');
+      await inp.fill('test-pass-1234');
       await page.locator('#av-auth-go').click();
       await expect.poll(() => page.evaluate(() => window.__files.length)).toBe(1);
     });

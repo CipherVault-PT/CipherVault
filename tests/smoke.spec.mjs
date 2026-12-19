@@ -4,7 +4,7 @@ import { test, expect, openApp, createVault } from './fixtures.mjs';
 test('percorrer a app inteira sem erros', async ({ page }) => {
   await openApp(page);
   await page.evaluate(async () => { enterPresentationMode(); await new Promise(r => setTimeout(r, 300)); renderAll(); lockApp(); });
-  await createVault(page, 'abcd1234');
+  await createVault(page, 'abcd1234-cofre');
   const failed = await page.evaluate(async () => {
     const sleep = ms => new Promise(r => setTimeout(r, ms)); const bad = [];
     const step = async (n, f) => { try { await f(); } catch (e) { bad.push(n + ': ' + e.message); } await sleep(40); };

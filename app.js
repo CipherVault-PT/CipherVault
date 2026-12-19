@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.15';
+const APP_VERSION='13.16';
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -111,7 +111,7 @@ const T={
     settingsTitle:'⚙️ Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'🌙 Escuro',sLight:'☀️ Claro',sClose:'Fechar',
     cpTitle:'🔑 Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
     cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Alterar e Guardar',
-    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 8 caracteres (de preferência 12 ou mais)!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
+    cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 12 caracteres!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
     pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Importar do Chrome',importConfirm:'Importar tudo',
@@ -122,7 +122,7 @@ const T={
     confirmDelete:'Apagar esta entrada?',confirmDeleteNote:'Apagar esta nota?',
     lockErr:'Palavra-passe errada.',lockErrFile:'Este ficheiro não é um cofre do Aurora Vault (.vault).',lockErrTooMany:'Palavra-passe errada.',
     
-    lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 8 caracteres (de preferência 12 ou mais).',lockFirstRequired:'Insere a palavra-passe primeiro!',
+    lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 12 caracteres (uma frase curta tua é o mais fácil de lembrar).',mpwWeak:'Essa palavra-passe é fácil de adivinhar (palavra comum, repetição ou sequência do teclado). Usa uma frase curta tua, por exemplo «gato-azul-come-pão».',lockFirstRequired:'Insere a palavra-passe primeiro!',
     sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
     userCopied:'Utilizador copiado!',pwCopied:'Palavra-passe copiada!',
     pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
@@ -196,7 +196,7 @@ const T={
     settingsTitle:'⚙️ Settings',sTheme:'Theme',sAccent:'Accent Colour',sTimeout:'Auto-lock (minutes of inactivity)',sDark:'🌙 Dark',sLight:'☀️ Light',sClose:'Close',
     cpTitle:'🔑 Change Master Password',cpInfo:'A new <strong style="color:var(--accent-ink)">ciphervault.vault</strong> will be generated. Replace the old one on your drive!',
     cpCur:'Current password',cpNew:'New password',cpConf:'Confirm new',cpSave:'Change & Save',
-    cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 8 characters (ideally 12 or more)!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
+    cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 12 characters!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
     pwgenTitle:'⚙️ Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'📥 Import from Chrome',importConfirm:'Import all',
@@ -207,7 +207,7 @@ const T={
     confirmDelete:'Delete this entry?',confirmDeleteNote:'Delete this note?',
     lockErr:'Wrong password.',lockErrFile:'This file isn’t an Aurora Vault vault (.vault).',lockErrTooMany:'Wrong password.',
     
-    lockMinChars:'Minimum 4 characters!',newMinChars:'The master password must have at least 8 characters (ideally 12 or more).',lockFirstRequired:'Enter your password first!',
+    lockMinChars:'Minimum 4 characters!',newMinChars:'The master password must have at least 12 characters (a short sentence of your own is easiest to remember).',mpwWeak:'That password is easy to guess (common word, repetition or keyboard sequence). Use a short sentence of your own, e.g. “blue-cat-eats-bread”.',lockFirstRequired:'Enter your password first!',
     sbCats:'Categories',sbTags:'Tags',tagAll:'All Tags',
     userCopied:'Username copied!',pwCopied:'Password copied!',
     pwaTitle:'📲 Install Aurora Vault',pwaSub:'Install as an app!',pwaInstall:'Install',pwaDismiss:'Not now',
@@ -1626,12 +1626,31 @@ function checkNewPwMatch(){
     el.style.color='var(--red)';
   }
 }
+/* v13.16 — regra da palavra-passe mestra (só ao criar o cofre e ao mudá-la; abrir um cofre que já existe não passa
+   por aqui). A cópia cifrada pode estar no Drive e quem a apanhar pode tentar adivinhar sem limite de tentativas: por
+   isso pelo menos 12 caracteres e nada de óbvio — palavra-passe comum (mesmo com números/símbolos à volta), poucos
+   caracteres diferentes, ou quase tudo uma sequência do teclado/números/alfabeto. */
+const AV_MPW_MIN=12;
+const AV_MPW_WORDS=new Set(['password','palavrapasse','passe','senha','qwerty','azerty','aurora','auroravault','cofre','vault','ciphervault','benfica','sporting','portugal','lisboa','porto','admin','welcome','iloveyou','teamo','amor','segredo','secret']);
+const AV_MPW_SEQ='01234567890123456789abcdefghijklmnopqrstuvwxyzqwertyuiopasdfghjklzxcvbnmqwertzuiop1qaz2wsx3edc';
+function avMpwSeqShare(low){
+  const s=AV_MPW_SEQ+'|'+[...AV_MPW_SEQ].reverse().join('');let cov=new Array(low.length).fill(false);
+  for(let i=0;i<low.length;i++)for(let j=low.length;j>=i+4;j--){if(s.includes(low.slice(i,j))){for(let k=i;k<j;k++)cov[k]=true;break;}}
+  return cov.filter(Boolean).length/low.length;
+}
+function avMasterPwProblem(pw){
+  pw=String(pw||'');
+  if(pw.length<AV_MPW_MIN)return t('newMinChars');
+  const low=pw.toLowerCase(),letters=low.replace(/[^a-z]/g,'');
+  if(new Set(low).size<=3||isCommonPassword(pw)||isCommonPassword(low.replace(/^[^a-z]+|[^a-z]+$/g,''))||AV_MPW_WORDS.has(letters)||COMMON_PWS.has(letters)||avMpwSeqShare(low)>=0.75)return t('mpwWeak');
+  return null;
+}
 async function submitNewVault(){
   if(lockedOut)return;
   const p1=document.getElementById('new-pw1').value;
   const p2=document.getElementById('new-pw2').value;
   // o ficheiro do cofre também vai para o Drive: uma palavra-passe curta descobre-se por tentativa e erro
-  if(p1.length<8){setLockError(t('newMinChars'));return;}
+  {const e=avMasterPwProblem(p1);if(e){setLockError(e);return;}}
   if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As palavras-passe não coincidem!');return;}
   // O cofre novo não pode herdar o destino de gravação do anterior (ficheiro memorizado, cópia no dispositivo, Drive)
   if(!FSA_OK||driveOn()){
@@ -2447,7 +2466,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','🎓 Ajuda','🎓 Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#lk-start-hint','text','Já tens cofre? É a palavra-passe dele. Vais criar um? Escolhe uma nova, com pelo menos 8 caracteres.','Already have a vault? It’s its password. Creating one? Choose a new one, at least 8 characters.'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 8 caracteres (de preferência 12 ou mais).','At least 8 characters (ideally 12 or more).'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','🎓 Ajuda','🎓 Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#lk-start-hint','text','Já tens cofre? É a palavra-passe dele. Vais criar um? Escolhe uma nova, com pelo menos 12 caracteres.','Already have a vault? It’s its password. Creating one? Choose a new one, at least 12 characters.'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -4595,7 +4614,7 @@ function openChangePwModal(){
 function closeChangePwModal(){document.getElementById('changepw-overlay').classList.remove('open');}
 async function changeMasterPw(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');
-  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<8){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
+  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}{const e=avMasterPwProblem(np);if(e){err.textContent=e;return;}}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
   const k0=masterKey,oldSalt=Array.from(window._salt||[]);
   const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(np,salt,KDF_ITER);
   if(totpUnlocked)totpEnc=await encryptTotpArray();
@@ -5639,6 +5658,8 @@ async function driveForget(){
   const en=currentLang==='en';
   if(!await avConfirm(en?'Disconnect Drive? The file stays there; the app just stops using it.':'Desligar o Drive? O ficheiro fica lá; a app é que deixa de o usar.'))return;
   ['cid','fid','on','mtime'].forEach(k=>dCfg(k,null));
+  // v13.16: o acesso dado à app é revogado na Google (antes só era esquecido aqui e continuava válido até 1 h)
+  const tok=driveToken;if(tok)try{fetch('https://oauth2.googleapis.com/revoke',{method:'POST',mode:'no-cors',body:new URLSearchParams({token:tok})}).catch(()=>{});}catch(e){}
   driveToken=null;driveTokenExp=0;
   const inp=document.getElementById('drive-cid');if(inp)inp.value='';
   renderDriveSettings();
@@ -10043,7 +10064,7 @@ function lockStartOpen(){
 function lockStartNew(){
   const pw=lockStartPw(),en=currentLang==='en';
   if(!pw){setLockError(en?'Type the master password you want to use first.':'Escreve primeiro a palavra-passe mestra que queres usar.');const el=document.getElementById('start-pw');if(el)el.focus();return;}
-  if(pw.length<8){setLockError(t('newMinChars'));return;}   // v13.11: a mesma regra do passo seguinte (antes aceitava 4 e depois recusava)
+  {const e=avMasterPwProblem(pw);if(e){setLockError(e);return;}}   // v13.11: a mesma regra do passo seguinte (antes aceitava 4 e depois recusava)
   document.getElementById('start-pw').value='';
   startNewVault();
   const p1=document.getElementById('new-pw1');p1.value=pw;

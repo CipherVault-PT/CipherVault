@@ -15,7 +15,7 @@ test.describe('Aviso de tentativas falhadas', () => {
       const y = Date.now() - 864e5;
       localStorage.setItem('av_fails', JSON.stringify([{ t: y - 60e3, k: 'pw' }, { t: y, k: 'pin' }]));
     });
-    await enter(page, 'test-pass-1');
+    await enter(page, 'test-pass-1234');
     await expect(page.locator('#av-nudge')).toContainText('2 tentativas erradas', { timeout: 8000 });
     await expect(page.locator('#av-nudge')).toContainText('ontem às');
     expect(await page.evaluate(() => localStorage.getItem('av_fails'))).toBeNull();
@@ -25,7 +25,7 @@ test.describe('Aviso de tentativas falhadas', () => {
     await toLock(page);
     await enter(page, 'errada-123');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('av_fails')).length)).toBe(1);
-    await enter(page, 'test-pass-1');
+    await enter(page, 'test-pass-1234');
     await page.waitForFunction(() => !!masterKey);
     await page.waitForTimeout(3000);
     await expect(page.locator('#av-nudge', { hasText: 'tentativa' })).toHaveCount(0);

@@ -32,7 +32,7 @@ export const test = base.extend({
     });
     await use(page);
     expect(errors, 'erros de JavaScript na página').toEqual([]);
-    expect(external.filter(h => !['example.invalid', 'www.googleapis.com', 'api.pwnedpasswords.com'].includes(h)), 'pedidos a servidores de terceiros').toEqual([]);
+    expect(external.filter(h => !['example.invalid', 'www.googleapis.com', 'oauth2.googleapis.com', 'api.pwnedpasswords.com'].includes(h)), 'pedidos a servidores de terceiros').toEqual([]);
     const csp = await page.evaluate(() => window.__csp || []).catch(() => []);
     expect(csp, 'bloqueios da política de segurança (CSP)').toEqual([]);
   },
@@ -43,7 +43,7 @@ export async function openApp(page) {
   await page.waitForFunction(() => typeof submitOpenVault === 'function' && typeof AuroraBG !== 'undefined');
 }
 
-export async function createVault(page, pw = 'test-pass-1') {
+export async function createVault(page, pw = 'test-pass-1234') {
   await page.evaluate(async pw => {
     startNewVault();
     document.getElementById('new-pw1').value = pw;
@@ -54,7 +54,7 @@ export async function createVault(page, pw = 'test-pass-1') {
 }
 
 // «Confirma que és tu» (mostrar uma palavra-passe ou um cartão): sem PIN nem biometria pede a palavra-passe mestra
-export async function confirmIdentity(page, pw = 'test-pass-1') {
+export async function confirmIdentity(page, pw = 'test-pass-1234') {
   await page.locator('#av-auth.open #av-auth-in').fill(pw);
   await page.locator('#av-auth.open #av-auth-go').click();
   await page.locator('#av-auth.open').waitFor({ state: 'detached' }).catch(() => {});

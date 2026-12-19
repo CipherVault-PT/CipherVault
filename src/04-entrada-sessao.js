@@ -181,12 +181,31 @@ function checkNewPwMatch(){
     el.style.color='var(--red)';
   }
 }
+/* v13.16 — regra da palavra-passe mestra (só ao criar o cofre e ao mudá-la; abrir um cofre que já existe não passa
+   por aqui). A cópia cifrada pode estar no Drive e quem a apanhar pode tentar adivinhar sem limite de tentativas: por
+   isso pelo menos 12 caracteres e nada de óbvio — palavra-passe comum (mesmo com números/símbolos à volta), poucos
+   caracteres diferentes, ou quase tudo uma sequência do teclado/números/alfabeto. */
+const AV_MPW_MIN=12;
+const AV_MPW_WORDS=new Set(['password','palavrapasse','passe','senha','qwerty','azerty','aurora','auroravault','cofre','vault','ciphervault','benfica','sporting','portugal','lisboa','porto','admin','welcome','iloveyou','teamo','amor','segredo','secret']);
+const AV_MPW_SEQ='01234567890123456789abcdefghijklmnopqrstuvwxyzqwertyuiopasdfghjklzxcvbnmqwertzuiop1qaz2wsx3edc';
+function avMpwSeqShare(low){
+  const s=AV_MPW_SEQ+'|'+[...AV_MPW_SEQ].reverse().join('');let cov=new Array(low.length).fill(false);
+  for(let i=0;i<low.length;i++)for(let j=low.length;j>=i+4;j--){if(s.includes(low.slice(i,j))){for(let k=i;k<j;k++)cov[k]=true;break;}}
+  return cov.filter(Boolean).length/low.length;
+}
+function avMasterPwProblem(pw){
+  pw=String(pw||'');
+  if(pw.length<AV_MPW_MIN)return t('newMinChars');
+  const low=pw.toLowerCase(),letters=low.replace(/[^a-z]/g,'');
+  if(new Set(low).size<=3||isCommonPassword(pw)||isCommonPassword(low.replace(/^[^a-z]+|[^a-z]+$/g,''))||AV_MPW_WORDS.has(letters)||COMMON_PWS.has(letters)||avMpwSeqShare(low)>=0.75)return t('mpwWeak');
+  return null;
+}
 async function submitNewVault(){
   if(lockedOut)return;
   const p1=document.getElementById('new-pw1').value;
   const p2=document.getElementById('new-pw2').value;
   // o ficheiro do cofre também vai para o Drive: uma palavra-passe curta descobre-se por tentativa e erro
-  if(p1.length<8){setLockError(t('newMinChars'));return;}
+  {const e=avMasterPwProblem(p1);if(e){setLockError(e);return;}}
   if(p1!==p2){setLockError(currentLang==='en'?'Passwords do not match!':'As palavras-passe não coincidem!');return;}
   // O cofre novo não pode herdar o destino de gravação do anterior (ficheiro memorizado, cópia no dispositivo, Drive)
   if(!FSA_OK||driveOn()){

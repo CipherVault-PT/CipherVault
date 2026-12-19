@@ -76,10 +76,10 @@ test.describe('Estilos', () => {
     expect(await page.locator('#sk-art .sk-st.lit').count()).toBe(3);
     await page.locator('#start-pw').fill('');
     expect(await page.locator('#sk-art .sk-st.lit').count()).toBe(0);
-    await createVault(page, 'sig-pass-1');
+    await createVault(page, 'sig-pass-1234');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('av_sig') || '')).toMatch(/^[0-9a-f]{32}$/);
     const sig = await page.evaluate(() => localStorage.getItem('av_sig'));
-    expect(JSON.stringify(await page.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k))))).not.toContain('sig-pass-1');
+    expect(JSON.stringify(await page.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k))))).not.toContain('sig-pass-1234');
     await page.evaluate(() => lockApp());
     await expect(page.locator('#sk-hint')).toContainText(/estrelas do teu cofre|your vault/);
     // a mesma assinatura dá sempre as mesmas estrelas
@@ -98,7 +98,7 @@ test.describe('Estilos', () => {
       doUnlock = function () { t0 = performance.now(); const r = du.apply(this, arguments); opening = document.getElementById('lock-screen').classList.contains('sk-opening'); return r; };
       try {
         if (masterKey) lockApp();
-        startNewVault(); document.getElementById('new-pw1').value = 'test-pass-1'; document.getElementById('new-pw2').value = 'test-pass-1';
+        startNewVault(); document.getElementById('new-pw1').value = 'test-pass-1234'; document.getElementById('new-pw2').value = 'test-pass-1234';
         await submitNewVault();
         await new Promise(r => { const iv = setInterval(() => { if (getComputedStyle(document.getElementById('app')).display !== 'none') { clearInterval(iv); r(); } }, 5); });
         return { ms: performance.now() - t0, opening };
@@ -289,7 +289,7 @@ test('tocar no selo pede a impressão digital e entra', async ({ page, context, 
     options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
   });
   await openApp(page);
-  await createVault(page, 'biopass1');
+  await createVault(page, 'biopass1-cofre');
   await page.evaluate(async () => { await saveFile({ auto: true }); const r = await saveBioUnlock(); if (!r.ok) throw new Error('bio'); });
   await page.reload();
   await page.waitForFunction(() => typeof lockSwipeNeed !== 'undefined' && lockOnPwStep() && unlockMode === 'bio');

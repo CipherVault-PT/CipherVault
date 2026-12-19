@@ -3,7 +3,7 @@ import { test, expect, openApp, createVault } from './fixtures.mjs';
 test.describe('PIN de desbloqueio rápido', () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
-    await createVault(page, 'rightpass');
+    await createVault(page, 'rightpass-123');
     await page.evaluate(async () => { await saveFile({ auto: true }); });
   });
 
@@ -37,7 +37,7 @@ test.describe('PIN de desbloqueio rápido', () => {
   test('PIN antigo de 4 dígitos continua a funcionar e pede um novo de 6', async ({ page }) => {
     await page.evaluate(async () => {
       const s = crypto.getRandomValues(new Uint8Array(16));
-      const w = await wrapSecret(await pinKeyFrom('4821', s), 'rightpass');
+      const w = await wrapSecret(await pinKeyFrom('4821', s), 'rightpass-123');
       await idbSet('qu_pin', { salt: bytesToArr(s), iv: w.iv, wrapped: w.wrapped, expiresAt: null, tries: 0 });
       lockApp();
       await refreshQuickUnlock();
