@@ -144,10 +144,12 @@ function avMoreTop(item,I,en){
   const on=typeof privacyOn!=='undefined'&&privacyOn;
   return item('togglePrivacy()',I(on?'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>':'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),on?(en?'Privacy mode · on':'Modo privado · ligado'):(en?'Privacy mode':'Modo de privacidade'),'');
 }
+// barra de baixo à vista (estilos novos no telemóvel): a Aurora e o arquivo já estão lá, não se repetem no menu ⚙️
+function avBnavOn(){const n=document.getElementById('sk-bnav');return !!(n&&n.getClientRects().length&&getComputedStyle(n).display!=='none');}
 function avMoreMid(item,I,en){
   let h=item('saveFile()',I('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),FSA_OK?(en?'Save file now':'Guardar ficheiro agora'):(en?'Save now':'Guardar agora'),autoSaveOn()?(en?'Autosave is on':'Gravação automática ligada'):'');
   if(!FSA_OK)h+=item('avExportVault()',I('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'),en?'Export a copy (.vault)':'Exportar cópia do cofre (.vault)',en?'Keep it somewhere safe':'Guarda-a num sítio seguro');
-  if(avMode()==='simple')h+=item("switchGroup('archive')",I('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>'),en?'Archive & trash':'Arquivo e reciclagem','');
+  if(avMode()==='simple'&&!avBnavOn())h+=item("switchGroup('archive')",I('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>'),en?'Archive & trash':'Arquivo e reciclagem','');
   return h;
 }
 

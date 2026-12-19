@@ -1,19 +1,22 @@
-/* ══ v9.74 — APRESENTAÇÃO ANIMADA DA AURORA (tutorial em 8 passos) ══ */
+/* ══ v9.74 — APRESENTAÇÃO ANIMADA DA AURORA (visita guiada) ══ */
+// v13.19: segue a ordem do ecrã (baixo → cima), mostra os ícones novos da barra e «Saltar» passa só este passo
 const AV_TOUR=[
- {k:'hello',t:['Olá! Sou a Aurora ✨','Hi! I’m Aurora ✨'],d:['Este é o teu cofre: tudo o que guardas aqui fica encriptado e só tu o consegues abrir. Vou mostrar-te o essencial em 8 passos — demora 2 minutos.','This is your vault: everything you store here is encrypted and only you can open it. I’ll show you the essentials in 8 steps — it takes 2 minutes.']},
- {k:'search',el:()=>avIsDesk()?document.getElementById('search-input'):document.getElementById('tb-search-btn'),t:['Pesquisa tudo','Search everything'],d:['Palavras-passe, documentos, cartões, notas… escreve e encontras em segundos.','Passwords, documents, cards, notes… type and find it in seconds.']},
- {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Palavras-passe, cartões, documentos, notas, códigos 2FA… Em cada aba, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each tab this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira palavra-passe. Eu espero ✨','Tap ＋ and save your first password. I’ll wait ✨'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
- {k:'tabs',el:()=>{const g=document.getElementById('grp-btn-dashboard'),tb=g&&g.parentElement;return avtVisible(tb)?tb:(document.getElementById('sk-bnav')||tb);},t:['As tuas áreas','Your areas'],d:['Cofre (palavras-passe e 2FA), Cartões (bancários e de loja), Documentos (e notas)… Toca numa para a abrir.','Vault (passwords and 2FA), Cards (bank and store), Documents (and notes)… Tap one to open it.']},
- {k:'saved',el:()=>document.getElementById('tb-save-state'),t:['Grava sozinho','Saves by itself'],d:['Cada alteração fica gravada automaticamente — e, se ligares o Google Drive, sincronizada com os teus outros dispositivos.','Every change is saved automatically — and, if you connect Google Drive, synced with your other devices.']},
+ {k:'hello',t:['Olá! Sou a Aurora ✨','Hi! I’m Aurora ✨'],d:()=>['Tudo o que guardas aqui fica encriptado neste dispositivo e só tu o consegues abrir. Mostro-te o essencial em '+AV_TOUR.length+' passos — podes saltar qualquer um.','Everything you store here is encrypted on this device and only you can open it. I’ll show you the essentials in '+AV_TOUR.length+' steps — skip any you like.']},
+ {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Palavras-passe, cartões, documentos, notas, códigos 2FA… Em cada área, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each area this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira palavra-passe. Eu espero ✨','Tap ＋ and save your first password. I’ll wait ✨'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
+ {k:'tabs',el:()=>{const g=document.getElementById('grp-btn-dashboard'),tb=g&&g.parentElement;return avtVisible(tb)?tb:(document.getElementById('sk-bnav')||tb);},t:['As tuas áreas','Your areas'],d:()=>avBnavOn()?['Início, Cofre e 2FA estão sempre aqui em baixo. Cartões, documentos e o resto estão em «Mais».','Home, Vault and 2FA are always down here. Cards, documents and the rest are under «More».']:['Cofre (palavras-passe e 2FA), Cartões, Documentos, Bens e datas, Arquivo… Clica numa para a abrir.','Vault (passwords and 2FA), Cards, Documents, Assets & dates, Archive… Click one to open it.']},
  {k:'aurora',el:()=>{const l=document.querySelector('.aur-launch'),f=document.getElementById('aurora-fab');return avtVisible(l)?l:avtVisible(f)?f:(document.querySelector('.sk-bn-aur')||f);},t:['Fala comigo','Talk to me'],d:['Pede-me coisas por palavras: «qual o meu NIF?», «o que expira este mês?». E carrega ficheiros com o 📎 — eu arrumo-os onde disseres.','Ask me things in plain words: “what’s my tax number?”, “what expires this month?”. And upload files with the 📎 — I’ll put them where you say.']},
- {k:'more',el:()=>document.getElementById('tb-more-btn'),t:['Mais opções','More options'],d:['Definições, modo de privacidade, calendário e idioma estão aqui.','Settings, privacy mode, calendar and language live here.']},
+ {k:'search',el:()=>avIsDesk()?document.getElementById('search-input'):document.getElementById('tb-search-btn'),t:['Pesquisa tudo','Search everything'],d:['Palavras-passe, documentos, cartões, notas… escreve e encontras em segundos.','Passwords, documents, cards, notes… type and find it in seconds.']},
+ {k:'calendar',el:()=>document.getElementById('cal-topbar-btn'),t:['Calendário','Calendar'],d:['Validades, renovações, garantias e datas importantes, mês a mês — tudo o que guardaste com data aparece aqui.','Expiry dates, renewals, warranties and important dates, month by month — everything you saved with a date shows up here.']},
+ {k:'privacy',el:()=>document.getElementById('privacy-btn'),t:['Modo de privacidade','Privacy mode'],d:()=>avtVisible(document.getElementById('privacy-btn'))?['O olho esconde os valores do ecrã — útil em público. Para ver um, toca e mantém.','The eye hides values on screen — handy in public. To see one, touch and hold.']:['No menu ⚙️, «Modo de privacidade» esconde os valores do ecrã — passa o rato por cima para ver um.','In the ⚙️ menu, «Privacy mode» hides values on screen — hover to see one.']},
+ {k:'saved',el:()=>document.getElementById('tb-save-state'),t:['Grava sozinho','Saves by itself'],d:['Este ponto verde quer dizer «guardado». Cada alteração fica gravada automaticamente — e, se ligares o Google Drive, também lá.','This green dot means «saved». Every change is saved automatically — and, if you connect Google Drive, there too.']},
+ {k:'more',el:()=>document.getElementById('tb-more-btn'),t:['Definições e opções','Settings & options'],d:['Segurança (PIN e impressão digital), cópias de segurança, Google Drive, idioma — e esta visita guiada, para a veres outra vez.','Security (PIN and fingerprint), backups, Google Drive, language — and this guided tour, to see it again.']},
  {k:'lock',el:()=>document.querySelector('.topbar-actions .tb-lock-btn'),t:['Bloquear','Lock'],d:['Quando terminares, bloqueia. Para entrares mais depressa, ativa o PIN ou a impressão digital em Definições → Segurança.','When you’re done, lock it. To get in faster, turn on PIN or fingerprint in Settings → Security.']}
 ];
 const AVT={on:false,i:0,st:{},typ:0,poll:0,paused:false};
 function avtReduce(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
-// v13.13: a visita guiada também está em Definições › Sobre e em «Mais» (antes só nos «Primeiros passos»)
+// a visita guiada está nos «Primeiros passos», no menu ⚙️ (v13.19) e em Definições › Sobre; a Aurora também a abre com «tutorial»
 function avHelpTour(){try{closeSettings();}catch(e){}setTimeout(avTourStart,260);}
-avAllow('avHelpTour');
+avAllow('avHelpTour','avtPrev');
 function avTourStart(){
   if(typeof masterKey==='undefined'||!masterKey)return;
   try{if(typeof aurClose==='function')aurClose(true);}catch(e){}
@@ -29,7 +32,7 @@ function avTourStart(){
   clearInterval(AVT.poll);AVT.poll=setInterval(avtTick,450);
   avtRender();
 }
-function avtKey(e){if(!AVT.on||AVT.paused)return;if(e.key==='Escape'){e.preventDefault();avTourEnd();}else if(e.key==='ArrowRight'||e.key==='Enter'){if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;e.preventDefault();avtNext();}else if(e.key==='ArrowLeft'){e.preventDefault();avtPrev();}}
+function avtKey(e){if(!AVT.on||AVT.paused)return;if(e.key==='Escape'){e.preventDefault();avTourEnd();}else if(e.key==='ArrowRight'||e.key==='Enter'){const a=document.activeElement;if(a&&(/INPUT|TEXTAREA/.test(a.tagName)||(e.key==='Enter'&&a.closest&&a.closest('#avt-bub button'))))return;e.preventDefault();avtNext();}else if(e.key==='ArrowLeft'){e.preventDefault();avtPrev();}}
 function avtVisible(el){if(!el)return false;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0;}
 function avtTarget(){const s=AV_TOUR[AVT.i];if(!s||!s.el)return null;const el=s.el();if(!avtVisible(el))return null;return el.getBoundingClientRect();}
 function avtPlace(){
@@ -59,16 +62,18 @@ function avtMove(el,x,y,extra){
 }
 function avtRender(){
   const s=AV_TOUR[AVT.i],bub=document.getElementById('avt-bub');if(!s||!bub)return;
-  const en=avEn(),last=AVT.i===AV_TOUR.length-1,done=s.check&&s.check(AVT.st);
+  const en=avEn(),last=AVT.i===AV_TOUR.length-1,task=s.task&&!(s.check&&s.check(AVT.st));
   bub.classList.remove('show');
-  bub.innerHTML='<div class="avt-h"><i>✨</i>Aurora · '+(en?'step ':'passo ')+(AVT.i+1)+(en?' of ':' de ')+AV_TOUR.length+'</div><div class="avt-t">'+avT(s.t)+'</div><div class="avt-d" id="avt-d"></div>'
-   +(s.task&&!done?'<div class="avt-task">👉 '+avT(s.task)+'</div>':'')
-   +'<div class="avt-f"><div class="avt-dots">'+AV_TOUR.map((x,i)=>'<span class="'+(i===AVT.i?'on':(i<AVT.i?'ok':''))+'"></span>').join('')+'</div>'
-   +'<button class="avt-b" data-act="avTourEnd">'+(en?'Skip':'Saltar')+'</button>'
-   +(s.task&&!done?'<button class="avt-b go" data-act="avtShowMe">'+(en?'Show me':'Mostra-me')+'</button>':'<button class="avt-b go" data-act="avtNext">'+(last?(en?'Finish ✨':'Terminar ✨'):(en?'Next →':'Seguinte →'))+'</button>')+'</div>';
+  bub.innerHTML='<div class="avt-h"><i>✨</i><span>Aurora · '+(en?'step ':'passo ')+(AVT.i+1)+(en?' of ':' de ')+AV_TOUR.length+'</span><button class="avt-x" data-act="avTourEnd" aria-label="'+(en?'Leave the tour':'Sair da visita')+'" title="'+(en?'Leave the tour':'Sair da visita')+'">✕</button></div><div class="avt-t">'+avT(s.t)+'</div><div class="avt-d" id="avt-d"></div>'
+   +(task?'<div class="avt-task">👉 '+avT(s.task)+'</div>':'')
+   +'<div class="avt-dots" aria-hidden="true">'+AV_TOUR.map((x,i)=>'<span class="'+(i===AVT.i?'on':(i<AVT.i?'ok':''))+'"></span>').join('')+'</div>'
+   +'<div class="avt-f">'+(AVT.i>0?'<button class="avt-b avt-back" data-act="avtPrev" aria-label="'+(en?'Previous step':'Passo anterior')+'">←</button>':'')
+   +(task?'<button class="avt-b" data-act="avtNext">'+(en?'Skip this step':'Saltar este passo')+'</button><button class="avt-b go" data-act="avtShowMe">'+(en?'Show me':'Mostra-me')+'</button>'
+         :'<button class="avt-b go" data-act="avtNext">'+(last?(en?'Finish ✨':'Terminar ✨'):(en?'Next →':'Seguinte →'))+'</button>')+'</div>';
   avtPlace();requestAnimationFrame(()=>{avtPlace();bub.classList.add('show');});
-  const d=document.getElementById('avt-d'),txt=avT(s.d);clearInterval(AVT.typ);
+  const d=document.getElementById('avt-d'),txt=avT(typeof s.d==='function'?s.d():s.d);clearInterval(AVT.typ);
   if(avtReduce()){d.textContent=txt;}else{let n=0;AVT.typ=setInterval(()=>{n+=3;d.textContent=txt.slice(0,n);if(n>=txt.length)clearInterval(AVT.typ);},16);}
+  const f=bub.querySelector('.avt-b.go');if(f)f.focus({preventScroll:true});
 }
 function avtNext(){if(AVT.i<AV_TOUR.length-1){AVT.i++;avtRender();}else avTourFinish();}
 function avtPrev(){if(AVT.i>0){AVT.i--;avtRender();}}
@@ -85,7 +90,7 @@ function avtTick(){
 function avTourFinish(){
   const en=avEn(),bub=document.getElementById('avt-bub');AVT.i=AV_TOUR.length;
   const spot=document.getElementById('avt-spot');spot.classList.add('center');
-  bub.innerHTML='<div class="avt-h"><i>✨</i>Aurora</div><div class="avt-t">'+(en?'You’re ready ✨':'Estás pronto ✨')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask — or type «tutorial» to see this again.':'É isto! Sempre que precisares, pergunta-me — ou escreve «tutorial» para veres isto outra vez.')+'</div><div class="avt-f"><div class="avt-dots">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
+  bub.innerHTML='<div class="avt-h"><i>✨</i>Aurora</div><div class="avt-t">'+(en?'You’re ready ✨':'Estás pronto ✨')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask. To see this again: ⚙️ menu → Guided tour.':'É isto! Sempre que precisares, pergunta-me. Para veres isto outra vez: menu ⚙️ → Visita guiada.')+'</div><div class="avt-dots" aria-hidden="true">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><div class="avt-f"><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
   avtPlace();
   try{localStorage.setItem('av_tour_done','1');}catch(e){}
   if(!avtReduce()){const cx=innerWidth/2,cy=innerHeight/2;for(let k=0;k<40;k++){const s=document.createElement('i');s.className='avt-star';const a=Math.random()*Math.PI*2,dist=120+Math.random()*260;s.style.left=cx+'px';s.style.top=cy+'px';s.style.setProperty('--dx',Math.cos(a)*dist+'px');s.style.setProperty('--dy',Math.sin(a)*dist+'px');s.style.animationDelay=(Math.random()*.25)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800);}}

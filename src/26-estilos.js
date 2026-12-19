@@ -353,6 +353,8 @@ const SK_ICO={
   more:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   aur:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'
 };
+// «Cofre» abre sempre as palavras-passe (o grupo lembra-se da última aba, que podia ser o 2FA — v13.19)
+const SK_NAV_GO={dashboard:'data-act="switchGroup" data-arg="dashboard"',cofre:'data-act="switchTab" data-arg="vault"',totp:'data-act="switchTab" data-arg="totp"',more:'data-act="skMoreOpen"'};
 function skNavBuild(){
   let nav=document.getElementById('sk-bnav');
   if(!skNew()){if(nav)nav.remove();return;}
@@ -361,7 +363,7 @@ function skNavBuild(){
   nav=document.createElement('nav');nav.id='sk-bnav';nav.className='sk-bnav';
   nav.innerHTML=SK_NAV.map(([k,ic])=>k==='aurora'
     ?`<button type="button" class="sk-bn-aur" data-act="auroraOpen" data-k="aurora"><span><svg viewBox="0 0 24 24" aria-hidden="true">${SK_ICO.aur}</svg></span></button>`
-    :`<button type="button" class="sk-bn" data-k="${k}" data-act="${k==='more'?'skMoreOpen':k==='totp'?'switchTab':'switchGroup'}" data-arg="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${SK_ICO[ic]}</svg><span></span></button>`).join('');
+    :`<button type="button" class="sk-bn" data-k="${k}" ${SK_NAV_GO[k]}><svg viewBox="0 0 24 24" aria-hidden="true">${SK_ICO[ic]}</svg><span></span></button>`).join('');
   app.appendChild(nav);skNavLabels();
 }
 function skNavLabels(){
@@ -380,16 +382,24 @@ function skNavSync(cur){
 avHook('renderTabNav','after',ctx=>skNavSync(ctx.args[0]));
 avHook('setLang','after',()=>{skDecorate();skArtBuild();skRenderSettings();});
 
-// «Mais»: as outras áreas e atalhos, numa folha que sobe de baixo
+// «Mais» (v13.19): só as outras áreas, cada uma com as suas secções — privacidade, bloquear, calendário e definições estão na barra de cima
+const SK_MORE=[
+  ['cards',['Cartões','Cards'],[['cards','💳','Bancários','Bank'],['store','🎟️','De loja','Store']]],
+  ['docs',['Documentos','Documents'],[['docs','📁','Documentos','Documents'],['notes','📝','Notas','Notes'],['info','🆔','Dados pessoais','Personal info']]],
+  ['bens',['Bens e datas','Assets & dates'],[['warranty','🧾','Garantias','Warranties'],['license','🔑','Licenças','Licences'],['vehicle','🚗','Veículos','Vehicles'],['dates','🎂','Datas','Dates']]],
+  ['archive',['Arquivo','Archive'],[['archive','📦','Arquivo','Archive'],['trash','🗑️','Reciclagem','Trash']]]
+];
+function skMoreGroups(){
+  const hid=typeof avHiddenTabs==='function'?avHiddenTabs():[],simple=typeof avMode==='function'&&avMode()==='simple';
+  return SK_MORE.filter(([g])=>!hid.includes(g)&&!(simple&&g==='bens')&&document.getElementById('grp-btn-'+g));
+}
 function skMoreOpen(){
   let ov=document.getElementById('sk-more-overlay');
   if(!ov){ov=document.createElement('div');ov.id='sk-more-overlay';ov.className='modal-overlay sk-more';ov.dataset.act='skMoreClose';ov.setAttribute('data-self','');document.body.appendChild(ov);}
-  const en=skEn(),hid=typeof avHiddenTabs==='function'?avHiddenTabs():[];
-  const g=[['cards','💳',en?'Cards':'Cartões'],['docs','📁',en?'Documents':'Documentos'],['bens','🏠',en?'Assets & dates':'Bens e datas'],['archive','📦',en?'Archive':'Arquivo']].filter(x=>!hid.includes(x[0])&&document.getElementById('grp-btn-'+x[0]));
-  const it=(act,arg,ic,l)=>`<button type="button" class="sk-more-it" data-act="skMoreGo" data-arg="${act}" data-arg2="${arg}"><span aria-hidden="true">${ic}</span>${l}</button>`;
+  const en=skEn(),cur=typeof avCurTab!=='undefined'?avCurTab:'';
+  const it=([t,ic,pt,e])=>`<button type="button" class="sk-more-it" data-act="skMoreGo" data-arg="switchTab" data-arg2="${t}"${t===cur?' aria-current="page"':''}><span aria-hidden="true">${ic}</span>${en?e:pt}</button>`;
   ov.innerHTML=`<div class="modal sk-more-sheet" role="dialog" aria-modal="true" aria-label="${en?'More':'Mais'}"><div class="sk-more-h">${en?'More':'Mais'}</div>
-    <div class="sk-more-grid">${g.map(x=>it('switchGroup',x[0],x[1],x[2])).join('')}</div>
-    <div class="sk-more-grid sk-more-2">${it('openCalendar','','📅',en?'Calendar':'Calendário')}${it('openSettings','','⚙️',en?'Settings':'Definições')}${it('togglePrivacy','','👁️',en?'Privacy':'Privacidade')}${it('lockApp','','🔒',en?'Lock':'Bloquear')}${it('avTourStart','','🎓',en?'Guided tour':'Visita guiada')}</div>
+    ${skMoreGroups().map(([g,l,leaves])=>`<section class="sk-more-sec" aria-label="${en?l[1]:l[0]}"><div class="sk-more-st">${en?l[1]:l[0]}</div><div class="sk-more-grid">${leaves.map(it).join('')}</div></section>`).join('')}
     <button type="button" class="btn btn-ghost sk-more-x" data-act="skMoreClose">${en?'Close':'Fechar'}</button></div>`;
   ov.classList.add('open');
   setTimeout(()=>{const f=ov.querySelector('.sk-more-it');if(f)f.focus({preventScroll:true});},40);
