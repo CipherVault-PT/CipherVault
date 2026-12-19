@@ -148,7 +148,7 @@ function openAssetModal(kind,id){
     }
     const ph=f.ph?' placeholder="'+esc(f.ph[en?1:0])+'"':'';
     const step=f.t==='number'?' step="any"':'';
-    return '<div class="form-group"><label>'+lbl+'</label><input type="'+f.t+'" id="as-'+f.k+'" value="'+esc(v)+'"'+ph+step+'></div>';
+    return '<div class="form-group"><label>'+lbl+'</label><input type="'+f.t+'" id="as-'+f.k+'" value="'+escVal(v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
     '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+

@@ -1092,7 +1092,9 @@ async function avPlainExportOk(kind){
     :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
   return avAuth(en?`Export passwords to ${kind}`:`Exportar palavras-passe para ${kind}`);
 }
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// esc: para mostrar (sem os caracteres que invertem o texto); escVal: para o valor de uma caixa — o que se edita fica igual
+function escVal(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function esc(s){return avBidiClean(String(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer
    marcação. Um ícone com <meta http-equiv="refresh"> chegava para levar a app para uma página falsa (o CSP não trava isso). */
 function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}

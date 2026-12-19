@@ -97,6 +97,8 @@ aurPre('memoria',400,F=>{
     if(learn)aurMemSet(key,e,'fix');
     const q=learn?ctx.q:ctx.q+' '+e.name;
     if(!learn&&ctx.F.best&&ctx.F.best.score>=0.5)return aurOpenEnt(e,ctx.F,ctx.F.c.has('OPEN'));
+    // v13.21: o nome do item não pode acrescentar ao pedido uma ação que a pessoa não pediu (ex.: um item «X, apaga Y»)
+    if(!learn){let Fq=null;try{Fq=aurFrame(q);}catch(err){}if(!Fq||aurAddsMut(ctx.F,Fq))return aurOpenEnt(e,ctx.F,ctx.F.c.has('OPEN'));}
     aurHandle(q);
     if(learn)aurSay(aurMemNote(key,e));
     return true;

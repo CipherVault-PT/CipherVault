@@ -46,7 +46,8 @@ function parseOtpauth(str){
     let name=issuer,account='';
     if(label.includes(':')){const parts=label.split(':');name=issuer||parts[0];account=parts.slice(1).join(':');}
     else{account=label;if(!name)name=label;}
-    return{name:name.trim(),account:account.trim(),secret:secret.trim(),type,algorithm,digits:(digits>=6&&digits<=10)?digits:6,period:(period>0&&period<=300)?period:30,counter:counter!==null?parseInt(counter,10)||0:null};
+    // v13.21: nomes vindos de um QR com tamanho razoável (antes cabiam 100 000 caracteres)
+    return{name:name.trim().slice(0,200),account:account.trim().slice(0,200),secret:secret.trim(),type,algorithm,digits:(digits>=6&&digits<=10)?digits:6,period:(period>0&&period<=300)?period:30,counter:counter!==null?parseInt(counter,10)||0:null};
   }catch(e){return null;}
 }
 let editingTotpId=null;
@@ -1240,8 +1241,8 @@ function renderFieldRows(){
   const wrap=document.getElementById('field-rows');if(!wrap)return;
   const en=currentLang==='en';
   wrap.innerHTML=entryFields.map((f,i)=>`<div class="field-row">
-    <input class="fr-k" placeholder="${en?'Label':'Nome'}" value="${esc(f.k)}" data-input="setEntryField" data-args='[${i},"k"]' data-value>
-    <input class="fr-v" placeholder="${en?'Value':'Valor'}" value="${esc(f.v)}" data-input="setEntryField" data-args='[${i},"v"]' data-value>
+    <input class="fr-k" placeholder="${en?'Label':'Nome'}" value="${escVal(f.k)}" data-input="setEntryField" data-args='[${i},"k"]' data-value>
+    <input class="fr-v" placeholder="${en?'Value':'Valor'}" value="${escVal(f.v)}" data-input="setEntryField" data-args='[${i},"v"]' data-value>
     <button type="button" class="card-btn danger" data-act="removeFieldRow" data-args='[${i}]' style="padding:7px 10px">✕</button>
   </div>`).join('');
 }

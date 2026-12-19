@@ -7,7 +7,10 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.20';
+const APP_VERSION='13.21';
+/* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
+const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
+function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();

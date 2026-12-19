@@ -7,7 +7,10 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.20';
+const APP_VERSION='13.21';
+/* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
+const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
+function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
 /* App Android (v12.8): a mesma app dentro de um APK (Capacitor). O que é só do Android passa por avIsApp()/avNative();
    no browser nada disto corre. */
 const AV_IS_APP=(()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){return false;}})();
@@ -3848,7 +3851,9 @@ async function avPlainExportOk(kind){
     :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
   return avAuth(en?`Export passwords to ${kind}`:`Exportar palavras-passe para ${kind}`);
 }
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// esc: para mostrar (sem os caracteres que invertem o texto); escVal: para o valor de uma caixa — o que se edita fica igual
+function escVal(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function esc(s){return avBidiClean(String(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer
    marcação. Um ícone com <meta http-equiv="refresh"> chegava para levar a app para uma página falsa (o CSP não trava isso). */
 function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}
@@ -4788,7 +4793,7 @@ function openAssetModal(kind,id){
     }
     const ph=f.ph?' placeholder="'+esc(f.ph[en?1:0])+'"':'';
     const step=f.t==='number'?' step="any"':'';
-    return '<div class="form-group"><label>'+lbl+'</label><input type="'+f.t+'" id="as-'+f.k+'" value="'+esc(v)+'"'+ph+step+'></div>';
+    return '<div class="form-group"><label>'+lbl+'</label><input type="'+f.t+'" id="as-'+f.k+'" value="'+escVal(v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
     '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+
@@ -7081,7 +7086,8 @@ function parseOtpauth(str){
     let name=issuer,account='';
     if(label.includes(':')){const parts=label.split(':');name=issuer||parts[0];account=parts.slice(1).join(':');}
     else{account=label;if(!name)name=label;}
-    return{name:name.trim(),account:account.trim(),secret:secret.trim(),type,algorithm,digits:(digits>=6&&digits<=10)?digits:6,period:(period>0&&period<=300)?period:30,counter:counter!==null?parseInt(counter,10)||0:null};
+    // v13.21: nomes vindos de um QR com tamanho razoável (antes cabiam 100 000 caracteres)
+    return{name:name.trim().slice(0,200),account:account.trim().slice(0,200),secret:secret.trim(),type,algorithm,digits:(digits>=6&&digits<=10)?digits:6,period:(period>0&&period<=300)?period:30,counter:counter!==null?parseInt(counter,10)||0:null};
   }catch(e){return null;}
 }
 let editingTotpId=null;
@@ -8275,8 +8281,8 @@ function renderFieldRows(){
   const wrap=document.getElementById('field-rows');if(!wrap)return;
   const en=currentLang==='en';
   wrap.innerHTML=entryFields.map((f,i)=>`<div class="field-row">
-    <input class="fr-k" placeholder="${en?'Label':'Nome'}" value="${esc(f.k)}" data-input="setEntryField" data-args='[${i},"k"]' data-value>
-    <input class="fr-v" placeholder="${en?'Value':'Valor'}" value="${esc(f.v)}" data-input="setEntryField" data-args='[${i},"v"]' data-value>
+    <input class="fr-k" placeholder="${en?'Label':'Nome'}" value="${escVal(f.k)}" data-input="setEntryField" data-args='[${i},"k"]' data-value>
+    <input class="fr-v" placeholder="${en?'Value':'Valor'}" value="${escVal(f.v)}" data-input="setEntryField" data-args='[${i},"v"]' data-value>
     <button type="button" class="card-btn danger" data-act="removeFieldRow" data-args='[${i}]' style="padding:7px 10px">✕</button>
   </div>`).join('');
 }
@@ -10310,7 +10316,7 @@ function aurAppLang(){return typeof currentLang!=='undefined'&&currentLang==='en
 
 /* ── texto ── */
 function aurNorm(s){return (s==null?'':String(s)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[º°ª]/g,' ').replace(/\s+/g,' ').trim();}
-function aurEsc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function aurEsc(s){return avBidiClean(s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function aurCap(s){s=(s||'').trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
 function aurLev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[m][n];}
 
@@ -10746,6 +10752,9 @@ function aurEntLabel(e){const o=e.obj||{};let sub=aurTypeLbl(e.type);if(e.type==
 function aurChoose(){return avHooked('aurChoose',aurChooseCore,this,arguments);}   // v13.15: extensível por avHook('aurChoose',…)
 function aurChooseCore(cs,F,title,fn){return aurSay(title||aurL('Encontrei várias opções — qual é?','I found several matches — which one?'),cs.slice(0,8).map(e=>({label:aurEntLabel(e),fn:()=>fn?fn(e):aurOpenEnt(e,F,F.c.has('OPEN'))})));}
 function aurTotpLocked(){try{return typeof totpRecWrap!=='undefined'&&!!totpRecWrap&&typeof totpUnlocked!=='undefined'&&!totpUnlocked;}catch(e){return false;}}
+// raw: a frase que a pessoa escreveu, ou a ação a retomar (v13.21: nunca uma frase montada com o nome de um item)
+const AUR_MUT=['ADD','CHANGE','DELETE','ARCHIVE','RESTORE','EMPTY','APPLY','ON','OFF','SCHEDULE','EXPORT','SYNC','SAVE'];
+function aurAddsMut(F0,F1){return AUR_MUT.some(k=>F1.c.has(k)&&!F0.c.has(k));}
 function aurNeed2fa(raw){AUR.resume=raw;aurTab('totp');aurClose();return aurSay(aurL('🔒 O teu cofre 2FA está bloqueado. Abri-o — desbloqueia com o PIN (ou biometria) e eu continuo o pedido sozinha.','🔒 Your 2FA vault is locked. I opened it — unlock it with your PIN (or biometrics) and I’ll carry on with your request.'));}
 function aurOwner(){const P=aurA(typeof personalInfo!=='undefined'?personalInfo:[]).filter(p=>p&&Array.isArray(p.fields));if(!P.length)return null;const vn=aurNorm(typeof vaultName!=='undefined'?vaultName:'').split(' ')[0];if(vn){const f=P.find(p=>aurNorm(p.name).split(' ')[0]===vn);if(f)return f;}return P[0];}
 function aurEvents(){try{return typeof calCollectEvents==='function'?calCollectEvents().filter(e=>e&&aurIsDate(e.date)):[];}catch(e){return [];}}
@@ -10908,8 +10917,10 @@ function aur2fa(F){
   if(F.terms.length&&!tc.length)return aurSay(aurL('Não encontrei um código 2FA para «','I couldn’t find a 2FA code for «')+aurEsc(F.terms.join(' '))+aurL('». Tens estes — toca para ver o código:','». You have these — tap one to see its code:'),aur2faList(T));
   return aurSay(aurL('🔐 Os teus códigos 2FA (','🔐 Your 2FA codes (')+T.length+aurL(') — toca para ver o código atual:',') — tap one to see the current code:'),aur2faList(T).concat([{label:aurL('Abrir 2FA','Open 2FA'),fn:()=>aurGoTab('totp')}]));
 }
+function aurTotpById(id){return aurA(typeof totp!=='undefined'?totp:[]).find(x=>x&&x.id===id)||null;}
+function aurTotpLater(id,fn){return aurNeed2fa(()=>{const t=aurTotpById(id);return t?fn(t):aurSay(aurL('Esse código 2FA já não existe.','That 2FA code no longer exists.'));});}
 async function aurShowCode(t){
-  if(aurTotpLocked())return aurNeed2fa(aurL('codigo ','code ')+(t.name||''));
+  if(aurTotpLocked())return aurTotpLater(t.id,aurShowCode);
   let code=null;try{code=await computeTOTP(t.secret,t.digits,t.period,t.algorithm,t.type==='hotp'?(t.counter||0):null);}catch(e){}
   const nm=aurEsc(t.name||t.issuer||'2FA');
   if(!code)return aurSay(aurL('Não consegui calcular o código de <b>','I couldn’t calculate the code for <b>')+nm+aurL('</b>. Abre o separador 2FA.','</b>. Open the 2FA tab.'),[{label:aurL('Abrir 2FA','Open 2FA'),fn:()=>aurGoTab('totp')}]);
@@ -11060,7 +11071,7 @@ function aurOpenEntCore(e,F,open){
     case 'doc':aurTab('docs');if(typeof openDocPreview==='function'){aurClose();openDocPreview(o.id);}return aurSay(aurL('📄 Abri o documento <b>','📄 Opened the document <b>')+nm+'</b>.'+(o.expiry&&aurIsDate(new Date(o.expiry))?aurL(' Validade: ',' Expiry: ')+aurDate(o.expiry)+' ('+aurRel(o.expiry)+').':''));
     case 'store':if(typeof showBarcode==='function'){aurClose();showBarcode(o.id);}return aurSay(aurL('🎟️ Aqui está o cartão <b>','🎟️ Here’s the <b>')+nm+aurL('</b>.','</b> card.'));
     case 'bank':{if(open){aurTab('cards');aurClose();}return aurSay('💳 <b>'+nm+'</b>'+(o.bank&&o.bank!==e.name?' · '+aurEsc(o.bank):'')+(o.expiry?aurL('\nValidade: ','\nExpiry: ')+aurEsc(o.expiry):''),[{label:aurL('Abrir / editar','Open / edit'),fn:()=>{aurTab('cards');if(typeof openCardModal==='function'){aurClose();openCardModal(o.id);}}}]);}
-    case 'totp':return aurTotpLocked()?aurNeed2fa(aurL('codigo ','code ')+e.name):aurShowCode(o);
+    case 'totp':return aurTotpLocked()?aurTotpLater(o.id,aurShowCode):aurShowCode(o);
     case 'wifi':if(typeof openWifiNetQR==='function'){aurClose();openWifiNetQR(o.id);}return aurSay(aurL('📶 QR do Wi-Fi <b>','📶 Wi-Fi QR for <b>')+nm+'</b>.',o.pw?[{label:aurL('Copiar palavra-passe do Wi-Fi','Copy Wi-Fi password'),fn:()=>aurCopy(o.pw,aurL('Palavra-passe do Wi-Fi copiada ✓','Wi-Fi password copied ✓'))}]:null);
     case 'note':aurTab('notes');if(typeof selectNote==='function'){aurClose();selectNote(o.id);}return aurSay(aurL('📝 Abri a nota <b>','📝 Opened the note <b>')+nm+'</b>.');
     case 'asset':aurTab(o.kind);if(typeof openAssetModal==='function'){aurClose();openAssetModal(o.kind,o.id);}return aurSay('🏠 '+aurL('Abri '+(o.kind?aurAssetLbl(o.kind):'o bem'),'Opened '+(o.kind?aurAssetLbl(o.kind):'asset'))+' <b>'+nm+'</b>.');
@@ -11260,15 +11271,28 @@ function aurDelete(F){
   return aurDeleteEnt(pk.one);
 }
 function aurDeleteEnt(e){
-  if(e.type==='totp'&&aurTotpLocked())return aurNeed2fa(aurL('apaga o 2fa ','delete 2fa ')+e.name);
+  if(e.type==='totp'&&aurTotpLocked())return aurTotpLater(e.obj.id,t=>aurDeleteEnt(Object.assign({},e,{obj:t})));
   const d=AUR_DEL[e.type];if(!d)return aurSay(aurL('Esse tipo de item não se apaga por aqui.','That kind of item can’t be deleted from here.'));
   const fn=aurGlobal(d[0]);if(typeof fn!=='function')return aurSay(aurL('Não consegui apagar.','I couldn’t delete it.'));
-  const id=e.obj.id;fn(id);
-  const still=aurA(aurGlobal(d[1])).some(x=>x&&x.id===id);
-  if(still)return aurSay(aurL('Ficou tudo como estava.','Nothing was changed.'));
-  if(AUR.last&&AUR.last.obj===e.obj)AUR.last=null;
-  const inTrash=['vault','doc','note','bank'].includes(e.type);
-  return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),[{label:aurL('Desfazer','Undo'),fn:()=>aurQuick(aurL('recupera ','restore ')+e.name)}]);
+  const id=e.obj.id,r=fn(id);
+  const after=()=>{
+    const still=aurA(aurGlobal(d[1])).some(x=>x&&x.id===id);
+    if(still)return aurSay(aurL('Ficou tudo como estava.','Nothing was changed.'));
+    if(AUR.last&&AUR.last.obj===e.obj)AUR.last=null;
+    const inTrash=['vault','doc','note','bank'].includes(e.type);
+    const canUndo=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
+    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),canUndo?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
+  };
+  // Wi-Fi, bens e subscrições perguntam antes de apagar: a Aurora responde depois da resposta (antes dizia logo «ficou tudo como estava»)
+  return r&&typeof r.then==='function'?r.then(after,after):after();
+}
+// «Desfazer»: recupera o próprio item pela identificação — o nome nunca volta a ser lido como um pedido (v13.21)
+function aurUndoDel(id,name){
+  const TR=aurA(aurGlobal('trash')),i=TR.findIndex(it=>it&&it.data&&it.data.id===id);
+  if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));
+  if(TR[i].type==='totp'&&aurTotpLocked())return aurNeed2fa(()=>aurUndoDel(id,name));
+  if(typeof restoreTrashItem==='function')restoreTrashItem(i);
+  return aurSay(aurL('♻️ Recuperei <b>','♻️ Restored <b>')+aurEsc(name)+'</b>.');
 }
 const AUR_ARCH={vault:['archiveEntry','restoreEntry'],doc:['archiveDoc','restoreDoc'],bank:['archiveCard','restoreCard'],note:['archiveNote','restoreNote']};
 function aurArchive(F){
@@ -11282,7 +11306,7 @@ function aurRestore(F){
   const TR=aurA(aurGlobal('trash'));
   const hits=[];TR.forEach(it=>{const d=(it&&it.data)||{};const nm=d.name||d.title||'';if(!nm)return;const nn=aurCanon(nm);const s=aurMatchEnt({toks:aurSig(nn),alias:[]},F.Q,F.Qset);if(s>=0.5)hits.push({it,nm,s});});
   hits.sort((a,b)=>b.s-a.s);
-  const doR=h=>{const i=aurA(aurGlobal('trash')).indexOf(h.it);if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));if(h.it.type==='totp'&&aurTotpLocked())return aurNeed2fa(aurL('recupera ','restore ')+h.nm);if(typeof restoreTrashItem==='function')restoreTrashItem(i);return aurSay(aurL('♻️ Recuperei <b>','♻️ Restored <b>')+aurEsc(h.nm)+aurL('</b> da reciclagem.','</b> from the trash.'));};
+  const doR=h=>{const i=aurA(aurGlobal('trash')).indexOf(h.it);if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));if(h.it.type==='totp'&&aurTotpLocked())return aurNeed2fa(()=>doR(h));if(typeof restoreTrashItem==='function')restoreTrashItem(i);return aurSay(aurL('♻️ Recuperei <b>','♻️ Restored <b>')+aurEsc(h.nm)+aurL('</b> da reciclagem.','</b> from the trash.'));};
   if(hits.length===1||(hits.length>1&&hits[0].s-hits[1].s>=0.15))return doR(hits[0]);
   if(hits.length>1)return aurSay(aurL('Qual queres recuperar?','Which one do you want to restore?'),hits.slice(0,8).map(h=>({label:h.nm,fn:()=>doR(h)})));
   const ar=F.cands.filter(e=>e.archived&&e.score>=0.5&&AUR_ARCH[e.type]);
@@ -11450,7 +11474,8 @@ function aurGreetCore(){
   AUR.lang=aurAppLang();
   const nm=typeof vaultName!=='undefined'&&vaultName?', '+aurEsc(String(vaultName).split(' ')[0]):'';
   const ex=aurGreetExamples();
-  const chips=ex.list.map(x=>({label:x[0],fn:()=>aurQuick(x[1])}));
+  // x[2]: a ação direta (botões com o nome de um item — v13.21: o nome não é lido como um pedido)
+  const chips=ex.list.map(x=>({label:x[0],fn:x[2]?()=>{AUR.out(aurEsc(x[1]),'me');return x[2]();}:()=>aurQuick(x[1])}));
   const foot=ex.fresh?aurL('Também podes escrever o que precisares — percebo português e inglês.','You can also type what you need — I understand English and Portuguese.'):aurL('O que perguntares, eu procuro no teu cofre — também percebo inglês.','Whatever you ask, I’ll look it up in your vault — I understand Portuguese too.');
   const msg=ex.fresh?aurL('Olá'+nm+'! Sou a <b>Aurora</b> ✨ Vou ajudar-te a começar.\nExperimenta:','Hi'+nm+'! I’m <b>Aurora</b> ✨ I’ll help you get started.\nTry:'):aurL('Olá'+nm+'! Sou a <b>Aurora</b> ✨ Conheço o teu cofre e trabalho 100% offline.\nExperimenta:','Hi'+nm+'! I’m <b>Aurora</b> ✨ I know your vault and work 100% offline.\nTry:');
   aurSay(msg,chips);
@@ -11468,14 +11493,14 @@ function aurGreetExamples(){
     ['🔑 '+L('Guarda a palavra-passe do email','Save my email password'),L('guarda a palavra-passe do email','save my email password')],
     ['✨ '+L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')],
     ['🎓 '+L('Mostra-me como funciona','Show me how it works'),L('mostra-me como funciona','show me around')]]};
-  const tn=T.map(x=>x.issuer||x.name||x.label||'').find(s=>s&&String(s).trim());
-  if(tn)out.push(['🔢 '+L('Código 2FA · ','2FA code · ')+tn,L('código de '+tn,tn+' code')]);
+  const tt=T.find(x=>String(x.issuer||x.name||x.label||'').trim()),tn=tt?String(tt.issuer||tt.name||tt.label).trim():'';
+  if(tt)out.push(['🔢 '+L('Código 2FA · ','2FA code · ')+tn,L('código de '+tn,tn+' code'),()=>aurShowCode(tt)]);
   try{const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=now.toISOString().slice(0,10);
     const t0=new Date(now);t0.setHours(0,0,0,0);
     if(aurEvents().some(ev=>{const v=ev.date;let dt=v instanceof Date?new Date(v.getTime()):(/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(String(v).slice(0,10)+'T00:00:00'):new Date(v));if(isNaN(dt))return false;dt.setHours(0,0,0,0);return dt>=t0&&dt.getFullYear()===y&&dt.getMonth()===m;}))out.push(['⏳ '+L('O que expira este mês','What expires this month'),L('o que expira este mês','what expires this month')]);}catch(e){}
   try{const P=typeof personalInfo!=='undefined'?personalInfo:[];if(P.some(p=>(p.fields||[]).some(f=>f&&f.value&&/\b(nif|contribuinte|tax)\b/i.test(aurNorm(f.label||'')))))out.push(['🪪 '+L('Qual o meu NIF','What’s my tax number'),L('qual o meu nif','what is my tax number')]);}catch(e){}
   if(out.length<3&&V.length){const v=V.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||((b.pwUpdated||b.updatedAt||b.createdAt||0)-(a.pwUpdated||a.updatedAt||a.createdAt||0)))[0];
-    out.push([L('🔑 Palavra-passe · ','🔑 Password · ')+v.name,L('palavra-passe de '+v.name,v.name+' password')]);}
+    out.push([L('🔑 Palavra-passe · ','🔑 Password · ')+v.name,L('palavra-passe de '+v.name,v.name+' password'),()=>aurOpenEnt(aurVEnt(v),null,false)]);}
   if(out.length<3)out.push(['✨ '+L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')]);
   if(out.length<3)out.push(['📊 '+L('Resumo do cofre','Vault summary'),L('resumo do cofre','vault summary')]);
   return {fresh:false,list:out.slice(0,3)};
@@ -11652,7 +11677,7 @@ function aurLaunchIdeas(){
     if(!on){if(document.getElementById('aurora-panel').classList.contains('open'))aurClose(true);AUR.resume=null;AUR.pending=null;aurFab();return;}
     aurFab();
     if(aurUILangNow!==aurAppLang())aurUILang();
-    if(AUR.resume&&!aurTotpLocked()){const t=AUR.resume;AUR.resume=null;auroraOpen();aurSay(aurL('🔓 Cofre 2FA desbloqueado — a continuar o teu pedido…','🔓 2FA vault unlocked — carrying on with your request…'));try{aurHandle(t);}catch(e){}}
+    if(AUR.resume&&!aurTotpLocked()){const t=AUR.resume;AUR.resume=null;auroraOpen();aurSay(aurL('🔓 Cofre 2FA desbloqueado — a continuar o teu pedido…','🔓 2FA vault unlocked — carrying on with your request…'));try{typeof t==='function'?t():aurHandle(t);}catch(e){}}
   },700);
 })();
 
@@ -13576,7 +13601,7 @@ function avGaParse(raw){
     const td=new TextDecoder(),r={accs:[],size:1,index:0,id:0};
     for(const t of avPbRead(buf)){
       if(t.f===1&&t.b){const a={secret:'',name:'',issuer:'',algorithm:'SHA1',digits:6,type:'totp',counter:0};
-        for(const q of avPbRead(t.b)){if(q.f===1&&q.b)a.secret=avB32enc(q.b);else if(q.f===2&&q.b)a.name=td.decode(q.b);else if(q.f===3&&q.b)a.issuer=td.decode(q.b);
+        for(const q of avPbRead(t.b)){if(q.f===1&&q.b)a.secret=avB32enc(q.b);else if(q.f===2&&q.b)a.name=td.decode(q.b).slice(0,200);else if(q.f===3&&q.b)a.issuer=td.decode(q.b).slice(0,200);
           else if(q.f===4)a.algorithm=({1:'SHA1',2:'SHA256',3:'SHA512',4:'MD5'})[q.v]||'SHA1';else if(q.f===5)a.digits=q.v===2?8:6;else if(q.f===6)a.type=q.v===1?'hotp':'totp';else if(q.f===7)a.counter=q.v;}
         if(a.secret)r.accs.push(a);}
       else if(t.f===3)r.size=t.v||1;else if(t.f===4)r.index=t.v||0;else if(t.f===5)r.id=t.v||0;}
@@ -14857,6 +14882,8 @@ aurPre('memoria',400,F=>{
     if(learn)aurMemSet(key,e,'fix');
     const q=learn?ctx.q:ctx.q+' '+e.name;
     if(!learn&&ctx.F.best&&ctx.F.best.score>=0.5)return aurOpenEnt(e,ctx.F,ctx.F.c.has('OPEN'));
+    // v13.21: o nome do item não pode acrescentar ao pedido uma ação que a pessoa não pediu (ex.: um item «X, apaga Y»)
+    if(!learn){let Fq=null;try{Fq=aurFrame(q);}catch(err){}if(!Fq||aurAddsMut(ctx.F,Fq))return aurOpenEnt(e,ctx.F,ctx.F.c.has('OPEN'));}
     aurHandle(q);
     if(learn)aurSay(aurMemNote(key,e));
     return true;
