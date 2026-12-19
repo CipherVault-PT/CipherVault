@@ -20,7 +20,7 @@ test.describe('Regressões', () => {
       return { opened, cleared };
     });
     expect(r).toEqual({ opened: true, cleared: true });
-    await createVault(page, 'newvault99');
+    await createVault(page, 'newvault99-ok');
     expect(await page.evaluate(() => vault.length + personalInfo.length + (vaultFileHandle === null ? 0 : 1))).toBe(0);
   });
 

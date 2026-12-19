@@ -1023,6 +1023,8 @@ async function driveForget(){
   const en=currentLang==='en';
   if(!await avConfirm(en?'Disconnect Drive? The file stays there; the app just stops using it.':'Desligar o Drive? O ficheiro fica lá; a app é que deixa de o usar.'))return;
   ['cid','fid','on','mtime'].forEach(k=>dCfg(k,null));
+  // v13.16: o acesso dado à app é revogado na Google (antes só era esquecido aqui e continuava válido até 1 h)
+  const tok=driveToken;if(tok)try{fetch('https://oauth2.googleapis.com/revoke',{method:'POST',mode:'no-cors',body:new URLSearchParams({token:tok})}).catch(()=>{});}catch(e){}
   driveToken=null;driveTokenExp=0;
   const inp=document.getElementById('drive-cid');if(inp)inp.value='';
   renderDriveSettings();

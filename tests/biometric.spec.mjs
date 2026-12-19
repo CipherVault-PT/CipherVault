@@ -9,7 +9,7 @@ test('biometria desbloqueia de imediato com a chave guardada', async ({ page, co
     options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
   });
   await openApp(page);
-  await createVault(page, 'biopass1');
+  await createVault(page, 'biopass1-cofre');
   const r = await page.evaluate(async () => {
     await saveFile({ auto: true });
     const saved = await saveBioUnlock();
@@ -20,7 +20,7 @@ test('biometria desbloqueia de imediato com a chave guardada', async ({ page, co
     deriveKey = dk;
     return { saved: saved.ok, pw: b.pw, open: !!masterKey, derives };
   });
-  expect(r).toEqual({ saved: true, pw: 'biopass1', open: true, derives: 0 });
+  expect(r).toEqual({ saved: true, pw: 'biopass1-cofre', open: true, derives: 0 });
 });
 
 // Cofre memorizado + impressão digital configurada: sem botão; deslizar para cima pede logo a impressão digital e entra
@@ -34,7 +34,7 @@ for (const ok of [true, false]) {
       options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
     });
     await openApp(page);
-    await createVault(page, 'biopass1');
+    await createVault(page, 'biopass1-cofre');
     await page.evaluate(async () => { await saveFile({ auto: true }); await savePinUnlock('482915'); const r = await saveBioUnlock(); if (!r.ok) throw new Error('bio'); });
     await page.reload();
     await page.waitForFunction(() => typeof lockSwipeNeed !== 'undefined' && lockOnPwStep() && unlockMode === 'bio');

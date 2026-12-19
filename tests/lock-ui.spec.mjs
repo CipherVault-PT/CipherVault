@@ -67,7 +67,7 @@ test.describe('Ecrã de entrada', () => {
   test('PIN escrito no teclado abre o cofre', async ({ page }) => {
     await openApp(page);
     await page.evaluate(async () => {
-      startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'rightpass';
+      startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'rightpass-123';
       await submitNewVault(); await saveFile({ auto: true }); await savePinUnlock('482915'); lockApp();
       // como depois de escolher o ficheiro do cofre: passo da palavra-passe/PIN visível
       const vaultText = pendingVaultText; startOpenVault(); pendingVaultText = vaultText; document.getElementById('open-step-file').style.display = 'none'; document.getElementById('open-step-pw').style.display = 'block';
@@ -85,7 +85,7 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     // sem a cópia de segurança automática do Safari (descarrega um ficheiro 2,5 s depois de abrir e apanhava o reload)
     await page.addInitScript(() => { delete window.showOpenFilePicker; localStorage.setItem('av_bk_freq', 'off'); });
     await openApp(page);
-    await page.evaluate(new Function(`return (async () => { startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'rightpass';
+    await page.evaluate(new Function(`return (async () => { startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'rightpass-123';
       await submitNewVault(); await saveFile({ auto: true }); ${extra} })()`));
     await page.reload();
     await page.waitForFunction(() => typeof lockSwipeNeed !== 'undefined' && lockOnPwStep());
@@ -116,7 +116,7 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await page.locator('#lk-swipe').focus();
     await page.keyboard.press('Enter');                                    // também dá pelo teclado
     await expect(page.locator('#master-pw')).toBeFocused();
-    await page.locator('#master-pw').fill('rightpass');
+    await page.locator('#master-pw').fill('rightpass-123');
     await page.locator('#master-pw').press('Enter');
     await page.waitForFunction(() => !!masterKey);
   });
@@ -133,7 +133,7 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await expect(page.locator('#bio-btn')).toBeHidden();
     await swipeUp(page);
     await expect.poll(() => page.evaluate(() => window.__bio)).toBe(1);
-    await page.evaluate(async () => { await submitOpenVault('rightpass'); });
+    await page.evaluate(async () => { await submitOpenVault('rightpass-123'); });
     await page.waitForFunction(() => !!masterKey);
     await page.evaluate(() => lockApp());
     await expect(page.locator('#lk-swipe')).toBeVisible();
@@ -143,7 +143,7 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await page.addInitScript(() => { delete window.showOpenFilePicker; localStorage.setItem('av_bk_freq', 'off'); });
     await openApp(page);
     await page.evaluate(async () => {
-      startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'rightpass';
+      startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'rightpass-123';
       await submitNewVault(); await savePinUnlock('482915');
       vault.push({ id: 'z', name: 'Depois de abrir', user: 'u', pw: 'Abc!12345xyz', cat: 'email', created: Date.now() });
       markUnsaved(); await saveFile({ auto: true });

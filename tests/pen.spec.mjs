@@ -54,7 +54,7 @@ test('kit para a pen: descarrega, abre a partir dos ficheiros sem internet e o c
     const r = await pen.evaluate(async t => {
       await document.fonts.ready;
       const styled = getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)';
-      startOpenVault(); pendingVaultText = t; document.getElementById('master-pw').value = 'test-pass-1'; await submitOpenVault();
+      startOpenVault(); pendingVaultText = t; document.getElementById('master-pw').value = 'test-pass-1234'; await submitOpenVault();
       await new Promise(r => setTimeout(r, 1200));
       return { styled, open: !!masterKey, gmail: vault.find(v => v.name === 'Gmail')?.pw, font: document.fonts.check('16px "JetBrains Mono"') };
     }, vaultText);

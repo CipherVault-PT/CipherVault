@@ -93,11 +93,11 @@ test.describe('v13.11 — design', () => {
     expect(await page.evaluate(() => localStorage.getItem('av_lockwait'))).toBeNull();
   });
 
-  test('criar cofre: o primeiro passo já exige 8 caracteres e mostra a regra', async ({ page }) => {
+  test('criar cofre: o primeiro passo já exige 12 caracteres e mostra a regra', async ({ page }) => {
     await openApp(page);
     await page.locator('#start-pw').fill('curta');
     await page.locator('[data-act="lockStartNew"]').click();
-    await expect(page.locator('#lock-error')).toContainText('8 caracteres');
+    await expect(page.locator('#lock-error')).toContainText('12 caracteres');
     await expect(page.locator('#login-state-new')).toBeHidden();
     await page.locator('#start-pw').fill('x');                                // escrever limpa o erro
     await expect(page.locator('#lock-error')).toBeEmpty();

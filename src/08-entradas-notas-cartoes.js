@@ -720,7 +720,7 @@ function openChangePwModal(){
 function closeChangePwModal(){document.getElementById('changepw-overlay').classList.remove('open');}
 async function changeMasterPw(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');
-  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}if(np.length<8){err.textContent=t('cpErrShort');return;}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
+  if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}{const e=avMasterPwProblem(np);if(e){err.textContent=e;return;}}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
   const k0=masterKey,oldSalt=Array.from(window._salt||[]);
   const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(np,salt,KDF_ITER);
   if(totpUnlocked)totpEnc=await encryptTotpArray();

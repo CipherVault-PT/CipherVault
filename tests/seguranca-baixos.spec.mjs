@@ -46,7 +46,7 @@ test('editar um cartão pede confirmação de identidade antes de mostrar númer
   await page.evaluate(() => { bankCards.push({ id: 'b1', bank: 'CGD', name: 'C', number: '4111111111119999', expiry: '12/29', cvv: '987', pin: '4321' }); AV_CC.authAt = 0; renderAll(); switchTab('cards'); openCardModal('b1'); });
   await expect(page.locator('#av-auth')).toHaveClass(/open/);
   expect(await page.evaluate(() => [...document.querySelectorAll('input')].some(i => i.value === '987' || i.value === '4321'))).toBe(false);
-  await page.fill('#av-auth-in', 'test-pass-1'); await page.locator('#av-auth-go').click();
+  await page.fill('#av-auth-in', 'test-pass-1234'); await page.locator('#av-auth-go').click();
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('input')].some(i => i.value === '987'))).toBe(true);
 });
 
@@ -77,14 +77,14 @@ test('mudar a palavra-passe mestra: as cópias locais deixam de abrir com a anti
     vault.push({ id: 'v1', name: 'X', user: 'u', pw: 'p', cat: 'outro' });
     await saveFile({ auto: true });
     const ks = keySnap(); await pushSnapshot(mkContainer(ks, await encrypt(ks.key, vaultPayload())));
-    document.getElementById('cp-current').value = 'test-pass-1';
+    document.getElementById('cp-current').value = 'test-pass-1234';
     document.getElementById('cp-new').value = document.getElementById('cp-confirm').value = 'outra-pass-2';
     window.avConfirm = () => Promise.resolve(false);
     await changeMasterPw();
     await snapSerial(async () => {});
     const opens = async (pw, s) => { try { await decrypt(await deriveKey(pw, new Uint8Array(s.container.salt), containerIter(s.container)), s.container.payload); return true; } catch (e) { return false; } };
     const snaps = await getSnapshots(), res = [];
-    for (const s of snaps) res.push([await opens('test-pass-1', s), await opens('outra-pass-2', s)]);
+    for (const s of snaps) res.push([await opens('test-pass-1234', s), await opens('outra-pass-2', s)]);
     return { n: snaps.length, old: res.some(x => x[0]), neu: res.every(x => x[1]) };
   });
   expect(r.n).toBeGreaterThan(0);

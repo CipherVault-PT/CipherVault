@@ -25,7 +25,7 @@ test.describe('Abrir pela cópia sincronizada com o Drive', () => {
   test('desbloqueia sem pedir autorização do ficheiro', async ({ page }) => {
     await setup(page, 'ciphervault.vault');
     await expect(page.locator('#l-file-name')).toContainText('sincronizado com o Drive');
-    await page.evaluate(async () => { document.getElementById('master-pw').value = 'test-pass-1'; await submitOpenVault(); });
+    await page.evaluate(async () => { document.getElementById('master-pw').value = 'test-pass-1234'; await submitOpenVault(); });
     await page.waitForFunction(() => !!masterKey);
     expect(await page.evaluate(() => ({ asked: window.__asked, gmail: vault.some(v => v.name === 'Gmail') }))).toEqual({ asked: 0, gmail: true });
   });

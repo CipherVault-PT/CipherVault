@@ -39,7 +39,7 @@ test('ativar o PIN pede a palavra-passe mestra (e não aceita o PIN como prova)'
   await expect(page.locator('#av-auth .av-auth-alt button')).toHaveCount(0); // nada de «Usar PIN» nem impressão digital
   await page.fill('#av-auth-in', 'errada'); await page.locator('#av-auth-go').click();
   await expect(page.locator('#av-auth-err')).toContainText('errada');
-  await page.fill('#av-auth-in', 'test-pass-1'); await page.locator('#av-auth-go').click();
+  await page.fill('#av-auth-in', 'test-pass-1234'); await page.locator('#av-auth-go').click();
   await expect(page.locator('#pinsetup-overlay')).not.toHaveClass(/open/);
   expect(await page.evaluate(async () => (await tryPin('730461')).pw === masterPwRaw)).toBe(true);
 });

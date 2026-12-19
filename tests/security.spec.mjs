@@ -5,13 +5,14 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
 
 test.describe('Política de segurança (CSP)', () => {
-  test('só aceita código deste site e só fala com o Drive e com a verificação de fugas', () => {
+  test('só aceita código deste site e só fala com o Drive (e a revogação do acesso) e com a verificação de fugas', () => {
     const d = Object.fromEntries(policy.split(';').map(p => p.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
     expect(d['script-src']).not.toContain('*');
     expect(d['script-src'].filter(v => /^https?:/.test(v))).toEqual([]);
     expect(d['script-src']).not.toContain("'unsafe-eval'");
     expect(d['script-src']).not.toContain("'unsafe-inline'");
-    expect(d['connect-src'].filter(v => /^https?:/.test(v)).sort()).toEqual(['https://api.pwnedpasswords.com', 'https://www.googleapis.com']);
+    // oauth2.googleapis.com: só para revogar o acesso ao Drive quando se desliga (v13.16)
+    expect(d['connect-src'].filter(v => /^https?:/.test(v)).sort()).toEqual(['https://api.pwnedpasswords.com', 'https://oauth2.googleapis.com', 'https://www.googleapis.com']);
     expect(d['object-src']).toEqual(["'none'"]);
     expect(d['base-uri']).toEqual(["'self'"]);
   });

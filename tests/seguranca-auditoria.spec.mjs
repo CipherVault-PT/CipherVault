@@ -59,7 +59,7 @@ test.describe('Segurança — auditoria', () => {
     expect(page.url()).toMatch(/localhost/);
   });
 
-  test('palavra-passe mestra nova: mínimo 8 caracteres (cofre novo e mudança)', async ({ page }) => {
+  test('palavra-passe mestra nova: mínimo 12 caracteres (cofre novo e mudança)', async ({ page }) => {
     await openApp(page);
     const err = await page.evaluate(async () => {
       startNewVault();
@@ -67,16 +67,16 @@ test.describe('Segurança — auditoria', () => {
       await submitNewVault();
       return { open: !!masterKey, msg: document.getElementById('lock-error').textContent };
     });
-    expect(err).toEqual({ open: false, msg: expect.stringMatching(/8 caracteres/) });
-    await createVault(page, 'boa-pass-1');
+    expect(err).toEqual({ open: false, msg: expect.stringMatching(/12 caracteres/) });
+    await createVault(page, 'boa-pass-1234');
     const r = await page.evaluate(async () => {
       openChangePwModal();
-      document.getElementById('cp-current').value = 'boa-pass-1';
+      document.getElementById('cp-current').value = 'boa-pass-1234';
       document.getElementById('cp-new').value = document.getElementById('cp-confirm').value = 'curta12';
       await changeMasterPw();
-      return { msg: document.getElementById('cp-error').textContent, same: masterPwRaw === 'boa-pass-1' };
+      return { msg: document.getElementById('cp-error').textContent, same: masterPwRaw === 'boa-pass-1234' };
     });
-    expect(r).toEqual({ msg: expect.stringMatching(/8 caracteres/), same: true });
+    expect(r).toEqual({ msg: expect.stringMatching(/12 caracteres/), same: true });
   });
 
   test('partilha por QR: código gerado, 600 000 iterações, e os QR antigos continuam a abrir', async ({ page }) => {

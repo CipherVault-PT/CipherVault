@@ -62,17 +62,17 @@ test.describe('Encriptação da chave mestra', () => {
 
   test('mudar a palavra-passe mestra grava já com a nova', async ({ page }) => {
     await openApp(page);
-    await createVault(page, 'abcd1234');
+    await createVault(page, 'abcd1234-cofre');
     const ok = await page.evaluate(async () => {
       openChangePwModal();
-      document.getElementById('cp-current').value = 'abcd1234';
-      document.getElementById('cp-new').value = 'zzzz9999';
-      document.getElementById('cp-confirm').value = 'zzzz9999';
+      document.getElementById('cp-current').value = 'abcd1234-cofre';
+      document.getElementById('cp-new').value = 'zzzz9999-nova';
+      document.getElementById('cp-confirm').value = 'zzzz9999-nova';
       downloadVault = () => {};
       await changeMasterPw();
       await new Promise(r => setTimeout(r, 300));
       const c = JSON.parse((await localVaultGet()).json);
-      const data = await syncDecrypt(JSON.stringify(c), 'zzzz9999');
+      const data = await syncDecrypt(JSON.stringify(c), 'zzzz9999-nova');
       return c.iter === 600000 && Array.isArray(data.vault);
     });
     expect(ok).toBe(true);

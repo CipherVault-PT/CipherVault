@@ -132,7 +132,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.locator('#av-auth-go').click();
     await expect(page.locator('#av-auth-err')).toContainText('errada');
     expect((await calls(page, 'setSecure')).length).toBe(0);
-    await page.locator('#av-auth-in').fill('test-pass-1');
+    await page.locator('#av-auth-in').fill('test-pass-1234');
     await page.locator('#av-auth-go').click();
     await expect.poll(async () => (await calls(page, 'setSecure')).at(-1)).toEqual({ on: false });
     await expect(page.locator('#s-secure-off')).toHaveClass(/\bon\b/);

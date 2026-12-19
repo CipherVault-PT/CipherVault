@@ -383,7 +383,7 @@ function lockStartOpen(){
 function lockStartNew(){
   const pw=lockStartPw(),en=currentLang==='en';
   if(!pw){setLockError(en?'Type the master password you want to use first.':'Escreve primeiro a palavra-passe mestra que queres usar.');const el=document.getElementById('start-pw');if(el)el.focus();return;}
-  if(pw.length<8){setLockError(t('newMinChars'));return;}   // v13.11: a mesma regra do passo seguinte (antes aceitava 4 e depois recusava)
+  {const e=avMasterPwProblem(pw);if(e){setLockError(e);return;}}   // v13.11: a mesma regra do passo seguinte (antes aceitava 4 e depois recusava)
   document.getElementById('start-pw').value='';
   startNewVault();
   const p1=document.getElementById('new-pw1');p1.value=pw;
