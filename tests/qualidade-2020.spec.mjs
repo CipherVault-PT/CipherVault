@@ -153,3 +153,18 @@ test.describe('v13.15 — estrutura interna', () => {
     expect(order).toEqual(['início A', 'fim A', 'início B', 'fim B']);
   });
 });
+
+test('arranque sem avisos nem erros na consola (PT e EN), também depois de abrir o cofre', async ({ page }) => {
+  const msgs = [];
+  page.on('console', m => { if (['warning', 'error'].includes(m.type()) && !/service ?worker|sw\.js|favicon/i.test(m.text())) msgs.push(m.type() + ': ' + m.text().split('\n')[0]); });
+  await openApp(page);
+  await createVault(page);
+  await page.evaluate(() => { switchTab('cards'); setLang('en'); switchTab('dashboard'); setLang('pt'); });
+  await page.reload();
+  await page.waitForFunction(() => typeof submitOpenVault === 'function');
+  await page.evaluate(() => setLang('en'));
+  await page.reload();
+  await page.waitForFunction(() => typeof submitOpenVault === 'function');
+  await page.waitForTimeout(300);
+  expect(msgs).toEqual([]);
+});

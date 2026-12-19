@@ -12909,6 +12909,7 @@ function avCardNetHTML(num,small){const n=avCardNet(num);const st=small?' style=
   if(n==='visa')return '<span class="av-cc-net"'+st+'>VISA</span>';if(n==='mc')return '<span class="av-cc-net mc"'+st+'><i></i><i></i></span>';if(n==='amex')return '<span class="av-cc-net"'+st+'>AMEX</span>';if(n==='discover')return '<span class="av-cc-net"'+st+'>DISCOVER</span>';return '';}
 function avCardGroup(num){const d=String(num||'').replace(/\D/g,'');if(!d)return '—';if(avCardNet(d)==='amex')return [d.slice(0,4),d.slice(4,10),d.slice(10)].filter(Boolean).join(' ');return d.replace(/(.{4})/g,'$1 ').trim();}
 function renderBankCards(){
+  if(!window.AV_LOADED)return;   // chamada durante o carregamento (cofre ainda fechado, sem cartões): o resto da app ainda não existe
   const grid=document.getElementById('cards-grid-area');if(!grid)return;
   avCardHideAll(true);
   const en=avEn(),activeCards=bankCards.filter(cd=>!cd.archived);
@@ -13638,7 +13639,7 @@ function avAlGo(i){const a=AV_AL_RUN[i];if(a&&a.go)try{a.go();}catch(e){}}
 // v13.11: o ✕ diz o que faz — esconde só até amanhã (volta a aparecer se ainda não estiver tratado)
 function avAlX(i,ev){if(ev)ev.stopPropagation();const a=AV_AL_RUN[i];if(!a)return;try{aurAlertDismiss(a.k);}catch(e){}aurAlertsRender();toast(avEn()?'Hidden until tomorrow':'Escondido até amanhã');}
 function aurAlertsRender(){
-  if(typeof document==='undefined')return;
+  if(typeof document==='undefined'||!window.AV_LOADED)return;   // (durante o carregamento: ainda não há avisos)
   const launch=document.querySelector('.aur-launch');let box=document.getElementById('aur-alerts');
   if(!launch||typeof masterKey==='undefined'||!masterKey){if(box)box.remove();return;}
   const list=avAlertsModel();AV_AL_RUN=list;
@@ -17215,3 +17216,6 @@ avHook('closeMoveModal','before',()=>{AV_SEL.moving=null;});
   avHook('tab','before',()=>{if(AV_SEL.on)selToggleMode(false);});
   avHook('lock','before',()=>{if(AV_SEL.on)selToggleMode(false);});
 })();
+
+// v13.15: último ficheiro — a partir daqui todas as partes da app estão carregadas (ver renderBankCards/aurAlertsRender)
+window.AV_LOADED=true;

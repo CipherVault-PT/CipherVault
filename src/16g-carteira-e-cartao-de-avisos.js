@@ -54,7 +54,7 @@ function avAlGo(i){const a=AV_AL_RUN[i];if(a&&a.go)try{a.go();}catch(e){}}
 // v13.11: o ✕ diz o que faz — esconde só até amanhã (volta a aparecer se ainda não estiver tratado)
 function avAlX(i,ev){if(ev)ev.stopPropagation();const a=AV_AL_RUN[i];if(!a)return;try{aurAlertDismiss(a.k);}catch(e){}aurAlertsRender();toast(avEn()?'Hidden until tomorrow':'Escondido até amanhã');}
 function aurAlertsRender(){
-  if(typeof document==='undefined')return;
+  if(typeof document==='undefined'||!window.AV_LOADED)return;   // (durante o carregamento: ainda não há avisos)
   const launch=document.querySelector('.aur-launch');let box=document.getElementById('aur-alerts');
   if(!launch||typeof masterKey==='undefined'||!masterKey){if(box)box.remove();return;}
   const list=avAlertsModel();AV_AL_RUN=list;

@@ -68,3 +68,6 @@ avHook('closeMoveModal','before',()=>{AV_SEL.moving=null;});
   avHook('tab','before',()=>{if(AV_SEL.on)selToggleMode(false);});
   avHook('lock','before',()=>{if(AV_SEL.on)selToggleMode(false);});
 })();
+
+// v13.15: último ficheiro — a partir daqui todas as partes da app estão carregadas (ver renderBankCards/aurAlertsRender)
+window.AV_LOADED=true;

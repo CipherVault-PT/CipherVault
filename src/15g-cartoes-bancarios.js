@@ -10,6 +10,7 @@ function avCardNetHTML(num,small){const n=avCardNet(num);const st=small?' style=
   if(n==='visa')return '<span class="av-cc-net"'+st+'>VISA</span>';if(n==='mc')return '<span class="av-cc-net mc"'+st+'><i></i><i></i></span>';if(n==='amex')return '<span class="av-cc-net"'+st+'>AMEX</span>';if(n==='discover')return '<span class="av-cc-net"'+st+'>DISCOVER</span>';return '';}
 function avCardGroup(num){const d=String(num||'').replace(/\D/g,'');if(!d)return '—';if(avCardNet(d)==='amex')return [d.slice(0,4),d.slice(4,10),d.slice(10)].filter(Boolean).join(' ');return d.replace(/(.{4})/g,'$1 ').trim();}
 function renderBankCards(){
+  if(!window.AV_LOADED)return;   // chamada durante o carregamento (cofre ainda fechado, sem cartões): o resto da app ainda não existe
   const grid=document.getElementById('cards-grid-area');if(!grid)return;
   avCardHideAll(true);
   const en=avEn(),activeCards=bankCards.filter(cd=>!cd.archived);
