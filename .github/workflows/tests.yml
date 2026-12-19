@@ -23,9 +23,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Verificar sintaxe e que app.js corresponde a src/
-        run: node --check app.js && node --check sw.js && node scripts/build.mjs --check
       - run: npm ci
+      - name: Verificar sintaxe e que app.js e app.min.js correspondem a src/
+        run: node --check app.js && node --check app.min.js && node --check sw.js && node scripts/build.mjs --check
       - name: Instalar o Chromium e o WebKit (Safari)
         run: npx playwright install --with-deps chromium webkit
       - name: Correr os testes

@@ -496,8 +496,7 @@ function positionTabIndicator(){
   const act=document.querySelector('.tab-btn.active');
   if(!act||!act.offsetWidth){ind.style.opacity='0';return;}
   ind.style.opacity='1';
-  ind.style.width=act.offsetWidth+'px';
-  ind.style.transform=`translateX(${act.offsetLeft}px)`;
+  ind.style.transform=`translateX(${act.offsetLeft}px) scaleX(${act.offsetWidth/100})`;
 }
 window.addEventListener('resize',positionTabIndicator);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(positionTabIndicator);

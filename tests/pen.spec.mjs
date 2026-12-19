@@ -35,6 +35,7 @@ test('kit para a pen: descarrega, abre a partir dos ficheiros sem internet e o c
   expect(names.some(n => n.includes('tesseract'))).toBe(false);
   const html = files['Aurora Vault/ABRIR-AQUI.html'].toString();
   expect(html).not.toMatch(/<script src="(app|js\/)|href="styles\.css|url\(vendor\/fonts/);
+  expect(html).not.toMatch(/["']img\/aurora-[lp]\.webp["']|\/\/# sourceMappingURL=app/);
 
   const dir = mkdtempSync(join(tmpdir(), 'av-pen-'));
   for (const [n, d] of Object.entries(files)) { const f = join(dir, n); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, d); }

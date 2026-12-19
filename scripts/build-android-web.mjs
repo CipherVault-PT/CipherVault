@@ -10,7 +10,7 @@ execFileSync(process.execPath, [new URL('scripts/build.mjs', root).pathname, '--
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-for (const f of ['index.html', 'app.js', 'styles.css', 'skin.css', 'js', 'img', 'vendor']) {
+for (const f of ['index.html', 'app.min.js', 'app.min.js.map', 'styles.css', 'skin.css', 'utilities.css', 'js', 'img', 'vendor']) {
   const src = new URL(f, root);
   if (!existsSync(src)) throw new Error('Falta ' + f);
   cpSync(src, new URL(f, out), { recursive: true });

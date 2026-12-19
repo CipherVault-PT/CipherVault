@@ -74,8 +74,8 @@ async function avSha256(txt){return avB64(new Uint8Array(await crypto.subtle.dig
 // que no Windows só extrai esse ficheiro para uma pasta temporária
 async function avPenHtml(){
   let html=(await avPenFetch('index.html',true)).replace(/<link rel="preload" as="font"[^>]*>\s*/g,'');
-  // as duas folhas de estilo (a base e a dos estilos Ónix & Ouro / Nórdico), com as fontes lá dentro
-  for(const sheet of ['styles.css','skin.css']){
+  // as folhas de estilo (a base, a dos estilos Ónix & Ouro / Nórdico e as classes utilitárias), com as fontes lá dentro
+  for(const sheet of ['styles.css','skin.css','utilities.css']){
     let css=await avPenFetch(sheet,true);
     const fonts=[...new Set([...css.matchAll(/url\((vendor\/fonts\/[\w.-]+\.woff2)\)/g)].map(m=>m[1]))];
     for(const u of fonts){const b=await avPenFetch(u);css=css.split('url('+u+')').join('url(data:font/woff2;base64,'+avB64(b)+')');}
@@ -86,7 +86,8 @@ async function avPenHtml(){
   const hashes=[];
   for(const m of [...html.matchAll(/<script src="([\w/.-]+\.js)\?v=[^"]*"><\/script>/g)]){
     let js=(await avPenFetch(m[1],true)).replace(/<\/script/gi,'<\\/script');
-    if(m[1]==='app.js')for(const [f,d] of Object.entries(imgs))js=js.split("'"+f+"'").join("'"+d+"'");
+    js=js.replace(/\n\/\/# sourceMappingURL=\S*\s*$/,'');
+    if(/^app(\.min)?\.js$/.test(m[1]))for(const [f,d] of Object.entries(imgs))for(const q of ["'",'"'])js=js.split(q+f+q).join(q+d+q);
     hashes.push("'sha256-"+await avSha256(js)+"'");
     html=html.replace(m[0],()=>'<script>'+js+'</script>');
   }
