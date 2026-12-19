@@ -362,11 +362,15 @@ html.sk-new .subtab-btn.active{background:transparent;border-color:var(--sk-line
 .sk-more{align-items:flex-end!important}
 .sk-more .sk-more-sheet{width:100%;max-width:560px;border-radius:var(--sk-r2) var(--sk-r2) 0 0;padding:22px 18px calc(18px + var(--sa-bottom));background:var(--panel);border:1px solid var(--border);border-bottom:0}
 .sk-more-h{font-family:var(--f-display);font-size:1.5rem;margin-bottom:14px;color:var(--text)}
-.sk-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.sk-more-2{padding-top:10px;border-top:1px solid var(--border)}
-.sk-more-it{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px;border-radius:var(--sk-r);border:1px solid var(--border);background:var(--card);color:var(--text);font:500 .86rem/1.2 var(--f-body);text-align:left;cursor:pointer}
-.sk-more-it span{font-size:1.15rem}
+.sk-more .sk-more-sheet{max-height:calc(100dvh - 24px);overflow-y:auto}
+.sk-more-sec{margin-bottom:12px}
+.sk-more-st{font:600 .7rem/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:0 2px 7px}
+.sk-more-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.sk-more-it{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border-radius:var(--sk-r);border:1px solid var(--border);background:var(--card);color:var(--text);font:500 .74rem/1.15 var(--f-body);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.sk-more-it span{font-size:1.2rem;line-height:1}
 .sk-more-it:hover{border-color:var(--sk-line)}
+.sk-more-it[aria-current="page"]{border-color:var(--sk-line);background:rgba(var(--accent-rgb),.1)}
+@media(max-width:340px){.sk-more-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sk-more-x{width:100%;margin-top:6px}
 
 /* Aurora AI: mantém o anel RGB, com um brilho mais contido e os cantos do estilo */

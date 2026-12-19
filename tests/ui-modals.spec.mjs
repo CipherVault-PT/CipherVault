@@ -60,9 +60,9 @@ test.describe('Janelas, definições e menus', () => {
     await expect(page.locator('#tb-more-menu')).toHaveClass(/open/);
     await page.locator('#tb-more-menu .tbm-lang span').first().click();
     await expect(page.locator('#tb-more-menu')).toHaveClass(/open/);
-    await page.locator('#tb-more-menu [data-args*="openCalendar"]').click();
+    await page.locator('#tb-more-menu [data-args*="openSettings"]').click();   // v13.19: o calendário passou a ícone na barra
     await expect(page.locator('#tb-more-menu')).not.toHaveClass(/open/);
-    await expect(page.locator('#calendar-overlay')).toHaveClass(/open/);
+    await expect(page.locator('#settings-overlay')).toHaveClass(/open/);
   });
 
   test('menu «+»: escolher um tipo abre a janela certa e o menu fecha', async ({ page }) => {

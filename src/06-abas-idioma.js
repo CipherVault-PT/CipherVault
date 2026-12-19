@@ -83,7 +83,9 @@ function setLangCore(lang){
 // Atributos (textos de ajuda, títulos, nomes para leitores de ecrã) que ficavam em português com a app em inglês
 const AV_LANG_ATTRS=[
   ['#search-input','placeholder','Pesquisar em tudo...','Search everything...'],
-  ['#tb-more-btn','title','Mais opções','More options'],['#tb-more-btn','aria-label','Mais opções','More options'],
+  ['#tb-more-btn','title','Definições e opções','Settings & options'],['#tb-more-btn','aria-label','Definições e opções','Settings & options'],
+  ['#cal-topbar-btn','title','Calendário','Calendar'],['#cal-topbar-btn','aria-label','Calendário','Calendar'],
+  ['#privacy-btn','aria-label','Modo de privacidade','Privacy mode'],
   ['#vault-newfolder-btn','title','Nova pasta','New folder'],['#vault-newfolder-btn','aria-label','Nova pasta','New folder'],
   ['.docview-close','title','Fechar','Close'],
   ['#doc-desc','placeholder','Sobre o que é, onde foi emitido, notas importantes...','What it is, where it was issued, important notes...'],
