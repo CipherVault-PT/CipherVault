@@ -17,7 +17,8 @@ const [device] = await android.devices();
 if (!device) throw new Error('Sem emulador');
 const sh = async c => String(await device.shell(c));
 const finger = () => execFileSync('adb', ['-s', device.serial(), 'emu', 'finger', 'touch', '1'], { stdio: 'pipe' });
-const shot = n => device.screenshot({ path: `${OUT}/${n}.png` }).catch(() => {});
+// ficheiro (artefacto) e também no registo, como no smoke.mjs
+const shot = n => device.screenshot({ path: `${OUT}/${n}.png` }).then(b => console.log(`AVSHOT ${n} ${b.toString('base64')}`)).catch(() => {});
 
 // ── o que está no ecrã (todas as janelas: a lista de sugestões é uma janela do Android por cima da app) ──
 async function ui() {
@@ -162,6 +163,10 @@ if (check('ao redefinir, sugere uma palavra-passe forte', !!strong)) {
     return a ? { texto: a.textContent.slice(0, 200), conta: document.getElementById('av-gen-acc').selectedOptions[0].textContent, antes: v.pw } : null;
   }, null, { timeout: 15_000 }).then(h => h.jsonValue()).catch(() => null);
   await sleep(500); await shot('15-guardar');
+  if (!asked) console.log('  estado: ' + JSON.stringify(await page.evaluate(async () => ({
+    aberto: !!masterKey, escondida: document.hidden, sugestao: AV_AF.inboxSent.length, caixa: ((await avNative('afInboxTake')).items || []).length,
+    pergunta: AV_AF.genAsking, janelas: [...document.querySelectorAll('.modal-overlay.open,#av-auth.open')].map(x => x.id), visita: AVT.on, contas: vault.map(v => v.name),
+  }))));
   if (check('a palavra-passe forte não se perde: o cofre pergunta onde a guardar', !!asked && asked.conta === 'Loja de Teste · ana@loja.pt' && asked.antes === 'Velha-Pass-1', asked)) {
     await page.evaluate(() => document.getElementById('av-ask-ok').click());
     const got = await vaultHas(m[1]);
@@ -170,12 +175,16 @@ if (check('ao redefinir, sugere uma palavra-passe forte', !!strong)) {
 }
 
 // ── palavra-passe escrita à mão: aí é o Android que pergunta «Guardar no Aurora Vault?» ──
-// (só com o teclado — Tab e Enter —, para a lista de sugestões não ficar no caminho do toque)
+// (tocar no título fecha a lista de sugestões, que senão tapa o campo e o botão de baixo)
 await openShop('.ResetActivity', true);
-await tap(await waitUi(byId('password'))); await sleep(1500);
-await sh('input text Escrita-22'); await key(61); await sleep(400); await sh('input text Escrita-22');
-check('escrever à mão nos dois campos', (await waitEcho(x => x === '[Escrita-22][Escrita-22]')) === '[Escrita-22][Escrita-22]', await echo());
-await key(61); await sleep(300); await key(66);
+const title = n => n.pkg === SHOP && n.text === 'Loja de Teste', closeList = async () => { await tap(await waitUi(title)); await sleep(700); };
+for (const f of ['password', 'password_confirmation']) {
+  await tap(await waitUi(byId(f))); await sleep(1500);
+  await sh('input text Escrita-22'); await sleep(400); await closeList();
+}
+const typed = await waitEcho(x => x === '[Escrita-22][Escrita-22]');
+check('escrever à mão nos dois campos', typed === '[Escrita-22][Escrita-22]', typed);
+await tap(await waitUi(byId('send')));
 const save = await waitUi(n => /^(save|update|guardar|atualizar)$/i.test(n.text.trim()));
 await shot('16-guardar-do-android');
 if (check('o Android pergunta se se guarda', !!save)) {

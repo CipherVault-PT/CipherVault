@@ -16816,7 +16816,8 @@ async function avAfInboxImport(){
 }
 /* Palavras-passe fortes escolhidas noutra app ou site: o Android guardou-as no momento em que as escolheste, porque ao
    redefinir uma palavra-passe não pergunta nada. Só tu sabes se o site a aceitou e de que conta é, por isso pergunta-se:
-   nada é substituído sem dizeres. «Mais tarde» volta a perguntar da próxima vez que abrires o cofre. */
+   nada é substituído sem dizeres. «Mais tarde» volta a perguntar da próxima vez que abrires o cofre. Com o cofre já
+   aberto, é o Android que avisa quando voltas à app (MainActivity.onResume → avNativeGo). */
 function avAfHasPw(pw){return !pw||(vault||[]).some(v=>v&&(v.pw===pw||(v.pwHistory||[]).includes(pw)));}
 function avAfGenFree(){
   return new Promise(res=>{
@@ -17111,8 +17112,6 @@ function avAppGen(){
   document.addEventListener('visibilitychange',()=>{
     // de volta das definições do Android (preenchimento automático): atualiza o estado
     if(!document.hidden&&document.getElementById('settings-overlay')?.classList.contains('open'))avAfRender();
-    // de volta de outra app com o cofre ainda aberto: há alguma palavra-passe forte por guardar?
-    if(!document.hidden&&avAfOn()&&typeof masterKey!=='undefined'&&masterKey)setTimeout(avAfInboxImport,700);
     if(document.hidden||!AV_APPUPD.retry||!AV_APPUPD.info)return;
     AV_APPUPD.retry=false;if(typeof masterKey!=='undefined'&&masterKey)setTimeout(()=>avUpdShowWhenFree(0),600);
   });
