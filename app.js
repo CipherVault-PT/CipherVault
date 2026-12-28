@@ -2866,7 +2866,8 @@ function openHealthCheck(){
   const r=runHealthCheck();
   const scoreColor=r.score>=80?'#4caf82':r.score>=50?'var(--accent)':'#e05252';
   const scoreLbl=r.score>=80?(en?'Excellent':'Excelente'):r.score>=60?(en?'Good':'Bom'):r.score>=40?(en?'Fair':'Razoável'):(en?'Needs work':'A melhorar');
-  const issues=[];
+  const issues=[],leaked=leakedEntries();
+  if(leaked.length)issues.push({ico:'🚨',cls:'warn leak',title:en?`${leaked.length} password${leaked.length>1?'s':''} in known breaches`:`${leaked.length} ${leaked.length>1?'palavras-passe':'palavra-passe'} em fugas conhecidas`,desc:en?'Change these first: anyone can find them on the internet.':'Muda estas primeiro: andam em listas na internet.',items:leaked});
   if(r.weak.length)issues.push({ico:'⚠️',cls:'warn',title:en?`${r.weak.length} weak password${r.weak.length>1?'s':''}`:`${r.weak.length} ${r.weak.length>1?'palavras-passe fracas':'palavra-passe fraca'}`,desc:en?'Short or simple — easy to guess.':'Curtas ou simples — fáceis de adivinhar.',items:r.weak});
   if(r.dups.length)issues.push({ico:'🔁',cls:'warn',title:en?`${r.dups.length} reused password${r.dups.length>1?'s':''}`:`${r.dups.length} ${r.dups.length>1?'palavras-passe repetidas':'palavra-passe repetida'}`,desc:en?'Same password in several accounts.':'Mesma palavra-passe em várias contas.',items:r.dups});
   if(r.old.length)issues.push({ico:'📅',cls:'warn',title:en?`${r.old.length} old password${r.old.length>1?'s':''}`:`${r.old.length} ${r.old.length>1?'palavras-passe antigas':'palavra-passe antiga'}`,desc:en?'Not changed in over 6 months.':'Sem mudança há mais de 6 meses.',items:r.old});
@@ -5404,6 +5405,7 @@ function syncMerge(B,L,R){
     if(SYNC_TOTP.includes(k))return;
     const l=L[k],r=R[k],b=B?B[k]:undefined;
     if(k==='savedAt'){data[k]=Date.now();return;}
+    if(k==='leakChk'){data[k]=(+(l&&l.at)||0)>=(+(r&&r.at)||0)?(l||r):r;return;}   // vale a verificação de fugas mais recente
     if(k==='fmt'){data[k]=Math.max(+l||0,+r||0)||l||r;return;}
     if(syncIsIdArr(l)||syncIsIdArr(r)||(Array.isArray(l)&&Array.isArray(r)&&syncIsIdArr(b))){data[k]=syncMergeIdArr(Array.isArray(b)?b:null,Array.isArray(l)?l:[],Array.isArray(r)?r:[],rep,k);return;}
     if(Array.isArray(l)&&Array.isArray(r)){let m=syncMergeSetArr(Array.isArray(b)?b:null,l,r);if(k==='activityLog')m=m.slice(0,Math.max(l.length,r.length,50));data[k]=m;return;}
@@ -8113,32 +8115,19 @@ async function checkBreaches(){
   btn.disabled=true;
   out.innerHTML='';
   const uniquePws=[...new Set(active.map(e=>e.pw))];
-  const pwCount={};
-  let done=0,failed=0;
   const breached=[];
-  for(const pw of uniquePws){
-    status.textContent=(en?'Checking… ':'A verificar… ')+`${done+1}/${uniquePws.length}`;
-    try{
-      const hash=await sha1Hex(pw);
-      const prefix=hash.slice(0,5),suffix=hash.slice(5);
-      const ctrl=new AbortController();
-      const timer=setTimeout(()=>ctrl.abort(),8000);
-      const resp=await fetch('https://api.pwnedpasswords.com/range/'+prefix,{signal:ctrl.signal});
-      clearTimeout(timer);
-      if(!resp.ok)throw new Error('http');
-      const text=await resp.text();
-      const line=text.split('\n').find(l=>l.split(':')[0].trim().toUpperCase()===suffix);
-      pwCount[pw]=line?parseInt(line.split(':')[1].trim(),10)||0:0;
-    }catch(e){failed++;pwCount[pw]=-1;}
-    done++;
-  }
+  const scan=await leakScan(uniquePws,n=>{status.textContent=(en?'Checking… ':'A verificar… ')+`${n}/${uniquePws.length}`;});
+  btn.disabled=false;
+  if(!scan){status.textContent='';return;}   // o cofre foi bloqueado a meio: não se escreve nada no ecrã
+  const {count:pwCount,failed}=scan;
+  leakSave(active,scan);
   // Reunir por entrada
   active.forEach(e=>{
-    const n=pwCount[e.pw];
+    const n=pwCount.get(e.pw);
     if(n>0)breached.push({name:e.name,count:n});
   });
   breached.sort((a,b)=>b.count-a.count);
-  const okCount=active.length-breached.length-active.filter(e=>pwCount[e.pw]===-1).length;
+  const okCount=active.length-breached.length-active.filter(e=>pwCount.get(e.pw)===-1).length;
   let html='';
   if(breached.length){
     html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
@@ -8147,9 +8136,9 @@ async function checkBreaches(){
     html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} palavras-passe aparece em fugas conhecidas.`}</div>`;
   }
   if(failed>0)html+=`<div style="font-size:0.736rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
+  if(!leakAutoOn())html+=`<button class="btn btn-ghost leak-offer" data-act="avLeakAuto" data-args="[true]">${en?'Check by itself every month':'Verificar sozinha todos os meses'}</button>`;
   out.innerHTML=html;
   status.textContent=en?`Done · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`Concluído · ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`;
-  btn.disabled=false;
 }
 function refreshBreachButton(){
   const en=currentLang==='en';
@@ -13328,6 +13317,92 @@ function ctResult(got,now,last,newer,otherPw){
 avHook('lock','before',()=>closeCopyTest());
 avHook('setLang','after',()=>ctTexts());
 avHook('openSettings','after',()=>ctTexts());
+/* ══ Verificar fugas uma vez por mês (opcional, desligada de início) ══
+   Usa a mesma consulta do botão manual: de cada palavra-passe só saem os 5 primeiros caracteres do SHA-1.
+   O resultado diz que contas estão em risco: fica dentro do cofre cifrado (payloadExtras.leakChk), nunca em localStorage.
+   Vai com o cofre para os outros dispositivos, que assim não repetem a verificação do mês. */
+const LEAK={every:30*864e5,retry:864e5,busy:false,t:0};
+function leakAutoOn(){try{return localStorage.getItem('av_leak_auto')==='1';}catch(e){return false;}}
+function leakRec(){const r=typeof payloadExtras!=='undefined'&&payloadExtras.leakChk;return r&&typeof r==='object'?{at:+r.at||0,hits:r.hits&&typeof r.hits==='object'?r.hits:{}}:{at:0,hits:{}};}
+// marca da palavra-passe verificada: quando a mudas, o aviso sai logo, sem esperar pelo mês seguinte
+function leakMark(e){return avSha256Hex('leak|'+e.id+'|'+e.pw).slice(0,24);}   // igual em todos os dispositivos (avHashKey não é)
+function leakedEntries(){const h=leakRec().hits;return vault.filter(e=>!e.archived&&e.pw&&Object.hasOwn(h,e.id)&&h[e.id]===leakMark(e));}
+// Map: palavra-passe → vezes em fugas (-1: não deu para verificar). Devolve null se o cofre for bloqueado a meio.
+async function leakScan(pws,onStep,giveUp){
+  const k0=masterKey,count=new Map();let failed=0,row=0,i=0;
+  for(const pw of pws){
+    if(onStep)onStep(++i);
+    if(giveUp&&row>=giveUp){failed++;count.set(pw,-1);continue;}   // sem serviço: não insiste com as outras todas
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+    try{
+      const hash=await sha1Hex(pw),suffix=hash.slice(5);
+      const resp=await fetch('https://api.pwnedpasswords.com/range/'+hash.slice(0,5),{signal:ctrl.signal});
+      if(!resp.ok)throw new Error('http');
+      const line=(await resp.text()).split('\n').find(l=>l.split(':')[0].trim().toUpperCase()===suffix);
+      count.set(pw,line?parseInt(line.split(':')[1].trim(),10)||0:0);row=0;
+    }catch(e){failed++;row++;count.set(pw,-1);}
+    clearTimeout(timer);
+    if(!masterKey||masterKey!==k0)return null;
+  }
+  return {count,failed};
+}
+// guarda o resultado; devolve quantas contas passaram agora a estar em fugas. Com falhas, a data não avança (volta a tentar)
+function leakSave(list,scan){
+  if(vaultReadOnly||presentationMode)return 0;
+  const old=leakRec(),hits={};let fresh=0;
+  list.forEach(e=>{
+    const n=scan.count.get(e.pw),m=leakMark(e),had=Object.hasOwn(old.hits,e.id)&&old.hits[e.id]===m;
+    if(n>0||(!(n>=0)&&had)){hits[e.id]=m;if(!had)fresh++;}
+  });
+  const at=scan.failed?old.at:Date.now();
+  if(at!==old.at||syncStable(hits)!==syncStable(old.hits)){payloadExtras.leakChk={at,hits};markUnsaved();}
+  leakRender();try{aurAlertsRender();}catch(e){}
+  return fresh;
+}
+function leakDue(){
+  if(!leakAutoOn()||!masterKey||presentationMode||vaultReadOnly||!navigator.onLine||LEAK.busy)return false;
+  if(navigator.connection&&navigator.connection.saveData)return false;   // poupança de dados ligada no telemóvel
+  let tried=0;try{tried=+localStorage.getItem('av_leak_try')||0;}catch(e){}
+  const now=Date.now(),at=leakRec().at;
+  return !(at&&now>=at&&now-at<LEAK.every)&&!(tried&&now>=tried&&now-tried<LEAK.retry);
+}
+async function leakAutoRun(){
+  if(!leakDue())return false;
+  const list=vault.filter(e=>!e.archived&&e.pw).map(e=>({id:e.id,pw:e.pw}));if(!list.length)return false;
+  LEAK.busy=true;try{localStorage.setItem('av_leak_try',String(Date.now()));}catch(e){}
+  try{
+    const scan=await leakScan([...new Set(list.map(e=>e.pw))],null,3);if(!scan)return false;
+    if(!scan.failed)try{localStorage.removeItem('av_leak_try');}catch(e){}
+    const n=leakSave(list,scan),en=avEn();
+    if(n)avNudge(en?'<b>'+n+'</b> '+(n===1?'password appeared':'passwords appeared')+' in known breaches. Change '+(n===1?'it':'them')+' soon.':'<b>'+n+'</b> '+(n===1?'palavra-passe apareceu':'palavras-passe apareceram')+' em fugas conhecidas. Muda-'+(n===1?'a':'as')+' assim que puderes.',[{label:en?'See':'Ver',fn:()=>leakOpen()}],20000);
+    return true;
+  }finally{LEAK.busy=false;leakRender();}
+}
+// a auditoria já com as contas em fugas à vista (ficam a seguir aos gráficos)
+function leakOpen(){openHealthCheck();requestAnimationFrame(()=>{const e=document.querySelector('.hc-issue.leak');if(e)e.scrollIntoView({block:'center'});});}
+function avLeakAuto(on){
+  try{localStorage.setItem('av_leak_auto',on?'1':'0');localStorage.removeItem('av_leak_try');}catch(e){}
+  document.querySelectorAll('.leak-offer').forEach(b=>b.remove());
+  const en=avEn();toast(on?(en?'Monthly check on.':'Verificação mensal ligada.'):(en?'Monthly check off.':'Verificação mensal desligada.'));
+  if(on)leakAutoRun();
+  leakRender();
+}
+function leakRender(){
+  const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;},on=leakAutoOn(),r=leakRec();
+  s('s-leak-title',en?'🔎 Password breaches':'🔎 Fugas de palavras-passe');
+  s('s-leak-lbl',en?'Check once a month':'Verificar uma vez por mês');
+  s('s-leak-desc',en?'When you open the vault, compares your passwords with lists of known breaches (Have I Been Pwned). Your passwords never leave this device: only 5 characters of a code calculated from each one are sent.'
+    :'Ao abrires o cofre, compara as tuas palavras-passe com listas de fugas conhecidas (Have I Been Pwned). As palavras-passe nunca saem daqui: só são enviados 5 caracteres de um código calculado a partir de cada uma.');
+  s('s-leak-on',en?'On':'Ligada');s('s-leak-off',en?'Off':'Desligada');
+  const a=document.getElementById('s-leak-on'),b=document.getElementById('s-leak-off');if(a)a.classList.toggle('on',on);if(b)b.classList.toggle('on',!on);
+  const n=masterKey?leakedEntries().length:0;
+  s('s-leak-state',LEAK.busy?(en?'Checking now…':'A verificar agora…'):r.at?(en?'Last check: ':'Última verificação: ')+new Date(r.at).toLocaleDateString(en?'en-GB':'pt-PT',{day:'numeric',month:'long',year:'numeric'})
+    +(n?(en?' · '+n+' to change':' · '+n+' por mudar'):(en?' · nothing found':' · nada encontrado')):'');
+}
+avHook('unlock','after',()=>{clearTimeout(LEAK.t);LEAK.t=setTimeout(()=>{leakAutoRun().catch(()=>{});},12000);});   // depois do Drive e dos avisos de abertura
+avHook('lock','before',()=>clearTimeout(LEAK.t));
+avHook('openSettings','after',()=>leakRender());
+avHook('setLang','after',()=>leakRender());
 /* ══ v9.83 — BLOQUEAR EM SEGUNDO PLANO (com margem para copiar/colar) · BOTÃO «VOLTAR» DENTRO DA APP ══ */
 function avBgLockSecs(){try{const v=localStorage.getItem('av_bg_lock');if(v===null||v==='')return 15;const n=parseInt(v,10);return [0,15,60,300,-1].includes(n)?n:15;}catch(e){return 15;}}
 async function avSetBgLock(v){
@@ -13919,6 +13994,7 @@ function avAlertsModel(){
     out.push({k:'card:'+c.id+':'+n,sev:n<0||n<=14?3:2,n,ic:'💳',t:'<b>'+esc(c.bank||'')+'</b> '+(n<0?(en?'card expired':'cartão expirou'):(en?'card expires ':'cartão expira ')+avRelDays(n,en)),s:en?'Bank card':'Cartão bancário',go:()=>switchTab('cards')});});}catch(e){}
   try{(assets||[]).forEach(as=>{const ic={warranty:'🧾',license:'🔑',vehicle:'🚗',dates:'📅'}[as.kind]||'📌';assetDates(as).forEach(ev=>{const n=avDayN(ev.date);if(n===null||n>30||n<-90)return;
     out.push({k:'as:'+as.id+':'+(ev.sub||'')+':'+n,sev:n<0||n<=7?3:2,n,ic,t:'<b>'+esc(as.name||'')+(ev.sub?' ('+esc(ev.sub)+')':'')+'</b> '+(n<0?(en?'expired ':'expirou ')+avRelDays(n,en):avRelDays(n,en)),s:{warranty:en?'Warranty':'Garantia',license:en?'License':'Licença',vehicle:en?'Vehicle':'Veículo',dates:en?'Date':'Data'}[as.kind]||'',go:()=>switchTab(as.kind||'warranty')});});});}catch(e){}
+  try{const L=leakedEntries();if(L.length)out.push({k:'leak:'+L.length,sev:3,n:-1,ic:'🚨',t:'<b>'+L.length+'</b> '+(en?(L.length===1?'password in known breaches':'passwords in known breaches'):(L.length===1?'palavra-passe em fugas conhecidas':'palavras-passe em fugas conhecidas')),s:names(L),go:()=>leakOpen()});}catch(e){}
   try{const A=vault.filter(e=>!e.archived&&e.pw),weak=A.filter(e=>getPwScore(e.pw)<2),common=A.filter(e=>isCommonPassword(e.pw)),map={};A.forEach(e=>{map[e.pw]=(map[e.pw]||0)+1;});const dups=A.filter(e=>map[e.pw]>1);
     const all=new Map();[...weak,...common,...dups].forEach(e=>all.set(e.id,e));
     if(all.size){const chips=[];if(weak.length)chips.push(weak.length+(en?' weak':(weak.length===1?' fraca':' fracas')));if(common.length)chips.push(common.length+(en?' very common':(common.length===1?' muito comum':' muito comuns')));if(dups.length)chips.push(dups.length+(en?' reused':(dups.length===1?' repetida':' repetidas')));

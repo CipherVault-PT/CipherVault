@@ -23,10 +23,10 @@ test.describe('Definições organizadas', () => {
 
   test('cada secção está no separador certo', async ({ page }) => {
     const where = await page.evaluate(() => Object.fromEntries(['s-name-title', 's-use-title', 's-notif-title', 's-themes-title', 's-bg-title', 's-colors-title',
-      's-changepw-title', 's-quick-title', 's-timeout-title', 's-heranca-title', 's-drive-title', 's-snap-title', 's-csv-title', 's-export-title', 's-diag-title']
+      's-changepw-title', 's-quick-title', 's-timeout-title', 's-leak-title', 's-heranca-title', 's-drive-title', 's-snap-title', 's-csv-title', 's-export-title', 's-diag-title']
       .map(id => [id, document.getElementById(id).closest('.settings-pane').dataset.spane])));
     expect(where).toEqual({ 's-name-title': 'geral', 's-use-title': 'geral', 's-notif-title': 'geral', 's-themes-title': 'aspeto', 's-bg-title': 'aspeto', 's-colors-title': 'aspeto',
-      's-changepw-title': 'seguranca', 's-quick-title': 'seguranca', 's-timeout-title': 'seguranca', 's-heranca-title': 'seguranca',
+      's-changepw-title': 'seguranca', 's-quick-title': 'seguranca', 's-timeout-title': 'seguranca', 's-leak-title': 'seguranca', 's-heranca-title': 'seguranca',
       's-drive-title': 'dados', 's-snap-title': 'dados', 's-csv-title': 'dados', 's-export-title': 'dados', 's-diag-title': 'sobre' });
   });
 

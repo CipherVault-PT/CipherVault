@@ -998,6 +998,10 @@ body.bg-blur #app,body.bg-blur .modal-overlay{filter:blur(16px);transition:filte
 .snap-item.latest{border-left:3px solid var(--accent);}
 .snap-body{flex:1;min-width:0;}
 .snap-when{font-size:.82rem;color:var(--text);}
+.leak-offer{width:100%;margin-top:10px;padding:11px}
+#s-leak-title+.av-set-row{border-top:0;padding-top:0}
+#s-leak-state{margin-top:6px;color:var(--text)}
+#s-leak-state:empty{display:none}
 .ct-open{margin:10px 0 8px}
 .ct-name{margin:10px 0;font-size:.85rem;color:var(--text);overflow-wrap:anywhere}
 .ct-name:empty,.ct-msg:empty,.ct-out:empty{display:none}

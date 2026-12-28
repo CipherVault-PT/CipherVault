@@ -727,6 +727,7 @@ function syncMerge(B,L,R){
     if(SYNC_TOTP.includes(k))return;
     const l=L[k],r=R[k],b=B?B[k]:undefined;
     if(k==='savedAt'){data[k]=Date.now();return;}
+    if(k==='leakChk'){data[k]=(+(l&&l.at)||0)>=(+(r&&r.at)||0)?(l||r):r;return;}   // vale a verificação de fugas mais recente
     if(k==='fmt'){data[k]=Math.max(+l||0,+r||0)||l||r;return;}
     if(syncIsIdArr(l)||syncIsIdArr(r)||(Array.isArray(l)&&Array.isArray(r)&&syncIsIdArr(b))){data[k]=syncMergeIdArr(Array.isArray(b)?b:null,Array.isArray(l)?l:[],Array.isArray(r)?r:[],rep,k);return;}
     if(Array.isArray(l)&&Array.isArray(r)){let m=syncMergeSetArr(Array.isArray(b)?b:null,l,r);if(k==='activityLog')m=m.slice(0,Math.max(l.length,r.length,50));data[k]=m;return;}
