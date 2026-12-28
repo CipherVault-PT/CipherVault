@@ -1,0 +1,39 @@
+Aurora Vault (CipherVault)
+Copyright © 2026 Carlos Silva. Todos os direitos reservados.
+
+O código, os textos, o aspeto e as imagens próprias deste projeto estão publicados
+para poderem ser consultados. Publicá-los não é uma licença de utilização: sem
+autorização escrita do autor, não é permitido copiar, modificar, redistribuir,
+vender ou publicar este projeto, no todo ou em parte, nem apresentá-lo com outro nome.
+
+Podes usar a app publicada pelo autor (o site e o APK oficiais) para guardar os
+teus próprios dados. Mantêm-se os direitos que a lei e os Termos de Serviço do
+GitHub dão a quem consulta um repositório público.
+
+A app é fornecida tal como está, sem garantias, na medida em que a lei o permita.
+
+Componentes de terceiros: tudo o que está em vendor/ e as bibliotecas instaladas a
+partir do package.json e dos ficheiros Gradle pertencem aos respetivos autores e
+seguem as licenças deles, que este aviso não altera. Nomes e logótipos de outras
+marcas pertencem aos seus donos.
+
+------------------------------------------------------------------------------
+
+Aurora Vault (CipherVault)
+Copyright © 2026 Carlos Silva. All rights reserved.
+
+The code, texts, design and original images of this project are published so they
+can be read. Publishing them is not a licence to use them: without the author's
+written permission you may not copy, modify, redistribute, sell or publish this
+project, in whole or in part, nor present it under another name.
+
+You may use the app published by the author (the official website and APK) to store
+your own data. Rights granted by law and by GitHub's Terms of Service to people
+viewing a public repository are unaffected.
+
+The app is provided as is, without warranty, to the extent permitted by law.
+
+Third-party components: everything in vendor/ and the libraries installed from
+package.json and the Gradle files belong to their authors and keep their own
+licences, which this notice does not change. Other companies' names and logos
+belong to their owners.

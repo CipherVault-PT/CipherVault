@@ -28,6 +28,8 @@ App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.g
 | `js/actions.js` | Botões e campos sem código dentro do HTML (`data-act`, `data-input`…) |
 | `src/*.js` | A lógica da app, dividida por área (estado e idiomas, desbloqueio, 2FA, cofre, documentos, Drive, Aurora AI…). Para fazer algo ao **bloquear**, **desbloquear** ou **trocar de separador**, regista um gancho — `avHook('lock'\|'unlock'\|'tab', 'before'\|'after', fn)` — em vez de reembrulhar `lockApp`/`doUnlock`/`switchTab`; cada gancho corre protegido |
 | `app.js` | **Gerado** a partir de `src/` com `npm run build` — é o que o browser carrega. Não editar à mão |
+| `privacidade.html` | Política de privacidade (PT e EN), sem código; não vai no APK, que abre a do site |
+| `LICENSE` | Aviso de direitos: o código é público para consulta, sem licença de reutilização |
 | `sw.js` | Service worker: abre sem internet e guarda cada versão uma só vez |
 | `img/` | Fotografias do ecrã de entrada (só o estilo Clássico as usa) |
 | `vendor/jsqr.js` | Leitor de QR (só é descarregado quando se usa a câmara num browser sem leitor próprio) |
@@ -87,7 +89,7 @@ as versões novas e atualiza com um toque (o Android confirma que a assinatura �
 - **Compilar no computador:** `node scripts/build-android-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug`
   (precisa do Android SDK e do Java 21).
 
-O que o APK faz a mais do que a versão web (v13.0–13.25):
+O que o APK faz a mais do que a versão web (v13.0–13.26):
 
 | | Como funciona | Código |
 |---|---|---|

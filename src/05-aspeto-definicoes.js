@@ -18,6 +18,8 @@ try{
 }catch(e){}
 let settingsActiveTheme = 'dark'; // which theme tab is showing in settings
 
+// a página vive no site: abre no browser também a partir do APK, sem fechar o cofre
+function openPrivacy(){window.open('https://ciphervault-pt.github.io/CipherVault/privacidade.html'+(currentLang==='en'?'#en':''),'_blank','noopener');}
 // Preset palette for pickers
 const BG_PRESETS_DARK  = ['#0a0e1a','#080808','#0d0f14','#0a1410','#160a0e','#0e1118','#1a1510','#1a0e0a'];
 const BG_PRESETS_LIGHT = ['#f0ede8','#ffffff','#f5f0e8','#e8f0e8','#f0e8e8','#e8eaf0','#fafafa','#f8f4e8'];

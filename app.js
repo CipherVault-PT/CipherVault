@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.25';
+const APP_VERSION='13.26';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -1894,6 +1894,8 @@ try{
 }catch(e){}
 let settingsActiveTheme = 'dark'; // which theme tab is showing in settings
 
+// a página vive no site: abre no browser também a partir do APK, sem fechar o cofre
+function openPrivacy(){window.open('https://ciphervault-pt.github.io/CipherVault/privacidade.html'+(currentLang==='en'?'#en':''),'_blank','noopener');}
 // Preset palette for pickers
 const BG_PRESETS_DARK  = ['#0a0e1a','#080808','#0d0f14','#0a1410','#160a0e','#0e1118','#1a1510','#1a0e0a'];
 const BG_PRESETS_LIGHT = ['#f0ede8','#ffffff','#f5f0e8','#e8f0e8','#f0e8e8','#e8eaf0','#fafafa','#f8f4e8'];
@@ -2681,6 +2683,11 @@ function applyLangStatic(){
     ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],
     ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead, and on the day itself).',0],
     ['s-notif-btn-txt','Avisos','Alerts',0],
+    ['s-legal-title','📄 Privacidade e direitos','📄 Privacy and rights',0],
+    ['s-legal-desc','O que a app guarda, onde fica e o que sai do teu dispositivo.','What the app stores, where it stays and what leaves your device.',0],
+    ['s-legal-btn','Ler a política de privacidade','Read the privacy policy',0],
+    ['s-legal-rights','© 2026 Carlos Silva. Todos os direitos reservados.','© 2026 Carlos Silva. All rights reserved.',0],
+    ['l-legal-btn','Política de privacidade','Privacy policy',0],
     ['s-drive-title','☁️ Sincronizar com a Google Drive','☁️ Sync with Google Drive',0],
     ['s-drive-desc','Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.','Keeps the same vault on your computer and phone. What goes to Drive is the already-encrypted file — Google never sees the contents. Offline, the app uses its internal copy and uploads your changes once you are back online.',0],
     ['s-drive-cid-lbl','Credencial da Google (Client ID)','Google credential (Client ID)',0],

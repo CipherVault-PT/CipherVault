@@ -96,6 +96,9 @@ self.addEventListener('fetch',e=>{
       return;
     }
     if(r.mode==='navigate'){
+      // só a página da app: outra página do site (privacidade.html) ficava guardada como se fosse a app, e sem rede abria no lugar dela
+      const home=new URL(self.registration.scope).pathname;
+      if(u.pathname!==home&&u.pathname!==home+'index.html')return;
       const net=fetch(r.url,{cache:'no-cache',credentials:'same-origin'}).then(res=>{
         if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put('./index.html',cp)).catch(()=>{});}
         return res;
