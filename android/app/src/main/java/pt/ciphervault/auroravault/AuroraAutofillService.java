@@ -32,8 +32,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * teclado aparecem as contas desse site/app («Gmail · eu@…»): um toque, a impressão digital, e está preenchido.
  * «Aurora Vault» abre o cofre todo, para procurar outra. Nada sai do telemóvel e o serviço nunca vê as passwords: só
  * conhece os nomes (AutofillVault.names); as passwords só o ecrã AutofillPickerActivity as abre, com a impressão digital.
- * Em registos novos sugere uma password forte; quando escreves uma conta nova, oferece-se para a guardar no cofre
- * (um toque: fica cifrada na caixa de entrada e entra no cofre quando ele abrir — ver Inbox).
+ * Em registos novos sugere uma palavra-passe forte, que fica logo guardada (AutofillGenActivity); quando escreves uma
+ * conta nova, oferece-se para a guardar no cofre (um toque: fica cifrada na caixa de entrada e entra no cofre quando
+ * ele abrir — ver Inbox).
  */
 public class AuroraAutofillService extends AutofillService {
 
@@ -133,7 +134,7 @@ public class AuroraAutofillService extends AutofillService {
         String place = AutofillRecent.key(f.pkg, f.domain, browser);
         boolean clear = browser && "http".equals(f.scheme);
         // registo novo ou palavra-passe a redefinir: a sugestão forte é o que interessa, vem primeiro
-        if (gen && f.pass.isEmpty()) rb.addDataset(strong(request, slot, f, place, now));
+        if (gen && f.pass.isEmpty()) rb.addDataset(strong(request, slot, f, browser, place, now));
         // conta escolhida há instantes neste site/app (o browser perdeu o preenchimento): já pronta, sem nova impressão digital
         // (numa página sem https não: aí pergunta-se sempre)
         Accounts.Account recent = fill && !clear ? AutofillRecent.get(place, now) : null;
@@ -162,7 +163,7 @@ public class AuroraAutofillService extends AutofillService {
                     rb.addDataset(c.locked(f, browser, a.id));
                 }
             }
-            if (gen && !f.pass.isEmpty()) rb.addDataset(strong(request, slot, f, place, now));
+            if (gen && !f.pass.isEmpty()) rb.addDataset(strong(request, slot, f, browser, place, now));
             Chip c = new Chip(request, slot, getString(R.string.af_unlock_title),
                 getString(any ? R.string.af_more_sub : R.string.af_unlock_sub), R.mipmap.ic_launcher_round);
             rb.addDataset(c.locked(f, browser, null));
@@ -181,14 +182,27 @@ public class AuroraAutofillService extends AutofillService {
     }
 
     /**
-     * Palavra-passe forte já escrita em «nova» e em «confirmar»; ao continuar, o Android pergunta se a queres guardar.
+     * Palavra-passe forte em «nova» e em «confirmar». O Android só pergunta se se guarda quando escreves alguma coisa à
+     * mão — ao redefinir não escreves nada, e ela perdia-se. Por isso o toque passa por AutofillGenActivity, que a guarda
+     * na caixa de entrada cifrada e só depois a preenche. Já guardada (o browser perdeu o preenchimento), vai direta.
      * É a mesma em todos os pedidos deste sítio (AutofillGen): os dois campos nunca ficam diferentes.
      */
-    private Dataset strong(FillRequest request, int[] slot, AutofillForm f, String place, long now) {
-        Chip c = new Chip(request, slot, getString(R.string.af_gen_title), getString(R.string.af_gen_sub), R.drawable.ic_af_key);
-        c.text(f.newPass, AutofillGen.suggest(place, now, () -> Passwords.generate(RNG, 20)));
+    private Dataset strong(FillRequest request, int[] slot, AutofillForm f, boolean browser, String place, long now) {
+        boolean keep = Inbox.ready(this), kept = AutofillGen.recent(place, now) != null;
+        Chip c = new Chip(request, slot, getString(R.string.af_gen_title),
+            getString(keep ? R.string.af_gen_sub_kept : R.string.af_gen_sub), R.drawable.ic_af_key);
+        if (keep && !kept) {
+            for (AutofillId id : f.newPass) setNull(c.ds, id, c.pres, c.inl);
+            c.ds.setAuthentication(AutofillGenActivity.sender(this, REQ.getAndIncrement(), f, browser));
+        } else {
+            c.text(f.newPass, AutofillGen.suggest(place, now, AuroraAutofillService::strongPassword));
+        }
         c.ds.setId(GEN_ID);
         return c.ds.build();
+    }
+
+    static String strongPassword() {
+        return Passwords.generate(RNG, 20);
     }
 
     /**

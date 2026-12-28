@@ -298,6 +298,25 @@ public class AutofillLogicTest {
         assertEquals("forte-2", AutofillGen.suggest(k, 9_000_000, make));
         assertEquals("forte-3", AutofillGen.suggest(outro, 9_000_001, make));
         assertEquals("forte-4", AutofillGen.suggest("", 9_000_002, make)); // sem saber onde: nunca repete
+        assertEquals("forte-5", AutofillGen.suggest("com.android.chrome|", 9_000_003, make));
+        AutofillGen.clear();
+    }
+
+    @Test
+    public void escolherAPalavraPasseForteEASugerida() {
+        AutofillGen.clear();
+        int[] n = { 0 };
+        java.util.function.Supplier<String> make = () -> "forte-" + (++n[0]);
+        String k = "pt.multicare|", app = "pt.multicare";
+        AutofillGen.suggest(app, 1000, make);
+        assertEquals("forte-1", AutofillGen.use(app, 2000, make));   // a que estava no ecrã, não outra
+        assertEquals("forte-1", AutofillGen.recent(app, 3000));      // já guardada: preenche logo e aparece ao entrar
+        // passou o prazo entre a sugestão e o toque: é uma nova, e fica marcada como escolhida
+        assertEquals("forte-2", AutofillGen.use(app, 2001 + AutofillGen.TTL, make));
+        assertEquals("forte-2", AutofillGen.recent(app, 2002 + AutofillGen.TTL));
+        // sem saber o sítio não se marca nada (senão aparecia noutro site)
+        assertEquals("forte-3", AutofillGen.use(k, 2003 + AutofillGen.TTL, make));
+        assertEquals(null, AutofillGen.recent(k, 2004 + AutofillGen.TTL));
         AutofillGen.clear();
     }
 

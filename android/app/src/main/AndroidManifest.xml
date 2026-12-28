@@ -81,6 +81,13 @@
             android:theme="@style/AppTheme.Autofill"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
+        <!-- «Palavra-passe forte»: guarda-a antes de a preencher (sem ecrã; só o Android a abre, a pedido do serviço) -->
+        <activity
+            android:name=".AutofillGenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- preenchimento automático do Android (escolhido em Definições do Android → Preenchimento automático) -->
         <service
             android:name=".AuroraAutofillService"

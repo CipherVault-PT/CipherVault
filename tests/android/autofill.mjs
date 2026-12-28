@@ -1,7 +1,8 @@
 // Teste do preenchimento automático e da área de transferência no emulador, de ponta a ponta, com outra app de verdade
 // (android/logintest, «Loja de Teste») e uma impressão digital simulada — o mesmo que se faz num telemóvel:
 //   copiar e colar entre apps · tocar num campo → a conta aparece → impressão digital → preenchido ·
-//   redefinir uma palavra-passe → a mesma nos dois campos → «Guardar» → a conta do cofre fica atualizada.
+//   redefinir com a palavra-passe forte → a mesma nos dois campos → o cofre pergunta e a conta fica atualizada ·
+//   redefinir escrevendo à mão → o Android pergunta «Guardar no Aurora Vault?» e entra sozinha no cofre.
 // Uso: node tests/android/autofill.mjs (emulador ligado, AuroraVault-debug.apk e LojaDeTeste.apk instalados)
 import { _android as android } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -45,6 +46,9 @@ const byId = id => n => n.pkg === SHOP && n.id === id;
 const openShop = async (act = '.MainActivity', fresh = false) => { await sh(`am start ${fresh ? '-S ' : ''}-W -n ${SHOP}/${act}`); await sleep(500); };
 const openVault = async () => { await sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(1200); };
 const echo = async () => { const n = (await ui()).find(byId('echo')); return n ? n.text : ''; };
+// a conta da loja no cofre, quando (e se) ficar com esta palavra-passe
+const vaultHas = pw => page.waitForFunction(p => { const v = vault.find(x => x.id === 'loja'); return v && v.pw === p ? { n: vault.length, h: v.pwHistory, user: v.user, ask: !!document.querySelector('#av-ask.open') } : null; }, pw, { timeout: 15_000 })
+  .then(h => h.jsonValue()).catch(async () => { console.log('  no cofre: ' + JSON.stringify(await page.evaluate(() => vault.map(v => [v.name, v.user, v.pw.length])))); return null; });
 async function waitEcho(f, ms = 9000) { const t = Date.now(); let e = ''; while (Date.now() - t < ms) { e = await echo(); if (f(e)) break; await sleep(200); } return e; }
 
 // ── cofre novo ──
@@ -150,14 +154,34 @@ if (check('ao redefinir, sugere uma palavra-passe forte', !!strong)) {
   await tap(strong);
   const m = (await waitEcho(x => /^\[.+\]\[.+\]$/.test(x))).match(/^\[(.*)\]\[(.*)\]$/) || [];
   check('a mesma nos dois campos', !!m[1] && m[1] === m[2] && m[1].length >= 16, { a: (m[1] || '').length, b: (m[2] || '').length, iguais: m[1] === m[2] });
-  await tap(await waitUi(byId('send')));
-  const save = await waitUi(n => /^(save|update|guardar|atualizar)$/i.test(n.text.trim()));
-  await shot('15-guardar');
-  if (check('o Android pergunta se se guarda', !!save)) {
-    await tap(save); await sleep(1500); await openVault();
-    const got = await page.waitForFunction(p => { const v = vault.find(x => x.id === 'loja'); return v && v.pw === p ? { n: vault.length, h: v.pwHistory, user: v.user } : null; }, m[1], { timeout: 15_000 }).then(h => h.jsonValue()).catch(() => null);
-    check('a conta do cofre fica com a nova e a antiga no histórico, sem duplicar', !!got && got.n === 1 && got.h[0] === 'Velha-Pass-1' && got.user === 'ana@loja.pt', got || await page.evaluate(() => vault.map(v => [v.name, v.user])));
+  await tap(await waitUi(byId('send'))); await sleep(800);
+  // ao redefinir o Android não pergunta nada (os campos ficaram como o preenchimento os deixou): quem a guarda é a app
+  await openVault();
+  const asked = await page.waitForFunction(() => {
+    const a = document.querySelector('#av-ask.open'), v = vault.find(x => x.id === 'loja');
+    return a ? { texto: a.textContent.slice(0, 200), conta: document.getElementById('av-gen-acc').selectedOptions[0].textContent, antes: v.pw } : null;
+  }, null, { timeout: 15_000 }).then(h => h.jsonValue()).catch(() => null);
+  await sleep(500); await shot('15-guardar');
+  if (check('a palavra-passe forte não se perde: o cofre pergunta onde a guardar', !!asked && asked.conta === 'Loja de Teste · ana@loja.pt' && asked.antes === 'Velha-Pass-1', asked)) {
+    await page.evaluate(() => document.getElementById('av-ask-ok').click());
+    const got = await vaultHas(m[1]);
+    check('a conta do cofre fica com a nova e a antiga no histórico, sem duplicar', !!got && got.n === 1 && got.h[0] === 'Velha-Pass-1' && got.user === 'ana@loja.pt', got);
   }
+}
+
+// ── palavra-passe escrita à mão: aí é o Android que pergunta «Guardar no Aurora Vault?» ──
+// (só com o teclado — Tab e Enter —, para a lista de sugestões não ficar no caminho do toque)
+await openShop('.ResetActivity', true);
+await tap(await waitUi(byId('password'))); await sleep(1500);
+await sh('input text Escrita-22'); await key(61); await sleep(400); await sh('input text Escrita-22');
+check('escrever à mão nos dois campos', (await waitEcho(x => x === '[Escrita-22][Escrita-22]')) === '[Escrita-22][Escrita-22]', await echo());
+await key(61); await sleep(300); await key(66);
+const save = await waitUi(n => /^(save|update|guardar|atualizar)$/i.test(n.text.trim()));
+await shot('16-guardar-do-android');
+if (check('o Android pergunta se se guarda', !!save)) {
+  await tap(save); await sleep(1500); await openVault();
+  const got = await vaultHas('Escrita-22');
+  check('…e a conta fica atualizada sem mais perguntas', !!got && got.n === 1 && got.user === 'ana@loja.pt' && !got.ask, got);
 }
 
 // ── nomes desligados: volta a aparecer só «Aurora Vault» ──

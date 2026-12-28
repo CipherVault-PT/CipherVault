@@ -9,6 +9,9 @@
     <string name="af_unlock_sub">Fill in with your fingerprint</string>
     <string name="af_gen_title">Strong password</string>
     <string name="af_gen_sub">Fills in and confirms · save it at the end</string>
+    <string name="af_gen_sub_kept">Fills in and confirms · kept for you</string>
+    <string name="af_gen_kept">Strong password kept. Open Aurora Vault later to add it to the account.</string>
+    <string name="af_gen_failed">I couldn\'t keep the password, so I didn\'t fill it in. Open Aurora Vault and try again.</string>
     <string name="af_more_sub">Another account · search the vault</string>
     <string name="af_fresh_title">New password</string>
     <string name="af_fresh_sub">The one you just created here</string>

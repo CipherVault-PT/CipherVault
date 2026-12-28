@@ -9613,7 +9613,8 @@ function avBootSlot(force){
 }
 
 /* v13.11 — pergunta com o estilo da app (em vez do confirm() do navegador). Devolve Promise<boolean>.
-   O foco começa na opção segura; Esc, toque no fundo ou «voltar» = cancelar; o foco volta a quem abriu. */
+   O foco começa na opção segura; Esc, toque no fundo ou «voltar» = cancelar; o foco volta a quem abriu.
+   o.body: elemento a pôr por baixo do texto (ex.: escolher uma conta). o.extra: terceira resposta, que devolve 'extra'. */
 const AV_ASK={res:null,ret:null};
 function avAsk(o){
   return new Promise(resolve=>{
@@ -9630,11 +9631,17 @@ function avAsk(o){
     no.textContent=o.cancel||(en?'Cancel':'Cancelar');ok.textContent=o.ok||'OK';
     if(o.danger)ok.classList.add('danger');
     if(o.alert){no.remove();ov.firstElementChild.setAttribute('role','alertdialog');}
+    if(o.body)ov.querySelector('.av-ask-row').before(o.body);
+    if(o.extra){const x=document.createElement('button');x.type='button';x.className='av-ask-extra';x.id='av-ask-extra';x.textContent=o.extra;x.onclick=()=>avAskClose('extra');ov.querySelector('.av-ask-row').after(x);}
     no.onclick=()=>avAskClose(false);ok.onclick=()=>avAskClose(true);
     ov.onclick=e=>{if(e.target===ov)avAskClose(false);};
     ov.onkeydown=e=>{
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();avAskClose(false);}
-      else if(e.key==='Tab'){e.preventDefault();if(no.isConnected)(document.activeElement===no?ok:no).focus();else ok.focus();}
+      else if(e.key==='Tab'){
+        e.preventDefault();
+        const f=[...ov.querySelectorAll('select,input,button')].filter(x=>!x.disabled),i=f.indexOf(document.activeElement);
+        f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
     };
     ov.classList.add('open');
     setTimeout(()=>{try{(no.isConnected&&!o.focusOk?no:ok).focus();}catch(e){}},30);
@@ -9676,7 +9683,7 @@ function avAskClose(v){
     ov.classList.remove('open');ov.innerHTML='';
     const back=AV_ASK.ret;AV_ASK.ret=null;if(back&&back.isConnected&&back!==document.body)try{back.focus({preventScroll:true});}catch(e){}
   }
-  if(r)r(!!v);
+  if(r)r(v==='extra'?v:!!v);
 }
 
 // ══ KEYBOARD ══
@@ -16687,6 +16694,10 @@ async function avAfSaveFlow(){
     setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Palavra-passe nova de '+where+' — confirma e guarda.');},350);
     return;
   }
+  avAfNewForm(s,where,host,pend);
+}
+function avAfNewForm(s,where,host,pend){
+  const en=avEn();
   openModal();AV_AF.pend=pend;
   setTimeout(()=>{
     avAfField('f-name',where);avAfField('f-user',s.user||'');avAfField('f-pw',s.password);
@@ -16741,6 +16752,10 @@ async function avAfInboxOpen(key,data){
    Sem utilizador no ecrã (redefinir a palavra-passe): só há dúvida se houver várias contas desse site. Com uma só, é
    essa; com várias entra à parte, com uma nota, e tu decides. */
 function avAfSameHost(v,host,site){const h=avAfHost(v&&v.url).replace(/^www\./,'');return !!h&&(h===host||(!!site&&h===site));}
+function avAfSetPw(e,pw){
+  e.pwHistory=[e.pw,...(e.pwHistory||[])].filter(Boolean).slice(0,3);
+  e.pw=pw;e.pwUpdated=Date.now();
+}
 async function avAfApplySaved(s){
   const str=(x,n)=>String(x==null?'':x).slice(0,n),lc=x=>String(x||'').trim().toLowerCase();
   const user=str(s&&s.user,300),pw=str(s&&s.password,1000),pkg=str(s&&s.pkg,200),label=str(s&&s.label,120);
@@ -16757,8 +16772,7 @@ async function avAfApplySaved(s){
   if(same){
     if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
     if(same.pw===pw)return{kind:'same',e:same};
-    same.pwHistory=[same.pw,...(same.pwHistory||[])].filter(Boolean).slice(0,3);
-    same.pw=pw;same.pwUpdated=Date.now();
+    avAfSetPw(same,pw);
     return{kind:'updated',e:same};
   }
   const now=Date.now();
@@ -16777,13 +16791,16 @@ async function avAfInboxImport(){
   AV_AF.importing=true;
   try{
     let r;try{r=await avNative('afInboxTake');}catch(e){return;}
-    const items=(r&&r.items)||[],done=[],added=[],updated=[];
+    const items=(r&&r.items)||[],done=[],added=[],updated=[],gen=[];
     for(const it of items){
       let s;try{s=await avAfInboxOpen(key,it.data);}catch(e){continue;}   // de outro cofre: fica à espera (apaga-se ao fim de 30 dias)
+      if(s&&s.gen){gen.push({name:it.name,s});continue;}   // palavra-passe forte acabada de escolher: pergunta-se no fim
       done.push(it.name);
       const res=await avAfApplySaved(s);
       if(res&&res.kind==='added')added.push(res.e);else if(res&&res.kind==='updated')updated.push(res.e);
     }
+    const ask=gen.filter(g=>!avAfHasPw(g.s.password)||!done.push(g.name));   // já está no cofre: não há nada a perguntar
+    if(ask.length)setTimeout(()=>avAfGenAsk(ask),900);
     if(!done.length)return;
     AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(done);   // só se apagam do telemóvel depois de o cofre estar gravado
     if(!added.length&&!updated.length){avAfInboxFlush();return;}
@@ -16796,6 +16813,86 @@ async function avAfInboxImport(){
       :(en?'Saved '+all.length+' accounts from autofill 🔐':'Guardei '+all.length+' contas do preenchimento automático 🔐');
     setTimeout(()=>avNudge(msg,[{label:en?'View':'Ver',fn:()=>{try{switchTab('vault');editEntry(all[0].id);}catch(e){}}}],15000),400);
   }finally{AV_AF.importing=false;}
+}
+/* Palavras-passe fortes escolhidas noutra app ou site: o Android guardou-as no momento em que as escolheste, porque ao
+   redefinir uma palavra-passe não pergunta nada. Só tu sabes se o site a aceitou e de que conta é, por isso pergunta-se:
+   nada é substituído sem dizeres. «Mais tarde» volta a perguntar da próxima vez que abrires o cofre. */
+function avAfHasPw(pw){return !pw||(vault||[]).some(v=>v&&(v.pw===pw||(v.pwHistory||[]).includes(pw)));}
+function avAfGenFree(){
+  return new Promise(res=>{
+    const t0=Date.now(),go=()=>{
+      if(typeof masterKey==='undefined'||!masterKey||presentationMode||vaultReadOnly||Date.now()-t0>10*60e3)return res(false);
+      if(!document.hidden&&!document.querySelector('.modal-overlay.open,#av-auth.open')&&!avAskOpen()&&!(typeof AVT!=='undefined'&&AVT.on))return res(true);
+      setTimeout(go,700);
+    };go();
+  });
+}
+async function avAfGenAsk(list){
+  if(AV_AF.genAsking)return;
+  AV_AF.genAsking=true;AV_AF.genLater=AV_AF.genLater||new Set();
+  try{
+    for(const it of list){
+      if(AV_AF.genLater.has(it.name))continue;
+      if(!await avAfGenFree())return;
+      if(!avAfHasPw(it.s.password))await avAfGenOne(it);
+    }
+  }finally{AV_AF.genAsking=false;}
+}
+function avAfGenPlace(s){return s.browser?avAfHost(s.domain).replace(/^www\./,''):avBidiClean(s.label||s.pkg||'');}
+// contas prováveis: no browser, as desse site; numa app, a que lhe está associada ou as que têm o nome dela
+async function avAfGenCands(s,active){
+  if(s.browser){
+    const host=avAfGenPlace(s),site=String(s.site||'').toLowerCase().replace(/^www\./,'');
+    return active.filter(v=>avAfSameHost(v,host,site));
+  }
+  let id=null;try{id=(await avNative('afLinked',{key:'app:'+s.pkg})||{}).id||null;}catch(e){}
+  const linked=id&&active.find(v=>v.id===id);if(linked)return[linked];
+  const lb=aurNorm(avAfGenPlace(s));
+  return lb.length<3?[]:active.filter(v=>{const n=aurNorm(v.name||'');return n.length>2&&(n.includes(lb)||lb.includes(n));});
+}
+async function avAfGenOne(it){
+  const s=it.s,en=avEn(),where=avAfGenPlace(s),active=(vault||[]).filter(v=>v&&!v.archived&&!v.isWifi);
+  const cands=await avAfGenCands(s,active),rest=active.filter(v=>!cands.includes(v)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt'));
+  if(!masterKey)return;
+  const d=new Date(s.at||Date.now()),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const when=d.toDateString()===new Date().toDateString()?(en?'today at ':'hoje às ')+hh:d.toLocaleDateString(en?'en-GB':'pt-PT')+(en?' at ':' às ')+hh;
+  const box=document.createElement('label');box.className='av-ask-pick form-group';
+  const cap=document.createElement('span');cap.textContent=en?'Save it in':'Guardar em';
+  const sel=document.createElement('select');sel.id='av-gen-acc';box.append(cap,sel);
+  const opt=(to,value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;to.append(o);};
+  const nm=v=>avBidiClean((v.name||'')+(v.user?' · '+v.user:''));
+  if(cands.length>1)opt(sel,'',en?'Choose the account…':'Escolhe a conta…');
+  cands.forEach(v=>opt(sel,v.id,nm(v)));
+  opt(sel,'+',en?'New account':'Conta nova');
+  if(rest.length){const g=document.createElement('optgroup');g.label=en?'Other accounts':'Outras contas';rest.forEach(v=>opt(g,v.id,nm(v)));sel.append(g);}
+  const p=avAsk({title:en?'Strong password to save':'Palavra-passe forte por guardar',
+    text:en?'You created it in '+where+', '+when+'. If you did use it there, save it in the right account — the previous one stays in the history.'
+      :'Criaste-a em '+where+', '+when+'. Se a chegaste a usar lá, guarda-a na conta certa — a anterior fica no histórico.',
+    body:box,ok:en?'Save':'Guardar',cancel:en?'Later':'Mais tarde',extra:en?'I didn’t use it — delete':'Não a usei — apagar',focusOk:true});
+  const ok=document.getElementById('av-ask-ok');
+  const upd=()=>{if(ok)ok.disabled=!sel.value;};sel.onchange=upd;upd();
+  if(!sel.value)setTimeout(()=>{try{sel.focus();}catch(x){}},60);
+  const r=await p,to=sel.value;
+  if(!masterKey||!r){AV_AF.genLater.add(it.name);return;}
+  if(r==='extra'){
+    AV_AF.genLater.add(it.name);
+    const t=setTimeout(()=>avNative('afInboxDone',{names:[it.name]}).catch(()=>{}),6300);   // só se apaga quando já não dá para desfazer
+    avUndoSnack(en?'Password deleted':'Palavra-passe apagada',()=>{clearTimeout(t);AV_AF.genLater.delete(it.name);avAfGenAsk([it]);});
+    return;
+  }
+  if(to==='+'){
+    // sai da caixa de entrada quando o formulário estiver guardado (se o fechares, volta a perguntar da próxima vez)
+    AV_AF.genLater.add(it.name);
+    const host=s.browser?where:'';
+    avAfNewForm(s,where,host,!host&&s.pkg?{key:'app:'+s.pkg,at:Date.now(),id:null}:null);
+    return;
+  }
+  const e=vault.find(v=>v.id===to);if(!e)return;
+  avAfSetPw(e,s.password);
+  AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(it.name);
+  try{logActivity('edit',e.name,'🔐');}catch(x){}
+  markUnsaved();renderAll();
+  toast(en?'✓ New password saved in '+avBidiClean(e.name):'✓ Palavra-passe nova guardada em '+avBidiClean(e.name));
 }
 function avAfInboxFlush(){
   const n=AV_AF.inboxDone||[];if(!n.length||hasUnsaved)return;
@@ -16947,6 +17044,7 @@ function avAppGen(){
   // ao bloquear: apaga anexos abertos noutras apps e fecha a folha de impressão
   avHook('lock','after',()=>{
     AV_AF.pend=null;
+    if(AV_AF.genAsking)avAskClose(false);   // a pergunta mostra nomes de contas: não fica por cima do ecrã bloqueado
     avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();
     // capturas de ecrã permitidas só até bloquear
     if(!AV_APP.secure){AV_APP.secure=true;avNative('setSecure',{on:true}).catch(()=>{});avAppRenderSecure();}
@@ -16962,7 +17060,7 @@ function avAppGen(){
     if(avNanoOn())setTimeout(()=>avAiStatus(true),4000);
     setTimeout(avAppPending,900);
     setTimeout(()=>avAfPush(true),2500);
-    AV_AF.inboxPending=false;AV_AF.inboxDone=[];AV_AF.inboxSent='';
+    AV_AF.inboxPending=false;AV_AF.inboxDone=[];AV_AF.inboxSent='';AV_AF.genLater=new Set();
     setTimeout(()=>{avAfInboxEnsure();avAfInboxImport();},1200);
     avAppAskNotifs();
   });
@@ -17013,6 +17111,8 @@ function avAppGen(){
   document.addEventListener('visibilitychange',()=>{
     // de volta das definições do Android (preenchimento automático): atualiza o estado
     if(!document.hidden&&document.getElementById('settings-overlay')?.classList.contains('open'))avAfRender();
+    // de volta de outra app com o cofre ainda aberto: há alguma palavra-passe forte por guardar?
+    if(!document.hidden&&avAfOn()&&typeof masterKey!=='undefined'&&masterKey)setTimeout(avAfInboxImport,700);
     if(document.hidden||!AV_APPUPD.retry||!AV_APPUPD.info)return;
     AV_APPUPD.retry=false;if(typeof masterKey!=='undefined'&&masterKey)setTimeout(()=>avUpdShowWhenFree(0),600);
   });

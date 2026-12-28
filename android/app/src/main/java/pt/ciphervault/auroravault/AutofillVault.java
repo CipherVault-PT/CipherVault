@@ -103,7 +103,10 @@ final class AutofillVault {
 
     static synchronized void setShowNames(Context c, boolean on) {
         c.getSharedPreferences(AuroraNativePlugin.PREFS, Context.MODE_PRIVATE).edit().putBoolean("af_names", on).commit();
-        if (!on) forgetNames(c);
+        if (!on) {
+            forgetNames(c);
+            AutofillRecent.clear(); // a conta escolhida há instantes também mostra o nome
+        }
     }
 
     private static synchronized void writeNames(Context c, String json) {

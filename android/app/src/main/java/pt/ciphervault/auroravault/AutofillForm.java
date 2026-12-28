@@ -160,6 +160,8 @@ final class AutofillForm {
         String user = "", password = "", pkg = "", domain = "", label = "";
         /** Gravado por um browser verificado (BrowserCheck): só então o domínio da página conta. */
         boolean browser;
+        /** Palavra-passe forte acabada de escolher: ainda não se sabe se o site a aceitou, o cofre pergunta. */
+        boolean gen;
 
         /** Site da conta (domínio registável, pela lista pública de sufixos): o cofre só atualiza contas deste site. */
         String site() {

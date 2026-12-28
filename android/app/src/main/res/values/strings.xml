@@ -19,6 +19,9 @@
     <string name="af_unlock_sub">Preencher com a impressão digital</string>
     <string name="af_gen_title">Palavra-passe forte</string>
     <string name="af_gen_sub">Preenche e confirma · guarda-a no fim</string>
+    <string name="af_gen_sub_kept">Preenche e confirma · fica guardada</string>
+    <string name="af_gen_kept">Palavra-passe forte guardada. Abre depois o Aurora Vault para a juntar à conta.</string>
+    <string name="af_gen_failed">Não consegui guardar a palavra-passe, por isso não a preenchi. Abre o Aurora Vault e tenta outra vez.</string>
     <string name="af_more_sub">Outra conta · procurar no cofre</string>
     <string name="af_fresh_title">Palavra-passe nova</string>
     <string name="af_fresh_sub">A que acabaste de criar aqui</string>

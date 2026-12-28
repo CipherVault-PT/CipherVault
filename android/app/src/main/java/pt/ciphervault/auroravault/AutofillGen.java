@@ -7,6 +7,7 @@ import java.util.function.Supplier;
  * · a sugestão é sempre a mesma enquanto preenches o registo (o Android pode voltar a perguntar a meio, e «confirmar»
  *   tem de levar exatamente a mesma);
  * · se a usaste, aparece pronta no ecrã de entrada a seguir (depois de redefinires a palavra-passe, por exemplo).
+ * Quem a guarda para sempre é a caixa de entrada, no momento em que a escolhes (AutofillGenActivity).
  * Sem Android: testado na JVM.
  */
 final class AutofillGen {
@@ -20,7 +21,7 @@ final class AutofillGen {
     private AutofillGen() {}
 
     static synchronized String suggest(String k, long now, Supplier<String> make) {
-        if (k == null || k.isEmpty()) return make.get();
+        if (!known(k)) return make.get();
         if (pw == null || !k.equals(key) || expired(now)) {
             key = k;
             pw = make.get();
@@ -28,6 +29,13 @@ final class AutofillGen {
         }
         at = now;
         return pw;
+    }
+
+    /** Escolhida agora: a mesma que foi sugerida (ou uma nova, se entretanto passou o prazo). */
+    static synchronized String use(String k, long now, Supplier<String> make) {
+        String p = suggest(k, now, make);
+        if (known(k)) used = true;
+        return p;
     }
 
     /** O Android disse que a última sugestão foi escolhida. */
@@ -46,6 +54,11 @@ final class AutofillGen {
         pw = null;
         used = false;
         at = 0;
+    }
+
+    /** «browser|» sem site: não se sabe onde se está, não há sítio a que juntar a palavra-passe. */
+    private static boolean known(String k) {
+        return k != null && !k.isEmpty() && !k.endsWith("|");
     }
 
     private static boolean expired(long now) {
