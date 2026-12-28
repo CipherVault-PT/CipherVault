@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Que dados a app Aurora Vault guarda, onde ficam e o que sai do teu dispositivo.">
+<title>Privacidade · Aurora Vault</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5fa;--card:#fff;--line:#dde2ee;--text:#131a2b;--soft:#4b566e;--link:#2c43b0}
+@media(prefers-color-scheme:dark){:root{--bg:#070a13;--card:#0c1120;--line:#1f2942;--text:#eef2fb;--soft:#a8b3cb;--link:#b9c8f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:1.75rem;line-height:1.25;margin:0 0 6px}
+h2{font-size:1.15rem;margin:34px 0 8px}
+p,ul{margin:0 0 12px}ul{padding-left:20px}li{margin-bottom:7px}
+a{color:var(--link)}nav a{display:inline-block;padding:8px 0;margin-right:18px}
+.soft{color:var(--soft);font-size:.92rem}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+.sum p:last-child{margin:0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+</style>
+</head>
+<body>
+<main>
+<nav class="soft"><a href="./">Abrir o Aurora Vault</a><a href="#en" lang="en">English version</a></nav>
+
+<h1>Privacidade</h1>
+<p class="soft">Aurora Vault · em vigor desde 28 de dezembro de 2026 · responsável: Carlos Silva</p>
+
+<div class="sum"><p><strong>Em resumo:</strong> o que guardas fica no teu dispositivo, cifrado com a tua palavra-passe mestra. Não há conta, servidor nosso, anúncios nem estatísticas de utilização. O autor da app não recebe os teus dados e não os consegue ver.</p></div>
+
+<h2>O que fica no teu dispositivo</h2>
+<ul>
+<li><strong>O cofre:</strong> palavras-passe, notas, cartões, documentos, códigos 2FA e o resto do que lá guardas, cifrados com AES-256.</li>
+<li><strong>Preferências:</strong> idioma, aspeto, tempos de bloqueio, datas como a da última cópia e, se ligares o Google Drive, os dados dessa ligação (por exemplo, o email da conta). Não estão cifradas, e não incluem o que guardas no cofre.</li>
+<li><strong>PIN e impressão digital:</strong> servem só para abrir o cofre nesse dispositivo. A app nunca recebe a imagem da tua impressão digital; quem a confirma é o próprio sistema.</li>
+</ul>
+<p>A app não usa cookies. Para guardar o que está acima usa o armazenamento da app ou do browser.</p>
+
+<h2>O que pode sair do dispositivo</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Para onde</th><th scope="col">O quê</th><th scope="col">Quando</th></tr></thead>
+<tbody>
+<tr><td>Google Drive</td><td>O ficheiro do cofre, já cifrado. A app só tem acesso aos ficheiros que ela própria criou ou que abriste com ela.</td><td>Só se ligares a sincronização</td></tr>
+<tr><td>Have I Been Pwned</td><td>Os primeiros 5 caracteres de um código (SHA-1) calculado a partir de cada palavra-passe. Nunca a palavra-passe, nem o nome da conta.</td><td>Quando pedes a verificação de fugas, ou uma vez por mês se a ligares</td></tr>
+<tr><td>GitHub</td><td>O pedido da página da app e, no Android, a pergunta «há versão nova?». Nada do cofre.</td><td>Ao abrir o site; no Android, de tempos a tempos com a app aberta</td></tr>
+</tbody></table></div>
+<p>Como em qualquer ligação à internet, estes serviços ficam a saber o teu endereço IP e tratam-no segundo as regras deles: <a href="https://policies.google.com/privacy?hl=pt-PT">Google</a>, <a href="https://haveibeenpwned.com/Privacy">Have I Been Pwned</a> e <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>.</p>
+<p>Também sai aquilo que tu decidires enviar: exportar ou partilhar um ficheiro, copiar um texto para outra app ou abrir a página de um site.</p>
+
+<h2>Permissões no Android</h2>
+<ul>
+<li><strong>Câmara:</strong> para ler códigos QR e de barras. As imagens são lidas no telemóvel e não são enviadas.</li>
+<li><strong>Notificações:</strong> para avisar de validades e renovações.</li>
+<li><strong>Impressão digital:</strong> para abrir o cofre e confirmar que és tu.</li>
+<li><strong>Instalar apps:</strong> só para instalar uma versão nova do Aurora Vault quando tocas em «Atualizar».</li>
+<li><strong>Preenchimento automático:</strong> se o ligares, a app vê os campos de entrada do ecrã onde estás, para sugerir a conta certa. Isso é tratado no telemóvel.</li>
+</ul>
+<p>A IA do telemóvel (Gemini Nano) é opcional e vem desligada. Corre no próprio telemóvel, num serviço do Android fornecido pela Google, e só recebe a frase que escreves à Aurora. Descarregar o modelo é feito por esse serviço.</p>
+
+<h2>Apagar os teus dados</h2>
+<ul>
+<li><strong>Android:</strong> desinstala a app, ou limpa os dados dela nas definições do Android.</li>
+<li><strong>Browser:</strong> apaga os dados deste site nas definições do browser.</li>
+<li><strong>Google Drive:</strong> apaga lá o ficheiro do cofre e retira o acesso da app na tua conta Google.</li>
+<li><strong>Cópias:</strong> os ficheiros <code>.vault</code> que exportaste ou que foram para as Transferências têm de ser apagados à mão.</li>
+</ul>
+<p>Ninguém consegue recuperar um cofre apagado, nem abrir um cofre sem a palavra-passe mestra. Isso inclui o autor da app.</p>
+
+<h2>Os teus direitos e contacto</h2>
+<p>Como não recebemos os teus dados, és tu que os consultas, corriges, exportas e apagas, diretamente na app. Se tiveres uma dúvida, escreve na <a href="https://github.com/CipherVault-PT/CipherVault/issues">página do projeto no GitHub</a>. Essa página é pública: não ponhas lá dados pessoais nem palavras-passe. Em Portugal, podes também apresentar queixa à <a href="https://www.cnpd.pt/">CNPD</a>.</p>
+
+<h2>Alterações</h2>
+<p>Se a app passar a tratar dados de outra forma, esta página muda antes, com uma data nova no topo.</p>
+
+<hr>
+
+<section id="en" lang="en">
+<h1>Privacy</h1>
+<p class="soft">Aurora Vault · in force since 28 December 2026 · responsible: Carlos Silva</p>
+<div class="sum"><p><strong>In short:</strong> what you store stays on your device, encrypted with your master password. There is no account, no server of ours, no ads and no usage statistics. The author of the app does not receive your data and cannot see it.</p></div>
+
+<h2>What stays on your device</h2>
+<ul>
+<li><strong>The vault:</strong> passwords, notes, cards, documents, 2FA codes and everything else you keep there, encrypted with AES-256.</li>
+<li><strong>Preferences:</strong> language, appearance, lock times, dates such as the last backup and, if you connect Google Drive, the details of that connection (for example, the account’s email). These are not encrypted, and do not include what you keep in the vault.</li>
+<li><strong>PIN and fingerprint:</strong> only used to open the vault on that device. The app never receives an image of your fingerprint; the system itself confirms it.</li>
+</ul>
+<p>The app does not use cookies. It keeps the above in the app’s or the browser’s storage.</p>
+
+<h2>What may leave the device</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Where to</th><th scope="col">What</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td>Google Drive</td><td>The vault file, already encrypted. The app can only access files it created or that you opened with it.</td><td>Only if you turn on sync</td></tr>
+<tr><td>Have I Been Pwned</td><td>The first 5 characters of a code (SHA-1) calculated from each password. Never the password, nor the account name.</td><td>When you ask for a breach check, or once a month if you turn that on</td></tr>
+<tr><td>GitHub</td><td>The request for the app’s page and, on Android, the question “is there a new version?”. Nothing from the vault.</td><td>When opening the website; on Android, from time to time while the app is open</td></tr>
+</tbody></table></div>
+<p>As with any internet connection, these services learn your IP address and handle it under their own rules: <a href="https://policies.google.com/privacy?hl=en">Google</a>, <a href="https://haveibeenpwned.com/Privacy">Have I Been Pwned</a> and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>.</p>
+<p>Anything you choose to send also leaves: exporting or sharing a file, copying text into another app or opening a website.</p>
+
+<h2>Android permissions</h2>
+<ul>
+<li><strong>Camera:</strong> to read QR codes and barcodes. Images are read on the phone and are not sent.</li>
+<li><strong>Notifications:</strong> to warn you about expiry and renewal dates.</li>
+<li><strong>Fingerprint:</strong> to open the vault and confirm it is you.</li>
+<li><strong>Install apps:</strong> only to install a new version of Aurora Vault when you tap “Update”.</li>
+<li><strong>Autofill:</strong> if you turn it on, the app sees the login fields on the screen you are on, to suggest the right account. This is handled on the phone.</li>
+</ul>
+<p>On-device AI (Gemini Nano) is optional and off by default. It runs on the phone itself, in an Android service provided by Google, and only receives the sentence you type to Aurora. That service downloads the model.</p>
+
+<h2>Deleting your data</h2>
+<ul>
+<li><strong>Android:</strong> uninstall the app, or clear its data in Android settings.</li>
+<li><strong>Browser:</strong> delete this site’s data in the browser settings.</li>
+<li><strong>Google Drive:</strong> delete the vault file there and remove the app’s access in your Google account.</li>
+<li><strong>Backups:</strong> any <code>.vault</code> files you exported or that went to Downloads must be deleted by hand.</li>
+</ul>
+<p>Nobody can recover a deleted vault, or open a vault without the master password. That includes the author of the app.</p>
+
+<h2>Your rights and contact</h2>
+<p>Because we do not receive your data, you view, correct, export and delete it yourself, directly in the app. If you have a question, write on the <a href="https://github.com/CipherVault-PT/CipherVault/issues">project page on GitHub</a>. That page is public: do not post personal data or passwords there. In Portugal you can also complain to the data protection authority, <a href="https://www.cnpd.pt/">CNPD</a>.</p>
+
+<h2>Changes</h2>
+<p>If the app starts handling data differently, this page changes first, with a new date at the top.</p>
+</section>
+
+<hr>
+<p class="soft">© 2026 Carlos Silva. Todos os direitos reservados. All rights reserved.</p>
+</main>
+</body>
+</html>

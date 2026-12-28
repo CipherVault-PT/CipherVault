@@ -1,16 +1,19 @@
 # Ponto de situação
 
-**Última versão publicada: 13.25** (28 de dezembro de 2026). 468 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.26** (28 de dezembro de 2026). 472 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
 
-## Novo na 13.25 (falta o dono confirmar no telemóvel)
+## Novo na 13.26
+- Página de privacidade (Definições → Sobre, e «Sobre» na entrada) e aviso de direitos.
+
+## Novo na 13.25 (confirmado pelo dono: a cópia abre e as fugas mensais funcionam com o serviço verdadeiro)
 - «Testar a minha cópia» (Definições → Dados): escolhe-se um `.vault`, escreve-se a palavra-passe mestra e a app diz se abre, de quando é e
-  o que tem, ao lado do cofre de agora. Só lê. Por ver num telemóvel verdadeiro: escolher o ficheiro nas Transferências e no Google Drive.
+  o que tem, ao lado do cofre de agora. Só lê.
 - Verificação de fugas uma vez por mês (Definições → Segurança), **desligada de início**; aviso no Início e na Auditoria. O resultado fica
-  dentro do cofre. Testada com respostas simuladas; por ver com o serviço verdadeiro.
+  dentro do cofre.
 
 ## Novo na 13.24 (falta o dono confirmar no telemóvel)
 - Avisos no telemóvel: «×» no canto de cima, acima do botão «+» e legíveis no tema claro.
@@ -39,7 +42,8 @@ Nada em aberto.
 
 ## Decisões do dono (não reabrir sem ele pedir)
 - As opções «Nunca» do bloqueio automático e do PIN ficam como estão.
-- O repositório continua público e sem aviso de direitos; pode voltar ao assunto mais tarde.
+- O repositório continua público, com aviso «Todos os direitos reservados» (`LICENSE`, dez. 2026).
+- `privacidade.html` descreve o que sai do dispositivo: **mudou o que a app envia, guarda ou pede ao Android? Atualizar a página no mesmo PR.**
 - «Palavra-passe» em toda a interface. Ver uma palavra-passe pede impressão digital, PIN ou palavra-passe mestra.
 - Telemóvel: barra de baixo fixa com «Mais»; calendário na barra de cima.
 - Sem emojis nas mensagens rápidas.

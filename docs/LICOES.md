@@ -27,6 +27,9 @@
 - **Ecrãs baixos e largura de telemóvel (360–390 px):** ver sempre a captura antes de dar por feito; um calendário já ficou em cima do «Guardar».
 - Conteúdo que aparece mais tarde (o botão «Instalar como app» surge aos ~2,5 s) também conta para o espaço.
 
+- **Página nova no site** (`privacidade.html`): o `sw.js` guardava qualquer página aberta como se fosse a app; sem rede, abria essa no lugar
+  do cofre. → Só a página inicial é guardada.
+
 ## Testes
 - `tests/fixtures.mjs` carrega em «OK» sozinho nas perguntas (`avAsk`): para responder no teste, `window.__avAskManual = true`.
   Também usa a disposição antiga (`av_layout='atual'`); para a nova, mudar no teste.
