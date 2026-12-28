@@ -1168,6 +1168,8 @@
       <div class="settings-title" id="s-snap-title">💾 Cópias de Segurança</div>
       <div id="snap-desc" class="s-help mb12"></div>
       <button class="btn btn-ghost u-w-100p u-p-11px" id="snap-open-btn" data-act="openSnapshotModal">⏳ <span id="snap-open-txt">Ver e restaurar cópias</span></button>
+      <button class="btn btn-ghost u-w-100p u-p-11px ct-open" id="copytest-open-btn" data-act="openCopyTest">Testar a minha cópia</button>
+      <div class="s-help" id="copytest-open-desc">Confirma que um ficheiro .vault abre com a tua palavra-passe. O teu cofre não é tocado.</div>
     </div>
 
     <div class="settings-section">
@@ -1617,6 +1619,24 @@
 </div>
 
 <!-- SNAPSHOTS MODAL -->
+<div class="modal-overlay" id="copytest-overlay" data-act="closeCopyTest" data-self>
+  <div class="modal u-maxw-520px u-maxh-92vh u-oy-auto">
+    <div class="modal-title" id="copytest-title">Testar a minha cópia</div>
+    <p class="s-help mb12" id="copytest-note">A cópia é só lida neste dispositivo. Nada é enviado, guardado ou alterado.</p>
+    <input type="file" id="copytest-file" accept=".vault,.cofre" style="display:none" data-change="copyTestFile" data-ev>
+    <button class="btn btn-ghost u-w-100p u-p-11px" id="copytest-pick" data-click="copytest-file">Escolher o ficheiro .vault</button>
+    <div class="ct-name" id="copytest-name"></div>
+    <div class="form-group" id="copytest-form" hidden>
+      <label for="copytest-pw" id="copytest-pw-lbl">Palavra-passe mestra desta cópia</label>
+      <input type="password" id="copytest-pw" autocomplete="off" data-enter="copyTestRun">
+      <button class="btn btn-gold u-w-100p u-p-11px ct-open" id="copytest-go" data-act="copyTestRun">Testar</button>
+    </div>
+    <div class="ct-msg" id="copytest-msg" role="status"></div>
+    <div class="ct-out" id="copytest-out" aria-live="polite"></div>
+    <button class="btn btn-ghost u-w-100p u-p-11px" id="copytest-close" data-act="closeCopyTest">Fechar</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="snap-overlay" data-act="closeSnapshotModal" data-self>
   <div class="modal u-maxw-500px">
     <div class="modal-title" id="snap-title">💾 Cópias de Segurança</div>
