@@ -181,9 +181,16 @@ if (check('ao redefinir, sugere uma palavra-passe forte', !!strong)) {
 // (tocar no título fecha a lista de sugestões, que senão tapa o campo e o botão de baixo)
 await openShop('.ResetActivity', true);
 const title = n => n.pkg === SHOP && n.text === 'Loja de Teste', closeList = async () => { await tap(await waitUi(title)); await sleep(700); };
-for (const f of ['password', 'password_confirmation']) {
-  await tap(await waitUi(byId(f))); await sleep(1500);
-  await sh('input text Escrita-22'); await sleep(400); await closeList();
+// (o emulador lento perde teclas do «input text»: confirma-se o campo e escreve-se outra vez, até 3 vezes)
+for (const [i, f] of ['password', 'password_confirmation'].entries()) {
+  for (let n = 1; n <= 3; n++) {
+    await tap(await waitUi(byId(f))); await sleep(1500);
+    if (n > 1) { await key(CTRL, A); await key(DEL); await sleep(300); }
+    await sh('input text Escrita-22'); await sleep(400); await closeList();
+    const got = ((await echo()).match(/^\[(.*)\]\[(.*)\]$/) || [])[i + 1];
+    if (got === 'Escrita-22') break;
+    console.log(`  ${f}: ficou «${got}» à ${n}.ª vez`);
+  }
 }
 const typed = await waitEcho(x => x === '[Escrita-22][Escrita-22]');
 check('escrever à mão nos dois campos', typed === '[Escrita-22][Escrita-22]', typed);
