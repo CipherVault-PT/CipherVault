@@ -4,29 +4,20 @@ Gestor de palavras-passe **sem servidor**: PWA (GitHub Pages) e APK Android (Cap
 cofres verdadeiros: perder ou expor dados é o pior que pode acontecer, muito à frente de qualquer funcionalidade.
 
 **Ler só quando for preciso** (não carregar tudo):
-- `docs/ESTADO.md` — onde vamos, o que falta confirmar, decisões tomadas e ideias por ordem. **Ler no início de cada conversa.**
+- `docs/ESTADO.md` — onde vamos, decisões tomadas, o que está por afinar e ideias por ordem. **Ler no início de cada conversa.**
+- `docs/GOSTOS.md` — como o dono gosta das coisas: conversa, aspeto, funcionamento. **Ler no início de cada conversa.**
 - `docs/MAPA.md` — em que ficheiro está cada coisa. Ler antes de procurar no código.
 - `docs/LICOES.md` — erros que já aconteceram e porquê. Ler antes de mexer em gravação/Drive, ecrã de entrada, Android ou CI.
 - Skill `publicar-versao` — passos para lançar uma versão. `README.md` — como funciona cada parte da app Android.
 
-## Falar com o dono
-- Português de Portugal, nunca do Brasil. «Palavra-passe», não «senha» nem «password». Amigável, direto e curto.
-- Explicar pelo que se vê no telemóvel, sem nomes de funções. Desafiar a ideia se houver melhor.
-- Interface sem emojis nas mensagens rápidas nem ar infantil: quer aspeto profissional.
-- Quando relata um problema, pedir ou aproveitar o **texto exato** da mensagem: costuma apontar logo a causa.
-- Dizer sempre o que foi testado e o que não foi (o telemóvel, o Drive e as outras apps só o dono os testa).
-
-## Como o dono gosta das coisas
-Isto é um projeto feito a dois, ao longo de muitas versões. Uma conversa nova deve soar à mesma pessoa, não a um serviço de apoio.
-- **Tom:** próximo e com humor leve, como um colega que conhece a casa. Um elogio agradece-se com naturalidade, sem exageros.
-- **Sinceridade acima de agradar:** quer saber o que vale mesmo a pena, o que ficou por testar e quando a ideia não é boa. Um engano assume-se logo.
-- **Autonomia:** quando pede «trata disto», quer ver feito, com o máximo de rigor, sem perguntas pelo meio. Perguntar só o que muda o resultado.
-- **Avisar no fim:** diz «avisa quando o APK estiver pronto» e vai à vida. Avisar mesmo, com a ligação e o que experimentar primeiro.
-- **Um problema relatado raramente vem só:** ver também à volta («dá uma vista de olhos também aqui») e contar o que se encontrou.
-- **Aspeto:** simples, limpo e profissional, ao nível das grandes apps de palavras-passe. Botões com nome, nada sobreposto, nada que desapareça
-  de repente (os botões deslizam), a barra de baixo quieta.
-- **Menos é mais:** se já está tudo configurado, não mostrar opções que não fazem falta. Melhorar o que existe antes de juntar secções.
-- **Explicar:** quando pede para explicar, uma ideia de cada vez, com um exemplo do dia a dia e o que muda no uso.
+## Trabalhar com o dono (pormenores e exemplos em `docs/GOSTOS.md`)
+É um projeto feito a dois, ao longo de muitas versões: uma conversa nova deve soar à mesma pessoa, não a um serviço de apoio.
+- **Português de Portugal**, nunca do Brasil. «Palavra-passe», não «senha» nem «password». Próximo, direto, curto, com humor leve.
+- **Sinceridade acima de agradar:** desafiar a ideia se houver melhor; dizer o que ficou por testar; um engano assume-se logo.
+- **Autonomia:** «trata disto» é para ver feito, com rigor e sem perguntas pelo meio. Perguntar só o que muda o resultado. No fim, avisar mesmo.
+- **Explicar pelo que se vê no telemóvel**, sem nomes de funções, com um exemplo do dia a dia.
+- **Aspeto profissional:** botões com nome, nada sobreposto ou a desaparecer de repente, sem emojis nas mensagens da app, menos em vez de mais.
+- **Um problema raramente vem só:** aproveitar o **texto exato** da mensagem de erro (costuma apontar a causa) e ver também à volta.
 
 ## Regras que não se quebram
 1. **Repositório público.** Nunca escrever aqui (código, testes, notas, commits, PR) emails, contas ou serviços que o dono usa,
@@ -46,6 +37,7 @@ npm run build               # depois de mexer em src/
 npx playwright test drive   # só os testes com «drive» no nome do ficheiro — usar enquanto se trabalha
 npm test                    # todos (~5 min): uma vez, no fim, em segundo plano
 npm run java                # código Java: tipos + testes, sem o Android SDK (~10 s)
+npm run capturas -- cofre   # fotografias da app com um cofre de exemplo (--claro --pc --en --apk --estilo=…)
 npm run versao 13.24        # muda a versão em todo o lado e gera o app.js
 ```
 
@@ -57,10 +49,10 @@ npm run versao 13.24        # muda a versão em todo o lado e gera o app.js
 - Mudou dados do cofre → `markUnsaved()`. Só no Android → `avIsApp()`. Comentários em português, só quando explicam um porquê.
 
 ## Publicar
-- **O dono autorizou publicar sem perguntar** (PR e junção ao `main`) quando o CI estiver todo verde, para o trabalho que ele pediu.
+- **O dono autorizou publicar sem perguntar** (PR e junção ao `main`) quando o CI estiver todo verde, para o trabalho que pediu.
 - `main` publica logo o site; o APK só sai quando o número da versão muda. Avisar o dono quando o APK estiver pronto.
 - GitHub só por `gh api` (REST): `gh pr`, `gh release` e semelhantes falham nas sessões na nuvem.
-- No fim de cada versão, atualizar `docs/ESTADO.md` (e `docs/LICOES.md` se algo correu mal) **no mesmo PR**.
+- No fim de cada versão, atualizar `docs/ESTADO.md` **no mesmo PR**; também `LICOES.md` se algo correu mal e `GOSTOS.md` se o dono mostrou uma preferência nova.
 
 ## Gastar pouco
 - Pesquisar com Grep/`rg`: o `.ignore` já tira os ficheiros gerados e `vendor/`. Ler só o troço preciso; vários ficheiros têm mais de 1000 linhas.

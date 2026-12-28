@@ -56,4 +56,4 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 - **Aspeto:** `estilos`, `interior`, `layout`, `design-*`, `contraste`, `a11y`, `cofre-barra`, `navegacao-mais`, `qualidade-2020` (limites de `!important`, tamanhos).
 
 ## Scripts
-`build.mjs` · `versao.mjs` · `java-local.mjs` (com `java-local/stubs`: esqueletos das classes androidx) · `build-android-web.mjs` · `android-icons.mjs`
+`build.mjs` · `versao.mjs` · `capturas.mjs` · `java-local.mjs` (com `java-local/stubs`: esqueletos das classes androidx) · `build-android-web.mjs` · `android-icons.mjs`

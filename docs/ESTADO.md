@@ -4,7 +4,12 @@
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
-impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar. **Nada por corrigir.**
+impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Por afinar (visto nas capturas, ainda não tratado)
+- [ ] Android, Definições → Geral: os textos da gravação e da cópia automática ainda falam em «este browser» e «no ficheiro (se já tiver
+  autorização)». Na app instalada o cofre vive dentro da app e no Drive.
+- [ ] Telemóvel, aviso «O teu resumo da semana está pronto»: o «×» cai para uma segunda linha e o aviso tapa o botão «+».
 
 ## O que funciona
 | Área | O que faz |

@@ -40,7 +40,7 @@ App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.g
 | `capacitor.config.json`, `scripts/build-android-web.mjs`, `scripts/android-icons.mjs` | Configuração do Capacitor, cópia da app web para o APK e ícones gerados a partir do SVG |
 
 O `app.js` e o `app.min.js` gerados (`npm run build`) fazem parte do repositório; o GitHub Pages publica os ficheiros tal como estão.
-Notas de trabalho: [ponto de situação](docs/ESTADO.md), [mapa do código](docs/MAPA.md) e [lições](docs/LICOES.md).
+Notas de trabalho: [ponto de situação](docs/ESTADO.md), [gostos](docs/GOSTOS.md), [mapa do código](docs/MAPA.md) e [lições](docs/LICOES.md).
 
 ## Correr no computador
 

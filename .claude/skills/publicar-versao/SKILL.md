@@ -12,7 +12,8 @@ description: Lançar uma versão nova do Aurora Vault (site e APK) — mudar o n
 2. Atualizar `docs/ESTADO.md`; se algo correu mal, `docs/LICOES.md`; se a app Android mudou, a tabela do `README.md`.
 3. Verificar, em segundo plano e em paralelo: `npm run check`, `npm test > registo 2>&1`, `npm run java` (se mexeu em Java).
    Confirmar no registo quantos passaram **e** que nenhum falhou.
-4. Mudou o aspeto? Tirar capturas a ~384 px de largura (telemóvel) e no PC, e olhar para elas.
+4. Mudou o aspeto? `npm run capturas -- <ecrãs>` no telemóvel e com `--pc`, `--claro` e `--apk`, e abrir `test-results/capturas/todas.png`.
+   Passar a lista «Antes de dizer está pronto» de `docs/GOSTOS.md`.
 5. Reler o diff: segredos, nomes verdadeiros, emails? O repositório é público.
 
 ## 2. PR
