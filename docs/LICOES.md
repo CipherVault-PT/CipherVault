@@ -38,6 +38,8 @@
 ## CI e emulador
 - **O emulador do GitHub morre ou bloqueia em ~1 de cada 4 vezes**, sem culpa da app. `tests/android/run-smoke.mjs` já arranca outro
   (até 3) e corta um teste calado 180 s. Com o emulador vivo, uma verificação falhada («✘») é a sério.
+- **Teclas perdidas no emulador** («Escrita-22» ficou «E»): a lista de sugestões fecha à primeira letra e engole as seguintes do `input text`.
+  → Escrever letra a letra e confirmar o campo. Repetir a mesma escrita rápida não resolveu.
 - Repetir um job falhado no máximo **uma** vez; à segunda é um erro verdadeiro.
 - Um push novo cancela o CI em curso do mesmo ramo: juntar as mudanças antes de enviar.
 - Nas sessões na nuvem não se consegue: descarregar artefactos do CI, o Android SDK (`dl.google.com`), nem ler segredos.

@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.23';
+const APP_VERSION='13.24';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -2679,7 +2679,7 @@ function applyLangStatic(){
     ['tbm-set','Ajustes','Settings',0],
     ['tbm-lock','Bloquear','Lock',0],
     ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],
-    ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead).',0],
+    ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead, and on the day itself).',0],
     ['s-notif-btn-txt','Avisos','Alerts',0],
     ['s-drive-title','☁️ Sincronizar com a Google Drive','☁️ Sync with Google Drive',0],
     ['s-drive-desc','Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.','Keeps the same vault on your computer and phone. What goes to Drive is the already-encrypted file — Google never sees the contents. Offline, the app uses its internal copy and uploads your changes once you are back online.',0],
@@ -3665,7 +3665,7 @@ async function toggleNotifs(){
 function renderNotifBtn(){
   const el=document.getElementById('notif-state');if(!el)return;
   const en=currentLang==='en';
-  el.textContent=notifsOn?(en?'On':'Ligadas'):(en?'Off':'Desligadas');
+  el.textContent=notifsOn?(en?'On':'Ligados'):(en?'Off':'Desligados');
   el.style.color=notifsOn?'var(--green)':'var(--text-muted)';
 }
 function checkNotifs(){
@@ -12075,7 +12075,8 @@ function avRenderSettingsCore(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-use-title',en?'🧭 Usage':'🧭 Utilização');
   s('s-autosave-lbl',en?'Autosave':'Gravação automática');
-  s('s-autosave-desc',en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.');
+  s('s-autosave-desc',FSA_OK?(en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.')
+    :(en?'Saves by itself after every change: inside the app and, if connected, to Google Drive.':'Grava sozinha depois de cada alteração: dentro da app e, se estiver ligado, no Google Drive.'));
   s('s-autosave-btn',autoSaveOn()?(en?'On':'Ligada'):(en?'Off':'Desligada'));
   s('s-mode-lbl',en?'App mode':'Modo da app');
   s('s-mode-desc',en?'Simple: just the essentials. Complete: every feature (assets, archive, reports…).':'Simples: só o essencial. Completo: todas as funções (bens, arquivo, relatórios…).');
@@ -12096,7 +12097,10 @@ function avRenderSettingsCore(){
   {const a=document.getElementById('s-auto-on'),b=document.getElementById('s-auto-off');if(a)a.classList.toggle('on',avThemeAuto());if(b)b.classList.toggle('on',!avThemeAuto());}
   const bkr=document.getElementById('s-bk-row');if(bkr){bkr.style.display=FSA_OK?'none':'';
     s('s-bk-lbl',en?'Automatic copy to Downloads':'Cópia automática para as Transferências');
-    s('s-bk-desc',en?'This browser keeps the vault inside the app. For safety, an encrypted copy is saved to Downloads — only when something changed. You can delete older copies; the newest is enough.':'Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências — só quando há alterações. Podes apagar as cópias antigas; basta a mais recente.');
+    const drv=typeof driveOn==='function'&&driveOn(),sg=bkr.querySelector('.av-seg');if(sg)sg.style.display=drv?'none':'';   // com o Drive ligado a cópia não é feita: os botões não fariam nada
+    s('s-bk-desc',drv?(en?'With Google Drive connected this copy is not made: the vault is already there. If you turn Drive off, you can choose it here again.':'Com o Google Drive ligado, esta cópia não é feita: o cofre já está lá. Se desligares o Drive, voltas a poder escolhê-la aqui.')
+      :avIsApp()?(en?'The vault lives inside the app. For safety, an encrypted copy is also saved to Downloads/Aurora Vault when something changed. You can delete older copies; the newest is enough.':'O cofre vive dentro da app. Por segurança, é guardada também uma cópia encriptada em Transferências/Aurora Vault, quando há alterações. Podes apagar as cópias antigas; basta a mais recente.')
+      :en?'This browser keeps the vault inside the app. For safety, an encrypted copy is saved to Downloads — only when something changed. You can delete older copies; the newest is enough.':'Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências — só quando há alterações. Podes apagar as cópias antigas; basta a mais recente.');
     s('s-bk-weekly',en?'Weekly':'Semanal');s('s-bk-daily',en?'Daily':'Diária');s('s-bk-off',en?'Off':'Desligada');
     ['weekly','daily','off'].forEach(k=>{const b=document.getElementById('s-bk-'+k);if(b)b.classList.toggle('on',avBackupFreq()===k);});}
   const a=document.getElementById('s-mode-simple'),b=document.getElementById('s-mode-full');
@@ -12159,6 +12163,7 @@ async function avOnboardRender(){
   avHook('renderGreeting','after',()=>{avApplyMode();avOnboardRender();});
   avHook('setLang','after',()=>{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();});
   avHook('openSettings','after',()=>avRenderSettings());
+  avHook('switchSettingsTab','after',ctx=>{if(ctx.args[0]==='geral')avRenderSettings();});   // o Drive pode ter mudado em «Dados»
   avHook('importCSV','before',()=>{try{localStorage.setItem('av_imp_done','1');}catch(e){}});
   const fab=document.createElement('button');fab.id='av-fab-add';fab.type='button';fab.textContent='＋';fab.setAttribute('aria-label','Adicionar');let _lp=0,_lpDone=false;fab.addEventListener('pointerdown',()=>{_lpDone=false;clearTimeout(_lp);_lp=setTimeout(()=>{_lpDone=true;avAddMenu();try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}},550);});['pointerup','pointerleave','pointercancel'].forEach(ev=>fab.addEventListener(ev,()=>clearTimeout(_lp)));fab.onclick=e=>{if(_lpDone){_lpDone=false;e.stopPropagation();return;}avAddMain(e);};fab.oncontextmenu=e=>e.preventDefault();document.body.appendChild(fab);
   // «app aberta» (mostra o botão +, ajusta margens): logo ao desbloquear/bloquear; a verificação periódica fica de reserva
@@ -12795,6 +12800,7 @@ async function avRenderDiag(){
   let tip='';
   if(!FSA_OK){
     if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'💡 Update Chrome to version 132 or later so the app can use the vault file directly.':'💡 Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
+    else if(avIsApp())tip=en?'💡 The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
     else tip=en?'💡 This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
   }
   el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:3px 0"><span>'+r[0]+'</span><b style="color:var(--text);font-weight:500;text-align:right">'+r[1]+'</b></div>').join('')+(tip?'<div style="margin-top:8px;line-height:1.6">'+tip+'</div>':'');

@@ -879,7 +879,7 @@ async function toggleNotifs(){
 function renderNotifBtn(){
   const el=document.getElementById('notif-state');if(!el)return;
   const en=currentLang==='en';
-  el.textContent=notifsOn?(en?'On':'Ligadas'):(en?'Off':'Desligadas');
+  el.textContent=notifsOn?(en?'On':'Ligados'):(en?'Off':'Desligados');
   el.style.color=notifsOn?'var(--green)':'var(--text-muted)';
 }
 function checkNotifs(){

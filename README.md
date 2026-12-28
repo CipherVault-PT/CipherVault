@@ -87,7 +87,7 @@ as versões novas e atualiza com um toque (o Android confirma que a assinatura �
 - **Compilar no computador:** `node scripts/build-android-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug`
   (precisa do Android SDK e do Java 21).
 
-O que o APK faz a mais do que a versão web (v13.0–13.23):
+O que o APK faz a mais do que a versão web (v13.0–13.24):
 
 | | Como funciona | Código |
 |---|---|---|

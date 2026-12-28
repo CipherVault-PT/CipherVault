@@ -106,6 +106,30 @@ const calls = (page, m) => page.evaluate(m => window.__nat.calls.filter(c => c.m
 test.describe('App Android (ponte nativa simulada)', () => {
   test.beforeEach(async ({ page }) => { await page.addInitScript(fakeNative); });
 
+  test('Definições: na app instalada os textos da gravação e das cópias não falam em browser nem em autorização', async ({ page }) => {
+    await openApp(page); await createVault(page);
+    for (const lang of ['pt', 'en']) {
+      await page.evaluate(l => { setLang(l); openSettings(); switchSettingsTab('geral'); }, lang);
+      const save = page.locator('#s-autosave-desc'), copy = page.locator('#s-bk-desc');
+      await expect(save).toContainText(lang === 'pt' ? 'dentro da app' : 'inside the app');
+      await expect(save).toContainText('Google Drive');
+      await expect(copy).toContainText(lang === 'pt' ? 'Transferências/Aurora Vault' : 'Downloads/Aurora Vault');
+      for (const t of [save, copy]) await expect(t).not.toContainText(/browser|autorização|permission|ficheiro|file/i);
+      await expect(page.locator('#s-bk-row .av-seg')).toBeVisible();
+      await expect(page.locator('#notif-state')).toHaveText(lang === 'pt' ? 'Desligados' : 'Off');
+      await expect(page.locator('#s-notif-desc')).toContainText(lang === 'pt' ? 'no próprio dia' : 'on the day itself');
+      // com o Drive ligado (em «Dados») a cópia não é feita: ficam a explicação e nenhum botão; ao desligar, voltam
+      await page.evaluate(() => { switchSettingsTab('dados'); dCfg('cid', 'teste'); dCfg('on', '1'); switchSettingsTab('geral'); });
+      await expect(copy).toContainText(lang === 'pt' ? 'não é feita' : 'is not made');
+      await expect(page.locator('#s-bk-row .av-seg')).toBeHidden();
+      await page.evaluate(() => { switchSettingsTab('dados'); dCfg('on', null); switchSettingsTab('geral'); });
+      await expect(page.locator('#s-bk-row .av-seg')).toBeVisible();
+      await page.evaluate(() => switchSettingsTab('sobre'));
+      await expect(page.locator('#av-diag')).toContainText('Google Drive');
+      await expect(page.locator('#av-diag')).not.toContainText(/este browser|this browser/i);
+    }
+  });
+
   test('modo app: sem service worker, sem «instalar», opção de capturas, versão', async ({ page }) => {
     await openApp(page);
     await page.waitForTimeout(3000);   // o botão «Instalar» aparecia aos 2,5 s

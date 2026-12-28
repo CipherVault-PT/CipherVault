@@ -91,6 +91,7 @@ async function avRenderDiag(){
   let tip='';
   if(!FSA_OK){
     if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'💡 Update Chrome to version 132 or later so the app can use the vault file directly.':'💡 Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
+    else if(avIsApp())tip=en?'💡 The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
     else tip=en?'💡 This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
   }
   el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:3px 0"><span>'+r[0]+'</span><b style="color:var(--text);font-weight:500;text-align:right">'+r[1]+'</b></div>').join('')+(tip?'<div style="margin-top:8px;line-height:1.6">'+tip+'</div>':'');
