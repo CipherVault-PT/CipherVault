@@ -1218,8 +1218,8 @@ function togglePrivacy(){
   try{localStorage.setItem('cv_privacy',privacyOn?'1':'0');}catch(e){}
   applyPrivacy();
   const touch=window.matchMedia&&matchMedia('(hover:none)').matches;
-  toast(privacyOn?(currentLang==='en'?(touch?'🙈 Values hidden — touch and hold to reveal':'🙈 Values hidden — hover to reveal'):(touch?'🙈 Valores ocultos — toca e mantém para revelar':'🙈 Valores ocultos — passa o rato para revelar'))
-                 :(currentLang==='en'?'👁 Values visible':'👁 Valores visíveis'));
+  toast(privacyOn?(currentLang==='en'?(touch?'Values hidden — touch and hold to reveal':'Values hidden — hover to reveal'):(touch?'Valores ocultos — toca e mantém para revelar':'Valores ocultos — passa o rato para revelar'))
+                 :(currentLang==='en'?'Values visible':'Valores visíveis'));
 }
 
 // ══ BLOQUEAR AO MINIMIZAR ══

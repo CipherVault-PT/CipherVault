@@ -72,9 +72,10 @@ test.describe('Estilos', () => {
   test('Constelação: as estrelas acendem-se ao escrever e a assinatura vem do cofre (não da palavra-passe)', async ({ page }) => {
     await skin(page, 'onix', { av_entry: 'constelacao' });
     await openApp(page);
-    await page.locator('#start-pw').fill('abc');
+    await page.locator('[data-act="lockStartNew"]').click();
+    await page.locator('#new-pw1').fill('abc');
     expect(await page.locator('#sk-art .sk-st.lit').count()).toBe(3);
-    await page.locator('#start-pw').fill('');
+    await page.locator('#new-pw1').fill('');
     expect(await page.locator('#sk-art .sk-st.lit').count()).toBe(0);
     await createVault(page, 'sig-pass-1234');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('av_sig') || '')).toMatch(/^[0-9a-f]{32}$/);
@@ -174,7 +175,8 @@ test.describe('Safira & Platina', () => {
     expect(a.split('|')).toHaveLength(64);
     expect(a).toMatch(/^rgb\(\d+,\d+,\d+\)(\|rgb\(\d+,\d+,\d+\))+$/);
     expect(new Set(a.split('|')).size).toBeGreaterThan(20);
-    await page.locator('#start-pw').fill('abcd');
+    await page.locator('[data-act="lockStartNew"]').click();
+    await page.locator('#new-pw1').fill('abcd');
     const b = await fills(page);
     expect(b).not.toBe(a);
     await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointermove', { clientX: innerWidth - 10, clientY: innerHeight - 10, bubbles: true })));
@@ -185,9 +187,12 @@ test.describe('Safira & Platina', () => {
     await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { clientX: 12, clientY: 12, bubbles: true })));
     await expect.poll(() => fills(page)).not.toBe(c);
     // só o número de caracteres conta — o conteúdo nunca chega à joia
-    await page.locator('#start-pw').fill('wxyz');
+    await page.locator('#new-pw1').fill('wxyz');
     await page.evaluate(() => { SKG.lx = -.35; SKG.ly = -.45; skGemPaint(); });
-    expect(await fills(page)).toBe(b);
+    const w = await fills(page);
+    await page.locator('#new-pw1').fill('abcd');
+    await page.evaluate(() => { SKG.lx = -.35; SKG.ly = -.45; skGemPaint(); });
+    expect(await fills(page)).toBe(w);
   });
 
   test('Joia: o corte vem da assinatura do cofre — cofres diferentes, joias diferentes', async ({ page }) => {
@@ -236,6 +241,8 @@ test.describe('Safira & Platina', () => {
     await page.evaluate(async () => { await saveFile({ auto: true }); });
     await page.reload();
     await page.waitForFunction(() => typeof lockOnPwStep === 'function' && lockOnPwStep());
+    // no Chromium aparece «Instalar como app» ao fim de uns segundos: também tem de caber
+    await page.locator('#pwa-install-btn').waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
     // só muda o tamanho do ecrã (sem voltar a carregar a página: o WebKit dos testes rebentava a navegar depois disso)
     for (const [w, h] of [[390, 664], [360, 640], [320, 568]]) {
       await page.setViewportSize({ width: w, height: h });
@@ -294,7 +301,7 @@ test('tocar no selo pede a impressão digital e entra', async ({ page, context, 
   await page.reload();
   await page.waitForFunction(() => typeof lockSwipeNeed !== 'undefined' && lockOnPwStep() && unlockMode === 'bio');
   await expect(page.locator('#sk-seal')).toHaveAttribute('aria-label', /impressão digital|fingerprint/);
-  await expect(page.locator('#lk-swipe-txt')).toContainText(/Toca|Clica|Tap|Click/);
+  await expect(page.locator('#lk-swipe-txt')).toContainText(/^Entrar com a (impressão digital|biometria)$/);
   await page.locator('#sk-seal').click();
   await page.waitForFunction(() => !!masterKey);
   await expect(page.locator('#app')).toBeVisible();

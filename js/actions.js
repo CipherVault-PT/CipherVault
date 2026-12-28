@@ -37,7 +37,7 @@ deleteEntry deleteFolder do2faBioUnlock do2faRecoveryUnlock doBioSetup doBioUnlo
 downloadDocFromPreview driveFirstUpload driveForget driveOpenLinkPicker driveSyncNow driveToggle editEntry emptyTrash
 enterPresentationMode exitPresentationMode exportCSV exportCalendarIcs exportPDF exportSelectAll forgetLastVault
 formatCardNumber formatExpiry generateLegacyDoc generatePw generateShareQR generateUsername goToSite goToVaultFolder
-handleAttachment handleDocFileDrop handleDocFileSelect handleTagKey livePreviewColor lockApp lockBackToMine lockEnter
+handleAttachment handleDocFileDrop handleDocFileSelect handleTagKey livePreviewColor lockApp lockSafe lockBackToMine lockEnter lockMore
 lockFieldTap lockForgetMine lockOtherVault lockToggleEye newNote on2faPinInput on2faRecInput onEntryPwInput
 onFileSelected onNewPw1Input onPinInput onSearchInput open2faManager open2faSetup openAssetModal openAttachmentBy
 openCalendar openCardModal openChangePwModal openDocModal openFolderModal openHealthCheck openLegacyModal
@@ -55,7 +55,7 @@ AV_ACTS.add('tbMenuRun');['avAddMenu','togglePrivacy','saveFile','avExportVault'
 ['applyThemePreset','pickPresetColor','hcGoEntry','toggleExportEntry','handleAttachment','fillField','pickStoreColor','pickSubColor','openSubModal','editSub','deleteSub','pickFlag','setBackground','openWifiNetQR','editWifiNet','deleteWifiNet','avReadTogglePw','readShare','readEdit','avAddType','avAddAurora','avDriveConsole','avCopyPw','avGoSite'].forEach(n=>AV_ACTS.add(n));
 ['_renewalGo','archiveCard','archiveDoc','auroraOpen','avAlGo','avCardCopy','avCardReveal','avCardSceneTap','avDriveQuick','avGaClose','avGaImport','avHideLockToggle','avOnbHide','avScanClose','avTabToggle','avTourEnd','avTourStart','avWalClose','avWalOpen','avtNext','avtShowMe','calShowDay','confirmMoveDoc','copyAssetKey','copyInfoField','copyTotpCode','deleteAsset','deleteCard','deleteCustomCat','deleteDoc','deleteEntry','deleteFolder','deleteFuel','deleteInfoField','deleteNoteById','deletePerson','deleteStoreCard','deleteTotp','deleteTrashForever','downloadDoc','downloadDocFromPreview','driveLinkExisting','driveLinkKeepLocal','editInfoField','editStoreCard','goToEntry','goToFolder','nextWelcome','openAssetModal','openAttachment','openCardModal','openDedupeModal','openDocModal','openDocPreview','openFolder','openFolderModal','openFuelModal','openInfoModal','openMoveModal','openReadMode','openSubsScreen','openTotpModal','openWifiManager','openWifiQR','prevWelcome','previewDoc','removeAttachment','removeDuplicate','removeFieldRow','renamePerson','restoreCard','restoreDoc','restoreEntry','restoreNote','restoreSnapshot','restoreTrashItem','selectEntryEmoji','selectProfileEmoji','set2faMode','setDocFilter','setRenewalWindow','showBarcode','skipWelcome','syncRestoreFrom','toggleAssetKey','toggleInfoMask','togglePin','toggleSubsSection','toggleTotpRecovery'].forEach(n=>AV_ACTS.add(n));
 ['t2mgrSetup','change2faPin','disable2faProtection','regen2faRecovery','toggle2faBio','openSettingsTab','avOnbBackup','auroraOpenSafe','gsOpenEntry','gsOpenNote','gsOpenCards','removeTag','closeSyncModal','setEntryField','readOpenDoc','readGoFolder','aurAct','auroraHeadTap','auroraReset','auroraToggleMin','auroraClose','auroraSend','aurAlertGo','aurAlertDismiss','aurLaunchKey','avGaScan','avGaCount','avWalEdit','avWalDelete','avAlGo','avAlX','avAlToggleAll','avCardPinTap','avAddType','archiveCard','deleteCard','openCardModal'].forEach(n=>AV_ACTS.add(n));
-['lockStartOpen','lockStartNew','lockStartEnter','lockSwipeGo'].forEach(n=>AV_ACTS.add(n));
+['lockStartOpen','lockStartNew','lockSwipeGo'].forEach(n=>AV_ACTS.add(n));
 ['avAfSet','avAfPick','avAfSaveSet','avAfNamesSet','avTileAdd','avAiTest','avAiDownload','avAiCopy','avNanoSet'].forEach(n=>AV_ACTS.add(n));   // app Android: preenchimento automático e definições rápidas
 /* Mais funções são acrescentadas por quem as usa (ver avAllow), para esta lista não ter de saber tudo. */
 function avAllow(...names){names.flat().forEach(n=>AV_ACTS.add(n));}
@@ -131,7 +131,7 @@ document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest(
 /* ── acessibilidade: leitores de ecrã ──
    Liga cada <label> ao campo logo a seguir (sem «for», o leitor de ecrã não sabia de que campo era a etiqueta)
    e dá nome aos botões só com ícone. Corre ao abrir e sempre que aparece HTML novo (janelas, listas). */
-const AV_A11Y_NAMES={lockApp:['Bloquear','Lock'],toggleField:['Mostrar ou esconder','Show or hide'],togglePw:['Mostrar ou esconder a password','Show or hide the password'],
+const AV_A11Y_NAMES={lockApp:['Bloquear','Lock'],lockSafe:['Bloquear','Lock'],toggleField:['Mostrar ou esconder','Show or hide'],togglePw:['Mostrar ou esconder a password','Show or hide the password'],
   avCopyPw:['Copiar password','Copy password'],copyText:['Copiar','Copy'],pickStoreColor:['Cor','Colour'],pickSubColor:['Cor','Colour']};
 let avA11yN=0;
 function avA11yFix(root){

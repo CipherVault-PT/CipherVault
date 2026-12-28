@@ -298,10 +298,15 @@ html[data-theme="light"] .sk-joia::after{background:radial-gradient(circle,rgba(
   html.sk-new #lock-screen.aurora .lc-right::before{margin:6px 0}
   html.sk-new #lock-screen .lock-footer{padding:2px 16px 8px}
 }
+@media(max-width:860px) and (max-height:710px){  /* no browser ainda aparece «Instalar como app» por cima do botão */
+  .sk-joia{width:min(250px,62vw,22.5vh)}
+  html.sk-new #lock-screen #unlock-links{margin-top:6px}
+}
 @media(max-width:860px) and (max-height:640px){  /* ecrãs muito baixos (ex.: iPhone SE) */
   .sk-joia{width:min(250px,62vw,23vh)}
   html.sk-new #lock-screen .lock-footer>div:first-child{display:none!important}
 }
+@media(max-width:860px) and (max-height:600px){.sk-joia{width:min(250px,62vw,16.5vh)}}
 
 /* ══ INTERIOR ══ */
 html.sk-new .topbar{background:rgba(var(--sk-bar-rgb,11,11,12),.92);border-bottom:1px solid var(--border);padding:12px 26px}
@@ -552,6 +557,16 @@ html.sk-new:not([data-layout="atual"]) #cards-grid .entry-card[data-l]{grid-temp
 html.sk-new:not([data-layout="atual"]) #cards-grid .entry-card[data-l]::before{content:attr(data-l);grid-area:lt;display:block;position:static;padding:0 0 10px;font:600 0.732rem/1 var(--f-body);letter-spacing:0.84px;color:var(--text-muted)}
 html.sk-new:not([data-layout="atual"]) #cards-grid .folder-card{border-radius:calc(var(--sk-r2) + 8px)}
 @media(min-width:1024px){html.sk-new:not([data-layout="atual"]) #cards-grid{max-width:860px}}
+/* v13.23 — vista «Quadrados»: logótipo e copiar em cima, nome e utilizador por baixo, duas por linha no telemóvel */
+html.sk-new:not([data-layout="atual"]) #cards-grid.sq{grid-template-columns:repeat(auto-fill,minmax(min(160px,calc(50% - 5px)),1fr));gap:10px}
+html.sk-new:not([data-layout="atual"]) #cards-grid.sq .folder-card{grid-column:1/-1}
+html.sk-new:not([data-layout="atual"]) #cards-grid.sq .entry-card,html.sk-new:not([data-layout="atual"]) #cards-grid.sq .entry-card[data-l]{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ic cp" "nm nm" "sb sb";align-content:space-between;row-gap:2px;margin:0;padding:14px;min-height:128px;border:1px solid var(--border);border-radius:calc(var(--sk-r2) + 6px);background:var(--card)}
+html.sk-new:not([data-layout="atual"]) #cards-grid.sq .entry-card[data-l]::before{display:none}
+html.sk-new:not([data-layout="atual"]) #cards-grid.sq .entry-card .card-badge-row>.service-icon{justify-self:start}
+html.sk-new:not([data-layout="atual"]) #cards-grid.sq .entry-card>.card-name{margin-top:12px}
+html.sk-new:not([data-layout="atual"]) #cards-grid.sq .entry-card:hover{border-color:var(--accent-dim)}
+body.av-sel #cards-grid.sq .entry-card::after{top:23px;margin-top:0}
+html.sk-new:not([data-layout="atual"]) body.av-sel #cards-grid .entry-card::after{display:block}
 
 /* folha de detalhes (de baixo no telemóvel; janela ao centro no computador) */
 .avn-sheet-ov{align-items:flex-end}
@@ -593,7 +608,9 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
   html.sk-new .clipboard-toast{left:0;right:0;bottom:calc(var(--sa-bottom) + 70px);border-radius:0;border-left:0;border-right:0;text-align:center;font-size:.78rem;letter-spacing:.3px;padding:9px 16px}
   html.sk-new body.av-app-on #av-fab-add{transition:transform .22s ease,translate .22s ease}   /* a opacidade muda sem animação: ao mudar de app tem de sumir logo */
   html.sk-new body.av-app-on.av-clip-on #av-fab-add{translate:0 -40px}
-  body.av-app-on.av-fab-off #av-fab-add{transform:translateY(calc(100% + 120px));opacity:0;pointer-events:none}
+  /* v13.23: desce como sobe (antes a opacidade passava logo a zero e só se via o movimento ao voltar) */
+  body.av-app-on.av-fab-off #av-fab-add{transform:translateY(calc(100% + 120px + var(--sa-bottom)));visibility:hidden;pointer-events:none}
+  html.sk-new body.av-app-on.av-fab-off #av-fab-add{transition:transform .22s ease-in,translate .22s ease,visibility 0s linear .22s}
 }
 @media(max-width:768px) and (prefers-reduced-motion:reduce){html.sk-new body.av-app-on #av-fab-add{transition:none}}
 /* v13.11 — convite da proteção 2FA: «Agora não» deixa só uma linha por baixo dos códigos */
@@ -649,7 +666,7 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
 /* v13.14 — seleção de várias contas */
 #vault-select-btn.on{color:var(--accent-ink);border-color:var(--accent-dim)}
 body.av-sel #cards-grid .entry-card{position:relative;cursor:pointer}
-body.av-sel #cards-grid .entry-card::after{content:'';position:absolute;top:50%;right:14px;width:22px;height:22px;margin-top:-11px;border-radius:7px;border:2px solid var(--border);background:var(--bg)}
+body.av-sel #cards-grid .entry-card::after{content:'';position:absolute;top:50%;right:14px;width:22px;height:22px;margin-top:-11px;border-radius:7px;border:2px solid var(--border);background:var(--bg);display:block;left:auto;opacity:1;transform:none;pointer-events:none}
 body.av-sel #cards-grid .entry-card.sel{outline:2px solid var(--accent-ink);outline-offset:-2px}
 body.av-sel #cards-grid .entry-card.sel::after{border-color:var(--accent-ink);background:var(--accent-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 body.av-sel #cards-grid .entry-card :is(.avn-copy,.card-actions,.cbx-more){visibility:hidden}
@@ -663,6 +680,13 @@ body.av-sel #av-fab-add{display:none!important}
 #av-selbar .selbar-x{border:none;min-width:42px}
 @media(max-width:768px){html.sk-new #av-selbar{bottom:calc(var(--sa-bottom) + 80px)}}
 @media(prefers-reduced-motion:reduce){#av-selbar{transition:none}}
+/* v13.23 — telemóvel: a toda a largura, a frase e fechar em cima, as três ações por baixo */
+@media(max-width:768px){
+  #av-selbar{left:10px;right:10px;max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;transform:translateY(20px)}
+  #av-selbar.show{transform:none}
+  #av-selbar .selbar-n{grid-area:1/1/2/3;align-self:center;margin:0 0 0 6px;font-size:.9rem;line-height:1.35}
+  #av-selbar button:last-child{grid-area:1/3/2/4;justify-self:end;min-width:44px}
+}
 /* zona de toque maior sem mudar o aspeto: logótipo (ia ao painel com 18 px de altura) e ✕ das sugestões */
 #av-nudge .av-nudge-x{min-width:40px;min-height:40px;margin:-8px -8px -8px 0}
 @media(max-width:1023px){html.sk-new .topbar-logo{padding-block:12px!important;margin-block:-12px}}   /* telemóvel/tablet: zona de toque do logótipo ~43 px */

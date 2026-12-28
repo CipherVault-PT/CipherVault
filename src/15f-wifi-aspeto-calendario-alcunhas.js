@@ -88,7 +88,7 @@ function avNudge(html,actions,ms){
   if(typeof AVT!=='undefined'&&AVT.on)return;
   let n=document.getElementById('av-nudge');if(!n){n=document.createElement('div');n.id='av-nudge';n.setAttribute('role','status');document.body.appendChild(n);}
   clearTimeout(n._t);
-  n.innerHTML='<span class="av-nudge-ic">✨</span><div class="av-nudge-tx">'+html+'</div>'+(actions||[]).map((a,i)=>'<button class="av-nudge-b'+(i===0?' go':'')+'" data-i="'+i+'">'+a.label+'</button>').join('')+'<button class="av-nudge-x" aria-label="'+(avEn()?'Close':'Fechar')+'">✕</button>';
+  n.innerHTML='<span class="av-nudge-ic">✨</span><div class="av-nudge-tx">'+avNoEmoji(html)+'</div>'+(actions||[]).map((a,i)=>'<button class="av-nudge-b'+(i===0?' go':'')+'" data-i="'+i+'">'+a.label+'</button>').join('')+'<button class="av-nudge-x" aria-label="'+(avEn()?'Close':'Fechar')+'">✕</button>';
   n.querySelectorAll('.av-nudge-b').forEach(b=>b.onclick=()=>{avNudgeClose();try{actions[+b.dataset.i].fn();}catch(e){}});
   n.querySelector('.av-nudge-x').onclick=avNudgeClose;
   n._closed=false;requestAnimationFrame(()=>{if(!n._closed)n.classList.add('show');});n._t=setTimeout(avNudgeClose,ms||12000);

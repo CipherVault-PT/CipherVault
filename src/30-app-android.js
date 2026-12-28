@@ -512,6 +512,8 @@ async function avAfApplySaved(s){
   if(link)avNative('afLink',{key:link,id:e.id}).catch(()=>{});
   return{kind:'added',e};
 }
+// grava-se junto com a própria conta, no mesmo cofre (as últimas 40; são só nomes de ficheiros: hora e número ao acaso)
+function avAfMarkDone(name){payloadExtras.afDone=(Array.isArray(payloadExtras.afDone)?payloadExtras.afDone:[]).filter(n=>n!==name).concat(name).slice(-40);}
 async function avAfInboxImport(){
   if(!avIsApp()||typeof masterKey==='undefined'||!masterKey||presentationMode||vaultReadOnly||AV_AF.importing)return;
   const key=await avAfInboxKey();if(!key)return;
@@ -519,11 +521,15 @@ async function avAfInboxImport(){
   try{
     let r;try{r=await avNative('afInboxTake');}catch(e){return;}
     const items=(r&&r.items)||[],done=[],added=[],updated=[],gen=[];
+    // o cofre sabe o que já importou: se a app fechou antes de o telemóvel apagar a cópia, não entra outra vez
+    const seen=new Set(Array.isArray(payloadExtras.afDone)?payloadExtras.afDone:[]);
     for(const it of items){
+      if(seen.has(it.name)){done.push(it.name);continue;}
       let s;try{s=await avAfInboxOpen(key,it.data);}catch(e){continue;}   // de outro cofre: fica à espera (apaga-se ao fim de 30 dias)
       if(s&&s.gen){gen.push({name:it.name,s});continue;}   // palavra-passe forte acabada de escolher: pergunta-se no fim
       done.push(it.name);
       const res=await avAfApplySaved(s);
+      if(res&&res.kind!=='same')avAfMarkDone(it.name);
       if(res&&res.kind==='added')added.push(res.e);else if(res&&res.kind==='updated')updated.push(res.e);
     }
     const ask=gen.filter(g=>!avAfHasPw(g.s.password)||!done.push(g.name));   // já está no cofre: não há nada a perguntar
@@ -616,7 +622,7 @@ async function avAfGenOne(it){
     return;
   }
   const e=vault.find(v=>v.id===to);if(!e)return;
-  avAfSetPw(e,s.password);
+  avAfSetPw(e,s.password);avAfMarkDone(it.name);
   AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(it.name);
   try{logActivity('edit',e.name,'🔐');}catch(x){}
   markUnsaved();renderAll();
@@ -763,7 +769,7 @@ function avAppGen(){
   // «voltar» do Android (MainActivity pergunta aqui antes de fechar a app)
   window.avNativeBack=function(){
     const sh=document.getElementById('av-sheet-ov');if(sh){sh.remove();return true;}
-    if(!avAppOpen()){const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}return false;}
+    if(!avAppOpen()){const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}return lockBack();}
     if(avBackHandle())return true;
     if(Date.now()-_avBackAt<2200){_avBackAt=0;return false;}
     _avBackAt=Date.now();toast(en()?'Press back again to exit':'Toca outra vez em «voltar» para sair');return true;
@@ -857,6 +863,8 @@ function avAppGen(){
   };
   let barT=0;const barSoon=()=>{clearTimeout(barT);barT=setTimeout(barStyle,120);};
   new MutationObserver(barSoon).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme','data-skin']});
+  // «Carregar cofre»: o Android não conhece a extensão .vault e a app fechava-se ao abrir a janela — mostra todos os ficheiros
+  const fi=document.getElementById('file-input');if(fi)fi.removeAttribute('accept');
   document.addEventListener('DOMContentLoaded',()=>{barStyle();try{new MutationObserver(barSoon).observe(document.body,{attributes:true,attributeFilter:['class','style']});}catch(e){}});
   if(document.body)barStyle();
 })();

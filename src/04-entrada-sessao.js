@@ -6,7 +6,7 @@ let pendingVaultFile=null;
 let pendingVaultText=null;
 
 function backToInitial(){
-  pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;lockTypedPw='';
+  pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;
   document.getElementById('login-state-initial').style.display='block';
   document.getElementById('login-state-open').style.display='none';
   document.getElementById('login-state-new').style.display='none';
@@ -52,7 +52,7 @@ function onFileSelected(e){
   document.getElementById('l-file-name').textContent=file.name;
   document.getElementById('master-pw').value='';
   showFileMeta(file);lockSubText();
-  refreshQuickUnlock(true);lockUseTypedPw();
+  refreshQuickUnlock(true);
   e.target.value='';
 }
 async function submitOpenVault(pwArg,qk){
@@ -96,6 +96,7 @@ async function submitOpenVault(pwArg,qk){
     handleFailedAttempt();
     return;
   }
+  if(fromFile&&!await avKeepOtherVault(vaultSaltOf(text))){_openBusy=false;return;}
   _openBusy=false;
   // Só depois de desencriptar com sucesso: com uma palavra-passe errada a chave ficava definida e um Ctrl+S
   // no ecrã de entrada gravava um cofre vazio (com a chave errada) por cima do ficheiro verdadeiro.
@@ -200,6 +201,22 @@ function avMasterPwProblem(pw){
   if(new Set(low).size<=3||isCommonPassword(pw)||isCommonPassword(low.replace(/^[^a-z]+|[^a-z]+$/g,''))||AV_MPW_WORDS.has(letters)||COMMON_PWS.has(letters)||avMpwSeqShare(low)>=0.75)return t('mpwWeak');
   return null;
 }
+// Onde o cofre vive dentro da app só cabe um: antes de outro lhe ocupar o lugar, o que lá está vai para as Transferências
+async function avExportLocal(){
+  let l=null;try{l=await localVaultGet();}catch(e){}
+  if(!l||!l.json)return;
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  downloadVault(JSON.parse(l.json),'ciphervault_anterior_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+'.vault');
+}
+async function avKeepOtherVault(salt){   // false: a pessoa desistiu de abrir o outro
+  if(FSA_OK)return true;
+  let l=null;try{l=await localVaultGet();}catch(e){}
+  if(!l||!l.json||vaultSaltOf(l.json)===salt)return true;
+  const en=currentLang==='en';
+  const ok=await avConfirm(en?'This device stores another vault. If you change anything in the one you’re opening, it takes that place here.\n\nI’ll save an encrypted copy of the current one to Downloads first.':'Este dispositivo guarda outro cofre. Se mudares alguma coisa no que vais abrir, ele fica no lugar do atual.\n\nAntes disso, guardo nas Transferências uma cópia encriptada do atual.',{title:en?'Open another vault?':'Abrir outro cofre?',ok:en?'Save copy and open':'Guardar cópia e abrir',focusOk:true});
+  if(ok)await avExportLocal();
+  return ok;
+}
 async function submitNewVault(){
   if(lockedOut)return;
   const p1=document.getElementById('new-pw1').value;
@@ -211,9 +228,10 @@ async function submitNewVault(){
   if(!FSA_OK||driveOn()){
     const en=currentLang==='en',msgs=[];
     let hasLocal=false;try{const l=await localVaultGet();hasLocal=!!(l&&l.json);}catch(e){}
-    if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one will replace it here (export a copy of the old one first).':'Este dispositivo já guarda um cofre — o novo vai substituí-lo aqui (exporta antes uma cópia do antigo).');
+    if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one takes its place here. I’ll save an encrypted copy of the current one to Downloads first.':'Este dispositivo já guarda um cofre — o novo fica no lugar dele. Antes disso, guardo nas Transferências uma cópia encriptada do atual.');
     if(driveOn())msgs.push(en?'Google Drive sync will be turned off on this device, so the vault on Drive is not replaced.':'A sincronização com o Google Drive fica desligada neste dispositivo, para o cofre que está no Drive não ser substituído.');
     if(msgs.length&&!await avConfirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
+    if(!FSA_OK&&hasLocal)await avExportLocal();
     if(driveOn()){dCfg('on',null);dCfg('vsalt',null);}
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;
@@ -271,7 +289,7 @@ function handleFailedAttempt(){
 function setLockError(msg){const el=document.getElementById('lock-error');if(el)el.textContent=msg;}
 (function(){
   const clear=()=>{const el=document.getElementById('lock-error');if(el&&el.textContent)el.textContent='';};
-  ['master-pw','start-pw','pin-input','new-pw1','new-pw2'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',clear);});
+  ['master-pw','pin-input','new-pw1','new-pw2'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',clear);});
   avLwTick();
 })();
 
@@ -381,7 +399,7 @@ function startAutoLock(){
 }
 function autoLockTick(){
   autoLockSecondsLeft=autoLockSeconds-Math.floor((Date.now()-_alLast)/1000);
-  if(autoLockSecondsLeft<=0){stopAutoLock();lockApp();toast(t('toastLocked'));}
+  if(autoLockSecondsLeft<=0){stopAutoLock();lockSafe().then(()=>toast(t('toastLocked')));}
 }
 function resetAutoLock(){_alLast=Date.now();autoLockSecondsLeft=autoLockSeconds;}
 // ao voltar (separador, janela ou PC acordado) confirma logo o tempo que passou, sem esperar pelo próximo segundo

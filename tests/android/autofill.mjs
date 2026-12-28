@@ -57,9 +57,11 @@ await sh(`am force-stop ${PKG}`); await sh(`pm clear ${PKG}`);
 await sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
 await sh('svc power stayon true'); await sh('logcat -c');
 await sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(4000);
+console.log('app aberta, à procura da página');
 const page = await (await device.webView({ pkg: PKG }, { timeout: 90_000 })).page();
 const errors = []; page.on('pageerror', e => errors.push(e.message));
 await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { timeout: 60_000 });
+console.log('página pronta, a criar o cofre');
 await page.evaluate(async () => {
   try { localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); localStorage.setItem('av_notif_ask', JSON.stringify({ n: 3, at: Date.now() })); } catch (e) {}
   try { skipWelcome(); } catch (e) {} try { setMotion('desligado'); } catch (e) {}
@@ -70,6 +72,7 @@ await page.evaluate(async () => {
   markUnsaved();
 });
 await sleep(800);
+console.log('cofre criado');
 
 // ── copiar e colar ──
 const copyFromVault = t => page.evaluate(t => avNative('copy', { text: t }), t);

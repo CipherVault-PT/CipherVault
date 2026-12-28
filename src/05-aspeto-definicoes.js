@@ -471,6 +471,12 @@ function applySettingsLang(){
   setTxt('f-folder-lbl',en2?'Folder':'Pasta');
   setTxt('f-wifi-lbl',en2?'📶 This is a WiFi network (generates a shareable QR)':'📶 É uma rede WiFi (gera QR para partilhar)');
   setTxt('vault-newfolder-txt',en2?'New folder':'Nova pasta');
+  // barra do Cofre: cada botão diz o que faz (no telemóvel eram só ícones)
+  const ttl=(id,v)=>{const e=document.getElementById(id);if(e){e.title=v;e.setAttribute('aria-label',v);}};
+  setTxt('tb-qrimport-txt',en2?'Scan QR':'Ler QR');ttl('tb-qrimport-btn',en2?'Scan QR: import an entry shared from another device':'Ler QR: importar uma entrada partilhada por outro dispositivo');
+  try{selLabel();}catch(e){}
+  setTxt('view-compact-txt',en2?'List':'Lista');setTxt('view-normal-txt',en2?'Squares':'Quadrados');
+  {const vv=document.getElementById('vault-view');if(vv)vv.setAttribute('aria-label',en2?'How to show the accounts':'Como mostrar as contas');}
   setTxt('tb-kit-txt',en2?'Digital Legacy':'Herança Digital');
   const scb=document.getElementById('search-clear');if(scb)scb.title=en2?'Clear':'Limpar';
   setTxt('tb-backup-txt',en2?'Download backup':'Descarregar cópia');

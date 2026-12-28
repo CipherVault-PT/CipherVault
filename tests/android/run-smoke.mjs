@@ -7,18 +7,21 @@ import { rmSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const TESTS = (process.env.AV_TESTS || './smoke.mjs ./autofill.mjs').split(' ').map(f => fileURLToPath(new URL(f, import.meta.url)));
-const INFRA = /Target page, context or browser has been closed|androidDevice\.\w+: FAIL|device (?:'[^']*' )?(?:not found|offline)|Timeout \d+ms exceeded|Error: Sem emulador/;
-const TRIES = 3, APKS = (process.env.AV_APKS || '').split(' ').filter(Boolean);
+const INFRA = /Target page, context or browser has been closed|androidDevice\.\w+: FAIL|device (?:'[^']*' )?(?:not found|offline)|Timeout \d+ms exceeded|Error: Sem emulador|Sem resposta$/;
+const TRIES = 3, QUIET = +process.env.AV_QUIET || 180_000, APKS = (process.env.AV_APKS || '').split(' ').filter(Boolean);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (args, timeout = 60_000) => { try { return String(execFileSync('adb', args, { timeout, stdio: ['ignore', 'pipe', 'pipe'] })).trim(); } catch (e) { return ''; } };
 
 function run(file) {
   return new Promise(resolve => {
-    let out = '';
+    let out = '', quiet;
     const p = spawn(process.execPath, [file], { stdio: ['ignore', 'pipe', 'pipe'] });
-    p.stdout.on('data', d => { out += d; process.stdout.write(d); });
-    p.stderr.on('data', d => { out += d; process.stderr.write(d); });
-    p.on('close', code => resolve({ code, out }));
+    // o emulador também fica pendurado (os comandos nunca respondem): sem notícias durante QUIET, o teste é interrompido
+    const seen = d => { clearTimeout(quiet); quiet = setTimeout(() => { out += '\nSem resposta'; console.log(`Sem resposta há ${QUIET / 1000} s — teste interrompido.`); p.kill('SIGKILL'); }, QUIET); if (d) out += d; };
+    seen();
+    p.stdout.on('data', d => { seen(d); process.stdout.write(d); });
+    p.stderr.on('data', d => { seen(d); process.stderr.write(d); });
+    p.on('close', code => { clearTimeout(quiet); resolve({ code, out }); });
   });
 }
 

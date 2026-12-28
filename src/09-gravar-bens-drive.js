@@ -302,10 +302,19 @@ function dCfg(k,v){
 function driveOn(){return dCfg('on')==='1'&&!!dCfg('cid');}
 
 // ── cópia local (dentro da app, sempre atualizada) ──
+let _avLocalJson='',_avLocalCnt=-1;   // última versão gravada nesta sessão e quantos itens tem
 async function localVaultSave(json,pending){
+  if(json!==_avLocalJson){_avLocalJson=json;_avLocalCnt=masterKey?syncCount(vaultPayload()):-1;}
   try{await idbSet('av_local',{json,at:Date.now(),pending:!!pending});}catch(e){}
   try{avBkPend(driveOn()&&!!pending);}catch(e){}   // v13.17: desde quando há alterações por enviar ao Drive
   try{await localVaultLink(json);}catch(e){}
+}
+/* v13.23: o Drive confirmou esta versão. Só deixa de estar «por enviar» se entretanto não se gravou outra: antes, um
+   envio lento que acabava depois de uma gravação nova punha a versão antiga por cima dela. */
+async function localVaultSent(json){
+  const l=await localVaultGet();
+  if((_avLocalJson&&_avLocalJson!==json)||(l&&l.json&&l.json!==json))return false;
+  await localVaultSave(json,false);return true;
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
 function vaultSaltOf(json){try{const c=JSON.parse(json);return c&&c.salt?String(c.salt):'';}catch(e){return '';}}
@@ -334,6 +343,7 @@ async function driveOlderOk(remoteAt,baseAt){
 }
 // cofre aberto pelo ficheiro: se a cópia interna é do mesmo cofre, fica associada (nunca a substitui — pode ser mais recente)
 async function vaultLinkOpenedFile(text){
+  if(!FSA_OK){const l=await localVaultGet();if(!l||!l.json)await localVaultSave(text,!driveOn());return;}   // passa a ser o cofre deste dispositivo
   if(typeof vaultFileHandle==='undefined'||!vaultFileHandle)return;
   const loc=await localVaultGet();
   if(!loc||!loc.json){await localVaultSave(text,false);return;}
@@ -434,13 +444,14 @@ async function driveUpload(json,interactive){
 // O cofre pode ser bloqueado enquanto uma sincronização espera pela rede ou pela derivação da chave: ao voltar, se
 // a sessão já não é a mesma, desiste (antes voltava a pôr a chave e o cofre em memória por trás do ecrã de bloqueio).
 function avSameSession(k0){if(!k0||masterKey!==k0)throw new Error('locked');}
-async function applyContainerText(text){
+async function applyContainerText(text,seq){   // seq: desiste (null) se alguma coisa mudou no cofre desde esse momento
   const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const container=JSON.parse(text);
   const salt=new Uint8Array(container.salt),iter=containerIter(container);
   const key=await deriveKey(pw,salt,iter);
   const data=await decrypt(key,container.payload);
   avSameSession(k0);
+  if(seq!=null&&avSeq!==seq)return null;
   driveVaultSalt(String(container.salt));
   const changed=key!==masterKey;
   window._salt=salt;window._iter=iter;masterKey=key;
@@ -471,29 +482,38 @@ function syncErrMsg(e){
   if(m==='other-vault')return en?'Not sent to Drive: Drive is linked to another vault on this device.':'Não foi para o Drive: o Drive deste dispositivo está ligado a outro cofre.';
   return '';
 }
+// 'ok' · 'merged' (juntou alterações de outro dispositivo) · 'pend' (fica por enviar) · 'msg' (fica por enviar, já explicado)
+let _avUpN=0;
 async function driveAfterSave(json){
-  if(!driveOn())return;
+  if(!driveOn())return '';
+  _avUpN++;
   try{
     driveBusy=true;renderDriveChip();
-    await driveSafeUpload(json,false);
+    const j=await driveSafeUpload(json,false);
     driveBusy=false;renderDriveChip('ok');
+    return j&&j.avMerged?'merged':'ok';
   }catch(e){
     driveBusy=false;
-    try{await localVaultSave(pendingVaultText||json,true);}catch(_){}
+    // fica por enviar, sem mexer no conteúdo: entretanto pode já lá estar uma versão mais recente
+    try{const l=await localVaultGet();if(!l||!l.json)await localVaultSave(json,true);else if(!l.pending)await localVaultSave(l.json,true);}catch(_){}
     renderDriveChip('pend');
     const msg=syncErrMsg(e);if(msg)toast(msg);
-  }
+    return msg?'msg':'pend';
+  }finally{_avUpN--;}
 }
 /* v13.15: os envios para o Drive fazem fila (um de cada vez) e, antes de cada um, usa-se a cópia local mais recente;
    isto vivia num embrulho em 16c. driveUploadNow é o envio em si. */
 let _avDQ=Promise.resolve();
 function driveSafeUpload(json,interactive){
   const run=async()=>{let j=json;
-    try{const l=await localVaultGet();if(l&&l.json&&l.json!==j){if(!l.pending&&typeof l.at==='number')return null;/* já enviada uma mais recente */ j=l.json;}}catch(e){}
+    try{const l=await localVaultGet();if(l&&l.json){if(!l.pending&&typeof l.at==='number')return null;/* já enviada (esta ou uma mais recente) */ j=l.json;}}catch(e){}
     return driveUploadNow(j,interactive);};
   const p=_avDQ.then(run,run);_avDQ=p.catch(()=>{});return p;
 }
 async function driveUploadNow(json,interactive){
+  // com o cofre já bloqueado ainda se envia o que ficou gravado (está encriptado e sabe-se quantos itens tem); só fica
+  // por enviar se for preciso juntar versões ou perguntar alguma coisa
+  if(!masterKey&&(json!==_avLocalJson||_avLocalCnt<0))throw new Error('locked');
   if(driveOtherVault())throw new Error('other-vault');
   const m=await driveMeta(interactive);
   if(!m)throw new Error('meta');
@@ -502,25 +522,34 @@ async function driveUploadNow(json,interactive){
     try{const res=await driveMergeRemote(m,interactive);json=res.json;rep=res.rep;}
     catch(e){if(e&&e.message==='rollback-keep')rep=null;else throw e;}   // a versão deste dispositivo substitui a antiga
   }
-  if(!(await syncGuard()))throw new Error('guard');
+  const cnt=json===_avLocalJson&&_avLocalCnt>=0?_avLocalCnt:syncCount(vaultPayload());
+  if(!(await syncGuard(cnt)))throw new Error('guard');
   try{await driveSnapshot(m,interactive,!!(rep&&rep.conflicts.length));}catch(e){}
+  // se a app fechar antes da resposta, na próxima vez reconhece-se o que lá ficou como sendo daqui
+  try{dCfg('sent',await avSha256(json));}catch(e){}
   const j=await driveUpload(json,interactive);
-  await localVaultSave(json,false);
-  try{avBkClean();}catch(e){}   // v13.17: cópia fora do dispositivo feita
-  dCfg('cnt',String(syncCount(vaultPayload())));
-  if(rep)syncReport(rep);
+  if(await localVaultSent(json))try{avBkClean();}catch(e){}   // v13.17: cópia fora do dispositivo feita
+  dCfg('cnt',String(cnt));
+  if(rep){syncReport(rep);j.avMerged=true;}
   return j;
 }
 async function driveMergeRemote(m,interactive){
   const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const rtxt=await driveDownload(interactive);
   let R;try{R=await syncDecrypt(rtxt,pw);}catch(e){throw new Error('remote-pw');}
-  let B=null;try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,pw);}catch(e){B=null;}
+  // o que está no Drive é o último envio deste dispositivo (a app fechou antes de receber a resposta): não há nada de
+  // outro lado para juntar — sem isto, o que se mudou depois aparecia como «editado nos dois dispositivos»
+  let own=false;try{own=!!dCfg('sent')&&dCfg('sent')===await avSha256(rtxt);}catch(e){}
+  let B=null;if(own)B=R;else try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,pw);}catch(e){B=null;}
   avSameSession(k0);
-  if(B&&!driveOlderOk(R.savedAt,B.savedAt))throw new Error('rollback-keep');
+  if(B&&!await driveOlderOk(R.savedAt,B.savedAt))throw new Error('rollback-keep');
   if(totpUnlocked&&(!totpEnc||syncStable(totp)!==totpSig)){try{totpEnc=await encryptTotpArray();}catch(e){}}
-  const L=vaultPayload();
-  const {data,rep}=syncMerge(B,L,R);
+  try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
+  // o que mudar no cofre enquanto se juntam as duas versões também conta: nesse caso junta-se outra vez
+  let L,data,rep,seq;
+  do{
+  avSameSession(k0);
+  seq=avSeq;L=vaultPayload();({data,rep}=syncMerge(B,L,R));
   if(totpUnlocked&&totpKey&&L.totpRecWrap&&syncEq(L.totpRecWrap,R.totpRecWrap)&&R.totpEnc&&!syncEq(L.totpEnc,R.totpEnc)){
     try{
       const rt=await decryptTotpArray(totpKey,R.totpEnc);
@@ -533,7 +562,7 @@ async function driveMergeRemote(m,interactive){
       rep.totpMerged=true;
     }catch(e){}
   }
-  try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
+  }while(avSeq!==seq);
   const totpChanged=!rep.totpMerged&&(!syncEq(data.totpEnc,L.totpEnc)||!syncEq(data.totp,L.totp));
   const keepTotp=rep.totpMerged?{t:totp,k:totpKey,u:totpUnlocked,s:totpSig}:null;
   avSameSession(k0);
@@ -547,7 +576,7 @@ async function driveMergeRemote(m,interactive){
   await localVaultSave(json,true);
   try{await syncWriteLocalFile(json);}catch(e){}
   if(typeof renderAll==='function')renderAll();
-  return {json,rep};
+  return {json,rep:own?null:rep};   // era um envio daqui: não há alterações de outro dispositivo para anunciar
 }
 async function syncWriteLocalFile(json){
   if(!vaultFileHandle)return;
@@ -555,13 +584,14 @@ async function syncWriteLocalFile(json){
   if(perm!=='granted')return;
   const w=await vaultFileHandle.createWritable();await w.write(json);await w.close();
 }
-async function driveApplyRemote(m,interactive){   // false: não carregou (versão antiga recusada)
+async function driveApplyRemote(m,interactive){   // false: não carregou (versão antiga recusada, ou o cofre mudou entretanto)
+  const seq=avSeq;
   const txt=await driveDownload(interactive);
   try{
     const bt=await idbGet('av_base');
     if(bt){
       const[R,B]=await Promise.all([syncDecrypt(txt,masterPwRaw),syncDecrypt(bt,masterPwRaw)]);
-      if(!driveOlderOk(R.savedAt,B.savedAt)){
+      if(!await driveOlderOk(R.savedAt,B.savedAt)){
         // fica a versão deste dispositivo: a próxima gravação volta a pô-la no Drive (sem juntar com a antiga)
         if(m.version!=null)dCfg('ver',String(m.version));
         markUnsaved();
@@ -570,7 +600,8 @@ async function driveApplyRemote(m,interactive){   // false: não carregou (vers�
     }
   }catch(e){}
   try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
-  await applyContainerText(txt);
+  // uma conta guardada ou editada enquanto se descarregava não se perde: a próxima gravação junta as duas versões
+  if(await applyContainerText(txt,seq)===null){driveHoldForUnsaved();return false;}
   await syncBaseSave(txt);
   dCfg('mtime',m.modifiedTime);if(m.version!=null)dCfg('ver',String(m.version));
   dCfg('cnt',String(syncCount(vaultPayload())));
@@ -722,9 +753,10 @@ function syncMerge(B,L,R){
 async function syncDecrypt(text,pw){const c=JSON.parse(text);const key=await deriveKey(pw,new Uint8Array(c.salt),containerIter(c));return await decrypt(key,c.payload);}
 async function syncBaseSave(json){try{await idbSet('av_base',json);}catch(e){}}
 function syncCount(d){if(!d)return 0;return ['vault','notes','documents','bankCards','storeCards','assets','subscriptions','wifiNets','personalInfo'].reduce((s,k)=>s+(Array.isArray(d[k])?d[k].length:0),0);}
-async function syncGuard(){
-  const prev=+dCfg('cnt')||0,now=syncCount(vaultPayload());
+async function syncGuard(now){
+  const prev=+dCfg('cnt')||0;
   if(prev<10||now>=prev*.5)return true;
+  if(!masterKey)throw new Error('locked');
   const en=currentLang==='en';
   const ok=await avConfirm(en?`This save removes many items at once (${prev} → ${now}).\n\nSend it to Drive anyway? (If you cancel, Drive keeps the previous version.)`:`Esta gravação elimina muitos itens de uma vez (${prev} → ${now}).\n\nEnviar mesmo assim para o Drive? (Se cancelares, o Drive fica com a versão anterior.)`);
   if(ok)dCfg('cnt',String(now));
@@ -988,7 +1020,7 @@ async function driveLinkKeepLocal(fid){
   closeDriveLinkPicker();
   if(!await avConfirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
   dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);driveVaultSalt(curVaultSalt());   // este cofre passa a ser o do Drive
-  toast(en?'Linked. Save now (💾) to upload your current data.':'Ligado. Grava agora (💾) para enviar os teus dados atuais.');
+  toast(en?'Linked. Save now to upload your current data.':'Ligado. Grava agora para enviar os teus dados atuais.');
   renderDriveSettings();renderDriveChip('pend');
 }
 async function driveFirstUpload(){
@@ -1092,18 +1124,22 @@ async function saveFileRun(opts){
   lastSavedAt=Date.now();
   let snapAt=0;try{snapAt=+localStorage.getItem('av_snap_at')||0;}catch(e){}
   if(!auto||Date.now()-snapAt>10*60e3){pushSnapshot(container);try{localStorage.setItem('av_snap_at',String(Date.now()));}catch(e){}}
-  try{await localVaultSave(json,!driveOn());}catch(e){}
-  if(!auto){try{driveAfterSave(json);}catch(e){}avLastDriveUp=Date.now();}
+  try{await localVaultSave(json,true);}catch(e){}   // «por enviar» até o Drive confirmar, mesmo que a app feche a meio do envio
+  const upNow=()=>{avLastDriveUp=Date.now();return driveAfterSave(json).catch(()=>'pend');};
+  const up=!auto&&driveOn()?upNow():null;
   if(auto){ // gravação automática: nunca abre janelas nem descarrega ficheiros
     let wrote=false,synced=false;
     if(vaultFileHandle){try{if((await vaultFileHandle.queryPermission({mode:'readwrite'}))==='granted'){const w=await vaultFileHandle.createWritable();await w.write(json);await w.close();wrote=true;}}catch(e){}}
     else if(!FSA_OK){try{const l=await localVaultGet();wrote=!!l&&l.json===json;}catch(e){}if(wrote){avDevPersist();avMarkChange();}}
+    // gravado neste dispositivo: fica já dado como gravado e o envio para o Drive segue à parte. Antes esperava-se por
+    // ele: com a rede lenta, a gravação seguinte ficava à espera e perdia-se se a app fechasse entretanto
+    if(wrote)markSavedAt(seq);
     if(driveOn()){
       const since=Date.now()-avLastDriveUp;
-      if(wrote&&since<30000){try{await localVaultSave(json,true);}catch(e){}avDriveFlushLater(30000-since);}
-      else{try{await driveAfterSave(json);}catch(e){}try{const loc=await localVaultGet();synced=!(loc&&loc.pending);}catch(e){}avLastDriveUp=Date.now();}
+      if(wrote&&since<30000)avDriveFlushLater(30000-since);
+      else if(wrote)upNow();
+      else{await upNow();try{const loc=await localVaultGet();synced=!(loc&&loc.pending);}catch(e){}if(synced)markSavedAt(seq);}
     }
-    if(wrote||synced)markSavedAt(seq);
     return {wrote,synced};
   }
   // Sem handle mas com API: escolher onde guardar (uma vez)
@@ -1135,7 +1171,16 @@ async function saveFileRun(opts){
   }
   if(!FSA_OK){ // browser sem acesso direto a ficheiros → o cofre vive (encriptado) no armazenamento da app neste dispositivo
     let ok=false;try{const l=await localVaultGet();ok=!!l&&l.json===json;}catch(e){}
-    if(ok){avDevPersist();avMarkChange();markSavedAt(seq);toast(currentLang==='en'?'💾 Saved on this device ✓':'💾 Guardado neste dispositivo ✓');setTimeout(()=>{try{avAutoBackupMaybe();}catch(e){}},600);return;}
+    if(ok){
+      avDevPersist();avMarkChange();markSavedAt(seq);
+      const en=currentLang==='en';
+      toast(up?(en?'Saved on this device · sending to Drive…':'Guardado neste dispositivo · a enviar para o Drive…'):(en?'Saved on this device ✓':'Guardado neste dispositivo ✓'));
+      if(up)up.then(r=>{
+        if(r==='ok')toast(en?'Saved on this device and on Drive ✓':'Guardado neste dispositivo e no Drive ✓');
+        else if(r==='pend')toast(en?'Saved on this device. Drive didn’t answer — I’ll send it later.':'Guardado neste dispositivo. O Drive não respondeu — envio mais tarde.');
+      });
+      setTimeout(()=>{try{avAutoBackupMaybe();}catch(e){}},600);return;
+    }
   }
   downloadVault(container,'ciphervault.vault');
   setTimeout(()=>downloadVault(container,`ciphervault_backup_${dateStr}.vault`),400);
@@ -1146,7 +1191,7 @@ async function saveFileRun(opts){
       :'⚠️ Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));
 }
-window.addEventListener('beforeunload',e=>{if(hasUnsaved&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});
+window.addEventListener('beforeunload',e=>{if((hasUnsaved||_avUpN)&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});
 // Descarrega e liberta o URL (antes nunca era revogado: cada gravação/exportação deixava uma cópia do ficheiro presa em memória)
 function downloadBlob(blob,filename){
   const url=URL.createObjectURL(blob);

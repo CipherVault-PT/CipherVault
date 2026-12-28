@@ -27,12 +27,16 @@ async function idbDel(k){return idbTx('readwrite',(st,tx,res)=>{st.delete(k);tx.
 
 // ══ FILE SYSTEM ACCESS ══
 let vaultFileHandle=null;
-const FSA_OK='showOpenFilePicker' in window;
+/* v13.23: na app Android nunca. O motor de browser dos telemóveis recentes já tem esta função, mas a autorização do
+   ficheiro perde-se quando a app fecha e não há como voltar a dá-la: cada gravação à mão falhava e deixava cópias nas
+   Transferências. Na app o cofre vive cá dentro (e no Drive), como nos browsers sem acesso a ficheiros. */
+const FSA_OK=!avIsApp()&&'showOpenFilePicker' in window;
+async function vaultHandleGet(){if(!FSA_OK)return null;try{return await idbGet('vaultHandle')||null;}catch(e){return null;}}
 async function refreshContinueBtn(){
   const wrap=document.getElementById('l-continue-wrap');if(!wrap)return;
   if(!FSA_OK){wrap.style.display='none';return;}
   try{
-    const h=await idbGet('vaultHandle');
+    const h=await vaultHandleGet();
     if(h){
       wrap.style.display='flex';
       document.getElementById('l-continue-name').textContent=h.name;
@@ -64,7 +68,7 @@ async function showFileMeta(file){
 async function continueLastVault(){
   if(lockedOut)return;
   try{
-    const h=await idbGet('vaultHandle');if(!h)return;
+    const h=await vaultHandleGet();if(!h)return;
     let perm=await h.queryPermission({mode:'readwrite'});
     if(perm!=='granted')perm=await h.requestPermission({mode:'readwrite'});
     if(perm!=='granted'){toast(currentLang==='en'?'Permission denied.':'Permissão negada.');return;}
@@ -107,7 +111,7 @@ async function pickVaultFile(){
     document.getElementById('l-file-name').textContent=file.name;
     document.getElementById('master-pw').value='';
     showFileMeta(file);lockSubText();
-    refreshQuickUnlock(true);lockUseTypedPw();
+    refreshQuickUnlock(true);
   }catch(e){/* cancelado */}
 }
 
@@ -393,16 +397,19 @@ function applyUnlockModeCore(autoBio){
   if(bt)bt.textContent=en?'Unlock with biometrics':'Desbloquear com biometria';
   const pl=document.getElementById('l-pin-label');
   if(pl)pl.textContent=en?'Enter your PIN':'Introduz o teu PIN';
+  // v13.23: uma só ligação, «Outras formas de entrar», que abre a lista com o nome e para que serve cada uma
+  const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const opt=(act,arg,i,tt,sub)=>`<button type="button" class="lk-opt" data-act="${act}"${arg?` data-arg="${arg}"`:''}>${ic(i)}<span><b>${tt}</b><small>${sub}</small></span></button>`;
   const parts=[];
-  if(unlockMode!=='bio'&&quickAvail.bio)parts.push(`<button class="unlock-link" data-act="setUnlockMode" data-arg="bio">${en?'Use biometrics':'Usar biometria'}</button>`);
-  if(unlockMode!=='pin'&&quickAvail.pin)parts.push(`<button class="unlock-link" data-act="setUnlockMode" data-arg="pin">${en?'Use PIN':'Usar PIN'}</button>`);
-  if(unlockMode!=='master')parts.push(`<button class="unlock-link" data-act="setUnlockMode" data-arg="master">${en?'Recover access':'Recuperar acesso'}</button>`);
-  parts.push(`<button class="unlock-link" data-act="lockOtherVault">${en?'Other vault':'Outro cofre'}</button>`);
+  if(unlockMode!=='bio'&&quickAvail.bio)parts.push(opt('setUnlockMode','bio','<path d="M12 11v3a7 7 0 0 1-1.2 4M8.5 19.5A10 10 0 0 0 9 14v-2a3 3 0 0 1 6 0v1a14 14 0 0 1-1.6 7M5.6 15.5c.3-1 .4-2 .4-3.500a6 6 0 0 1 12 0c0 2-.1 3.600-.5 5.200M4.200 8.500a9 9 0 0 1 15.600 0"/>',en?'Biometrics':'Impressão digital',en?'The quickest way':'A forma mais rápida'));
+  if(unlockMode!=='pin'&&quickAvail.pin)parts.push(opt('setUnlockMode','pin','<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>','PIN',en?'The '+quickAvail.pinLen+'-digit code':'O código de '+quickAvail.pinLen+' dígitos'));
+  if(unlockMode!=='master')parts.push(opt('setUnlockMode','master','<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.500 2.500"/>',en?'Master password':'Palavra-passe mestra',en?'Always works, even without the others':'Funciona sempre, mesmo sem as outras'));
+  parts.push(opt('lockOtherVault','','<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.500-2"/>',en?'Another vault':'Outro cofre',en?'Open or create a different one':'Abrir ou criar um diferente'));
   const eb=document.getElementById('l-enter-btn');if(eb)eb.style.display=unlockMode==='bio'?'none':'';
   const et=document.getElementById('l-enter-txt');if(et)et.textContent=en?'Enter the Vault':'Entrar no Cofre';
   const ml=document.getElementById('l-master-label');if(ml)ml.textContent=en?'Master password':'Palavra-passe mestra';
-  links.innerHTML=parts.join('<span class="link-sep">·</span>');
-  links.style.display=parts.length?'flex':'none';
+  links.innerHTML=`<button type="button" class="unlock-link lk-more" id="lk-more" data-act="lockMore" aria-expanded="false" aria-controls="lk-opts">${en?'Other ways to unlock':'Outras formas de entrar'}</button><div class="lk-opts" id="lk-opts" hidden>${parts.join('')}</div>`;
+  links.style.display='flex';lockMoreOn=false;
   if(unlockMode==='pin'){
     const pi=document.getElementById('pin-input');
     if(pi){pi.value='';pi.type='password';pi.maxLength=quickAvail.pinLen;pi.placeholder='•'.repeat(quickAvail.pinLen);const pe=document.getElementById('pin-err');if(pe)pe.textContent='';setTimeout(()=>pi.focus(),120);}

@@ -16,13 +16,13 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.22">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.22' -->
+<meta name="app-version" content="13.23">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.23' -->
 <!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.22"></script>
-<link rel="stylesheet" href="styles.css?v=13.22">
-<link rel="stylesheet" href="skin.css?v=13.22">
-<link rel="stylesheet" href="utilities.css?v=13.22">
+<script src="js/skin-boot.js?v=13.23"></script>
+<link rel="stylesheet" href="styles.css?v=13.23">
+<link rel="stylesheet" href="skin.css?v=13.23">
+<link rel="stylesheet" href="utilities.css?v=13.23">
 <!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
 </head>
 <body>
@@ -187,32 +187,28 @@
       </button>
       <div class="lk-start">
         <div class="lk-start-msg" id="lk-start-msg">Cria um cofre novo ou carrega um que já tenhas.</div>
-        <div class="lk-field">
-          <label for="start-pw" id="lk-start-label">Palavra-passe mestra</label>
-          <div class="lk-field-row">
-            <input type="password" id="start-pw" placeholder="••••••••••" autocomplete="current-password" data-enter="lockStartEnter">
-            <button type="button" class="lk-eye" data-act="lockToggleEye" data-arg="start-pw" aria-label="Mostrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-          </div>
-          <div class="lk-hint" id="lk-start-hint">Já tens cofre? É a palavra-passe dele. Vais criar um? Escolhe uma nova, com pelo menos 12 caracteres.</div>
-        </div>
       </div>
       <div class="lock-choices">
-        <button class="lock-choice gold" id="l-btn-open" data-act="lockStartOpen">
+        <button class="lock-choice gold" id="l-back-mine" data-act="lockBackToMine" style="display:none">
+          <span class="lock-choice-icon">🔓</span>
+          <span class="lock-choice-text"><span class="lock-choice-title" id="l-back-mine-txt">Voltar ao meu cofre</span><span class="lock-choice-sub" id="l-back-mine-sub">Continua guardado neste dispositivo</span></span>
+          <span class="lock-choice-arrow">→</span>
+        </button>
+        <button class="lock-choice" id="l-btn-open" data-act="lockStartOpen">
           <span class="lock-choice-icon">📂</span>
           <span class="lock-choice-text"><span class="lock-choice-title" id="l-btn-open-txt">Carregar cofre</span><span class="lock-choice-sub" id="l-btn-open-sub">Já tenho um ficheiro .vault</span></span>
           <span class="lock-choice-arrow">→</span>
         </button>
-        <button class="lock-choice" id="l-btn-new" data-act="lockStartNew">
+        <button class="lock-choice gold" id="l-btn-new" data-act="lockStartNew">
           <span class="lock-choice-icon">✦</span>
           <span class="lock-choice-text"><span class="lock-choice-title" id="l-btn-new-txt">Criar cofre</span><span class="lock-choice-sub" id="l-btn-new-sub">Começar do zero — grátis e offline</span></span>
           <span class="lock-choice-arrow">→</span>
         </button>
       </div>
       <button class="btn btn-ghost u-w-100p u-mt-12px u-p-11px" id="l-demo-btn" data-act="enterPresentationMode" style="font-size:0.72rem">🎭 <span id="l-demo-txt">Experimentar com dados de exemplo</span></button>
-      <div class="lk-mine" id="l-mine-links" style="display:none"><button type="button" class="unlock-link" id="l-back-mine" data-act="lockBackToMine">← Voltar ao meu cofre</button><span class="link-sep">·</span><button type="button" class="unlock-link lk-forget" id="l-forget-mine" data-act="lockForgetMine">Esquecer</button></div>
+      <div class="lk-mine" id="l-mine-links" style="display:none"><button type="button" class="unlock-link lk-forget" id="l-forget-mine" data-act="lockForgetMine">Esquecer o meu cofre neste dispositivo</button></div>
       <div class="new-vault-info u-mt-16px" id="l-first-use">
-        <strong>Primeiro uso?</strong> Escreve uma palavra-passe nova e toca em <strong>Criar cofre</strong>.<br>
-        Já tens um cofre? Escreve a palavra-passe dele, toca em <strong>Carregar cofre</strong> e escolhe o ficheiro <em>.vault</em>.
+        <strong>Primeiro uso?</strong> Toca em <strong>Criar cofre</strong> e escolhe uma palavra-passe só tua.
       </div>
     </div>
 
@@ -236,7 +232,7 @@
         <div class="u-fs-0724rem u-c-text-muted u-lh-19" id="l-file-meta" style="display:none;margin-bottom:18px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:4px"></div>
         <div id="lk-swipe" class="lk-swipe" role="button" tabindex="0" aria-label="Desliza para cima para desbloquear" data-enter="lockSwipeGo" style="display:none">
           <div class="lk-swipe-arrows" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>
-          <div class="lk-swipe-txt" id="lk-swipe-txt">Desliza para cima para desbloquear</div>
+          <div class="lk-swipe-txt" id="lk-swipe-txt">Entrar com a impressão digital</div>
         </div>
         <div class="u-mb-18px" id="quick-unlock" style="display:none">
           <button class="btn btn-gold u-w-100p u-p-14px u-fs-0736rem" id="bio-btn" data-act="doBioUnlock" style="display:none">👆 <span id="bio-btn-txt">Desbloquear com biometria</span></button>
@@ -384,7 +380,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.22</span>
+      <span>Aurora Vault © 2026 · v13.23</span>
     </div>
   </div>
 </div>
@@ -418,7 +414,7 @@
       <span class="autolock-badge u-cur-pointer" id="drive-chip" style="display:none" data-act="openSettings"></span>
       <button class="tb-saved" id="tb-save-state" title="Guardado" data-act="avSaveClick"><i class="tb-saved-dot"></i><span id="tb-saved-txt">Guardado</span></button>
       <div class="tb-add" id="tb-add"><button class="tb-add-main" id="tb-add-main" data-act="avAddMain" data-ev><span class="tb-add-plus">＋</span><span id="tb-add-txt">Adicionar</span></button><button class="tb-add-chev" id="tb-add-chev" aria-label="Escolher o que adicionar" title="Escolher o que adicionar" data-act="avAddMenu" data-ev>▾</button></div>
-      <button class="tb-lock-btn" data-act="lockApp" aria-label="Bloquear">
+      <button class="tb-lock-btn" data-act="lockSafe" aria-label="Bloquear">
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span id="tb-lock-txt">Bloquear</span><span class="tb-mini" id="tbm-lock">Bloquear</span>
       </button>
@@ -562,18 +558,18 @@
               <svg class="u-shrink-0" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span id="tb-new-txt">Nova entrada</span>
             </button>
-            <button class="btn btn-ghost u-ws-nowrap u-ai-center u-gap-6px" data-act="openFolderModal" data-arg2="vault" id="vault-newfolder-btn" title="Nova pasta" aria-label="Nova pasta" style="display:inline-flex;padding:8px 12px;font-size:0.712rem;letter-spacing:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/></svg><span id="vault-newfolder-txt">Nova pasta</span></button>
-            <button class="btn btn-ghost u-ws-nowrap u-ai-center u-gap-6px" data-act="openQrScanner" data-arg="share" id="tb-qrimport-btn" title="Importar entrada por QR" aria-label="Importar entrada por QR" style="display:inline-flex;padding:8px 12px;font-size:0.712rem;letter-spacing:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span>QR</span></button>
-            <button class="btn btn-ghost u-ws-nowrap u-ai-center u-gap-6px" data-act="selToggleMode" id="vault-select-btn" aria-pressed="false" title="Selecionar várias" aria-label="Selecionar várias" style="display:inline-flex;padding:8px 12px;font-size:0.712rem;letter-spacing:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg></button>
+            <button class="btn btn-ghost vt-act" data-act="openFolderModal" data-arg2="vault" id="vault-newfolder-btn" title="Nova pasta" aria-label="Nova pasta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/></svg><span id="vault-newfolder-txt">Nova pasta</span></button>
+            <button class="btn btn-ghost vt-act" data-act="openQrScanner" data-arg="share" id="tb-qrimport-btn" title="Importar entrada por QR" aria-label="Importar entrada por QR"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span id="tb-qrimport-txt">Ler QR</span></button>
+            <button class="btn btn-ghost vt-act" data-act="selToggleMode" id="vault-select-btn" aria-pressed="false" title="Selecionar várias" aria-label="Selecionar várias"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg><span id="vault-select-txt">Selecionar</span></button>
             <select class="sort-select" id="sort-select" data-change="renderCards" aria-label="Ordenar">
-              <option value="fav">⭐ Favoritos</option>
+              <option value="fav">Favoritas primeiro</option>
               <option value="name">A→Z</option>
-              <option value="date">📅 Recentes</option>
-              <option value="cat">📁 Categoria</option>
+              <option value="date">Mais recentes</option>
+              <option value="cat">Por categoria</option>
             </select>
-            <div class="view-toggle">
-              <button class="view-btn active" id="view-normal" data-act="setView" data-arg="normal" title="Normal">▦</button>
-              <button class="view-btn" id="view-compact" data-act="setView" data-arg="compact" title="Compacto">▤</button>
+            <div class="view-toggle" role="group" id="vault-view" aria-label="Como mostrar as contas">
+              <button type="button" class="view-btn" id="view-compact" data-act="setView" data-arg="compact" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span id="view-compact-txt">Lista</span></button>
+              <button type="button" class="view-btn active" id="view-normal" data-act="setView" data-arg="normal" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span id="view-normal-txt">Quadrados</span></button>
             </div>
           </div>
         </div>
@@ -809,7 +805,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong class="u-c-accent-ink">Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.22</span>
+      <span>Aurora Vault © 2026 · v13.23</span>
     </div>
   </div>
   </div>
@@ -1949,8 +1945,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.22"></script>
-<script src="js/crypto.js?v=13.22"></script>
-<script src="app.min.js?v=13.22"></script>
+<script src="js/actions.js?v=13.23"></script>
+<script src="js/crypto.js?v=13.23"></script>
+<script src="app.min.js?v=13.23"></script>
 </body>
 </html>

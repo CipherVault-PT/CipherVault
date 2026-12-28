@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.22';
+const APP_VERSION='13.23';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -56,7 +56,7 @@ const AV_BAD_KEYS=new Set(['__proto__','constructor','prototype']);
 const KNOWN_KEYS=['savedAt','fmt','vault','notes','bankCards','activityLog','documents','trash','totp','customCats','docFolders','vaultFolders','wifiNets','legacyNote','legacyOwner','totpEnc','totpRecWrap','personalInfo','subscriptions','storeCards','assets','vaultName'];
 let payloadExtras={},vaultReadOnly=false;let currentDocSort='added';let lastSavedAt=null;let totpCounters={};
 let failedAttempts=0,lockedOut=false,autoLockCountdown=null,autoLockSeconds=300,autoLockSecondsLeft=300;
-let currentTheme='dark',currentLang='pt',currentView='normal',currentAccent='gold';
+let currentTheme='dark',currentLang='pt',currentAccent='gold';
 let editingNoteId=null,entryTags=[],entryAttachment=null;
 let entryAttachments=[],assetAttachments=[];
 const MAX_ATTEMPTS=5;
@@ -67,7 +67,7 @@ const T={
   pt:{
     sub:'Cofre Digital Pessoal',sub2:'Palavras-passe · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
     openVault:'📂 Abrir Cofre',newVault:'✦ Novo Cofre',
-    firstUseInfo:'<strong>Primeiro uso?</strong> Escreve a palavra-passe que queres usar e toca em <strong>Criar cofre</strong>.<br>Já tens um cofre? Escreve a palavra-passe dele e toca em <strong>Carregar cofre</strong> para escolher o ficheiro <em>.vault</em>.',
+    firstUseInfo:'<strong>Primeiro uso?</strong> Toca em <strong>Criar cofre</strong> e escolhe uma palavra-passe só tua.',
     howToTitle:'📖 Como usar o Aurora Vault',
     howCards:[
       ['01','Cria o Cofre','Clica <strong>Novo Cofre</strong> e define a tua palavra-passe mestra — a única chave que precisas de decorar.'],
@@ -80,7 +80,7 @@ const T={
     tbNew:'Nova entrada',tbImport:'Importar CSV',tbSave:'Guardar ficheiro',tbPdf:'Exportar PDF',tbCsv:'Exportar CSV',tbChangePw:'Alterar pass',tbLock:'Bloquear',
     tabDash:'📊 Dashboard',tabVault:'Cofre',tabNotes:'Notas',tabArchive:'Arquivo',
     allEntries:'Todas as Entradas',search:'Pesquisar em tudo...',
-    sortFav:'⭐ Favoritos',sortName:'A→Z',sortDate:'📅 Recentes',sortCat:'📁 Categoria',
+    sortFav:'Favoritas primeiro',sortName:'De A a Z',sortDate:'Mais recentes',sortCat:'Por categoria',
     catAll:'Todas',catEmail:'Email',catBanco:'Banco',catJogo:'Jogo',catSocial:'Social',catTrabalho:'Trabalho',catOutro:'Outro',
     dashTotal:'Total',dashWeak:'Fracas',dashDups:'Repetidas',dashOld:'Antigas',dashFavs:'Favoritos',
     alertEmpty:'O teu cofre está vazio.',alertEmptySub:'Toca em «＋ Adicionar», em cima, para começar.',
@@ -152,7 +152,7 @@ const T={
   en:{
     sub:'Your Personal Digital Vault',sub2:'Passwords · Documents · Notes · Cards',masterLabel:'Master password',hint:'Minimum 4 characters',
     openVault:'📂 Open Vault',newVault:'✦ New Vault',
-    firstUseInfo:'<strong>First time?</strong> Type the password you want to use and tap <strong>Create vault</strong>.<br>Already have a vault? Type its password and tap <strong>Load vault</strong> to choose your <em>.vault</em> file.',
+    firstUseInfo:'<strong>First time?</strong> Tap <strong>Create vault</strong> and choose a password of your own.',
     howToTitle:'📖 How to use Aurora Vault',
     howCards:[
       ['01','Create the Vault','Click <strong>New Vault</strong> and set your master password — the only key you need to remember.'],
@@ -165,7 +165,7 @@ const T={
     tbNew:'New entry',tbImport:'Import CSV',tbSave:'Save file',tbPdf:'Export PDF',tbCsv:'Export CSV',tbChangePw:'Change pass',tbLock:'Lock',
     tabDash:'📊 Dashboard',tabVault:'Vault',tabNotes:'Notes',tabArchive:'Archive',
     allEntries:'All Entries',search:'Search everything...',
-    sortFav:'⭐ Favourites',sortName:'A→Z',sortDate:'📅 Recent',sortCat:'📁 Category',
+    sortFav:'Favourites first',sortName:'A to Z',sortDate:'Most recent',sortCat:'By category',
     catAll:'All',catEmail:'Email',catBanco:'Bank',catJogo:'Game',catSocial:'Social',catTrabalho:'Work',catOutro:'Other',
     dashTotal:'Total',dashWeak:'Weak',dashDups:'Repeated',dashOld:'Old',dashFavs:'Favourites',
     alertEmpty:'Your vault is empty.',alertEmptySub:'Tap “＋ Add” at the top to get started.',
@@ -266,12 +266,16 @@ async function idbDel(k){return idbTx('readwrite',(st,tx,res)=>{st.delete(k);tx.
 
 // ══ FILE SYSTEM ACCESS ══
 let vaultFileHandle=null;
-const FSA_OK='showOpenFilePicker' in window;
+/* v13.23: na app Android nunca. O motor de browser dos telemóveis recentes já tem esta função, mas a autorização do
+   ficheiro perde-se quando a app fecha e não há como voltar a dá-la: cada gravação à mão falhava e deixava cópias nas
+   Transferências. Na app o cofre vive cá dentro (e no Drive), como nos browsers sem acesso a ficheiros. */
+const FSA_OK=!avIsApp()&&'showOpenFilePicker' in window;
+async function vaultHandleGet(){if(!FSA_OK)return null;try{return await idbGet('vaultHandle')||null;}catch(e){return null;}}
 async function refreshContinueBtn(){
   const wrap=document.getElementById('l-continue-wrap');if(!wrap)return;
   if(!FSA_OK){wrap.style.display='none';return;}
   try{
-    const h=await idbGet('vaultHandle');
+    const h=await vaultHandleGet();
     if(h){
       wrap.style.display='flex';
       document.getElementById('l-continue-name').textContent=h.name;
@@ -303,7 +307,7 @@ async function showFileMeta(file){
 async function continueLastVault(){
   if(lockedOut)return;
   try{
-    const h=await idbGet('vaultHandle');if(!h)return;
+    const h=await vaultHandleGet();if(!h)return;
     let perm=await h.queryPermission({mode:'readwrite'});
     if(perm!=='granted')perm=await h.requestPermission({mode:'readwrite'});
     if(perm!=='granted'){toast(currentLang==='en'?'Permission denied.':'Permissão negada.');return;}
@@ -346,7 +350,7 @@ async function pickVaultFile(){
     document.getElementById('l-file-name').textContent=file.name;
     document.getElementById('master-pw').value='';
     showFileMeta(file);lockSubText();
-    refreshQuickUnlock(true);lockUseTypedPw();
+    refreshQuickUnlock(true);
   }catch(e){/* cancelado */}
 }
 
@@ -632,16 +636,19 @@ function applyUnlockModeCore(autoBio){
   if(bt)bt.textContent=en?'Unlock with biometrics':'Desbloquear com biometria';
   const pl=document.getElementById('l-pin-label');
   if(pl)pl.textContent=en?'Enter your PIN':'Introduz o teu PIN';
+  // v13.23: uma só ligação, «Outras formas de entrar», que abre a lista com o nome e para que serve cada uma
+  const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const opt=(act,arg,i,tt,sub)=>`<button type="button" class="lk-opt" data-act="${act}"${arg?` data-arg="${arg}"`:''}>${ic(i)}<span><b>${tt}</b><small>${sub}</small></span></button>`;
   const parts=[];
-  if(unlockMode!=='bio'&&quickAvail.bio)parts.push(`<button class="unlock-link" data-act="setUnlockMode" data-arg="bio">${en?'Use biometrics':'Usar biometria'}</button>`);
-  if(unlockMode!=='pin'&&quickAvail.pin)parts.push(`<button class="unlock-link" data-act="setUnlockMode" data-arg="pin">${en?'Use PIN':'Usar PIN'}</button>`);
-  if(unlockMode!=='master')parts.push(`<button class="unlock-link" data-act="setUnlockMode" data-arg="master">${en?'Recover access':'Recuperar acesso'}</button>`);
-  parts.push(`<button class="unlock-link" data-act="lockOtherVault">${en?'Other vault':'Outro cofre'}</button>`);
+  if(unlockMode!=='bio'&&quickAvail.bio)parts.push(opt('setUnlockMode','bio','<path d="M12 11v3a7 7 0 0 1-1.2 4M8.5 19.5A10 10 0 0 0 9 14v-2a3 3 0 0 1 6 0v1a14 14 0 0 1-1.6 7M5.6 15.5c.3-1 .4-2 .4-3.500a6 6 0 0 1 12 0c0 2-.1 3.600-.5 5.200M4.200 8.500a9 9 0 0 1 15.600 0"/>',en?'Biometrics':'Impressão digital',en?'The quickest way':'A forma mais rápida'));
+  if(unlockMode!=='pin'&&quickAvail.pin)parts.push(opt('setUnlockMode','pin','<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>','PIN',en?'The '+quickAvail.pinLen+'-digit code':'O código de '+quickAvail.pinLen+' dígitos'));
+  if(unlockMode!=='master')parts.push(opt('setUnlockMode','master','<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.500 2.500"/>',en?'Master password':'Palavra-passe mestra',en?'Always works, even without the others':'Funciona sempre, mesmo sem as outras'));
+  parts.push(opt('lockOtherVault','','<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.500-2"/>',en?'Another vault':'Outro cofre',en?'Open or create a different one':'Abrir ou criar um diferente'));
   const eb=document.getElementById('l-enter-btn');if(eb)eb.style.display=unlockMode==='bio'?'none':'';
   const et=document.getElementById('l-enter-txt');if(et)et.textContent=en?'Enter the Vault':'Entrar no Cofre';
   const ml=document.getElementById('l-master-label');if(ml)ml.textContent=en?'Master password':'Palavra-passe mestra';
-  links.innerHTML=parts.join('<span class="link-sep">·</span>');
-  links.style.display=parts.length?'flex':'none';
+  links.innerHTML=`<button type="button" class="unlock-link lk-more" id="lk-more" data-act="lockMore" aria-expanded="false" aria-controls="lk-opts">${en?'Other ways to unlock':'Outras formas de entrar'}</button><div class="lk-opts" id="lk-opts" hidden>${parts.join('')}</div>`;
+  links.style.display='flex';lockMoreOn=false;
   if(unlockMode==='pin'){
     const pi=document.getElementById('pin-input');
     if(pi){pi.value='';pi.type='password';pi.maxLength=quickAvail.pinLen;pi.placeholder='•'.repeat(quickAvail.pinLen);const pe=document.getElementById('pin-err');if(pe)pe.textContent='';setTimeout(()=>pi.focus(),120);}
@@ -1456,7 +1463,7 @@ let pendingVaultFile=null;
 let pendingVaultText=null;
 
 function backToInitial(){
-  pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;lockTypedPw='';
+  pendingVaultFile=null;pendingVaultText=null;lockHeldPw=null;
   document.getElementById('login-state-initial').style.display='block';
   document.getElementById('login-state-open').style.display='none';
   document.getElementById('login-state-new').style.display='none';
@@ -1502,7 +1509,7 @@ function onFileSelected(e){
   document.getElementById('l-file-name').textContent=file.name;
   document.getElementById('master-pw').value='';
   showFileMeta(file);lockSubText();
-  refreshQuickUnlock(true);lockUseTypedPw();
+  refreshQuickUnlock(true);
   e.target.value='';
 }
 async function submitOpenVault(pwArg,qk){
@@ -1546,6 +1553,7 @@ async function submitOpenVault(pwArg,qk){
     handleFailedAttempt();
     return;
   }
+  if(fromFile&&!await avKeepOtherVault(vaultSaltOf(text))){_openBusy=false;return;}
   _openBusy=false;
   // Só depois de desencriptar com sucesso: com uma palavra-passe errada a chave ficava definida e um Ctrl+S
   // no ecrã de entrada gravava um cofre vazio (com a chave errada) por cima do ficheiro verdadeiro.
@@ -1650,6 +1658,22 @@ function avMasterPwProblem(pw){
   if(new Set(low).size<=3||isCommonPassword(pw)||isCommonPassword(low.replace(/^[^a-z]+|[^a-z]+$/g,''))||AV_MPW_WORDS.has(letters)||COMMON_PWS.has(letters)||avMpwSeqShare(low)>=0.75)return t('mpwWeak');
   return null;
 }
+// Onde o cofre vive dentro da app só cabe um: antes de outro lhe ocupar o lugar, o que lá está vai para as Transferências
+async function avExportLocal(){
+  let l=null;try{l=await localVaultGet();}catch(e){}
+  if(!l||!l.json)return;
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  downloadVault(JSON.parse(l.json),'ciphervault_anterior_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+'.vault');
+}
+async function avKeepOtherVault(salt){   // false: a pessoa desistiu de abrir o outro
+  if(FSA_OK)return true;
+  let l=null;try{l=await localVaultGet();}catch(e){}
+  if(!l||!l.json||vaultSaltOf(l.json)===salt)return true;
+  const en=currentLang==='en';
+  const ok=await avConfirm(en?'This device stores another vault. If you change anything in the one you’re opening, it takes that place here.\n\nI’ll save an encrypted copy of the current one to Downloads first.':'Este dispositivo guarda outro cofre. Se mudares alguma coisa no que vais abrir, ele fica no lugar do atual.\n\nAntes disso, guardo nas Transferências uma cópia encriptada do atual.',{title:en?'Open another vault?':'Abrir outro cofre?',ok:en?'Save copy and open':'Guardar cópia e abrir',focusOk:true});
+  if(ok)await avExportLocal();
+  return ok;
+}
 async function submitNewVault(){
   if(lockedOut)return;
   const p1=document.getElementById('new-pw1').value;
@@ -1661,9 +1685,10 @@ async function submitNewVault(){
   if(!FSA_OK||driveOn()){
     const en=currentLang==='en',msgs=[];
     let hasLocal=false;try{const l=await localVaultGet();hasLocal=!!(l&&l.json);}catch(e){}
-    if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one will replace it here (export a copy of the old one first).':'Este dispositivo já guarda um cofre — o novo vai substituí-lo aqui (exporta antes uma cópia do antigo).');
+    if(!FSA_OK&&hasLocal)msgs.push(en?'This device already stores a vault — the new one takes its place here. I’ll save an encrypted copy of the current one to Downloads first.':'Este dispositivo já guarda um cofre — o novo fica no lugar dele. Antes disso, guardo nas Transferências uma cópia encriptada do atual.');
     if(driveOn())msgs.push(en?'Google Drive sync will be turned off on this device, so the vault on Drive is not replaced.':'A sincronização com o Google Drive fica desligada neste dispositivo, para o cofre que está no Drive não ser substituído.');
     if(msgs.length&&!await avConfirm(msgs.join('\n\n')+'\n\n'+(en?'Continue?':'Continuar?')))return;
+    if(!FSA_OK&&hasLocal)await avExportLocal();
     if(driveOn()){dCfg('on',null);dCfg('vsalt',null);}
   }
   vaultFileHandle=null;pendingVaultFile=null;pendingVaultText=null;
@@ -1721,7 +1746,7 @@ function handleFailedAttempt(){
 function setLockError(msg){const el=document.getElementById('lock-error');if(el)el.textContent=msg;}
 (function(){
   const clear=()=>{const el=document.getElementById('lock-error');if(el&&el.textContent)el.textContent='';};
-  ['master-pw','start-pw','pin-input','new-pw1','new-pw2'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',clear);});
+  ['master-pw','pin-input','new-pw1','new-pw2'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',clear);});
   avLwTick();
 })();
 
@@ -1831,7 +1856,7 @@ function startAutoLock(){
 }
 function autoLockTick(){
   autoLockSecondsLeft=autoLockSeconds-Math.floor((Date.now()-_alLast)/1000);
-  if(autoLockSecondsLeft<=0){stopAutoLock();lockApp();toast(t('toastLocked'));}
+  if(autoLockSecondsLeft<=0){stopAutoLock();lockSafe().then(()=>toast(t('toastLocked')));}
 }
 function resetAutoLock(){_alLast=Date.now();autoLockSecondsLeft=autoLockSeconds;}
 // ao voltar (separador, janela ou PC acordado) confirma logo o tempo que passou, sem esperar pelo próximo segundo
@@ -2322,6 +2347,12 @@ function applySettingsLang(){
   setTxt('f-folder-lbl',en2?'Folder':'Pasta');
   setTxt('f-wifi-lbl',en2?'📶 This is a WiFi network (generates a shareable QR)':'📶 É uma rede WiFi (gera QR para partilhar)');
   setTxt('vault-newfolder-txt',en2?'New folder':'Nova pasta');
+  // barra do Cofre: cada botão diz o que faz (no telemóvel eram só ícones)
+  const ttl=(id,v)=>{const e=document.getElementById(id);if(e){e.title=v;e.setAttribute('aria-label',v);}};
+  setTxt('tb-qrimport-txt',en2?'Scan QR':'Ler QR');ttl('tb-qrimport-btn',en2?'Scan QR: import an entry shared from another device':'Ler QR: importar uma entrada partilhada por outro dispositivo');
+  try{selLabel();}catch(e){}
+  setTxt('view-compact-txt',en2?'List':'Lista');setTxt('view-normal-txt',en2?'Squares':'Quadrados');
+  {const vv=document.getElementById('vault-view');if(vv)vv.setAttribute('aria-label',en2?'How to show the accounts':'Como mostrar as contas');}
   setTxt('tb-kit-txt',en2?'Digital Legacy':'Herança Digital');
   const scb=document.getElementById('search-clear');if(scb)scb.title=en2?'Clear':'Limpar';
   setTxt('tb-backup-txt',en2?'Download backup':'Descarregar cópia');
@@ -2473,7 +2504,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','🎓 Ajuda','🎓 Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#lk-start-hint','text','Já tens cofre? É a palavra-passe dele. Vais criar um? Escolhe uma nova, com pelo menos 12 caracteres.','Already have a vault? It’s its password. Creating one? Choose a new one, at least 12 characters.'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','🎓 Ajuda','🎓 Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -2494,8 +2525,6 @@ function applyLangStatic(){
   s('l-sub','sub');
   renderSub2();
   const b2fa=document.getElementById('l-badge-2fa');if(b2fa)b2fa.textContent=currentLang==='en'?'Built-in 2FA':'2FA Integrado';
-  const osub=document.getElementById('l-btn-open-sub');if(osub)osub.textContent=currentLang==='en'?'I already have a .vault file':'Já tenho um ficheiro .vault';
-  const nsub=document.getElementById('l-btn-new-sub');if(nsub)nsub.textContent=currentLang==='en'?'Start fresh — free and offline':'Começar do zero — grátis e offline';
   const pit=document.getElementById('pwa-install-txt');if(pit)pit.textContent=currentLang==='en'?'Install as app':'Instalar como app';
   const lct=document.getElementById('l-continue-title');if(lct)lct.textContent=currentLang==='en'?'Continue':'Continuar';
   const ldt=document.getElementById('l-demo-txt');if(ldt)ldt.textContent=currentLang==='en'?'Try it with sample data':'Experimentar com dados de exemplo';
@@ -2519,8 +2548,6 @@ function applyLangStatic(){
   }
   h('l-first-use','firstUseInfo');
   // New login flow labels
-  const btnOpenTxt=document.getElementById('l-btn-open-txt');if(btnOpenTxt)btnOpenTxt.textContent=currentLang==='en'?'Load vault':'Carregar cofre';
-  const btnNewTxt=document.getElementById('l-btn-new-txt');if(btnNewTxt)btnNewTxt.textContent=currentLang==='en'?'Create vault':'Criar cofre';
   const openTitle=document.getElementById('l-open-title');if(openTitle)openTitle.textContent=currentLang==='en'?'Open Existing Vault':'Abrir Cofre Existente';
   const fileHint=document.getElementById('l-file-hint');if(fileHint)fileHint.textContent=currentLang==='en'?'Click to select your .vault file':'Clica para selecionar o ficheiro .vault';
   const fileHint2=document.getElementById('l-file-hint2');if(fileHint2)fileHint2.textContent=currentLang==='en'?'or drag here':'ou arrasta para aqui';
@@ -3177,12 +3204,17 @@ function selectCat(cat){currentCat=cat;currentTag='';document.getElementById('co
 function selectTag(tag){currentTag=tag;currentCat='all';document.getElementById('content-title').textContent=tag||t('allEntries');renderSidebar();renderCards();}
 
 // ══ VIEW TOGGLE ══
+// «Lista» (compact) ou «Quadrados» (normal); fica lembrado neste dispositivo. Sem escolha: lista na disposição Nova,
+// cartões na Anterior. v13.23: na Nova os botões não mudavam nada
+function vaultView(){let v='';try{v=localStorage.getItem('av_vault_view')||'';}catch(e){}return v==='normal'||v==='compact'?v:(typeof avnOn==='function'&&avnOn()?'compact':'normal');}
 function setView(view){
-  currentView=view;
-  const grid=document.getElementById('cards-grid');
-  grid.classList.toggle('compact',view==='compact');
-  document.getElementById('view-normal').classList.toggle('active',view==='normal');
-  document.getElementById('view-compact').classList.toggle('active',view==='compact');
+  try{localStorage.setItem('av_vault_view',view);}catch(e){}
+  applyVaultView();
+}
+function applyVaultView(){
+  const v=vaultView(),grid=document.getElementById('cards-grid');if(!grid)return;
+  grid.classList.toggle('compact',v==='compact');grid.classList.toggle('sq',v==='normal');
+  ['normal','compact'].forEach(k=>{const b=document.getElementById('view-'+k);if(b){b.classList.toggle('active',v===k);b.setAttribute('aria-pressed',String(v===k));}});
 }
 
 // ══ CARDS (DRAG & DROP) ══
@@ -3212,7 +3244,7 @@ function renderCardsCore(){
     return(a.order||0)-(b.order||0);
   });
   const grid=document.getElementById('cards-grid');
-  grid.classList.toggle('compact',currentView==='compact');
+  applyVaultView();
   const enV=currentLang==='en';
   const activeAll=vault.filter(e=>!e.archived);
   const vSubFolders=vFilterActive?[]:vaultFolders.filter(f=>(f.parentId||null)===(currentVaultFolderId||null)).sort((a,b)=>a.name.localeCompare(b.name));
@@ -4947,10 +4979,19 @@ function dCfg(k,v){
 function driveOn(){return dCfg('on')==='1'&&!!dCfg('cid');}
 
 // ── cópia local (dentro da app, sempre atualizada) ──
+let _avLocalJson='',_avLocalCnt=-1;   // última versão gravada nesta sessão e quantos itens tem
 async function localVaultSave(json,pending){
+  if(json!==_avLocalJson){_avLocalJson=json;_avLocalCnt=masterKey?syncCount(vaultPayload()):-1;}
   try{await idbSet('av_local',{json,at:Date.now(),pending:!!pending});}catch(e){}
   try{avBkPend(driveOn()&&!!pending);}catch(e){}   // v13.17: desde quando há alterações por enviar ao Drive
   try{await localVaultLink(json);}catch(e){}
+}
+/* v13.23: o Drive confirmou esta versão. Só deixa de estar «por enviar» se entretanto não se gravou outra: antes, um
+   envio lento que acabava depois de uma gravação nova punha a versão antiga por cima dela. */
+async function localVaultSent(json){
+  const l=await localVaultGet();
+  if((_avLocalJson&&_avLocalJson!==json)||(l&&l.json&&l.json!==json))return false;
+  await localVaultSave(json,false);return true;
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
 function vaultSaltOf(json){try{const c=JSON.parse(json);return c&&c.salt?String(c.salt):'';}catch(e){return '';}}
@@ -4979,6 +5020,7 @@ async function driveOlderOk(remoteAt,baseAt){
 }
 // cofre aberto pelo ficheiro: se a cópia interna é do mesmo cofre, fica associada (nunca a substitui — pode ser mais recente)
 async function vaultLinkOpenedFile(text){
+  if(!FSA_OK){const l=await localVaultGet();if(!l||!l.json)await localVaultSave(text,!driveOn());return;}   // passa a ser o cofre deste dispositivo
   if(typeof vaultFileHandle==='undefined'||!vaultFileHandle)return;
   const loc=await localVaultGet();
   if(!loc||!loc.json){await localVaultSave(text,false);return;}
@@ -5079,13 +5121,14 @@ async function driveUpload(json,interactive){
 // O cofre pode ser bloqueado enquanto uma sincronização espera pela rede ou pela derivação da chave: ao voltar, se
 // a sessão já não é a mesma, desiste (antes voltava a pôr a chave e o cofre em memória por trás do ecrã de bloqueio).
 function avSameSession(k0){if(!k0||masterKey!==k0)throw new Error('locked');}
-async function applyContainerText(text){
+async function applyContainerText(text,seq){   // seq: desiste (null) se alguma coisa mudou no cofre desde esse momento
   const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const container=JSON.parse(text);
   const salt=new Uint8Array(container.salt),iter=containerIter(container);
   const key=await deriveKey(pw,salt,iter);
   const data=await decrypt(key,container.payload);
   avSameSession(k0);
+  if(seq!=null&&avSeq!==seq)return null;
   driveVaultSalt(String(container.salt));
   const changed=key!==masterKey;
   window._salt=salt;window._iter=iter;masterKey=key;
@@ -5116,29 +5159,38 @@ function syncErrMsg(e){
   if(m==='other-vault')return en?'Not sent to Drive: Drive is linked to another vault on this device.':'Não foi para o Drive: o Drive deste dispositivo está ligado a outro cofre.';
   return '';
 }
+// 'ok' · 'merged' (juntou alterações de outro dispositivo) · 'pend' (fica por enviar) · 'msg' (fica por enviar, já explicado)
+let _avUpN=0;
 async function driveAfterSave(json){
-  if(!driveOn())return;
+  if(!driveOn())return '';
+  _avUpN++;
   try{
     driveBusy=true;renderDriveChip();
-    await driveSafeUpload(json,false);
+    const j=await driveSafeUpload(json,false);
     driveBusy=false;renderDriveChip('ok');
+    return j&&j.avMerged?'merged':'ok';
   }catch(e){
     driveBusy=false;
-    try{await localVaultSave(pendingVaultText||json,true);}catch(_){}
+    // fica por enviar, sem mexer no conteúdo: entretanto pode já lá estar uma versão mais recente
+    try{const l=await localVaultGet();if(!l||!l.json)await localVaultSave(json,true);else if(!l.pending)await localVaultSave(l.json,true);}catch(_){}
     renderDriveChip('pend');
     const msg=syncErrMsg(e);if(msg)toast(msg);
-  }
+    return msg?'msg':'pend';
+  }finally{_avUpN--;}
 }
 /* v13.15: os envios para o Drive fazem fila (um de cada vez) e, antes de cada um, usa-se a cópia local mais recente;
    isto vivia num embrulho em 16c. driveUploadNow é o envio em si. */
 let _avDQ=Promise.resolve();
 function driveSafeUpload(json,interactive){
   const run=async()=>{let j=json;
-    try{const l=await localVaultGet();if(l&&l.json&&l.json!==j){if(!l.pending&&typeof l.at==='number')return null;/* já enviada uma mais recente */ j=l.json;}}catch(e){}
+    try{const l=await localVaultGet();if(l&&l.json){if(!l.pending&&typeof l.at==='number')return null;/* já enviada (esta ou uma mais recente) */ j=l.json;}}catch(e){}
     return driveUploadNow(j,interactive);};
   const p=_avDQ.then(run,run);_avDQ=p.catch(()=>{});return p;
 }
 async function driveUploadNow(json,interactive){
+  // com o cofre já bloqueado ainda se envia o que ficou gravado (está encriptado e sabe-se quantos itens tem); só fica
+  // por enviar se for preciso juntar versões ou perguntar alguma coisa
+  if(!masterKey&&(json!==_avLocalJson||_avLocalCnt<0))throw new Error('locked');
   if(driveOtherVault())throw new Error('other-vault');
   const m=await driveMeta(interactive);
   if(!m)throw new Error('meta');
@@ -5147,25 +5199,34 @@ async function driveUploadNow(json,interactive){
     try{const res=await driveMergeRemote(m,interactive);json=res.json;rep=res.rep;}
     catch(e){if(e&&e.message==='rollback-keep')rep=null;else throw e;}   // a versão deste dispositivo substitui a antiga
   }
-  if(!(await syncGuard()))throw new Error('guard');
+  const cnt=json===_avLocalJson&&_avLocalCnt>=0?_avLocalCnt:syncCount(vaultPayload());
+  if(!(await syncGuard(cnt)))throw new Error('guard');
   try{await driveSnapshot(m,interactive,!!(rep&&rep.conflicts.length));}catch(e){}
+  // se a app fechar antes da resposta, na próxima vez reconhece-se o que lá ficou como sendo daqui
+  try{dCfg('sent',await avSha256(json));}catch(e){}
   const j=await driveUpload(json,interactive);
-  await localVaultSave(json,false);
-  try{avBkClean();}catch(e){}   // v13.17: cópia fora do dispositivo feita
-  dCfg('cnt',String(syncCount(vaultPayload())));
-  if(rep)syncReport(rep);
+  if(await localVaultSent(json))try{avBkClean();}catch(e){}   // v13.17: cópia fora do dispositivo feita
+  dCfg('cnt',String(cnt));
+  if(rep){syncReport(rep);j.avMerged=true;}
   return j;
 }
 async function driveMergeRemote(m,interactive){
   const k0=masterKey,pw=masterPwRaw;avSameSession(k0);
   const rtxt=await driveDownload(interactive);
   let R;try{R=await syncDecrypt(rtxt,pw);}catch(e){throw new Error('remote-pw');}
-  let B=null;try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,pw);}catch(e){B=null;}
+  // o que está no Drive é o último envio deste dispositivo (a app fechou antes de receber a resposta): não há nada de
+  // outro lado para juntar — sem isto, o que se mudou depois aparecia como «editado nos dois dispositivos»
+  let own=false;try{own=!!dCfg('sent')&&dCfg('sent')===await avSha256(rtxt);}catch(e){}
+  let B=null;if(own)B=R;else try{const bt=await idbGet('av_base');if(bt)B=await syncDecrypt(bt,pw);}catch(e){B=null;}
   avSameSession(k0);
-  if(B&&!driveOlderOk(R.savedAt,B.savedAt))throw new Error('rollback-keep');
+  if(B&&!await driveOlderOk(R.savedAt,B.savedAt))throw new Error('rollback-keep');
   if(totpUnlocked&&(!totpEnc||syncStable(totp)!==totpSig)){try{totpEnc=await encryptTotpArray();}catch(e){}}
-  const L=vaultPayload();
-  const {data,rep}=syncMerge(B,L,R);
+  try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
+  // o que mudar no cofre enquanto se juntam as duas versões também conta: nesse caso junta-se outra vez
+  let L,data,rep,seq;
+  do{
+  avSameSession(k0);
+  seq=avSeq;L=vaultPayload();({data,rep}=syncMerge(B,L,R));
   if(totpUnlocked&&totpKey&&L.totpRecWrap&&syncEq(L.totpRecWrap,R.totpRecWrap)&&R.totpEnc&&!syncEq(L.totpEnc,R.totpEnc)){
     try{
       const rt=await decryptTotpArray(totpKey,R.totpEnc);
@@ -5178,7 +5239,7 @@ async function driveMergeRemote(m,interactive){
       rep.totpMerged=true;
     }catch(e){}
   }
-  try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
+  }while(avSeq!==seq);
   const totpChanged=!rep.totpMerged&&(!syncEq(data.totpEnc,L.totpEnc)||!syncEq(data.totp,L.totp));
   const keepTotp=rep.totpMerged?{t:totp,k:totpKey,u:totpUnlocked,s:totpSig}:null;
   avSameSession(k0);
@@ -5192,7 +5253,7 @@ async function driveMergeRemote(m,interactive){
   await localVaultSave(json,true);
   try{await syncWriteLocalFile(json);}catch(e){}
   if(typeof renderAll==='function')renderAll();
-  return {json,rep};
+  return {json,rep:own?null:rep};   // era um envio daqui: não há alterações de outro dispositivo para anunciar
 }
 async function syncWriteLocalFile(json){
   if(!vaultFileHandle)return;
@@ -5200,13 +5261,14 @@ async function syncWriteLocalFile(json){
   if(perm!=='granted')return;
   const w=await vaultFileHandle.createWritable();await w.write(json);await w.close();
 }
-async function driveApplyRemote(m,interactive){   // false: não carregou (versão antiga recusada)
+async function driveApplyRemote(m,interactive){   // false: não carregou (versão antiga recusada, ou o cofre mudou entretanto)
+  const seq=avSeq;
   const txt=await driveDownload(interactive);
   try{
     const bt=await idbGet('av_base');
     if(bt){
       const[R,B]=await Promise.all([syncDecrypt(txt,masterPwRaw),syncDecrypt(bt,masterPwRaw)]);
-      if(!driveOlderOk(R.savedAt,B.savedAt)){
+      if(!await driveOlderOk(R.savedAt,B.savedAt)){
         // fica a versão deste dispositivo: a próxima gravação volta a pô-la no Drive (sem juntar com a antiga)
         if(m.version!=null)dCfg('ver',String(m.version));
         markUnsaved();
@@ -5215,7 +5277,8 @@ async function driveApplyRemote(m,interactive){   // false: não carregou (vers�
     }
   }catch(e){}
   try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
-  await applyContainerText(txt);
+  // uma conta guardada ou editada enquanto se descarregava não se perde: a próxima gravação junta as duas versões
+  if(await applyContainerText(txt,seq)===null){driveHoldForUnsaved();return false;}
   await syncBaseSave(txt);
   dCfg('mtime',m.modifiedTime);if(m.version!=null)dCfg('ver',String(m.version));
   dCfg('cnt',String(syncCount(vaultPayload())));
@@ -5367,9 +5430,10 @@ function syncMerge(B,L,R){
 async function syncDecrypt(text,pw){const c=JSON.parse(text);const key=await deriveKey(pw,new Uint8Array(c.salt),containerIter(c));return await decrypt(key,c.payload);}
 async function syncBaseSave(json){try{await idbSet('av_base',json);}catch(e){}}
 function syncCount(d){if(!d)return 0;return ['vault','notes','documents','bankCards','storeCards','assets','subscriptions','wifiNets','personalInfo'].reduce((s,k)=>s+(Array.isArray(d[k])?d[k].length:0),0);}
-async function syncGuard(){
-  const prev=+dCfg('cnt')||0,now=syncCount(vaultPayload());
+async function syncGuard(now){
+  const prev=+dCfg('cnt')||0;
   if(prev<10||now>=prev*.5)return true;
+  if(!masterKey)throw new Error('locked');
   const en=currentLang==='en';
   const ok=await avConfirm(en?`This save removes many items at once (${prev} → ${now}).\n\nSend it to Drive anyway? (If you cancel, Drive keeps the previous version.)`:`Esta gravação elimina muitos itens de uma vez (${prev} → ${now}).\n\nEnviar mesmo assim para o Drive? (Se cancelares, o Drive fica com a versão anterior.)`);
   if(ok)dCfg('cnt',String(now));
@@ -5633,7 +5697,7 @@ async function driveLinkKeepLocal(fid){
   closeDriveLinkPicker();
   if(!await avConfirm(en?'Link to this file WITHOUT loading it — what you have on screen now stays, and will overwrite it on your next save. Continue?':'Ligar a este ficheiro SEM o carregar — o que tens agora no ecrã mantém-se, e vai substituir o conteúdo dele na próxima vez que gravares. Continuar?'))return;
   dCfg('fid',fid);dCfg('on','1');dCfg('mtime',null);driveVaultSalt(curVaultSalt());   // este cofre passa a ser o do Drive
-  toast(en?'Linked. Save now (💾) to upload your current data.':'Ligado. Grava agora (💾) para enviar os teus dados atuais.');
+  toast(en?'Linked. Save now to upload your current data.':'Ligado. Grava agora para enviar os teus dados atuais.');
   renderDriveSettings();renderDriveChip('pend');
 }
 async function driveFirstUpload(){
@@ -5737,18 +5801,22 @@ async function saveFileRun(opts){
   lastSavedAt=Date.now();
   let snapAt=0;try{snapAt=+localStorage.getItem('av_snap_at')||0;}catch(e){}
   if(!auto||Date.now()-snapAt>10*60e3){pushSnapshot(container);try{localStorage.setItem('av_snap_at',String(Date.now()));}catch(e){}}
-  try{await localVaultSave(json,!driveOn());}catch(e){}
-  if(!auto){try{driveAfterSave(json);}catch(e){}avLastDriveUp=Date.now();}
+  try{await localVaultSave(json,true);}catch(e){}   // «por enviar» até o Drive confirmar, mesmo que a app feche a meio do envio
+  const upNow=()=>{avLastDriveUp=Date.now();return driveAfterSave(json).catch(()=>'pend');};
+  const up=!auto&&driveOn()?upNow():null;
   if(auto){ // gravação automática: nunca abre janelas nem descarrega ficheiros
     let wrote=false,synced=false;
     if(vaultFileHandle){try{if((await vaultFileHandle.queryPermission({mode:'readwrite'}))==='granted'){const w=await vaultFileHandle.createWritable();await w.write(json);await w.close();wrote=true;}}catch(e){}}
     else if(!FSA_OK){try{const l=await localVaultGet();wrote=!!l&&l.json===json;}catch(e){}if(wrote){avDevPersist();avMarkChange();}}
+    // gravado neste dispositivo: fica já dado como gravado e o envio para o Drive segue à parte. Antes esperava-se por
+    // ele: com a rede lenta, a gravação seguinte ficava à espera e perdia-se se a app fechasse entretanto
+    if(wrote)markSavedAt(seq);
     if(driveOn()){
       const since=Date.now()-avLastDriveUp;
-      if(wrote&&since<30000){try{await localVaultSave(json,true);}catch(e){}avDriveFlushLater(30000-since);}
-      else{try{await driveAfterSave(json);}catch(e){}try{const loc=await localVaultGet();synced=!(loc&&loc.pending);}catch(e){}avLastDriveUp=Date.now();}
+      if(wrote&&since<30000)avDriveFlushLater(30000-since);
+      else if(wrote)upNow();
+      else{await upNow();try{const loc=await localVaultGet();synced=!(loc&&loc.pending);}catch(e){}if(synced)markSavedAt(seq);}
     }
-    if(wrote||synced)markSavedAt(seq);
     return {wrote,synced};
   }
   // Sem handle mas com API: escolher onde guardar (uma vez)
@@ -5780,7 +5848,16 @@ async function saveFileRun(opts){
   }
   if(!FSA_OK){ // browser sem acesso direto a ficheiros → o cofre vive (encriptado) no armazenamento da app neste dispositivo
     let ok=false;try{const l=await localVaultGet();ok=!!l&&l.json===json;}catch(e){}
-    if(ok){avDevPersist();avMarkChange();markSavedAt(seq);toast(currentLang==='en'?'💾 Saved on this device ✓':'💾 Guardado neste dispositivo ✓');setTimeout(()=>{try{avAutoBackupMaybe();}catch(e){}},600);return;}
+    if(ok){
+      avDevPersist();avMarkChange();markSavedAt(seq);
+      const en=currentLang==='en';
+      toast(up?(en?'Saved on this device · sending to Drive…':'Guardado neste dispositivo · a enviar para o Drive…'):(en?'Saved on this device ✓':'Guardado neste dispositivo ✓'));
+      if(up)up.then(r=>{
+        if(r==='ok')toast(en?'Saved on this device and on Drive ✓':'Guardado neste dispositivo e no Drive ✓');
+        else if(r==='pend')toast(en?'Saved on this device. Drive didn’t answer — I’ll send it later.':'Guardado neste dispositivo. O Drive não respondeu — envio mais tarde.');
+      });
+      setTimeout(()=>{try{avAutoBackupMaybe();}catch(e){}},600);return;
+    }
   }
   downloadVault(container,'ciphervault.vault');
   setTimeout(()=>downloadVault(container,`ciphervault_backup_${dateStr}.vault`),400);
@@ -5791,7 +5868,7 @@ async function saveFileRun(opts){
       :'⚠️ Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));
 }
-window.addEventListener('beforeunload',e=>{if(hasUnsaved&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});
+window.addEventListener('beforeunload',e=>{if((hasUnsaved||_avUpN)&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});
 // Descarrega e liberta o URL (antes nunca era revogado: cada gravação/exportação deixava uma cópia do ficheiro presa em memória)
 function downloadBlob(blob,filename){
   const url=URL.createObjectURL(blob);
@@ -8258,8 +8335,8 @@ function togglePrivacy(){
   try{localStorage.setItem('cv_privacy',privacyOn?'1':'0');}catch(e){}
   applyPrivacy();
   const touch=window.matchMedia&&matchMedia('(hover:none)').matches;
-  toast(privacyOn?(currentLang==='en'?(touch?'🙈 Values hidden — touch and hold to reveal':'🙈 Values hidden — hover to reveal'):(touch?'🙈 Valores ocultos — toca e mantém para revelar':'🙈 Valores ocultos — passa o rato para revelar'))
-                 :(currentLang==='en'?'👁 Values visible':'👁 Valores visíveis'));
+  toast(privacyOn?(currentLang==='en'?(touch?'Values hidden — touch and hold to reveal':'Values hidden — hover to reveal'):(touch?'Valores ocultos — toca e mantém para revelar':'Valores ocultos — passa o rato para revelar'))
+                 :(currentLang==='en'?'Values visible':'Valores visíveis'));
 }
 
 // ══ BLOQUEAR AO MINIMIZAR ══
@@ -9599,7 +9676,11 @@ function exitPresentationMode(quiet){
   toast(currentLang==='en'?'Back to your real data ✓':'De volta aos teus dados reais ✓');
 }
 let _toastT=0;
-function toast(msg){const t2=document.getElementById('toast');t2.textContent=msg;t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),2500);}
+// v13.23: mensagens rápidas sem emojis à volta do texto (o ✓ fica)
+const AV_EMO='(?:(?![©®™✓✔])\\p{Extended_Pictographic}[\\uFE0F\\u200D\\u{1F3FB}-\\u{1F3FF}]*)';
+const AV_EMO_A=new RegExp('^\\s*(?:'+AV_EMO+'\\s*)+','u'),AV_EMO_Z=new RegExp('(?:\\s*'+AV_EMO+')+\\s*$','u');
+function avNoEmoji(s){s=String(s==null?'':s);const r=s.replace(AV_EMO_A,'').replace(AV_EMO_Z,'');return r||s;}
+function toast(msg){const t2=document.getElementById('toast');t2.textContent=avNoEmoji(msg);t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),2500);}
 
 /* v13.11 — ao abrir o cofre aparece no máximo UMA mensagem (antes: novidade do aspeto, aviso da Aurora e resumo
    da semana em 5 s). Os avisos de segurança passam sempre à frente (force); as outras ficam para a próxima vez. */
@@ -9697,7 +9778,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='n'){e.preventDefault();openModal();}
     if(e.key==='s'){e.preventDefault();saveFile();}
     if(e.key==='f'){e.preventDefault();const si=document.getElementById('search-input');if(si){si.focus();si.select();}}
-    if(e.key==='l'){e.preventDefault();lockApp();}
+    if(e.key==='l'){e.preventDefault();lockSafe();}
   }
 });
 
@@ -9876,24 +9957,23 @@ try{refreshContinueBtn();}catch(e){}
    O PIN desembrulha a chave guardada neste dispositivo e não precisa do ficheiro; o ficheiro só é
    lido no momento de entrar. O Chrome exige um toque para autorizar o acesso ao ficheiro, por isso
    essa autorização é pedida ao tocar no campo ou em «Entrar no Cofre» — nunca sozinha. */
+var lockHasMine=false;   // este dispositivo já tem um cofre
 let lockHeldPw=null,lockHeldQk=null,lockEnsureP=null;
 function lockOnPwStep(){const o=document.getElementById('login-state-open'),s=document.getElementById('open-step-pw');return !!(o&&s&&o.style.display!=='none'&&s.style.display!=='none');}
 function lockSubText(){
   const en=currentLang==='en',sub=document.getElementById('l-panel-sub');if(!sub)return;
   const newOn=document.getElementById('login-state-new')&&document.getElementById('login-state-new').style.display!=='none';
-  sub.textContent=lockOnPwStep()?(en?'Access your digital vault':'Acede ao teu cofre digital'):newOn?(en?'Create your vault':'Cria o teu cofre'):(en?'Choose how to begin':'Escolhe como queres começar');
+  sub.style.display=lockOnPwStep()?'none':'';   // com o cofre já escolhido, a joia e o botão chegam
+  sub.textContent=lockOnPwStep()?'':newOn?(en?'Create your vault':'Cria o teu cofre'):lockHasMine?(en?'Another vault':'Outro cofre'):(en?'Choose how to begin':'Escolhe como queres começar');
 }
 function lockLangExtras(){
   const en=currentLang==='en';
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('l-enter-txt',en?'Enter the Vault':'Entrar no Cofre');
-  s('l-back-mine',en?'← Back to my vault':'← Voltar ao meu cofre');
-  s('l-forget-mine',en?'Forget':'Esquecer');
+  s('l-forget-mine',en?'Forget my vault on this device':'Esquecer o meu cofre neste dispositivo');
   s('lock-encrypt-short',avSeal().short);
   s('l-master-label',en?'Master password':'Palavra-passe mestra');
-  s('lk-start-label',en?'Master password':'Palavra-passe mestra');
-  s('lk-start-msg',en?'Create a new vault or load one you already have.':'Cria um cofre novo ou carrega um que já tenhas.');
-  lockSwipeText();
+  lockStartLabels();lockSwipeText();
   if(lockOnPwStep()&&typeof applyUnlockMode==='function')try{applyUnlockMode(false);}catch(e){}
 }
 function lockShowPwStep(){return avHooked('lockShowPwStep',lockShowPwStepCore,this,arguments);}   // v13.15: extensível por avHook('lockShowPwStep',…)
@@ -9908,7 +9988,7 @@ function lockShowPwStepCore(){
 async function lockDirectInit(){
   if(pendingVaultFile||pendingVaultText||lockedOut)return false;
   if(!FSA_OK)return avDevInit();
-  let hd=null;try{hd=await idbGet('vaultHandle');}catch(e){}
+  const hd=await vaultHandleGet();
   if(!hd&&!pendingVaultFile&&!pendingVaultText&&localStorage.getItem('av_dev_mode')==='1')return avDevInit(true);
   if(!hd||pendingVaultFile||pendingVaultText)return false;
   vaultFileHandle=hd;lockSwipeNeed=true;lockSwipeRetry=false;lockShowPwStep();
@@ -9941,7 +10021,7 @@ function lockEnsureFile(){
   if(lockEnsureP)return lockEnsureP;
   lockEnsureP=(async()=>{
     const en=currentLang==='en';
-    let hd=vaultFileHandle;if(!hd){try{hd=await idbGet('vaultHandle');}catch(e){}}
+    const hd=vaultFileHandle||await vaultHandleGet();
     if(!hd){lockOtherVault();return false;}
     try{
       let perm=await hd.queryPermission({mode:'readwrite'});
@@ -9992,13 +10072,25 @@ async function lockEnter(){
 }
 async function lockMineLinks(){
   const box=document.getElementById('l-mine-links');if(!box)return;
-  let hd=null;if(FSA_OK){try{hd=await idbGet('vaultHandle');}catch(e){}}
+  const hd=await vaultHandleGet();
   let dev=false;if(!FSA_OK){try{const l=await localVaultGet();dev=!!(l&&l.json);}catch(e){}}
-  const has=!!(pendingVaultFile||pendingVaultText||hd||dev);
-  box.style.display=has?'flex':'none';
-  avDevHint(!FSA_OK&&!has);
-  const fg=document.getElementById('l-forget-mine'),sep=box.querySelector('.link-sep');
-  if(fg)fg.style.display=hd?'':'none';if(sep)sep.style.display=hd?'':'none';
+  lockHasMine=!!(pendingVaultFile||pendingVaultText||hd||dev);
+  box.style.display=hd?'flex':'none';
+  avDevHint(!FSA_OK&&!lockHasMine);
+  lockStartLabels();lockSubText();
+}
+/* v13.23: com um cofre já neste dispositivo, este ecrã é «Outro cofre»: o primeiro botão volta ao teu, e sai o que é
+   para quem começa (dados de exemplo, «Primeiro uso?»). A palavra-passe só se pede depois de escolher o que fazer. */
+function lockStartLabels(){
+  const en=currentLang==='en',m=lockHasMine,s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;},show=(id,on)=>{const e=document.getElementById(id);if(e)e.style.display=on?'':'none';};
+  s('lk-start-msg',m?(en?'Go back to yours, or choose another one.':'Volta ao teu, ou escolhe outro.'):(en?'Create a new vault or open one you already have.':'Cria um cofre novo ou abre um que já tenhas.'));
+  s('l-back-mine-txt',en?'Back to my vault':'Voltar ao meu cofre');s('l-back-mine-sub',en?'Still stored on this device':'Continua guardado neste dispositivo');
+  s('l-btn-open-txt',m?(en?'Open another vault':'Abrir outro cofre'):(en?'Load vault':'Carregar cofre'));s('l-btn-open-sub',en?'Choose a .vault file I already have':'Escolher um ficheiro .vault que já tenho');
+  s('l-btn-new-txt',en?'Create vault':'Criar cofre');s('l-btn-new-sub',en?'Start fresh — free and offline':'Começar do zero — grátis e offline');
+  show('l-back-mine',m);show('l-demo-btn',!m);show('l-first-use',!m);
+  // o que se espera primeiro vem em cima e a cheio: criar (primeira vez) ou voltar ao meu
+  const n=document.getElementById('l-btn-new'),o=document.getElementById('l-btn-open');
+  if(n&&o){n.classList.toggle('gold',!m);if(m)o.after(n);else n.after(o);}
 }
 function lockOtherVault(){
   document.getElementById('login-state-open').style.display='none';
@@ -10022,7 +10114,14 @@ async function lockForgetMine(){
 
 /* ══ ECRÃ DE ENTRADA v10.8 — cofre memorizado: «desliza para cima» → impressão digital (ou PIN, ou palavra-passe);
    primeira vez: palavra-passe mestra logo à vista + «Carregar cofre» / «Criar cofre» ══ */
-var lockSwipeNeed=false,lockTypedPw='',lockBioPrompting=false,lockSwipeRetry=false;
+var lockSwipeNeed=false,lockBioPrompting=false,lockSwipeRetry=false,lockMoreOn=false;
+// «Outras formas de entrar»: abre e fecha a lista (PIN, palavra-passe mestra, outro cofre)
+function lockMore(on){
+  lockMoreOn=typeof on==='boolean'?on:!lockMoreOn;
+  const b=document.getElementById('lk-more'),l=document.getElementById('lk-opts');if(!b||!l)return;
+  b.setAttribute('aria-expanded',String(lockMoreOn));l.hidden=!lockMoreOn;
+  if(lockMoreOn)try{l.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
+}
 // Pede a impressão digital já (tem de ser dentro do gesto: deslizar, tocar ou escolher o ficheiro); se não der, volta o «desliza»
 function lockBioStart(){
   lockBioPrompting=true;lockSwipeNeed=false;
@@ -10038,17 +10137,17 @@ function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const t=lockSwipeRetry?(touch?(en?'Swipe up to try again':'Desliza para cima para tentar outra vez'):(en?'Click or swipe up to try again':'Clica ou desliza para cima para tentar outra vez'))
     :touch?(en?'Swipe up to unlock':'Desliza para cima para desbloquear'):(en?'Click or swipe up to unlock':'Clica ou desliza para cima para desbloquear');
-  const tk=avSkin()==='classico'?t:lockSwipeRetry?(touch?(en?'Tap to try again':'Toca para tentar outra vez'):(en?'Click to try again':'Clica para tentar outra vez'))
-    :touch?(en?'Tap to unlock with your fingerprint':'Toca para entrar com a impressão digital'):(en?'Click to unlock with biometrics':'Clica para entrar com a biometria');
+  const tk=avSkin()==='classico'?t:lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
   const sw=document.getElementById('lk-swipe');if(sw)sw.setAttribute('aria-label',tk);
 }
 function lockSwipeApply(){
   const sw=document.getElementById('lk-swipe');if(!sw)return;
-  const on=lockSwipeNeed&&!lockedOut&&lockOnPwStep();
+  // enquanto o Android espera pelo dedo fica tudo como está: sem links nem caixas a aparecer por trás do pedido (v13.23)
+  const on=(lockSwipeNeed||(lockBioPrompting&&unlockMode==='bio'))&&!lockedOut&&lockOnPwStep();
   sw.style.display=on?'':'none';sw.classList.remove('gone');sw.style.removeProperty('--dy');
   ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on);});
-  const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-hide',on&&!lockSwipeRetry);   // depois de uma falha: «Usar PIN», «Recuperar acesso»…
+  const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-wait',lockBioPrompting);   // à espera do dedo: escondido, sem mexer no resto
   if(on)lockSwipeText();
 }
 function lockSwipeGo(){
@@ -10066,12 +10165,17 @@ function lockSwipeGo(){
 (function(){
   const sw=typeof document!=='undefined'&&document.getElementById('lk-swipe');if(!sw)return;
   let y0=null,dy=0;
+  // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»). Só no «click»: ao levantar o
+  // dedo o botão saía do sítio e o mesmo toque acertava no link que lá aparecia («Recuperar acesso», «Outro cofre»)
+  const tapOk=e=>e.pointerType==='mouse'||avSkin()!=='classico';
+  let swiped=0;   // com o rato, deslizar também acaba num «click»: conta uma vez só
+  sw.addEventListener('click',e=>{if(tapOk(e)&&Date.now()-swiped>500)lockSwipeGo();});
   const end=e=>{
     if(y0===null)return;
     const d=dy;y0=null;dy=0;sw.classList.remove('drag');
-    // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»)
-    if(d<-60||(e.type==='pointerup'&&(e.pointerType==='mouse'||avSkin()!=='classico')&&d>-6))return lockSwipeGo();
+    if(d<-60){swiped=Date.now();return lockSwipeGo();}
     sw.style.removeProperty('--dy');
+    if(tapOk(e)&&d>-6)return;   // é um toque: trata-o o «click», a seguir
     if(e.type==='pointerup'){sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
   };
   sw.addEventListener('pointerdown',e=>{if(!lockSwipeNeed)return;y0=e.clientY;dy=0;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId);}catch(_){}});
@@ -10079,34 +10183,17 @@ function lockSwipeGo(){
   sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',end);
   sw.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();lockSwipeGo();}});
 })();
-function lockStartPw(){const el=document.getElementById('start-pw');return el?el.value:'';}
-function lockStartOpen(){
-  lockTypedPw=lockStartPw();
-  const el=document.getElementById('start-pw');if(el)el.value='';
-  startOpenVault();
+// «voltar» do Android no ecrã de entrada: recua um passo, até ao meu cofre; só depois fecha a app
+function lockBack(){
+  const vis=id=>{const e=document.getElementById(id);return !!e&&e.style.display!=='none';};
+  if(lockBioPrompting)return false;
+  if(lockMoreOn){lockMore(false);return true;}
+  if(vis('login-state-new')||(vis('login-state-open')&&vis('open-step-file'))){backToInitial();return true;}
+  if(vis('login-state-initial')&&lockHasMine){lockBackToMine();return true;}
+  return false;
 }
-function lockStartNew(){
-  const pw=lockStartPw(),en=currentLang==='en';
-  if(!pw){setLockError(en?'Type the master password you want to use first.':'Escreve primeiro a palavra-passe mestra que queres usar.');const el=document.getElementById('start-pw');if(el)el.focus();return;}
-  {const e=avMasterPwProblem(pw);if(e){setLockError(e);return;}}   // v13.11: a mesma regra do passo seguinte (antes aceitava 4 e depois recusava)
-  document.getElementById('start-pw').value='';
-  startNewVault();
-  const p1=document.getElementById('new-pw1');p1.value=pw;
-  try{onNewPw1Input();}catch(e){}
-  setTimeout(()=>{const p2=document.getElementById('new-pw2');if(p2)p2.focus();},140);
-}
-function lockStartEnter(){
-  const en=currentLang==='en';
-  if(!lockStartPw()){const el=document.getElementById('start-pw');if(el)el.focus();return;}
-  setLockError(en?'Now choose: Load vault or Create vault.':'Agora escolhe: Carregar cofre ou Criar cofre.');
-}
-// Palavra-passe escrita no início + ficheiro escolhido → entra logo
-function lockUseTypedPw(){
-  const pw=lockTypedPw;lockTypedPw='';if(!pw)return;
-  _avUserMode='master';unlockMode='master';applyUnlockMode(false);
-  const mp=document.getElementById('master-pw');if(mp)mp.value=pw;
-  submitOpenVault();
-}
+function lockStartOpen(){startOpenVault();}
+function lockStartNew(){startNewVault();}
 
 /* ══ AURORA DO ECRÃ DE ENTRADA — fotografia (ampliada a 4K) com a aurora animada na placa gráfica (WebGL) ══
    As imagens nítidas vão embutidas neste ficheiro (funciona em qualquer sítio, até aberto do PC); a miniatura
@@ -10813,7 +10900,7 @@ function aurCoreCore(raw){
   if(c.has('D_THEME')||(c.has('APPLY')&&F.cands.some(e=>e.type==='theme')))return aurTheme(F);
   if(c.has('D_PRIV'))return aurPriv(F);
   if(c.has('D_LANG'))return aurLang(F);
-  if(c.has('LOCK')){aurSay(aurL('🔒 Cofre bloqueado.','🔒 Vault locked.'));if(typeof lockApp==='function'){aurClose();lockApp();}return true;}
+  if(c.has('LOCK')){aurSay(aurL('🔒 Cofre bloqueado.','🔒 Vault locked.'));if(typeof lockApp==='function'){aurClose();lockSafe();}return true;}
   if(c.has('SYNC')){if(typeof driveSyncNow==='function'){driveSyncNow();return aurSay(aurL('☁️ A sincronizar com o Google Drive…','☁️ Syncing with Google Drive…'));}return aurSay(aurL('A sincronização com o Drive não está disponível.','Drive sync isn’t available.'));}
   if(c.has('D_BACKUP')){if(typeof downloadBackupNow==='function'){downloadBackupNow();return aurSay(aurL('💾 Descarreguei uma cópia de segurança do cofre (encriptada).','💾 I downloaded an (encrypted) backup of your vault.'));}return aurSettings('dados');}
   if(c.has('EXPORT'))return aurExport(F);
@@ -11357,10 +11444,10 @@ function aurTheme(F){
 function aurPriv(F){
   if(typeof togglePrivacy!=='function')return aurSay(aurL('O modo de privacidade não está disponível.','Privacy mode isn’t available.'));
   const on=typeof privacyOn!=='undefined'?!!privacyOn:null;
-  if(F.c.has('ON')&&on===true)return aurSay(aurL('O modo de privacidade já está ativo 🙈','Privacy mode is already on 🙈'));
-  if(F.c.has('OFF')&&on===false)return aurSay(aurL('O modo de privacidade já está desligado 👁️','Privacy mode is already off 👁️'));
+  if(F.c.has('ON')&&on===true)return aurSay(aurL('O modo de privacidade já está ativo','Privacy mode is already on'));
+  if(F.c.has('OFF')&&on===false)return aurSay(aurL('O modo de privacidade já está desligado','Privacy mode is already off'));
   togglePrivacy();const now=typeof privacyOn!=='undefined'?!!privacyOn:!on;
-  return aurSay(now?aurL('🙈 Modo de privacidade ativado — os valores ficam ocultos.','🙈 Privacy mode on — values are hidden.'):aurL('👁️ Modo de privacidade desligado.','👁️ Privacy mode off.'));
+  return aurSay(now?aurL('Modo de privacidade ativado — os valores ficam ocultos.','Privacy mode on — values are hidden.'):aurL('Modo de privacidade desligado.','Privacy mode off.'));
 }
 function aurLang(F){
   if(typeof setLang!=='function')return aurSay(aurL('Não consigo mudar o idioma.','I can’t change the language.'));
@@ -12624,7 +12711,7 @@ async function avDevInit(migr){
   if(!loc||!loc.json||pendingVaultFile||pendingVaultText)return false;
   pendingVaultText=loc.json;lockSwipeNeed=true;lockSwipeRetry=false;lockShowPwStep();AV_MIGR=!!migr;
   if(!FSA_OK){try{localStorage.setItem('av_dev_mode','1');}catch(e){}}
-  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'📱 Copy on this device (most recent)':'📱 Cópia deste dispositivo (a mais recente)'):(currentLang==='en'?'📱 Vault stored on this device':'📱 Cofre guardado neste dispositivo');
+  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'📱 Copy on this device (most recent)':'📱 Cópia deste dispositivo (a mais recente)'):(driveOn()?(currentLang==='en'?'Vault on this device, synced with Drive':'Cofre neste dispositivo, sincronizado com o Drive'):(currentLang==='en'?'Vault stored on this device':'Cofre guardado neste dispositivo'));
   const fm=document.getElementById('l-file-meta');if(fm)fm.style.display='none';
   await refreshQuickUnlock(true);
   return true;
@@ -12855,7 +12942,7 @@ function avNudge(html,actions,ms){
   if(typeof AVT!=='undefined'&&AVT.on)return;
   let n=document.getElementById('av-nudge');if(!n){n=document.createElement('div');n.id='av-nudge';n.setAttribute('role','status');document.body.appendChild(n);}
   clearTimeout(n._t);
-  n.innerHTML='<span class="av-nudge-ic">✨</span><div class="av-nudge-tx">'+html+'</div>'+(actions||[]).map((a,i)=>'<button class="av-nudge-b'+(i===0?' go':'')+'" data-i="'+i+'">'+a.label+'</button>').join('')+'<button class="av-nudge-x" aria-label="'+(avEn()?'Close':'Fechar')+'">✕</button>';
+  n.innerHTML='<span class="av-nudge-ic">✨</span><div class="av-nudge-tx">'+avNoEmoji(html)+'</div>'+(actions||[]).map((a,i)=>'<button class="av-nudge-b'+(i===0?' go':'')+'" data-i="'+i+'">'+a.label+'</button>').join('')+'<button class="av-nudge-x" aria-label="'+(avEn()?'Close':'Fechar')+'">✕</button>';
   n.querySelectorAll('.av-nudge-b').forEach(b=>b.onclick=()=>{avNudgeClose();try{actions[+b.dataset.i].fn();}catch(e){}});
   n.querySelector('.av-nudge-x').onclick=avNudgeClose;
   n._closed=false;requestAnimationFrame(()=>{if(!n._closed)n.classList.add('show');});n._t=setTimeout(avNudgeClose,ms||12000);
@@ -13163,10 +13250,17 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'
   try{if(navigator.share){const sh=navigator.share.bind(navigator);navigator.share=function(){avMarkExternal();return sh.apply(null,arguments);};}}catch(e){}
   ['showOpenFilePicker','showSaveFilePicker'].forEach(k=>{try{if(window[k]){const f=window[k].bind(window);window[k]=function(){avMarkExternal();return f.apply(null,arguments);};}}catch(e){}});
 })();
+/* v13.23: bloquear à mão (cadeado, Ctrl+L, Aurora, definições rápidas) ou por inatividade grava primeiro. Antes, o que
+   se guardava mesmo antes de bloquear perdia-se: a gravação automática só corre uns segundos depois. */
+async function lockSafe(){
+  if(!masterKey&&!presentationMode)return;
+  if(masterKey&&hasUnsaved&&!presentationMode)try{await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+  if(masterKey||presentationMode)lockApp();
+}
 async function avBgLockNow(){
   if(typeof masterKey==='undefined'||!masterKey)return;
   if(presentationMode){try{exitPresentationMode(true);}catch(e){}}   // demonstração por cima do cofre verdadeiro: bloqueia-o
-  try{if(_avFlushP)await Promise.race([_avFlushP,new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+  try{if(_avFlushP||_avUpN)await Promise.race([Promise.resolve(_avFlushP).then(()=>_avDQ),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // e o envio para o Drive, se estiver a meio
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro…
   try{avCardHideAll(true);}catch(e){}
   if(masterKey)lockApp();                                                                                       // …bloqueia depois
@@ -13497,7 +13591,7 @@ async function avUpdApply(){
   if(avIsApp())return avAppUpdInstall();
   toast(avEn()?'Updating…':'A atualizar…');
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro
-  try{avFlushNow();}catch(e){}
+  try{avFlushNow();if(driveOn())await Promise.race([new Promise(r=>setTimeout(r,60)).then(()=>_avDQ),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // e acaba o envio para o Drive
   try{sessionStorage.setItem('av_upd_to',AV_UPD.ver);}catch(e){}
   setTimeout(()=>location.reload(),350);
 }
@@ -15792,7 +15886,7 @@ function skSealTap(){
     const el=document.getElementById(unlockMode==='pin'?'pin-input':'master-pw');if(el)el.focus();return;
   }
   const nw=document.getElementById('login-state-new');
-  const el=document.getElementById(nw&&nw.style.display!=='none'?'new-pw1':'start-pw');if(el)el.focus();
+  if(nw&&nw.style.display!=='none')document.getElementById('new-pw1').focus();
 }
 // Reage ao que se escreve (só o número de caracteres — nunca o conteúdo)
 function skTypeFx(){
@@ -15810,7 +15904,7 @@ function skTypeFx(){
 }
 document.addEventListener('input',e=>{
   const id=e.target&&e.target.id;
-  if(!skNew()||!['start-pw','master-pw','pin-input','new-pw1'].includes(id))return;
+  if(!skNew()||!['master-pw','pin-input','new-pw1'].includes(id))return;
   skTyped=Math.min(40,(e.target.value||'').length);skTypeFx();
 },true);
 // Lanterna: a luz segue o dedo / o rato (no máximo 1× por fotograma)
@@ -16785,6 +16879,8 @@ async function avAfApplySaved(s){
   if(link)avNative('afLink',{key:link,id:e.id}).catch(()=>{});
   return{kind:'added',e};
 }
+// grava-se junto com a própria conta, no mesmo cofre (as últimas 40; são só nomes de ficheiros: hora e número ao acaso)
+function avAfMarkDone(name){payloadExtras.afDone=(Array.isArray(payloadExtras.afDone)?payloadExtras.afDone:[]).filter(n=>n!==name).concat(name).slice(-40);}
 async function avAfInboxImport(){
   if(!avIsApp()||typeof masterKey==='undefined'||!masterKey||presentationMode||vaultReadOnly||AV_AF.importing)return;
   const key=await avAfInboxKey();if(!key)return;
@@ -16792,11 +16888,15 @@ async function avAfInboxImport(){
   try{
     let r;try{r=await avNative('afInboxTake');}catch(e){return;}
     const items=(r&&r.items)||[],done=[],added=[],updated=[],gen=[];
+    // o cofre sabe o que já importou: se a app fechou antes de o telemóvel apagar a cópia, não entra outra vez
+    const seen=new Set(Array.isArray(payloadExtras.afDone)?payloadExtras.afDone:[]);
     for(const it of items){
+      if(seen.has(it.name)){done.push(it.name);continue;}
       let s;try{s=await avAfInboxOpen(key,it.data);}catch(e){continue;}   // de outro cofre: fica à espera (apaga-se ao fim de 30 dias)
       if(s&&s.gen){gen.push({name:it.name,s});continue;}   // palavra-passe forte acabada de escolher: pergunta-se no fim
       done.push(it.name);
       const res=await avAfApplySaved(s);
+      if(res&&res.kind!=='same')avAfMarkDone(it.name);
       if(res&&res.kind==='added')added.push(res.e);else if(res&&res.kind==='updated')updated.push(res.e);
     }
     const ask=gen.filter(g=>!avAfHasPw(g.s.password)||!done.push(g.name));   // já está no cofre: não há nada a perguntar
@@ -16889,7 +16989,7 @@ async function avAfGenOne(it){
     return;
   }
   const e=vault.find(v=>v.id===to);if(!e)return;
-  avAfSetPw(e,s.password);
+  avAfSetPw(e,s.password);avAfMarkDone(it.name);
   AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(it.name);
   try{logActivity('edit',e.name,'🔐');}catch(x){}
   markUnsaved();renderAll();
@@ -17036,7 +17136,7 @@ function avAppGen(){
   // «voltar» do Android (MainActivity pergunta aqui antes de fechar a app)
   window.avNativeBack=function(){
     const sh=document.getElementById('av-sheet-ov');if(sh){sh.remove();return true;}
-    if(!avAppOpen()){const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}return false;}
+    if(!avAppOpen()){const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}return lockBack();}
     if(avBackHandle())return true;
     if(Date.now()-_avBackAt<2200){_avBackAt=0;return false;}
     _avBackAt=Date.now();toast(en()?'Press back again to exit':'Toca outra vez em «voltar» para sair');return true;
@@ -17130,6 +17230,8 @@ function avAppGen(){
   };
   let barT=0;const barSoon=()=>{clearTimeout(barT);barT=setTimeout(barStyle,120);};
   new MutationObserver(barSoon).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme','data-skin']});
+  // «Carregar cofre»: o Android não conhece a extensão .vault e a app fechava-se ao abrir a janela — mostra todos os ficheiros
+  const fi=document.getElementById('file-input');if(fi)fi.removeAttribute('accept');
   document.addEventListener('DOMContentLoaded',()=>{barStyle();try{new MutationObserver(barSoon).observe(document.body,{attributes:true,attributeFilter:['class','style']});}catch(e){}});
   if(document.body)barStyle();
 })();
@@ -17379,7 +17481,7 @@ function selPaint(){
   document.querySelectorAll('#cards-grid .entry-card').forEach(c=>{const on=AV_SEL.ids.has(selIdOf(c));c.classList.toggle('sel',on);if(AV_SEL.on)c.setAttribute('aria-selected',String(on));else c.removeAttribute('aria-selected');});
   const bar=document.getElementById('av-selbar');if(!bar)return;
   const en=currentLang==='en',n=AV_SEL.ids.size;
-  bar.querySelector('.selbar-n').textContent=n?(en?n+' selected':(n===1?'1 selecionada':n+' selecionadas')):(en?'Tap accounts to select':'Toca nas contas para selecionar');
+  bar.querySelector('.selbar-n').textContent=n?(en?n+' selected':(n===1?'1 selecionada':n+' selecionadas')):(en?'Tap the accounts you want to move, archive or delete':'Toca nas contas que queres mover, arquivar ou apagar');
   bar.querySelectorAll('[data-need]').forEach(b=>b.disabled=!n);
 }
 function selToggleMode(on){
@@ -17394,7 +17496,13 @@ function selToggleMode(on){
   }
   if(bar)bar.classList.toggle('show',AV_SEL.on);
   const b=document.getElementById('vault-select-btn');if(b){b.classList.toggle('on',AV_SEL.on);b.setAttribute('aria-pressed',String(AV_SEL.on));}
-  selPaint();
+  selLabel();selPaint();
+}
+function selLabel(){
+  const en=currentLang==='en',b=document.getElementById('vault-select-btn'),tx=document.getElementById('vault-select-txt');
+  if(tx)tx.textContent=AV_SEL.on?(en?'Cancel':'Cancelar'):(en?'Select':'Selecionar');
+  const v=AV_SEL.on?(en?'Cancel the selection':'Cancelar a seleção'):(en?'Select several accounts to move, archive or delete':'Selecionar várias contas para mover, arquivar ou apagar');
+  if(b){b.title=v;b.setAttribute('aria-label',v);}
 }
 function selChosen(){return vault.filter(v=>AV_SEL.ids.has(v.id));}
 function selDelete(){

@@ -1306,7 +1306,11 @@ function exitPresentationMode(quiet){
   toast(currentLang==='en'?'Back to your real data ✓':'De volta aos teus dados reais ✓');
 }
 let _toastT=0;
-function toast(msg){const t2=document.getElementById('toast');t2.textContent=msg;t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),2500);}
+// v13.23: mensagens rápidas sem emojis à volta do texto (o ✓ fica)
+const AV_EMO='(?:(?![©®™✓✔])\\p{Extended_Pictographic}[\\uFE0F\\u200D\\u{1F3FB}-\\u{1F3FF}]*)';
+const AV_EMO_A=new RegExp('^\\s*(?:'+AV_EMO+'\\s*)+','u'),AV_EMO_Z=new RegExp('(?:\\s*'+AV_EMO+')+\\s*$','u');
+function avNoEmoji(s){s=String(s==null?'':s);const r=s.replace(AV_EMO_A,'').replace(AV_EMO_Z,'');return r||s;}
+function toast(msg){const t2=document.getElementById('toast');t2.textContent=avNoEmoji(msg);t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),2500);}
 
 /* v13.11 — ao abrir o cofre aparece no máximo UMA mensagem (antes: novidade do aspeto, aviso da Aurora e resumo
    da semana em 5 s). Os avisos de segurança passam sempre à frente (force); as outras ficam para a próxima vez. */
@@ -1404,7 +1408,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='n'){e.preventDefault();openModal();}
     if(e.key==='s'){e.preventDefault();saveFile();}
     if(e.key==='f'){e.preventDefault();const si=document.getElementById('search-input');if(si){si.focus();si.select();}}
-    if(e.key==='l'){e.preventDefault();lockApp();}
+    if(e.key==='l'){e.preventDefault();lockSafe();}
   }
 });
 

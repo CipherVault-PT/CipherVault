@@ -25,7 +25,7 @@ test('biometria desbloqueia de imediato com a chave guardada', async ({ page, co
 
 // Cofre memorizado + impressão digital configurada: sem botão; deslizar para cima pede logo a impressão digital e entra
 for (const ok of [true, false]) {
-  test(`deslizar para cima pede logo a impressão digital (${ok ? 'aceite → entra' : 'recusada → volta o «desliza» com «Usar PIN»'})`, async ({ page, context, browserName }) => {
+  test(`deslizar para cima pede logo a impressão digital (${ok ? 'aceite → entra' : 'recusada → volta o botão, com o PIN nas outras formas de entrar'})`, async ({ page, context, browserName }) => {
     test.skip(browserName !== 'chromium', 'autenticador virtual só existe no Chromium');
     await page.addInitScript(() => { delete window.showOpenFilePicker; });
     const cdp = await context.newCDPSession(page);
@@ -55,6 +55,7 @@ for (const ok of [true, false]) {
       await expect(page.locator('#lk-swipe')).toBeVisible();
       await expect(page.locator('#lk-swipe-txt')).toContainText(/outra vez|again/);
       await expect(page.locator('#bio-btn')).toBeHidden();
+      await page.locator('#lk-more').click();
       await page.locator('#unlock-links [data-act="setUnlockMode"][data-arg="pin"]').click();
       await page.locator('#pin-input').pressSequentially('482915');
       await page.waitForFunction(() => !!masterKey);
