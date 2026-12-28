@@ -19,6 +19,12 @@ cofres verdadeiros: perder ou expor dados é o pior que pode acontecer, muito à
 - **Aspeto profissional:** botões com nome, nada sobreposto ou a desaparecer de repente, sem emojis nas mensagens da app, menos em vez de mais.
 - **Um problema raramente vem só:** aproveitar o **texto exato** da mensagem de erro (costuma apontar a causa) e ver também à volta.
 
+**Como avançar:**
+- Quando o dono corrigir alguma coisa, escrever **logo** a lição em `LICOES.md` ou `GOSTOS.md`, sem esperar pelo fim da versão.
+- Se uma correção falhar **duas vezes**, parar, procurar a causa de novo e só depois voltar a mexer.
+- Mostrar um plano curto e esperar pelo «sim» **só** nas coisas grandes ou difíceis de desfazer (extensão do Edge, passkeys, mudar a
+  encriptação). No resto, avançar.
+
 ## Regras que não se quebram
 1. **Repositório público.** Nunca escrever aqui (código, testes, notas, commits, PR) emails, contas ou serviços que o dono usa,
    segredos, nem falhas por corrigir. Nos testes, só nomes inventados.

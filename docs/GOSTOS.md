@@ -55,3 +55,4 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 3. Os textos novos estão em português de Portugal e em inglês.
 4. O que foi pedido está **todo** feito; se deixei algo de fora, digo qual e porquê.
 5. Sei dizer em duas frases o que muda para quem usa.
+6. O dono aprovaria isto?
