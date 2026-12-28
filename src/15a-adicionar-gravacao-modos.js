@@ -112,7 +112,8 @@ function avRenderSettingsCore(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-use-title',en?'🧭 Usage':'🧭 Utilização');
   s('s-autosave-lbl',en?'Autosave':'Gravação automática');
-  s('s-autosave-desc',en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.');
+  s('s-autosave-desc',FSA_OK?(en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.')
+    :(en?'Saves by itself after every change: inside the app and, if connected, to Google Drive.':'Grava sozinha depois de cada alteração: dentro da app e, se estiver ligado, no Google Drive.'));
   s('s-autosave-btn',autoSaveOn()?(en?'On':'Ligada'):(en?'Off':'Desligada'));
   s('s-mode-lbl',en?'App mode':'Modo da app');
   s('s-mode-desc',en?'Simple: just the essentials. Complete: every feature (assets, archive, reports…).':'Simples: só o essencial. Completo: todas as funções (bens, arquivo, relatórios…).');
@@ -133,7 +134,8 @@ function avRenderSettingsCore(){
   {const a=document.getElementById('s-auto-on'),b=document.getElementById('s-auto-off');if(a)a.classList.toggle('on',avThemeAuto());if(b)b.classList.toggle('on',!avThemeAuto());}
   const bkr=document.getElementById('s-bk-row');if(bkr){bkr.style.display=FSA_OK?'none':'';
     s('s-bk-lbl',en?'Automatic copy to Downloads':'Cópia automática para as Transferências');
-    s('s-bk-desc',en?'This browser keeps the vault inside the app. For safety, an encrypted copy is saved to Downloads — only when something changed. You can delete older copies; the newest is enough.':'Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências — só quando há alterações. Podes apagar as cópias antigas; basta a mais recente.');
+    s('s-bk-desc',avIsApp()?(en?'The vault lives inside the app. For safety, an encrypted copy is also saved to Downloads/Aurora Vault when something changed. With Google Drive connected this copy is not made: the vault is already there.':'O cofre vive dentro da app. Por segurança, é guardada também uma cópia encriptada em Transferências/Aurora Vault, quando há alterações. Com o Google Drive ligado, esta cópia não é feita: o cofre já está lá.')
+      :en?'This browser keeps the vault inside the app. For safety, an encrypted copy is saved to Downloads — only when something changed. You can delete older copies; the newest is enough.':'Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências — só quando há alterações. Podes apagar as cópias antigas; basta a mais recente.');
     s('s-bk-weekly',en?'Weekly':'Semanal');s('s-bk-daily',en?'Daily':'Diária');s('s-bk-off',en?'Off':'Desligada');
     ['weekly','daily','off'].forEach(k=>{const b=document.getElementById('s-bk-'+k);if(b)b.classList.toggle('on',avBackupFreq()===k);});}
   const a=document.getElementById('s-mode-simple'),b=document.getElementById('s-mode-full');

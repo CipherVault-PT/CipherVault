@@ -1938,7 +1938,8 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 .av-nudge-b{flex-shrink:0;padding:7px 12px;border-radius:10px;border:1px solid rgba(var(--accent-rgb),.55);background:none;color:var(--accent-ink);font:600 12px system-ui;cursor:pointer;white-space:nowrap}
 .av-nudge-b.go{background:linear-gradient(180deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.65));color:var(--on-gold);border-color:transparent}
 .av-nudge-x{flex-shrink:0;background:none;border:none;color:var(--text-muted);font-size:14px;cursor:pointer;padding:4px 6px}
-@media(max-width:768px){#av-nudge{bottom:calc(var(--sa-bottom) + 92px);flex-wrap:wrap;width:calc(100vw - 24px)}.av-nudge-tx{flex:1 1 70%}}
+/* telemóvel: acima do ＋ (e do botão da Aurora, no Clássico); «×» sempre no canto de cima; botões que não cabem passam para baixo */
+@media(max-width:768px){#av-nudge{bottom:calc(var(--sa-bottom) + 156px);flex-wrap:wrap;width:calc(100vw - 24px);padding-right:46px}.av-nudge-tx{flex:1 1 55%}}
 .av-cal-exp{margin-left:auto;padding:7px 12px;border-radius:10px;border:1px solid rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.1);color:var(--accent-ink);font:600 12px system-ui;cursor:pointer;white-space:nowrap}
 
 /* ══ v9.82 — cartões estilo Revolut: frente segura, confirmação, rotação 3D, verso com os dados ══ */
