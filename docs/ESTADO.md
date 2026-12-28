@@ -1,10 +1,14 @@
 # Ponto de situação
 
-**Última versão publicada: 13.24** (28 de dezembro de 2026). 453 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.25** (28 de dezembro de 2026). 459 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.25 (falta o dono confirmar no telemóvel)
+- «Testar a minha cópia» (Definições → Dados): escolhe-se um `.vault`, escreve-se a palavra-passe mestra e a app diz se abre, de quando é e
+  o que tem, ao lado do cofre de agora. Só lê. Por ver num telemóvel verdadeiro: escolher o ficheiro nas Transferências e no Google Drive.
 
 ## Novo na 13.24 (falta o dono confirmar no telemóvel)
 - Avisos no telemóvel: «×» no canto de cima, acima do botão «+» e legíveis no tema claro.
@@ -39,13 +43,11 @@ Nada em aberto.
 - Sem emojis nas mensagens rápidas.
 
 ## Ideias por fazer (por ordem; nenhuma aprovada)
-1. **«Testar a minha cópia»** — escolher um `.vault`, escrever a palavra-passe mestra e confirmar que abre e o que tem, sem tocar no
-   cofre. Pequena e sem risco. Primeira, porque sem servidor é a cópia que salva o cofre.
-2. **Verificar fugas uma vez por mês**, opcional, com aviso no Início. O botão manual já existe (`checkBreaches`).
-3. **Botão «Mudar no site»** nas palavras-passe fracas, repetidas ou expostas. A app não pode perguntar ao site qual é a página: precisa de uma lista incluída.
-4. **Extensão para o Edge** — a maior falha no PC. Grande; fica em contacto com todas as páginas, por isso leva auditoria própria.
-5. **Passkeys** no Android (14 ou mais recente). Só depois da ideia 1: perder o cofre passa a ser perder as passkeys.
-6. **Argon2id** em vez de PBKDF2. Sem pressa se a palavra-passe mestra for forte. As versões antigas deixariam de abrir o cofre:
+1. **Verificar fugas uma vez por mês**, opcional, com aviso no Início. O botão manual já existe (`checkBreaches`).
+2. **Botão «Mudar no site»** nas palavras-passe fracas, repetidas ou expostas. A app não pode perguntar ao site qual é a página: precisa de uma lista incluída.
+3. **Extensão para o Edge** — a maior falha no PC. Grande; fica em contacto com todas as páginas, por isso leva auditoria própria.
+4. **Passkeys** no Android (14 ou mais recente). Só com cópias testadas («Testar a minha cópia», 13.25): perder o cofre passa a ser perder as passkeys.
+5. **Argon2id** em vez de PBKDF2. Sem pressa se a palavra-passe mestra for forte. As versões antigas deixariam de abrir o cofre:
    atualizar primeiro todos os aparelhos.
 
 ## Revisões já feitas
