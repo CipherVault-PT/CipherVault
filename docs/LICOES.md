@@ -47,4 +47,4 @@
 
 ## Trabalhar com o dono
 - Conversas muito compridas ficam caras e perdem pormenores. **Uma conversa por tema ou versão**, com estas notas como memória.
-- Prometer só o que foi confirmado no código: já se propôs uma coisa que a app não consegue fazer sozinha (ideia 3 em `ESTADO.md`).
+- Prometer só o que foi confirmado no código: já se propôs uma coisa que a app não consegue fazer sozinha («Mudar no site», em `ESTADO.md`).

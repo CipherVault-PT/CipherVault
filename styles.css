@@ -998,6 +998,23 @@ body.bg-blur #app,body.bg-blur .modal-overlay{filter:blur(16px);transition:filte
 .snap-item.latest{border-left:3px solid var(--accent);}
 .snap-body{flex:1;min-width:0;}
 .snap-when{font-size:.82rem;color:var(--text);}
+.leak-offer{width:100%;margin-top:10px;padding:11px}
+#s-leak-title+.av-set-row{border-top:0;padding-top:0}
+#s-leak-state{margin-top:6px;color:var(--text)}
+#s-leak-state:empty{display:none}
+.ct-open{margin:10px 0 8px}
+.ct-name{margin:10px 0;font-size:.85rem;color:var(--text);overflow-wrap:anywhere}
+.ct-name:empty,.ct-msg:empty,.ct-out:empty{display:none}
+.ct-msg{margin:12px 0 14px;font-size:.85rem;line-height:1.5;color:var(--text-muted)}
+.ct-msg.bad{color:var(--danger-ink)}
+.ct-out{margin-bottom:16px;font-size:.85rem;line-height:1.55;color:var(--text-muted)}
+.ct-out p{margin:8px 0 0}
+.ct-ok{padding:11px 14px;border:1px solid var(--green);border-radius:8px;color:var(--text);font-size:.95rem;font-weight:600}
+.ct-ok.empty{border-color:var(--red)}
+.ct-table{width:100%;margin:12px 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ct-table th,.ct-table td{padding:8px 4px;border-bottom:1px solid var(--border);text-align:right;font-weight:500}
+.ct-table tbody td{color:var(--text)}
+.ct-table tbody th{text-align:left;padding-left:0}
 .snap-meta{font-size:0.72rem;color:var(--text-muted);margin-top:3px;text-transform:uppercase;letter-spacing:1px;}
 .snap-restore{background:none;border:1px solid var(--accent-dim);color:var(--accent-ink);font-family:var(--f-body);font-size:0.72rem;letter-spacing:1px;padding:8px 14px;border-radius:5px;cursor:pointer;transition:.15s;transition-property:var(--tp);flex-shrink:0;text-transform:uppercase;}
 .snap-restore:hover{background:rgba(var(--accent-rgb),.15);}

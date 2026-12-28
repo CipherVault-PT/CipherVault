@@ -996,32 +996,19 @@ async function checkBreaches(){
   btn.disabled=true;
   out.innerHTML='';
   const uniquePws=[...new Set(active.map(e=>e.pw))];
-  const pwCount={};
-  let done=0,failed=0;
   const breached=[];
-  for(const pw of uniquePws){
-    status.textContent=(en?'Checking… ':'A verificar… ')+`${done+1}/${uniquePws.length}`;
-    try{
-      const hash=await sha1Hex(pw);
-      const prefix=hash.slice(0,5),suffix=hash.slice(5);
-      const ctrl=new AbortController();
-      const timer=setTimeout(()=>ctrl.abort(),8000);
-      const resp=await fetch('https://api.pwnedpasswords.com/range/'+prefix,{signal:ctrl.signal});
-      clearTimeout(timer);
-      if(!resp.ok)throw new Error('http');
-      const text=await resp.text();
-      const line=text.split('\n').find(l=>l.split(':')[0].trim().toUpperCase()===suffix);
-      pwCount[pw]=line?parseInt(line.split(':')[1].trim(),10)||0:0;
-    }catch(e){failed++;pwCount[pw]=-1;}
-    done++;
-  }
+  const scan=await leakScan(uniquePws,n=>{status.textContent=(en?'Checking… ':'A verificar… ')+`${n}/${uniquePws.length}`;});
+  btn.disabled=false;
+  if(!scan){status.textContent='';return;}   // o cofre foi bloqueado a meio: não se escreve nada no ecrã
+  const {count:pwCount,failed}=scan;
+  leakSave(active,scan);
   // Reunir por entrada
   active.forEach(e=>{
-    const n=pwCount[e.pw];
+    const n=pwCount.get(e.pw);
     if(n>0)breached.push({name:e.name,count:n});
   });
   breached.sort((a,b)=>b.count-a.count);
-  const okCount=active.length-breached.length-active.filter(e=>pwCount[e.pw]===-1).length;
+  const okCount=active.length-breached.length-active.filter(e=>pwCount.get(e.pw)===-1).length;
   let html='';
   if(breached.length){
     html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
@@ -1030,9 +1017,9 @@ async function checkBreaches(){
     html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} palavras-passe aparece em fugas conhecidas.`}</div>`;
   }
   if(failed>0)html+=`<div style="font-size:0.736rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
+  if(!leakAutoOn())html+=`<button class="btn btn-ghost leak-offer" data-act="avLeakAuto" data-args="[true]">${en?'Check by itself every month':'Verificar sozinha todos os meses'}</button>`;
   out.innerHTML=html;
   status.textContent=en?`Done · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`Concluído · ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`;
-  btn.disabled=false;
 }
 function refreshBreachButton(){
   const en=currentLang==='en';

@@ -80,7 +80,8 @@ function openHealthCheck(){
   const r=runHealthCheck();
   const scoreColor=r.score>=80?'#4caf82':r.score>=50?'var(--accent)':'#e05252';
   const scoreLbl=r.score>=80?(en?'Excellent':'Excelente'):r.score>=60?(en?'Good':'Bom'):r.score>=40?(en?'Fair':'Razoável'):(en?'Needs work':'A melhorar');
-  const issues=[];
+  const issues=[],leaked=leakedEntries();
+  if(leaked.length)issues.push({ico:'🚨',cls:'warn leak',title:en?`${leaked.length} password${leaked.length>1?'s':''} in known breaches`:`${leaked.length} ${leaked.length>1?'palavras-passe':'palavra-passe'} em fugas conhecidas`,desc:en?'Change these first: anyone can find them on the internet.':'Muda estas primeiro: andam em listas na internet.',items:leaked});
   if(r.weak.length)issues.push({ico:'⚠️',cls:'warn',title:en?`${r.weak.length} weak password${r.weak.length>1?'s':''}`:`${r.weak.length} ${r.weak.length>1?'palavras-passe fracas':'palavra-passe fraca'}`,desc:en?'Short or simple — easy to guess.':'Curtas ou simples — fáceis de adivinhar.',items:r.weak});
   if(r.dups.length)issues.push({ico:'🔁',cls:'warn',title:en?`${r.dups.length} reused password${r.dups.length>1?'s':''}`:`${r.dups.length} ${r.dups.length>1?'palavras-passe repetidas':'palavra-passe repetida'}`,desc:en?'Same password in several accounts.':'Mesma palavra-passe em várias contas.',items:r.dups});
   if(r.old.length)issues.push({ico:'📅',cls:'warn',title:en?`${r.old.length} old password${r.old.length>1?'s':''}`:`${r.old.length} ${r.old.length>1?'palavras-passe antigas':'palavra-passe antiga'}`,desc:en?'Not changed in over 6 months.':'Sem mudança há mais de 6 meses.',items:r.old});
