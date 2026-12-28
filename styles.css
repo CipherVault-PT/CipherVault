@@ -1997,6 +1997,11 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 .av-auth-err{min-height:1.2em;margin-top:8px;font-size:0.744rem;color:var(--red-77)}
 .av-auth-alt{display:flex;justify-content:center;gap:16px;margin-top:10px;flex-wrap:wrap}
 .av-auth-alt button{background:none;border:none;color:var(--accent-ink);font-size:0.748rem;cursor:pointer}
+/* v13.22 — tema claro: a janela era sempre escura, com o texto escuro do tema por cima */
+html[data-theme="light"] .av-auth-box{background:var(--panel);border-color:var(--border);box-shadow:0 30px 70px -20px rgba(var(--ink-03-rgb),.45)}
+html[data-theme="light"] :is(.av-ask-ok:not(.danger),.av-auth-go){background:var(--sk-gold,var(--accent));color:var(--sk-on-gold,var(--on-accent))}
+html[data-theme="light"] .av-ask-no{border-color:var(--text-muted)}
+html[data-theme="light"] .av-auth-err{color:var(--red-55)}
 /* v13.11 — pergunta com o estilo da app (descartar alterações, apagar…) */
 #av-ask{position:fixed;inset:0;z-index:1002;display:none;align-items:center;justify-content:center;background:rgba(var(--ink-03-rgb),.62)}
 #av-ask.open{display:flex}
@@ -2009,7 +2014,12 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 .av-ask-no{background:transparent;border:1px solid rgba(var(--sky-87-rgb),.22);color:var(--text)}
 .av-ask-ok{border:none;background:linear-gradient(180deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.65));color:var(--on-gold)}
 .av-ask-ok.danger{background:var(--red-55);color:var(--white)}
-.av-ask-row button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.av-ask-row button:focus-visible,.av-ask-extra:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.av-ask-row button:disabled{opacity:.45;cursor:default}
+.av-ask-pick{display:block;margin-bottom:18px}
+.av-ask-pick span{display:block;font-size:.8rem;color:var(--text-muted);margin-bottom:6px}
+.av-ask-pick.form-group select{min-height:46px;padding-right:34px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.av-ask-extra{display:block;width:100%;min-height:44px;margin-top:10px;background:none;border:none;border-radius:12px;color:var(--text-muted);font:500 .86rem system-ui,-apple-system,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .f-pw-eye{display:inline-flex;align-items:center;justify-content:center;min-width:40px}
 .f-pw-eye.on{color:var(--accent-ink)}
 .avn-cd{display:block;margin-top:2px;font-size:0.744rem;color:var(--text-muted)}

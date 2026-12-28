@@ -42,12 +42,13 @@ const fakeNative = () => {
     checkUpdate: async () => ({ available: true, version: '99.0', current: '12.8', url: 'https://github.com/CipherVault-PT/CipherVault/releases/download/v99.0/AuroraVault-99.0.apk' }),
     installUpdate: async () => ({ started: true }),
     // v13.0 — preenchimento automático, avisos com a app fechada, atalhos, partilhas, definições rápidas
-    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false, diag: N.diag }),
+    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false, names: N.afNames !== false, diag: N.diag }),
     afEnable: async () => { if (N.afBio === false) throw err('nobio'); N.afKey = true; return {}; },
     afUpdate: async o => { if (!N.afKey) throw err('nokey'); N.afIdx = JSON.parse(o.data); return {}; },
     afDisable: async () => { N.afKey = false; N.afIdx = null; N.afSel = false; return {}; },
     afSettings: async () => { N.afSel = true; return { selected: true }; },
     afSetSave: async o => { N.afSave = o.on; return {}; },
+    afSetNames: async o => { N.afNames = o.on; return {}; },
     afTakeSave: async () => { const v = N.save; N.save = null; return v || {}; },
     afLink: async o => { (N.links = N.links || {})[o.key] = o.id; return {}; },
     afLinked: async o => { const id = (N.links || {})[o.key]; return id ? { id } : {}; },
@@ -307,6 +308,15 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.locator('#s-afsave-off').click();
     await expect.poll(async () => (await calls(page, 'afSetSave')).at(-1)).toEqual({ on: false });
     await expect(page.locator('#s-afsave-off')).toHaveClass(/\bon\b/);
+    // v13.22 — nome das contas nas sugestões: ligado de início; ao voltar a ligar, o índice (com os nomes) segue logo
+    await expect(page.locator('#s-afnames-on')).toHaveClass(/\bon\b/);
+    await page.locator('#s-afnames-off').click();
+    await expect.poll(async () => (await calls(page, 'afSetNames')).at(-1)).toEqual({ on: false });
+    await expect(page.locator('#s-afnames-off')).toHaveClass(/\bon\b/);
+    const upd = (await calls(page, 'afUpdate')).length;
+    await page.locator('#s-afnames-on').click();
+    await expect(page.locator('#s-afnames-on')).toHaveClass(/\bon\b/);
+    expect((await calls(page, 'afUpdate')).length).toBe(upd + 1);
     // impressões digitais novas no telemóvel apagam a chave: o preenchimento desliga-se e pede para ser ligado outra vez
     // (v13.9: nunca se cria outra chave sozinha — aceitaria a impressão digital que alguém tenha acabado de registar)
     const enableBefore = (await calls(page, 'afEnable')).length;
@@ -487,6 +497,147 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(d => { window.__nat.inbox = [{ name: '1765000000005-0000000e.json', data: d }]; avNativeGo(); }, again);
     await expect.poll(() => page.evaluate(() => (window.__nat.inbox || []).length)).toBe(0);
     expect(await page.evaluate(() => vault.length)).toBe(5);
+  });
+
+  test('palavra-passe redefinida num site sem campo de utilizador: atualiza a conta que já lá está (v13.22)', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    const r = await page.evaluate(async () => {
+      const mk = (id, user, url, pw = 'velha-' + id) => vault.push({ id, name: id, user, pw, url });
+      mk('loja', 'ana@x.pt', 'https://www.loja.pt'); mk('g1', 'ana@gmail.com', 'https://google.com'); mk('g2', 'trab@gmail.com', 'https://google.com');
+      mk('app1', '123', '');
+      window.__nat.links = { 'app:pt.banco': 'app1' };
+      const web = (domain, password, site) => avAfApplySaved({ user: '', password, domain, site: site || domain, pkg: 'com.android.chrome', label: domain, browser: true });
+      const out = {};
+      out.um = (await web('loja.pt', 'Nova!1')).kind;
+      out.outraVez = (await web('loja.pt', 'Nova!1')).kind;
+      const dois = await web('accounts.google.com', 'Nova!2', 'google.com');
+      out.dois = [dois.kind, dois.e.notes];
+      const falso = await web('loja.pt.evil.net', 'Roubada!', 'evil.net');
+      out.falso = falso.kind;
+      out.app = (await avAfApplySaved({ user: '', password: 'Nova!3', pkg: 'pt.banco', label: 'Banco', browser: false })).kind;
+      const semLiga = await avAfApplySaved({ user: '', password: 'Nova!4', pkg: 'com.outra', label: 'app1', browser: false });
+      out.semLiga = [semLiga.kind, semLiga.e.id !== 'app1'];
+      const g = id => vault.find(v => v.id === id);
+      out.estado = [g('loja').pw, g('loja').user, g('loja').pwHistory, g('g1').pw, g('g2').pw, g('app1').pw];
+      return out;
+    });
+    expect(r.um).toBe('updated');
+    expect(r.outraVez).toBe('same');
+    expect(r.dois[0]).toBe('added');   // duas contas do mesmo site: não adivinha qual é
+    expect(r.dois[1]).toContain('onde tens 2 contas');
+    expect(r.falso).toBe('added');
+    expect(r.app).toBe('updated');
+    expect(r.semLiga).toEqual(['added', true]);
+    expect(r.estado).toEqual(['Nova!1', 'ana@x.pt', ['velha-loja'], 'velha-g1', 'velha-g2', 'Nova!3']);
+  });
+
+  test('palavra-passe forte escolhida noutra app: pergunta em que conta a guardar, e nada se perde (v13.22)', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => {
+      window.__avAskManual = true;
+      const mk = (id, name, user, url, x) => vault.push(Object.assign({ id, name, user, pw: 'velha-' + id, url }, x));
+      mk('mc', 'Multicare', 'ana@x.pt', ''); mk('g1', 'Google', 'ana@gmail.com', 'https://google.com'); mk('g2', 'Google trabalho', 'trab@gmail.com', 'https://google.com');
+      mk('arq', 'Multicare antiga', 'x', '', { archived: true });
+      openSettings(); switchSettingsTab('seguranca');
+    });
+    await page.locator('#s-af-on').click();
+    await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub))).toBe(true);
+    const pub = await page.evaluate(() => { hasUnsaved = false; markSaved(); closeSettings(); document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); return payloadExtras.afInbox.pub; });
+    const app = (pkg, label, password) => sealInbox(pub, { user: '', password, domain: '', site: '', pkg, label, browser: false, gen: true, at: Date.now() })(page);
+    const web = (domain, site, password) => sealInbox(pub, { user: '', password, domain, site, pkg: 'com.android.chrome', label: domain, browser: true, gen: true, at: Date.now() })(page);
+    let n = 0;
+    const arrive = async (...data) => {
+      await page.evaluate(([d, n]) => { window.__nat.inbox = (window.__nat.inbox || []).concat(d.map((data, i) => ({ name: `17650000001${String(n + i).padStart(2, '0')}-0000000a.json`, data }))); AV_AF.genLater = new Set(); avNativeGo(); }, [data, n]);
+      n += data.length;
+    };
+    const waiting = () => page.evaluate(() => (window.__nat.inbox || []).length);
+    const ask = page.locator('#av-ask.open'), pick = page.locator('#av-gen-acc');
+    const saved = () => page.evaluate(() => { hasUnsaved = false; markSaved(); });
+    const pwOf = id => page.evaluate(id => { const v = vault.find(x => x.id === id); return [v.pw, v.pwHistory || null]; }, id);
+
+    // app: a conta com o nome dela já vem escolhida; nada muda antes de dizeres que sim
+    await arrive(await app('pt.multicare', 'MULTICARE', 'Forte-1'));
+    await expect(ask).toContainText('MULTICARE');
+    expect(await pick.evaluate(s => s.selectedOptions[0].textContent)).toBe('Multicare · ana@x.pt');
+    expect(await pick.evaluate(s => [...s.options].map(o => o.textContent))).toEqual(['Multicare · ana@x.pt', 'Conta nova', 'Google · ana@gmail.com', 'Google trabalho · trab@gmail.com']);
+    expect(await pwOf('mc')).toEqual(['velha-mc', null]);
+    // tema claro: a janela era escura com texto escuro por cima (todas as perguntas da app usam esta)
+    const contrast = await page.evaluate(() => {
+      const was = document.documentElement.getAttribute('data-theme'); setTheme('light');
+      const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+      const css = q => getComputedStyle(document.querySelector(q)), bg = lum(css('.av-ask-box').backgroundColor);
+      const out = ['#av-ask-t', '#av-ask-p', '#av-ask-no', '#av-ask-extra'].map(q => { const l = lum(css(q).color); return (Math.max(l, bg) + .05) / (Math.min(l, bg) + .05); });
+      setTheme(was || 'dark'); return Math.min(...out);
+    });
+    expect(contrast).toBeGreaterThan(4.5);
+    // «Mais tarde»: fica à espera, e volta a perguntar
+    await page.locator('#av-ask-no').click();
+    await expect(ask).toHaveCount(0);
+    expect(await waiting()).toBe(1);
+    await arrive();
+    await page.locator('#av-ask-ok').click();
+    await expect.poll(() => pwOf('mc')).toEqual(['Forte-1', ['velha-mc']]);
+    expect(await waiting()).toBe(1);   // só sai do telemóvel depois de o cofre estar gravado
+    await saved();
+    await expect.poll(waiting).toBe(0);
+
+    // site com duas contas: não adivinha — só deixa guardar depois de escolheres
+    await arrive(await web('accounts.google.com', 'google.com', 'Forte-2'));
+    await expect(ask).toContainText('accounts.google.com');
+    await expect(page.locator('#av-ask-ok')).toBeDisabled();
+    await pick.selectOption('g2');
+    await page.locator('#av-ask-ok').click();
+    await expect.poll(() => pwOf('g2')).toEqual(['Forte-2', ['velha-g2']]);
+    expect((await pwOf('g1'))[0]).toBe('velha-g1');
+    await saved();
+
+    // um site parecido não traz a conta verdadeira escolhida; «Conta nova» abre o formulário já preenchido
+    await arrive(await web('google.com.evil.net', 'evil.net', 'Forte-3'));
+    await expect(ask).toContainText('google.com.evil.net');
+    expect(await pick.inputValue()).toBe('+');
+    await page.locator('#av-ask-ok').click();
+    await expect(page.locator('#f-pw')).toHaveValue('Forte-3');
+    await expect(page.locator('#f-url')).toHaveValue('https://google.com.evil.net');
+    // fechar sem guardar não a perde
+    await page.evaluate(() => { window.__avAskManual = false; closeModal(); });
+    await expect(page.locator('#modal-overlay.open')).toHaveCount(0);
+    expect(await waiting()).toBe(1);
+  });
+
+  test('palavra-passe forte: apagar tem «Desfazer», já guardada não pergunta, bloquear fecha a pergunta (v13.22)', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { window.__avAskManual = true; vault.push({ id: 'a', name: 'Loja', user: 'u', pw: 'Ja-Guardada', url: 'https://loja.pt' }); openSettings(); switchSettingsTab('seguranca'); });
+    await page.locator('#s-af-on').click();
+    await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub))).toBe(true);
+    const pub = await page.evaluate(() => { hasUnsaved = false; markSaved(); closeSettings(); document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); return payloadExtras.afInbox.pub; });
+    const mk = (password, x) => sealInbox(pub, Object.assign({ user: '', password, domain: 'loja.pt', site: 'loja.pt', pkg: 'com.android.chrome', label: 'loja.pt', browser: true, gen: true, at: Date.now() }, x))(page);
+    const put = data => page.evaluate(d => { window.__nat.inbox = d.map((data, i) => ({ name: `176500000020${i}-0000000a.json`, data })); AV_AF.genLater = new Set(); avNativeGo(); }, data);
+    const left = () => page.evaluate(() => window.__nat.inbox.length);
+    // registo com e-mail: o Android também a guardou, já com o utilizador — entra uma vez só, sem perguntar
+    await put([await mk('Forte-9'), await mk('Forte-9', { user: 'novo@x.pt', gen: undefined }), await mk('Ja-Guardada')]);
+    await expect.poll(() => page.evaluate(() => vault.filter(v => v.pw === 'Forte-9').map(v => v.user))).toEqual(['novo@x.pt']);
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#av-ask.open')).toHaveCount(0);
+    await page.evaluate(() => { hasUnsaved = false; markSaved(); });
+    await expect.poll(left).toBe(0);
+    // apagar: durante uns segundos dá para desfazer, e só depois sai do telemóvel
+    await put([await mk('Forte-10')]);
+    await page.locator('#av-ask-extra').click();
+    await expect(page.locator('#av-snack')).toContainText('Palavra-passe apagada');
+    expect(await left()).toBe(1);
+    await page.locator('#av-snack .av-snack-b').click();
+    await expect(page.locator('#av-ask.open')).toContainText('loja.pt');
+    await page.locator('#av-ask-extra').click();
+    await expect.poll(left, { timeout: 10_000 }).toBe(0);
+    // bloquear com a pergunta aberta: fecha-se (mostra nomes de contas) e não apaga nada
+    await put([await mk('Forte-11')]);
+    await expect(page.locator('#av-ask.open')).toBeVisible();
+    await page.evaluate(() => lockApp());
+    await expect(page.locator('#av-ask.open')).toHaveCount(0);
+    expect(await left()).toBe(1);
   });
 
   test('caixa de entrada: o cofre abre o que o código Java cifrou (mesmo formato dos dois lados)', async ({ page }) => {

@@ -1,4 +1,6 @@
 include ':app'
+// app de teste do preenchimento automático (só emulador, nunca publicada)
+include ':logintest'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 

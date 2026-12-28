@@ -49,10 +49,43 @@ final class Accounts {
                 }
             }
             String user = o.optString("u", ""), pw = o.optString("p", "");
-            if (user.isEmpty() && pw.isEmpty()) continue;
+            if (user.isEmpty() && pw.isEmpty() && !o.optBoolean("s", false)) continue;
             out.add(new Account(o.optString("i", ""), o.optString("n", ""), user, pw, hosts.toArray(new String[0])));
         }
         return out;
+    }
+
+    /**
+     * O mesmo índice sem as passwords ("s": tem password) — para mostrar «Gmail · eu@…» antes da impressão digital.
+     * As contas só com password entram na mesma; a password nunca.
+     */
+    static String names(String json) throws JSONException {
+        JSONArray e = new JSONObject(json).optJSONArray("e"), out = new JSONArray();
+        for (int i = 0; e != null && i < e.length(); i++) {
+            JSONObject o = e.optJSONObject(i);
+            if (o == null) continue;
+            JSONObject n = new JSONObject().put("i", o.optString("i", "")).put("n", o.optString("n", "")).put("u", o.optString("u", ""));
+            if (o.optJSONArray("h") != null) n.put("h", o.optJSONArray("h"));
+            if (!o.optString("p", "").isEmpty()) n.put("s", true);
+            out.put(n);
+        }
+        return new JSONObject().put("v", 1).put("e", out).toString();
+    }
+
+    /** As contas deste site/app para mostrar logo como sugestão (no máximo max). Um site parecido não mostra nenhuma. */
+    static List<Account> direct(List<Account> all, String pkg, String domain, boolean browser, String linkedId, int max) {
+        rank(all, pkg, domain, browser, linkedId);
+        List<Account> out = new ArrayList<>();
+        for (Account a : all) {
+            if (a.level == Domains.NONE || out.size() >= max) break;
+            out.add(a);
+        }
+        return out;
+    }
+
+    static Account byId(List<Account> all, String id) {
+        for (Account a : all) if (a.id.equals(id)) return a;
+        return null;
     }
 
     /** Onde se está a preencher: num browser conta o domínio da página; numa app, o pacote (e o site, só como sugestão). */

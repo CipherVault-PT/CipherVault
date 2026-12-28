@@ -14,7 +14,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Contas novas à espera de entrar no cofre («Guardar no Aurora Vault?» → Guardar). Cada uma fica num ficheiro
+ * Contas novas à espera de entrar no cofre («Guardar no Aurora Vault?» → Guardar) e palavras-passe fortes acabadas de
+ * escolher (gen: o cofre pergunta antes de as juntar). Cada uma fica num ficheiro
  * cifrado com a chave pública do cofre (InboxCrypto); quando o cofre abre, a app lê-as, junta-as e apaga-as.
  * Máximo 20, e as que ficarem esquecidas mais de 30 dias apagam-se.
  */
@@ -50,6 +51,7 @@ final class Inbox {
         JSONObject o = new JSONObject()
             .put("user", s.user).put("password", s.password).put("domain", s.domain)
             .put("pkg", s.pkg).put("label", s.label).put("browser", s.browser).put("site", s.site()).put("at", now);
+        if (s.gen) o.put("gen", true);
         String env = InboxCrypto.seal(InboxCrypto.publicKey(prefs(c).getString(PUB, "")), o.toString().getBytes(StandardCharsets.UTF_8));
         File d = dir(c);
         if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException("pasta");

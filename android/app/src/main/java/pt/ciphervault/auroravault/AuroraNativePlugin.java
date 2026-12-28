@@ -8,9 +8,6 @@ import android.app.ActivityManager;
 import android.app.PendingIntent;
 import android.app.StatusBarManager;
 import android.content.ActivityNotFoundException;
-import android.content.ClipData;
-import android.content.ClipDescription;
-import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -25,7 +22,6 @@ import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
-import android.os.PersistableBundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.MediaStore;
@@ -301,25 +297,15 @@ public class AuroraNativePlugin extends Plugin {
     public void copy(PluginCall call) {
         final String text = call.getString("text", "");
         getActivity().runOnUiThread(() -> {
-            ClipboardManager cm = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm == null) {
-                call.reject("Sem área de transferência", "failed");
-                return;
-            }
             if (text == null || text.isEmpty()) {
-                // só apaga se ainda lá estiver o que a app copiou (não estraga o que copiaste noutra app entretanto)
-                ClipDescription d = cm.getPrimaryClipDescription();
-                if (d == null || "Aurora Vault".contentEquals(d.getLabel() == null ? "" : d.getLabel())) cm.clearPrimaryClip();
+                // vazio = apagar, mas só o que a app copiou (ver Clip: em segundo plano fica para quando a app voltar)
+                Clip.expire(getContext(), getActivity().hasWindowFocus());
                 call.resolve();
-                return;
+            } else if (Clip.put(getContext(), text, 30_000)) {
+                call.resolve();
+            } else {
+                call.reject("Sem área de transferência", "failed");
             }
-            ClipData clip = ClipData.newPlainText("Aurora Vault", text);
-            // marcado como sensível: o Android não mostra o conteúdo na pré-visualização nem no teclado
-            PersistableBundle extras = new PersistableBundle();
-            extras.putBoolean(Build.VERSION.SDK_INT >= 33 ? ClipDescription.EXTRA_IS_SENSITIVE : "android.content.extra.IS_SENSITIVE", true);
-            clip.getDescription().setExtras(extras);
-            cm.setPrimaryClip(clip);
-            call.resolve();
         });
     }
 
@@ -644,6 +630,7 @@ public class AuroraNativePlugin extends Plugin {
         r.put("ready", AutofillVault.ready(c));
         r.put("bio", BiometricManager.from(c).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS);
         r.put("save", AutofillVault.offerSave(c));
+        r.put("names", AutofillVault.showNames(c));
         try {
             String d = prefs().getString("af_diag", null);
             if (d != null) {
@@ -711,6 +698,16 @@ public class AuroraNativePlugin extends Plugin {
     public void afSetSave(PluginCall call) {
         prefs().edit().putBoolean("af_save", !Boolean.FALSE.equals(call.getBoolean("on", true))).apply();
         call.resolve();
+    }
+
+    /** Mostrar o nome das contas nas sugestões, antes da impressão digital. Ao desligar, os nomes apagam-se logo. */
+    @PluginMethod
+    public void afSetNames(PluginCall call) {
+        final boolean on = !Boolean.FALSE.equals(call.getBoolean("on", true));
+        io.execute(() -> {
+            AutofillVault.setShowNames(getContext(), on);
+            call.resolve();
+        });
     }
 
     /** Escolher o Aurora Vault como serviço de preenchimento (janela do próprio Android). */

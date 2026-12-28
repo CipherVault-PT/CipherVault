@@ -67,6 +67,19 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        // de volta de outra app: há uma palavra-passe forte acabada de escolher (ou uma conta) por juntar ao cofre?
+        if (Inbox.count(this) > 0) poke();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) Clip.onFocus(this);
+    }
+
+    @Override
     public void onDestroy() {
         if (current.get() == this) {
             current = new WeakReference<>(null);

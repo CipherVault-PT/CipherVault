@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.21';
+const APP_VERSION='13.22';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -9613,7 +9613,8 @@ function avBootSlot(force){
 }
 
 /* v13.11 — pergunta com o estilo da app (em vez do confirm() do navegador). Devolve Promise<boolean>.
-   O foco começa na opção segura; Esc, toque no fundo ou «voltar» = cancelar; o foco volta a quem abriu. */
+   O foco começa na opção segura; Esc, toque no fundo ou «voltar» = cancelar; o foco volta a quem abriu.
+   o.body: elemento a pôr por baixo do texto (ex.: escolher uma conta). o.extra: terceira resposta, que devolve 'extra'. */
 const AV_ASK={res:null,ret:null};
 function avAsk(o){
   return new Promise(resolve=>{
@@ -9630,11 +9631,17 @@ function avAsk(o){
     no.textContent=o.cancel||(en?'Cancel':'Cancelar');ok.textContent=o.ok||'OK';
     if(o.danger)ok.classList.add('danger');
     if(o.alert){no.remove();ov.firstElementChild.setAttribute('role','alertdialog');}
+    if(o.body)ov.querySelector('.av-ask-row').before(o.body);
+    if(o.extra){const x=document.createElement('button');x.type='button';x.className='av-ask-extra';x.id='av-ask-extra';x.textContent=o.extra;x.onclick=()=>avAskClose('extra');ov.querySelector('.av-ask-row').after(x);}
     no.onclick=()=>avAskClose(false);ok.onclick=()=>avAskClose(true);
     ov.onclick=e=>{if(e.target===ov)avAskClose(false);};
     ov.onkeydown=e=>{
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();avAskClose(false);}
-      else if(e.key==='Tab'){e.preventDefault();if(no.isConnected)(document.activeElement===no?ok:no).focus();else ok.focus();}
+      else if(e.key==='Tab'){
+        e.preventDefault();
+        const f=[...ov.querySelectorAll('select,input,button')].filter(x=>!x.disabled),i=f.indexOf(document.activeElement);
+        f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
     };
     ov.classList.add('open');
     setTimeout(()=>{try{(no.isConnected&&!o.focusOk?no:ok).focus();}catch(e){}},30);
@@ -9676,7 +9683,7 @@ function avAskClose(v){
     ov.classList.remove('open');ov.innerHTML='';
     const back=AV_ASK.ret;AV_ASK.ret=null;if(back&&back.isConnected&&back!==document.body)try{back.focus({preventScroll:true});}catch(e){}
   }
-  if(r)r(!!v);
+  if(r)r(v==='extra'?v:!!v);
 }
 
 // ══ KEYBOARD ══
@@ -16488,13 +16495,15 @@ async function avAfPick(){
   await avAfRender();
 }
 async function avAfSaveSet(on){try{await avNative('afSetSave',{on:!!on});}catch(e){}await avAfRender();}
+// nome das contas nas sugestões, antes da impressão digital: ao desligar apagam-se já do telemóvel; ao ligar voltam com o índice
+async function avAfNamesSet(on){try{await avNative('afSetNames',{on:!!on});}catch(e){}if(on)await avAfPush(true);await avAfRender();}
 async function avAfRender(){
   if(!avIsApp()||!document.getElementById('s-af-row'))return;
   const en=avEn(),st=(await avAfStatus())||{},on=avAfOn();
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-af-lbl',en?'Autofill':'Preenchimento automático');
-  s('s-af-desc',en?'Your accounts in other apps and in the browser: tap «Aurora Vault» under the login field and confirm with your fingerprint. Strong passwords for new accounts, too.'
-    :'As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas.');
+  s('s-af-desc',en?'Your accounts in other apps and in the browser: tap your account under the login field (or on the keyboard) and confirm with your fingerprint. Strong passwords for new accounts and resets, too.'
+    :'As tuas contas noutras apps e no browser: toca na tua conta por baixo do campo de entrada (ou no teclado) e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas e quando redefines uma.');
   let txt='',cls='';
   if(st.supported===false)txt=en?'Not available on this phone.':'Indisponível neste telemóvel.';
   else if(on&&st.ready&&st.selected){txt=en?'✓ On':'✓ Ativo';cls='ok';}
@@ -16514,6 +16523,12 @@ async function avAfRender(){
   const c=document.getElementById('s-afsave-on'),d=document.getElementById('s-afsave-off');
   if(c){c.textContent=en?'On':'Ligado';c.classList.toggle('on',st.save!==false);}
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
+  s('s-afnames-lbl',en?'Show accounts in the suggestions':'Mostrar as contas nas sugestões');
+  s('s-afnames-desc',en?'Tapping a login field shows the name and username of that site or app’s account straight away; after your fingerprint it’s filled in. Someone holding your unlocked phone can see that name — never the password.'
+    :'Ao tocar num campo de entrada aparece logo o nome e o utilizador da conta desse site ou app; depois da impressão digital fica preenchido. Quem tiver o telemóvel desbloqueado na mão pode ver esse nome — nunca a palavra-passe.');
+  const f=document.getElementById('s-afnames-on'),g=document.getElementById('s-afnames-off');
+  if(f){f.textContent=en?'On':'Ligado';f.classList.toggle('on',st.names!==false);}
+  if(g){g.textContent=en?'Off':'Desligado';g.classList.toggle('on',st.names===false);}
   s('s-af-diag',avAfDiagText(st.diag,en));
   s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Firefox works straight away. Samsung Internet only fills in with password managers approved by Samsung (Aurora Vault isn’t one yet): there, copy the password in the app.'
     :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a palavra-passe na app.');
@@ -16665,7 +16680,8 @@ async function avAfSaveFlow(){
   if(!s||!s.password)return;
   const en=avEn(),host=s.browser?String(s.domain||'').replace(/^www\./,''):'',where=host||s.label||s.pkg||'';
   const lc=x=>String(x||'').trim().toLowerCase();
-  const same=(vault||[]).filter(v=>v&&!v.archived&&(host?avAfSameSite(v,host):lc(v.name)===lc(s.label))).find(v=>lc(v.user)===lc(s.user));
+  const cands=(vault||[]).filter(v=>v&&!v.archived&&(host?avAfSameSite(v,host):lc(v.name)===lc(s.label)));
+  const same=cands.find(v=>lc(v.user)===lc(s.user))||(!s.user&&cands.length===1?cands[0]:undefined);   // redefinir: sem utilizador no ecrã
   const link=!host&&s.pkg?'app:'+s.pkg:'';
   if(same&&same.pw===s.password){
     if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
@@ -16678,6 +16694,10 @@ async function avAfSaveFlow(){
     setTimeout(()=>{avAfField('f-pw',s.password);toast(en?'New password for '+where+' — check and save.':'Palavra-passe nova de '+where+' — confirma e guarda.');},350);
     return;
   }
+  avAfNewForm(s,where,host,pend);
+}
+function avAfNewForm(s,where,host,pend){
+  const en=avEn();
   openModal();AV_AF.pend=pend;
   setTimeout(()=>{
     avAfField('f-name',where);avAfField('f-user',s.user||'');avAfField('f-pw',s.password);
@@ -16728,28 +16748,38 @@ async function avAfInboxOpen(key,data){
    - browser verificado: mesmo utilizador e o site da conta é o endereço gravado, ou o domínio registável dele (calculado
      no telemóvel com a lista pública de sufixos) — nunca um site «parente» qualquer;
    - app: mesmo utilizador e a conta já associada a ESTA app (o nome que a app mostra não prova nada). Sem associação,
-     entra como conta nova. */
+     entra como conta nova.
+   Sem utilizador no ecrã (redefinir a palavra-passe): só há dúvida se houver várias contas desse site. Com uma só, é
+   essa; com várias entra à parte, com uma nota, e tu decides. */
+function avAfSameHost(v,host,site){const h=avAfHost(v&&v.url).replace(/^www\./,'');return !!h&&(h===host||(!!site&&h===site));}
+function avAfSetPw(e,pw){
+  e.pwHistory=[e.pw,...(e.pwHistory||[])].filter(Boolean).slice(0,3);
+  e.pw=pw;e.pwUpdated=Date.now();
+}
 async function avAfApplySaved(s){
   const str=(x,n)=>String(x==null?'':x).slice(0,n),lc=x=>String(x||'').trim().toLowerCase();
   const user=str(s&&s.user,300),pw=str(s&&s.password,1000),pkg=str(s&&s.pkg,200),label=str(s&&s.label,120);
   if(!pw)return null;
   const host=s.browser?avAfHost(s.domain).replace(/^www\./,''):'',site=s.browser?str(s.site,255).toLowerCase().replace(/^www\./,''):'';
   const link=!host&&pkg?'app:'+pkg:'';
-  const live=(vault||[]).filter(v=>v&&!v.archived&&lc(v.user)===lc(user));
+  const active=(vault||[]).filter(v=>v&&!v.archived),here=host?active.filter(v=>avAfSameHost(v,host,site)):[];
+  const live=user?active.filter(v=>lc(v.user)===lc(user)):active;
   let same=null;
-  if(host)same=live.find(v=>{const h=avAfHost(v.url).replace(/^www\./,'');return !!h&&(h===host||h===site);});
+  if(host)same=here.find(v=>lc(v.user)===lc(user))||(!user&&here.length===1?here[0]:null);
   else if(link){let id=null;try{id=(await avNative('afLinked',{key:link})||{}).id||null;}catch(e){}if(id)same=live.find(v=>v.id===id)||null;}
   if(!same&&!host)same=live.find(v=>lc(v.name)===lc(label)&&v.pw===pw)||null;   // a mesma conta, igual: não duplica
+  if(!same&&!user&&here.some(v=>v.pw===pw))same=here.find(v=>v.pw===pw);        // já tinha entrado com esta
   if(same){
     if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
     if(same.pw===pw)return{kind:'same',e:same};
-    same.pwHistory=[same.pw,...(same.pwHistory||[])].filter(Boolean).slice(0,3);
-    same.pw=pw;same.pwUpdated=Date.now();
+    avAfSetPw(same,pw);
     return{kind:'updated',e:same};
   }
   const now=Date.now();
   const e={id:now.toString(36)+Math.random().toString(36).slice(2,6),name:host||label||pkg||'Conta',cat:'outro',user,pw,url:host?'https://'+host:'',
-    notes:'',tags:[],flag:'',fields:[],folderId:null,isWifi:false,attachments:[],fav:false,archived:false,icon:'⭐',
+    notes:!user&&here.length>1?(avEn()?'New password saved from '+host+', where you have '+here.length+' accounts: move it to the right one.'
+      :'Palavra-passe nova guardada de '+host+', onde tens '+here.length+' contas: passa-a para a certa.'):'',
+    tags:[],flag:'',fields:[],folderId:null,isWifi:false,attachments:[],fav:false,archived:false,icon:'⭐',
     createdAt:now,order:vault.length,pwUpdated:now,pwHistory:null,reviewedAt:null};
   vault.push(e);
   if(link)avNative('afLink',{key:link,id:e.id}).catch(()=>{});
@@ -16761,13 +16791,16 @@ async function avAfInboxImport(){
   AV_AF.importing=true;
   try{
     let r;try{r=await avNative('afInboxTake');}catch(e){return;}
-    const items=(r&&r.items)||[],done=[],added=[],updated=[];
+    const items=(r&&r.items)||[],done=[],added=[],updated=[],gen=[];
     for(const it of items){
       let s;try{s=await avAfInboxOpen(key,it.data);}catch(e){continue;}   // de outro cofre: fica à espera (apaga-se ao fim de 30 dias)
+      if(s&&s.gen){gen.push({name:it.name,s});continue;}   // palavra-passe forte acabada de escolher: pergunta-se no fim
       done.push(it.name);
       const res=await avAfApplySaved(s);
       if(res&&res.kind==='added')added.push(res.e);else if(res&&res.kind==='updated')updated.push(res.e);
     }
+    const ask=gen.filter(g=>!avAfHasPw(g.s.password)||!done.push(g.name));   // já está no cofre: não há nada a perguntar
+    if(ask.length)setTimeout(()=>avAfGenAsk(ask),900);
     if(!done.length)return;
     AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(done);   // só se apagam do telemóvel depois de o cofre estar gravado
     if(!added.length&&!updated.length){avAfInboxFlush();return;}
@@ -16780,6 +16813,87 @@ async function avAfInboxImport(){
       :(en?'Saved '+all.length+' accounts from autofill 🔐':'Guardei '+all.length+' contas do preenchimento automático 🔐');
     setTimeout(()=>avNudge(msg,[{label:en?'View':'Ver',fn:()=>{try{switchTab('vault');editEntry(all[0].id);}catch(e){}}}],15000),400);
   }finally{AV_AF.importing=false;}
+}
+/* Palavras-passe fortes escolhidas noutra app ou site: o Android guardou-as no momento em que as escolheste, porque ao
+   redefinir uma palavra-passe não pergunta nada. Só tu sabes se o site a aceitou e de que conta é, por isso pergunta-se:
+   nada é substituído sem dizeres. «Mais tarde» volta a perguntar da próxima vez que abrires o cofre. Com o cofre já
+   aberto, é o Android que avisa quando voltas à app (MainActivity.onResume → avNativeGo). */
+function avAfHasPw(pw){return !pw||(vault||[]).some(v=>v&&(v.pw===pw||(v.pwHistory||[]).includes(pw)));}
+function avAfGenFree(){
+  return new Promise(res=>{
+    const t0=Date.now(),go=()=>{
+      if(typeof masterKey==='undefined'||!masterKey||presentationMode||vaultReadOnly||Date.now()-t0>10*60e3)return res(false);
+      if(!document.hidden&&!document.querySelector('.modal-overlay.open,#av-auth.open')&&!avAskOpen()&&!(typeof AVT!=='undefined'&&AVT.on))return res(true);
+      setTimeout(go,700);
+    };go();
+  });
+}
+async function avAfGenAsk(list){
+  if(AV_AF.genAsking)return;
+  AV_AF.genAsking=true;AV_AF.genLater=AV_AF.genLater||new Set();
+  try{
+    for(const it of list){
+      if(AV_AF.genLater.has(it.name))continue;
+      if(!await avAfGenFree())return;
+      if(!avAfHasPw(it.s.password))await avAfGenOne(it);
+    }
+  }finally{AV_AF.genAsking=false;}
+}
+function avAfGenPlace(s){return s.browser?avAfHost(s.domain).replace(/^www\./,''):avBidiClean(s.label||s.pkg||'');}
+// contas prováveis: no browser, as desse site; numa app, a que lhe está associada ou as que têm o nome dela
+async function avAfGenCands(s,active){
+  if(s.browser){
+    const host=avAfGenPlace(s),site=String(s.site||'').toLowerCase().replace(/^www\./,'');
+    return active.filter(v=>avAfSameHost(v,host,site));
+  }
+  let id=null;try{id=(await avNative('afLinked',{key:'app:'+s.pkg})||{}).id||null;}catch(e){}
+  const linked=id&&active.find(v=>v.id===id);if(linked)return[linked];
+  const lb=aurNorm(avAfGenPlace(s));
+  return lb.length<3?[]:active.filter(v=>{const n=aurNorm(v.name||'');return n.length>2&&(n.includes(lb)||lb.includes(n));});
+}
+async function avAfGenOne(it){
+  const s=it.s,en=avEn(),where=avAfGenPlace(s),active=(vault||[]).filter(v=>v&&!v.archived&&!v.isWifi);
+  const cands=await avAfGenCands(s,active),rest=active.filter(v=>!cands.includes(v)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt'));
+  if(!masterKey)return;
+  const d=new Date(s.at||Date.now()),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const when=d.toDateString()===new Date().toDateString()?(en?'today at ':'hoje às ')+hh:d.toLocaleDateString(en?'en-GB':'pt-PT')+(en?' at ':' às ')+hh;
+  const box=document.createElement('label');box.className='av-ask-pick form-group';
+  const cap=document.createElement('span');cap.textContent=en?'Save it in':'Guardar em';
+  const sel=document.createElement('select');sel.id='av-gen-acc';box.append(cap,sel);
+  const opt=(to,value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;to.append(o);};
+  const nm=v=>avBidiClean((v.name||'')+(v.user?' · '+v.user:''));
+  if(cands.length>1)opt(sel,'',en?'Choose the account…':'Escolhe a conta…');
+  cands.forEach(v=>opt(sel,v.id,nm(v)));
+  opt(sel,'+',en?'New account':'Conta nova');
+  if(rest.length){const g=document.createElement('optgroup');g.label=en?'Other accounts':'Outras contas';rest.forEach(v=>opt(g,v.id,nm(v)));sel.append(g);}
+  const p=avAsk({title:en?'Strong password to save':'Palavra-passe forte por guardar',
+    text:en?'You created it in '+where+', '+when+'. If you did use it there, save it in the right account — the previous one stays in the history.'
+      :'Criaste-a em '+where+', '+when+'. Se a chegaste a usar lá, guarda-a na conta certa — a anterior fica no histórico.',
+    body:box,ok:en?'Save':'Guardar',cancel:en?'Later':'Mais tarde',extra:en?'I didn’t use it — delete':'Não a usei — apagar',focusOk:true});
+  const ok=document.getElementById('av-ask-ok');
+  const upd=()=>{if(ok)ok.disabled=!sel.value;};sel.onchange=upd;upd();
+  if(!sel.value)setTimeout(()=>{try{sel.focus();}catch(x){}},60);
+  const r=await p,to=sel.value;
+  if(!masterKey||!r){AV_AF.genLater.add(it.name);return;}
+  if(r==='extra'){
+    AV_AF.genLater.add(it.name);
+    const t=setTimeout(()=>avNative('afInboxDone',{names:[it.name]}).catch(()=>{}),6300);   // só se apaga quando já não dá para desfazer
+    avUndoSnack(en?'Password deleted':'Palavra-passe apagada',()=>{clearTimeout(t);AV_AF.genLater.delete(it.name);avAfGenAsk([it]);});
+    return;
+  }
+  if(to==='+'){
+    // sai da caixa de entrada quando o formulário estiver guardado (se o fechares, volta a perguntar da próxima vez)
+    AV_AF.genLater.add(it.name);
+    const host=s.browser?where:'';
+    avAfNewForm(s,where,host,!host&&s.pkg?{key:'app:'+s.pkg,at:Date.now(),id:null}:null);
+    return;
+  }
+  const e=vault.find(v=>v.id===to);if(!e)return;
+  avAfSetPw(e,s.password);
+  AV_AF.inboxDone=(AV_AF.inboxDone||[]).concat(it.name);
+  try{logActivity('edit',e.name,'🔐');}catch(x){}
+  markUnsaved();renderAll();
+  toast(en?'✓ New password saved in '+avBidiClean(e.name):'✓ Palavra-passe nova guardada em '+avBidiClean(e.name));
 }
 function avAfInboxFlush(){
   const n=AV_AF.inboxDone||[];if(!n.length||hasUnsaved)return;
@@ -16931,6 +17045,7 @@ function avAppGen(){
   // ao bloquear: apaga anexos abertos noutras apps e fecha a folha de impressão
   avHook('lock','after',()=>{
     AV_AF.pend=null;
+    if(AV_AF.genAsking)avAskClose(false);   // a pergunta mostra nomes de contas: não fica por cima do ecrã bloqueado
     avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();
     // capturas de ecrã permitidas só até bloquear
     if(!AV_APP.secure){AV_APP.secure=true;avNative('setSecure',{on:true}).catch(()=>{});avAppRenderSecure();}
@@ -16946,7 +17061,7 @@ function avAppGen(){
     if(avNanoOn())setTimeout(()=>avAiStatus(true),4000);
     setTimeout(avAppPending,900);
     setTimeout(()=>avAfPush(true),2500);
-    AV_AF.inboxPending=false;AV_AF.inboxDone=[];AV_AF.inboxSent='';
+    AV_AF.inboxPending=false;AV_AF.inboxDone=[];AV_AF.inboxSent='';AV_AF.genLater=new Set();
     setTimeout(()=>{avAfInboxEnsure();avAfInboxImport();},1200);
     avAppAskNotifs();
   });

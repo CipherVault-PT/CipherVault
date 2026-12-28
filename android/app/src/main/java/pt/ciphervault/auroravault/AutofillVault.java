@@ -29,13 +29,18 @@ import org.json.JSONObject;
  * O que o preenchimento automático guarda no telemóvel:
  * · af_index.bin — as contas (nome, utilizador, password, sites), num envelope que só abre com a impressão digital
  *   (chave RSA no chip, invalidada se registares uma impressão digital nova);
+ * · af_names.bin — só nomes, utilizadores e sites (sem passwords), selado com a chave do chip: para as sugestões já
+ *   trazerem o nome da conta antes da impressão digital. Desliga-se em Definições → Segurança;
  * · af_links.bin — «esta app / este site → esta conta», selado com a chave do chip (sem passwords).
  * Tudo em noBackupFilesDir: fica fora de cópias de segurança e transferências para outro telemóvel.
  */
 final class AutofillVault {
 
     static final String ALIAS = "av_af_v1";
-    private static final String INDEX = "af_index.bin", LINKS = "af_links.bin";
+    private static final String INDEX = "af_index.bin", LINKS = "af_links.bin", NAMES = "af_names.bin";
+    /** Nomes já abertos (o ficheiro só muda quando o cofre muda): a sugestão aparece sem esperar pelo chip. */
+    private static List<Accounts.Account> namesCache;
+    private static long namesAt;
 
     private AutofillVault() {}
 
@@ -85,7 +90,58 @@ final class AutofillVault {
         // cópia da chave pública fora do chip: cifrar com ela é feito em software, sem pedir autenticação
         PublicKey pub = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(cert.getPublicKey().getEncoded()));
         atomicWrite(file(c, INDEX), Envelope.seal(pub, json.getBytes(StandardCharsets.UTF_8)));
+        writeNames(c, json);
         pruneLinks(c, json);
+    }
+
+    // ── nomes das contas nas sugestões ──
+
+    /** «Mostrar as contas nas sugestões» (Definições → Segurança no Aurora Vault). */
+    static boolean showNames(Context c) {
+        return c.getSharedPreferences(AuroraNativePlugin.PREFS, Context.MODE_PRIVATE).getBoolean("af_names", true);
+    }
+
+    static synchronized void setShowNames(Context c, boolean on) {
+        c.getSharedPreferences(AuroraNativePlugin.PREFS, Context.MODE_PRIVATE).edit().putBoolean("af_names", on).commit();
+        if (!on) {
+            forgetNames(c);
+            AutofillRecent.clear(); // a conta escolhida há instantes também mostra o nome
+        }
+    }
+
+    private static synchronized void writeNames(Context c, String json) {
+        if (!showNames(c)) {
+            forgetNames(c);
+            return;
+        }
+        try {
+            atomicWrite(file(c, NAMES), Seal.seal(Accounts.names(json).getBytes(StandardCharsets.UTF_8)));
+            namesCache = null;
+        } catch (Exception e) {
+            forgetNames(c); // sem nomes, a sugestão «Aurora Vault» continua a funcionar como sempre
+        }
+    }
+
+    private static synchronized void forgetNames(Context c) {
+        namesCache = null;
+        //noinspection ResultOfMethodCallIgnored
+        file(c, NAMES).delete();
+    }
+
+    /** Contas sem password, sem ordem (Accounts.direct escolhe). Vazia se estiver desligado ou por preparar. */
+    static synchronized List<Accounts.Account> names(Context c) {
+        File f = file(c, NAMES);
+        if (!f.isFile() || !showNames(c)) return new ArrayList<>();
+        if (namesCache == null || namesAt != f.lastModified()) {
+            try {
+                namesAt = f.lastModified();
+                namesCache = Accounts.parse(new String(Seal.open(Files.readAllBytes(f.toPath())), StandardCharsets.UTF_8));
+            } catch (Exception e) {
+                namesCache = null;
+                return new ArrayList<>();
+            }
+        }
+        return new ArrayList<>(namesCache);
     }
 
     /** Cifra RSA pronta a decifrar — só funciona depois da impressão digital (BiometricPrompt.CryptoObject). */
@@ -103,6 +159,8 @@ final class AutofillVault {
 
     static void clear(Context c) {
         AutofillRecent.clear();
+        AutofillGen.clear();
+        forgetNames(c);
         try {
             ks().deleteEntry(ALIAS);
         } catch (Exception ignored) {}

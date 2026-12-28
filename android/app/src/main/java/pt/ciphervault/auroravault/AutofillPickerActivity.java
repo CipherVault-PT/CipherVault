@@ -1,9 +1,6 @@
 package pt.ciphervault.auroravault;
 
 import android.app.PendingIntent;
-import android.content.ClipData;
-import android.content.ClipDescription;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -14,7 +11,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Parcelable;
-import android.os.PersistableBundle;
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.service.autofill.Dataset;
 import android.text.Editable;
@@ -49,13 +45,14 @@ import javax.crypto.Cipher;
  */
 public class AutofillPickerActivity extends AppCompatActivity {
 
-    private static final String X_USER = "u", X_PASS = "p", X_PKG = "pkg", X_DOMAIN = "dom", X_SCHEME = "sch", X_BROWSER = "brw",
-        CLIP_LABEL = "Aurora Vault";
+    private static final String X_USER = "u", X_PASS = "p", X_PKG = "pkg", X_DOMAIN = "dom", X_SCHEME = "sch", X_BROWSER = "brw", X_ID = "id";
 
     private final List<AutofillId> userIds = new ArrayList<>(), passIds = new ArrayList<>();
     private final List<Object> rows = new ArrayList<>();
     private List<Accounts.Account> accounts = new ArrayList<>();
     private String pkg = "", domain = "", scheme = "", where = "";
+    /** Conta já escolhida na sugestão («Gmail · eu@…»): depois da impressão digital preenche logo, sem lista. */
+    private String chosen = "";
     private boolean browser;
     private View root, sheet;
     private TextView msg, hint;
@@ -66,7 +63,8 @@ public class AutofillPickerActivity extends AppCompatActivity {
     private int padBottom, imeExtra, topInset;
     private boolean fixedHeight;
 
-    static IntentSender sender(Context c, int req, AutofillForm f, boolean browser) {
+    /** accountId: a conta da sugestão tocada, ou null para mostrar a lista. */
+    static IntentSender sender(Context c, int req, AutofillForm f, boolean browser, String accountId) {
         Intent i = new Intent(c, AutofillPickerActivity.class)
             .putExtra(X_USER, f.user.toArray(new AutofillId[0]))
             .putExtra(X_PASS, f.pass.toArray(new AutofillId[0]))
@@ -74,6 +72,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
             .putExtra(X_DOMAIN, f.domain)
             .putExtra(X_SCHEME, f.scheme)
             .putExtra(X_BROWSER, browser);
+        if (accountId != null) i.putExtra(X_ID, accountId);
         // o Android junta dados ao pedido (os nossos extras não podem ser alterados); só o sistema recebe isto
         int flags = PendingIntent.FLAG_CANCEL_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
         return PendingIntent.getActivity(c, req, i, flags).getIntentSender();
@@ -102,6 +101,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
         pkg = str(in.getStringExtra(X_PKG));
         domain = str(in.getStringExtra(X_DOMAIN));
         scheme = str(in.getStringExtra(X_SCHEME));
+        chosen = str(in.getStringExtra(X_ID));
         // verificado no serviço (BrowserCheck); o intent é nosso e o Android não deixa alterar os nossos extras
         browser = in.getBooleanExtra(X_BROWSER, false) && Domains.isBrowser(pkg);
         BrowserCheck.init(this);
@@ -203,6 +203,13 @@ public class AutofillPickerActivity extends AppCompatActivity {
     private void show(List<Accounts.Account> all) {
         Accounts.rank(all, pkg, domain, browser, AutofillVault.linked(this, Accounts.linkKey(pkg, domain, browser)));
         accounts = all;
+        // a conta tocada na sugestão, com os dados verdadeiros do cofre (se já não existir, mostra a lista)
+        Accounts.Account one = chosen.isEmpty() ? null : Accounts.byId(all, chosen);
+        chosen = "";
+        if (one != null) {
+            pick(one, true);
+            return;
+        }
         if (all.isEmpty()) {
             info(getString(R.string.af_none), true);
             return;
@@ -215,7 +222,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
         list.setAdapter(adapter);
         list.setOnItemClickListener((p, v, pos, id) -> {
             Object o = rows.get(pos);
-            if (o instanceof Accounts.Account) pick((Accounts.Account) o);
+            if (o instanceof Accounts.Account) pick((Accounts.Account) o, false);
         });
         // bancos com teclado próprio no ecrã (não deixam preencher): manter premido copia a password
         list.setOnItemLongClickListener((p, v, pos, id) -> {
@@ -264,7 +271,8 @@ public class AutofillPickerActivity extends AppCompatActivity {
         list.setSelection(0);
     }
 
-    private void pick(Accounts.Account a) {
+    /** direct: veio da sugestão, sem lista por trás — desistir da pergunta fecha o ecrã. */
+    private void pick(Accounts.Account a, boolean direct) {
         int ask = Accounts.confirm(browser, domain, scheme, a.level);
         if (ask == Accounts.GO) {
             fill(a);
@@ -287,7 +295,8 @@ public class AutofillPickerActivity extends AppCompatActivity {
             .setTitle(title)
             .setMessage(text)
             .setPositiveButton(R.string.af_mismatch_go, (x, w) -> fill(a))
-            .setNegativeButton(R.string.af_cancel, null)
+            .setNegativeButton(R.string.af_cancel, direct ? (x, w) -> cancel() : null)
+            .setOnCancelListener(direct ? x -> cancel() : null)
             .show();
         // por cima de outra janela (tapjacking) o toque não conta
         View go = d.getButton(DialogInterface.BUTTON_POSITIVE);
@@ -312,6 +321,7 @@ public class AutofillPickerActivity extends AppCompatActivity {
         }
         if (n == 0) {
             Toast.makeText(this, R.string.af_empty_account, Toast.LENGTH_SHORT).show();
+            if (list.getVisibility() != View.VISIBLE) cancel(); // veio da sugestão: não fica um ecrã vazio
             return;
         }
         if (Accounts.remember(a, browser)) AutofillVault.link(this, Accounts.linkKey(pkg, domain, browser), a.id);
@@ -324,29 +334,27 @@ public class AutofillPickerActivity extends AppCompatActivity {
         finish();
     }
 
-    /** Copia a password (marcada como sensível) e apaga-a da área de transferência passados 45 segundos. */
+    /** Copia a password (marcada como sensível); apaga-se passados 45 segundos, sem estragar o que copiares depois. */
     private void copy(Accounts.Account a) {
         if (a.pw.isEmpty()) {
             Toast.makeText(this, R.string.af_empty_account, Toast.LENGTH_SHORT).show();
             return;
         }
-        ClipboardManager cm = getSystemService(ClipboardManager.class);
-        if (cm == null) return;
-        ClipData clip = ClipData.newPlainText(CLIP_LABEL, a.pw);
-        PersistableBundle extras = new PersistableBundle();
-        extras.putBoolean(Build.VERSION.SDK_INT >= 33 ? ClipDescription.EXTRA_IS_SENSITIVE : "android.content.extra.IS_SENSITIVE", true);
-        clip.getDescription().setExtras(extras);
-        cm.setPrimaryClip(clip);
-        final ClipboardManager app = getApplicationContext().getSystemService(ClipboardManager.class);
+        if (!Clip.put(this, a.pw, 45_000)) return;
+        final Context app = getApplicationContext();
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try {
-                ClipDescription d = app.getPrimaryClipDescription();
-                // só apaga se ainda lá estiver o que o Aurora Vault copiou
-                if (d == null || CLIP_LABEL.contentEquals(d.getLabel() == null ? "" : d.getLabel())) app.clearPrimaryClip();
+                Clip.expireIfDue(app);
             } catch (Exception ignored) {}
-        }, 45_000);
+        }, 45_500);
         Toast.makeText(this, R.string.af_copied, Toast.LENGTH_LONG).show();
         cancel();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) Clip.onFocus(this);
     }
 
     @SuppressWarnings("deprecation")

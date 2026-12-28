@@ -1320,7 +1320,8 @@ function avBootSlot(force){
 }
 
 /* v13.11 — pergunta com o estilo da app (em vez do confirm() do navegador). Devolve Promise<boolean>.
-   O foco começa na opção segura; Esc, toque no fundo ou «voltar» = cancelar; o foco volta a quem abriu. */
+   O foco começa na opção segura; Esc, toque no fundo ou «voltar» = cancelar; o foco volta a quem abriu.
+   o.body: elemento a pôr por baixo do texto (ex.: escolher uma conta). o.extra: terceira resposta, que devolve 'extra'. */
 const AV_ASK={res:null,ret:null};
 function avAsk(o){
   return new Promise(resolve=>{
@@ -1337,11 +1338,17 @@ function avAsk(o){
     no.textContent=o.cancel||(en?'Cancel':'Cancelar');ok.textContent=o.ok||'OK';
     if(o.danger)ok.classList.add('danger');
     if(o.alert){no.remove();ov.firstElementChild.setAttribute('role','alertdialog');}
+    if(o.body)ov.querySelector('.av-ask-row').before(o.body);
+    if(o.extra){const x=document.createElement('button');x.type='button';x.className='av-ask-extra';x.id='av-ask-extra';x.textContent=o.extra;x.onclick=()=>avAskClose('extra');ov.querySelector('.av-ask-row').after(x);}
     no.onclick=()=>avAskClose(false);ok.onclick=()=>avAskClose(true);
     ov.onclick=e=>{if(e.target===ov)avAskClose(false);};
     ov.onkeydown=e=>{
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();avAskClose(false);}
-      else if(e.key==='Tab'){e.preventDefault();if(no.isConnected)(document.activeElement===no?ok:no).focus();else ok.focus();}
+      else if(e.key==='Tab'){
+        e.preventDefault();
+        const f=[...ov.querySelectorAll('select,input,button')].filter(x=>!x.disabled),i=f.indexOf(document.activeElement);
+        f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
     };
     ov.classList.add('open');
     setTimeout(()=>{try{(no.isConnected&&!o.focusOk?no:ok).focus();}catch(e){}},30);
@@ -1383,7 +1390,7 @@ function avAskClose(v){
     ov.classList.remove('open');ov.innerHTML='';
     const back=AV_ASK.ret;AV_ASK.ret=null;if(back&&back.isConnected&&back!==document.body)try{back.focus({preventScroll:true});}catch(e){}
   }
-  if(r)r(!!v);
+  if(r)r(v==='extra'?v:!!v);
 }
 
 // ══ KEYBOARD ══

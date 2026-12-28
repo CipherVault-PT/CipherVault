@@ -126,6 +126,7 @@ jobs:
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk out/AuroraVault-debug.apk
+          cp android/logintest/build/outputs/apk/debug/logintest-debug.apk out/LojaDeTeste.apk
           if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
             cp android/app/build/outputs/apk/release/app-release.apk "out/AuroraVault-$VER.apk"
             # impressão digital do APK assinado: o lançamento só publica o ficheiro se for exatamente este
@@ -144,7 +145,11 @@ jobs:
     name: Testar no emulador Android
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      # também usadas por run-smoke.mjs, quando o emulador morre e é preciso arrancar outro
+      EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+      AV_APKS: out/AuroraVault-debug.apk out/LojaDeTeste.apk
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -170,8 +175,8 @@ jobs:
           cores: 3
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: adb install -r out/AuroraVault-debug.apk && node tests/android/run-smoke.mjs
+          emulator-options: ${{ env.EMU_OPTS }}
+          script: adb install -r out/AuroraVault-debug.apk && adb install -r out/LojaDeTeste.apk && node tests/android/run-smoke.mjs
       - name: Guardar as capturas
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
