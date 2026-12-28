@@ -1,0 +1,48 @@
+# Lições — o que correu mal e porquê
+
+## Gravar e Google Drive
+- **Contas repetidas:** a conta só saía da caixa de entrada depois de o envio para o Drive acabar; fechar a app antes voltava a importá-la.
+  → Marcar como feito logo após a cópia local e guardar a marca **dentro** do cofre (`afDone`).
+- **Alterações perdidas** quando o cofre mudava durante um envio, uma descarga ou uma junção, e ao bloquear nos segundos antes da gravação
+  automática. → Antes de aplicar o que chegou, confirmar que o cofre não mudou; bloquear com `lockSafe()`, que grava primeiro.
+- **Um envio lento que acaba tarde** não pode escrever por cima de uma cópia local mais nova.
+- **Um `await` esquecido** (`driveOlderOk`) fez a pergunta de segurança não ter efeito. Numa função `async` usada num `if`, confirmar o `await`.
+- **«Não foi possível escrever no ficheiro .vault»:** o WebView recente tem `showOpenFilePicker`, mas a autorização perde-se ao fechar a app.
+  → No APK, `FSA_OK` é falso. O emulador (WebView 113) nunca mostrou o problema.
+
+## Android
+- **Copiar/colar desaparecia:** em segundo plano o Android 10+ responde «nulo» sobre a área de transferência; isso foi lido como «é nosso» e apagado.
+  → «Não sei» não é «sim»: `Clip` espera que a app volte.
+- **Palavra-passe forte perdida ao redefinir:** o Android não pergunta se guarda quando os campos têm exatamente o que ele preencheu.
+  → Guardá-la na caixa de entrada cifrada **antes** de preencher.
+- **`visibilitychange` não é fiável** no WebView. → `MainActivity.onResume` avisa a página.
+- **`accept=".vault"`** rebenta o seletor de ficheiros do Capacitor quando a extensão não tem tipo MIME. → Sem `accept` no APK.
+- **ML Kit** traz envio de estatísticas para a Google. Está cortado no manifesto e o CI falha se voltar.
+
+## Ecrã e toque
+- **Toque fantasma:** agir em `pointerup` mudava o ecrã e o mesmo toque caía no botão que aparecia por baixo.
+  → Agir em `click` e não mexer na disposição a meio. Só se reproduz com toque real (`hasTouch: true`), não com `click()`.
+- **Barra de baixo a mexer** durante as transições: o que é fixo fica fora do que desliza.
+- **Botões só com ícone** confundiram o dono. → Texto em cada botão, e confirmar que a opção muda mesmo alguma coisa.
+- **Ecrãs baixos e largura de telemóvel (360–390 px):** ver sempre a captura antes de dar por feito; um calendário já ficou em cima do «Guardar».
+- Conteúdo que aparece mais tarde (o botão «Instalar como app» surge aos ~2,5 s) também conta para o espaço.
+
+## Testes
+- `tests/fixtures.mjs` carrega em «OK» sozinho nas perguntas (`avAsk`): para responder no teste, `window.__avAskManual = true`.
+  Também usa a disposição antiga (`av_layout='atual'`); para a nova, mudar no teste.
+- Passar aqui e falhar no CI: quase sempre se mediu cedo demais. Esperar pelo estado, não por um tempo.
+- Um filtro na saída já escondeu a linha do resultado: ver sempre quantos passaram **e** quantos falharam.
+- Um script que usa ficheiros já descarregados pode só funcionar nesta máquina: experimentá-lo numa cópia limpa (`git clone` + `npm ci`).
+- Simular falhas do Drive (lento, a falhar, app fechada a meio): há exemplos em `tests/gravar-drive.spec.mjs`.
+
+## CI e emulador
+- **O emulador do GitHub morre ou bloqueia em ~1 de cada 4 vezes**, sem culpa da app. `tests/android/run-smoke.mjs` já arranca outro
+  (até 3) e corta um teste calado 180 s. Com o emulador vivo, uma verificação falhada («✘») é a sério.
+- Repetir um job falhado no máximo **uma** vez; à segunda é um erro verdadeiro.
+- Um push novo cancela o CI em curso do mesmo ramo: juntar as mudanças antes de enviar.
+- Nas sessões na nuvem não se consegue: descarregar artefactos do CI, o Android SDK (`dl.google.com`), nem ler segredos.
+  Alternativas: capturas nos registos (skill `publicar-versao`) e `npm run java`.
+
+## Trabalhar com o dono
+- Conversas muito compridas ficam caras e perdem pormenores. **Uma conversa por tema ou versão**, com estas notas como memória.
+- Prometer só o que foi confirmado no código: já se propôs uma coisa que a app não consegue fazer sozinha (ideia 3 em `ESTADO.md`).

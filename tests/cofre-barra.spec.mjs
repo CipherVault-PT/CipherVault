@@ -6,7 +6,7 @@ const start = async (page, width = 384) => {
   await page.addInitScript(() => { try { localStorage.setItem('av_layout', 'nova'); } catch (e) {} });
   await openApp(page);
   await createVault(page);
-  await page.evaluate(() => { ['Google', 'Multicare', 'Netflix', 'EDP'].forEach((n, i) => vault.push({ id: 'v' + i, name: n, user: 'ana@exemplo.pt', pw: 'x' + i, url: '', tags: [], fields: [] })); setMotion('desligado'); renderAll(); switchTab('vault'); });
+  await page.evaluate(() => { ['Google', 'SeguroTeste', 'Netflix', 'EDP'].forEach((n, i) => vault.push({ id: 'v' + i, name: n, user: 'ana@exemplo.pt', pw: 'x' + i, url: '', tags: [], fields: [] })); setMotion('desligado'); renderAll(); switchTab('vault'); });
   await expect(page.locator('#card-v0')).toBeVisible();
 };
 
@@ -40,7 +40,7 @@ test('Lista e Quadrados mudam a vista, e a escolha fica lembrada', async ({ page
   expect(await page.evaluate(() => localStorage.getItem('av_vault_view'))).toBe('normal');
   // tocar num quadrado abre os detalhes, como na lista
   await page.locator('#card-v1 .card-name').click();
-  await expect(page.locator('#avn-sheet')).toContainText('Multicare');
+  await expect(page.locator('#avn-sheet')).toContainText('SeguroTeste');
   await page.evaluate(() => avnClose());
   await page.locator('#view-compact').click();
   expect(await cols()).toBe(1);
