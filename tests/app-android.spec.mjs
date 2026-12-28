@@ -42,12 +42,13 @@ const fakeNative = () => {
     checkUpdate: async () => ({ available: true, version: '99.0', current: '12.8', url: 'https://github.com/CipherVault-PT/CipherVault/releases/download/v99.0/AuroraVault-99.0.apk' }),
     installUpdate: async () => ({ started: true }),
     // v13.0 — preenchimento automático, avisos com a app fechada, atalhos, partilhas, definições rápidas
-    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false, diag: N.diag }),
+    afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false, names: N.afNames !== false, diag: N.diag }),
     afEnable: async () => { if (N.afBio === false) throw err('nobio'); N.afKey = true; return {}; },
     afUpdate: async o => { if (!N.afKey) throw err('nokey'); N.afIdx = JSON.parse(o.data); return {}; },
     afDisable: async () => { N.afKey = false; N.afIdx = null; N.afSel = false; return {}; },
     afSettings: async () => { N.afSel = true; return { selected: true }; },
     afSetSave: async o => { N.afSave = o.on; return {}; },
+    afSetNames: async o => { N.afNames = o.on; return {}; },
     afTakeSave: async () => { const v = N.save; N.save = null; return v || {}; },
     afLink: async o => { (N.links = N.links || {})[o.key] = o.id; return {}; },
     afLinked: async o => { const id = (N.links || {})[o.key]; return id ? { id } : {}; },
@@ -307,6 +308,15 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.locator('#s-afsave-off').click();
     await expect.poll(async () => (await calls(page, 'afSetSave')).at(-1)).toEqual({ on: false });
     await expect(page.locator('#s-afsave-off')).toHaveClass(/\bon\b/);
+    // v13.22 — nome das contas nas sugestões: ligado de início; ao voltar a ligar, o índice (com os nomes) segue logo
+    await expect(page.locator('#s-afnames-on')).toHaveClass(/\bon\b/);
+    await page.locator('#s-afnames-off').click();
+    await expect.poll(async () => (await calls(page, 'afSetNames')).at(-1)).toEqual({ on: false });
+    await expect(page.locator('#s-afnames-off')).toHaveClass(/\bon\b/);
+    const upd = (await calls(page, 'afUpdate')).length;
+    await page.locator('#s-afnames-on').click();
+    await expect(page.locator('#s-afnames-on')).toHaveClass(/\bon\b/);
+    expect((await calls(page, 'afUpdate')).length).toBe(upd + 1);
     // impressões digitais novas no telemóvel apagam a chave: o preenchimento desliga-se e pede para ser ligado outra vez
     // (v13.9: nunca se cria outra chave sozinha — aceitaria a impressão digital que alguém tenha acabado de registar)
     const enableBefore = (await calls(page, 'afEnable')).length;
@@ -487,6 +497,39 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(d => { window.__nat.inbox = [{ name: '1765000000005-0000000e.json', data: d }]; avNativeGo(); }, again);
     await expect.poll(() => page.evaluate(() => (window.__nat.inbox || []).length)).toBe(0);
     expect(await page.evaluate(() => vault.length)).toBe(5);
+  });
+
+  test('palavra-passe redefinida num site sem campo de utilizador: atualiza a conta que já lá está (v13.22)', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    const r = await page.evaluate(async () => {
+      const mk = (id, user, url, pw = 'velha-' + id) => vault.push({ id, name: id, user, pw, url });
+      mk('loja', 'ana@x.pt', 'https://www.loja.pt'); mk('g1', 'ana@gmail.com', 'https://google.com'); mk('g2', 'trab@gmail.com', 'https://google.com');
+      mk('app1', '123', '');
+      window.__nat.links = { 'app:pt.banco': 'app1' };
+      const web = (domain, password, site) => avAfApplySaved({ user: '', password, domain, site: site || domain, pkg: 'com.android.chrome', label: domain, browser: true });
+      const out = {};
+      out.um = (await web('loja.pt', 'Nova!1')).kind;
+      out.outraVez = (await web('loja.pt', 'Nova!1')).kind;
+      const dois = await web('accounts.google.com', 'Nova!2', 'google.com');
+      out.dois = [dois.kind, dois.e.notes];
+      const falso = await web('loja.pt.evil.net', 'Roubada!', 'evil.net');
+      out.falso = falso.kind;
+      out.app = (await avAfApplySaved({ user: '', password: 'Nova!3', pkg: 'pt.banco', label: 'Banco', browser: false })).kind;
+      const semLiga = await avAfApplySaved({ user: '', password: 'Nova!4', pkg: 'com.outra', label: 'app1', browser: false });
+      out.semLiga = [semLiga.kind, semLiga.e.id !== 'app1'];
+      const g = id => vault.find(v => v.id === id);
+      out.estado = [g('loja').pw, g('loja').user, g('loja').pwHistory, g('g1').pw, g('g2').pw, g('app1').pw];
+      return out;
+    });
+    expect(r.um).toBe('updated');
+    expect(r.outraVez).toBe('same');
+    expect(r.dois[0]).toBe('added');   // duas contas do mesmo site: não adivinha qual é
+    expect(r.dois[1]).toContain('onde tens 2 contas');
+    expect(r.falso).toBe('added');
+    expect(r.app).toBe('updated');
+    expect(r.semLiga).toEqual(['added', true]);
+    expect(r.estado).toEqual(['Nova!1', 'ana@x.pt', ['velha-loja'], 'velha-g1', 'velha-g2', 'Nova!3']);
   });
 
   test('caixa de entrada: o cofre abre o que o código Java cifrou (mesmo formato dos dois lados)', async ({ page }) => {

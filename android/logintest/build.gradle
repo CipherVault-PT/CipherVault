@@ -1,0 +1,24 @@
+// Mini-app só para os testes no emulador (tests/android/autofill.mjs): uma entrada, uma palavra-passe a redefinir e uma
+// caixa de texto. Nunca é publicada nem vai para nenhum telemóvel — só existe a versão de depuração.
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "pt.ciphervault.logintest"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "pt.ciphervault.logintest"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    lint { abortOnError = false }
+}
+
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { v -> v.enable = false }
+}

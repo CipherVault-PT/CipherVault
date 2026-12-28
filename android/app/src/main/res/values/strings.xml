@@ -17,8 +17,11 @@
     <string name="af_service">Aurora Vault</string>
     <string name="af_unlock_title">Aurora Vault</string>
     <string name="af_unlock_sub">Preencher com a impressão digital</string>
-    <string name="af_gen_title">Password forte</string>
-    <string name="af_gen_sub">Aurora Vault sugere · guarda-a no fim</string>
+    <string name="af_gen_title">Palavra-passe forte</string>
+    <string name="af_gen_sub">Preenche e confirma · guarda-a no fim</string>
+    <string name="af_more_sub">Outra conta · procurar no cofre</string>
+    <string name="af_fresh_title">Palavra-passe nova</string>
+    <string name="af_fresh_sub">A que acabaste de criar aqui</string>
     <string name="af_where">Preencher em %1$s</string>
     <string name="af_search_hint">Procurar no cofre</string>
     <string name="af_suggested">Para este site ou app</string>
@@ -43,9 +46,9 @@
     <string name="af_app_title">Preencher nesta app?</string>
     <string name="af_app_confirm">Preencher «%1$s» na app %2$s (%3$s)? Confirma que esta app é mesmo deste serviço — a partir daqui fica lembrada.</string>
     <string name="af_app_fake_browser">«%1$s» (%2$s) diz ser um browser, mas não veio com o telemóvel nem de uma loja oficial. Pode ser uma imitação: preenche só se tens a certeza.</string>
-    <string name="af_empty_account">Esta conta não tem utilizador nem password.</string>
-    <string name="af_hint">Toca para preencher · mantém premido para copiar a password</string>
-    <string name="af_copied">Password copiada — apaga-se da área de transferência daqui a 45 s.</string>
+    <string name="af_empty_account">Esta conta não tem utilizador nem palavra-passe.</string>
+    <string name="af_hint">Toca para preencher · mantém premido para copiar a palavra-passe</string>
+    <string name="af_copied">Palavra-passe copiada. Apaga-se sozinha quando voltares ao Aurora Vault.</string>
     <string name="af_recent_sub">Escolhida agora · toca para preencher</string>
     <string name="af_chrome_retap">Se os campos ficarem vazios, toca outra vez no campo: a conta já aparece pronta.</string>
     <string name="af_saved_inbox">Guardado no Aurora Vault: %1$s. Entra no cofre quando o abrires.</string>
@@ -59,8 +62,8 @@
     <string name="tile_closed_desc">Cofre bloqueado. Toca para abrir a app.</string>
 
     <!-- atalhos do ícone (tocar e manter) -->
-    <string name="sc_gen_short">Gerar password</string>
-    <string name="sc_gen_long">Gerar uma password forte</string>
+    <string name="sc_gen_short">Gerar palavra-passe</string>
+    <string name="sc_gen_long">Gerar uma palavra-passe forte</string>
     <string name="sc_totp_short">Códigos 2FA</string>
     <string name="sc_totp_long">Ver os códigos 2FA</string>
     <string name="sc_add_short">Adicionar</string>

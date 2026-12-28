@@ -216,6 +216,130 @@ public class AutofillLogicTest {
         assertTrue(r.get(0).isEmpty() && r.get(1).isEmpty());
     }
 
+    /** Campos de password de uma página, por nome (null no autocomplete: o site não diz nada, que é o costume). */
+    private static List<List<Integer>> page(String... names) {
+        int[] k = new int[names.length];
+        for (int i = 0; i < k.length; i++) {
+            boolean user = names[i].startsWith("@");
+            String n = user ? names[i].substring(1) : names[i];
+            k[i] = FieldRules.kind(web(user ? "text" : "password", n, null));
+        }
+        return FieldRules.pick(k);
+    }
+
+    private static void fields(List<List<Integer>> r, List<Integer> user, List<Integer> pass, List<Integer> neu) {
+        assertEquals(user, r.get(0));
+        assertEquals(pass, r.get(1));
+        assertEquals(neu, r.get(2));
+    }
+
+    private static List<Integer> l(Integer... x) {
+        return Arrays.asList(x);
+    }
+
+    @Test
+    public void redefinirAPassword() {
+        // «password» + «confirmar»: as duas são a nova (até à v13.21 a sugestão só enchia a segunda)
+        fields(page("password", "password_confirmation"), l(), l(), l(0, 1));
+        fields(page("password", "confirm_password"), l(), l(), l(0, 1));
+        fields(page("password1", "password2"), l(), l(), l(0, 1));
+        fields(page("pwd", "repassword"), l(), l(), l(0, 1));
+        fields(page("palavra_passe", "repetir_palavra_passe"), l(), l(), l(0, 1));
+        // o site não dá pista nenhuma: duas seguidas são a nova e a repetição
+        fields(page("campo_a", "campo_b"), l(), l(), l(0, 1));
+        // registo: utilizador, nova e repetição
+        fields(page("@email", "password", "password_again"), l(0), l(), l(1, 2));
+    }
+
+    @Test
+    public void mudarAPasswordComAAtual() {
+        fields(page("password", "new_password", "confirm_password"), l(), l(0), l(1, 2));
+        fields(page("current_password", "password", "password_confirmation"), l(), l(0), l(1, 2));
+        fields(page("password_atual", "campo_b", "campo_c"), l(), l(0), l(1, 2));
+        fields(page("campo_a", "campo_b", "campo_c"), l(), l(0), l(1, 2));
+        fields(page("password_atual", "campo_b"), l(), l(0), l(1));
+        fields(page("password", "new_password"), l(), l(0), l(1));
+    }
+
+    @Test
+    public void entradaNormalFicaIgual() {
+        fields(page("@username", "password"), l(0), l(1), l());
+        fields(page("password"), l(), l(0), l());
+        fields(page("secure password"), l(), l(0), l());
+        // «confirma a tua password para continuar»: é a de sempre
+        fields(page("confirm_password"), l(), l(0), l());
+        // entrada e registo na mesma página: a entrada continua a preencher
+        fields(page("@username", "password", "@email", "reg_password"), l(0, 2), l(1, 3), l());
+        fields(page("@username", "password", "@email", "password", "confirm"), l(0, 2), l(1), l(3, 4));
+        // teclado de código, uma casa por algarismo (bancos): não se enche com a password inteira
+        FieldRules.In box = web("password", "pos3", null);
+        box.maxLen = 1;
+        assertEquals(FieldRules.NONE, FieldRules.kind(box));
+        box.maxLen = 20;
+        assertEquals(FieldRules.PASS, FieldRules.kind(box));
+        fields(FieldRules.pick(new int[] { FieldRules.PASS, FieldRules.PASS, FieldRules.PASS, FieldRules.PASS }), l(), l(0, 1, 2, 3), l());
+    }
+
+    // ── palavra-passe forte sugerida ──
+
+    @Test
+    public void sugestaoForteNaoMudaAMeio() {
+        AutofillGen.clear();
+        int[] n = { 0 };
+        java.util.function.Supplier<String> make = () -> "forte-" + (++n[0]);
+        String k = "com.android.chrome|loja.pt", outro = "com.android.chrome|outra.pt";
+        assertEquals("forte-1", AutofillGen.suggest(k, 1000, make));
+        assertEquals("forte-1", AutofillGen.suggest(k, 5000, make)); // o campo «confirmar» apareceu depois: a mesma
+        assertEquals(null, AutofillGen.recent(k, 6000));             // ainda não foi escolhida: não aparece na entrada
+        AutofillGen.chosen();
+        assertEquals("forte-1", AutofillGen.recent(k, 6000));
+        assertEquals(null, AutofillGen.recent(outro, 6000));
+        assertEquals(null, AutofillGen.recent(k, 5000 + AutofillGen.TTL + 1));
+        assertEquals("forte-2", AutofillGen.suggest(k, 9_000_000, make));
+        assertEquals("forte-3", AutofillGen.suggest(outro, 9_000_001, make));
+        assertEquals("forte-4", AutofillGen.suggest("", 9_000_002, make)); // sem saber onde: nunca repete
+        AutofillGen.clear();
+    }
+
+    // ── área de transferência ──
+
+    @Test
+    public void soApagaOQueEDoAuroraVault() {
+        assertEquals(Clip.CLEAR, Clip.decide(true, true, "Aurora Vault"));
+        assertEquals(Clip.CLEAR, Clip.decide(false, true, "Aurora Vault"));
+        assertEquals(Clip.KEEP, Clip.decide(true, true, "texto"));
+        assertEquals(Clip.KEEP, Clip.decide(true, true, null));
+        assertEquals(Clip.KEEP, Clip.decide(true, false, null)); // à frente e vazia
+        // em segundo plano o Android não diz o que lá está: pode ser o que copiaste noutra app — nunca apaga às cegas
+        assertEquals(Clip.WAIT, Clip.decide(false, false, null));
+    }
+
+    // ── contas nas sugestões, antes da impressão digital ──
+
+    @Test
+    public void nomesSemPasswords() throws Exception {
+        String idx = "{\"v\":1,\"e\":[{\"i\":\"a\",\"n\":\"PayPal\",\"u\":\"eu@x.pt\",\"p\":\"SEGREDO-1\",\"h\":[\"paypal.com\"]},"
+            + "{\"i\":\"b\",\"n\":\"PayPal loja\",\"u\":\"\",\"p\":\"SEGREDO-2\",\"h\":[\"paypal.com\"]},"
+            + "{\"i\":\"c\",\"n\":\"Vazia\",\"u\":\"\",\"p\":\"\",\"h\":[]},"
+            + "{\"i\":\"d\",\"n\":\"Caixa\",\"u\":\"123\",\"p\":\"SEGREDO-3\",\"h\":[\"cgd.pt\"]}]}";
+        String names = Accounts.names(idx);
+        assertFalse(names.contains("SEGREDO"));
+        List<Accounts.Account> all = Accounts.parse(names);
+        assertEquals(3, all.size()); // a que só tem password também aparece; a vazia não
+        for (Accounts.Account a : all) assertEquals("", a.pw);
+        List<Accounts.Account> d = Accounts.direct(all, "com.android.chrome", "www.paypal.com", true, null, 3);
+        assertEquals(2, d.size());
+        assertEquals("a", d.get(0).id);
+        assertEquals(1, Accounts.direct(all, "com.android.chrome", "www.paypal.com", true, null, 1).size());
+        // site falso: nenhuma conta aparece
+        assertTrue(Accounts.direct(all, "com.android.chrome", "paypal.com.evil.io", true, null, 3).isEmpty());
+        assertTrue(Accounts.direct(all, "com.android.chrome", "", true, null, 3).isEmpty());
+        // app: a associada primeiro
+        assertEquals("d", Accounts.direct(all, "com.exemplo.app", "", false, "d", 3).get(0).id);
+        assertEquals("d", Accounts.byId(all, "d").id);
+        assertEquals(null, Accounts.byId(all, "nao-existe"));
+    }
+
     // ── contas ──
 
     private static final String IDX = "{\"v\":1,\"e\":["

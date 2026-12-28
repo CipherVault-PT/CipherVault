@@ -67,6 +67,12 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) Clip.onFocus(this);
+    }
+
+    @Override
     public void onDestroy() {
         if (current.get() == this) {
             current = new WeakReference<>(null);

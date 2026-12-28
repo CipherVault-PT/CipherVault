@@ -222,13 +222,15 @@ async function avAfPick(){
   await avAfRender();
 }
 async function avAfSaveSet(on){try{await avNative('afSetSave',{on:!!on});}catch(e){}await avAfRender();}
+// nome das contas nas sugestões, antes da impressão digital: ao desligar apagam-se já do telemóvel; ao ligar voltam com o índice
+async function avAfNamesSet(on){try{await avNative('afSetNames',{on:!!on});}catch(e){}if(on)await avAfPush(true);await avAfRender();}
 async function avAfRender(){
   if(!avIsApp()||!document.getElementById('s-af-row'))return;
   const en=avEn(),st=(await avAfStatus())||{},on=avAfOn();
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-af-lbl',en?'Autofill':'Preenchimento automático');
-  s('s-af-desc',en?'Your accounts in other apps and in the browser: tap «Aurora Vault» under the login field and confirm with your fingerprint. Strong passwords for new accounts, too.'
-    :'As tuas contas noutras apps e no browser: toca em «Aurora Vault» por baixo do campo de entrada e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas.');
+  s('s-af-desc',en?'Your accounts in other apps and in the browser: tap your account under the login field (or on the keyboard) and confirm with your fingerprint. Strong passwords for new accounts and resets, too.'
+    :'As tuas contas noutras apps e no browser: toca na tua conta por baixo do campo de entrada (ou no teclado) e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas e quando redefines uma.');
   let txt='',cls='';
   if(st.supported===false)txt=en?'Not available on this phone.':'Indisponível neste telemóvel.';
   else if(on&&st.ready&&st.selected){txt=en?'✓ On':'✓ Ativo';cls='ok';}
@@ -248,6 +250,12 @@ async function avAfRender(){
   const c=document.getElementById('s-afsave-on'),d=document.getElementById('s-afsave-off');
   if(c){c.textContent=en?'On':'Ligado';c.classList.toggle('on',st.save!==false);}
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
+  s('s-afnames-lbl',en?'Show accounts in the suggestions':'Mostrar as contas nas sugestões');
+  s('s-afnames-desc',en?'Tapping a login field shows the name and username of that site or app’s account straight away; after your fingerprint it’s filled in. Someone holding your unlocked phone can see that name — never the password.'
+    :'Ao tocar num campo de entrada aparece logo o nome e o utilizador da conta desse site ou app; depois da impressão digital fica preenchido. Quem tiver o telemóvel desbloqueado na mão pode ver esse nome — nunca a palavra-passe.');
+  const f=document.getElementById('s-afnames-on'),g=document.getElementById('s-afnames-off');
+  if(f){f.textContent=en?'On':'Ligado';f.classList.toggle('on',st.names!==false);}
+  if(g){g.textContent=en?'Off':'Desligado';g.classList.toggle('on',st.names===false);}
   s('s-af-diag',avAfDiagText(st.diag,en));
   s('s-af-chrome',en?'Chrome: Settings → Autofill services → «Autofill using another service». Firefox works straight away. Samsung Internet only fills in with password managers approved by Samsung (Aurora Vault isn’t one yet): there, copy the password in the app.'
     :'Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a palavra-passe na app.');
@@ -399,7 +407,8 @@ async function avAfSaveFlow(){
   if(!s||!s.password)return;
   const en=avEn(),host=s.browser?String(s.domain||'').replace(/^www\./,''):'',where=host||s.label||s.pkg||'';
   const lc=x=>String(x||'').trim().toLowerCase();
-  const same=(vault||[]).filter(v=>v&&!v.archived&&(host?avAfSameSite(v,host):lc(v.name)===lc(s.label))).find(v=>lc(v.user)===lc(s.user));
+  const cands=(vault||[]).filter(v=>v&&!v.archived&&(host?avAfSameSite(v,host):lc(v.name)===lc(s.label)));
+  const same=cands.find(v=>lc(v.user)===lc(s.user))||(!s.user&&cands.length===1?cands[0]:undefined);   // redefinir: sem utilizador no ecrã
   const link=!host&&s.pkg?'app:'+s.pkg:'';
   if(same&&same.pw===s.password){
     if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
@@ -462,18 +471,23 @@ async function avAfInboxOpen(key,data){
    - browser verificado: mesmo utilizador e o site da conta é o endereço gravado, ou o domínio registável dele (calculado
      no telemóvel com a lista pública de sufixos) — nunca um site «parente» qualquer;
    - app: mesmo utilizador e a conta já associada a ESTA app (o nome que a app mostra não prova nada). Sem associação,
-     entra como conta nova. */
+     entra como conta nova.
+   Sem utilizador no ecrã (redefinir a palavra-passe): só há dúvida se houver várias contas desse site. Com uma só, é
+   essa; com várias entra à parte, com uma nota, e tu decides. */
+function avAfSameHost(v,host,site){const h=avAfHost(v&&v.url).replace(/^www\./,'');return !!h&&(h===host||(!!site&&h===site));}
 async function avAfApplySaved(s){
   const str=(x,n)=>String(x==null?'':x).slice(0,n),lc=x=>String(x||'').trim().toLowerCase();
   const user=str(s&&s.user,300),pw=str(s&&s.password,1000),pkg=str(s&&s.pkg,200),label=str(s&&s.label,120);
   if(!pw)return null;
   const host=s.browser?avAfHost(s.domain).replace(/^www\./,''):'',site=s.browser?str(s.site,255).toLowerCase().replace(/^www\./,''):'';
   const link=!host&&pkg?'app:'+pkg:'';
-  const live=(vault||[]).filter(v=>v&&!v.archived&&lc(v.user)===lc(user));
+  const active=(vault||[]).filter(v=>v&&!v.archived),here=host?active.filter(v=>avAfSameHost(v,host,site)):[];
+  const live=user?active.filter(v=>lc(v.user)===lc(user)):active;
   let same=null;
-  if(host)same=live.find(v=>{const h=avAfHost(v.url).replace(/^www\./,'');return !!h&&(h===host||h===site);});
+  if(host)same=here.find(v=>lc(v.user)===lc(user))||(!user&&here.length===1?here[0]:null);
   else if(link){let id=null;try{id=(await avNative('afLinked',{key:link})||{}).id||null;}catch(e){}if(id)same=live.find(v=>v.id===id)||null;}
   if(!same&&!host)same=live.find(v=>lc(v.name)===lc(label)&&v.pw===pw)||null;   // a mesma conta, igual: não duplica
+  if(!same&&!user&&here.some(v=>v.pw===pw))same=here.find(v=>v.pw===pw);        // já tinha entrado com esta
   if(same){
     if(link)avNative('afLink',{key:link,id:same.id}).catch(()=>{});
     if(same.pw===pw)return{kind:'same',e:same};
@@ -483,7 +497,9 @@ async function avAfApplySaved(s){
   }
   const now=Date.now();
   const e={id:now.toString(36)+Math.random().toString(36).slice(2,6),name:host||label||pkg||'Conta',cat:'outro',user,pw,url:host?'https://'+host:'',
-    notes:'',tags:[],flag:'',fields:[],folderId:null,isWifi:false,attachments:[],fav:false,archived:false,icon:'⭐',
+    notes:!user&&here.length>1?(avEn()?'New password saved from '+host+', where you have '+here.length+' accounts: move it to the right one.'
+      :'Palavra-passe nova guardada de '+host+', onde tens '+here.length+' contas: passa-a para a certa.'):'',
+    tags:[],flag:'',fields:[],folderId:null,isWifi:false,attachments:[],fav:false,archived:false,icon:'⭐',
     createdAt:now,order:vault.length,pwUpdated:now,pwHistory:null,reviewedAt:null};
   vault.push(e);
   if(link)avNative('afLink',{key:link,id:e.id}).catch(()=>{});

@@ -21,6 +21,16 @@ final class AutofillForm {
     String pkg = "", domain = "", scheme = "";
     /** Campos de texto vistos (diagnóstico: o Android entregou campos, mas nenhum parecia de entrada?). */
     int seen;
+    /** O campo onde o cursor está, quando não parece de entrada (pedido à mão: manter premido → «Preencher automat.»). */
+    private ViewNode focus;
+    private String focusDom = "";
+
+    /** Pedido à mão num campo que não se reconheceu: trata-o como o do utilizador. Nunca a barra de endereço. */
+    void useFocused(boolean browser) {
+        if (focus == null || fillable() || !newPass.isEmpty()) return;
+        if (browser && (focus.getHtmlInfo() == null || (!domain.isEmpty() && !Domains.sameFrame(focusDom, domain)))) return;
+        add(user, userNodes, focus);
+    }
 
     boolean fillable() {
         return !user.isEmpty() || !pass.isEmpty();
@@ -77,7 +87,11 @@ final class AutofillForm {
         if (n.getVisibility() != View.VISIBLE) return;
         if (n.getAutofillId() != null && n.isEnabled() && textField(n)) {
             f.seen++;
-            int kind = FieldRules.classify(describe(n));
+            int kind = FieldRules.kind(describe(n));
+            if (n.isFocused()) {
+                f.focus = n;
+                f.focusDom = dom;
+            }
             if (kind != FieldRules.NONE) {
                 nodes.add(n);
                 kinds.add(kind);
@@ -102,6 +116,7 @@ final class AutofillForm {
         FieldRules.In in = new FieldRules.In();
         in.hints = n.getAutofillHints();
         in.inputType = n.getInputType();
+        in.maxLen = n.getMaxTextLength();
         in.hint = n.getHint();
         in.idEntry = n.getIdEntry();
         ViewStructure.HtmlInfo h = n.getHtmlInfo();
