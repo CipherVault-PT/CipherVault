@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.22';
+const APP_VERSION='13.23';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -56,7 +56,7 @@ const AV_BAD_KEYS=new Set(['__proto__','constructor','prototype']);
 const KNOWN_KEYS=['savedAt','fmt','vault','notes','bankCards','activityLog','documents','trash','totp','customCats','docFolders','vaultFolders','wifiNets','legacyNote','legacyOwner','totpEnc','totpRecWrap','personalInfo','subscriptions','storeCards','assets','vaultName'];
 let payloadExtras={},vaultReadOnly=false;let currentDocSort='added';let lastSavedAt=null;let totpCounters={};
 let failedAttempts=0,lockedOut=false,autoLockCountdown=null,autoLockSeconds=300,autoLockSecondsLeft=300;
-let currentTheme='dark',currentLang='pt',currentView='normal',currentAccent='gold';
+let currentTheme='dark',currentLang='pt',currentAccent='gold';
 let editingNoteId=null,entryTags=[],entryAttachment=null;
 let entryAttachments=[],assetAttachments=[];
 const MAX_ATTEMPTS=5;
@@ -67,7 +67,7 @@ const T={
   pt:{
     sub:'Cofre Digital Pessoal',sub2:'Palavras-passe · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
     openVault:'📂 Abrir Cofre',newVault:'✦ Novo Cofre',
-    firstUseInfo:'<strong>Primeiro uso?</strong> Escreve a palavra-passe que queres usar e toca em <strong>Criar cofre</strong>.<br>Já tens um cofre? Escreve a palavra-passe dele e toca em <strong>Carregar cofre</strong> para escolher o ficheiro <em>.vault</em>.',
+    firstUseInfo:'<strong>Primeiro uso?</strong> Toca em <strong>Criar cofre</strong> e escolhe uma palavra-passe só tua.',
     howToTitle:'📖 Como usar o Aurora Vault',
     howCards:[
       ['01','Cria o Cofre','Clica <strong>Novo Cofre</strong> e define a tua palavra-passe mestra — a única chave que precisas de decorar.'],
@@ -80,7 +80,7 @@ const T={
     tbNew:'Nova entrada',tbImport:'Importar CSV',tbSave:'Guardar ficheiro',tbPdf:'Exportar PDF',tbCsv:'Exportar CSV',tbChangePw:'Alterar pass',tbLock:'Bloquear',
     tabDash:'📊 Dashboard',tabVault:'Cofre',tabNotes:'Notas',tabArchive:'Arquivo',
     allEntries:'Todas as Entradas',search:'Pesquisar em tudo...',
-    sortFav:'⭐ Favoritos',sortName:'A→Z',sortDate:'📅 Recentes',sortCat:'📁 Categoria',
+    sortFav:'Favoritas primeiro',sortName:'De A a Z',sortDate:'Mais recentes',sortCat:'Por categoria',
     catAll:'Todas',catEmail:'Email',catBanco:'Banco',catJogo:'Jogo',catSocial:'Social',catTrabalho:'Trabalho',catOutro:'Outro',
     dashTotal:'Total',dashWeak:'Fracas',dashDups:'Repetidas',dashOld:'Antigas',dashFavs:'Favoritos',
     alertEmpty:'O teu cofre está vazio.',alertEmptySub:'Toca em «＋ Adicionar», em cima, para começar.',
@@ -152,7 +152,7 @@ const T={
   en:{
     sub:'Your Personal Digital Vault',sub2:'Passwords · Documents · Notes · Cards',masterLabel:'Master password',hint:'Minimum 4 characters',
     openVault:'📂 Open Vault',newVault:'✦ New Vault',
-    firstUseInfo:'<strong>First time?</strong> Type the password you want to use and tap <strong>Create vault</strong>.<br>Already have a vault? Type its password and tap <strong>Load vault</strong> to choose your <em>.vault</em> file.',
+    firstUseInfo:'<strong>First time?</strong> Tap <strong>Create vault</strong> and choose a password of your own.',
     howToTitle:'📖 How to use Aurora Vault',
     howCards:[
       ['01','Create the Vault','Click <strong>New Vault</strong> and set your master password — the only key you need to remember.'],
@@ -165,7 +165,7 @@ const T={
     tbNew:'New entry',tbImport:'Import CSV',tbSave:'Save file',tbPdf:'Export PDF',tbCsv:'Export CSV',tbChangePw:'Change pass',tbLock:'Lock',
     tabDash:'📊 Dashboard',tabVault:'Vault',tabNotes:'Notes',tabArchive:'Archive',
     allEntries:'All Entries',search:'Search everything...',
-    sortFav:'⭐ Favourites',sortName:'A→Z',sortDate:'📅 Recent',sortCat:'📁 Category',
+    sortFav:'Favourites first',sortName:'A to Z',sortDate:'Most recent',sortCat:'By category',
     catAll:'All',catEmail:'Email',catBanco:'Bank',catJogo:'Game',catSocial:'Social',catTrabalho:'Work',catOutro:'Other',
     dashTotal:'Total',dashWeak:'Weak',dashDups:'Repeated',dashOld:'Old',dashFavs:'Favourites',
     alertEmpty:'Your vault is empty.',alertEmptySub:'Tap “＋ Add” at the top to get started.',

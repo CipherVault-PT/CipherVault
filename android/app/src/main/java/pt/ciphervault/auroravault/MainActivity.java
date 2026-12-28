@@ -135,7 +135,7 @@ public class MainActivity extends BridgeActivity {
         if (a == null) return false;
         a.runOnUiThread(() -> {
             WebView wv = a.webView();
-            if (wv != null) wv.evaluateJavascript("try{if(typeof masterKey!=='undefined'&&masterKey)lockApp()}catch(e){}", null);
+            if (wv != null) wv.evaluateJavascript("try{if(typeof masterKey!=='undefined'&&masterKey)lockSafe()}catch(e){}", null);
         });
         return true;
     }

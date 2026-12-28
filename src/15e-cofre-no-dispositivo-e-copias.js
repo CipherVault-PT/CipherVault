@@ -7,7 +7,7 @@ async function avDevInit(migr){
   if(!loc||!loc.json||pendingVaultFile||pendingVaultText)return false;
   pendingVaultText=loc.json;lockSwipeNeed=true;lockSwipeRetry=false;lockShowPwStep();AV_MIGR=!!migr;
   if(!FSA_OK){try{localStorage.setItem('av_dev_mode','1');}catch(e){}}
-  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'📱 Copy on this device (most recent)':'📱 Cópia deste dispositivo (a mais recente)'):(currentLang==='en'?'📱 Vault stored on this device':'📱 Cofre guardado neste dispositivo');
+  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'📱 Copy on this device (most recent)':'📱 Cópia deste dispositivo (a mais recente)'):(driveOn()?(currentLang==='en'?'Vault on this device, synced with Drive':'Cofre neste dispositivo, sincronizado com o Drive'):(currentLang==='en'?'Vault stored on this device':'Cofre guardado neste dispositivo'));
   const fm=document.getElementById('l-file-meta');if(fm)fm.style.display='none';
   await refreshQuickUnlock(true);
   return true;

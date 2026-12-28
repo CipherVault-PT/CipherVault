@@ -10,16 +10,14 @@ test.describe('Ecrã de entrada', () => {
     expect(inline).toEqual([]);
   });
 
-  test('primeira vez: palavra-passe à vista e «Criar cofre» só pede a confirmação', async ({ page }) => {
+  test('primeira vez: só «Carregar» e «Criar»; a palavra-passe pede-se no passo seguinte', async ({ page }) => {
     await openApp(page);
-    await expect(page.locator('#start-pw')).toBeVisible();
-    await page.locator('[data-act="lockStartNew"]').click();              // sem palavra-passe: avisa e não avança
-    await expect(page.locator('#lock-error')).not.toBeEmpty();
-    await expect(page.locator('#login-state-new')).toBeHidden();
-    await page.locator('#start-pw').fill('Cofre-Novo-2031');
+    await expect(page.locator('#login-state-initial input:visible')).toHaveCount(0);
+    await expect(page.locator('#l-back-mine')).toBeHidden();              // ainda não há cofre a que voltar
+    await expect(page.locator('#l-demo-btn')).toBeVisible();
     await page.locator('[data-act="lockStartNew"]').click();
-    await expect(page.locator('#new-pw1')).toHaveValue('Cofre-Novo-2031');
-    await expect(page.locator('#new-pw2')).toBeFocused();
+    await expect(page.locator('#new-pw1')).toBeFocused();
+    await page.locator('#new-pw1').fill('Cofre-Novo-2031');
     await page.locator('#new-pw2').fill('Cofre-Novo-2031');
     await expect(page.locator('#new-pw-match')).toContainText('✓');
     await page.locator('#new-pw2').press('Enter');
@@ -27,19 +25,20 @@ test.describe('Ecrã de entrada', () => {
     await expect(page.locator('#app')).toBeVisible();
   });
 
-  test('«Carregar cofre» usa a palavra-passe escrita no início e rejeita a errada', async ({ page }) => {
+  test('«Carregar cofre»: escolhe-se o ficheiro, pede a palavra-passe e rejeita a errada', async ({ page }) => {
     await openApp(page);
     const file = await page.evaluate(async () => {
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const key = await deriveKey('certa-123', salt, KDF_ITER);
       return JSON.stringify(mkContainer({ salt, iter: KDF_ITER }, await encrypt(key, { fmt: 2, vault: [{ id: 'a', name: 'Banco', pw: 'x', cat: 'banco' }], totp: [] })));
     });
-    await page.locator('#start-pw').fill('errada-000');
     await page.locator('[data-act="lockStartOpen"]').click();
     // (no Chrome o botão abre o seletor nativo de ficheiros; aqui usa-se o campo de ficheiro, o mesmo dos outros browsers)
     await page.locator('#file-input').setInputFiles({ name: 'meu.vault', mimeType: 'application/octet-stream', buffer: Buffer.from(file) });
     await expect(page.locator('#open-step-pw')).toBeVisible();
-    await expect(page.locator('#lock-error')).not.toBeEmpty();           // tentou logo com a palavra-passe escrita
+    await page.locator('#master-pw').fill('errada-000');
+    await page.locator('#master-pw').press('Enter');
+    await expect(page.locator('#lock-error')).not.toBeEmpty();
     expect(await page.evaluate(() => masterKey)).toBeNull();
     await page.locator('#master-pw').fill('certa-123');
     await page.locator('#master-pw').press('Enter');

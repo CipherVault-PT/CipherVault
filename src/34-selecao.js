@@ -7,7 +7,7 @@ function selPaint(){
   document.querySelectorAll('#cards-grid .entry-card').forEach(c=>{const on=AV_SEL.ids.has(selIdOf(c));c.classList.toggle('sel',on);if(AV_SEL.on)c.setAttribute('aria-selected',String(on));else c.removeAttribute('aria-selected');});
   const bar=document.getElementById('av-selbar');if(!bar)return;
   const en=currentLang==='en',n=AV_SEL.ids.size;
-  bar.querySelector('.selbar-n').textContent=n?(en?n+' selected':(n===1?'1 selecionada':n+' selecionadas')):(en?'Tap accounts to select':'Toca nas contas para selecionar');
+  bar.querySelector('.selbar-n').textContent=n?(en?n+' selected':(n===1?'1 selecionada':n+' selecionadas')):(en?'Tap the accounts you want to move, archive or delete':'Toca nas contas que queres mover, arquivar ou apagar');
   bar.querySelectorAll('[data-need]').forEach(b=>b.disabled=!n);
 }
 function selToggleMode(on){
@@ -22,7 +22,13 @@ function selToggleMode(on){
   }
   if(bar)bar.classList.toggle('show',AV_SEL.on);
   const b=document.getElementById('vault-select-btn');if(b){b.classList.toggle('on',AV_SEL.on);b.setAttribute('aria-pressed',String(AV_SEL.on));}
-  selPaint();
+  selLabel();selPaint();
+}
+function selLabel(){
+  const en=currentLang==='en',b=document.getElementById('vault-select-btn'),tx=document.getElementById('vault-select-txt');
+  if(tx)tx.textContent=AV_SEL.on?(en?'Cancel':'Cancelar'):(en?'Select':'Selecionar');
+  const v=AV_SEL.on?(en?'Cancel the selection':'Cancelar a seleção'):(en?'Select several accounts to move, archive or delete':'Selecionar várias contas para mover, arquivar ou apagar');
+  if(b){b.title=v;b.setAttribute('aria-label',v);}
 }
 function selChosen(){return vault.filter(v=>AV_SEL.ids.has(v.id));}
 function selDelete(){

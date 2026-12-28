@@ -171,24 +171,23 @@ try{refreshContinueBtn();}catch(e){}
    O PIN desembrulha a chave guardada neste dispositivo e não precisa do ficheiro; o ficheiro só é
    lido no momento de entrar. O Chrome exige um toque para autorizar o acesso ao ficheiro, por isso
    essa autorização é pedida ao tocar no campo ou em «Entrar no Cofre» — nunca sozinha. */
+var lockHasMine=false;   // este dispositivo já tem um cofre
 let lockHeldPw=null,lockHeldQk=null,lockEnsureP=null;
 function lockOnPwStep(){const o=document.getElementById('login-state-open'),s=document.getElementById('open-step-pw');return !!(o&&s&&o.style.display!=='none'&&s.style.display!=='none');}
 function lockSubText(){
   const en=currentLang==='en',sub=document.getElementById('l-panel-sub');if(!sub)return;
   const newOn=document.getElementById('login-state-new')&&document.getElementById('login-state-new').style.display!=='none';
-  sub.textContent=lockOnPwStep()?(en?'Access your digital vault':'Acede ao teu cofre digital'):newOn?(en?'Create your vault':'Cria o teu cofre'):(en?'Choose how to begin':'Escolhe como queres começar');
+  sub.style.display=lockOnPwStep()?'none':'';   // com o cofre já escolhido, a joia e o botão chegam
+  sub.textContent=lockOnPwStep()?'':newOn?(en?'Create your vault':'Cria o teu cofre'):lockHasMine?(en?'Another vault':'Outro cofre'):(en?'Choose how to begin':'Escolhe como queres começar');
 }
 function lockLangExtras(){
   const en=currentLang==='en';
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('l-enter-txt',en?'Enter the Vault':'Entrar no Cofre');
-  s('l-back-mine',en?'← Back to my vault':'← Voltar ao meu cofre');
-  s('l-forget-mine',en?'Forget':'Esquecer');
+  s('l-forget-mine',en?'Forget my vault on this device':'Esquecer o meu cofre neste dispositivo');
   s('lock-encrypt-short',avSeal().short);
   s('l-master-label',en?'Master password':'Palavra-passe mestra');
-  s('lk-start-label',en?'Master password':'Palavra-passe mestra');
-  s('lk-start-msg',en?'Create a new vault or load one you already have.':'Cria um cofre novo ou carrega um que já tenhas.');
-  lockSwipeText();
+  lockStartLabels();lockSwipeText();
   if(lockOnPwStep()&&typeof applyUnlockMode==='function')try{applyUnlockMode(false);}catch(e){}
 }
 function lockShowPwStep(){return avHooked('lockShowPwStep',lockShowPwStepCore,this,arguments);}   // v13.15: extensível por avHook('lockShowPwStep',…)
@@ -203,7 +202,7 @@ function lockShowPwStepCore(){
 async function lockDirectInit(){
   if(pendingVaultFile||pendingVaultText||lockedOut)return false;
   if(!FSA_OK)return avDevInit();
-  let hd=null;try{hd=await idbGet('vaultHandle');}catch(e){}
+  const hd=await vaultHandleGet();
   if(!hd&&!pendingVaultFile&&!pendingVaultText&&localStorage.getItem('av_dev_mode')==='1')return avDevInit(true);
   if(!hd||pendingVaultFile||pendingVaultText)return false;
   vaultFileHandle=hd;lockSwipeNeed=true;lockSwipeRetry=false;lockShowPwStep();
@@ -236,7 +235,7 @@ function lockEnsureFile(){
   if(lockEnsureP)return lockEnsureP;
   lockEnsureP=(async()=>{
     const en=currentLang==='en';
-    let hd=vaultFileHandle;if(!hd){try{hd=await idbGet('vaultHandle');}catch(e){}}
+    const hd=vaultFileHandle||await vaultHandleGet();
     if(!hd){lockOtherVault();return false;}
     try{
       let perm=await hd.queryPermission({mode:'readwrite'});
@@ -287,13 +286,25 @@ async function lockEnter(){
 }
 async function lockMineLinks(){
   const box=document.getElementById('l-mine-links');if(!box)return;
-  let hd=null;if(FSA_OK){try{hd=await idbGet('vaultHandle');}catch(e){}}
+  const hd=await vaultHandleGet();
   let dev=false;if(!FSA_OK){try{const l=await localVaultGet();dev=!!(l&&l.json);}catch(e){}}
-  const has=!!(pendingVaultFile||pendingVaultText||hd||dev);
-  box.style.display=has?'flex':'none';
-  avDevHint(!FSA_OK&&!has);
-  const fg=document.getElementById('l-forget-mine'),sep=box.querySelector('.link-sep');
-  if(fg)fg.style.display=hd?'':'none';if(sep)sep.style.display=hd?'':'none';
+  lockHasMine=!!(pendingVaultFile||pendingVaultText||hd||dev);
+  box.style.display=hd?'flex':'none';
+  avDevHint(!FSA_OK&&!lockHasMine);
+  lockStartLabels();lockSubText();
+}
+/* v13.23: com um cofre já neste dispositivo, este ecrã é «Outro cofre»: o primeiro botão volta ao teu, e sai o que é
+   para quem começa (dados de exemplo, «Primeiro uso?»). A palavra-passe só se pede depois de escolher o que fazer. */
+function lockStartLabels(){
+  const en=currentLang==='en',m=lockHasMine,s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;},show=(id,on)=>{const e=document.getElementById(id);if(e)e.style.display=on?'':'none';};
+  s('lk-start-msg',m?(en?'Go back to yours, or choose another one.':'Volta ao teu, ou escolhe outro.'):(en?'Create a new vault or open one you already have.':'Cria um cofre novo ou abre um que já tenhas.'));
+  s('l-back-mine-txt',en?'Back to my vault':'Voltar ao meu cofre');s('l-back-mine-sub',en?'Still stored on this device':'Continua guardado neste dispositivo');
+  s('l-btn-open-txt',m?(en?'Open another vault':'Abrir outro cofre'):(en?'Load vault':'Carregar cofre'));s('l-btn-open-sub',en?'Choose a .vault file I already have':'Escolher um ficheiro .vault que já tenho');
+  s('l-btn-new-txt',en?'Create vault':'Criar cofre');s('l-btn-new-sub',en?'Start fresh — free and offline':'Começar do zero — grátis e offline');
+  show('l-back-mine',m);show('l-demo-btn',!m);show('l-first-use',!m);
+  // o que se espera primeiro vem em cima e a cheio: criar (primeira vez) ou voltar ao meu
+  const n=document.getElementById('l-btn-new'),o=document.getElementById('l-btn-open');
+  if(n&&o){n.classList.toggle('gold',!m);if(m)o.after(n);else n.after(o);}
 }
 function lockOtherVault(){
   document.getElementById('login-state-open').style.display='none';
@@ -317,7 +328,14 @@ async function lockForgetMine(){
 
 /* ══ ECRÃ DE ENTRADA v10.8 — cofre memorizado: «desliza para cima» → impressão digital (ou PIN, ou palavra-passe);
    primeira vez: palavra-passe mestra logo à vista + «Carregar cofre» / «Criar cofre» ══ */
-var lockSwipeNeed=false,lockTypedPw='',lockBioPrompting=false,lockSwipeRetry=false;
+var lockSwipeNeed=false,lockBioPrompting=false,lockSwipeRetry=false,lockMoreOn=false;
+// «Outras formas de entrar»: abre e fecha a lista (PIN, palavra-passe mestra, outro cofre)
+function lockMore(on){
+  lockMoreOn=typeof on==='boolean'?on:!lockMoreOn;
+  const b=document.getElementById('lk-more'),l=document.getElementById('lk-opts');if(!b||!l)return;
+  b.setAttribute('aria-expanded',String(lockMoreOn));l.hidden=!lockMoreOn;
+  if(lockMoreOn)try{l.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
+}
 // Pede a impressão digital já (tem de ser dentro do gesto: deslizar, tocar ou escolher o ficheiro); se não der, volta o «desliza»
 function lockBioStart(){
   lockBioPrompting=true;lockSwipeNeed=false;
@@ -333,17 +351,17 @@ function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const t=lockSwipeRetry?(touch?(en?'Swipe up to try again':'Desliza para cima para tentar outra vez'):(en?'Click or swipe up to try again':'Clica ou desliza para cima para tentar outra vez'))
     :touch?(en?'Swipe up to unlock':'Desliza para cima para desbloquear'):(en?'Click or swipe up to unlock':'Clica ou desliza para cima para desbloquear');
-  const tk=avSkin()==='classico'?t:lockSwipeRetry?(touch?(en?'Tap to try again':'Toca para tentar outra vez'):(en?'Click to try again':'Clica para tentar outra vez'))
-    :touch?(en?'Tap to unlock with your fingerprint':'Toca para entrar com a impressão digital'):(en?'Click to unlock with biometrics':'Clica para entrar com a biometria');
+  const tk=avSkin()==='classico'?t:lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
   const sw=document.getElementById('lk-swipe');if(sw)sw.setAttribute('aria-label',tk);
 }
 function lockSwipeApply(){
   const sw=document.getElementById('lk-swipe');if(!sw)return;
-  const on=lockSwipeNeed&&!lockedOut&&lockOnPwStep();
+  // enquanto o Android espera pelo dedo fica tudo como está: sem links nem caixas a aparecer por trás do pedido (v13.23)
+  const on=(lockSwipeNeed||(lockBioPrompting&&unlockMode==='bio'))&&!lockedOut&&lockOnPwStep();
   sw.style.display=on?'':'none';sw.classList.remove('gone');sw.style.removeProperty('--dy');
   ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on);});
-  const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-hide',on&&!lockSwipeRetry);   // depois de uma falha: «Usar PIN», «Recuperar acesso»…
+  const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-wait',lockBioPrompting);   // à espera do dedo: escondido, sem mexer no resto
   if(on)lockSwipeText();
 }
 function lockSwipeGo(){
@@ -361,12 +379,17 @@ function lockSwipeGo(){
 (function(){
   const sw=typeof document!=='undefined'&&document.getElementById('lk-swipe');if(!sw)return;
   let y0=null,dy=0;
+  // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»). Só no «click»: ao levantar o
+  // dedo o botão saía do sítio e o mesmo toque acertava no link que lá aparecia («Recuperar acesso», «Outro cofre»)
+  const tapOk=e=>e.pointerType==='mouse'||avSkin()!=='classico';
+  let swiped=0;   // com o rato, deslizar também acaba num «click»: conta uma vez só
+  sw.addEventListener('click',e=>{if(tapOk(e)&&Date.now()-swiped>500)lockSwipeGo();});
   const end=e=>{
     if(y0===null)return;
     const d=dy;y0=null;dy=0;sw.classList.remove('drag');
-    // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»)
-    if(d<-60||(e.type==='pointerup'&&(e.pointerType==='mouse'||avSkin()!=='classico')&&d>-6))return lockSwipeGo();
+    if(d<-60){swiped=Date.now();return lockSwipeGo();}
     sw.style.removeProperty('--dy');
+    if(tapOk(e)&&d>-6)return;   // é um toque: trata-o o «click», a seguir
     if(e.type==='pointerup'){sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
   };
   sw.addEventListener('pointerdown',e=>{if(!lockSwipeNeed)return;y0=e.clientY;dy=0;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId);}catch(_){}});
@@ -374,34 +397,17 @@ function lockSwipeGo(){
   sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',end);
   sw.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();lockSwipeGo();}});
 })();
-function lockStartPw(){const el=document.getElementById('start-pw');return el?el.value:'';}
-function lockStartOpen(){
-  lockTypedPw=lockStartPw();
-  const el=document.getElementById('start-pw');if(el)el.value='';
-  startOpenVault();
+// «voltar» do Android no ecrã de entrada: recua um passo, até ao meu cofre; só depois fecha a app
+function lockBack(){
+  const vis=id=>{const e=document.getElementById(id);return !!e&&e.style.display!=='none';};
+  if(lockBioPrompting)return false;
+  if(lockMoreOn){lockMore(false);return true;}
+  if(vis('login-state-new')||(vis('login-state-open')&&vis('open-step-file'))){backToInitial();return true;}
+  if(vis('login-state-initial')&&lockHasMine){lockBackToMine();return true;}
+  return false;
 }
-function lockStartNew(){
-  const pw=lockStartPw(),en=currentLang==='en';
-  if(!pw){setLockError(en?'Type the master password you want to use first.':'Escreve primeiro a palavra-passe mestra que queres usar.');const el=document.getElementById('start-pw');if(el)el.focus();return;}
-  {const e=avMasterPwProblem(pw);if(e){setLockError(e);return;}}   // v13.11: a mesma regra do passo seguinte (antes aceitava 4 e depois recusava)
-  document.getElementById('start-pw').value='';
-  startNewVault();
-  const p1=document.getElementById('new-pw1');p1.value=pw;
-  try{onNewPw1Input();}catch(e){}
-  setTimeout(()=>{const p2=document.getElementById('new-pw2');if(p2)p2.focus();},140);
-}
-function lockStartEnter(){
-  const en=currentLang==='en';
-  if(!lockStartPw()){const el=document.getElementById('start-pw');if(el)el.focus();return;}
-  setLockError(en?'Now choose: Load vault or Create vault.':'Agora escolhe: Carregar cofre ou Criar cofre.');
-}
-// Palavra-passe escrita no início + ficheiro escolhido → entra logo
-function lockUseTypedPw(){
-  const pw=lockTypedPw;lockTypedPw='';if(!pw)return;
-  _avUserMode='master';unlockMode='master';applyUnlockMode(false);
-  const mp=document.getElementById('master-pw');if(mp)mp.value=pw;
-  submitOpenVault();
-}
+function lockStartOpen(){startOpenVault();}
+function lockStartNew(){startNewVault();}
 
 /* ══ AURORA DO ECRÃ DE ENTRADA — fotografia (ampliada a 4K) com a aurora animada na placa gráfica (WebGL) ══
    As imagens nítidas vão embutidas neste ficheiro (funciona em qualquer sítio, até aberto do PC); a miniatura

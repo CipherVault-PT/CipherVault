@@ -418,12 +418,17 @@ function selectCat(cat){currentCat=cat;currentTag='';document.getElementById('co
 function selectTag(tag){currentTag=tag;currentCat='all';document.getElementById('content-title').textContent=tag||t('allEntries');renderSidebar();renderCards();}
 
 // ══ VIEW TOGGLE ══
+// «Lista» (compact) ou «Quadrados» (normal); fica lembrado neste dispositivo. Sem escolha: lista na disposição Nova,
+// cartões na Anterior. v13.23: na Nova os botões não mudavam nada
+function vaultView(){let v='';try{v=localStorage.getItem('av_vault_view')||'';}catch(e){}return v==='normal'||v==='compact'?v:(typeof avnOn==='function'&&avnOn()?'compact':'normal');}
 function setView(view){
-  currentView=view;
-  const grid=document.getElementById('cards-grid');
-  grid.classList.toggle('compact',view==='compact');
-  document.getElementById('view-normal').classList.toggle('active',view==='normal');
-  document.getElementById('view-compact').classList.toggle('active',view==='compact');
+  try{localStorage.setItem('av_vault_view',view);}catch(e){}
+  applyVaultView();
+}
+function applyVaultView(){
+  const v=vaultView(),grid=document.getElementById('cards-grid');if(!grid)return;
+  grid.classList.toggle('compact',v==='compact');grid.classList.toggle('sq',v==='normal');
+  ['normal','compact'].forEach(k=>{const b=document.getElementById('view-'+k);if(b){b.classList.toggle('active',v===k);b.setAttribute('aria-pressed',String(v===k));}});
 }
 
 // ══ CARDS (DRAG & DROP) ══
@@ -453,7 +458,7 @@ function renderCardsCore(){
     return(a.order||0)-(b.order||0);
   });
   const grid=document.getElementById('cards-grid');
-  grid.classList.toggle('compact',currentView==='compact');
+  applyVaultView();
   const enV=currentLang==='en';
   const activeAll=vault.filter(e=>!e.archived);
   const vSubFolders=vFilterActive?[]:vaultFolders.filter(f=>(f.parentId||null)===(currentVaultFolderId||null)).sort((a,b)=>a.name.localeCompare(b.name));

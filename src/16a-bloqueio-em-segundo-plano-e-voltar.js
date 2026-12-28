@@ -18,10 +18,17 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'
   try{if(navigator.share){const sh=navigator.share.bind(navigator);navigator.share=function(){avMarkExternal();return sh.apply(null,arguments);};}}catch(e){}
   ['showOpenFilePicker','showSaveFilePicker'].forEach(k=>{try{if(window[k]){const f=window[k].bind(window);window[k]=function(){avMarkExternal();return f.apply(null,arguments);};}}catch(e){}});
 })();
+/* v13.23: bloquear à mão (cadeado, Ctrl+L, Aurora, definições rápidas) ou por inatividade grava primeiro. Antes, o que
+   se guardava mesmo antes de bloquear perdia-se: a gravação automática só corre uns segundos depois. */
+async function lockSafe(){
+  if(!masterKey&&!presentationMode)return;
+  if(masterKey&&hasUnsaved&&!presentationMode)try{await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+  if(masterKey||presentationMode)lockApp();
+}
 async function avBgLockNow(){
   if(typeof masterKey==='undefined'||!masterKey)return;
   if(presentationMode){try{exitPresentationMode(true);}catch(e){}}   // demonstração por cima do cofre verdadeiro: bloqueia-o
-  try{if(_avFlushP)await Promise.race([_avFlushP,new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+  try{if(_avFlushP||_avUpN)await Promise.race([Promise.resolve(_avFlushP).then(()=>_avDQ),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // e o envio para o Drive, se estiver a meio
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro…
   try{avCardHideAll(true);}catch(e){}
   if(masterKey)lockApp();                                                                                       // …bloqueia depois

@@ -95,11 +95,13 @@ test.describe('v13.11 — design', () => {
 
   test('criar cofre: o primeiro passo já exige 12 caracteres e mostra a regra', async ({ page }) => {
     await openApp(page);
-    await page.locator('#start-pw').fill('curta');
     await page.locator('[data-act="lockStartNew"]').click();
+    await page.locator('#new-pw1').fill('curta');
+    await page.locator('#new-pw2').fill('curta');
+    await page.locator('#new-pw2').press('Enter');
     await expect(page.locator('#lock-error')).toContainText('12 caracteres');
-    await expect(page.locator('#login-state-new')).toBeHidden();
-    await page.locator('#start-pw').fill('x');                                // escrever limpa o erro
+    expect(await page.evaluate(() => masterKey)).toBeNull();
+    await page.locator('#new-pw1').fill('x');                                // escrever limpa o erro
     await expect(page.locator('#lock-error')).toBeEmpty();
   });
 

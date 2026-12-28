@@ -640,6 +640,55 @@ test.describe('App Android (ponte nativa simulada)', () => {
     expect(await left()).toBe(1);
   });
 
+  test('gravar à mão na app: nunca num ficheiro .vault, mesmo que o motor de browser o permita (v13.23)', async ({ page }) => {
+    // telemóvel recente: o motor de browser tem o acesso a ficheiros, e há um ficheiro escolhido numa versão anterior
+    await page.addInitScript(() => {
+      window.showOpenFilePicker = window.showOpenFilePicker || (async () => []); window.__picker = 0;
+      window.showSaveFilePicker = async () => { window.__picker++; throw new Error('não'); };
+    });
+    await openApp(page);
+    await page.evaluate(async () => { const g = idbGet; idbGet = k => k === 'vaultHandle' ? Promise.resolve({ name: 'antigo.vault', queryPermission: async () => 'prompt', requestPermission: async () => 'denied' }) : g(k); });
+    await createVault(page);
+    const r = await page.evaluate(async () => {
+      window.__avAskManual = true;
+      vault.push({ id: 'a', name: 'Loja', user: 'u', pw: 'p' }); markUnsaved();
+      await saveFile(); await new Promise(r => setTimeout(r, 300));
+      const local = JSON.parse((await localVaultGet()).json);
+      return { FSA_OK, picker: window.__picker, handle: vaultFileHandle, ask: avAskOpen(), porGravar: hasUnsaved, downloads: window.__nat.calls.filter(c => c.m === 'saveDownload' && /ciphervault\.vault/.test(c.o.name || '')).length,
+        toast: document.getElementById('toast').textContent, nomes: (await decrypt(masterKey, local.payload)).vault.map(v => v.name), aceita: document.getElementById('file-input').getAttribute('accept') };
+    });
+    expect(r).toEqual({ FSA_OK: false, picker: 0, handle: null, ask: false, porGravar: false, downloads: 0, toast: 'Guardado neste dispositivo ✓', nomes: ['Loja'], aceita: null });
+    // ao voltar a abrir, usa o cofre que está na app (não pede o ficheiro antigo)
+    await page.evaluate(async () => { lockApp(); pendingVaultFile = null; pendingVaultText = null; await lockDirectInit(); });
+    await expect(page.locator('#l-file-name')).toContainText('Cofre guardado neste dispositivo');
+    await page.evaluate(async () => { document.getElementById('master-pw').value = 'test-pass-1234'; await submitOpenVault(); });
+    await page.waitForFunction(() => !!masterKey && vault.length === 1);
+  });
+
+  test('caixa de entrada: app fechada antes de o telemóvel apagar a cópia — a conta não entra outra vez (v13.23)', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+    await page.locator('#s-af-on').click();
+    await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub))).toBe(true);
+    const pub = await page.evaluate(() => { hasUnsaved = false; markSaved(); closeSettings(); return payloadExtras.afInbox.pub; });
+    const item = await sealInbox(pub, { user: '', password: 'Nova-1', domain: '', pkg: 'pt.multicare.my', label: 'MY Multicare', browser: false, at: 1 })(page);
+    const web = await sealInbox(pub, { user: 'eu', password: 'Nova-2', domain: 'loja.pt', site: 'loja.pt', pkg: 'com.android.chrome', label: 'loja.pt', browser: true, at: 2 })(page);
+    const arrive = () => page.evaluate(([a, b]) => { window.__nat.inbox = [{ name: '1765000000301-0000000a.json', data: a }, { name: '1765000000302-0000000b.json', data: b }]; return avAfInboxImport(); }, [item, web]);
+    await arrive();
+    expect(await page.evaluate(() => vault.length)).toBe(2);
+    // completa-se o utilizador, grava-se e a app fecha antes de o telemóvel apagar as cópias
+    const again = await page.evaluate(async () => {
+      vault.find(v => v.name === 'MY Multicare').user = '123456789'; vault.find(v => v.name === 'loja.pt').user = 'eu@loja.pt'; markUnsaved();
+      const p = JSON.parse(JSON.stringify(vaultPayload())); AV_AF.inboxDone = []; window.__nat.links = {}; hasUnsaved = false;
+      syncApplyData(p); return p.afDone;
+    });
+    expect(again).toEqual(['1765000000301-0000000a.json', '1765000000302-0000000b.json']);
+    await arrive();
+    expect(await page.evaluate(() => vault.map(v => v.user).sort())).toEqual(['123456789', 'eu@loja.pt']);
+    await expect.poll(() => page.evaluate(() => window.__nat.inbox.length)).toBe(0);
+  });
+
   test('caixa de entrada: o cofre abre o que o código Java cifrou (mesmo formato dos dois lados)', async ({ page }) => {
     await openApp(page);
     const out = await page.evaluate(async v => {
@@ -715,6 +764,119 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await expect.poll(async () => (await page.evaluate(() => window.__nat.calls.filter(c => c.plugin === 'SystemBars').map(c => c.o.style))).at(-1)).toBe('DARK');
     await page.evaluate(() => applyThemePreset('papel'));
     await expect.poll(async () => (await page.evaluate(() => window.__nat.calls.filter(c => c.plugin === 'SystemBars').map(c => c.o.style))).at(-1)).toBe('LIGHT');
+  });
+});
+
+test.describe('App Android: ecrã de entrada com a impressão digital, no telemóvel', () => {
+  test.use({ viewport: { width: 384, height: 780 }, hasTouch: true, isMobile: true });
+  test.beforeEach(async ({ page }) => { await page.addInitScript(fakeNative); });
+
+  for (const onde of ['botão', 'joia']) {
+    test(`tocar ${onde === 'joia' ? 'na joia' : 'no botão'}: só o pedido da impressão digital, sem caixas nem links por trás (v13.23)`, async ({ page }) => {
+      await openApp(page);
+      await createVault(page, 'bio-pass-123');
+      await page.evaluate(async () => {
+        await doBioSetup(); hasUnsaved = true; await saveFile({ auto: true });
+        // o pedido do Android fica à espera do dedo até window.__dedo()
+        const c = window.Capacitor, np = c.nativePromise;
+        c.nativePromise = async (a, m, o) => { if (m === 'bioPrf') { window.__pedidos = (window.__pedidos || 0) + 1; await new Promise(r => (window.__dedo = r)); } return np(a, m, o); };
+        lockApp(); pendingVaultFile = null; pendingVaultText = null; await lockDirectInit();
+      });
+      const btn = page.locator('#lk-swipe');
+      await expect(btn).toBeVisible();
+      await expect(btn).toContainText('impressão digital');
+      await page.waitForTimeout(700);
+      const box = await btn.boundingBox();
+      if (onde === 'joia') await page.locator('#sk-seal').tap(); else await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect.poll(() => page.evaluate(() => window.__pedidos || 0)).toBe(1);
+      await page.waitForTimeout(500);
+      const tras = await page.evaluate(() => ({
+        modo: unlockMode, passo: lockOnPwStep(),
+        aVista: ['login-state-initial', 'login-state-new', 'open-step-file', 'master-entry', 'pin-entry', 'l-enter-btn', 'unlock-links', 'start-pw', 'master-pw', 'pin-input'].filter(id => { const e = document.getElementById(id); return e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }),
+      }));
+      expect(tras).toEqual({ modo: 'bio', passo: true, aVista: [] });
+      const depois = await btn.boundingBox();
+      expect(Math.abs(depois.y - box.y)).toBeLessThan(3);      // nada salta de sítio
+      expect(await page.evaluate(() => window.__pedidos)).toBe(1);
+      await page.evaluate(() => window.__dedo());
+      await page.waitForFunction(() => !!masterKey);
+    });
+  }
+
+  test('desistir da impressão digital fica no mesmo ecrã; «Outras formas de entrar» e «Outro cofre» têm sempre volta (v13.23)', async ({ page }) => {
+    await openApp(page);
+    await createVault(page, 'bio-pass-123');
+    await page.evaluate(async () => { await doBioSetup(); await savePinUnlock('482913'); hasUnsaved = true; await saveFile({ auto: true }); window.__nat.fail.bio = 'cancelled'; lockApp(); pendingVaultFile = null; pendingVaultText = null; await lockDirectInit(); });
+    await page.waitForTimeout(500);
+    const antes = await page.locator('#lk-swipe').boundingBox();
+    await page.locator('#lk-swipe').tap();
+    await expect(page.locator('#lk-swipe-txt')).toHaveText('Tentar outra vez');
+    expect(await page.evaluate(() => unlockMode)).toBe('bio');
+    expect(Math.abs((await page.locator('#lk-swipe').boundingBox()).y - antes.y)).toBeLessThan(3);
+    await expect(page.locator('#login-state-initial')).toBeHidden();
+    // uma só ligação, que abre a lista
+    const more = page.locator('#lk-more'), opts = page.locator('#lk-opts');
+    await expect(opts).toBeHidden();
+    await more.tap();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(await opts.locator('b').allTextContents()).toEqual(['PIN', 'Palavra-passe mestra', 'Outro cofre']);
+    // Outro cofre: o primeiro botão volta ao meu, sem caixas de texto nem dados de exemplo
+    await opts.getByText('Outro cofre').tap();
+    await expect(page.locator('#login-state-initial .lock-choice:visible .lock-choice-title')).toHaveText(['Voltar ao meu cofre', 'Abrir outro cofre', 'Criar cofre']);
+    await expect(page.locator('#login-state-initial input:visible')).toHaveCount(0);
+    await expect(page.locator('#l-demo-btn')).toBeHidden();
+    await page.locator('#l-back-mine').tap();
+    await expect(page.locator('#lk-swipe')).toBeVisible();
+    // «voltar» do Android recua um passo de cada vez; no meu cofre fecha a app
+    await page.evaluate(() => { lockOtherVault(); return lockMineLinks(); });
+    await page.locator('#l-btn-new').tap();
+    expect(await page.evaluate(() => avNativeBack())).toBe(true);
+    await expect(page.locator('#l-back-mine')).toBeVisible();
+    expect(await page.evaluate(() => avNativeBack())).toBe(true);
+    await expect(page.locator('#lk-swipe')).toBeVisible();
+    await more.tap();
+    expect(await page.evaluate(() => avNativeBack())).toBe(true);
+    await expect(opts).toBeHidden();
+    expect(await page.evaluate(() => avNativeBack())).toBe(false);
+    expect(await page.evaluate(() => unlockMode)).toBe('bio');
+    // palavra-passe mestra, e de volta à impressão digital
+    await more.tap(); await opts.getByText('Palavra-passe mestra').tap();
+    await expect(page.locator('#master-pw')).toBeVisible();
+    await expect(opts).toBeHidden();
+    await more.tap();
+    expect(await opts.locator('b').allTextContents()).toEqual(['Impressão digital', 'PIN', 'Outro cofre']);
+    await page.locator('#master-pw').fill('bio-pass-123');
+    await page.locator('#l-enter-btn').tap();
+    await page.waitForFunction(() => !!masterKey);
+  });
+
+  test('abrir outro cofre: avisa e guarda antes uma cópia do que cá está (v13.23)', async ({ page }) => {
+    await openApp(page);
+    await createVault(page, 'meu-cofre-1234');
+    const outro = await page.evaluate(async () => {
+      window.__avAskManual = true;
+      vault.push({ id: 'meu', name: 'Meu', user: '', pw: 'x' }); markUnsaved(); await saveFile({ auto: true });
+      const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey('outro-cofre-1', salt, KDF_ITER);
+      const f = JSON.stringify(mkContainer({ salt, iter: KDF_ITER }, await encrypt(key, { fmt: 2, vault: [{ id: 'o', name: 'Do outro', pw: 'x', cat: 'outro' }], totp: [] })));
+      lockApp(); pendingVaultFile = null; pendingVaultText = null; await lockDirectInit(); lockOtherVault(); startOpenVault();
+      return f;
+    });
+    const abrir = async () => {
+      await page.locator('#file-input').setInputFiles({ name: 'outro.vault', mimeType: 'application/octet-stream', buffer: Buffer.from(outro) });
+      await page.locator('#master-pw').fill('outro-cofre-1');
+      await page.locator('#master-pw').press('Enter');
+      await expect(page.locator('#av-ask.open')).toContainText('Abrir outro cofre?');
+    };
+    const copias = async () => (await calls(page, 'saveDownload')).filter(o => /^ciphervault_anterior_/.test(o.name)).length;
+    await abrir();
+    await page.locator('#av-ask-no').click();
+    expect(await page.evaluate(() => masterKey)).toBeNull();
+    expect(await copias()).toBe(0);
+    await page.evaluate(() => backToFileStep());
+    await abrir();
+    await page.locator('#av-ask-ok').click();
+    await page.waitForFunction(() => !!masterKey && vault.length === 1 && vault[0].name === 'Do outro');
+    await expect.poll(copias).toBe(1);
   });
 });
 

@@ -272,7 +272,7 @@ function skSealTap(){
     const el=document.getElementById(unlockMode==='pin'?'pin-input':'master-pw');if(el)el.focus();return;
   }
   const nw=document.getElementById('login-state-new');
-  const el=document.getElementById(nw&&nw.style.display!=='none'?'new-pw1':'start-pw');if(el)el.focus();
+  if(nw&&nw.style.display!=='none')document.getElementById('new-pw1').focus();
 }
 // Reage ao que se escreve (só o número de caracteres — nunca o conteúdo)
 function skTypeFx(){
@@ -290,7 +290,7 @@ function skTypeFx(){
 }
 document.addEventListener('input',e=>{
   const id=e.target&&e.target.id;
-  if(!skNew()||!['start-pw','master-pw','pin-input','new-pw1'].includes(id))return;
+  if(!skNew()||!['master-pw','pin-input','new-pw1'].includes(id))return;
   skTyped=Math.min(40,(e.target.value||'').length);skTypeFx();
 },true);
 // Lanterna: a luz segue o dedo / o rato (no máximo 1× por fotograma)

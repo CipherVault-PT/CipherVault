@@ -68,8 +68,10 @@ test.describe('v13.13 — design', () => {
   });
 });
 
-test('entrada (1.ª vez): a ajuda por baixo do campo diz para que serve a palavra-passe', async ({ page }) => {
+test('entrada (1.ª vez): diz por onde começar, e ao criar a ajuda explica a palavra-passe', async ({ page }) => {
   await openApp(page);
-  await expect(page.locator('#lk-start-hint')).toContainText('Já tens cofre? É a palavra-passe dele');
+  await expect(page.locator('#l-first-use')).toContainText('Primeiro uso? Toca em Criar cofre');
+  await page.locator('#l-btn-new').click();
+  await expect(page.locator('#new-pw-hint')).toContainText('Pelo menos 12 caracteres');
 });
 

@@ -34,7 +34,7 @@ async function avUpdApply(){
   if(avIsApp())return avAppUpdInstall();
   toast(avEn()?'Updating…':'A atualizar…');
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro
-  try{avFlushNow();}catch(e){}
+  try{avFlushNow();if(driveOn())await Promise.race([new Promise(r=>setTimeout(r,60)).then(()=>_avDQ),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // e acaba o envio para o Drive
   try{sessionStorage.setItem('av_upd_to',AV_UPD.ver);}catch(e){}
   setTimeout(()=>location.reload(),350);
 }

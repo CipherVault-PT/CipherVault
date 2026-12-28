@@ -514,7 +514,7 @@ function aurCoreCore(raw){
   if(c.has('D_THEME')||(c.has('APPLY')&&F.cands.some(e=>e.type==='theme')))return aurTheme(F);
   if(c.has('D_PRIV'))return aurPriv(F);
   if(c.has('D_LANG'))return aurLang(F);
-  if(c.has('LOCK')){aurSay(aurL('🔒 Cofre bloqueado.','🔒 Vault locked.'));if(typeof lockApp==='function'){aurClose();lockApp();}return true;}
+  if(c.has('LOCK')){aurSay(aurL('🔒 Cofre bloqueado.','🔒 Vault locked.'));if(typeof lockApp==='function'){aurClose();lockSafe();}return true;}
   if(c.has('SYNC')){if(typeof driveSyncNow==='function'){driveSyncNow();return aurSay(aurL('☁️ A sincronizar com o Google Drive…','☁️ Syncing with Google Drive…'));}return aurSay(aurL('A sincronização com o Drive não está disponível.','Drive sync isn’t available.'));}
   if(c.has('D_BACKUP')){if(typeof downloadBackupNow==='function'){downloadBackupNow();return aurSay(aurL('💾 Descarreguei uma cópia de segurança do cofre (encriptada).','💾 I downloaded an (encrypted) backup of your vault.'));}return aurSettings('dados');}
   if(c.has('EXPORT'))return aurExport(F);
@@ -1058,10 +1058,10 @@ function aurTheme(F){
 function aurPriv(F){
   if(typeof togglePrivacy!=='function')return aurSay(aurL('O modo de privacidade não está disponível.','Privacy mode isn’t available.'));
   const on=typeof privacyOn!=='undefined'?!!privacyOn:null;
-  if(F.c.has('ON')&&on===true)return aurSay(aurL('O modo de privacidade já está ativo 🙈','Privacy mode is already on 🙈'));
-  if(F.c.has('OFF')&&on===false)return aurSay(aurL('O modo de privacidade já está desligado 👁️','Privacy mode is already off 👁️'));
+  if(F.c.has('ON')&&on===true)return aurSay(aurL('O modo de privacidade já está ativo','Privacy mode is already on'));
+  if(F.c.has('OFF')&&on===false)return aurSay(aurL('O modo de privacidade já está desligado','Privacy mode is already off'));
   togglePrivacy();const now=typeof privacyOn!=='undefined'?!!privacyOn:!on;
-  return aurSay(now?aurL('🙈 Modo de privacidade ativado — os valores ficam ocultos.','🙈 Privacy mode on — values are hidden.'):aurL('👁️ Modo de privacidade desligado.','👁️ Privacy mode off.'));
+  return aurSay(now?aurL('Modo de privacidade ativado — os valores ficam ocultos.','Privacy mode on — values are hidden.'):aurL('Modo de privacidade desligado.','Privacy mode off.'));
 }
 function aurLang(F){
   if(typeof setLang!=='function')return aurSay(aurL('Não consigo mudar o idioma.','I can’t change the language.'));

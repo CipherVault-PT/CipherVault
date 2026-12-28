@@ -211,6 +211,20 @@ const shared = await page.evaluate(() => { window.avConfirm = window.__conf0; re
 check('texto partilhado vira nota (depois de confirmar)', shared.note && shared.asked, shared);
 await closeAll();
 
+// «Carregar cofre»: abre a janela de ficheiros do Android sem fechar a app (com accept=".vault" o Capacitor rebentava, v13.23)
+const pidOf = async () => String(await device.shell(`pidof ${PKG}`)).trim();
+const pid0 = await pidOf();
+await device.shell('input tap 60 50');   // o browser só abre a janela a seguir a um toque (no logótipo: vai para o Início)
+await page.evaluate(() => document.getElementById('file-input').click());
+await sleep(3000);
+const top = String(await device.shell('dumpsys activity activities')).split('\n').filter(l => /ResumedActivity/.test(l)).join(' ');
+const pid1 = await pidOf();
+await device.screenshot({ path: `${OUT}/08-carregar-cofre.png` }).catch(() => {});
+await device.shell('input keyevent 4'); await sleep(1500);
+check('«Carregar cofre» abre a janela de ficheiros e a app continua aberta', !!pid0 && pid0 === pid1 && /documentsui|intentresolver|ResolverActivity|ChooserActivity/i.test(top), { pid0, pid1, top: top.slice(0, 200) });
+check('na app o cofre não vive num ficheiro .vault', await page.evaluate(() => FSA_OK === false && vaultFileHandle === null));
+await closeAll();
+
 // definições: preenchimento automático e botão rápido
 await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); document.getElementById('s-af-row')?.scrollIntoView({ block: 'center' }); });
 await sleep(800);
