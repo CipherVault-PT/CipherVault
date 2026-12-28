@@ -39,7 +39,8 @@ App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.g
 | `src/30-app-android.js` | Liga a app web ao Android — só corre dentro do APK (`avIsApp()`) |
 | `capacitor.config.json`, `scripts/build-android-web.mjs`, `scripts/android-icons.mjs` | Configuração do Capacitor, cópia da app web para o APK e ícones gerados a partir do SVG |
 
-Não há passo de compilação: os ficheiros são publicados tal como estão.
+O `app.js` e o `app.min.js` gerados (`npm run build`) fazem parte do repositório; o GitHub Pages publica os ficheiros tal como estão.
+Notas de trabalho: [ponto de situação](docs/ESTADO.md), [gostos](docs/GOSTOS.md), [mapa do código](docs/MAPA.md) e [lições](docs/LICOES.md).
 
 ## Correr no computador
 
@@ -53,6 +54,7 @@ npm run serve        # http://localhost:4173/
 ```bash
 npx playwright install chromium   # 1.ª vez
 npm test
+npm run java                      # código Java da app Android, sem o Android SDK (tipos e testes)
 ```
 
 Correm também no GitHub em cada *pull request* e em cada alteração ao `main` (separador **Actions**).
@@ -61,10 +63,12 @@ o aspeto em telemóvel/computador e tema claro/escuro, e o consumo do fundo anim
 
 ## Publicar uma versão
 
-Mudar o número (ex.: `10.0` → `10.1`) **em todos estes sítios**, senão os telemóveis continuam com a versão antiga guardada:
+`npm run versao 13.24` muda o número em todos os sítios e gera o `app.js`. Se algum ficasse esquecido, os telemóveis continuavam
+com a versão antiga guardada:
 
-1. `index.html` — `<meta name="app-version">`, o comentário de compatibilidade logo abaixo, todos os `?v=` (`styles.css`, `skin.css`, `js/*.js`, `app.js`) e o `· v…` dos dois rodapés;
-2. `src/01-estado-idiomas.js` — `const APP_VERSION` (e depois `npm run build`).
+1. `index.html` — `<meta name="app-version">`, o comentário de compatibilidade logo abaixo, todos os `?v=` e o `· v…` dos dois rodapés;
+2. `src/01-estado-idiomas.js` — `const APP_VERSION`;
+3. este `README.md` — o título da tabela do APK.
 
 O teste `tests/version.spec.mjs` falha se algum ficar esquecido.
 

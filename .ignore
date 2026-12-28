@@ -1,0 +1,6 @@
+# O que as pesquisas (ripgrep) saltam: ficheiros gerados e bibliotecas. O código da app está em src/.
+app.js
+app.min.js
+app.min.js.map
+vendor/
+package-lock.json

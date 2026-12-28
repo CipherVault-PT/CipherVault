@@ -538,8 +538,8 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(() => {
       window.__avAskManual = true;
       const mk = (id, name, user, url, x) => vault.push(Object.assign({ id, name, user, pw: 'velha-' + id, url }, x));
-      mk('mc', 'Multicare', 'ana@x.pt', ''); mk('g1', 'Google', 'ana@gmail.com', 'https://google.com'); mk('g2', 'Google trabalho', 'trab@gmail.com', 'https://google.com');
-      mk('arq', 'Multicare antiga', 'x', '', { archived: true });
+      mk('mc', 'SeguroTeste', 'ana@x.pt', ''); mk('g1', 'Google', 'ana@gmail.com', 'https://google.com'); mk('g2', 'Google trabalho', 'trab@gmail.com', 'https://google.com');
+      mk('arq', 'SeguroTeste antiga', 'x', '', { archived: true });
       openSettings(); switchSettingsTab('seguranca');
     });
     await page.locator('#s-af-on').click();
@@ -558,10 +558,10 @@ test.describe('App Android (ponte nativa simulada)', () => {
     const pwOf = id => page.evaluate(id => { const v = vault.find(x => x.id === id); return [v.pw, v.pwHistory || null]; }, id);
 
     // app: a conta com o nome dela já vem escolhida; nada muda antes de dizeres que sim
-    await arrive(await app('pt.multicare', 'MULTICARE', 'Forte-1'));
-    await expect(ask).toContainText('MULTICARE');
-    expect(await pick.evaluate(s => s.selectedOptions[0].textContent)).toBe('Multicare · ana@x.pt');
-    expect(await pick.evaluate(s => [...s.options].map(o => o.textContent))).toEqual(['Multicare · ana@x.pt', 'Conta nova', 'Google · ana@gmail.com', 'Google trabalho · trab@gmail.com']);
+    await arrive(await app('pt.seguroteste', 'SEGUROTESTE', 'Forte-1'));
+    await expect(ask).toContainText('SEGUROTESTE');
+    expect(await pick.evaluate(s => s.selectedOptions[0].textContent)).toBe('SeguroTeste · ana@x.pt');
+    expect(await pick.evaluate(s => [...s.options].map(o => o.textContent))).toEqual(['SeguroTeste · ana@x.pt', 'Conta nova', 'Google · ana@gmail.com', 'Google trabalho · trab@gmail.com']);
     expect(await pwOf('mc')).toEqual(['velha-mc', null]);
     // tema claro: a janela era escura com texto escuro por cima (todas as perguntas da app usam esta)
     const contrast = await page.evaluate(() => {
@@ -672,14 +672,14 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.locator('#s-af-on').click();
     await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub))).toBe(true);
     const pub = await page.evaluate(() => { hasUnsaved = false; markSaved(); closeSettings(); return payloadExtras.afInbox.pub; });
-    const item = await sealInbox(pub, { user: '', password: 'Nova-1', domain: '', pkg: 'pt.multicare.my', label: 'MY Multicare', browser: false, at: 1 })(page);
+    const item = await sealInbox(pub, { user: '', password: 'Nova-1', domain: '', pkg: 'pt.seguroteste.my', label: 'MY SeguroTeste', browser: false, at: 1 })(page);
     const web = await sealInbox(pub, { user: 'eu', password: 'Nova-2', domain: 'loja.pt', site: 'loja.pt', pkg: 'com.android.chrome', label: 'loja.pt', browser: true, at: 2 })(page);
     const arrive = () => page.evaluate(([a, b]) => { window.__nat.inbox = [{ name: '1765000000301-0000000a.json', data: a }, { name: '1765000000302-0000000b.json', data: b }]; return avAfInboxImport(); }, [item, web]);
     await arrive();
     expect(await page.evaluate(() => vault.length)).toBe(2);
     // completa-se o utilizador, grava-se e a app fecha antes de o telemóvel apagar as cópias
     const again = await page.evaluate(async () => {
-      vault.find(v => v.name === 'MY Multicare').user = '123456789'; vault.find(v => v.name === 'loja.pt').user = 'eu@loja.pt'; markUnsaved();
+      vault.find(v => v.name === 'MY SeguroTeste').user = '123456789'; vault.find(v => v.name === 'loja.pt').user = 'eu@loja.pt'; markUnsaved();
       const p = JSON.parse(JSON.stringify(vaultPayload())); AV_AF.inboxDone = []; window.__nat.links = {}; hasUnsaved = false;
       syncApplyData(p); return p.afDone;
     });

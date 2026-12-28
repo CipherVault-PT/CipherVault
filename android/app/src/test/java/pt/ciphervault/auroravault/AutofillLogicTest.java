@@ -307,7 +307,7 @@ public class AutofillLogicTest {
         AutofillGen.clear();
         int[] n = { 0 };
         java.util.function.Supplier<String> make = () -> "forte-" + (++n[0]);
-        String k = "pt.multicare|", app = "pt.multicare";
+        String k = "pt.seguroteste|", app = "pt.seguroteste";
         AutofillGen.suggest(app, 1000, make);
         assertEquals("forte-1", AutofillGen.use(app, 2000, make));   // a que estava no ecrã, não outra
         assertEquals("forte-1", AutofillGen.recent(app, 3000));      // já guardada: preenche logo e aparece ao entrar

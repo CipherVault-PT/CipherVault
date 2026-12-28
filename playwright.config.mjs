@@ -1,6 +1,10 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+// Sessões do Claude Code na nuvem: já trazem um Chromium, noutra pasta (não é preciso «playwright install»)
+const NUVEM = '/opt/pw-browsers/chromium', naNuvem = existsSync(NUVEM);
+const chromium = naNuvem ? { launchOptions: { executablePath: NUVEM } } : {};
 
 export default defineConfig({
   testDir: 'tests',
@@ -8,12 +12,13 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  workers: naNuvem ? 4 : undefined,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     // localhost (e não 127.0.0.1): contexto seguro para o service worker e para a biometria (WebAuthn)
     baseURL: `http://localhost:${PORT}`,
-    trace: 'retain-on-failure',
+    trace: naNuvem ? 'off' : 'retain-on-failure',
   },
   webServer: {
     command: `node tests/serve.mjs ${PORT}`,
@@ -21,8 +26,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: ['layout.spec.mjs', 'smoke.spec.mjs', 'aspeto-acoes.spec.mjs', 'qr-2fa.spec.mjs', 'estilos.spec.mjs', 'interior.spec.mjs', 'seguranca-auditoria.spec.mjs', 'idioma-layout.spec.mjs', 'navegacao-mais.spec.mjs'] },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], ...chromium } },
+    { name: 'mobile', use: { ...devices['Pixel 7'], ...chromium }, testMatch: ['layout.spec.mjs', 'smoke.spec.mjs', 'aspeto-acoes.spec.mjs', 'qr-2fa.spec.mjs', 'estilos.spec.mjs', 'interior.spec.mjs', 'seguranca-auditoria.spec.mjs', 'idioma-layout.spec.mjs', 'navegacao-mais.spec.mjs'] },
     // Safari do iPhone (motor WebKit): só no GitHub, onde o browser é instalado (PW_WEBKIT=1 para correr noutro sítio)
     ...(process.env.CI || process.env.PW_WEBKIT ? [{
       name: 'iphone', use: { ...devices['iPhone 14'] },

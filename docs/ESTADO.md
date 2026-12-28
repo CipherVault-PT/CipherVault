@@ -1,0 +1,56 @@
+# Ponto de situação
+
+**Última versão publicada: 13.23** (28 de dezembro de 2026). 447 testes automáticos a passar, mais os do emulador Android.
+
+## Confirmado pelo dono no telemóvel (13.23)
+Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
+impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Por afinar (visto nas capturas, ainda não tratado)
+- [ ] Android, Definições → Geral: os textos da gravação e da cópia automática ainda falam em «este browser» e «no ficheiro (se já tiver
+  autorização)». Na app instalada o cofre vive dentro da app e no Drive.
+- [ ] Telemóvel, aviso «O teu resumo da semana está pronto»: o «×» cai para uma segunda linha e o aviso tapa o botão «+».
+
+## O que funciona
+| Área | O que faz |
+|---|---|
+| Cofre | palavras-passe, notas, cartões, documentos, Wi-Fi, 2FA (com chave própria), bens, subscrições, pastas, reciclagem, herança |
+| Entrar | palavra-passe mestra, PIN de 6 dígitos, impressão digital; no Android as chaves estão no chip |
+| Guardar | dentro da app (IndexedDB) e no Google Drive, com junção das alterações de dois aparelhos; no Edge/Chrome do PC, também num ficheiro `.vault` |
+| Android | preenchimento automático com nomes das contas, palavra-passe forte, guardar contas novas, avisos com a app fechada, atalhos, partilhar para a app, botão «Bloquear», atualizar com um toque |
+| Aurora | assistente local por regras; IA do telemóvel (Gemini Nano) opcional e desligada de início |
+| Aspeto | quatro estilos (Safira & Platina, Ónix & Ouro, Nórdico, Clássico), claro e escuro; disposição «Nova» |
+
+## Limites conhecidos (não são erros)
+- **Samsung Internet:** só aceita gestores aprovados pela Samsung; o preenchimento automático não aparece lá.
+- **Browsers que perdem o preenchimento** enquanto o ecrã de escolha está aberto: a conta fica pronta 2 minutos; basta tocar outra vez no campo.
+- **PC e iPhone:** só a versão web, sem preenchimento automático.
+- **Instalar o APK** num Samsung com o «Bloqueador Automático» ligado exige desligá-lo por momentos. Instalar por cima: os dados ficam.
+- **Sem auditoria externa:** as revisões de segurança foram feitas pelo Claude. Não substituem uma empresa independente.
+
+## Decisões do dono (não reabrir sem ele pedir)
+- As opções «Nunca» do bloqueio automático e do PIN ficam como estão.
+- O repositório continua público e sem aviso de direitos; pode voltar ao assunto mais tarde.
+- «Palavra-passe» em toda a interface. Ver uma palavra-passe pede impressão digital, PIN ou palavra-passe mestra.
+- Telemóvel: barra de baixo fixa com «Mais»; calendário na barra de cima.
+- Sem emojis nas mensagens rápidas.
+
+## Ideias por fazer (por ordem; nenhuma aprovada)
+1. **«Testar a minha cópia»** — escolher um `.vault`, escrever a palavra-passe mestra e confirmar que abre e o que tem, sem tocar no
+   cofre. Pequena e sem risco. Primeira, porque sem servidor é a cópia que salva o cofre.
+2. **Verificar fugas uma vez por mês**, opcional, com aviso no Início. O botão manual já existe (`checkBreaches`).
+3. **Botão «Mudar no site»** nas palavras-passe fracas, repetidas ou expostas. A app não pode perguntar ao site qual é a página: precisa de uma lista incluída.
+4. **Extensão para o Edge** — a maior falha no PC. Grande; fica em contacto com todas as páginas, por isso leva auditoria própria.
+5. **Passkeys** no Android (14 ou mais recente). Só depois da ideia 1: perder o cofre passa a ser perder as passkeys.
+6. **Argon2id** em vez de PBKDF2. Sem pressa se a palavra-passe mestra for forte. As versões antigas deixariam de abrir o cofre:
+   atualizar primeiro todos os aparelhos.
+
+## Revisões já feitas
+| Quando | O quê | Versões |
+|---|---|---|
+| dez. 2026 | auditoria de segurança completa: 21 problemas médios e 32 baixos, todos corrigidos | 13.9, 13.10 |
+| dez. 2026 | design e acessibilidade | 13.11–13.14 |
+| dez. 2026 | segredos, login, dados vindos de fora | 13.16, 13.17 |
+| dez. 2026 | revisão cruzada com listas de ataque públicas | 13.21 |
+
+O histórico de cada versão está nas mensagens dos commits (`git log --oneline`).

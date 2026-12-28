@@ -90,12 +90,12 @@ test('app fechada a meio do envio: ao reabrir reconhece o que lá ficou como seu
   const r = await page.evaluate(async () => {
     // o envio chegou ao Drive, mas a resposta não chegou a ser registada
     const ver = dCfg('ver'), base = await idbGet('av_base');
-    __add('Multicare'); await saveFile({ auto: true }); avLastDriveUp = 0; await driveFlushPending(true);
+    __add('SeguroTeste'); await saveFile({ auto: true }); avLastDriveUp = 0; await driveFlushPending(true);
     dCfg('ver', ver); await idbSet('av_base', base);
-    vault.find(v => v.name === 'Multicare').user = '123456789'; markUnsaved(); await saveFile({ auto: true });
+    vault.find(v => v.name === 'SeguroTeste').user = '123456789'; markUnsaved(); await saveFile({ auto: true });
     document.getElementById('toast').textContent = '';
     await driveFlushPending(true);
-    return { n: vault.filter(v => v.name === 'Multicare').map(v => v.user), toast: document.getElementById('toast').textContent, conflito: !!document.querySelector('#sync-modal.open'), local: (await __local()).porEnviar };
+    return { n: vault.filter(v => v.name === 'SeguroTeste').map(v => v.user), toast: document.getElementById('toast').textContent, conflito: !!document.querySelector('#sync-modal.open'), local: (await __local()).porEnviar };
   });
   expect(r).toEqual({ n: ['123456789'], toast: '', conflito: false, local: false });
 });

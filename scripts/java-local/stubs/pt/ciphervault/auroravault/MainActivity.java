@@ -1,0 +1,1 @@
+package pt.ciphervault.auroravault; public class MainActivity extends android.app.Activity { static void pokeIfAlive(){} static android.content.IntentSender saveSender(android.content.Context c){return null;} static boolean unlocked; }
