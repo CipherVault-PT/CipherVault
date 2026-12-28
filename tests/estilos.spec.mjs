@@ -241,6 +241,8 @@ test.describe('Safira & Platina', () => {
     await page.evaluate(async () => { await saveFile({ auto: true }); });
     await page.reload();
     await page.waitForFunction(() => typeof lockOnPwStep === 'function' && lockOnPwStep());
+    // no Chromium aparece «Instalar como app» ao fim de uns segundos: também tem de caber
+    await page.locator('#pwa-install-btn').waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
     // só muda o tamanho do ecrã (sem voltar a carregar a página: o WebKit dos testes rebentava a navegar depois disso)
     for (const [w, h] of [[390, 664], [360, 640], [320, 568]]) {
       await page.setViewportSize({ width: w, height: h });

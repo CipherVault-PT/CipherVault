@@ -298,10 +298,15 @@ html[data-theme="light"] .sk-joia::after{background:radial-gradient(circle,rgba(
   html.sk-new #lock-screen.aurora .lc-right::before{margin:6px 0}
   html.sk-new #lock-screen .lock-footer{padding:2px 16px 8px}
 }
+@media(max-width:860px) and (max-height:710px){  /* no browser ainda aparece «Instalar como app» por cima do botão */
+  .sk-joia{width:min(250px,62vw,22.5vh)}
+  html.sk-new #lock-screen #unlock-links{margin-top:6px}
+}
 @media(max-width:860px) and (max-height:640px){  /* ecrãs muito baixos (ex.: iPhone SE) */
   .sk-joia{width:min(250px,62vw,23vh)}
   html.sk-new #lock-screen .lock-footer>div:first-child{display:none!important}
 }
+@media(max-width:860px) and (max-height:600px){.sk-joia{width:min(250px,62vw,16.5vh)}}
 
 /* ══ INTERIOR ══ */
 html.sk-new .topbar{background:rgba(var(--sk-bar-rgb,11,11,12),.92);border-bottom:1px solid var(--border);padding:12px 26px}
