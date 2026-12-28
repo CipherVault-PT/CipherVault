@@ -1,15 +1,18 @@
 # Ponto de situação
 
-**Última versão publicada: 13.23** (28 de dezembro de 2026). 447 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.24** (28 de dezembro de 2026). 453 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
 
-## Por afinar (visto nas capturas, ainda não tratado)
-- [ ] Android, Definições → Geral: os textos da gravação e da cópia automática ainda falam em «este browser» e «no ficheiro (se já tiver
-  autorização)». Na app instalada o cofre vive dentro da app e no Drive.
-- [ ] Telemóvel, aviso «O teu resumo da semana está pronto»: o «×» cai para uma segunda linha e o aviso tapa o botão «+».
+## Novo na 13.24 (falta o dono confirmar no telemóvel)
+- Avisos no telemóvel: «×» no canto de cima, acima do botão «+» e legíveis no tema claro.
+- Definições → Geral: textos certos na app Android; com o Drive ligado, a cópia para as Transferências mostra só a explicação;
+  «Avisos: Ligados/Desligados», também no próprio dia.
+
+## Por afinar
+Nada em aberto.
 
 ## O que funciona
 | Área | O que faz |

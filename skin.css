@@ -689,6 +689,7 @@ body.av-sel #av-fab-add{display:none!important}
 }
 /* zona de toque maior sem mudar o aspeto: logótipo (ia ao painel com 18 px de altura) e ✕ das sugestões */
 #av-nudge .av-nudge-x{min-width:40px;min-height:40px;margin:-8px -8px -8px 0}
+html.sk-new .av-nudge-b.go{color:var(--sk-on-gold)}
 @media(max-width:768px){
   #av-nudge .av-nudge-x{position:absolute;top:6px;right:4px;margin:0}
   html.sk-new #av-nudge{transition:opacity .25s,transform .25s,translate .22s ease}

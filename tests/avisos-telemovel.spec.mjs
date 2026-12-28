@@ -9,6 +9,20 @@ const caixas = page => page.evaluate(() => {
 });
 const tocam = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
+test('tema claro: «×» e botões do aviso leem-se bem', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('av_skin', 'safira'));
+  await openApp(page); await createVault(page);
+  const r = await page.evaluate(() => {
+    setTheme('light'); avNudge('Queres avisos?', [{ label: 'Ativar', fn() {} }, { label: 'Agora não', fn() {} }], 60000);
+    const luz = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(n => (n /= 255) <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const n = document.getElementById('av-nudge'), fundo = luz(getComputedStyle(n).backgroundImage.match(/rgba?\([^)]*\)/)[0]);
+    const cor = (e, f) => { const c = luz(getComputedStyle(e).color); return (Math.max(c, f) + .05) / (Math.min(c, f) + .05); };
+    const [ativar, agoraNao] = n.querySelectorAll('.av-nudge-b');
+    return [cor(n.querySelector('.av-nudge-x'), fundo), cor(agoraNao, fundo), cor(ativar, luz(getComputedStyle(ativar).backgroundImage.match(/rgba?\([^)]*\)/)[0]))];
+  });
+  for (const c of r) expect(c).toBeGreaterThan(4.5);
+});
+
 for (const estilo of ['safira', 'classico']) for (const largura of [360, 384]) {
   test(`aviso no telemóvel (${estilo}, ${largura} px): «×» no canto de cima e botão «+» livre`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: 780 });
