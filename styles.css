@@ -2509,7 +2509,10 @@ html[data-motion="desligado"] .av-wait-tr>i{transition:none}
 .att-wait{display:flex;align-items:center;gap:10px;padding:9px 2px;color:var(--text-muted);font-size:.85rem}
 #aurora-msgs .av-wait{margin:0;padding:0;border:0;background:none}
 /* ══ Movimento (35): o que entra a deslizar sai a deslizar. «av-cut» (ao bloquear) corta tudo na hora ══ */
-html.av-cut :is(.modal-overlay,#av-ask,#av-auth,.modal-overlay>.modal,.av-auth-box,.tb-more-menu,.av-pop,.av-dim){transition:none}
+html.av-cut :is(.modal-overlay,#av-ask,#av-auth,.modal-overlay>.modal,.av-auth-box,.tb-more-menu,.av-pop,.av-dim,.login-modal,.login-modal-card,.lk-opts){transition:none}
+.av-pop.sheet,.avn-sheet,.sk-more-sheet{overscroll-behavior:none}   /* puxar para baixo fecha a folha, não estica a página */
+.av-grab,.avn-grab{position:relative}
+.av-grab::after,.avn-grab::after{content:'';position:absolute;inset:-14px -60px}   /* a pega é fina: a zona de toque é maior */
 .cbx-menu.out{pointer-events:none;animation:avPopOut .15s ease forwards}
 @keyframes avPopOut{to{opacity:0;transform:scale(.94) translateY(-4px)}}
 .avn-sheet.no-in{animation:none}
@@ -2520,6 +2523,7 @@ html .av-ok.av-ok.av-ok{position:relative;color:transparent}
 html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;width:auto;height:auto;border:0;background:none;color:var(--av-c);font:700 1.1rem/1 system-ui;opacity:1;transform:none}
 @keyframes avIn{from{opacity:0;transform:translateY(6px)}}
 @keyframes avSheetIn{from{transform:translateY(100%)}}
+@keyframes avCardIn{from{transform:translateY(100vh)}}
 @keyframes avFloatIn{from{opacity:0;transform:translate(-50%,16px)}}
 @keyframes avPopIn{from{opacity:0;scale:.5}}
 @media(prefers-reduced-motion:no-preference){
@@ -2533,6 +2537,15 @@ html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:au
   html:not(.av-cut) .av-dim{opacity:0;pointer-events:none;transition:opacity .24s ease,display .24s allow-discrete}
   html:not(.av-cut) .av-dim.open{opacity:1;pointer-events:auto}
   @starting-style{html:not(.av-cut) .av-dim.open{opacity:0}}
+  /* janelas do ecrã de entrada e a lista «Outras formas de entrar» */
+  html:not(.av-cut) .login-modal{opacity:0;pointer-events:none;transition:opacity .2s ease,display .2s allow-discrete}
+  html:not(.av-cut) .login-modal.open{opacity:1;pointer-events:auto}
+  .login-modal.open,.login-modal-card{animation-fill-mode:backwards}   /* com «both» a entrada prendia a janela e ela não podia sair */
+  html:not(.av-cut) .login-modal-card{transition:transform .2s cubic-bezier(.4,0,.8,.6)}
+  html:not(.av-cut) .login-modal:not(.open)>.login-modal-card{transform:translateY(30px) scale(.96)}
+  .lk-opts{animation:avIn .2s ease-out}
+  html:not(.av-cut) .lk-opts{transition:opacity .15s ease,display .15s allow-discrete}
+  html:not(.av-cut) .lk-opts[hidden]{opacity:0;pointer-events:none}
   /* no telemóvel é uma folha: sobe de baixo e desce inteira */
   .av-pop.sheet.open{animation:avSheetIn .28s cubic-bezier(.2,.8,.2,1)}
   html:not(.av-cut) .av-pop.sheet{opacity:1;scale:1;transition:transform .2s cubic-bezier(.4,0,.8,.6),display .2s allow-discrete}
@@ -2554,7 +2567,36 @@ html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:au
   html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth){transition:background-color .24s ease,display .24s allow-discrete}
   html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth):not(.open){opacity:1;background-color:transparent}
   @starting-style{html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth).open{opacity:1;background-color:transparent}}
+  .login-modal.open{animation:none}
+  .login-modal-card{animation:avCardIn .32s cubic-bezier(.2,.8,.2,1) backwards}
+  html:not(.av-cut) .login-modal{transition:background-color .24s ease,backdrop-filter .24s ease,display .24s allow-discrete}
+  html:not(.av-cut) .login-modal:not(.open){opacity:1;background-color:transparent;backdrop-filter:blur(0)}
+  @starting-style{html:not(.av-cut) .login-modal.open{opacity:1;background-color:transparent;backdrop-filter:blur(0)}}
+  html:not(.av-cut) .login-modal-card{transition-duration:.24s}
+  html:not(.av-cut) .login-modal:not(.open)>.login-modal-card{transform:translateY(100vh)}
   .modal-overlay>.avn-sheet.no-in{animation:none}
   html:not(.av-cut) .tb-more-menu{opacity:0;scale:.94;pointer-events:none;transition:opacity .15s ease,scale .15s ease,display .15s allow-discrete}
   html:not(.av-cut) .tb-more-menu.open{opacity:1;scale:1;pointer-events:auto}
+}
+/* entrar e sair pelo mesmo caminho: fechar a meio da entrada volta para trás. Com a entrada em @keyframes, a saída não arrancava
+   nos primeiros 300 ms. Os browsers antigos ficam com as entradas de cima. */
+@supports (transition-behavior:allow-discrete){
+  @media(prefers-reduced-motion:no-preference){
+    :is(.modal-overlay>.modal,.av-auth-box,.login-modal.open,.login-modal-card,.av-pop.open,.av-pop.sheet.open){animation:none}
+    html:not(.av-cut) :is(.modal-overlay.open>.modal,:is(#av-ask,#av-auth).open>.av-auth-box,.login-modal.open>.login-modal-card,.av-pop.sheet.open){transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+    @starting-style{
+      html:not(.av-cut) :is(.modal-overlay.open>.modal:not(.no-in),:is(#av-ask,#av-auth).open>.av-auth-box){transform:translateY(16px) scale(.975)}
+      html:not(.av-cut) .login-modal.open{opacity:0}
+      html:not(.av-cut) .login-modal.open>.login-modal-card{transform:translateY(30px) scale(.96)}
+      html:not(.av-cut) .av-pop.open{opacity:0;scale:.94}
+    }
+  }
+  @media(max-width:768px) and (prefers-reduced-motion:no-preference){
+    @starting-style{
+      html:not(.av-cut) :is(.modal-overlay.open>.modal:not(.no-in),:is(#av-ask,#av-auth).open>.av-auth-box){transform:translateY(100%)}
+      html:not(.av-cut) .login-modal.open{opacity:1}
+      html:not(.av-cut) .login-modal.open>.login-modal-card{transform:translateY(100vh)}
+      html:not(.av-cut) .av-pop.sheet.open{opacity:1;scale:1;transform:translateY(100%)}
+    }
+  }
 }

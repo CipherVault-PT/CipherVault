@@ -1,6 +1,6 @@
 // Corre os testes no emulador (smoke.mjs e autofill.mjs). O emulador do GitHub vai-se abaixo de vez em quando: perde a
 // ligação ao adb, ou o próprio processo morre («device not found») sem que nenhuma verificação da app tenha falhado.
-// Só nesses casos se repete, com um emulador arrancado de novo se ele morreu (até 3 tentativas por teste). Uma
+// Só nesses casos se repete, com um emulador arrancado de novo se ele morreu (até 5 tentativas por teste). Uma
 // verificação que falhe («✘» / «Falharam:») com o emulador vivo chumba logo, à primeira.
 import { spawn, execFileSync } from 'node:child_process';
 import { rmSync, readdirSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const TESTS = (process.env.AV_TESTS || './smoke.mjs ./autofill.mjs').split(' ').map(f => fileURLToPath(new URL(f, import.meta.url)));
 const INFRA = /Target page, context or browser has been closed|androidDevice\.\w+: FAIL|device (?:'[^']*' )?(?:not found|offline)|Timeout \d+ms exceeded|Error: Sem emulador|Sem resposta$/;
-const TRIES = 3, QUIET = +process.env.AV_QUIET || 180_000, APKS = (process.env.AV_APKS || '').split(' ').filter(Boolean);
+const TRIES = 5, QUIET = +process.env.AV_QUIET || 180_000, APKS = (process.env.AV_APKS || '').split(' ').filter(Boolean);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (args, timeout = 60_000) => { try { return String(execFileSync('adb', args, { timeout, stdio: ['ignore', 'pipe', 'pipe'] })).trim(); } catch (e) { return ''; } };
 

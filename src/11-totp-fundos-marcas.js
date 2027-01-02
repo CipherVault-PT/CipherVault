@@ -132,7 +132,7 @@ function deleteTotp(id){
     const rec=trash.find(it=>it.type==='totp'&&it.data&&it.data.id===t2.id);
     if(rec)avUndoSnack(currentLang==='en'?'2FA code moved to the recycle bin':'Código 2FA movido para a reciclagem',()=>avTrashUndo(rec));}).catch(()=>{});}
   totp=totp.filter(x=>x.id!==id);
-  avShift(renderTotp);
+  avRedraw('totp',renderTotp);
   markUnsaved();
 }
 function fmtTotpCode(code,digits){
@@ -1113,12 +1113,13 @@ function renderVaultInfo(){
   const archN=vault.filter(e=>e.archived).length;
   const bytes=estimateVaultBytes();
   const fileEst=Math.round(bytes*4/3);
+  const na=L=>{const a=L.filter(x=>x.archived).length;return (L.length-a)+(a?` (+${a} 📦)`:'');};
   const rows=[
     [en?'Version':'Versão','v'+APP_VERSION],
     [en?'Entries':'Entradas',`${activeN}${archN?` (+${archN} 📦)`:''}`],
-    [en?'Notes':'Notas',String(notes.length)],
-    [en?'Bank cards':'Cartões',String(bankCards.length)],
-    [en?'Documents':'Documentos',String(documents.length)],
+    [en?'Notes':'Notas',na(notes)],
+    [en?'Bank cards':'Cartões',na(bankCards)],
+    [en?'Documents':'Documentos',na(documents)],
     [en?'Folders':'Pastas',String(docFolders.length+vaultFolders.length)],
     ['WiFi',String(wifiNets.length)],
     ['2FA',String(totp.length)],
@@ -1136,7 +1137,7 @@ function renderVaultInfo(){
 function setDocSort(v){currentDocSort=v;renderDocs();}
 
 // ══ SUB2 CÍCLICO + INSTALAR PWA ══
-const SUB2_ITEMS={pt:['Passwords','Documentos','Notas','Cartões','2FA'],en:['Passwords','Documents','Notes','Cards','2FA']};
+const SUB2_ITEMS={pt:['Palavras-passe','Documentos','Notas','Cartões','2FA'],en:['Passwords','Documents','Notes','Cards','2FA']};
 let sub2Idx=0;
 function renderSub2(){
   const el=document.getElementById('l-sub2');if(!el)return;

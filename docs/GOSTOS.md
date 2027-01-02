@@ -33,6 +33,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Um efeito tem ida e volta:** o que entra a deslizar sai a deslizar. O que é fixo não mexe nas transições.
 - **Quer esses efeitos em toda a app, onde couberem:** janelas, listas, botões com «✓» depois de correr bem. O mesmo gesto curto em todo o lado,
   nunca a atrasar um toque, e nada a desaparecer devagar quando o cofre bloqueia.
+- **O que parece que se arrasta, arrasta-se:** uma janelinha com pega em cima fecha puxando-a para baixo, tocando fora ou recuando.
 - **Cada botão diz o que faz.** Um ícone sozinho só serve se for óbvio. Se há dois modos, têm de se notar.
 - **Nada repetido:** se já está na barra de cima, não volta a aparecer no «Mais».
 - **Nada sobreposto, cortado ou deformado**, nem uma forma dentro de outra que não encaixa. É das primeiras coisas em que repara.
@@ -46,6 +47,10 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
   um caminho claro para outro cofre.
 - **Ver um segredo pede confirmação** (impressão digital, PIN), tal como num cartão bancário. Baixar uma proteção também.
 - **Mostrar o que está a acontecer:** descargas com MB e progresso, envios com estado, aviso no fim. Nada de esperar às cegas.
+- **O que ele escolhe fica escolhido.** A app não volta a ligar sozinha uma opção que ele desligou (capturas de ecrã), mesmo por segurança: avisa-se na
+  descrição e respeita-se.
+- **Um só pedido de cada vez:** se o Android já pergunta (impressão digital), a app não mostra a sua janela por baixo.
+- **Arquivar é dar por tratado:** o que está arquivado não conta nem avisa em lado nenhum; só volta se for restaurado.
 - **Não perguntar duas vezes** nem fazer escrever duas vezes a mesma coisa. Se foi guardado, tem de se ver que foi.
 - **Fazer sozinho o que puder** (guardar contas, gravar, avisar de validades), sempre com possibilidade de desligar.
 - **Nada sai do telemóvel sem se saber.** Em cada novidade, dizer o que é enviado, para onde, e que funciona sem internet.

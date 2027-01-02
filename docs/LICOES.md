@@ -48,7 +48,7 @@
 
 ## CI e emulador
 - **O emulador do GitHub morre ou bloqueia em ~1 de cada 4 vezes**, sem culpa da app. `tests/android/run-smoke.mjs` já arranca outro
-  (até 3) e corta um teste calado 180 s. Com o emulador vivo, uma verificação falhada («✘») é a sério.
+  (até 5) e corta um teste calado 180 s. Com o emulador vivo, uma verificação falhada («✘») é a sério.
 - **Teclas perdidas no emulador** («Escrita-22» ficou «E»): a lista de sugestões fecha à primeira letra e engole as seguintes do `input text`.
   → Escrever letra a letra e confirmar o campo. Repetir a mesma escrita rápida não resolveu.
 - Repetir um job falhado no máximo **uma** vez; à segunda é um erro verdadeiro.
@@ -58,10 +58,18 @@
 - Nas sessões na nuvem não se consegue: descarregar artefactos do CI, o Android SDK (`dl.google.com`), nem ler segredos.
   Alternativas: capturas nos registos (skill `publicar-versao`) e `npm run java`.
 
+## Dados
+- **Arquivado = tratado.** Um seguro caducado e arquivado continuava na conta da pasta, nas Renovações, nos avisos, no calendário e nas notificações
+  (o dono é que reparou). Qualquer lista, contagem ou aviso novo sobre contas, documentos, cartões ou notas exclui `archived`; `tests/arquivados.spec.mjs`.
+- **Apagar tem de mudar o separador que está à vista,** não só o do tipo apagado: usar `avRedraw`.
+
 ## Trabalhar com o dono
 - Conversas muito compridas ficam caras e perdem pormenores. **Uma conversa por tema ou versão**, com estas notas como memória.
 - Prometer só o que foi confirmado no código: já se propôs uma coisa que a app não consegue fazer sozinha («Mudar no site», em `ESTADO.md`).
 - **Animar o fecho com CSS não pode deixar segredos no ecrã:** a janela continua visível enquanto sai. Ao bloquear, a classe `av-cut` corta as saídas na hora
   (`transition:none`, senão uma saída já começada continuava) e quem esvazia uma janela usa `avEmpty`. Uma janela a sair é só imagem: sem foco, sem
   ids e sem o que se escreveu (um teste falhava 1 em 6 vezes por escrever no campo da janela que já estava a fechar).
+- **Um efeito prova-se a meio, não no fim:** parar a animação aos 60 ms e medir. Uma janela esperava 200 ms já invisível e o teste passava.
+- **Entrada e saída do mesmo tipo:** as duas por `transition` (a entrada com `@starting-style`). Com a entrada em `@keyframes`, fechar nos primeiros 300 ms
+  não fazia efeito nenhum (um teste falhava 1 em 10 vezes por isso).
 - **Antes de dizer que algo está feito, ver a fotografia:** a descarga mostrava MB e barra, mas não o número da percentagem.

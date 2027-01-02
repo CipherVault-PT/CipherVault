@@ -76,7 +76,7 @@ function aurCleanIssues(){
   aurA(typeof bankCards!=='undefined'?bankCards:[]).filter(c=>!c.archived&&/^\d{2}\/\d{2}$/.test(c.expiry||'')).forEach(c=>{const[mm,aa]=c.expiry.split('/');if(new Date(2000+ +aa,+mm,0)<new Date())Q.push({k:'card',c});});
   aurA(typeof documents!=='undefined'?documents:[]).filter(d=>!d.archived&&d.expiry&&d.expiry<today).forEach(d=>Q.push({k:'doc',d}));
   aurA(typeof notes!=='undefined'?notes:[]).filter(x=>!x.archived&&!String(x.title||'').trim()&&!String(x.body||'').trim()).forEach(x=>Q.push({k:'note',x}));
-  const unread=aurA(typeof documents!=='undefined'?documents:[]).filter(d=>d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));if(unread.length)Q.push({k:'unread',n:unread.length});
+  const unread=aurA(typeof documents!=='undefined'?documents:[]).filter(d=>!d.archived&&d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));if(unread.length)Q.push({k:'unread',n:unread.length});
   if(typeof avWeakList==='function'&&avWeakList().length)Q.push({k:'weak',n:avWeakList().length});
   return Q;
 }

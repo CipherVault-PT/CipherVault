@@ -48,6 +48,8 @@ function avRows(){
   l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top});});
   return m;
 }
+// apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
+function avRedraw(tab,draw){avShift(()=>{draw();if(avActiveTab()!==tab)renderAll();});}
 function avShift(draw){
   if(skStill()||avCut()||document.hidden)return draw();
   const was=avRows(),out=draw();if(!was.size)return out;
@@ -59,3 +61,41 @@ function avShift(draw){
   });
   return out;
 }
+/* ── Folhas que sobem de baixo: arrastam-se para baixo para fechar ──
+   Só as que têm pega («+», separadores, detalhes da conta, «Mais»). As janelas com campos por preencher não: um gesto
+   sem querer deitava fora o que se escreveu. Também vale arrastar no fundo escuro. */
+const AVM_SHEETS=[['#av-add-pop.sheet.open',()=>avAddClose()],['#av-tabs-pop.sheet.open',()=>avTabsClose()],['#avn-sheet.open>.avn-sheet',()=>avnClose()],['#sk-more-overlay.open>.modal',()=>skMoreClose()]];
+const AVM_D={el:null,close:null,y:0,x:0,dy:0,t:0,on:false};
+function avSheetDrop(){const e=AVM_D.el;AVM_D.el=null;AVM_D.on=false;if(e){e.style.transition='';e.style.transform='';}}
+document.addEventListener('touchstart',e=>{
+  if(AVM_D.el)avSheetDrop();   // segundo dedo: larga
+  if(e.touches.length!==1||!window.matchMedia||!matchMedia('(max-width:768px)').matches||avAskOpen())return;
+  const f=AVM_SHEETS.map(([s,c])=>[document.querySelector(s),c]).find(([el])=>el);if(!f)return;
+  const el=f[0],dim=e.target.classList&&(e.target.classList.contains('av-dim')||e.target===el.parentElement);
+  if(!dim&&!(el.contains(e.target)&&el.scrollTop<=0))return;   // com a lista a meio, o dedo serve para a percorrer
+  const t=e.touches[0];Object.assign(AVM_D,{el,close:f[1],x:t.clientX,y:t.clientY,dy:0,t:performance.now(),on:false});
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  const D=AVM_D;if(!D.el)return;const t=e.touches[0],dy=t.clientY-D.y,dx=t.clientX-D.x;
+  if(!D.on){
+    if(Math.abs(dy)<8&&Math.abs(dx)<8)return;
+    if(dy<=0||Math.abs(dx)>dy){D.el=null;return;}
+    D.on=true;D.el.style.transition='none';
+  }
+  D.dy=Math.max(0,dy);D.el.style.transform='translateY('+D.dy+'px)';
+},{passive:true});
+document.addEventListener('touchend',()=>{
+  const D=AVM_D,el=D.el;if(!el)return;if(!D.on){D.el=null;return;}
+  const go=D.dy>el.offsetHeight*.28||(D.dy>24&&D.dy/Math.max(1,performance.now()-D.t)>.5),close=D.close;
+  el.style.transition='';void el.offsetHeight;   // a partir daqui desliza: para baixo se fecha, de volta ao sítio se não
+  if(go)close();
+  avSheetDrop();
+},{passive:true});
+document.addEventListener('touchcancel',avSheetDrop,{passive:true});
+avHook('lock','before',avSheetDrop);
+
+/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e o rodapé tem de passar por cima dele;
+   nas outras o «＋» esconde-se ao descer e o rodapé encosta à barra (havia um vazio de ~180 px no fim) */
+function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
+{let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
+  avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}
