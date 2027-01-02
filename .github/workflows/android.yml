@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-diagnostico-6
+  group: android-diagnostico-7
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        v: [{ n: fontes, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: cantos, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: brilhos, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: cores, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: italico, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
+        v: [{ n: seminter, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: sembodoni, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semliga, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: velocidade, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -30,11 +30,10 @@ jobs:
       - name: Variante
         run: |
           case "${{ matrix.v.n }}" in
-            fontes) echo "html[data-skin=onix]{--f-body:'Manrope',sans-serif;--f-display:'Fraunces',serif;--f-code:'JetBrains Mono',monospace}" >> skin.css ;;
-            cantos) echo "html[data-skin=onix]{--sk-r:18px;--sk-r2:22px;--sk-pill:999px}" >> skin.css ;;
-            brilhos) echo "html[data-skin=onix]{--sk-foil:linear-gradient(135deg,#ffe2b0,#f2c27a 50%,#e0a85a);--sk-gold:linear-gradient(180deg,#f6cd8c,#f2c27a);--sk-sky:radial-gradient(ellipse 55% 34% at 30% -4%,rgba(94,230,168,.22),rgba(14,26,23,0) 70%),radial-gradient(ellipse 45% 30% at 78% -2%,rgba(155,123,255,.18),rgba(14,26,23,0) 70%)}" >> skin.css ;;
-            cores) echo "html[data-skin=onix],html[data-skin=onix] #lock-screen.aurora{--bg:#0e1a17;--panel:#13231f;--card:#172925;--border:#24403a;--text:#eef3ee;--text-muted:#9fb3ab;--accent:#f2c27a;--accent-ink:#f5cf92;--accent-rgb:242,194,122;--accent-dim:#9d7e4f}" >> skin.css ;;
-            italico) echo "html.sk-new *{font-style:normal!important}" >> skin.css ;;
+            seminter) echo "html[data-skin=onix]{--f-body:'Manrope',sans-serif}" >> skin.css ;;
+            sembodoni) echo "html[data-skin=onix]{--f-display:'Fraunces',serif;--f-code:'JetBrains Mono',monospace}" >> skin.css ;;
+            semliga) echo "html.sk-new *{font-variant-ligatures:none;font-feature-settings:'calt' 0,'liga' 0,'kern' 0}" >> skin.css ;;
+            velocidade) echo "html.sk-new *{text-rendering:optimizeSpeed;-webkit-font-smoothing:auto}" >> skin.css ;;
           esac
           git diff --stat
           sed -i 's/TRIES = 5/TRIES = 2/' tests/android/run-smoke.mjs
@@ -83,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [{ n: fontes, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: cantos, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: brilhos, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: cores, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: italico, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
+        v: [{ n: seminter, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: sembodoni, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semliga, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: velocidade, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
         g: [{ n: atual, o: '' }]
         r: [1, 2, 3]
     env:
@@ -98,11 +97,10 @@ jobs:
       - name: Variante
         run: |
           case "${{ matrix.v.n }}" in
-            fontes) echo "html[data-skin=onix]{--f-body:'Manrope',sans-serif;--f-display:'Fraunces',serif;--f-code:'JetBrains Mono',monospace}" >> skin.css ;;
-            cantos) echo "html[data-skin=onix]{--sk-r:18px;--sk-r2:22px;--sk-pill:999px}" >> skin.css ;;
-            brilhos) echo "html[data-skin=onix]{--sk-foil:linear-gradient(135deg,#ffe2b0,#f2c27a 50%,#e0a85a);--sk-gold:linear-gradient(180deg,#f6cd8c,#f2c27a);--sk-sky:radial-gradient(ellipse 55% 34% at 30% -4%,rgba(94,230,168,.22),rgba(14,26,23,0) 70%),radial-gradient(ellipse 45% 30% at 78% -2%,rgba(155,123,255,.18),rgba(14,26,23,0) 70%)}" >> skin.css ;;
-            cores) echo "html[data-skin=onix],html[data-skin=onix] #lock-screen.aurora{--bg:#0e1a17;--panel:#13231f;--card:#172925;--border:#24403a;--text:#eef3ee;--text-muted:#9fb3ab;--accent:#f2c27a;--accent-ink:#f5cf92;--accent-rgb:242,194,122;--accent-dim:#9d7e4f}" >> skin.css ;;
-            italico) echo "html.sk-new *{font-style:normal!important}" >> skin.css ;;
+            seminter) echo "html[data-skin=onix]{--f-body:'Manrope',sans-serif}" >> skin.css ;;
+            sembodoni) echo "html[data-skin=onix]{--f-display:'Fraunces',serif;--f-code:'JetBrains Mono',monospace}" >> skin.css ;;
+            semliga) echo "html.sk-new *{font-variant-ligatures:none;font-feature-settings:'calt' 0,'liga' 0,'kern' 0}" >> skin.css ;;
+            velocidade) echo "html.sk-new *{text-rendering:optimizeSpeed;-webkit-font-smoothing:auto}" >> skin.css ;;
           esac
           git diff --stat
           sed -i 's/TRIES = 5/TRIES = 2/' tests/android/run-smoke.mjs
