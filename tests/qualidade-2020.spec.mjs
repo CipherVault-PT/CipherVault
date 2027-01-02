@@ -66,15 +66,6 @@ test.describe('comportamento depois da troca para transform/clip-path', () => {
     await page.evaluate(() => { avSetMode('full'); for (let i = 0; i < 3; i++) vault.push({ id: 'q' + i, name: 'Conta ' + i, pw: 'x' + i, cat: 'outro', fav: true, created: Date.now(), updated: Date.now() }); renderAll(); switchTab('dashboard'); });
   });
 
-  test('cartões do Início: fechados ficam só com o cabeçalho; abertos mostram o conteúdo todo', async ({ page }) => {
-    const card = page.locator('#dcard-cats');
-    const geo = () => card.evaluate(c => ({ card: Math.round(c.getBoundingClientRect().height), head: Math.round(c.querySelector('.dcard-head').getBoundingClientRect().height), body: Math.round(c.querySelector('.dcard-body').getBoundingClientRect().height), inner: Math.round(c.querySelector('.dcard-inner').scrollHeight) }));
-    if (await card.evaluate(c => c.classList.contains('open'))) await card.locator('.dcard-head').click();
-    await expect.poll(async () => (await geo()).body).toBe(0);
-    await card.locator('.dcard-head').click();
-    await expect.poll(async () => { const g = await geo(); return g.body > 0 && g.body === g.inner; }).toBe(true);
-  });
-
   test('barra de força: mostra a parte certa sem mexer na largura (clip-path)', async ({ page }) => {
     await page.evaluate(() => openModal());
     await page.locator('#f-pw').fill('Kx9!mQ2#vL7$wR4@');

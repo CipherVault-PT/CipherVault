@@ -50,7 +50,7 @@ test.describe('Navegação (v13.19)', () => {
     await expect(sheet).toHaveClass(/open/);
     const items = await sheet.locator('.sk-more-it').evaluateAll(bs => bs.map(b => [b.dataset.arg, b.dataset.arg2]));
     expect(items.every(([fn]) => fn === 'switchTab' || fn === 'openSubsScreen')).toBe(true);
-    expect(items.map(x => x[1])).toEqual(['cards', 'store', 'docs', 'notes', 'info', 'warranty', 'license', 'vehicle', 'dates', 'archive', 'trash']);
+    expect(items.map(x => x[1] || x[0])).toEqual(['cards', 'store', 'docs', 'notes', 'info', 'openSubsScreen', 'warranty', 'license', 'vehicle', 'dates', 'archive', 'trash']);
     for (const fn of ['togglePrivacy', 'lockApp', 'openSettings', 'openCalendar', 'avTourStart']) await expect(sheet.locator(`[data-arg="${fn}"]`)).toHaveCount(0);
     await sheet.locator('[data-arg2="notes"]').click();
     await expect(sheet).not.toHaveClass(/open/);

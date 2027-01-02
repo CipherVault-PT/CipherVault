@@ -1,6 +1,6 @@
 # Ponto de situação
 
-**Última versão publicada: 13.31** (2 de janeiro de 2027). **Em curso: 13.32** (ramo `claude/correcoes-13-32`), só se publica quando o dono disser.
+**Última versão publicada: 13.31** (2 de janeiro de 2027). **Em curso: 13.32** (ramo `claude/correcoes-13-32`), só se publica quando o dono disser. 568 testes a passar.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
