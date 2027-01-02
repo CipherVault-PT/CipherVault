@@ -2575,3 +2575,25 @@ html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:au
   html:not(.av-cut) .tb-more-menu{opacity:0;scale:.94;pointer-events:none;transition:opacity .15s ease,scale .15s ease,display .15s allow-discrete}
   html:not(.av-cut) .tb-more-menu.open{opacity:1;scale:1;pointer-events:auto}
 }
+/* entrar e sair pelo mesmo caminho: fechar a meio da entrada volta para trás. Com a entrada em @keyframes, a saída não arrancava
+   nos primeiros 300 ms. Os browsers antigos ficam com as entradas de cima. */
+@supports (transition-behavior:allow-discrete){
+  @media(prefers-reduced-motion:no-preference){
+    :is(.modal-overlay>.modal,.av-auth-box,.login-modal.open,.login-modal-card,.av-pop.open,.av-pop.sheet.open){animation:none}
+    html:not(.av-cut) :is(.modal-overlay.open>.modal,:is(#av-ask,#av-auth).open>.av-auth-box,.login-modal.open>.login-modal-card,.av-pop.sheet.open){transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+    @starting-style{
+      html:not(.av-cut) :is(.modal-overlay.open>.modal:not(.no-in),:is(#av-ask,#av-auth).open>.av-auth-box){transform:translateY(16px) scale(.975)}
+      html:not(.av-cut) .login-modal.open{opacity:0}
+      html:not(.av-cut) .login-modal.open>.login-modal-card{transform:translateY(30px) scale(.96)}
+      html:not(.av-cut) .av-pop.open{opacity:0;scale:.94}
+    }
+  }
+  @media(max-width:768px) and (prefers-reduced-motion:no-preference){
+    @starting-style{
+      html:not(.av-cut) :is(.modal-overlay.open>.modal:not(.no-in),:is(#av-ask,#av-auth).open>.av-auth-box){transform:translateY(100%)}
+      html:not(.av-cut) .login-modal.open{opacity:1}
+      html:not(.av-cut) .login-modal.open>.login-modal-card{transform:translateY(100vh)}
+      html:not(.av-cut) .av-pop.sheet.open{opacity:1;scale:1;transform:translateY(100%)}
+    }
+  }
+}

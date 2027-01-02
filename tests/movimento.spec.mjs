@@ -109,11 +109,6 @@ test('janelas do ecrã de entrada: saem com efeito, não apanham toques enquanto
   await page.evaluate(() => openLoginModal('seg')); await page.waitForTimeout(500);
   expect(await fecha()).toEqual(['flex', 'none']);
   await expect(page.locator('#lmodal-seg')).toBeHidden();
-  await page.evaluate(() => openLoginModal('seg')); await page.waitForTimeout(500);
-  // a meio da saída (parada aos 120 ms): já está a clarear e a descer
-  const meio = await page.evaluate(() => { closeLoginModal(); const m = document.getElementById('lmodal-seg'), c = m.firstElementChild; getComputedStyle(c).transform; m.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = 120; }); const r = [+getComputedStyle(m).opacity, new DOMMatrix(getComputedStyle(c).transform).m42]; m.getAnimations({ subtree: true }).forEach(a => a.finish()); return r; });
-  expect(meio[0]).toBeGreaterThan(0); expect(meio[0]).toBeLessThan(0.9); expect(meio[1]).toBeGreaterThan(3); expect(meio[1]).toBeLessThan(30);
-  await expect(page.locator('#lmodal-seg')).toBeHidden();
   // trocar de uma para outra
   await page.evaluate(() => { openLoginModal('como'); openLoginModal('sobre'); }); await expect(page.locator('#lmodal-sobre')).toBeVisible(); await expect(page.locator('#lmodal-como')).toBeHidden();
   await page.evaluate(() => closeLoginModal()); await expect(page.locator('#lmodal-sobre')).toBeHidden();
@@ -121,19 +116,23 @@ test('janelas do ecrã de entrada: saem com efeito, não apanham toques enquanto
   await page.evaluate(() => openLoginModal('seg')); expect((await fecha())[0]).toBe('none');
 });
 
-// O que se vê a meio da saída: sem isto, uma janela podia ficar 200 ms à espera já invisível e o teste passava na mesma
-for (const tel of [false, true]) test('a meio da saída vê-se mesmo o efeito em todas as janelas e menus (' + (tel ? 'telemóvel' : 'PC') + ')', async ({ page }) => {
+// O que se vê a meio da saída: sem isto, uma janela podia ficar 200 ms à espera já invisível e o teste passava na mesma.
+// «cedo»: fechar ainda a meio da entrada volta para trás, sem saltos nem ficar a subir
+for (const tel of [false, true]) test('a meio da entrada e da saída vê-se mesmo o efeito em todas as janelas e menus (' + (tel ? 'telemóvel' : 'PC') + ')', async ({ page }) => {
   if (tel) await page.setViewportSize({ width: 384, height: 780 });
   const meio = async (abre, fecha, sel, dentro) => {
-    await page.evaluate(abre); await page.waitForTimeout(600);
-    const r = await page.evaluate(([fecha, sel, dentro]) => {
-      const m = document.querySelector(sel), c = dentro ? m.querySelector(dentro) : m, topo = () => c.getBoundingClientRect().top, antes = topo();
-      (0, eval)(fecha); getComputedStyle(c).transform; getComputedStyle(m).opacity;
-      const A = m.getAnimations({ subtree: true }); A.forEach(a => { a.pause(); a.currentTime = 100; });
-      const s = getComputedStyle(m), o = +s.opacity * (c === m ? 1 : +getComputedStyle(c).opacity), v = { mostra: s.display !== 'none' && o > 0.02, mudou: o < 0.98 || Math.abs(topo() - antes) > 2 };
-      A.forEach(a => a.finish()); return v;
-    }, [fecha, sel, dentro]);
-    expect(r, sel).toEqual({ mostra: true, mudou: true }); await expect(page.locator(sel)).toBeHidden();
+    for (const cedo of [false, true]) {
+      const r = await page.evaluate(([abre, fecha, sel, dentro, cedo]) => {
+        const no = () => document.querySelector(sel), cx = () => dentro ? no().querySelector(dentro) : no();
+        const ver = () => { const m = no(), c = cx(), s = getComputedStyle(m); return { mostra: s.display !== 'none', o: +s.opacity * (c === m ? 1 : +getComputedStyle(c).opacity), y: c.getBoundingClientRect().top }; };
+        const em = t => { ver(); const A = no().getAnimations({ subtree: true }).filter(a => a.playState !== 'finished'); A.forEach(a => { a.pause(); a.currentTime = t; }); return A; };
+        (0, eval)(abre); const A = em(60), entra = ver(), nA = A.length; if (!cedo) A.forEach(a => a.finish()); const parado = ver();
+        (0, eval)(fecha); const B = em(cedo ? 0 : 60), sai = ver(); B.forEach(a => a.finish());
+        const dif = (a, b) => Math.abs(a.o - b.o) > 0.01 || Math.abs(a.y - b.y) > 0.5;
+        return cedo ? { entra: nA > 0, sai: sai.mostra && sai.o > 0.02, salto: Math.abs(sai.o - entra.o) > 0.05 || Math.abs(sai.y - entra.y) > 3 } : { entra: nA > 0 && dif(entra, parado), sai: sai.mostra && sai.o > 0.02 && dif(sai, parado), salto: false };
+      }, [abre, fecha, sel, dentro, cedo]);
+      expect(r, sel + (cedo ? ' cedo' : '')).toEqual({ entra: true, sai: true, salto: false }); await expect(page.locator(sel)).toBeHidden();
+    }
   };
   await openApp(page);
   for (const k of ['como', 'seg', 'sobre']) await meio(`openLoginModal('${k}')`, 'closeLoginModal()', '#lmodal-' + k, '.login-modal-card');

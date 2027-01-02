@@ -8,6 +8,7 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 
 ## Novo na 13.30 (falta o dono confirmar no telemóvel)
 - Ecrã de entrada: «Como usar», «Segurança» e «Sobre» saem como entraram; «Outras formas de entrar» abre e fecha suavemente.
+- Fechar uma janela ainda a meio de abrir volta para trás (antes saltava).
 - No Clássico, a entrada diz «Palavras-passe» (dizia «Passwords»).
 
 ## Novo na 13.29 (falta o dono confirmar no telemóvel)
