@@ -20,6 +20,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `13-boas-vindas-ecra-entrada-pwa` | boas-vindas, ecrã de entrada (`lock*`), instalar a PWA |
 | `14-aurora-ai` | Aurora: motor de regras PT/EN e janela |
 | `15j-esperas` | `waitBtn` (rodinha), `waitBar` (barra com progresso verdadeiro), `waitSkel` (linhas de uma lista a chegar) |
+| `15k-ver-pdf` | ver PDFs dentro da app no telemóvel (pdf.js, zoom); no PC é o leitor do browser |
 | `15h-testar-copia` | «Testar a minha cópia»: abre um `.vault` só para confirmar e contar |
 | `15i-fugas-mensais` | consulta das fugas (`leakScan`), verificação mensal; o resultado vive no cofre (`leakChk`) |
 | `15a`–`15g` | adicionar e gravação automática · partilhar, códigos de barras, OCR · lista em lotes · visita guiada · cofre na app e cópias · Wi-Fi, aspeto, alcunhas · cartões bancários |

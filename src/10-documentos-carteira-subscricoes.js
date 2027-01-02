@@ -345,15 +345,15 @@ function previewDoc(id){
   document.getElementById('docview-title').textContent=d.title||name;
   document.getElementById('docview-sub').textContent=[name,formatFileSize(docFileBytes(d.file))].filter(Boolean).join(' · ');
   document.getElementById('docview-dl-txt').textContent=en?'Download':'Transferir';
-  const body=document.getElementById('docview-body');
+  const body=document.getElementById('docview-body');pdfClose();
   const dat=String(d.file.data||'');
   const isImg=(type.startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext))&&/^data:image\//i.test(dat);
-  const isPdf=(type==='application/pdf'||ext==='pdf')&&/^data:application\/pdf[;,]/i.test(dat);
+  const isPdf=(type==='application/pdf'||ext==='pdf')&&(pdfOwn()?/^data:/i:/^data:application\/pdf[;,]/i).test(dat);
   const isText=type.startsWith('text/')||['txt','csv','md','json','log'].includes(ext);
   if(isImg){
     body.innerHTML=`<img src="${esc(d.file.data)}" alt="${esc(name)}">`;
   }else if(isPdf){
-    body.innerHTML=`<iframe src="${esc(d.file.data)}" title="${esc(name)}"></iframe>`;
+    if(pdfOwn())pdfOpen(body,dat);else body.innerHTML=`<iframe src="${esc(d.file.data)}" title="${esc(name)}"></iframe>`;
   }else if(isText){
     try{
       const b64=d.file.data.split(',')[1]||'';
@@ -368,12 +368,12 @@ function previewDoc(id){
   }
   document.getElementById('docview-overlay').classList.add('open');
 }
-function docNoPreview(ext,en){
+function docNoPreview(ext,en,why){
   const icon=getFileIcon('x.'+ext);
   return `<div class="docview-noprev">
     <div class="dnp-icon">${icon}</div>
     <div class="dnp-title">${en?'Preview not available':'Pré-visualização indisponível'}</div>
-    <div class="dnp-text">${en
+    <div class="dnp-text">${why?esc(why):en
       ?`Files of type <b>.${esc(ext)}</b> can't be shown here. Download it to open with the right app.`
       :`Ficheiros do tipo <b>.${esc(ext)}</b> não podem ser mostrados aqui. Transfere-o para abrir na app certa.`}</div>
     <button class="btn btn-gold" data-act="downloadDocFromPreview" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px">
@@ -385,7 +385,7 @@ function docNoPreview(ext,en){
 function closeDocPreview(){
   document.getElementById('docview-overlay').classList.remove('open');
   // Libertar o iframe/imagem para não consumir memória
-  setTimeout(()=>{const b=document.getElementById('docview-body');if(b&&!document.getElementById('docview-overlay').classList.contains('open'))b.innerHTML='';},250);
+  setTimeout(()=>{const b=document.getElementById('docview-body');if(b&&!document.getElementById('docview-overlay').classList.contains('open')){pdfClose();b.innerHTML='';}},250);
   docPreviewId=null;
 }
 function downloadDocFromPreview(){if(docPreviewId)downloadDoc(docPreviewId);}

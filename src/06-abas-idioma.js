@@ -87,7 +87,7 @@ const AV_LANG_ATTRS=[
   ['#cal-topbar-btn','title','Calendário','Calendar'],['#cal-topbar-btn','aria-label','Calendário','Calendar'],
   ['#privacy-btn','aria-label','Modo de privacidade','Privacy mode'],
   ['#vault-newfolder-btn','title','Nova pasta','New folder'],['#vault-newfolder-btn','aria-label','Nova pasta','New folder'],
-  ['.docview-close','title','Fechar','Close'],
+  ['.docview-close','title','Fechar','Close'],['#docview-bar button:first-of-type','aria-label','Reduzir','Zoom out'],['#docview-bar button:last-of-type','aria-label','Ampliar','Zoom in'],
   ['#doc-desc','placeholder','Sobre o que é, onde foi emitido, notas importantes...','What it is, where it was issued, important notes...'],
 
   ['#sc-number','placeholder','O número por baixo do código de barras','The number under the barcode'],
