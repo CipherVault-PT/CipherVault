@@ -91,3 +91,4 @@
 - **`user-select:none` num bloco passa para os campos lá dentro**, e no iPhone um campo assim pode não deixar escrever (ia apanhar a palavra-passe mestra). Pôr sempre `input,textarea` em `text`.
 - **Uma lista que se esconde com `display … allow-discrete` continua a ocupar espaço enquanto desaparece:** se outra regra repõe logo o espaço de baixo, a página salta para cima e depois para baixo (vídeo do dono). Tirar a lista do fluxo na hora e animar o resto de onde estava para onde vai; o teste mede a posição em todos os fotogramas.
 - **Num ecrã de toque, `:hover` fica colado ao último botão tocado.** Regras de rato só em `@media(hover:hover)`, com teste.
+- **Testes que passam aqui e falham no GitHub (máquina mais lenta):** o modo claro/escuro passou a mudar dentro de uma transição, um instante depois do clique, e o «Instalar app» aparece aos 2,5 s. Esperar pelo acontecimento, nunca medir logo a seguir ao clique; para provar a causa, atrasar de propósito.

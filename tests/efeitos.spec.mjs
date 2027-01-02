@@ -52,7 +52,10 @@ test.describe('Efeitos', () => {
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
     const pos = () => { const s = document.querySelector('.sk-seg'), c = getComputedStyle(s.querySelector('.fx-pill')), a = s.querySelector('.on'); return { w: s.clientWidth - parseFloat(c.getPropertyValue('--a')) - parseFloat(c.getPropertyValue('--b')), aw: a.offsetWidth, dx: Math.abs(parseFloat(c.getPropertyValue('--a')) - a.offsetLeft) }; };
     await expect.poll(async () => (await page.evaluate(pos)).dx).toBeLessThan(1);
+    // o modo muda um instante depois do toque (alastra a partir do botão): mede-se no momento em que o painel é redesenhado, não logo a seguir ao clique
+    await page.evaluate(() => { window.__novo = new Promise(ok => new MutationObserver((_, o) => { o.disconnect(); document.getAnimations(); const L = document.querySelector('.sk-seg .fx-pill').getAnimations(); L.forEach(a => a.pause()); ok(L.length); }).observe(document.getElementById('sk-settings'), { childList: true })); });
     await page.locator('.sk-seg [data-arg="light"]').click();
+    expect(await page.evaluate(() => window.__novo)).toBeGreaterThan(0);
     const m = await half(page, 120, pos); expect(m.w).toBeGreaterThan(m.aw * 1.2);
     expect((await page.evaluate(pos)).dx).toBeLessThan(1);
   });
