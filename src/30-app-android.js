@@ -19,7 +19,7 @@ async function avAppPrf(credIdArr,saltArr){
   const en=avEn();
   try{
     const r=await avNative('bioPrf',{id:b64e(arrToBytes(credIdArr)),salt:b64e(arrToBytes(saltArr)),title:'Aurora Vault',
-      subtitle:en?'Confirm with your fingerprint':'Confirma com a tua impressão digital',cancel:en?'Cancel':'Cancelar'});
+      subtitle:AV_CC.why||(en?'Confirm with your fingerprint':'Confirma com a tua impressão digital'),cancel:en?'Cancel':'Cancelar'});
     return b64d(r.out);
   }catch(e){
     const code=e&&e.code,err=new Error(code||'failed');
@@ -92,19 +92,20 @@ async function avAppUpdInstall(){
 
 // ── sem capturas de ecrã ──
 // Ligar é livre; desligar (deixar fotografar o cofre) pede a impressão digital, o PIN ou a palavra-passe mestra — quem
-// apanhar o telemóvel com o cofre aberto não o consegue fazer. E volta a ligar-se sozinho quando o cofre bloqueia.
+// apanhar o telemóvel com o cofre aberto não o consegue fazer. Fica como o dono deixou, mesmo depois de bloquear ou de
+// fechar a app (pedido dele: voltava a ligar-se sozinha e obrigava a ir lá de cada vez). O Android guarda a escolha.
 async function avSetSecure(on){
   const en=avEn();on=!!on;
-  if(!on&&AV_APP.secure&&!(await avAuth(en?'Allow screenshots of the vault until it locks':'Permitir capturas de ecrã do cofre até ele bloquear'))){avAppRenderSecure();return;}
+  if(!on&&AV_APP.secure&&!(await avAuth(en?'Allow screenshots of the vault':'Permitir capturas de ecrã do cofre'))){avAppRenderSecure();return;}
   try{await avNative('setSecure',{on});AV_APP.secure=on;}catch(e){}
   avAppRenderSecure();
-  toast(on?(en?'Screenshots blocked.':'Capturas de ecrã bloqueadas.'):(en?'Screenshots allowed until the vault locks.':'Capturas de ecrã permitidas até o cofre bloquear.'));
+  toast(on?(en?'Screenshots blocked.':'Capturas de ecrã bloqueadas.'):(en?'Screenshots allowed until you block them again.':'Capturas de ecrã permitidas até as voltares a bloquear.'));
 }
 function avAppRenderSecure(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-secure-lbl',en?'Block screenshots':'Bloquear capturas de ecrã');
-  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list. Turning it off asks for your fingerprint or password and only lasts until the vault locks.'
-    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe e só dura até o cofre bloquear.');
+  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list. Turning it off asks for your fingerprint or password, and it stays off until you turn it back on.'
+    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe, e fica desligado até o voltares a ligar.');
   const a=document.getElementById('s-secure-on'),b=document.getElementById('s-secure-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',AV_APP.secure);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!AV_APP.secure);}
@@ -790,8 +791,6 @@ function avAppGen(){
     AV_AF.pend=null;
     if(AV_AF.genAsking)avAskClose(false);   // a pergunta mostra nomes de contas: não fica por cima do ecrã bloqueado
     avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();
-    // capturas de ecrã permitidas só até bloquear
-    if(!AV_APP.secure){AV_APP.secure=true;avNative('setSecure',{on:true}).catch(()=>{});avAppRenderSecure();}
     avNative('appState',{unlocked:false}).catch(()=>{});
   });
   avHook('openSettings','after',()=>{avAppRenderSecure();avAfRender();avAiRender();});

@@ -602,7 +602,9 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
    própria acima da barra (o ＋ sobe enquanto ela está); o ＋ esconde-se ao deslizar para baixo */
 @media(max-width:768px){
   body.av-app-on #app{padding-bottom:calc(96px + var(--sa-bottom))}
-  html.sk-new body.av-app-on #app{padding-bottom:calc(156px + var(--sa-bottom))}
+  html.sk-new body.av-app-on #app{padding-bottom:calc(70px + var(--sa-bottom))}   /* só a barra de baixo: o rodapé encosta a ela */
+  html.sk-new body.av-app-on #app>.app-footer{padding-bottom:18px}
+  html.sk-new body.av-app-on.av-short #app>.app-footer{padding-bottom:78px}   /* página sem scroll: o ＋ está à vista e não pode tapar o rodapé */
   html.sk-new .toast{top:calc(var(--sa-top) + 10px);bottom:auto;left:12px;right:12px;margin:0 auto;transform:translateY(-10px)}
   html.sk-new .toast.show{transform:translateY(0)}
   html.sk-new .clipboard-toast{left:0;right:0;bottom:calc(var(--sa-bottom) + 70px);border-radius:0;border-left:0;border-right:0;text-align:center;font-size:.78rem;letter-spacing:.3px;padding:9px 16px}

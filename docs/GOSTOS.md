@@ -47,6 +47,9 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
   um caminho claro para outro cofre.
 - **Ver um segredo pede confirmação** (impressão digital, PIN), tal como num cartão bancário. Baixar uma proteção também.
 - **Mostrar o que está a acontecer:** descargas com MB e progresso, envios com estado, aviso no fim. Nada de esperar às cegas.
+- **O que ele escolhe fica escolhido.** A app não volta a ligar sozinha uma opção que ele desligou (capturas de ecrã), mesmo por segurança: avisa-se na
+  descrição e respeita-se.
+- **Um só pedido de cada vez:** se o Android já pergunta (impressão digital), a app não mostra a sua janela por baixo.
 - **Arquivar é dar por tratado:** o que está arquivado não conta nem avisa em lado nenhum; só volta se for restaurado.
 - **Não perguntar duas vezes** nem fazer escrever duas vezes a mesma coisa. Se foi guardado, tem de se ver que foi.
 - **Fazer sozinho o que puder** (guardar contas, gravar, avisar de validades), sempre com possibilidade de desligar.

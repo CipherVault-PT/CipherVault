@@ -13341,14 +13341,17 @@ function avCardHideAll(instant){if(AV_CC.open)avCardHide(AV_CC.open,instant);}
 function avAuth(sub,opt){
   const onlyMaster=!!(opt&&opt.only==='master');   // só a palavra-passe mestra (para ativar o PIN ou a biometria)
   if(!onlyMaster&&Date.now()-AV_CC.authAt<60000)return Promise.resolve(true);
-  return new Promise(async resolve=>{
+  if(AV_CC.asking)return AV_CC.asking;   // o pedido do Android ainda está a abrir: um segundo toque não pede outra vez
+  const p=new Promise(async resolve=>{
     const en=avEn();let hasPin=false,hasBio=false;
     if(!onlyMaster){try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}}
     let ov=document.getElementById('av-auth');if(!ov){ov=document.createElement('div');ov.id='av-auth';document.body.appendChild(ov);}
-    let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');avEmpty(ov);if(ok)AV_CC.authAt=Date.now();resolve(ok);};
+    let done=false;const finish=ok=>{if(done)return;done=true;AV_CC.asking=null;ov.classList.remove('open');avEmpty(ov);if(ok)AV_CC.authAt=Date.now();resolve(ok);};
     const same=pw=>!masterPwRaw||pw===masterPwRaw;
     const FP='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11c0 3.5-1 6.5-3 9M8.5 7.5A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.5 9.5A8 8 0 0 1 12 4a8 8 0 0 1 8 8c0 1.5-.2 3-.5 4.3M12 15c-.3 2-1 4-2 5.5M15 13.5c0 2.5-.5 5-1.5 7"/></svg>';
-    const show=mode=>{
+    const BIO_NO=en?'Cancelled — tap the fingerprint to try again.':'Cancelado — toca na impressão digital para tentar outra vez.',BIO_ERR=en?'Couldn’t confirm — try again or use another method.':'Não foi possível confirmar — tenta outra vez ou usa outro método.';
+    const bio=async()=>{AV_CC.why=sub;try{return await tryBio();}finally{AV_CC.why='';}};
+    const show=(mode,msg)=>{
       const alt=[];if(mode!=='bio'&&hasBio)alt.push(['bio',en?'Use fingerprint':'Usar impressão digital']);if(mode!=='pin'&&hasPin)alt.push(['pin',en?'Use PIN':'Usar PIN']);if(mode!=='master')alt.push(['master',en?'Use master password':'Usar palavra-passe mestra']);
       let body='';
       if(mode==='bio')body='<button class="av-auth-fp" id="av-auth-fp" aria-label="'+(en?'Use fingerprint':'Usar impressão digital')+'">'+FP+'</button><h4>'+(en?'Confirm it’s you':'Confirma que és tu')+'</h4><p>'+esc(sub)+'</p>';
@@ -13359,8 +13362,8 @@ function avAuth(sub,opt){
       ov.onclick=e=>{if(e.target===ov)finish(false);};
       ov.querySelectorAll('.av-auth-alt button').forEach(b=>b.onclick=()=>show(b.dataset.m));
       const err=m=>{const e=document.getElementById('av-auth-err');if(e)e.textContent=m;};
-      if(mode==='bio'){const go=async()=>{err('');const r=await tryBio();if(r&&r.pw&&same(r.pw))finish(true);else if(r&&r.gone){hasBio=false;show(hasPin?'pin':'master');}else if(r&&r.err==='cancelled')err(en?'Cancelled — tap the fingerprint to try again.':'Cancelado — toca na impressão digital para tentar outra vez.');else err(en?'Couldn’t confirm — try again or use another method.':'Não foi possível confirmar — tenta outra vez ou usa outro método.');};
-        document.getElementById('av-auth-fp').onclick=go;go();}
+      if(mode==='bio'){const go=async()=>{err('');const r=await bio();if(r&&r.pw&&same(r.pw))finish(true);else if(r&&r.gone){hasBio=false;show(hasPin?'pin':'master');}else if(r&&r.err==='cancelled')err(BIO_NO);else err(BIO_ERR);};
+        document.getElementById('av-auth-fp').onclick=go;if(msg)err(msg);else go();}
       else{const inp=document.getElementById('av-auth-in'),gob=document.getElementById('av-auth-go');setTimeout(()=>inp.focus(),60);
         const go=async()=>{const v=inp.value;if(!v)return;const stop=waitOn(gob,{delay:200});gob.disabled=true;err('');
           if(mode==='pin'){const r=await tryPin(v);stop();gob.disabled=false;
@@ -13371,8 +13374,17 @@ function avAuth(sub,opt){
           else{stop();gob.disabled=false;if(masterPwRaw&&v===masterPwRaw){avMasterAt=Date.now();return finish(true);}inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
         gob.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')finish(false);};}
     };
-    show(hasBio?'bio':(hasPin?'pin':'master'));
+    if(!hasBio)return show(hasPin?'pin':'master');
+    // com impressão digital quem pergunta é só o sistema (antes aparecia a nossa janela por baixo da dele).
+    // A nossa só abre se não der: para tentar outra vez ou escolher o PIN ou a palavra-passe
+    const k0=masterKey,r=await bio();
+    if(masterKey!==k0)return finish(false);   // o cofre bloqueou entretanto
+    if(r&&r.pw&&same(r.pw))return finish(true);
+    if(r&&r.gone){hasBio=false;return show(hasPin?'pin':'master');}
+    show('bio',r&&r.err==='cancelled'?BIO_NO:BIO_ERR);
   });
+  AV_CC.asking=p;p.finally(()=>{if(AV_CC.asking===p)AV_CC.asking=null;});
+  return p;
 }
 /* v13.11 — ver uma palavra-passe pede a mesma confirmação que os dados do cartão (impressão digital → PIN →
    palavra-passe mestra), com os mesmos 60 s de folga. Copiar não pede: não mostra nada no ecrã.
@@ -16849,7 +16861,7 @@ async function avAppPrf(credIdArr,saltArr){
   const en=avEn();
   try{
     const r=await avNative('bioPrf',{id:b64e(arrToBytes(credIdArr)),salt:b64e(arrToBytes(saltArr)),title:'Aurora Vault',
-      subtitle:en?'Confirm with your fingerprint':'Confirma com a tua impressão digital',cancel:en?'Cancel':'Cancelar'});
+      subtitle:AV_CC.why||(en?'Confirm with your fingerprint':'Confirma com a tua impressão digital'),cancel:en?'Cancel':'Cancelar'});
     return b64d(r.out);
   }catch(e){
     const code=e&&e.code,err=new Error(code||'failed');
@@ -16922,19 +16934,20 @@ async function avAppUpdInstall(){
 
 // ── sem capturas de ecrã ──
 // Ligar é livre; desligar (deixar fotografar o cofre) pede a impressão digital, o PIN ou a palavra-passe mestra — quem
-// apanhar o telemóvel com o cofre aberto não o consegue fazer. E volta a ligar-se sozinho quando o cofre bloqueia.
+// apanhar o telemóvel com o cofre aberto não o consegue fazer. Fica como o dono deixou, mesmo depois de bloquear ou de
+// fechar a app (pedido dele: voltava a ligar-se sozinha e obrigava a ir lá de cada vez). O Android guarda a escolha.
 async function avSetSecure(on){
   const en=avEn();on=!!on;
-  if(!on&&AV_APP.secure&&!(await avAuth(en?'Allow screenshots of the vault until it locks':'Permitir capturas de ecrã do cofre até ele bloquear'))){avAppRenderSecure();return;}
+  if(!on&&AV_APP.secure&&!(await avAuth(en?'Allow screenshots of the vault':'Permitir capturas de ecrã do cofre'))){avAppRenderSecure();return;}
   try{await avNative('setSecure',{on});AV_APP.secure=on;}catch(e){}
   avAppRenderSecure();
-  toast(on?(en?'Screenshots blocked.':'Capturas de ecrã bloqueadas.'):(en?'Screenshots allowed until the vault locks.':'Capturas de ecrã permitidas até o cofre bloquear.'));
+  toast(on?(en?'Screenshots blocked.':'Capturas de ecrã bloqueadas.'):(en?'Screenshots allowed until you block them again.':'Capturas de ecrã permitidas até as voltares a bloquear.'));
 }
 function avAppRenderSecure(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-secure-lbl',en?'Block screenshots':'Bloquear capturas de ecrã');
-  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list. Turning it off asks for your fingerprint or password and only lasts until the vault locks.'
-    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe e só dura até o cofre bloquear.');
+  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list. Turning it off asks for your fingerprint or password, and it stays off until you turn it back on.'
+    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe, e fica desligado até o voltares a ligar.');
   const a=document.getElementById('s-secure-on'),b=document.getElementById('s-secure-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',AV_APP.secure);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!AV_APP.secure);}
@@ -17620,8 +17633,6 @@ function avAppGen(){
     AV_AF.pend=null;
     if(AV_AF.genAsking)avAskClose(false);   // a pergunta mostra nomes de contas: não fica por cima do ecrã bloqueado
     avNative('clearTemp').catch(()=>{});const sh=document.getElementById('av-sheet-ov');if(sh)sh.remove();
-    // capturas de ecrã permitidas só até bloquear
-    if(!AV_APP.secure){AV_APP.secure=true;avNative('setSecure',{on:true}).catch(()=>{});avAppRenderSecure();}
     avNative('appState',{unlocked:false}).catch(()=>{});
   });
   avHook('openSettings','after',()=>{avAppRenderSecure();avAfRender();avAiRender();});
@@ -18120,3 +18131,9 @@ document.addEventListener('touchend',()=>{
 },{passive:true});
 document.addEventListener('touchcancel',avSheetDrop,{passive:true});
 avHook('lock','before',avSheetDrop);
+
+/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e o rodapé tem de passar por cima dele;
+   nas outras o «＋» esconde-se ao descer e o rodapé encosta à barra (havia um vazio de ~180 px no fim) */
+function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
+{let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
+  avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}
