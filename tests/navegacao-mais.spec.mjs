@@ -44,7 +44,7 @@ test.describe('Navegação (v13.19)', () => {
     test.skip(!isMobile(testInfo), 'o «Mais» de baixo é só do telemóvel');
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => avSetMode('full'));
+    await page.evaluate(() => { ['warranty', 'license', 'vehicle', 'dates'].forEach(k => assets.push({ id: k, kind: k, name: 'Exemplo ' + k })); markUnsaved(); });
     await page.locator('#sk-bnav [data-k="more"]').click();
     const sheet = page.locator('#sk-more-overlay');
     await expect(sheet).toHaveClass(/open/);
@@ -60,10 +60,33 @@ test.describe('Navegação (v13.19)', () => {
     await expect(sheet.locator('[data-arg2="notes"]')).toHaveAttribute('aria-current', 'page');
     await sheet.locator('.sk-more-x').click();
 
-    // modo simples sem «Bens e datas»; áreas escondidas pelo utilizador também não aparecem
-    await page.evaluate(() => { avSetMode('simple'); localStorage.setItem('av_hidden_tabs', JSON.stringify(['docs'])); });
+    // cada área de «Bens e datas» só aparece com alguma coisa; as subscrições estão sempre; o que se escondeu não aparece
+    await page.evaluate(() => { assets = assets.filter(x => x.kind === 'vehicle'); markUnsaved(); localStorage.setItem('av_hidden_tabs', JSON.stringify(['docs'])); });
     await page.locator('#sk-bnav [data-k="more"]').click();
-    expect(await sheet.locator('.sk-more-it').evaluateAll(bs => bs.map(b => b.dataset.arg2))).toEqual(['cards', 'store', 'archive', 'trash']);
+    const sob = () => sheet.locator('.sk-more-it').evaluateAll(bs => bs.map(b => b.dataset.arg2 || b.dataset.arg));
+    expect(await sob()).toEqual(['cards', 'store', 'openSubsScreen', 'vehicle', 'archive', 'trash']);
+    await sheet.locator('.sk-more-x').click();
+    await page.evaluate(() => { assets = []; markUnsaved(); });
+    await page.locator('#sk-bnav [data-k="more"]').click();
+    expect(await sob()).toEqual(['cards', 'store', 'openSubsScreen', 'archive', 'trash']);
+  });
+
+  test('um só modo: sem escolha nas Definições, e «Bens» aparece ao guardar o primeiro pelo «+», mesmo a quem estava no Simples', async ({ page }, testInfo) => {
+    await page.addInitScript(() => localStorage.setItem('av_mode', 'simple'));
+    await openApp(page);
+    await createVault(page);
+    await page.evaluate(() => openSettings());
+    await expect(page.locator('#settings-overlay')).not.toContainText(/Modo da app|Simples/);
+    await page.evaluate(() => closeSettings());
+    const bens = () => page.evaluate(() => getComputedStyle(document.getElementById('grp-btn-bens')).display !== 'none');
+    expect(await bens()).toBe(false);
+    await page.evaluate(() => avAddMenu());
+    await page.locator('#av-add-pop [data-arg="vehicle"]').click();
+    await page.locator('#as-name').fill('Carro de exemplo');
+    await page.evaluate(() => saveAsset());
+    await page.evaluate(() => switchTab('dashboard'));
+    expect(await page.evaluate(() => [assets.length, document.body.classList.contains('av-nobens')])).toEqual([1, false]);
+    if (!isMobile(testInfo)) expect(await bens()).toBe(true);
   });
 
   test('calendário com ícone na barra de cima; menu ⚙️ com a visita guiada e sem repetidos', async ({ page }, testInfo) => {

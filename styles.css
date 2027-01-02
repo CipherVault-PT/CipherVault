@@ -1662,7 +1662,7 @@ button[data-act="openAssetModal"][data-arg="warranty"]:not([data-arg2]),button[d
 .av-ai-btns{display:flex;flex-wrap:wrap;gap:8px}
 :is(.av-af-state,.av-af-more,.av-af-pick,.av-set-btn,.av-ai-out,.av-set-row)[hidden]{display:none!important}
 .av-ai-btns+.av-set-row{margin-top:8px}
-body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tabs-wifi,body.av-simple #dash-subs-section.av-empty{display:none!important}
+body.av-nobens #grp-btn-bens{display:none!important}
 
 /* ══ v9.74 — apresentação animada da Aurora ══ */
 #avt-root{position:fixed;inset:0;z-index:9000;pointer-events:none}
@@ -1777,11 +1777,11 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 /* confirmação de identidade */
 #av-auth{position:fixed;inset:0;z-index:1001;display:none;align-items:center;justify-content:center;background:rgba(var(--ink-03-rgb),.62)}
 #av-auth.open{display:flex}
-.av-auth-box{width:min(380px,calc(100vw - 24px));background:var(--slate-09);border:1px solid rgba(var(--sky-87-rgb),.14);border-radius:22px;padding:22px 22px 20px;text-align:center;color:var(--text);box-shadow:0 30px 70px -20px var(--black);position:relative;animation:tbPop .2s ease}
+.av-auth-box{width:min(380px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:22px 22px 20px;text-align:center;color:var(--text);box-shadow:0 30px 70px -20px var(--black);position:relative;animation:tbPop .2s ease}
 @media(max-width:768px){#av-auth{align-items:flex-end}.av-auth-box{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(var(--sa-bottom) + 26px)}}
 .av-auth-x{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer}
 .av-auth-fp{width:78px;height:78px;border-radius:50%;margin:4px auto 12px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(var(--accent-rgb),.75);box-shadow:0 0 26px -4px rgba(var(--accent-rgb),.7);color:var(--accent-ink);background:none;cursor:pointer}
-.av-auth-box h4{font:600 1rem system-ui,-apple-system,sans-serif;margin-bottom:4px}
+.av-auth-box h4{font:600 1rem var(--f-body);margin-bottom:4px}
 .av-auth-box p{font-size:.75rem;color:var(--text-muted);margin-bottom:14px}
 .av-auth-in{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(var(--white-rgb),.04);color:var(--text);font:600 1rem var(--f-mono);letter-spacing:1.4px;text-align:center}
 .av-auth-go{width:100%;margin-top:10px;padding:11px;border-radius:12px;border:none;background:linear-gradient(180deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.65));color:var(--on-gold);font:600 .82rem system-ui;cursor:pointer}
@@ -1802,7 +1802,7 @@ html[data-theme="light"] .av-auth-err{color:var(--red-55)}
 .av-ask-box p{font-size:.88rem;line-height:1.5;margin-bottom:18px;white-space:pre-line;max-height:55vh;overflow:auto}
 .av-ask-row{display:flex;gap:10px;flex-wrap:wrap}
 .av-ask-row button{flex:1 1 140px;min-height:46px;padding:10px 16px;border-radius:12px;font:600 .9rem system-ui,-apple-system,sans-serif;cursor:pointer}
-.av-ask-no{background:transparent;border:1px solid rgba(var(--sky-87-rgb),.22);color:var(--text)}
+.av-ask-no{background:transparent;border:1px solid var(--border);color:var(--text)}
 .av-ask-ok{border:none;background:linear-gradient(180deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.65));color:var(--on-gold)}
 .av-ask-ok.danger{background:var(--red-55);color:var(--white)}
 .av-ask-row button:focus-visible,.av-ask-extra:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}

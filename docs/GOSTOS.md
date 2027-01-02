@@ -57,6 +57,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Não andar a instalar versões.** As mudanças juntam-se numa só; o APK sai quando ele disser.
 - **Opções só quando fazem falta.** Escolhas que nenhuma app dá (efeito das transições, tema automático) não entram: escolhe-se bem uma vez.
 - **Bonito, simples e minimalista:** nada de imagens grandes a ilustrar uma opção, nem frases a explicar o que já se percebe. Uma cor e um nome chegam.
+- **Simples, mas sem esconder o que é dele:** uma área vazia não aparece; com alguma coisa lá dentro, aparece sozinha. Nunca é preciso uma opção para isso.
 - **Um sinal de estado diz a verdade toda:** verde é mesmo tudo feito, incluindo o envio; enquanto falta alguma coisa, amarelo.
 - **Discreto.** Ações de vez em quando são linhas de menu, não botões grandes a brilhar.
 - **A lista primeiro.** Filtros, estatísticas e botões não empurram o conteúdo para fora do ecrã: uma linha curta, e o resto numa folha que sobe de baixo.

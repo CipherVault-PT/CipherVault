@@ -78,7 +78,6 @@ test('cofre manipulado: nenhum campo de texto vira HTML em nenhum ecrã', async 
     document.getElementById('master-pw').value = 'fuzz-cofre-123'; await submitOpenVault();
     await new Promise(r => setTimeout(r, 600));
     if (!masterKey) return { opened: false };
-    avSetMode('full');
     const seen = []; let shown = 0;
     const close = () => { document.querySelectorAll('.modal-overlay.open,[id$="-overlay"].open,#av-ask.open').forEach(o => o.classList.remove('open')); try { aurClose(true); } catch (e) {} };
     const steps = [() => switchTab('dashboard'), () => switchTab('vault'), () => { currentVaultFolderId = 'vf1'; renderAll(); }, () => switchTab('notes'), () => switchTab('info'), () => switchTab('cards'),

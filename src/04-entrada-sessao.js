@@ -245,7 +245,7 @@ async function submitNewVaultRun(){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   masterKey=await deriveKey(p1,salt,KDF_ITER);
   window._salt=salt;window._iter=KDF_ITER;
-  try{localStorage.setItem('av_mode','simple');localStorage.removeItem('av_onb_hide');}catch(e){}
+  try{localStorage.removeItem('av_onb_hide');}catch(e){}
   doUnlock();
 }
 // Keep old names as aliases for drag-drop compatibility

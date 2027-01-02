@@ -16,7 +16,7 @@ for (const [skin, theme, preset] of COMBOS) {
   test(`contraste legível: ${skin} ${theme}${preset ? ' ' + preset : ''}`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.addInitScript(([s, t]) => { localStorage.setItem('av_skin', s); localStorage.setItem('cv_theme_mode', t); localStorage.setItem('av_mode', 'complete'); }, [skin, theme]);
+    await page.addInitScript(([s, t]) => { localStorage.setItem('av_skin', s); localStorage.setItem('cv_theme_mode', t); }, [skin, theme]);
     await openApp(page);
     await page.evaluate(AXE);
     await createVault(page);

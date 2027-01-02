@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.32';
+const APP_VERSION='13.33';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -48,6 +48,20 @@ function avHooked(name,core,self,args){
 /* «2027-07-10» é esse dia, aqui. new Date('2027-07-10') é meia-noite em Londres: no verão dava mais uma hora (e «amanhã» no
    próprio dia), nos Açores dava o dia anterior. */
 function avDay(v){const s=String(v||'');return new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T00:00:00':s);}
+// a data anual que vem a seguir: um 29 de fevereiro fica a 28 nos anos que não o têm, e volta a 29 nos que têm
+function avNextYearly(d){
+  const t=new Date();t.setHours(0,0,0,0);
+  const at=y=>new Date(y,d.getMonth(),Math.min(d.getDate(),new Date(y,d.getMonth()+1,0).getDate()));
+  const n=at(t.getFullYear());return n<t?at(t.getFullYear()+1):n;
+}
+// «12,99», «12.99» e «1.299,50» são números; o que não for devolve NaN. A vírgula não pode depender do idioma do telemóvel
+function avNum(v){
+  let s=String(v==null?'':v).replace(/[\s€]/g,'');
+  const c=s.lastIndexOf(','),p=s.lastIndexOf('.');
+  if(c>=0&&p>=0)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');
+  return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?parseFloat(s):NaN;
+}
+function avNumShow(v){const n=String(v==null?'':v);return currentLang==='en'?n:n.replace('.',',');}
 function avIsoDay(d){const x=d?new Date(d):new Date(),z=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
@@ -123,7 +137,7 @@ const T={
     cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 12 caracteres!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
     pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
-    importTitle:'📥 Importar do Chrome',importConfirm:'Importar tudo',
+    importTitle:'📥 Importar contas',importConfirm:'Importar tudo',
     toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Palavra-passe alterada! ✓',
     toastAdded:'Entrada adicionada!',toastUpdated:'Entrada atualizada!',toastDeleted:'Entrada apagada.',
     toastArchived:'Entrada arquivada.',toastRestored:'Entrada restaurada.',
@@ -208,7 +222,7 @@ const T={
     cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 12 characters!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
     pwgenTitle:'⚙️ Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
-    importTitle:'📥 Import from Chrome',importConfirm:'Import all',
+    importTitle:'📥 Import accounts',importConfirm:'Import all',
     toastSaved:'Vault saved! ✓',toastLocked:'Locked due to inactivity.',toastPwChanged:'Password changed! ✓',
     toastAdded:'Entry added!',toastUpdated:'Entry updated!',toastDeleted:'Entry deleted.',
     toastArchived:'Entry archived.',toastRestored:'Entry restored.',
@@ -1711,7 +1725,7 @@ async function submitNewVaultRun(){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   masterKey=await deriveKey(p1,salt,KDF_ITER);
   window._salt=salt;window._iter=KDF_ITER;
-  try{localStorage.setItem('av_mode','simple');localStorage.removeItem('av_onb_hide');}catch(e){}
+  try{localStorage.removeItem('av_onb_hide');}catch(e){}
   doUnlock();
 }
 // Keep old names as aliases for drag-drop compatibility
@@ -2891,7 +2905,9 @@ function renderCardsCore(){
     </div>`;
   }).join('');
   if(!filtered.length&&!vSubFolders.length){
-    grid.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):t('emptyState')}</p></div>`;
+    // filtro ligado e o cofre com contas: di-lo, em vez de parecer vazio
+    const cf=currentCat==='all'?null:allEntryCats().find(c=>c.key===currentCat),only=!q&&activeAll.length?currentTag||(cf?cf.label:''):'';
+    grid.innerHTML=`<div class="empty-state"${only?' data-filter':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):only?(enV?'No accounts in':'Não há contas em')+' «'+esc(only)+'»':t('emptyState')}</p>${only?`<button type="button" class="btn btn-ghost" data-act="selectCat" data-arg="all">${enV?'Show all accounts':'Ver todas as contas'}</button>`:''}</div>`;
     return;
   }
   let __lastL='';
@@ -4287,7 +4303,7 @@ const ASSET_SCHEMA={
     {k:'store',l:['Loja','Store'],t:'text',ph:['Ex: Worten','e.g. Currys']},
     {k:'buyDate',l:['Data de compra','Purchase date'],t:'date',req:1},
     {k:'years',l:['Anos de garantia','Warranty years'],t:'number',req:1,ph:['2','2']},
-    {k:'price',l:['Valor pago (€)','Price paid (€)'],t:'number'},
+    {k:'price',l:['Valor pago (€)','Price paid (€)'],t:'money'},
     {k:'notes',l:['Notas','Notes'],t:'textarea'}
   ]},
   license:{icon:'🔑',title:['Licença','License'],fields:[
@@ -4333,10 +4349,7 @@ function assetDates(a){
     const d=avDay(a.date);
     if(!isNaN(d)){
       if(a.yearly){
-        const t=new Date();t.setHours(0,0,0,0);
-        const n=new Date(t.getFullYear(),d.getMonth(),d.getDate());
-        if(n<t)n.setFullYear(n.getFullYear()+1);
-        out.push({date:n,sub:''});
+        out.push({date:avNextYearly(d),sub:''});
       }else out.push({date:d,sub:''});
     }
   }
@@ -4429,7 +4442,7 @@ function openAssetModal(kind,id){
     }
     const ph=f.ph?' placeholder="'+esc(f.ph[en?1:0])+'"':'';
     const step=f.t==='number'?' step="any"':'';
-    return '<div class="form-group"><label>'+lbl+'</label><input type="'+f.t+'" id="as-'+f.k+'" value="'+escVal(v)+'"'+ph+step+'></div>';
+    return '<div class="form-group"><label>'+lbl+'</label><input '+(f.t==='money'?'type="text" inputmode="decimal" autocomplete="off"':'type="'+f.t+'"')+' id="as-'+f.k+'" value="'+escVal(f.t==='money'?avNumShow(v):v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
     '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+
@@ -4450,7 +4463,8 @@ function saveAsset(){
   const obj={...(prev||{}),id:editingAssetId||Date.now().toString(36),kind};
   for(const f of sch.fields){
     const el=document.getElementById('as-'+f.k);if(!el)continue;
-    const val=f.t==='check'?el.checked:el.value.trim();
+    let val=f.t==='check'?el.checked:el.value.trim();
+    if(f.t==='money'&&val){const n=avNum(val);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
     if(f.req&&!val){toast(en?('Fill in: '+f.l[1]):('Preenche: '+f.l[0]));el.focus();return;}
     obj[f.k]=val;
   }
@@ -4556,10 +4570,10 @@ function addFuel(){
   const en=currentLang==='en';
   const v=(assets||[]).find(x=>x.id===fuelVehicleId);if(!v)return;
   const date=document.getElementById('fuel-date').value;
-  const liters=document.getElementById('fuel-liters').value.trim();
-  const euros=document.getElementById('fuel-euros').value.trim();
+  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v));},liters=q('fuel-liters'),euros=q('fuel-euros');
   const km=document.getElementById('fuel-km').value.trim();
   if(!date||!liters||!euros){toast(en?'Date, litres and amount are required.':'Data, litros e valor são obrigatórios.');return;}
+  for(const [id,v] of [['fuel-liters',liters],['fuel-euros',euros]])if(!(v>0)){avFieldErr(id,en?'Enter a number, for example 45.2.':'Escreve um número, por exemplo 45,2.');return;}
   if(!v.fuel)v.fuel=[];
   v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:km?parseInt(km):null});
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
@@ -5587,15 +5601,21 @@ function downloadVault(c,filename='ciphervault.vault'){
 let pendingImportData=[];
 // CSV (RFC 4180): aspas escapadas ("") e campos com vírgulas ou quebras de linha.
 // O parser antigo partia por linhas e trocava o estado a cada aspa: «pa""ss» ficava «pass» (password corrompida).
+// o Excel em português separa por «;» (e há quem use tabulações): vale o que mais aparece na primeira linha, fora das aspas
+function csvSep(text){
+  const n={',':0,';':0,'\t':0};let q=false;
+  for(const c of text){if(c==='"')q=!q;else if(!q){if(c==='\n'||c==='\r')break;if(c in n)n[c]++;}}
+  return n[';']>n[',']&&n[';']>=n['\t']?';':n['\t']>n[',']?'\t':',';
+}
 function parseCSV(text){
-  const rows=[];let row=[],cur='',inQ=false;
+  const sep=csvSep(text),rows=[];let row=[],cur='',inQ=false;
   for(let i=0;i<text.length;i++){
     const c=text[i];
     if(inQ){
       if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}
       else cur+=c;
     }else if(c==='"')inQ=true;
-    else if(c===','){row.push(cur);cur='';}
+    else if(c===sep){row.push(cur);cur='';}
     else if(c==='\n'||c==='\r'){
       if(c==='\r'&&text[i+1]==='\n')i++;
       row.push(cur);cur='';
@@ -5612,7 +5632,8 @@ function csvColumns(first){
   const find=(...ks)=>H.findIndex(h=>ks.includes(h));
   const c={name:find('name','title','nome','account'),url:find('url','login_uri','website','web site','uri','origin'),
     user:find('username','login_username','user','user name','email','login','utilizador'),
-    pw:find('password','login_password','pass','palavra-passe'),note:find('note','notes','extra','comments','nota','notas')};
+    pw:find('password','login_password','pass','palavra-passe'),note:find('note','notes','extra','comments','nota','notas'),
+    otp:find('login_totp','totp','otpauth','otp','otp_url','one-time password','2fa'),type:find('type','tipo')};
   if(c.pw>=0&&(c.user>=0||c.url>=0||c.name>=0))return{c,header:true};
   return{c:{name:0,url:1,user:2,pw:3,note:4},header:false};
 }
@@ -5623,23 +5644,37 @@ function importCSVCore(e){
   const file=(e.target||document.getElementById('csv-input-app')).files[0];if(!file)return;
   const reader=new FileReader();
   reader.onload=ev=>{
-    const rows=parseCSV(String(ev.target.result||''));
+    // o Excel antigo grava em ANSI: lido como UTF-8, «Ginásio» ficava «Gin�sio»
+    let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(ev.target.result);}catch(e){text=new TextDecoder('windows-1252').decode(ev.target.result);}
+    const rows=parseCSV(text);
     if(!rows.length){toast(currentLang==='en'?'Empty CSV!':'CSV vazio!');return;}
-    pendingImportData=[];
+    pendingImportData=[];const skip={otp:0,other:0};
     const {c,header}=csvColumns(rows[0]);
     const cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
     rows.slice(header?1:0).forEach(r=>{
-      const pw=cell(r,c.pw);   // a password não é aparada: espaços podem fazer parte dela
-      if(!pw)return;
-      const url=cell(r,c.url).trim(),user=cell(r,c.user).trim();
-      pendingImportData.push({name:cell(r,c.name).trim()||url||'Importado',url,user,pw,notes:cell(r,c.note).trim()});
+      const pw=cell(r,c.pw),url=cell(r,c.url).trim(),user=cell(r,c.user).trim(),name=cell(r,c.name).trim(),notes=cell(r,c.note).trim(),type=cell(r,c.type).trim().toLowerCase();   // a palavra-passe não é aparada: espaços podem fazer parte dela
+      if(/^(note|secure ?note|nota)$/.test(type)){if(name||notes)pendingImportData.push({kind:'note',name:name||(currentLang==='en'?'Note':'Nota'),notes});return;}
+      if(!pw&&!user&&!url){if(r.some(v=>v.trim()))skip.other++;return;}   // cartões, identidades e linhas sem nada que a app reconheça
+      const e={name:name||url||user,url,user,pw,notes},raw=cell(r,c.otp).trim();
+      if(raw){
+        const p=parseOtpauth(raw)||(b32decode(raw)?{secret:raw,type:'totp',algorithm:'SHA1',digits:6,period:30,counter:null}:null);
+        if(p&&b32decode(p.secret)&&otpAlgo(p.algorithm)&&!(totpRecWrap&&!totpUnlocked))e.otp=p;else skip.otp++;
+      }
+      pendingImportData.push(e);
     });
     document.getElementById('csv-input-app').value='';
     if(!pendingImportData.length){toast(currentLang==='en'?'No valid entries found!':'Nenhuma entrada válida!');return;}
-    const count=pendingImportData.length;
+    const en=currentLang==='en',N=(n,a,b)=>n?'<strong style="color:var(--accent-ink)">'+n+'</strong> '+(n===1?a:b):'';
+    const nt=pendingImportData.filter(e=>e.kind==='note').length,ot=pendingImportData.filter(e=>e.otp).length,np=pendingImportData.filter(e=>!e.kind&&!e.pw).length;
+    const has=[N(pendingImportData.length-nt,en?'account':'conta',en?'accounts':'contas'),N(nt,en?'note':'nota',en?'notes':'notas'),N(ot,en?'2FA code':'código 2FA',en?'2FA codes':'códigos 2FA')].filter(Boolean).join(' · ');
+    const miss=[];
+    if(skip.otp)miss.push(totpRecWrap&&!totpUnlocked?(en?skip.otp+' 2FA code(s): unlock 2FA and import again':skip.otp+(skip.otp===1?' código 2FA':' códigos 2FA')+': abre o 2FA e importa outra vez'):(en?skip.otp+' 2FA code(s) the app cannot read':skip.otp+(skip.otp===1?' código 2FA que a app não sabe ler':' códigos 2FA que a app não sabe ler')));
+    if(skip.other)miss.push(en?skip.other+' row(s) that are not accounts or notes (cards, identities…)':skip.other+(skip.other===1?' linha que não é conta nem nota':' linhas que não são contas nem notas')+' (cartões, identidades…)');
     document.getElementById('import-preview').innerHTML=`
       <div style="font-size:0.724rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
-        ${currentLang==='en'?`Found <strong style="color:var(--accent-ink)">${count}</strong> entries.<br>⚠️ <strong style="color:var(--red)">Delete the CSV file</strong> after importing!`:`Encontradas <strong style="color:var(--accent-ink)">${count}</strong> entradas.<br>⚠️ <strong style="color:var(--red)">Apaga o ficheiro CSV</strong> após importar!`}
+        ${en?'Found':'Encontrei'} ${has}.${np?'<br>'+(en?np+' without a password.':np+' sem palavra-passe.'):''}
+        ${miss.length?`<br><strong style="color:var(--red)" id="import-miss">${en?'Will not come:':'Não vem:'}</strong> ${esc(miss.join(' · '))}.<br>${en?'Check this before deleting the file.':'Vê isto antes de apagares o ficheiro.'}`
+          :`<br>⚠️ <strong style="color:var(--red)">${en?'Delete the CSV file':'Apaga o ficheiro CSV'}</strong> ${en?'after importing!':'após importar!'}`}
       </div>
       <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
         ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:0.724rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
@@ -5647,13 +5682,17 @@ function importCSVCore(e){
       </div>`;
     document.getElementById('import-overlay').classList.add('open');
   };
-  reader.readAsText(file);
+  reader.readAsArrayBuffer(file);
 }
 function confirmImport(){
   // ids com parte aleatória a sério: no mesmo milissegundo, 3 caracteres aleatórios repetiam-se em importações grandes
   // (ids iguais → apagar/editar uma entrada afetava a outra e a sincronização descartava uma delas)
   const now=Date.now();
-  pendingImportData.forEach(e=>{vault.push({id:avUid(),name:e.name,cat:'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});});
+  pendingImportData.forEach(e=>{
+    if(e.kind==='note'){notes.push({id:avUid(),title:e.name,body:e.notes,createdAt:now});return;}
+    vault.push({id:avUid(),name:e.name,cat:'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
+    if(e.otp)totp.push({id:avUid(),name:e.name,account:e.user,secret:e.otp.secret.toUpperCase().replace(/[\s\-]/g,''),type:e.otp.type,algorithm:e.otp.algorithm,digits:e.otp.digits,period:e.otp.period,counter:e.otp.counter,recovery:'',createdAt:now});
+  });
   const count=pendingImportData.length;pendingImportData=[];closeImport();
   if(count)logActivity('add',(currentLang==='en'?`CSV import (${count})`:`Importação CSV (${count})`),'📥');
   renderAll();
@@ -5666,7 +5705,9 @@ function closeImport(){document.getElementById('import-overlay').classList.remov
 async function exportPDF(){
   if(!await avPlainExportOk('PDF'))return;
   // Ask for user name
-  const userName=prompt(currentLang==='en'?'Your name (for the document):':'O teu nome (para o documento):','') || 'Aurora Vault';
+  const who=document.createElement('input');who.type='text';who.id='pdf-name';who.className='av-ask-in';who.maxLength=80;who.setAttribute('aria-label',currentLang==='en'?'Your name':'O teu nome');
+  if(!await avAsk({title:currentLang==='en'?'Export to PDF':'Exportar para PDF',text:currentLang==='en'?'Name to show on the document (optional):':'Nome a mostrar no documento (opcional):',body:who,ok:currentLang==='en'?'Create PDF':'Criar PDF',focusOk:true}))return;   // cancelar é mesmo cancelar: nenhum ficheiro fica com as palavras-passe
+  const userName=who.value.trim()||'Aurora Vault';
   const active=vault.filter(e=>!e.archived);
   const now=new Date();
   const dateStr=now.toLocaleDateString(currentLang==='pt'?'pt-PT':'en-GB',{year:'numeric',month:'long',day:'numeric'});
@@ -5698,7 +5739,7 @@ async function exportPDF(){
           <thead><tr>
             <th>${currentLang==='en'?'Name':'Nome'}</th>
             <th>${currentLang==='en'?'Username':'Utilizador'}</th>
-            <th>Password</th>
+            <th>${currentLang==='en'?'Password':'Palavra-passe'}</th>
             <th>URL</th>
             <th>${currentLang==='en'?'Age':'Idade'}</th>
           </tr></thead>
@@ -6392,9 +6433,8 @@ function subNextCharge(s){
   const now=new Date();now.setHours(0,0,0,0);
   if(s.cycle==='yearly'){
     if(!s.renewDate)return null;
-    let d=avDay(s.renewDate);if(isNaN(d))return null;
-    while(d<now)d.setFullYear(d.getFullYear()+1);
-    return d;
+    const d=avDay(s.renewDate);if(isNaN(d))return null;
+    return d>=now?d:avNextYearly(d);
   }else{
     const day=parseInt(s.renewDay,10);
     if(!day||day<1||day>31)return null;
@@ -6470,7 +6510,7 @@ function editSub(id){
   const en=currentLang==='en';
   document.getElementById('sub-modal-title').textContent=en?'Edit subscription':'Editar subscrição';
   document.getElementById('sub-name').value=s.name||'';
-  document.getElementById('sub-amount').value=s.amount||'';
+  document.getElementById('sub-amount').value=avNumShow(s.amount||'');
   document.getElementById('sub-cycle').value=s.cycle||'monthly';
   document.getElementById('sub-renew-day').value=s.renewDay||'1';
   document.getElementById('sub-renew-date').value=s.renewDate||'';
@@ -6496,9 +6536,9 @@ function renderSubColors(){
 function saveSub(){
   const en=currentLang==='en';
   const name=document.getElementById('sub-name').value.trim();
-  const amount=parseFloat(document.getElementById('sub-amount').value);
+  const amount=avNum(document.getElementById('sub-amount').value);
   if(!name){toast(en?'Name it!':'Dá-lhe um nome!');return;}
-  if(isNaN(amount)||amount<0){toast(en?'Enter a valid amount!':'Valor inválido!');return;}
+  if(isNaN(amount)||amount<0){avFieldErr('sub-amount',en?'Enter an amount, for example 9.99.':'Escreve um valor, por exemplo 9,99.');return;}
   const cycle=document.getElementById('sub-cycle').value,day=Number(document.getElementById('sub-renew-day').value);
   if(cycle==='monthly'&&!(Number.isInteger(day)&&day>=1&&day<=31)){avFieldErr('sub-renew-day',en?'Choose a day from 1 to 31.':'Escolhe um dia de 1 a 31.');return;}
   if(cycle==='yearly'&&!document.getElementById('sub-renew-date').value){avFieldErr('sub-renew-date',en?'Choose the renewal date.':'Escolhe a data de renovação.');return;}
@@ -11017,7 +11057,7 @@ function aurOld(F){
   return aurSay(aurL('🕰️ <b>'+L.length+'</b> '+(L.length===1?'conta tem':'contas têm')+' a palavra-passe sem mudar há muito tempo:\n','🕰️ <b>'+L.length+'</b> '+(L.length===1?'account has':'accounts have')+' an old password:\n')+L.slice(0,10).map(v=>'• <b>'+aurEsc(v.name)+'</b> — '+since(Math.floor(age(v)/864e5))).join('\n')+(L.length>10?'\n…':'')+note,
     aurNamesChips(L,v=>aurChangePwOn(v,F)));
 }
-/* ══ v9.70 — ＋ ADICIONAR · GRAVAÇÃO AUTOMÁTICA · MODO SIMPLES/COMPLETO · PRIMEIROS PASSOS ══ */
+/* ══ v9.70 — ＋ ADICIONAR · GRAVAÇÃO AUTOMÁTICA · PRIMEIROS PASSOS ══ */
 const AV_ADD=[
  {k:'password',ic:'🔑',t:['Palavra-passe','Password'],d:['Login de um site ou app','Login for a site or app'],n:['Nova palavra-passe','New password'],tab:'vault',run:()=>openModal()},
  {k:'card',ic:'💳',t:['Cartão bancário','Bank card'],d:['Número, validade e banco','Number, expiry and bank'],n:['Novo cartão','New card'],tab:'cards',run:()=>openCardModal()},
@@ -11032,8 +11072,8 @@ const AV_ADD_MORE=[
  {k:'license',ic:'🪪',t:['Licença','Licence'],n:['Nova licença','New licence'],tab:'license',run:()=>openAssetModal('license')},
  {k:'date',ic:'📅',t:['Data importante','Important date'],n:['Nova data','New date'],tab:'dates',run:()=>openAssetModal('dates')},
  {k:'sub',ic:'🔁',t:['Subscrição','Subscription'],tab:null,run:()=>openSubModal()},
- {k:'wifi',ic:'WIFI_ICON',t:['Rede Wi-Fi','Wi-Fi network'],tab:null,simple:true,run:()=>openWifiManager()},
- {k:'person',ic:'🆔',t:['Pessoa (Info)','Person (Info)'],n:['Nova pessoa','New person'],tab:'info',simple:true,run:()=>addPerson()}
+ {k:'wifi',ic:'WIFI_ICON',t:['Rede Wi-Fi','Wi-Fi network'],tab:null,run:()=>openWifiManager()},
+ {k:'person',ic:'🆔',t:['Pessoa (Info)','Person (Info)'],n:['Nova pessoa','New person'],tab:'info',run:()=>addPerson()}
 ];
 const AV_TAB_ADD={info:'person',vault:'password',totp:'totp',cards:'card',store:'store',docs:'doc',notes:'note',warranty:'warranty',vehicle:'vehicle',license:'license',dates:'date'};
 let avCurTab='dashboard';
@@ -11064,10 +11104,10 @@ function avAddMenu(e){
   if(p&&p.classList.contains('open')){avAddClose();return;}
   if(!p){d=document.createElement('div');d.id='av-add-dim';d.className='av-dim';d.onclick=avAddCloseSafe;document.body.appendChild(d);
     p=document.createElement('div');p.id='av-add-pop';p.className='av-pop';document.body.appendChild(p);}
-  const en=avEn(),full=avMode()==='full';
+  const en=avEn();
   p.innerHTML='<div class="av-grab"></div><h4>'+(en?'What do you want to store?':'O que queres guardar?')+'</h4><div class="av-list">'
    +AV_ADD.filter(t=>!avTabHidden(t.tab)).map((t,i)=>'<button class="av-it'+(i===0?' hl':'')+'" role="menuitem" data-act="avAddType" data-arg="'+esc(t.k)+'"><span class="ic">'+t.ic+'</span><span><b>'+avT(t.t)+'</b><i>'+avT(t.d)+'</i></span></button>').join('')+'</div>'
-   +((full||AV_ADD_MORE.some(t=>t.simple))?'<h4>'+(en?'More':'Mais')+'</h4><div class="av-more">'+AV_ADD_MORE.filter(t=>(full||t.simple)&&!avTabHidden(t.tab)).map(t=>'<button data-act="avAddType" data-arg="'+esc(t.k)+'">'+t.ic+' '+avT(t.t)+'</button>').join('')+'</div>':'')
+   +'<h4>'+(en?'More':'Mais')+'</h4><div class="av-more">'+AV_ADD_MORE.filter(t=>!avTabHidden(t.tab)).map(t=>'<button data-act="avAddType" data-arg="'+esc(t.k)+'">'+t.ic+' '+avT(t.t)+'</button>').join('')+'</div>'
    +'<button class="av-aur" data-act="avAddAurora">✨ '+(en?'Or tell Aurora: <b>"add Netflix"</b>':'Ou escreve à Aurora: <b>"adiciona a Netflix"</b>')+'</button>';
   if(avIsDesk()){
     p.classList.remove('sheet');d.classList.remove('open');
@@ -11121,13 +11161,12 @@ function avSaveClick(){clearTimeout(_avAsT);saveFile();}
   avHook('markSaved','after',()=>{avRenderSaveState();setTimeout(()=>{try{avOnboardRender();}catch(e){}},50);});
 })();
 
-/* ── modo simples / completo ── */
-function avMode(){try{return localStorage.getItem('av_mode')==='simple'?'simple':'full';}catch(e){return 'full';}}
-function avApplyMode(){
-  const simple=avMode()==='simple';document.body.classList.toggle('av-simple',simple);
-  if(simple&&typeof groupOfTab==='function'&&['bens','archive'].includes(groupOfTab(avCurTab))&&typeof switchTab==='function')switchTab('dashboard');
-}
-function avSetMode(m){try{localStorage.setItem('av_mode',m==='simple'?'simple':'full');}catch(e){}avApplyMode();avRenderSettings();try{renderDashboard();}catch(e){}toast(m==='simple'?(avEn()?'Simple mode — only the essentials.':'Modo Simples — só o essencial.'):(avEn()?'Complete mode — every feature visible.':'Modo Completo — todas as funções à vista.'));}
+/* ── um só modo: «Bens e datas» aparece sozinha quando tem alguma coisa (cria-se pelo «+»). Assim fica simples e nada se perde de vista ── */
+const AV_BENS={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'dates'};
+function avBensHas(tab){return tab?assets.some(a=>a.kind===AV_BENS[tab]):assets.length>0;}
+function avBensShow(){document.body.classList.toggle('av-nobens',!avBensHas()&&!AV_BENS[avCurTab]);}
+try{localStorage.removeItem('av_mode');}catch(e){}
+['renderAll','markUnsaved','tab','unlock'].forEach(h=>avHook(h,'after',avBensShow));
 function avRenderSettings(){return avHooked('avRenderSettings',avRenderSettingsCore,this,arguments);}   // v13.15: extensível por avHook('avRenderSettings',…)
 function avRenderSettingsCore(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
@@ -11136,9 +11175,6 @@ function avRenderSettingsCore(){
   s('s-autosave-desc',FSA_OK?(en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.')
     :(en?'Saves by itself after every change: inside the app and, if connected, to Google Drive.':'Grava sozinha depois de cada alteração: dentro da app e, se estiver ligado, no Google Drive.'));
   s('s-autosave-btn',autoSaveOn()?(en?'On':'Ligada'):(en?'Off':'Desligada'));
-  s('s-mode-lbl',en?'App mode':'Modo da app');
-  s('s-mode-desc',en?'Simple: just the essentials. Complete: every feature (assets, archive, reports…).':'Simples: só o essencial. Completo: todas as funções (bens, arquivo, relatórios…).');
-  s('s-mode-simple',en?'Simple':'Simples');s('s-mode-full',en?'Complete':'Completo');
   s('s-lockhide-lbl',en?'When you leave the app (background), lock:':'Ao sair da app (segundo plano), bloquear:');s('bg-0',en?'Now':'Logo');s('bg--1',en?'∞ Never':'∞ Nunca');
   s('s-bglock-hint',en?'Gives you time to copy a password and paste it in another app. After that it asks for your fingerprint / PIN.':'Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.');
   s('s-idlelock-lbl',en?'Without using the app, lock after:':'Sem mexer na app, bloquear depois de:');
@@ -11154,8 +11190,6 @@ function avRenderSettingsCore(){
       :en?'This browser keeps the vault inside the app. For safety, an encrypted copy is saved to Downloads — only when something changed. You can delete older copies; the newest is enough.':'Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências — só quando há alterações. Podes apagar as cópias antigas; basta a mais recente.');
     s('s-bk-weekly',en?'Weekly':'Semanal');s('s-bk-daily',en?'Daily':'Diária');s('s-bk-off',en?'Off':'Desligada');
     ['weekly','daily','off'].forEach(k=>{const b=document.getElementById('s-bk-'+k);if(b)b.classList.toggle('on',avBackupFreq()===k);});}
-  const a=document.getElementById('s-mode-simple'),b=document.getElementById('s-mode-full');
-  if(a)a.classList.toggle('on',avMode()==='simple');if(b)b.classList.toggle('on',avMode()==='full');
 }
 function avMoreTop(item,I,en){
   if(!avIsDesk())return item('avAddMenu()',I('<path d="M12 5v14M5 12h14"/>'),en?'Add…':'Adicionar…',en?'Choose what to add':'Escolher o que adicionar');
@@ -11167,7 +11201,6 @@ function avBnavOn(){const n=document.getElementById('sk-bnav');return !!(n&&n.ge
 function avMoreMid(item,I,en){
   let h=item('saveFile()',I('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),FSA_OK?(en?'Save file now':'Guardar ficheiro agora'):(en?'Save now':'Guardar agora'),autoSaveOn()?(en?'Autosave is on':'Gravação automática ligada'):'');
   if(!FSA_OK)h+=item('avExportVault()',I('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'),en?'Export a copy (.vault)':'Exportar cópia do cofre (.vault)',en?'Keep it somewhere safe':'Guarda-a num sítio seguro');
-  if(avMode()==='simple'&&!avBnavOn())h+=item("switchGroup('archive')",I('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>'),en?'Archive & trash':'Arquivo e reciclagem','');
   return h;
 }
 
@@ -11200,7 +11233,7 @@ async function avOnboardRender(){
   if(!box){box=document.createElement('div');box.id='av-onboard';box.className='av-onb';}
   if(box.previousElementSibling!==host)host.insertAdjacentElement('afterend',box);
   const en=avEn(),nextK=(st.find(s=>!s.done&&!s.opt)||{}).k;let n=0;
-  if(avMode()==='simple')avTourOffer();
+  avTourOffer();
   box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">🎓 '+(en?'Guided tour':'Visita guiada')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
    +'<p class="av-onb-lead">'+(en?'A few quick steps and your vault is ready to use.':'Uns passos rápidos e o teu cofre fica pronto a usar.')+'</p>'
    +'<div class="av-onb-bar"><i style="width:'+Math.round(done/req.length*100)+'%"></i></div><div class="av-onb-prog">'+done+(en?' of ':' de ')+req.length+(en?' done':' concluídos')+'</div>'
@@ -11211,7 +11244,7 @@ async function avOnboardRender(){
 /* ── ligações à app existente ── */
 (function(){
   avHook('tab','after',ctx=>{avCurTab=ctx.args[0];avAddLabel();try{avChunkResume();}catch(e){}});
-  avHook('renderGreeting','after',()=>{avApplyMode();avOnboardRender();});
+  avHook('renderGreeting','after',()=>{avOnboardRender();});
   avHook('setLang','after',()=>{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();});
   avHook('openSettings','after',()=>avRenderSettings());
   avHook('switchSettingsTab','after',ctx=>{if(ctx.args[0]==='geral')avRenderSettings();});   // o Drive pode ter mudado em «Dados»
@@ -11220,7 +11253,7 @@ async function avOnboardRender(){
   // «app aberta» (mostra o botão +, ajusta margens): logo ao desbloquear/bloquear; a verificação periódica fica de reserva
   const appOnSync=()=>{const on=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode&&document.getElementById('app')&&document.getElementById('app').classList.contains('visible');document.body.classList.toggle('av-app-on',!!on);};
   setInterval(appOnSync,800);avHook('unlock','after',()=>{appOnSync();setTimeout(appOnSync,0);});avHook('lock','after',appOnSync);avHook('tab','after',appOnSync);
-  avAddLabel();avRenderSaveState();avApplyMode();avRenderSettings();
+  avAddLabel();avRenderSaveState();avRenderSettings();
 })();
 /* v13.11: no telemóvel o ＋ esconde-se ao deslizar para baixo (deixa ver e tocar no fim das linhas) e volta ao subir */
 (function(){
@@ -11478,7 +11511,7 @@ function avEnhanceEmpty(forTab){
     return;
   }
   if(!t)return;
-  tab.querySelectorAll('.empty-state,.av-empty').forEach(es=>{
+  tab.querySelectorAll('.empty-state:not([data-filter]),.av-empty').forEach(es=>{
     if(/＋/.test(es.textContent.replace((es.querySelector('.av-empty-hint')||{}).textContent||'','')))return; // já aponta para o ＋
     let hint=es.querySelector('.av-empty-hint');
     if(!hint){hint=document.createElement('div');hint.className='av-empty-hint';es.appendChild(hint);}
@@ -12797,10 +12830,10 @@ function avTabsPanel(e){
   p.classList.add('open');document.getElementById('grp-gear').classList.add('on');
 }
 function avTabsRender(){
-  const p=document.getElementById('av-tabs-pop');if(!p)return;const en=avEn(),hid=avHiddenTabs(),simple=avMode()==='simple';
+  const p=document.getElementById('av-tabs-pop');if(!p)return;const en=avEn(),hid=avHiddenTabs();
   p.innerHTML='<div class="av-grab"></div><h4>'+(en?'Visible tabs':'Abas visíveis')+'</h4>'
-   +AV_GROUPS.map(([g,ic,n,sub])=>{const dash=g==='dashboard',byMode=simple&&(g==='bens'||g==='archive'),on=dash||!hid.includes(g);
-     const s=dash?avT(sub):(byMode?(en?'hidden by Simple mode':'escondida pelo Modo Simples'):(on?avT(sub):(en?'hidden — nothing was deleted':'escondida — nada foi apagado')));
+   +AV_GROUPS.map(([g,ic,n,sub])=>{const dash=g==='dashboard',empty=g==='bens'&&!avBensHas(),on=dash||!hid.includes(g);
+     const s=dash?avT(sub):(!on?(en?'hidden — nothing was deleted':'escondida — nada foi apagado'):empty?(en?'shows up with the first one you add':'aparece com o primeiro que guardares'):avT(sub));
      return '<div class="av-tr'+(on?'':' off')+'" '+(dash?'':'data-act="avTabToggle" data-arg="'+esc(g)+'"')+' role="switch" aria-checked="'+on+'"><span class="ic">'+ic+'</span><span class="av-tr-t"><b>'+avT(n)+'</b><i>'+s+'</i></span><span class="av-sw'+(on?' on':'')+(dash?' lock':'')+'"></span></div>';}).join('')
    +'<div class="av-tr" data-act="avHideLockToggle" style="border-top:1px solid var(--border);margin-top:4px"><span class="ic">🔒</span><span class="av-tr-t"><b>'+(en?'Ask for fingerprint / PIN':'Pedir impressão digital / PIN')+'</b><i>'+(en?'to show a hidden tab again':'para voltar a mostrar uma aba escondida')+'</i></span><span class="av-sw'+(avHideLock()?' on':'')+'"></span></div>'
    +'<div class="av-tp-note">✨ '+(en?'<b>Aurora</b> still sees everything, even in hidden tabs.':'A <b>Aurora</b> continua a ver tudo, mesmo nas abas escondidas.')+'</div>';
@@ -12956,7 +12989,7 @@ avHook('tab','before',()=>{document.querySelectorAll('[id^="tab-"]').forEach(el=
 /* ══ v9.89 — abas: só redesenhar se algo mudou (dados, idioma, pasta, filtros, modo privado) ══ */
 let avDataVer=0;const AV_ONCE={};
 function avTabKey(k){const el=document.getElementById('tab-'+k);let ui='';if(el)el.querySelectorAll('input,select').forEach(i=>{if(i.type!=='file'&&i.type!=='password')ui+=(i.id||i.name||'')+'='+(i.type==='checkbox'?i.checked:i.value)+';';});
-  return avDataVer+'|'+currentLang+'|'+(typeof currentFolderId!=='undefined'?currentFolderId:'')+'|'+(typeof currentVaultFolderId!=='undefined'?currentVaultFolderId:'')+'|'+(typeof privacyOn!=='undefined'?privacyOn:'')+'|'+avMode()+'|'+JSON.stringify(avHiddenTabs())+'|'+ui+'|'+(k==='dashboard'?new Date().toDateString()+' '+new Date().getHours():'');}
+  return avDataVer+'|'+currentLang+'|'+(typeof currentFolderId!=='undefined'?currentFolderId:'')+'|'+(typeof currentVaultFolderId!=='undefined'?currentVaultFolderId:'')+'|'+(typeof privacyOn!=='undefined'?privacyOn:'')+'|'+JSON.stringify(avHiddenTabs())+'|'+ui+'|'+(k==='dashboard'?new Date().toDateString()+' '+new Date().getHours():'');}
 function avOnce(k,fn,arg){const key=avTabKey(k);if(AV_ONCE[k]===key)return;AV_ONCE[k]=key;fn(arg);}
 avHook('markUnsaved','before',()=>{avDataVer++;});
 avHook('renderAll','before',()=>{avDataVer++;});
@@ -15293,8 +15326,9 @@ const SK_MORE=[
   ['archive',['Arquivo','Archive'],[['archive','📦','Arquivo','Archive'],['trash','🗑️','Reciclagem','Trash']]]
 ];
 function skMoreGroups(){
-  const hid=typeof avHiddenTabs==='function'?avHiddenTabs():[],simple=typeof avMode==='function'&&avMode()==='simple';
-  return SK_MORE.filter(([g])=>!hid.includes(g)&&!(simple&&g==='bens')&&document.getElementById('grp-btn-'+g));
+  const hid=typeof avHiddenTabs==='function'?avHiddenTabs():[];
+  // garantias, licenças, veículos e datas só quando há alguma; as subscrições estão sempre à mão
+  return SK_MORE.filter(([g])=>!hid.includes(g)&&document.getElementById('grp-btn-'+g)).map(([g,l,v])=>[g,l,g==='bens'?v.filter(([t])=>t==='subs'||t===avCurTab||avBensHas(t)):v]);
 }
 function skMoreOpen(){
   let ov=document.getElementById('sk-more-overlay');
@@ -16715,6 +16749,7 @@ function avDlgTopOpen(){
    Quatro quadrados, cada um com um número e uma linha: segurança, o que vem a seguir, subscrições e cópia. Por baixo, as
    favoritas, que copiam a palavra-passe num toque. Os avisos só aparecem quando há alguma coisa para tratar (16g).
    Pedido do dono: informação verdadeira, mas curta; o pormenor fica a um toque. */
+const HOME={all:false};
 function homeTiles(){
   const en=currentLang==='en',act=vault.filter(e=>!e.archived),P=act.filter(e=>e.pw),cap=s=>s.charAt(0).toUpperCase()+s.slice(1),T=[];
   // segurança
@@ -16735,18 +16770,19 @@ function homeTiles(){
 function homeRender(){
   const box=document.getElementById('dash-home');if(!box)return;
   if(!masterKey&&!presentationMode){box.innerHTML='';return;}
-  const en=currentLang==='en',favs=vault.filter(e=>e.fav&&!e.archived).sort((a,b)=>(a.order||0)-(b.order||0)).slice(0,8);
+  const en=currentLang==='en',favs=vault.filter(e=>e.fav&&!e.archived).sort((a,b)=>(a.order||0)-(b.order||0)),few=!HOME.all&&favs.length>8;
   box.innerHTML='<div class="hm-g">'+homeTiles().map(([k,l,v,s,bad])=>'<button type="button" class="hm-t'+(bad?' bad':'')+'" data-act="homeGo" data-arg="'+k+'"><small>'+l+'</small><b>'+esc(String(v))+'</b><span>'+esc(s)+'</span></button>').join('')+'</div>'
-    +(favs.length?'<div class="hm-h"><b>'+(en?'Favourites':'Favoritas')+'</b><small>'+(en?'Tap to copy':'Toca para copiar')+'</small></div><div class="hm-f">'+favs.map(e=>{const i=avnIcon(e);
-      return '<button type="button" class="hm-fav" data-act="'+(e.pw?'avCopyPw':'avnOpen')+'" data-arg="'+esc(e.id)+'" aria-label="'+(e.pw?(en?'Copy the password of ':'Copiar a palavra-passe de '):en?'Open ':'Abrir ')+esc(e.name)+'">'+i+'<span>'+esc(e.name)+'</span></button>';}).join('')+'</div>'
+    +(favs.length?'<div class="hm-h"><b>'+(en?'Favourites':'Favoritas')+'</b><small>'+(en?'Tap to copy':'Toca para copiar')+'</small></div><div class="hm-f">'+(few?favs.slice(0,8):favs).map(e=>{const i=avnIcon(e);
+      return '<button type="button" class="hm-fav" data-act="'+(e.pw?'avCopyPw':'avnOpen')+'" data-arg="'+esc(e.id)+'" aria-label="'+(e.pw?(en?'Copy the password of ':'Copiar a palavra-passe de '):en?'Open ':'Abrir ')+esc(e.name)+'">'+i+'<span>'+esc(e.name)+'</span></button>';}).join('')+'</div>'+(favs.length>8?'<button type="button" class="hm-all" data-act="homeFavs" aria-expanded="'+!few+'">'+(few?(en?'Show all '+favs.length:'Ver as '+favs.length):en?'Show fewer':'Ver menos')+'</button>':'')
       :vault.length?'<p class="hm-e">'+(en?'Mark accounts with ☆ Favourite to have them here, one tap away.':'Marca contas com ☆ Favorito para as teres aqui, a um toque.')+'</p>':'');
 }
 function homeGo(k){
   if(k==='sec'){if(avIsDesk())openHealthCheck();else cvOpen('sec');}
   else if(k==='next')openCalendar();else if(k==='subs')openSubsScreen();else if(k==='docs')switchTab('docs');else if(k==='copy')openSettingsTab('dados');
 }
-avAllow('homeGo');
-avHook('lock','before',()=>{const b=document.getElementById('dash-home');if(b)b.innerHTML='';});
+function homeFavs(){HOME.all=!HOME.all;homeRender();const b=document.querySelector('.hm-all');if(b)b.focus({preventScroll:true});}
+avAllow('homeGo','homeFavs');
+avHook('lock','before',()=>{HOME.all=false;const b=document.getElementById('dash-home');if(b)b.innerHTML='';});
 // 2FA na barra: acesa quando estás no 2FA (e o Cofre não)
 avHook('renderTabNav','after',ctx=>{const t=ctx&&ctx.args?ctx.args[0]:null,b=document.getElementById('nav-2fa-btn'),c=document.getElementById('grp-btn-cofre');
   if(b)b.classList.toggle('active',t==='totp');if(c&&t==='totp')c.classList.remove('active');

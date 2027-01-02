@@ -285,12 +285,11 @@ html.sk-new .subtab-btn.active{background:transparent;border-color:var(--sk-line
 .sk-more .sk-more-sheet{max-height:calc(100dvh - 24px);overflow-y:auto}
 .sk-more-sec{margin-bottom:12px}
 .sk-more-st{font:600 .7rem/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:0 2px 7px}
-.sk-more-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.sk-more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(6.2rem,31%),1fr));gap:7px}   /* «Subscrições» e «Documentos» inteiros, também com a letra maior */
 .sk-more-it{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border-radius:var(--sk-r);border:1px solid var(--border);background:var(--card);color:var(--text);font:500 .74rem/1.15 var(--f-body);text-align:center;cursor:pointer;overflow-wrap:anywhere}
 .sk-more-it span{font-size:1.2rem;line-height:1}
 .sk-more-it:hover{border-color:var(--sk-line)}
 .sk-more-it[aria-current="page"]{border-color:var(--sk-line);background:rgba(var(--accent-rgb),.1)}
-@media(max-width:340px){.sk-more-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sk-more-x{width:100%;margin-top:6px}
 
 /* Aurora AI: mantém o anel RGB, com um brilho mais contido e os cantos do estilo */
@@ -595,6 +594,8 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
 .hm-fav{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:4px 0;border:0;border-radius:14px;background:none;color:var(--text-muted);font:400 .76rem var(--f-body);cursor:pointer}
 .hm-fav .service-icon{width:56px;height:56px;border-radius:17px;font-size:1.2rem}
 .hm-fav>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-ask-in{width:100%;min-height:46px;margin:-6px 0 16px;padding:0 14px;border:1px solid var(--border);border-radius:var(--sk-r,10px);background:var(--bg);color:var(--text);font:400 1rem var(--f-body)}
+.hm-all{display:block;min-height:44px;margin:6px auto 0;padding:0 18px;border:0;background:none;color:var(--accent-ink);font:600 .84rem var(--f-body);cursor:pointer}
 .hm-e{margin:22px 2px 0;color:var(--text-muted);font-size:.84rem;line-height:1.5}
 .cal-up-item[data-act]{cursor:pointer}
 /* ── Entrada com impressão digital no telemóvel: um círculo em baixo, ao centro, como no ecrã de bloqueio; as outras formas ficam por cima ── */
@@ -609,12 +610,31 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
   html.sk-new #lock-screen.sk-bio .lc-right::before,#lock-screen.sk-bio #l-file-name{display:none}   /* «só neste dispositivo» já está em cima */
   #lock-screen.sk-bio .lc-right:has(.lk-opts:not([hidden])) .lk-swipe{opacity:0;visibility:hidden}   /* a escolher outra forma: o círculo dá lugar à lista */
   html.sk-new #lock-screen.sk-bio .lock-footer{margin-top:0}
-  html.sk-new #lock-screen.sk-bio .lock-footer>div:first-child{display:none!important}
-  html.sk-new #lock-screen.sk-bio .lock-footer>div{font-size:.7rem;letter-spacing:0;white-space:nowrap;gap:7px!important}
+  html.sk-new #lock-screen.sk-bio .lock-footer>div{font-size:min(.7rem,3.1vw);letter-spacing:0;white-space:nowrap;gap:7px!important}
   html.sk-new #lock-screen.sk-bio .lk-swipe{position:absolute;left:50%;bottom:clamp(30px,4.6vh,44px);width:76px;height:76px;margin:0 0 0 -38px;padding:0;gap:0;border-radius:50%;overflow:visible;transition:scale .18s ease,background-color .18s ease,opacity .18s ease}
   html.sk-new #lock-screen.sk-bio .lk-swipe:active{scale:.92;background:rgba(var(--accent-rgb),.16)}
   html.sk-new #lock-screen.sk-bio .lk-swipe::before{width:38px;height:38px}
   #lock-screen.sk-bio .lk-swipe-txt{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;white-space:nowrap;opacity:0}   /* o nome fica para os leitores de ecrã; só se lê «Tentar outra vez» */
   #lock-screen.sk-bio .lk-swipe.again .lk-swipe-txt{opacity:1}
   html.sk-new #lock-screen.sk-bio #unlock-links{margin-top:0}
+}
+/* letra do telemóvel muito grande: o ecrã de entrada mede-se também pela largura, e nada sai para os lados */
+@media(max-width:768px){
+  html.sk-new #lock-screen .lnav-badge{font-size:min(.72rem,3.2vw);letter-spacing:min(1.5px,.35vw);padding-inline:min(14px,3.4vw)}
+  html.sk-new #lock-screen .lnav-link{font-size:min(.8rem,3.5vw)}
+  .sk-brand span{font-size:min(1.15rem,5.2vw)}
+}
+@media(max-width:768px),(orientation:landscape) and (max-height:480px){html.sk-new #lock-screen.sk-bio .lock-footer>div:first-child{display:none!important}}   /* «só neste dispositivo» já está em cima */
+/* telemóvel deitado: a joia de um lado e as formas de entrar do outro, tudo à vista */
+@media(orientation:landscape) and (max-height:480px){
+  html.sk-new #lock-screen.sk-bio .login-stage{flex:1 0 auto;align-items:stretch;padding-block:6px 0}
+  html.sk-new #lock-screen.sk-bio .login-card{grid-template:1fr/1fr 1fr;min-height:0;max-width:720px;margin-inline:auto}
+  html.sk-new #lock-screen.sk-bio .lc-left,html.sk-new #lock-screen.sk-bio .lc-right,html.sk-new #lock-screen.sk-bio .lc-right:not(:has(.lk-opts:not([hidden]))){padding:0 8px;border:0;justify-content:center}
+  html.sk-new #lock-screen.sk-bio .sk-joia{width:min(40vh,170px)}
+  html.sk-new #lock-screen.sk-bio .sk-art{gap:10px}
+  html.sk-new #lock-screen.sk-bio .lk-swipe{position:relative;left:auto;bottom:auto;width:76px;height:76px;margin:0 auto 22px;padding:0;gap:0;border-radius:50%;overflow:visible}
+  html.sk-new #lock-screen.sk-bio .lk-swipe::before{width:38px;height:38px}
+  #lock-screen.sk-bio .lk-swipe-txt{position:absolute;top:calc(100% + 4px);left:50%;translate:-50% 0;white-space:nowrap;opacity:0}
+  #lock-screen.sk-bio .lk-swipe.again .lk-swipe-txt{opacity:1}
+  html.sk-new #lock-screen.sk-bio .lc-right:has(.lk-opts:not([hidden])) .lk-swipe{display:none}
 }

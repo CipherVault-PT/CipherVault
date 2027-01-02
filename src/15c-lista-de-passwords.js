@@ -42,7 +42,7 @@ function avEnhanceEmpty(forTab){
     return;
   }
   if(!t)return;
-  tab.querySelectorAll('.empty-state,.av-empty').forEach(es=>{
+  tab.querySelectorAll('.empty-state:not([data-filter]),.av-empty').forEach(es=>{
     if(/＋/.test(es.textContent.replace((es.querySelector('.av-empty-hint')||{}).textContent||'','')))return; // já aponta para o ＋
     let hint=es.querySelector('.av-empty-hint');
     if(!hint){hint=document.createElement('div');hint.className='av-empty-hint';es.appendChild(hint);}

@@ -6,7 +6,7 @@ const ASSET_SCHEMA={
     {k:'store',l:['Loja','Store'],t:'text',ph:['Ex: Worten','e.g. Currys']},
     {k:'buyDate',l:['Data de compra','Purchase date'],t:'date',req:1},
     {k:'years',l:['Anos de garantia','Warranty years'],t:'number',req:1,ph:['2','2']},
-    {k:'price',l:['Valor pago (€)','Price paid (€)'],t:'number'},
+    {k:'price',l:['Valor pago (€)','Price paid (€)'],t:'money'},
     {k:'notes',l:['Notas','Notes'],t:'textarea'}
   ]},
   license:{icon:'🔑',title:['Licença','License'],fields:[
@@ -52,10 +52,7 @@ function assetDates(a){
     const d=avDay(a.date);
     if(!isNaN(d)){
       if(a.yearly){
-        const t=new Date();t.setHours(0,0,0,0);
-        const n=new Date(t.getFullYear(),d.getMonth(),d.getDate());
-        if(n<t)n.setFullYear(n.getFullYear()+1);
-        out.push({date:n,sub:''});
+        out.push({date:avNextYearly(d),sub:''});
       }else out.push({date:d,sub:''});
     }
   }
@@ -148,7 +145,7 @@ function openAssetModal(kind,id){
     }
     const ph=f.ph?' placeholder="'+esc(f.ph[en?1:0])+'"':'';
     const step=f.t==='number'?' step="any"':'';
-    return '<div class="form-group"><label>'+lbl+'</label><input type="'+f.t+'" id="as-'+f.k+'" value="'+escVal(v)+'"'+ph+step+'></div>';
+    return '<div class="form-group"><label>'+lbl+'</label><input '+(f.t==='money'?'type="text" inputmode="decimal" autocomplete="off"':'type="'+f.t+'"')+' id="as-'+f.k+'" value="'+escVal(f.t==='money'?avNumShow(v):v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
     '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+
@@ -169,7 +166,8 @@ function saveAsset(){
   const obj={...(prev||{}),id:editingAssetId||Date.now().toString(36),kind};
   for(const f of sch.fields){
     const el=document.getElementById('as-'+f.k);if(!el)continue;
-    const val=f.t==='check'?el.checked:el.value.trim();
+    let val=f.t==='check'?el.checked:el.value.trim();
+    if(f.t==='money'&&val){const n=avNum(val);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
     if(f.req&&!val){toast(en?('Fill in: '+f.l[1]):('Preenche: '+f.l[0]));el.focus();return;}
     obj[f.k]=val;
   }
@@ -275,10 +273,10 @@ function addFuel(){
   const en=currentLang==='en';
   const v=(assets||[]).find(x=>x.id===fuelVehicleId);if(!v)return;
   const date=document.getElementById('fuel-date').value;
-  const liters=document.getElementById('fuel-liters').value.trim();
-  const euros=document.getElementById('fuel-euros').value.trim();
+  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v));},liters=q('fuel-liters'),euros=q('fuel-euros');
   const km=document.getElementById('fuel-km').value.trim();
   if(!date||!liters||!euros){toast(en?'Date, litres and amount are required.':'Data, litros e valor são obrigatórios.');return;}
+  for(const [id,v] of [['fuel-liters',liters],['fuel-euros',euros]])if(!(v>0)){avFieldErr(id,en?'Enter a number, for example 45.2.':'Escreve um número, por exemplo 45,2.');return;}
   if(!v.fuel)v.fuel=[];
   v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:km?parseInt(km):null});
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});

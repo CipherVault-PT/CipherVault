@@ -267,8 +267,9 @@ const SK_MORE=[
   ['archive',['Arquivo','Archive'],[['archive','📦','Arquivo','Archive'],['trash','🗑️','Reciclagem','Trash']]]
 ];
 function skMoreGroups(){
-  const hid=typeof avHiddenTabs==='function'?avHiddenTabs():[],simple=typeof avMode==='function'&&avMode()==='simple';
-  return SK_MORE.filter(([g])=>!hid.includes(g)&&!(simple&&g==='bens')&&document.getElementById('grp-btn-'+g));
+  const hid=typeof avHiddenTabs==='function'?avHiddenTabs():[];
+  // garantias, licenças, veículos e datas só quando há alguma; as subscrições estão sempre à mão
+  return SK_MORE.filter(([g])=>!hid.includes(g)&&document.getElementById('grp-btn-'+g)).map(([g,l,v])=>[g,l,g==='bens'?v.filter(([t])=>t==='subs'||t===avCurTab||avBensHas(t)):v]);
 }
 function skMoreOpen(){
   let ov=document.getElementById('sk-more-overlay');
