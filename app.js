@@ -10791,10 +10791,10 @@ function aurLaunchIdeas(){
   +'#aurora-panel{top:auto;bottom:0;width:100vw;height:74vh;height:74dvh;border-left:none;border-top:1px solid var(--border);border-radius:20px 20px 0 0;transform:translateY(105%);box-shadow:0 -18px 50px rgba(0,0,0,.5)}'
   +'#aurora-panel.open{transform:none}#aurora-panel.open.min{transform:translateY(calc(100% - 74px))}'
   +'#aurora-panel::before{left:18px;right:18px;top:-1px;bottom:auto;width:auto;height:2px;border-radius:2px;background:linear-gradient(90deg,'+G+');background-size:300% 100%;animation:aurFlow 7s steps(140) infinite}'
-  +'.aurora-grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--border);margin:9px auto 0}'
+  +'.aurora-grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--border);margin:9px auto 0;position:relative;touch-action:none}.aurora-grab::after{content:"";position:absolute;inset:-10px -140px}'
   +'body.aur-docked .toast,body.aur-docked .clipboard-toast{bottom:auto;top:calc(14px + var(--sa-top));right:14px;left:14px;text-align:center}'
   +'.a-sub2{display:none}'
-  +'.aurora-head{padding-top:8px;cursor:pointer}.a-hbtn.min-only{display:flex}'
+  +'.aurora-head{padding-top:8px;cursor:pointer;touch-action:none}.a-hbtn.min-only{display:flex}'
   +'#aurora-panel.min .a-hbtn.min-only svg{transform:rotate(180deg)}'
   +'#aurora-panel.has-new .a-logo::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.7)}'
   +'}'
@@ -16897,31 +16897,34 @@ function avShift(draw){
 /* ── Folhas que sobem de baixo: arrastam-se para baixo para fechar ──
    Só as que têm pega («+», separadores, detalhes da conta, «Mais»). As janelas com campos por preencher não: um gesto
    sem querer deitava fora o que se escreveu. Também vale arrastar no fundo escuro. */
-const AVM_SHEETS=[['#av-add-pop.sheet.open',()=>avAddClose()],['#av-tabs-pop.sheet.open',()=>avTabsClose()],['#avn-sheet.open>.avn-sheet',()=>avnClose()],['.avn-sheet-ov:is(#cv-sheet,#cv-sec).open>.avn-sheet',()=>cvClose()],['#sk-more-overlay.open>.modal',()=>skMoreClose()]];
-const AVM_D={el:null,close:null,y:0,x:0,dy:0,t:0,on:false};
+const AVM_SHEETS=[['#av-add-pop.sheet.open',()=>avAddClose()],['#av-tabs-pop.sheet.open',()=>avTabsClose()],['#avn-sheet.open>.avn-sheet',()=>avnClose()],['.avn-sheet-ov:is(#cv-sheet,#cv-sec).open>.avn-sheet',()=>cvClose()],['#sk-more-overlay.open>.modal',()=>skMoreClose()],
+  // a Aurora só pelo cabeçalho (o resto é a conversa, que se percorre); recolhida, puxar para cima volta a abri-la
+  ['#aurora-panel.open',()=>auroraClose(),'.aurora-grab,.aurora-head',()=>document.getElementById('aurora-panel').classList.remove('min','has-new')]];
+const AVM_D={el:null,close:null,up:null,base:0,y:0,x:0,dy:0,t:0,on:false};
 function avSheetDrop(){const e=AVM_D.el;AVM_D.el=null;AVM_D.on=false;if(e){e.style.transition='';e.style.transform='';}}
 document.addEventListener('touchstart',e=>{
   if(AVM_D.el)avSheetDrop();   // segundo dedo: larga
   if(e.touches.length!==1||!window.matchMedia||!matchMedia('(max-width:768px)').matches||avAskOpen())return;
-  const f=AVM_SHEETS.map(([s,c])=>[document.querySelector(s),c]).find(([el])=>el);if(!f)return;
-  const el=f[0],dim=e.target.classList&&(e.target.classList.contains('av-dim')||e.target===el.parentElement);
-  if(!dim&&!(el.contains(e.target)&&el.scrollTop<=0))return;   // com a lista a meio, o dedo serve para a percorrer
-  const t=e.touches[0];Object.assign(AVM_D,{el,close:f[1],x:t.clientX,y:t.clientY,dy:0,t:performance.now(),on:false});
+  const f=AVM_SHEETS.map(([s,...r])=>[document.querySelector(s),...r]).find(([el])=>el);if(!f)return;
+  const el=f[0],bar=f[2],dim=!bar&&e.target.classList&&(e.target.classList.contains('av-dim')||e.target===el.parentElement);
+  if(bar?!aurIsMobile()||!(el.contains(e.target)&&e.target.closest(bar)):!dim&&!(el.contains(e.target)&&el.scrollTop<=0))return;   // com a lista a meio, o dedo serve para a percorrer
+  const t=e.touches[0];const base=bar?new DOMMatrix(getComputedStyle(el).transform).f:0;
+  Object.assign(AVM_D,{el,close:f[1],up:base>1?f[3]:null,base,x:t.clientX,y:t.clientY,dy:0,t:performance.now(),on:false});
 },{passive:true});
 document.addEventListener('touchmove',e=>{
   const D=AVM_D;if(!D.el)return;const t=e.touches[0],dy=t.clientY-D.y,dx=t.clientX-D.x;
   if(!D.on){
     if(Math.abs(dy)<8&&Math.abs(dx)<8)return;
-    if(dy<=0||Math.abs(dx)>dy){D.el=null;return;}
+    if((dy<=0&&!D.up)||Math.abs(dx)>Math.abs(dy)){D.el=null;return;}
     D.on=true;D.el.style.transition='none';
   }
-  D.dy=Math.max(0,dy);D.el.style.transform='translateY('+D.dy+'px)';
+  D.dy=Math.max(-D.base,dy);D.el.style.transform='translateY('+(D.base+D.dy)+'px)';
 },{passive:true});
 document.addEventListener('touchend',()=>{
   const D=AVM_D,el=D.el;if(!el)return;if(!D.on){D.el=null;return;}
-  const go=D.dy>el.offsetHeight*.28||(D.dy>24&&D.dy/Math.max(1,performance.now()-D.t)>.5),close=D.close;
+  const far=Math.min(el.offsetHeight*.28,(el.offsetHeight-D.base)*.4),fast=Math.abs(D.dy)>24&&Math.abs(D.dy)/Math.max(1,performance.now()-D.t)>.5,go=D.dy>far||(D.dy>0&&fast),up=D.up&&(D.dy<-60||(D.dy<0&&fast))?D.up:null,close=D.close;
   el.style.transition='';void el.offsetHeight;   // a partir daqui desliza: para baixo se fecha, de volta ao sítio se não
-  if(go)close();
+  if(go)close();else if(up)up();
   avSheetDrop();
 },{passive:true});
 document.addEventListener('touchcancel',avSheetDrop,{passive:true});

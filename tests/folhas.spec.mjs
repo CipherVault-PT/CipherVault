@@ -46,3 +46,31 @@ test('detalhes da conta e «Mais» também se arrastam; uma janela com campos n�
   await page.evaluate(() => openModal()); await page.waitForTimeout(500); await page.locator('#f-name').fill('a meio');
   t = await topo(page, '#modal-overlay>.modal'); await arrastar(page, 190, t + 10, t + 300); await page.waitForTimeout(300); await expect(page.locator('#modal-overlay')).toHaveClass(/open/); await expect(page.locator('#f-name')).toHaveValue('a meio');
 });
+
+test('Aurora: a barra de cima arrasta-se — para baixo fecha, pouco volta ao sítio, recolhida puxa-se para cima; a conversa fica e continua a percorrer-se', async ({ page }) => {
+  await preparar(page);
+  const p = page.locator('#aurora-panel'), abrir = async () => { await page.evaluate(() => auroraOpen()); await page.waitForTimeout(600); };
+  await abrir();
+  await page.evaluate(() => { for (let i = 0; i < 30; i++) AUR.out('linha ' + i, 'ai'); });
+  const t = await topo(page, '#aurora-panel');
+  // a meio do gesto a folha vem com o dedo
+  const c = await page.context().newCDPSession(page), dedo = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 192, y }] });
+  await dedo('touchStart', t + 11); await dedo('touchMove', t + 40); await dedo('touchMove', t + 71); await page.waitForTimeout(80);
+  expect(Math.abs(await topo(page, '#aurora-panel') - t - 60)).toBeLessThan(3);
+  await page.waitForTimeout(300); await dedo('touchEnd'); await page.waitForTimeout(600);
+  expect(Math.abs(await topo(page, '#aurora-panel') - t)).toBeLessThan(2); await expect(p).toHaveClass(/open/);
+  // na conversa, arrastar percorre-a e não fecha
+  await arrastar(page, 150, t + 200, t + 420); await expect(p).toHaveClass(/open/);
+  expect(await page.evaluate(() => { const m = document.getElementById('aurora-msgs'); return m.scrollTop + m.clientHeight < m.scrollHeight - 50; })).toBe(true);
+  // pela barra e pelo cabeçalho fecha
+  await arrastar(page, 192, t + 11, t + 300); await expect(p).not.toHaveClass(/open/);
+  await abrir(); await expect(page.locator('#aurora-msgs')).toContainText('linha 29');
+  await arrastar(page, 120, t + 40, t + 330); await expect(p).not.toHaveClass(/open/);
+  // recolhida: para cima abre, para baixo fecha
+  await abrir(); await page.evaluate(() => auroraToggleMin()); await page.waitForTimeout(500);
+  const m = await topo(page, '#aurora-panel');
+  await arrastar(page, 192, m + 11, m - 200); await page.waitForTimeout(500); await expect(p).not.toHaveClass(/min/); await expect(p).toHaveClass(/open/);
+  expect(Math.abs(await topo(page, '#aurora-panel') - t)).toBeLessThan(2);
+  await page.evaluate(() => auroraToggleMin()); await page.waitForTimeout(500);
+  await arrastar(page, 192, m + 11, m + 60); await expect(p).not.toHaveClass(/open/);
+});
