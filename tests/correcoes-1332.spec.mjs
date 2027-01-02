@@ -81,9 +81,9 @@ test('guardar não pergunta nada', async ({ page }) => {
 
 test.describe('datas', () => {
   const fuso = (nome, timezoneId, quando, fn) => test.describe(() => { test.use({ timezoneId }); test(nome, async ({ page }) => { await page.clock.setFixedTime(new Date(quando)); await abrir(page); await fn(page); }); });
-  const proxima = page => page.evaluate(() => { homeRender(); return document.querySelectorAll('.hm-t')[1].textContent; });
+  const proxima = page => page.evaluate(() => { homeRender(); return avAlertsModel().map(a => a.t.replace(/<[^>]+>/g, '')).join('|') + '|' + subscriptions.map(s => avRelDays(avDayN(subNextCharge(s)), false)).join('|'); });
   fuso('no verão, uma anual que renova hoje diz «hoje»', 'Europe/Lisbon', '2027-07-10T10:00:00+01:00', async page => {
-    await page.evaluate(() => subscriptions.push({ id: 'a', name: 'Anual', amount: 10, cycle: 'yearly', renewDate: '2027-07-10' })); expect(await proxima(page)).toContain('Hoje');
+    await page.evaluate(() => subscriptions.push({ id: 'a', name: 'Anual', amount: 10, cycle: 'yearly', renewDate: '2027-07-10' })); expect(await proxima(page)).toContain('hoje');
   });
   fuso('a mudança da hora não acrescenta um dia', 'Europe/Lisbon', '2027-10-20T10:00:00+01:00', async page => {
     await page.evaluate(() => subscriptions.push({ id: 'm', name: 'Mensal', amount: 5, cycle: 'monthly', renewDay: '5' })); expect(await proxima(page)).toContain('16 dias');
@@ -118,8 +118,8 @@ test('próximos eventos: o cartão tem o nome do banco e tocar leva ao documento
   }, [dia(3), dia(20).slice(5, 7) + '/' + dia(20).slice(2, 4)]);
   await page.locator('.cal-up-item', { hasText: 'Apólice' }).click(); await expect(page.locator('#calendar-overlay')).not.toHaveClass(/open/);
   expect(await page.evaluate(() => [avActiveTab(), currentFolderId, currentDocValidityFilter])).toEqual(['docs', 'f', 'all']);
-  await expect(page.locator('#read-content')).toContainText('Apólice');
-  await page.evaluate(() => { closeReadMode(); openCalendar(); }); await page.locator('.cal-up-item', { hasText: 'Banco Azul' }).click();
+  await expect(page.locator('#avn-sheet')).toContainText('Apólice');
+  await page.evaluate(() => { avnClose(); openCalendar(); }); await page.locator('.cal-up-item', { hasText: 'Banco Azul' }).click();
   await expect(page.locator('#cc-c')).toHaveClass(/av-flash/);
   expect(await page.evaluate(() => { archiveCard('c'); return activityLog[0].name; })).toBe('Banco Azul');
 });
@@ -160,12 +160,12 @@ for (const lang of ['pt', 'en']) for (const width of [320, 384]) test(`nota aber
 for (const width of [320, 384, 1200]) test(`Wi-Fi (${width}px): sai do Início e partilha-se nas Definições`, async ({ page }) => {
   await page.setViewportSize({ width, height: 780 }); await abrir(page);
   await page.evaluate(() => { wifiNets.push({ id: 'w', name: 'Casa', ssid: 'Rede Exemplo Comprida 5G', pw: 'exemplo-123', sec: 'WPA' }); renderAll(); switchTab('dashboard'); });
-  await expect(page.locator('#dash-home')).toContainText('Segurança'); await expect(page.locator('#tab-dashboard')).not.toContainText('Casa');
-  await page.evaluate(() => openSettings()); await expect(page.locator('#s-wifi')).toHaveText(/Partilhar Wi-Fi/); await page.locator('#s-wifi').click();
+  await expect(page.locator('#tab-dashboard')).not.toContainText('Casa');
+  await page.evaluate(() => openSettings()); await expect(page.locator('#s-list [data-arg="wifi"]')).toContainText(/Partilhar Wi-Fi/); await page.locator('#s-list [data-arg="wifi"]').click();
   await expect(page.locator('#wifimgr-overlay')).toHaveClass(/open/);
   expect(await page.evaluate(() => { const m = document.querySelector('#wifimgr-overlay .modal'); return m.scrollWidth - m.clientWidth; })).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: 'Mostrar QR' }).click(); await expect(page.locator('#qr-overlay')).toContainText('Casa');
-  await page.evaluate(() => { closeQrModal(); closeWifiManager(); closeSettings(); setLang('en'); openSettings(); }); await expect(page.locator('#s-wifi')).toHaveText(/Share Wi-Fi/);
+  await page.evaluate(() => { closeQrModal(); closeWifiManager(); closeSettings(); setLang('en'); openSettings(); }); await expect(page.locator('#s-list [data-arg="wifi"]')).toContainText(/Share Wi-Fi/);
 });
 
 test('Aspeto: sem transições para escolher nem tema automático; quem o tinha ligado fica no modo em que estava', async ({ page }) => {
@@ -174,7 +174,7 @@ test('Aspeto: sem transições para escolher nem tema automático; quem o tinha 
   await abrir(page);
   expect(await page.evaluate(() => [currentTheme, document.documentElement.dataset.theme, localStorage.getItem('av_theme_auto'), localStorage.getItem('av_swipe_style')])).toEqual(['light', 'light', null, null]);
   await page.emulateMedia({ colorScheme: 'dark' }); await page.reload(); expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');   // já não muda sozinho
-  const aspeto = await page.evaluate(() => document.querySelector('[data-spane="aspeto"]').textContent); expect(aspeto).not.toMatch(/Transições|automático/i);
+  const aspeto = await page.evaluate(() => document.querySelector('[data-sec="aspeto"]').textContent); expect(aspeto).not.toMatch(/Transições|automático/i);
 });
 
 test('Definições: ao descer, o título fica inteiro no cimo e o fim da página fica acima dos botões do Android', async ({ page }) => {

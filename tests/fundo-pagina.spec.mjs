@@ -30,7 +30,7 @@ test('uma aba que cabe no ecrã não desliza nem um bocadinho', async ({ page })
 });
 
 test('interruptores: com o dedo em cima não aparece o botão escondido nem o texto «Ligado»/«Desligado»', async ({ page }) => {
-  await openApp(page); await createVault(page); await page.evaluate(() => openSettings()); await page.waitForTimeout(500);
+  await openApp(page); await createVault(page); await page.evaluate(() => { openSettings(); switchSettingsTab('aurora'); }); await page.waitForTimeout(500);
   const sw = page.locator('.sw:has(#s-nudge-on)'); await sw.scrollIntoViewIfNeeded(); const b = await sw.boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
   expect(await page.evaluate(() => document.querySelectorAll('.sw button:active').length)).toBe(1);
@@ -55,7 +55,7 @@ test('a barra de deslizar não mexe a janela: no telemóvel não ocupa espaço, 
   expect(await page.evaluate(() => [...new Set([document.documentElement, ...document.querySelectorAll('.modal')].map(e => getComputedStyle(e).scrollbarWidth))])).toEqual(['none']);
   const c = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false }), pc = await c.newPage();
   await openApp(pc); await createVault(pc); await pc.evaluate(() => openSettings()); await pc.waitForTimeout(600);
-  const larguras = new Set(); for (const a of ['geral', 'aspeto', 'seguranca', 'sobre']) larguras.add(await pc.evaluate(a => { switchSettingsTab(a); return document.querySelectorAll('.settings-nav-btn')[3].getBoundingClientRect().left; }, a));
+  const larguras = new Set(); for (const a of ['', 'aspeto', 'entrar', 'sobre']) larguras.add(await pc.evaluate(a => { switchSettingsTab(a); return document.getElementById('settings-x').getBoundingClientRect().left; }, a));
   expect(larguras.size).toBe(1); expect(await pc.evaluate(() => [...new Set([document.documentElement, ...document.querySelectorAll('.modal')].map(e => getComputedStyle(e).scrollbarGutter))])).toEqual(['stable']);
   await c.close();
 });

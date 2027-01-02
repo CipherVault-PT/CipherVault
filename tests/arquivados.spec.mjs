@@ -57,7 +57,7 @@ test('o que vai para a reciclagem (documentos e cartões) também deixa de conta
   expect((await ver(page)).velho).toEqual(todos(true));
   await page.evaluate(() => { switchTab('docs'); openFolder('pf'); });
   const c = page.locator('#docs-grid .doc-card').filter({ hasText: 'Seguro antigo' });
-  await c.locator('[data-act="deleteDoc"]').click({ delay: 1000 });
+  await c.click(); await page.locator('#avn-sheet [data-arg="deleteDoc"]').click({ delay: 1000 });
   await expect(c).toHaveCount(0); await expect(page.locator('#av-snack')).toContainText('reciclagem');
   await page.evaluate(() => { deleteCard('cv'); goToFolder(null); });
   let r = await ver(page);

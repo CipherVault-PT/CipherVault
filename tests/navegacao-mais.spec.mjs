@@ -103,12 +103,8 @@ test.describe('Navegação (v13.19)', () => {
     await page.evaluate(() => closeCalendar());
 
     await page.locator('#tb-more-btn').click();
-    const menu = page.locator('#tb-more-menu');
-    await expect(menu).toHaveClass(/open/);
-    await expect(menu.locator('[data-args*="openCalendar"]')).toHaveCount(0);
-    await expect(menu.locator('[data-args*="openSettings"]')).toHaveCount(1);
-    await expect(menu.locator('[data-args*="auroraOpen"]')).toHaveCount(isMobile(testInfo) ? 0 : 1);
-    await menu.locator('[data-args*="avHelpTour"]').click();
+    await expect(page.locator('#settings-overlay')).toHaveClass(/open/);   // a roda dentada leva logo às Definições
+    await page.locator('#s-list [data-arg="sobre"]').click(); await page.locator('#s-help-tour').click();
     await expect(page.locator('#avt-bub')).toBeVisible();
     expect(await page.evaluate(() => AVT.on)).toBe(true);
   });
@@ -145,9 +141,9 @@ test.describe('Navegação (v13.19)', () => {
     await bub.locator('[data-act="avtPrev"]').click();
     expect(await page.evaluate(() => AV_TOUR[AVT.i].k)).toBe('add');
 
-    // todos os passos com alvo apontam para algo à vista (exceto a privacidade no computador, que está no menu ⚙️)
+    // todos os passos com alvo apontam para algo à vista
     const missing = await page.evaluate(() => AV_TOUR.filter(s => s.el && !avtVisible(s.el())).map(s => s.k));
-    expect(missing).toEqual(isMobile(testInfo) ? [] : ['privacy']);
+    expect(missing).toEqual([]);
 
     // teclado: Enter carrega no botão com foco («Mostra-me» abre a janela nova, não salta o passo)
     await expect(bub.locator('[data-act="avtShowMe"]')).toBeFocused();
@@ -171,7 +167,7 @@ test.describe('Navegação (v13.19)', () => {
     const n = await page.evaluate(() => AV_TOUR.length);
     for (let i = 0; i < n; i++) await page.locator('#avt-bub [data-act="avtNext"]').first().click();
     await expect(page.locator('#avt-bub')).toContainText('Estás pronto');
-    await expect(page.locator('#avt-bub')).toContainText('menu da roda dentada → Visita guiada');
+    await expect(page.locator('#avt-bub')).toContainText('Definições → Ajuda e sobre');
     expect(await page.evaluate(() => localStorage.getItem('av_tour_done'))).toBe('1');
     await page.locator('#avt-bub [data-act="avTourEnd"]').click();
     await expect(page.locator('#avt-root')).toHaveCount(0);

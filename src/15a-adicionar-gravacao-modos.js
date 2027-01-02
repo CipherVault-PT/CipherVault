@@ -111,40 +111,29 @@ try{localStorage.removeItem('av_mode');}catch(e){}
 function avRenderSettings(){return avHooked('avRenderSettings',avRenderSettingsCore,this,arguments);}   // v13.15: extensível por avHook('avRenderSettings',…)
 function avRenderSettingsCore(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('s-use-title',en?'Usage':'Utilização');
+  s('s-use-title',en?'Saving':'Gravação');
   s('s-autosave-lbl',en?'Autosave':'Gravação automática');
   s('s-autosave-desc',FSA_OK?(en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.')
     :(en?'Saves by itself after every change: inside the app and, if connected, to Google Drive.':'Grava sozinha depois de cada alteração: dentro da app e, se estiver ligado, no Google Drive.'));
   s('s-autosave-btn',autoSaveOn()?(en?'On':'Ligada'):(en?'Off':'Desligada'));
-  s('s-lockhide-lbl',en?'When you leave the app (background), lock:':'Ao sair da app (segundo plano), bloquear:');s('bg-0',en?'Now':'Logo');s('bg--1',en?'∞ Never':'∞ Nunca');
-  s('s-bglock-hint',en?'Gives you time to copy a password and paste it in another app. After that it asks for your fingerprint / PIN.':'Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.');
-  s('s-idlelock-lbl',en?'Without using the app, lock after:':'Sem mexer na app, bloquear depois de:');
+  s('s-lockhide-lbl',en?'When you leave the app':'Ao sair da app');s('bg-0',en?'Now':'Logo');s('bg--1',en?'Never':'Nunca');
+  s('s-bglock-hint',en?'Time to paste a password in another app. After that it asks who you are.':'Tempo para colares uma palavra-passe noutra app. Depois disso, pede que confirmes quem és.');
+  s('s-idlelock-lbl',en?'With the app open and idle':'Com a app aberta e parada');s('to-0',en?'Never':'Nunca');
   [0,15,60,300,-1].forEach(v=>{const b=document.getElementById('bg-'+v);if(b)b.classList.toggle('active',avBgLockSecs()===v);});
   s('s-nudge-lbl',en?'Aurora suggestions':'Sugestões da Aurora');s('s-nudge-desc',en?'Small tips after you save (e.g. store the 2FA code, read an expiry date from a photo).':'Pequenas sugestões depois de gravares (ex.: guardar o código 2FA, ler a validade de uma foto).');
   s('s-nudge-on',en?'On':'Ligadas');s('s-nudge-off',en?'Off':'Desligadas');
   {const a=document.getElementById('s-nudge-on'),b=document.getElementById('s-nudge-off');if(a)a.classList.toggle('on',avNudgesOn());if(b)b.classList.toggle('on',!avNudgesOn());}
   const bkr=document.getElementById('s-bk-row');if(bkr){bkr.style.display=FSA_OK?'none':'';
     s('s-bk-lbl',en?'Automatic copy to Downloads':'Cópia automática para as Transferências');
-    const drv=typeof driveOn==='function'&&driveOn(),sg=bkr.querySelector('.av-seg');if(sg)sg.style.display=drv?'none':'';   // com o Drive ligado a cópia não é feita: os botões não fariam nada
+    const drv=typeof driveOn==='function'&&driveOn(),sg=bkr.querySelector('.s-seg');if(sg)sg.style.display=drv?'none':'';   // com o Drive ligado a cópia não é feita: os botões não fariam nada
     s('s-bk-desc',drv?(en?'With Google Drive connected this copy is not made: the vault is already there. If you turn Drive off, you can choose it here again.':'Com o Google Drive ligado, esta cópia não é feita: o cofre já está lá. Se desligares o Drive, voltas a poder escolhê-la aqui.')
       :avIsApp()?(en?'The vault lives inside the app. For safety, an encrypted copy is also saved to Downloads/Aurora Vault when something changed. You can delete older copies; the newest is enough.':'O cofre vive dentro da app. Por segurança, é guardada também uma cópia encriptada em Transferências/Aurora Vault, quando há alterações. Podes apagar as cópias antigas; basta a mais recente.')
       :en?'This browser keeps the vault inside the app. For safety, an encrypted copy is saved to Downloads — only when something changed. You can delete older copies; the newest is enough.':'Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências — só quando há alterações. Podes apagar as cópias antigas; basta a mais recente.');
     s('s-bk-weekly',en?'Weekly':'Semanal');s('s-bk-daily',en?'Daily':'Diária');s('s-bk-off',en?'Off':'Desligada');
     ['weekly','daily','off'].forEach(k=>{const b=document.getElementById('s-bk-'+k);if(b)b.classList.toggle('on',avBackupFreq()===k);});}
 }
-function avMoreTop(item,I,en){
-  if(!avIsDesk())return item('avAddMenu()',I('<path d="M12 5v14M5 12h14"/>'),en?'Add…':'Adicionar…',en?'Choose what to add':'Escolher o que adicionar');
-  const on=typeof privacyOn!=='undefined'&&privacyOn;
-  return item('togglePrivacy()',I(on?'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>':'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),on?(en?'Privacy mode · on':'Modo privado · ligado'):(en?'Privacy mode':'Modo de privacidade'),'');
-}
 // barra de baixo à vista (estilos novos no telemóvel): a Aurora e o arquivo já estão lá, não se repetem no menu da roda dentada
 function avBnavOn(){const n=document.getElementById('sk-bnav');return !!(n&&n.getClientRects().length&&getComputedStyle(n).display!=='none');}
-function avMoreMid(item,I,en){
-  let h=item('saveFile()',I('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),FSA_OK?(en?'Save file now':'Guardar ficheiro agora'):(en?'Save now':'Guardar agora'),autoSaveOn()?(en?'Autosave is on':'Gravação automática ligada'):'');
-  if(!FSA_OK)h+=item('avExportVault()',I('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'),en?'Export a copy (.vault)':'Exportar cópia do cofre (.vault)',en?'Keep it somewhere safe':'Guarda-a num sítio seguro');
-  return h;
-}
-
 /* ── primeiros passos (cofres novos) ── */
 async function avOnbSteps(){
   let quick=false;
@@ -155,9 +144,9 @@ async function avOnbSteps(){
   return [
     {k:'create',done:true,t:['Criar o teu cofre','Create your vault']},
     {k:'pw',done:V.length>0,t:['Guardar a primeira palavra-passe','Store your first password'],d:['Por exemplo, a do teu email. Demora 30 segundos.','For example, your email. Takes 30 seconds.'],b:['Adicionar','Add'],fn:"avAddType('password')"},
-    {k:'quick',done:quick,t:['Entrar com PIN ou impressão digital','Unlock with PIN or fingerprint'],d:['Para não teres de escrever a palavra-passe mestra sempre.','So you don’t have to type the master password every time.'],b:['Configurar','Set up'],fn:"openSettingsTab('seguranca')"},
+    {k:'quick',done:quick,t:['Entrar com PIN ou impressão digital','Unlock with PIN or fingerprint'],d:['Para não teres de escrever a palavra-passe mestra sempre.','So you don’t have to type the master password every time.'],b:['Configurar','Set up'],fn:"openSettingsTab('entrar')"},
     {k:'bk',done:bk,t:['Guardar uma cópia de segurança','Make a backup copy'],d:(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?['Se perderes o telemóvel, não perdes nada.','If you lose your phone, you lose nothing.']:['Se o computador avariar, não perdes nada.','If your computer breaks, you lose nothing.'],b:['Fazer cópia','Back up'],fn:'avOnbBackup()'},
-    {k:'imp',opt:true,done:localStorage.getItem('av_imp_done')==='1',t:['Trazer as palavras-passe do Chrome','Bring your passwords from Chrome'],d:['Importa tudo de uma vez em vez de escrever.','Import everything at once instead of typing.'],b:['Importar','Import'],fn:"openSettingsTab('dados')"}
+    {k:'imp',opt:true,done:localStorage.getItem('av_imp_done')==='1',t:['Trazer as palavras-passe do Chrome','Bring your passwords from Chrome'],d:['Importa tudo de uma vez em vez de escrever.','Import everything at once instead of typing.'],b:['Importar','Import'],fn:"openSettingsTab('copias')"}
   ];
 }
 function avOnbBackup(){try{downloadBackupNow();localStorage.setItem('av_bk_done','1');}catch(e){}setTimeout(()=>{try{avOnboardRender();}catch(e){}},600);}
@@ -188,7 +177,7 @@ async function avOnboardRender(){
   avHook('renderGreeting','after',()=>{avOnboardRender();});
   avHook('setLang','after',()=>{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();});
   avHook('openSettings','after',()=>avRenderSettings());
-  avHook('switchSettingsTab','after',ctx=>{if(ctx.args[0]==='geral')avRenderSettings();});   // o Drive pode ter mudado em «Dados»
+  avHook('switchSettingsTab','after',()=>avRenderSettings());   // o Drive pode ter mudado
   avHook('importCSV','before',()=>{try{localStorage.setItem('av_imp_done','1');}catch(e){}});
   const fab=document.createElement('button');fab.id='av-fab-add';fab.type='button';fab.textContent='＋';fab.setAttribute('aria-label','Adicionar');let _lp=0,_lpDone=false;fab.addEventListener('pointerdown',()=>{_lpDone=false;clearTimeout(_lp);_lp=setTimeout(()=>{_lpDone=true;avAddMenu();try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}},550);});['pointerup','pointerleave','pointercancel'].forEach(ev=>fab.addEventListener(ev,()=>clearTimeout(_lp)));fab.onclick=e=>{if(_lpDone){_lpDone=false;e.stopPropagation();return;}avAddMain(e);};fab.oncontextmenu=e=>e.preventDefault();document.body.appendChild(fab);
   // «app aberta» (mostra o botão +, ajusta margens): logo ao desbloquear/bloquear; a verificação periódica fica de reserva

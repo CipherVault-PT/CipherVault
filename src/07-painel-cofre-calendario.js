@@ -127,29 +127,22 @@ function openHealthCheck(){
       <div class="hc-well-track"><div class="hc-well-fill" style="width:${revPct}%"></div></div>
       <div class="hc-well-hint">${r.toReview.length?(en?`${r.toReview.length} account${r.toReview.length>1?'s':''} to review`:`${r.toReview.length} ${r.toReview.length>1?'contas por rever':'conta por rever'}`):(en?'All accounts reviewed!':'Todas as contas revistas!')}</div>
     </div>`:'';
-  document.getElementById('hc-body').innerHTML=(r.total?renderHealthCharts(r):'')+wellBar+body;
-  document.getElementById('hc-title').textContent=en?'Health Check':'Auditoria de Segurança';
+  // primeiro o que há para tratar; os gráficos ficam para quem os quiser ver
+  document.getElementById('hc-body').innerHTML=body;
+  const more=r.total?renderHealthCharts(r)+wellBar:'';
+  document.getElementById('hc-more').innerHTML=more?'<details class="hc-det"><summary>'+(en?'See the numbers':'Ver os números')+'</summary>'+more+'</details>':'';
+  document.getElementById('hc-title').textContent=en?'Vault security':'Segurança do cofre';
+  hcLeakRender();
   document.getElementById('healthcheck-overlay').classList.add('open');
 }
-function closeHealthCheck(){document.getElementById('healthcheck-overlay').classList.remove('open');}
-function positionBreachTip(helpEl){
-  const tip=document.getElementById('breach-tip');
-  if(!tip||!helpEl)return;
-  const r=helpEl.getBoundingClientRect();
-  const margin=10;
-  // Larguras/alturas do balão (já tem conteúdo, mede-se na posição atual)
-  const tw=tip.offsetWidth||Math.min(330,window.innerWidth*0.92);
-  const th=tip.offsetHeight||140;
-  // Horizontal: alinhar a direita do balão com a direita do "?", sem sair do ecrã
-  let left=r.right-tw;
-  if(left<margin)left=margin;
-  if(left+tw>window.innerWidth-margin)left=window.innerWidth-margin-tw;
-  // Vertical: por cima do "?"; se não couber em cima, por baixo
-  let top=r.top-th-10;
-  if(top<margin)top=r.bottom+10;
-  tip.style.left=left+'px';
-  tip.style.top=top+'px';
+function hcLeakRender(){
+  const en=currentLang==='en',at=leakRec().at,n=masterKey?leakedEntries().length:0,s=(id,x)=>{document.getElementById(id).textContent=x;};
+  s('hc-leak-t',en?'Password breaches':'Fugas de palavras-passe');s('breach-btn-t',en?'Check now':'Verificar agora');
+  s('hc-leak-s',(at?(en?'Last check: ':'Última verificação: ')+new Date(at).toLocaleDateString(en?'en-GB':'pt-PT',{day:'numeric',month:'long'})+(n?(en?' · '+n+' to change. ':' · '+n+' por mudar. '):(en?' · nothing found. ':' · nada encontrado. ')):'')
+    +(en?'Your passwords never leave this device: only 5 characters of a code are sent.':'As palavras-passe nunca saem daqui: só são enviados 5 caracteres de um código.'));
+  refreshBreachButton();
 }
+function closeHealthCheck(){document.getElementById('healthcheck-overlay').classList.remove('open');}
 function renderVaultSecureBar(){
   const bar=document.getElementById('vault-securebar');
   if(!bar)return;
@@ -186,14 +179,8 @@ function renderVaultSecureBar(){
     </div>
     <div class="vsb-breach">
       <button class="breach-cta" id="hc-btn" data-act="openHealthCheck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg> <span id="hc-btn-txt">${en?'Health check':'Auditoria'}</span></button>
-      <button class="breach-cta" id="breach-btn" data-act="checkBreaches" title="${en?'Uses the internet: sends only 5 characters of a fingerprint of each password':'Usa a internet: envia só 5 caracteres de um resumo de cada palavra-passe'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M9 11l2 2 4-4"/><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg> <span id="breach-btn-txt">${en?'Check leaks':'Verificar fugas'}</span></button>
-      <span class="breach-help" tabindex="0" data-hover="positionBreachTip">?<span class="breach-tip" id="breach-tip"></span></span>
     </div>
-    <div id="breach-status" style="font-size:0.732rem;color:var(--text-muted);width:100%;text-align:center;margin-top:4px"></div>
-    <div id="breach-results" style="width:100%;margin-top:8px"></div>
   `;
-  renderBreachTip();
-  refreshBreachButton();
 }
 function renderDashboard(){return avHooked('renderDashboard',renderDashboardCore,this,arguments);}   // v13.15: extensível por avHook('renderDashboard',…)
 function renderDashboardCore(){
@@ -208,9 +195,8 @@ function renderDashboardCore(){
   setT('cal-ics-txt','Adicionar ao calendário do telemóvel','Add to phone calendar');
   renderGreeting();
   homeRender();
-  refreshBreachButton();
 }
-// o registo do que se fez vive em Definições → Dados
+// o registo do que se fez vive em Definições → Ajuda e sobre
 function renderActivity(){
   const actList=document.getElementById('dash-activity-list');
   if(actList){
@@ -320,10 +306,7 @@ function renderCardsCore(){
     return `<div class="folder-card" data-act="openVaultFolder" data-arg="${esc(f.id)}" title="${esc(f.name)}">
       <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info"><div class="folder-name">${esc(f.name)}</div><div class="folder-count">${parts.join(' · ')}</div></div>
-      <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}" aria-label="${enV?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}" aria-label="${enV?'Delete':'Apagar'}">${AV_IC_DEL}</button>
-      </div>
+      <span class="folder-go" aria-hidden="true">›</span>
     </div>`;
   }).join('');
   if(!filtered.length&&!vSubFolders.length){
@@ -733,11 +716,8 @@ async function toggleNotifs(){
   checkNotifs();
 }
 function renderNotifBtn(){
-  const el=document.getElementById('notif-state');if(!el)return;
   const en=currentLang==='en';
-  el.textContent=notifsOn?(en?'On':'Ligados'):(en?'Off':'Desligados');
-  el.style.color=notifsOn?'var(--green)':'var(--text-muted)';
-  const a=document.getElementById('s-notif-on'),b=document.getElementById('s-notif-off');
+  const a=document.getElementById('s-notif-on'),b=document.getElementById('s-notif-off');if(!a)return;
   a.textContent=en?'On':'Ligados';b.textContent=en?'Off':'Desligados';a.classList.toggle('on',notifsOn);b.classList.toggle('on',!notifsOn);
 }
 function checkNotifs(){

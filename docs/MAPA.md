@@ -10,7 +10,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `02-desbloqueio-pin-biometria` | IndexedDB, ficheiros `.vault` no PC (`FSA_OK`), PIN e biometria, `applyUnlockMode` |
 | `03-cofre-2fa` | chave própria do 2FA e código de recuperação |
 | `04-entrada-sessao` | abrir/criar cofre, `doUnlock`, `lockApp`, bloqueio automático, `avExportLocal` |
-| `05-aspeto-definicoes` | temas e cores, Definições, exportar CSV |
+| `05-aspeto-definicoes` | temas e cores, textos das Definições, exportar CSV |
 | `06-abas-idioma` | separadores (`switchTab`), `renderAll`, idioma |
 | `07-painel-cofre-calendario` | Início, lista do Cofre e vistas, `markUnsaved`, `esc`, calendário, avisos |
 | `08-entradas-notas-cartoes` | janela da entrada, anexos, gerador, notas, cartões, perguntar antes de descartar (`formHold`), mudar a palavra-passe mestra |
@@ -27,16 +27,17 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `15a`–`15g` | adicionar e gravação automática · partilhar, códigos de barras, OCR · lista em lotes · visita guiada · cofre na app e cópias · Wi-Fi, aspeto, alcunhas · cartões bancários |
 | `16a`–`16g` | segundo plano, `lockSafe`, «voltar» · esconder e deslizar separadores · fila do Drive · nova versão · ligar o Drive · leitor de QR · carteira e avisos |
 | `17`–`22`, `29` | Aurora: documentos, conversa, avisos, frases, memória, gastos/desfazer, registar com campos |
-| `23-aspeto-acoes` | ações dos cartões, menu «⋯», categorias |
+| `23-aspeto-acoes` | ações dos cartões, categorias |
 | `24-seguranca-extra` | tentativas falhadas, limpar a página ao bloquear, campos fora do corretor |
 | `25-pen` | cópia para uma pen USB |
-| `26-estilos`, `27-fluidez`, `28-interior` | estilos, desenhar só o separador à vista, Cofre em lista e folha da conta |
+| `26-estilos`, `27-fluidez`, `28-interior` | estilos, desenhar só o separador à vista, Cofre em lista, folha da conta e folha do documento |
 | `30-app-android` | tudo o que só existe no APK (`avIsApp()`): preenchimento, caixa de entrada, avisos, atualizações |
 | `31-aurora-ia-telemovel` | Gemini Nano: só escolhe uma ação de uma lista, nunca vê segredos |
 | `32`–`34` | acessibilidade das janelas · Início (quadrados e favoritas) · selecionar várias contas |
 | `37-manter-premido` | botões `data-hold`: só agem depois de premidos (apagar uma conta) |
 | `38-efeitos` | resposta ao toque: marca das abas (`fxPill`), botão magnético, número do gerador, botão que vira barra (`fxBar`), pesquisa que sai da lupa (`fxFind`); interruptores (`.sw`, `.av-tg`), menus e estrela são CSS no fim do `styles.css` |
-| `36-cofre-barra` | barra do Cofre no telemóvel e as folhas dela (`cvOpen`, `cvDo`); o cartão de segurança muda de sítio (`cvPlace`) |
+| `36-cofre-barra` | barra do Cofre no telemóvel e as folhas dela (`cvOpen`, `cvDo`), também dos documentos |
+| `39-definicoes` | lista das Definições e as páginas (`SET_PG`: secções `data-sec` do `index.html`), textos fixos (`SET_TX`) |
 | `35-movimento` | efeitos com ida e volta: `avOk` («✓» no botão), `avShift` (linhas que deslizam ao apagar/juntar), `avEmpty`; janelas no fim do `styles.css` |
 
 `js/crypto.js` cifra do cofre · `js/actions.js` botões (`AV_ACTS`) · `js/skin-boot.js` estilo antes do 1.º desenho ·

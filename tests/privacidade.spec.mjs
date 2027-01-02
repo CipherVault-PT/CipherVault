@@ -42,7 +42,7 @@ test('as Definições e o «Sobre» da entrada levam à página, no idioma da ap
   await expect(page.locator('#s-legal-rights')).toContainText('Todos os direitos reservados');
   await page.locator('#s-legal-btn').click();
   await page.evaluate(() => setLang('en'));
-  await expect(page.locator('#s-legal-btn')).toHaveText('Read the privacy policy');
+  await expect(page.locator('#s-legal-btn')).toContainText('Privacy');
   await expect(page.locator('#l-legal-btn')).toHaveText('Privacy policy');
   await page.locator('#s-legal-btn').click();
   const base = 'https://ciphervault-pt.github.io/CipherVault/privacidade.html';

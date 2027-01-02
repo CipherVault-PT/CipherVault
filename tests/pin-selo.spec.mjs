@@ -32,7 +32,7 @@ test('registos antigos (sem selo) continuam a abrir e ficam selados no primeiro 
 });
 
 test('ativar o PIN pede a palavra-passe mestra (e não aceita o PIN como prova)', async ({ page }) => {
-  await page.evaluate(async () => { await savePinUnlock('482915'); avMasterAt = 0; AV_CC.authAt = 0; openSettings(); switchSettingsTab('seguranca'); openPinSetup(); });
+  await page.evaluate(async () => { await savePinUnlock('482915'); avMasterAt = 0; AV_CC.authAt = 0; openSettings(); switchSettingsTab('entrar'); openPinSetup(); });
   await page.fill('#ps-pin1', '730461'); await page.fill('#ps-pin2', '730461');
   await page.locator('#ps-ok-btn').click();
   await expect(page.locator('#av-auth')).toHaveClass(/open/);

@@ -24,16 +24,16 @@ test.describe('Janelas, definições e menus', () => {
   test('nenhuma janela, definição ou menu gera código dentro do HTML', async ({ page }) => {
     const found = await page.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), out = new Set();
-      const scan = () => document.querySelectorAll('.modal-overlay.open *, #read-modal.open *, .topbar *, #tb-more-menu *, .av-pop.open *')
+      const scan = () => document.querySelectorAll('.modal-overlay.open *, #read-modal.open *, .topbar *, .av-pop.open *')
         .forEach(el => [...el.attributes].filter(a => /^on/i.test(a.name)).forEach(a => out.add((el.closest('[id]') || {}).id + ' ' + a.name)));
       const close = () => document.querySelectorAll('.modal-overlay.open,#read-modal.open').forEach(o => o.classList.remove('open'));
       const steps = [
-        async () => { openSettings(); for (const t of ['geral', 'aspeto', 'seguranca', 'dados', 'heranca', 'sobre']) { switchSettingsTab(t); await sleep(60); scan(); } },
+        async () => { openSettings(); for (const t of ['', ...Object.keys(SET_PG)]) { switchSettingsTab(t); await sleep(60); scan(); } },
         () => openModal(), () => openModal('a1'), () => openPwGen(), () => openChangePwModal(), () => openFolderModal(null, 'vault'),
         () => openMoveModal('a1', 'vault'), () => openReadMode('a1'), () => openCardModal(), () => openDocModal(), () => openTotpModal(),
         () => openHealthCheck(), () => openCalendar(), () => openSelectiveExport(), () => openSnapshotModal(), () => openLegacyModal(),
         () => openWifiManager(), () => openSubsScreen(), () => openStoreModal(), () => openSubModal(), () => showBarcode('s1'),
-        () => openWifiNetQR('w1'), () => tbToggleMore(), () => avAddMenu(),
+        () => openWifiNetQR('w1'), () => avAddMenu(),
       ];
       for (const f of steps) { close(); await f(); await sleep(120); scan(); }
       return [...out];
@@ -41,26 +41,15 @@ test.describe('Janelas, definições e menus', () => {
     expect(found).toEqual([]);
   });
 
-  test('definições: separadores, estilo e modo com cliques; fundo escuro fecha', async ({ page }) => {
+  test('definições: lista, estilo e modo com cliques; fundo escuro fecha', async ({ page }) => {
     await page.evaluate(() => { openSettings(); });
-    await page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="seguranca"]').click();
-    await expect(page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="seguranca"]')).toHaveClass(/active/);
-    await page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="aspeto"]').click();
+    await page.locator('#s-list [data-arg="entrar"]').click(); await expect(page.locator('#pin-cfg-btn')).toBeVisible(); await page.locator('#s-back').click();
+    await page.locator('#s-list [data-arg="aspeto"]').click();
     await page.locator('#settings-overlay [data-act="skSkinTap"][data-arg="nordico"]').click();
     await page.locator('#settings-overlay [data-act="skModeTap"][data-arg="light"]').click();
     await expect.poll(() => page.evaluate(() => [avSkin(), currentTheme])).toEqual(['nordico', 'light']);   // o modo muda um instante depois do toque (alastra)
     await page.locator('#settings-overlay').click({ position: { x: 5, y: 5 } });
     await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
-  });
-
-  test('menu «⋯»: a opção faz a ação e o menu fecha; espaço vazio não fecha', async ({ page }) => {
-    await page.evaluate(() => tbToggleMore());
-    await expect(page.locator('#tb-more-menu')).toHaveClass(/open/);
-    await page.locator('#tb-more-menu .tbm-lang span').first().click();
-    await expect(page.locator('#tb-more-menu')).toHaveClass(/open/);
-    await page.locator('#tb-more-menu [data-args*="openSettings"]').click();   // v13.19: o calendário passou a ícone na barra
-    await expect(page.locator('#tb-more-menu')).not.toHaveClass(/open/);
-    await expect(page.locator('#settings-overlay')).toHaveClass(/open/);
   });
 
   test('menu «+»: escolher um tipo abre a janela certa e o menu fecha', async ({ page }) => {
@@ -101,7 +90,7 @@ test.describe('Janelas, definições e menus', () => {
     await expect(done).toBeDisabled();
     await page.locator('#t2rec-ack').check();
     await expect(done).toBeEnabled();
-    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); openSettings(); switchSettingsTab('dados'); });
+    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); openSettings(); switchSettingsTab('ficheiros'); });
     const target = await page.locator('#settings-overlay [data-click]').first().getAttribute('data-click');
     const chooser = page.waitForEvent('filechooser');
     await page.locator('#settings-overlay [data-click]').first().click();

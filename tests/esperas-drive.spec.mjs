@@ -155,10 +155,10 @@ test('componentes: percentagem só quando há total, botão do mesmo tamanho e s
     w.set(1048576, 4 * 1048576); o.comTotal = [tr.hidden, tr.getAttribute('aria-valuenow'), w.el.querySelector('.av-wait-n').textContent];
     w.end();
     await document.fonts.ready; await new Promise(r => setTimeout(r, 500));
-    const b = document.getElementById('drive-upload-btn'), a = b.offsetWidth + 'x' + b.offsetHeight; let n = 0, go;
+    const b = document.getElementById('drive-upload-btn'); b.style.display = ''; const a = b.offsetWidth + 'x' + b.offsetHeight; let n = 0, go;
     const p = waitBtn(b, () => { n++; return new Promise(r => { go = r; }); }, { delay: 0 }); waitBtn(b, () => { n++; });
     await new Promise(r => setTimeout(r, 60));
-    b.textContent = b.textContent;   // mudar o texto a meio não apaga a rodinha
+    { const t = document.getElementById('drive-upload-t'); t.textContent = t.textContent; }   // mudar o texto a meio não apaga a rodinha
     const roda = () => { const s = getComputedStyle(b, '::after'); return [s.animationName, s.content]; };
     o.botao = [n, a, b.offsetWidth + 'x' + b.offsetHeight, b.getAttribute('aria-busy')]; o.anim = roda();
     document.documentElement.dataset.motion = 'desligado'; o.parado = roda();

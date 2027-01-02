@@ -95,35 +95,6 @@ function openReadMode(id){
   document.getElementById('read-modal').classList.add('open');
 }
 
-function openDocPreview(id){
-  const doc=documents.find(d=>d.id===id);if(!doc)return;
-  const content=document.getElementById('read-content');
-  const catInfo=DOC_CATS[doc.cat]||{icon:'📋'};
-  const fileIcon=doc.file?getFileIcon(doc.file.name):'📎';
-  const autoIcon=getDocAutoIcon(doc);
-  const expStatus=getExpiryStatus(doc.expiry);
-  let html=`
-    <span class="read-card-cat">${avIco(catInfo.icon)} ${getDocCatLabel(doc.cat)}</span>
-    <div class="read-card-title">${esc(doc.title)}</div>`;
-  html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Location':'Localização'}</span><div class="read-field-value" style="font-size:.85rem">${esc(folderPathLabel(doc.folderId||null))}</div></div>`;
-  if(doc.desc)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Description':'Descrição'}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted);line-height:1.6">${esc(doc.desc)}</div></div>`;
-  if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(avDateTxt(doc.date))}</div></div>`;
-  if(doc.expiry){
-    const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:0.744rem;padding:4px 10px;margin-left:10px">${expStatus.label}</span>`:'';
-    html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(avDateTxt(doc.expiry))}${badge}</div></div>`;
-  }
-  if(doc.file)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'File':'Ficheiro'}</span><div class="read-field-value" style="font-size:.85rem">${avIco(fileIcon)} ${esc(doc.file.name)} <span style="color:var(--text-muted);font-size:.75rem">(${formatFileSize(docFileBytes(doc.file))})</span></div></div>`;
-  else html+=`<div class="read-field"><div style="font-size:.78rem;color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file attached':'Sem ficheiro anexado'}</div></div>`;
-  content.innerHTML=html;
-  const actions=document.getElementById('read-actions');
-  let actHtml='';
-  if(doc.file)actHtml+=`<button class="btn btn-gold" data-act="downloadDoc" data-arg="${esc(doc.id)}">${currentLang==='en'?'Download':'Transferir'}</button>`;
-  actHtml+=`<button class="btn btn-ghost" data-act="readOpenDoc" data-arg="${esc(doc.id)}">${t('btnEdit')}</button>`;
-  actHtml+=`<button class="btn btn-ghost" data-act="readGoFolder" data-arg="${esc(doc.folderId||'')}">${currentLang==='en'?'Open folder':'Abrir pasta'}</button>`;
-  actions.innerHTML=actHtml;
-  document.getElementById('read-modal').classList.add('open');
-}
-
 function closeReadMode(){document.getElementById('read-modal').classList.remove('open');}
 
 // ══ DRAG & DROP VAULT FILE ══

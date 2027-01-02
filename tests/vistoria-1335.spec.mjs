@@ -48,7 +48,7 @@ test.describe('Datas e valores', () => {
 
   test('a validade de um documento lê-se dia/mês/ano, não «2027-07-10»', async ({ page }) => {
     await start(page);
-    const t = await page.evaluate(() => { documents.push({ id: 'd1', title: 'Apólice', cat: 'outro', expiry: '2027-07-10', date: '2026-01-02' }); openDocPreview('d1'); return document.getElementById('read-content').innerText; });
+    const t = await page.evaluate(() => { documents.push({ id: 'd1', title: 'Apólice', cat: 'outro', expiry: '2027-07-10', date: '2026-01-02' }); openDocPreview('d1'); return document.getElementById('avn-sheet').innerText; });
     expect(t).toContain('10/07/2027'); expect(t).toContain('02/01/2026'); expect(t).not.toContain('2027-07-10');
   });
 });
@@ -96,10 +96,10 @@ for (const estilo of ['onix', 'nordico']) test.describe('Aspeto no telemóvel ('
     await expect(page.locator('#read-content')).toContainText('Etiquetas');
   });
 
-  test('Início: os números dos quadrados não ficam cortados', async ({ page }) => {
+  test('Início: a frase da joia não fica cortada', async ({ page }) => {
     await page.evaluate(() => { vault.push({ id: 'e1', name: 'Banco', pw: 'x', cat: 'outro', tags: [] }); renderAll(); switchTab('dashboard'); });
     await page.evaluate(() => document.fonts.ready);
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.hm-t>b')].filter(b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth).map(b => b.textContent))).toEqual([]);   // poll: os números rodam ao chegar
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.hm-jt>*')].filter(b => b.scrollHeight > b.clientHeight + 6 || b.scrollWidth > b.clientWidth).map(b => b.textContent))).toEqual([]);   // poll: os números rodam ao chegar
   });
 
   test('janelas todas à mesma largura; «Datas» cabe na barra; «+» não tapa «Apagar nota»', async ({ page }) => {
@@ -156,8 +156,8 @@ test('«Instalar como app» aparece logo com o ecrã de entrada e não empurra a
 });
 
 test('Documentos: sem documentos não há filtros; com um, aparecem', async ({ page }) => {
-  await start(page); await page.evaluate(() => switchTab('docs')); await expect(page.locator('#docs-filter-row')).toBeHidden(); await expect(page.locator('#docs-validity-row')).toBeHidden();
-  await page.evaluate(() => { documents.push({ id: 'd1', title: 'Apólice', cat: 'outro', expiry: '2027-07-10' }); renderAll(); switchTab('docs'); }); await expect(page.locator('#docs-validity-row')).toBeVisible();
+  await start(page); await page.evaluate(() => switchTab('docs')); await expect(page.locator('#dc-bar [data-arg="dfil"]')).toHaveCount(0);
+  await page.evaluate(() => { documents.push({ id: 'd1', title: 'Apólice', cat: 'outro', expiry: '2027-07-10' }); renderAll(); switchTab('docs'); }); await expect(page.locator('#dc-bar [data-arg="dfil"]')).toBeVisible();
 });
 
 // Sem emojis: o que se vê é desenhado com os ícones de linha da app (00-icones). O que a pessoa escreveu fica como está.
@@ -198,13 +198,11 @@ test('calendário: a semana começa à segunda-feira', async ({ page }) => {
   expect(await page.evaluate(() => [...document.querySelectorAll('#cal-grid .cal-day')].findIndex(c => c.textContent.trim() === '1'))).toBe(4);
 });
 
-test('documentos no tamanho do iPhone: ao descer, o «⋯» do último cartão fica livre do «+» e abre', async ({ page }) => {
+test('documentos no tamanho do iPhone: ao descer, o último fica livre do «+» e abre', async ({ page }) => {
   await openApp(page); await createVault(page); await page.setViewportSize({ width: 390, height: 664 });
-  await page.evaluate(() => { document.body.classList.add('av-app-on'); documents.push({ id: 'd1', title: 'Contrato', cat: 'outro', file: { name: 'c.pdf', type: 'application/pdf', size: 10, data: 'data:application/pdf;base64,JVBERi0=' } }); documents.push(...[2, 3].map(i => ({ id: 'd' + i, title: 'Outro ' + i, cat: 'pessoal' }))); renderAll(); switchTab('docs'); });
-  await page.waitForTimeout(500); await expect(page.locator('body')).not.toHaveClass(/av-short/);
-  await page.evaluate(() => setDocFilter('outro'));   // filtrar encurta a página sem mudar de separador
-  await expect(page.locator('.cbx-more')).toBeAttached(); await expect(page.locator('body')).toHaveClass(/av-short/);
-  await page.evaluate(() => window.scrollTo(0, 9999)); await page.waitForTimeout(400);
-  const r = await page.evaluate(() => { document.body.classList.remove('av-fab-off'); const a = document.querySelector('.cbx-more').getBoundingClientRect(), b = document.getElementById('av-fab-add').getBoundingClientRect(); return b.top - a.bottom; });
-  expect(r).toBeGreaterThanOrEqual(0);
+  await page.evaluate(() => { document.body.classList.add('av-app-on'); for (let i = 0; i < 7; i++) documents.push({ id: 'd' + i, title: 'Papel ' + i, cat: i ? 'outro' : 'pessoal' }); renderAll(); switchTab('docs'); });
+  await page.waitForTimeout(500); await page.evaluate(() => setDocFilter('outro'));   // filtrar encurta a página sem mudar de separador
+  await expect(page.locator('.doc-card')).toHaveCount(6); await page.evaluate(() => window.scrollTo(0, 9999)); await page.waitForTimeout(400);
+  const r = await page.evaluate(() => { document.body.classList.remove('av-fab-off'); const a = [...document.querySelectorAll('.doc-card')].pop().getBoundingClientRect(), b = document.getElementById('av-fab-add').getBoundingClientRect(); return b.top - a.bottom; });
+  expect(r).toBeGreaterThanOrEqual(0); await page.locator('.doc-card').last().click(); await expect(page.locator('#avn-sheet')).toHaveClass(/open/);
 });

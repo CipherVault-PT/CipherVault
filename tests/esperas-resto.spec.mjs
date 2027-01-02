@@ -47,7 +47,7 @@ test('fugas à mão: barra com a contagem, um só pedido de cada vez, cancelar e
   let falha = false, n = 0;
   await page.route('https://api.pwnedpasswords.com/range/**', async r => { n++; if (falha) return r.abort(); await new Promise(x => setTimeout(x, 400)); return r.fulfill({ status: 200, contentType: 'text/plain', body: 'AAA:1' }).catch(() => {}); });
   await openApp(page); await createVault(page);
-  await page.evaluate(() => { for (let i = 0; i < 8; i++) vault.push({ id: 'v' + i, name: 'C' + i, cat: 'outro', pw: 'pal-' + i }); switchTab('vault'); renderAll(); checkBreaches(); checkBreaches(); });
+  await page.evaluate(() => { for (let i = 0; i < 8; i++) vault.push({ id: 'v' + i, name: 'C' + i, cat: 'outro', pw: 'pal-' + i }); switchTab('vault'); renderAll(); openHealthCheck(); checkBreaches(); checkBreaches(); });
   const b = page.locator('#breach-status [role="progressbar"]');
   await expect(b).toHaveAttribute('aria-valuetext', /^[1-3] de 8$/);
   await page.evaluate(() => renderAll());   // a lista é redesenhada a meio: a barra continua lá

@@ -75,7 +75,7 @@ function avBackHandle(){
   if(typeof AVT!=='undefined'&&AVT.on){avTourEnd();return true;}
   if(q('#av-scan')){avScanClose();return true;}
   if(q('#av-add-pop.open')){avAddClose();return true;}
-  if(q('#tb-more-menu.open')){tbCloseMore();return true;}
+  if(setBack())return true;
   const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}
   const ap=q('#aurora-panel.open');if(ap&&!ap.classList.contains('min')){aurClose(true);return true;}
   if(q('.topbar.m-search')){tbToggleSearch();return true;}

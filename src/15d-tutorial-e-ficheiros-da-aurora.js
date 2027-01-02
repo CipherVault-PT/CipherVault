@@ -7,20 +7,20 @@ const AV_TOUR=[
  {k:'aurora',el:()=>{const l=document.querySelector('.aur-launch'),f=document.getElementById('aurora-fab');return avtVisible(l)?l:avtVisible(f)?f:(document.querySelector('.sk-bn-aur')||f);},t:['Fala comigo','Talk to me'],d:['Pede-me coisas por palavras: «qual o meu NIF?», «o que expira este mês?». E carrega ficheiros com o clipe — eu arrumo-os onde disseres.','Ask me things in plain words: “what’s my tax number?”, “what expires this month?”. And upload files with the paperclip — I’ll put them where you say.']},
  {k:'search',el:()=>avIsDesk()?document.getElementById('search-input'):document.getElementById('tb-search-btn'),t:['Pesquisa tudo','Search everything'],d:['Palavras-passe, documentos, cartões, notas… escreve e encontras em segundos.','Passwords, documents, cards, notes… type and find it in seconds.']},
  {k:'calendar',el:()=>document.getElementById('cal-topbar-btn'),t:['Calendário','Calendar'],d:['Validades, renovações, garantias e datas importantes, mês a mês — tudo o que guardaste com data aparece aqui.','Expiry dates, renewals, warranties and important dates, month by month — everything you saved with a date shows up here.']},
- {k:'privacy',el:()=>document.getElementById('privacy-btn'),t:['Modo de privacidade','Privacy mode'],d:()=>avtVisible(document.getElementById('privacy-btn'))?['O olho esconde os valores do ecrã — útil em público. Para ver um, toca e mantém.','The eye hides values on screen — handy in public. To see one, touch and hold.']:['No menu da roda dentada, «Modo de privacidade» esconde os valores do ecrã — passa o rato por cima para ver um.','In the gear menu, «Privacy mode» hides values on screen — hover to see one.']},
+ {k:'privacy',el:()=>document.getElementById('privacy-btn'),t:['Modo de privacidade','Privacy mode'],d:['O olho esconde os valores do ecrã — útil em público. Para ver um, toca e mantém.','The eye hides values on screen — handy in public. To see one, touch and hold.']},
  {k:'saved',el:()=>document.getElementById('tb-save-state'),t:['Grava sozinho','Saves by itself'],d:['Verde: está tudo guardado. Amarelo: ainda está a gravar ou a enviar para o Google Drive — espera que volte a verde antes de fechar a app.','Green: everything is saved. Yellow: still saving or sending to Google Drive — wait for green before closing the app.']},
- {k:'more',el:()=>document.getElementById('tb-more-btn'),t:['Definições e opções','Settings & options'],d:['Segurança (PIN e impressão digital), cópias de segurança, Google Drive, idioma — e esta visita guiada, para a veres outra vez.','Security (PIN and fingerprint), backups, Google Drive, language — and this guided tour, to see it again.']},
- {k:'lock',el:()=>document.querySelector('.topbar-actions .tb-lock-btn'),t:['Bloquear','Lock'],d:['Quando terminares, bloqueia. Para entrares mais depressa, ativa o PIN ou a impressão digital em Definições → Segurança.','When you’re done, lock it. To get in faster, turn on PIN or fingerprint in Settings → Security.']}
+ {k:'more',el:()=>document.getElementById('tb-more-btn'),t:['Definições','Settings'],d:['Segurança (PIN e impressão digital), cópias de segurança, Google Drive, idioma — e esta visita guiada, para a veres outra vez.','Security (PIN and fingerprint), backups, Google Drive, language — and this guided tour, to see it again.']},
+ {k:'lock',el:()=>document.querySelector('.topbar-actions .tb-lock-btn'),t:['Bloquear','Lock'],d:['Quando terminares, bloqueia. Para entrares mais depressa, ativa o PIN ou a impressão digital em Definições → Entrar e bloquear.','When you’re done, lock it. To get in faster, turn on PIN or fingerprint in Settings → Unlock and lock.']}
 ];
 const AVT={on:false,i:0,st:{},typ:0,poll:0,paused:false};
 function avtReduce(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
-// a visita guiada está nos «Primeiros passos», no menu da roda dentada (v13.19) e em Definições › Sobre; a Aurora também a abre com «tutorial»
+// a visita guiada está nos «Primeiros passos», em Definições › Ajuda e sobre; a Aurora também a abre com «tutorial»
 function avHelpTour(){try{closeSettings();}catch(e){}setTimeout(avTourStart,260);}
 avAllow('avHelpTour','avtPrev');
 function avTourStart(){
   if(typeof masterKey==='undefined'||!masterKey)return;
   try{if(typeof aurClose==='function')aurClose(true);}catch(e){}
-  try{avAddClose();tbCloseMore&&tbCloseMore();}catch(e){}
+  try{avAddClose();}catch(e){}
   document.querySelectorAll('.modal-overlay.open,[id$="-overlay"].open').forEach(o=>o.classList.remove('open'));
   try{if(avCurTab!=='dashboard')switchTab('dashboard');}catch(e){}
   window.scrollTo({top:0});
@@ -90,7 +90,7 @@ function avtTick(){
 function avTourFinish(){
   const en=avEn(),bub=document.getElementById('avt-bub');AVT.i=AV_TOUR.length;
   const spot=document.getElementById('avt-spot');spot.classList.add('center');
-  bub.innerHTML='<div class="avt-h"><i>'+avIco('brilho')+'</i>Aurora</div><div class="avt-t">'+(en?'You’re ready':'Estás pronto')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask. To see this again: gear menu → Guided tour.':'É isto! Sempre que precisares, pergunta-me. Para veres isto outra vez: menu da roda dentada → Visita guiada.')+'</div><div class="avt-dots" aria-hidden="true">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><div class="avt-f"><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
+  bub.innerHTML='<div class="avt-h"><i>'+avIco('brilho')+'</i>Aurora</div><div class="avt-t">'+(en?'You’re ready':'Estás pronto')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask. To see this again: Settings → Help and about.':'É isto! Sempre que precisares, pergunta-me. Para veres isto outra vez: Definições → Ajuda e sobre.')+'</div><div class="avt-dots" aria-hidden="true">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><div class="avt-f"><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
   avtPlace();
   try{localStorage.setItem('av_tour_done','1');}catch(e){}
   if(!avtReduce()){const cx=innerWidth/2,cy=innerHeight/2;for(let k=0;k<40;k++){const s=document.createElement('i');s.className='avt-star';const a=Math.random()*Math.PI*2,dist=120+Math.random()*260;s.style.left=cx+'px';s.style.top=cy+'px';s.style.setProperty('--dx',Math.cos(a)*dist+'px');s.style.setProperty('--dy',Math.sin(a)*dist+'px');s.style.animationDelay=(Math.random()*.25)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800);}}

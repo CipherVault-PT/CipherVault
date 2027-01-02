@@ -25,7 +25,7 @@ test('kit para a pen: descarrega, abre a partir dos ficheiros sem internet e o c
   await createVault(page);
   await page.evaluate(async () => {
     vault.push({ id: 'g', name: 'Gmail', user: 'eu@gmail.com', pw: 'Segredo#1' }); markUnsaved(); await saveFile({ auto: true });
-    openSettings(); switchSettingsTab('seguranca');
+    openSettings(); switchSettingsTab('heranca');
   });
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#s-pen-btn').click()]);
   expect(dl.suggestedFilename()).toMatch(/^aurora-vault-pen-\d{4}-\d{2}-\d{2}\.zip$/);

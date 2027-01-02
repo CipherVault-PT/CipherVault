@@ -1247,13 +1247,6 @@ function closeQrModal(){const o=document.getElementById('qr-overlay');if(o)o.cla
 
 // ══ DOCUMENT VALIDITY FILTER ══
 let currentDocValidityFilter='all';
-function setDocValidityFilter(filter){
-  currentDocValidityFilter=filter;
-  document.querySelectorAll('#docs-validity-row .doc-filter-btn').forEach(b=>{
-    b.classList.toggle('active',b.id===`vf-${filter}`);
-  });
-  renderDocs();
-}
 
 // ══ PRESENTATION MODE ══
 let presentationMode=false;

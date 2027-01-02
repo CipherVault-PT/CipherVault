@@ -1,10 +1,18 @@
 # Ponto de situação
 
-**Última versão publicada: 13.35** (2 de janeiro de 2027).
+**Última versão publicada: 13.36** (2 de janeiro de 2027).
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.36 (falta o dono confirmar no telemóvel)
+Arrumar e simplificar, a pedido do dono:
+- **Início «A tua joia»** (`33-inicio`), escolhido entre quatro desenhos: a joia com luz a passar, uma frase que diz como está o cofre, favoritas, «Para tratar» e «A seguir». Saíram os quatro quadrados, a pesquisa e as subscrições (estão no «Mais»). Tocar na joia abre a «Segurança do cofre»: primeiro o que falta tratar, as fugas no mesmo sítio, e os números em «Ver os números».
+- **Definições** (`39-definicoes`): a roda dentada abre uma lista; cada linha abre só o seu assunto. Dentro, tudo em linhas: interruptores à direita (PIN, impressão digital, Drive), escolhas com a marca que desliza, e as explicações compridas em «Como funciona». «O cofre em números», «Atividade recente» e «Diagnóstico» abrem-se no sítio.
+- **Documentos**: uma linha por documento e a folha do Cofre com todas as ações (`openDocPreview` em `28-interior`); um só filtro, que procura em todas as pastas; mudar o nome e apagar uma pasta ficam dentro dela. O menu «⋯» dos cartões deixou de existir.
+- No telemóvel o separador já diz o nome da página: o título não se repete. Os números que rolam (`fxNum`) passaram para os totais das subscrições.
+- Corrigido: desligar o PIN não tinha botão; escolher o tempo «com a app parada» apagava a marca do outro tempo.
 
 ## Novo na 13.35 (falta o dono confirmar no telemóvel)
 - **Vistoria à app toda:** 67 ecrãs em 8 configurações, entrada e telemóvel deitado; cada erro corrigido tem teste em `tests/vistoria-1335.spec.mjs`. O que se repete aparece no calendário em todos os meses; datas já passadas dos veículos à vista; «145.300» km e «1.299» € bem lidos; o CSV da Aurora volta a entrar sem mexer na palavra-passe; cortes, larguras das janelas, cantos, botões pequenos e contraste; topo numa linha com o telemóvel deitado; cadeado em vez de impressão digital no computador.

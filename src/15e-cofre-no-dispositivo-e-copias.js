@@ -1,7 +1,7 @@
 /* ══ v9.75 — COFRE GUARDADO NA APP (browsers sem acesso direto a ficheiros) + DIAGNÓSTICO ══
    Sem acesso direto a ficheiros (Chrome Android < 132, Samsung Internet, Firefox, iPhone…), o cofre encriptado
    vive no armazenamento da app neste dispositivo: abre direto no PIN/impressão digital e grava sem downloads.
-   Cópias em ficheiro passam a ser pedidas (⋯ → Exportar) e há um lembrete se o Drive estiver desligado. */
+   Cópias em ficheiro passam a ser pedidas (Definições → Importar, exportar e partilhar) e há um lembrete se o Drive estiver desligado. */
 async function avDevInit(migr){
   let loc=null;try{loc=await localVaultGet();}catch(e){}
   if(!loc||!loc.json||pendingVaultFile||pendingVaultText)return false;
@@ -91,8 +91,8 @@ async function avRenderDiag(){
   let tip='';
   if(!FSA_OK){
     if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'Update Chrome to version 132 or later so the app can use the vault file directly.':'Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
-    else if(avIsApp())tip=en?'The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (⋯ → Export).':'O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
-    else tip=en?'This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (⋯ → Export).':'Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
+    else if(avIsApp())tip=en?'The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (Settings → Import, export and share).':'O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (Definições → Importar, exportar e partilhar).';
+    else tip=en?'This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (Settings → Import, export and share).':'Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (Definições → Importar, exportar e partilhar).';
   }
   el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:3px 0"><span>'+r[0]+'</span><b style="color:var(--text);font-weight:500;text-align:right">'+r[1]+'</b></div>').join('')+(tip?'<div style="margin-top:8px;line-height:1.6">'+tip+'</div>':'');
 }
@@ -113,7 +113,7 @@ async function avRenderDiag(){
 let AV_MIGR=false;
 function avBackupFreq(){try{const v=localStorage.getItem('av_bk_freq');return v==='daily'||v==='off'?v:'weekly';}catch(e){return 'weekly';}}
 function avSetBkFreq(v){try{localStorage.setItem('av_bk_freq',v);}catch(e){}avRenderSettings();const en=avEn();
-  toast(v==='off'?(en?'Automatic copy off — remember to export a copy (⋯ → Export).':'Cópia automática desligada — lembra-te de exportar (⋯ → Exportar).'):(v==='daily'?(en?'Automatic copy: daily (when something changed).':'Cópia automática: diária (quando há alterações).'):(en?'Automatic copy: weekly (when something changed).':'Cópia automática: semanal (quando há alterações).')));}
+  toast(v==='off'?(en?'Automatic copy off — remember to export a copy (Settings → Import, export and share).':'Cópia automática desligada — lembra-te de exportar (Definições → Importar, exportar e partilhar).'):(v==='daily'?(en?'Automatic copy: daily (when something changed).':'Cópia automática: diária (quando há alterações).'):(en?'Automatic copy: weekly (when something changed).':'Cópia automática: semanal (quando há alterações).')));}
 function avMarkChange(){try{localStorage.setItem('av_last_change',String(Date.now()));}catch(e){}}
 async function avAutoBackupMaybe(){
   if(FSA_OK||presentationMode)return false;

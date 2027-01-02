@@ -510,6 +510,12 @@ async function confirmPinSetupRun(){
   closePinSetup();renderQuickSettings();
   toast(en?'PIN enabled ✓':'PIN ativado ✓');
 }
+// interruptor do PIN: ligar define um; desligar apaga-o deste dispositivo
+async function setPinSwitch(){
+  const en=currentLang==='en';if(!await getPinRec())return openPinSetup();
+  if(!await avConfirm(en?'Turn off the PIN on this device? You will need the master password to get in.':'Desligar o PIN neste dispositivo? Para entrar, vai ser precisa a palavra-passe mestra.',{ok:en?'Turn off':'Desligar'}))return;
+  await clearPinUnlock();renderQuickSettings();toast(en?'PIN turned off.':'PIN desligado.');
+}
 async function doBioSetup(){
   const en=currentLang==='en';
   let rec=null;try{rec=await idbGet('qu_bio');}catch(e){}
@@ -535,12 +541,10 @@ async function doBioSetup(){
 }
 function renderExportSettings(){
   const en=currentLang==='en';
-  const t1=document.getElementById('s-export-title');
-  if(t1)t1.textContent=en?'Share selected accounts':'Partilhar contas selecionadas';
   const ot=document.getElementById('export-open-txt');
-  if(ot)ot.textContent=en?'Choose & export':'Escolher e exportar';
+  if(ot)ot.textContent=en?'Share only some accounts':'Partilhar só algumas contas';
   const desc=document.getElementById('export-desc');
-  if(desc)desc.textContent=en?'Export a few accounts as their own encrypted file — to give family or a colleague only what they need.':'Exporta algumas contas como um ficheiro encriptado próprio — para dares à família ou a um colega só o que precisam.';
+  if(desc)desc.textContent=en?'An encrypted file of its own, to give family or a colleague only what they need.':'Um ficheiro encriptado à parte, para dares à família ou a um colega só o que precisam.';
 }
 async function renderSnapshotSettings(){
   const en=currentLang==='en';
@@ -551,37 +555,27 @@ async function renderSnapshotSettings(){
   const list=await getSnapshots();
   const desc=document.getElementById('snap-desc');
   if(desc)desc.textContent=en
-    ?`${list.length} of ${SNAP_KEEP} snapshots kept on this device, encrypted. A new one is saved each time you save the vault.`
-    :`${list.length} de ${SNAP_KEEP} cópias guardadas neste dispositivo, encriptadas. É criada uma nova sempre que gravas o cofre.`;
+    ?`${list.length} of ${SNAP_KEEP} kept on this device, encrypted. A new one each time the vault is saved.`
+    :`${list.length} de ${SNAP_KEEP} guardadas neste dispositivo, encriptadas. Uma nova sempre que o cofre é gravado.`;
 }
 async function renderQuickSettings(){
-  const st=document.getElementById('quick-status');if(!st)return;
-  const en=currentLang==='en';
-  document.getElementById('s-quick-title').textContent=en?'Quick Unlock':'Desbloqueio Rápido';
+  const pinB=document.getElementById('pin-cfg-btn'),bioB=document.getElementById('bio-cfg-btn');if(!pinB)return;
+  const en=currentLang==='en',s=(id,t)=>{document.getElementById(id).textContent=t;},sw=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));};
   const pinRec=await getPinRec();
   let bioRec=null;try{bioRec=await idbGet('qu_bio');}catch(e){}
   const bioOk=await bioSupported();
-  const lines=[];
-  if(pinRec){
-    let when;
-    if(!pinRec.expiresAt)when=en?'no expiry':'sem expirar';
-    else{
-      const ms=Math.max(0,pinRec.expiresAt-Date.now());
-      const days=Math.floor(ms/86400000);
-      when=days>=1
-        ?(en?`${days} day(s) left`:`faltam ${days} dia(s)`)
-        :(en?`~${Math.max(1,Math.round(ms/3600000))}h left`:`faltam ~${Math.max(1,Math.round(ms/3600000))}h`);
-    }
-    lines.push(`<strong style="color:var(--accent-ink)">${en?'PIN active':'PIN ativo'}</strong> — ${when}`);
-  }else lines.push(`${en?'PIN not set':'PIN não configurado'}`);
-  if(bioRec)lines.push(`<strong style="color:var(--accent-ink)">${en?'Biometrics active':'Biometria ativa'}</strong> ${en?'on this device':'neste dispositivo'}`);
-  else lines.push(`${bioOk?(en?'Biometrics available — not enabled':'Biometria disponível — por ativar'):(en?'No biometric sensor here':'Sem sensor biométrico aqui')}`);
-  st.innerHTML=lines.join('<br>');
-  document.getElementById('pin-cfg-txt').textContent=pinRec?(en?'Change / remove PIN':'Alterar / remover PIN'):(en?'Set up PIN':'Configurar PIN');
-  const bcb=document.getElementById('bio-cfg-btn');
-  document.getElementById('bio-cfg-txt').textContent=bioRec?(en?'Remove biometrics':'Remover biometria'):(en?'Enable biometrics':'Ativar biometria');
-  // v13.13: sem sensor fica com ar de desligado mas legível (era 50% de opacidade, ~2,5:1) e diz-se aos leitores de ecrã
-  if(bcb){const off=!(bioOk||bioRec);bcb.style.opacity=off?'.78':'1';bcb.style.borderStyle=off?'dashed':'';if(off)bcb.setAttribute('aria-disabled','true');else bcb.removeAttribute('aria-disabled');}
+  let when=en?'6 digits, on this device only':'6 dígitos, só neste dispositivo';
+  if(pinRec&&!pinRec.expiresAt)when=en?'Doesn’t expire':'Não expira';
+  else if(pinRec){
+    const ms=Math.max(0,pinRec.expiresAt-Date.now()),d=Math.floor(ms/86400000),h=Math.max(1,Math.round(ms/3600000));
+    when=d>=1?(en?`Expires in ${d} ${d===1?'day':'days'}`:`Expira daqui a ${d} ${d===1?'dia':'dias'}`):(en?`Expires in about ${h} h`:`Expira daqui a cerca de ${h} h`);
+  }
+  sw(pinB,!!pinRec);s('s-pin-st',when);s('pin-new-txt',en?'Change PIN':'Mudar o PIN');document.getElementById('pin-new-btn').style.display=pinRec?'':'none';
+  sw(bioB,!!bioRec);s('bio-cfg-txt',avIsApp()?(en?'Fingerprint':'Impressão digital'):(en?'Biometrics':'Biometria'));
+  const off=!(bioOk||bioRec);
+  s('s-bio-st',off?(en?'No sensor available here':'Sem sensor disponível aqui'):en?'The sensor on this device':'O sensor deste dispositivo');
+  // sem sensor fica apagado mas legível, e diz-se aos leitores de ecrã
+  bioB.classList.toggle('lock',off);if(off)bioB.setAttribute('aria-disabled','true');else bioB.removeAttribute('aria-disabled');
   const durSel=document.getElementById('pin-dur');
   if(durSel){
     durSel.innerHTML=Object.keys(PIN_DURATIONS).map(k=>`<option value="${k}">${pinDurationLabel(k)}</option>`).join('');

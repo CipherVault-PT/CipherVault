@@ -23,7 +23,7 @@
    Os valores vão em atributos escapados, nunca dentro de código. Quando todo o HTML deixar de ter onclick,
    a política de segurança (CSP) pode proibir código dentro do HTML. */
 const AV_ACTS=new Set(`
-addCustomCat avSetSecure avxMore openCatManager closeCatManager pickCatIcon avSetAutosave avPenDownload addFieldRow addFuel addPerson archiveCurrentNote archiveEntry avAddMain avAddMenu
+addCustomCat avSetSecure openCatManager closeCatManager pickCatIcon avSetAutosave avPenDownload addFieldRow addFuel addPerson archiveCurrentNote archiveEntry avAddMain avAddMenu
 avCopyHistPw avCopyPw avGaFile avGaOpen avGoSite avOcrDoc avSaveClick avScanStore avSetBgLock avSetBkFreq
 avSetNudges avLeakAuto avTabsPanel avToggleAutosave backToFileStep backToInitial calShiftMonth
 changeMasterPw checkBreaches checkNewPwMatch clearDocFile clearSnapshotsConfirm close2faManager close2faSetup
@@ -43,18 +43,18 @@ onFileSelected onNewPw1Input onPinInput onSearchInput open2faManager open2faSetu
 openCalendar openPrivacy openCardModal openChangePwModal openDocModal openFolderModal openHealthCheck openLegacyModal
 openLoginModal openModal openMoveModal openPinSetup openPwGen openQrScanner openReadMode openSelectiveExport
 openSettings openSnapshotModal openStoreModal openSyncHistory openTotpModal openVaultFolder openWifiQR pickVaultFile
-positionBreachTip printRecoveryCode promptInstall renderCards renderPwStrength resetWifiForm saveAsset
+printRecoveryCode promptInstall renderCards renderPwStrength resetWifiForm saveAsset
 saveCard saveDoc saveDriveCid saveEntry saveFile saveFolder saveInfo saveNote saveStoreCard saveSub
 saveTotp saveVaultName saveWifiNet scanQrFromFile selectCardColor selectCat selectTag setDocSort setDocValidityFilter
 setLang setLegacyLang setPinDuration setPwGenMode setTimeout2 setUnlockMode setView startNewVault startOpenVault
-submitNewVault submitOpenVault switchGroup switchSettingsTab switchTab tbToggleMore tbToggleSearch
+submitNewVault submitOpenVault switchGroup switchSettingsTab switchTab tbToggleSearch
 toggleEmojiPicker toggleFav toggleField toggleHistPw toggleNotifs togglePrivacy toggleReviewed
 totpOpenGaImport updateNoteCharCount updatePwGen updateSubCycleUI usePwGen
 `.trim().split(/\s+/));
-AV_ACTS.add('tbMenuRun');['avAddMenu','togglePrivacy','saveFile','avExportVault','switchGroup','auroraOpen','driveSyncNow','openCalendar','openSettings','setLang'].forEach(n=>AV_ACTS.add(n));
+['avAddMenu','togglePrivacy','saveFile','avExportVault','switchGroup','auroraOpen','driveSyncNow','openCalendar','openSettings','setLang'].forEach(n=>AV_ACTS.add(n));
 ['hcGoEntry','toggleExportEntry','handleAttachment','fillField','pickStoreColor','pickSubColor','openSubModal','editSub','deleteSub','pickFlag','openWifiNetQR','editWifiNet','deleteWifiNet','avReadTogglePw','readShare','readEdit','avAddType','avAddAurora','avDriveConsole','avCopyPw','avGoSite'].forEach(n=>AV_ACTS.add(n));
 ['archiveCard','archiveDoc','auroraOpen','avAlGo','avCardCopy','avCardReveal','avCardSceneTap','avDriveQuick','avGaClose','avGaImport','avHideLockToggle','avOnbHide','avScanClose','avTabToggle','avTourEnd','avTourStart','avWalClose','avWalOpen','avtNext','avtShowMe','calShowDay','confirmMoveDoc','copyAssetKey','copyInfoField','copyTotpCode','deleteAsset','deleteCard','deleteCustomCat','deleteDoc','deleteEntry','deleteFolder','deleteFuel','deleteInfoField','deleteNoteById','deletePerson','deleteStoreCard','deleteTotp','deleteTrashForever','downloadDoc','downloadDocFromPreview','driveLinkExisting','driveLinkKeepLocal','editInfoField','editStoreCard','goToEntry','goToFolder','nextWelcome','openAssetModal','openAttachment','openCardModal','openDedupeModal','openDocModal','openDocPreview','openFolder','openFolderModal','openFuelModal','openInfoModal','openMoveModal','openReadMode','openSubsScreen','openTotpModal','openWifiManager','openWifiQR','prevWelcome','previewDoc','removeAttachment','removeDuplicate','removeFieldRow','renamePerson','restoreCard','restoreDoc','restoreEntry','restoreNote','restoreSnapshot','restoreTrashItem','selectEntryEmoji','selectProfileEmoji','set2faMode','setDocFilter','showBarcode','skipWelcome','syncRestoreFrom','toggleAssetKey','toggleInfoMask','togglePin','toggleTotpRecovery'].forEach(n=>AV_ACTS.add(n));
-['t2mgrSetup','change2faPin','disable2faProtection','regen2faRecovery','toggle2faBio','openSettingsTab','avOnbBackup','auroraOpenSafe','gsOpenEntry','gsOpenNote','gsOpenCards','removeTag','closeSyncModal','setEntryField','readOpenDoc','readGoFolder','aurAct','auroraHeadTap','auroraReset','auroraToggleMin','auroraClose','auroraSend','aurAlertGo','aurAlertDismiss','aurLaunchKey','avGaScan','avGaCount','avWalEdit','avWalDelete','avAlGo','avAlX','avAlToggleAll','avCardPinTap','avAddType','archiveCard','deleteCard','openCardModal'].forEach(n=>AV_ACTS.add(n));
+['t2mgrSetup','change2faPin','disable2faProtection','regen2faRecovery','toggle2faBio','openSettingsTab','avOnbBackup','auroraOpenSafe','gsOpenEntry','gsOpenNote','gsOpenCards','removeTag','closeSyncModal','setEntryField','aurAct','auroraHeadTap','auroraReset','auroraToggleMin','auroraClose','auroraSend','aurAlertGo','aurAlertDismiss','aurLaunchKey','avGaScan','avGaCount','avWalEdit','avWalDelete','avAlGo','avAlX','avCardPinTap','avAddType','archiveCard','deleteCard','openCardModal'].forEach(n=>AV_ACTS.add(n));
 ['lockStartOpen','lockStartNew','lockSwipeGo'].forEach(n=>AV_ACTS.add(n));
 ['avAfSet','avAfPick','avAfSaveSet','avAfNamesSet','avTileAdd','avAiTest','avAiDownload','avAiCopy','avNanoSet'].forEach(n=>AV_ACTS.add(n));   // app Android: preenchimento automático e definições rápidas
 /* Mais funções são acrescentadas por quem as usa (ver avAllow), para esta lista não ter de saber tudo. */

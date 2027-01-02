@@ -6,8 +6,8 @@ const AV_CT_MAX_ITER=10e6;   // um ficheiro estragado (ou feito para isso) não 
 const ctEl=id=>document.getElementById(id);
 function ctTexts(){
   const en=avEn(),s=(id,t)=>{const e=ctEl(id);if(e)e.textContent=t;};
-  s('copytest-open-btn',en?'Test my backup':'Testar a minha cópia');
-  s('copytest-open-desc',en?'Checks that a .vault file opens with your password. Your vault is not touched.':'Confirma que um ficheiro .vault abre com a tua palavra-passe. O teu cofre não é tocado.');
+  s('copytest-open-t',en?'Test my backup':'Testar a minha cópia');
+  s('copytest-open-desc',en?'Checks that it opens with your password. Your vault is not touched.':'Confirma que abre com a tua palavra-passe. O teu cofre não é tocado.');
   s('copytest-title',en?'Test my backup':'Testar a minha cópia');
   s('copytest-pick',AV_CT.file?(en?'Choose another file':'Escolher outro ficheiro'):(en?'Choose the .vault file':'Escolher o ficheiro .vault'));
   s('copytest-pw-lbl',en?'Master password for this backup':'Palavra-passe mestra desta cópia');

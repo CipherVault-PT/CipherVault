@@ -2,9 +2,8 @@
    Botões com data-hold só agem depois de premidos HOLD_MS: a barra enche e, se se larga antes, volta atrás. Um toque curto
    explica-se. É assim em tudo o que se apaga (o que não vai para a reciclagem pergunta). Com o teclado ou um leitor de ecrã não se consegue manter premido: aí pergunta-se. */
 const HOLD_MS=820,HOLD_LIT=120,HOLD={b:null,t:0,go:0,x:0,y:0,seen:0,veil:null};
-const HOLD_ROWS='.entry-card,.bank-card-wrap,.doc-card,.totp-card,.note-item,.sub-row,.info-field,.info-person,.asset-card,.store-card,.wifi-row,.fuel-row,.av-wc';
-// o que o botão apaga: um botão dentro do menu «⋯» pertence ao cartão de onde o menu saiu
-function holdRow(b){const r=b.closest('.cbx-menu')&&AVX.home?AVX.home.closest(HOLD_ROWS):b.closest(HOLD_ROWS);return r&&r.getClientRects().length?r:null;}
+const HOLD_ROWS='.entry-card,.bank-card-wrap,.totp-card,.note-item,.sub-row,.info-field,.info-person,.asset-card,.store-card,.wifi-row,.fuel-row,.av-wc';
+function holdRow(b){const r=b.closest(HOLD_ROWS);return r&&r.getClientRects().length?r:null;}
 // o dedo tapa os botões pequenos: é o próprio cartão que se vai enchendo
 function holdVeil(row){
   const cc=row.querySelector('.av-cc-scene')||row,r=cc.getBoundingClientRect(),v=document.createElement('div');v.className='hold-veil'+(row.closest('.modal-overlay')?' over':'');v.setAttribute('aria-hidden','true');
@@ -19,7 +18,7 @@ function holdStop(){
 function holdRun(b){
   if(!b||!b.isConnected)return;
   const row=holdRow(b),r=row&&row.getBoundingClientRect(),over=!!(row&&row.closest('.modal-overlay')),p=row&&row.parentElement,n=document.querySelectorAll('.fx-gone').length;
-  avCall(b.dataset.act,b);if(AVX.menu)avxClose();
+  avCall(b.dataset.act,b);
   // as listas que não animam sozinhas: a linha apagada também se fecha
   if(row&&!row.isConnected&&!skStill()&&document.querySelectorAll('.fx-gone').length===n)fxGone([{e:row,x:r.left,y:r.top,w:r.width,h:r.height,over,p}]);
 }

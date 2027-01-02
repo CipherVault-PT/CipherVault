@@ -26,7 +26,7 @@ test.describe('Estilos', () => {
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
     expect(await page.locator('#sk-settings [data-act="skSkinTap"]').evaluateAll(b => b.map(x => x.dataset.arg))).toEqual(['onix', 'nordico']);
     await expect(page.locator('#sk-settings [data-act="skSkinTap"][data-arg="onix"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-spane="aspeto"]')).not.toContainText(/Safira|Clássico|Lanterna|Constelação|Voz da Aurora|Surpreende|Fundo Animado|Cores personalizadas|Ecrã de entrada/i);
+    await expect(page.locator('[data-sec="aspeto"]')).not.toContainText(/Safira|Clássico|Lanterna|Constelação|Voz da Aurora|Surpreende|Fundo Animado|Cores personalizadas|Ecrã de entrada/i);
     await page.locator('#sk-settings [data-act="skSkinTap"][data-arg="nordico"]').click();
     // só estilo e modo, sem imagens nem descrições; o movimento deixou de ser uma opção
     await expect(page.locator('#sk-settings button')).toHaveText(['Ónix & Ouro', 'Nórdico', 'Escuro', 'Claro']);
@@ -312,7 +312,7 @@ test.describe('Fluidez', () => {
     expect(await page.evaluate(() => /secreta/.test(document.getElementById('app').textContent))).toBe(false);
   });
 
-  test('parado em qualquer aba: só a Aurora se mexe; nada mais corre sem fim', async ({ page }) => {
+  test('parado em qualquer aba: só a Aurora e a luz da joia do Início se mexem; nada mais corre sem fim', async ({ page }) => {
     await openApp(page);
     await createVault(page);
     await page.evaluate(() => {
@@ -323,7 +323,7 @@ test.describe('Fluidez', () => {
     for (const tab of ['dashboard', 'vault', 'totp', 'notes', 'cards', 'docs', 'archive']) {
       await page.evaluate(t => switchTab(t), tab);
       await page.waitForTimeout(250);
-      const endless = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity && !a.effect.target.closest('.aur-launch, #aurora-fab, #aurora-panel, .sk-bn-aur, [data-k="aurora"]')).map(a => a.animationName || '?'));
+      const endless = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity && !a.effect.target.closest('#hm-j, .aur-launch, #aurora-fab, #aurora-panel, .sk-bn-aur, [data-k="aurora"]')).map(a => a.animationName || '?'));
       expect(endless, 'animações sem fim na aba ' + tab).toEqual([]);
     }
   });

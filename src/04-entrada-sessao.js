@@ -159,14 +159,11 @@ function gsOpenNote(id){closeGlobalSearch();switchTab('notes');setTimeout(()=>se
 function gsOpenCards(){closeGlobalSearch();switchTab('cards');}
 function closeSyncModal(){const m=document.getElementById('sync-modal');if(m)m.classList.remove('open');}
 function setEntryField(i,key,v){if(entryFields[i])entryFields[i][key]=v;}
-function readOpenDoc(id){closeReadMode();switchTab('docs');setTimeout(()=>openDocModal(id),150);}
-function readGoFolder(id){closeReadMode();switchTab('docs');goToFolder(avFolderOf(id,docFolders));}
 function auroraHeadTap(){if(window.matchMedia('(max-width:760px)').matches)auroraToggleMin();}
 function aurLaunchKey(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();auroraOpen();}}
 function avGaScan(){avGaClose();openQrScanner('gauth');}
 function avWalEdit(id){avWalClose(true);editStoreCard(id);}
 function avWalDelete(id){avWalClose(true);deleteStoreCard(id);}
-function avAlToggleAll(){AV_AL_ALL=!AV_AL_ALL;aurAlertsRender();}
 function avCardPinTap(id,el){avCardPin(el,id);}
 function onEntryPwInput(){checkPwStrength();checkDuplicate();}
 function totpOpenGaImport(){closeTotpModal(true);avGaOpen();}
@@ -403,7 +400,7 @@ function stopAutoLock(){
 }
 function setTimeout2(mins){
   autoLockSeconds=mins*60;
-  document.querySelectorAll('.timeout-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.timeout-btn[id^="to-"]').forEach(b=>b.classList.remove('active'));
   const map={0:'to-0',1:'to-1',5:'to-5',10:'to-10',30:'to-30'};
   const el=document.getElementById(map[mins]);if(el)el.classList.add('active');
   if(autoLockCountdown)startAutoLock();

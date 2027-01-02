@@ -26,7 +26,7 @@ function applyPendingGo(){
       else if(g==='note'){if(typeof avAddType==='function')avAddType('note');}
       else if(g==='gen'){if(typeof avAppGen==='function')avAppGen();else if(typeof openPwGen==='function')openPwGen();}
       else if(g==='share'){if(typeof avShareImport==='function')avShareImport();}
-      else if(g==='ai'){if(typeof openSettings==='function'){openSettings();switchSettingsTab('sobre');}}
+      else if(g==='ai'){if(typeof openSettings==='function'){openSettings();switchSettingsTab('aurora');}}
       else if(g==='search'){const si=document.getElementById('search-input');if(window.matchMedia&&matchMedia('(max-width:768px)').matches&&typeof tbToggleSearch==='function')tbToggleSearch();else if(si)si.focus();}
       else if(['vault','totp','store','cards','docs','notes','info','warranty','license','vehicle','dates'].includes(g))switchTab(g);
     }catch(e){}
@@ -83,7 +83,7 @@ function setLangCore(lang){
 // Atributos (textos de ajuda, títulos, nomes para leitores de ecrã) que ficavam em português com a app em inglês
 const AV_LANG_ATTRS=[
   ['#search-input','placeholder','Pesquisar em tudo...','Search everything...'],
-  ['#tb-more-btn','title','Definições e opções','Settings & options'],['#tb-more-btn','aria-label','Definições e opções','Settings & options'],
+  ['#tb-more-btn','title','Definições','Settings'],['#tb-more-btn','aria-label','Definições','Settings'],
   ['#cal-topbar-btn','title','Calendário','Calendar'],['#cal-topbar-btn','aria-label','Calendário','Calendar'],
   ['#privacy-btn','aria-label','Modo de privacidade','Privacy mode'],
   ['#vault-newfolder-btn','title','Nova pasta','New folder'],['#vault-newfolder-btn','aria-label','Nova pasta','New folder'],
@@ -96,7 +96,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','Ajuda','Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -265,21 +265,11 @@ function applyLangStatic(){
     ['tbm-cal','Calendário','Calendar',0],
     ['tbm-set','Ajustes','Settings',0],
     ['tbm-lock','Bloquear','Lock',0],
-    ['s-notif-title','Avisos de validades','Expiry alerts',0],['s-wifi-txt','Partilhar Wi-Fi','Share Wi-Fi',0],
-    ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead, and on the day itself).',0],
-    ['s-notif-btn-txt','Avisos','Alerts',0],
-    ['s-legal-title','Privacidade e direitos','Privacy and rights',0],
-    ['s-legal-desc','O que a app guarda, onde fica e o que sai do teu dispositivo.','What the app stores, where it stays and what leaves your device.',0],
-    ['s-legal-btn','Ler a política de privacidade','Read the privacy policy',0],
     ['s-legal-rights','© 2026 Carlos Silva. Todos os direitos reservados.','© 2026 Carlos Silva. All rights reserved.',0],
     ['l-legal-btn','Política de privacidade','Privacy policy',0],
-    ['s-drive-title','Sincronizar com a Google Drive','Sync with Google Drive',0],
     ['s-drive-desc','Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.','Keeps the same vault on your computer and phone. What goes to Drive is the already-encrypted file — Google never sees the contents. Offline, the app uses its internal copy and uploads your changes once you are back online.',0],
     ['s-drive-cid-lbl','Credencial da Google (Client ID)','Google credential (Client ID)',0],
     ['drive-save-cid-btn','Guardar credencial','Save credential',0],
-    ['drive-upload-btn','Enviar o cofre atual para o Drive','Upload current vault to Drive',0],
-    ['drive-forget-btn','Desligar e esquecer','Disconnect and forget',0],
-    ['drive-link-btn','Usar um ficheiro já existente na Drive','Use a file already on Drive',0],
     ['drive-link-title','Ficheiros encontrados na Drive','Files found on Drive',0],
     ['drive-link-close-btn','Fechar','Close',0],
     ['grp-cofre-txt','Cofre','Vault',0],

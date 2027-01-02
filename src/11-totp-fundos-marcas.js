@@ -624,15 +624,6 @@ async function sha1Hex(str){
   const buf=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
 }
-function renderBreachTip(){
-  const en=currentLang==='en';
-  const tip=document.getElementById('breach-tip');
-  if(tip)tip.innerHTML=en
-    ? `<b>Is this safe?</b> Yes — your password never leaves your device.<br><br>The app turns it into a one-way fingerprint and sends only the <b>first 5 characters</b>:<br><span style="display:block;font-family:monospace;font-size:0.72rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">Your password:&nbsp;&nbsp;<b style="color:var(--text)">password</b><br>Full hash:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>What is <b style="color:var(--accent-ink)">SENT</b>:&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← only this</span><br>What <b style="color:var(--green)">STAYS</b>:&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← never sent</span></span>Those 5 characters match <b>hundreds</b> of different passwords, so no one can tell which is yours — and a fingerprint can't be turned back into a password. Same method used by 1Password and Firefox.`
-    : `<b>Isto é seguro?</b> Sim — a tua palavra-passe nunca sai do teu dispositivo.<br><br>A app transforma-a numa impressão digital de sentido único e envia só os <b>primeiros 5 caracteres</b>:<br><span style="display:block;font-family:monospace;font-size:0.72rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 11px;margin:9px 0;line-height:1.8">A tua palavra-passe:&nbsp;&nbsp;<b style="color:var(--text)">palavra-passe</b><br>Hash completo:&nbsp;&nbsp;&nbsp;<span style="opacity:.55">5BAA61E4C9B93F…</span><br>O que <b style="color:var(--accent-ink)">SAI</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:var(--accent-ink)">5BAA6</b> <span style="opacity:.5">← só isto</span><br>O que <b style="color:var(--green)">FICA</b>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.55">1E4C9B93F…</span> <span style="opacity:.5">← nunca sai</span></span>Esses 5 caracteres correspondem a <b>centenas</b> de palavras-passe diferentes, por isso ninguém sabe qual é a tua — e uma impressão digital não pode ser revertida para a palavra-passe. É o mesmo método do 1Password e do Firefox.`;
-  const bt=document.getElementById('breach-btn-txt');
-  if(bt)bt.textContent=en?'Check for password breaches':'Verificar fugas de palavras-passe';
-}
 async function checkBreaches(){
   const en=currentLang==='en';
   if(LEAK.manual)return;
@@ -682,7 +673,6 @@ function refreshBreachButton(){
   const btn=document.getElementById('breach-btn');
   const status=document.getElementById('breach-status');
   if(!btn)return;
-  renderBreachTip();
   if(!navigator.onLine){
     btn.style.opacity='.5';
     if(status)status.textContent=en?'Offline — needs internet':'Offline — precisa de internet';

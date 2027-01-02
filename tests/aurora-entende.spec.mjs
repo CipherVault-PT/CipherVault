@@ -103,7 +103,7 @@ const CASES = [
   ['que sites tenho guardados', /Sites guardados/],
   ['o gmail é favorito?', /não está nos favoritos/],
   ['qual a versão da app', /Aurora Vault v\d/],
-  ['ativa o bloqueio automático', /bloqueio automático[\s\S]*Segurança/],
+  ['ativa o bloqueio automático', /bloqueio automático[\s\S]*Entrar e bloquear/],
   ['quanto tempo falta para o código do github mudar', /GitHub[\s\S]*válido/],
   ['tenho 2fa no gmail?', /não tens código 2FA do Gmail/],
 ];

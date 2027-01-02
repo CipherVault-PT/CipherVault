@@ -78,6 +78,7 @@ function leakRender(){
     :'Ao abrires o cofre, compara as tuas palavras-passe com listas de fugas conhecidas (Have I Been Pwned). As palavras-passe nunca saem daqui: só são enviados 5 caracteres de um código calculado a partir de cada uma.');
   s('s-leak-on',en?'On':'Ligada');s('s-leak-off',en?'Off':'Desligada');
   const a=document.getElementById('s-leak-on'),b=document.getElementById('s-leak-off');if(a)a.classList.toggle('on',on);if(b)b.classList.toggle('on',!on);
+  hcLeakRender();
   const n=masterKey?leakedEntries().length:0;
   s('s-leak-state',LEAK.busy?(en?'Checking now…':'A verificar agora…'):r.at?(en?'Last check: ':'Última verificação: ')+new Date(r.at).toLocaleDateString(en?'en-GB':'pt-PT',{day:'numeric',month:'long',year:'numeric'})
     +(n?(en?' · '+n+' to change':' · '+n+' por mudar'):(en?' · nothing found':' · nada encontrado')):'');
