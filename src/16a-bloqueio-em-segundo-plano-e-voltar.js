@@ -77,6 +77,7 @@ function avBackHandle(){
   if(q('#av-add-pop.open')){avAddClose();return true;}
   if(setBack())return true;
   const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}
+  if(avCurTab==='notes'&&matchMedia('(max-width:768px)').matches&&noteBack())return true;
   const ap=q('#aurora-panel.open');if(ap&&!ap.classList.contains('min')){aurClose(true);return true;}
   if(q('.topbar.m-search')){tbToggleSearch();return true;}
   const si=document.getElementById('search-input');if(si&&si.value){closeGlobalSearch();return true;}

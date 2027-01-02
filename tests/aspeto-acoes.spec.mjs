@@ -36,9 +36,10 @@ test.describe('Aspeto: ações dos cartões', () => {
     await expect(page.locator('#avn-sheet')).not.toContainText('NaN');
   });
 
-  test('veículos, garantias…: o botão Editar de cada cartão aparece', async ({ page }) => {
+  test('veículos, garantias…: tocar na linha abre a folha, com «Editar»', async ({ page }) => {
     await page.evaluate(() => switchTab('vehicle'));
-    await expect(page.locator('#vehicle-content [data-act="openAssetModal"][data-arg2="v1"]')).toBeVisible();
+    await page.locator('#vehicle-content .doc-card[data-k="v1"]').click(); await page.locator('#avn-sheet').getByRole('button', { name: 'Editar' }).click();
+    await expect(page.locator('#asset-overlay')).toHaveClass(/open/);
   });
 });
 

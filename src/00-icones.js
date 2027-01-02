@@ -1,6 +1,7 @@
 /* ══ v13.35 — ícones de linha em vez de emojis ══
    Os emojis mudam de desenho em cada telemóvel e misturavam-se com os ícones da app. No cofre continua guardado o emoji que a
    pessoa escolheu (pastas, categorias, contas): aqui só se decide como se desenha. Um emoji sem ícone aparece tal e qual. */
+const LN_DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></svg>',LN_COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
 const AV_ICO={
   cadeado:['<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>','Cadeado','Lock'],
   aberto:['<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.3"/>','Cadeado aberto','Unlock'],

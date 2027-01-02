@@ -43,11 +43,11 @@ test('com o teclado (sem poder manter premido) pergunta antes', async ({ page })
 const TUDO = [
   ['cartão bancário', 'deleteCard', "bankCards.push({id:'x',bank:'Banco',number:'4111111111111111'});switchTab('cards');renderBankCards()", 'bankCards'],
   ['documento', 'deleteDoc', "documents.push({id:'x',title:'Papel',type:'outro'});switchTab('docs');openDocPreview('x')", 'documents'],
-  ['código 2FA', 'deleteTotp', "totp.push({id:'x',name:'Dois',secret:'JBSWY3DPEHPK3PXP'});switchTab('totp');renderTotp()", 'totp'],
-  ['subscrição', 'deleteSub', "subscriptions.push({id:'x',name:'Filmes',amount:'5',cycle:'monthly',day:'3'});openSubsScreen()", 'subscriptions'],
-  ['bem', 'deleteAsset', "assets.push({id:'x',kind:'warranty',name:'Forno'});switchTab('warranty');renderAssets('warranty')", 'assets'],
-  ['rede Wi-Fi', 'deleteWifiNet', "wifiNets.push({id:'x',name:'Casa',ssid:'Casa',pw:'p'});openWifiManager()", 'wifiNets'],
-  ['pessoa', 'deletePerson', "personalInfo.push({id:'x',name:'Ana',fields:[]});switchTab('info');renderInfo()", 'personalInfo'],
+  ['código 2FA', 'deleteTotp', "totp.push({id:'x',name:'Dois',secret:'JBSWY3DPEHPK3PXP'});switchTab('totp');totpOpen('x')", 'totp'],
+  ['subscrição', 'deleteSub', "subscriptions.push({id:'x',name:'Filmes',amount:'5',cycle:'monthly',day:'3'});openSubsScreen();subOpen('x')", 'subscriptions'],
+  ['bem', 'deleteAsset', "assets.push({id:'x',kind:'warranty',name:'Forno'});switchTab('warranty');assetOpen('x')", 'assets'],
+  ['rede Wi-Fi', 'deleteWifiNet', "wifiNets.push({id:'x',name:'Casa',ssid:'Casa',pw:'p'});openWifiManager();wifiOpen('x')", 'wifiNets'],
+  ['pessoa', 'deletePerson', "personalInfo.push({id:'x',name:'Ana',fields:[]});switchTab('info');personOpen('x')", 'personalInfo'],
   ['cartão de loja', 'avWalDelete', "storeCards.push({id:'x',name:'Loja',number:'123456'});AV_WAL.open='x';switchTab('store');renderStoreCards()", 'storeCards'],
 ];
 for (const [nome, act, montar, lista] of TUDO) test(`apagar ${nome}: o toque curto não apaga; premido, enche, apaga e dá para desfazer`, async ({ page }) => {
@@ -55,7 +55,7 @@ for (const [nome, act, montar, lista] of TUDO) test(`apagar ${nome}: o toque cur
   await page.setViewportSize({ width: 384, height: 780 }); await openApp(page); await createVault(page);
   await page.evaluate(m => (0, eval)(m), montar); await page.waitForTimeout(400);
   const n = () => page.evaluate(l => (0, eval)(l).length, lista);
-  const folha = act === 'deleteDoc', b = page.locator(folha ? '[data-act="avnDo"][data-arg="deleteDoc"]' : `[data-act="${act}"]:visible`);
+  const folha = !['deleteCard', 'avWalDelete'].includes(act), b = page.locator(folha ? '#avn-sheet .avn-del' : `[data-act="${act}"]:visible`);
   await b.click(); await page.waitForTimeout(150); expect(await n()).toBe(1);
   await b.hover(); await page.mouse.down(); await page.waitForTimeout(400);
   if (folha) await expect(b).toHaveClass(/holding/); else await expect(page.locator('.hold-veil:not(.out)')).toHaveCount(1);   // na folha enche-se o próprio botão
@@ -70,4 +70,6 @@ test('nenhum botão que mande algo para a reciclagem apaga com um só toque', as
   const fontes = [...readdirSync('src').map(f => 'src/' + f), 'index.html'].map(f => readFileSync(f, 'utf8')).join('\n');
   const soltos = [...fontes.matchAll(/<button[^>]*?data-act="((?:delete(?:Doc|Card|StoreCard|Sub|Asset|Fuel|Totp|NoteById|CurrentNote|WifiNet|Person|InfoField|Entry)|avWalDelete|removeDuplicate|selDelete))"/g)].filter(m => !m[0].includes('data-hold')).map(m => m[1]);
   expect(soltos).toEqual([]);
+  const folhas = readFileSync('src/40-linhas.js', 'utf8'), apagar = [...folhas.matchAll(/del:\[.*?\)(,1)?\]/g)];
+  expect(apagar.length).toBeGreaterThan(6); expect(apagar.filter(m => !m[1] && !m[0].includes('deleteTrashForever')).map(m => m[0])).toEqual([]);   // «Apagar já» pergunta sempre
 });

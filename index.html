@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://api.pwnedpasswords.com; frame-src 'self' data: blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Aurora Vault — Cofre Digital Pessoal</title>
+<title>Aurora Vault — O teu cofre pessoal</title>
 <meta name="theme-color" content="#0d0f14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,13 +16,13 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.37">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.37' -->
+<meta name="app-version" content="13.38">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.38' -->
 <!-- Estilo escolhido (Ónix & Ouro ou Nórdico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.37"></script>
-<link rel="stylesheet" href="styles.css?v=13.37">
-<link rel="stylesheet" href="skin.css?v=13.37">
-<link rel="stylesheet" href="utilities.css?v=13.37">
+<script src="js/skin-boot.js?v=13.38"></script>
+<link rel="stylesheet" href="styles.css?v=13.38">
+<link rel="stylesheet" href="skin.css?v=13.38">
+<link rel="stylesheet" href="utilities.css?v=13.38">
 </head>
 <body>
 <div id="drop-overlay">
@@ -33,7 +33,7 @@
   </div>
 </div>
 <!-- DRAG VAULT OVERLAY -->
-<div id="drag-overlay"><div class="drag-overlay-text" id="drag-overlay-txt">⬡ Largar para abrir cofre</div></div>
+<div id="drag-overlay"><div class="drag-overlay-text" id="drag-overlay-txt">Larga para abrir o cofre</div></div>
 
 <!-- CLIPBOARD TIMER -->
 <div class="clipboard-toast" id="clipboard-toast" role="status" aria-live="polite">
@@ -89,7 +89,7 @@
       <div class="lock-card">
     <div id="login-state-initial">
       <button class="u-w-100p u-mb-12px u-ai-center u-gap-10px u-p-13px-16px u-bd-1px-solid-accent u-bg-eff8f5 u-cur-pointer u-ff-inherit u-c-text u-tr-02s" id="l-continue-wrap" data-act="continueLastVault" style="display:none">
-        <span class="u-fs-12rem">▶️</span>
+        
         <span class="u-flex-1 u-ta-left u-minw-0">
           <span class="u-ff-f-body u-fs-072rem u-ls-08px u-tt-uppercase u-c-accent-ink" style="display:block" id="l-continue-title">Continuar</span>
           <span class="u-fs-0732rem u-c-text-muted u-ov-hidden u-tov-ellipsis u-ws-nowrap" style="display:block" id="l-continue-name"></span>
@@ -127,10 +127,10 @@
     <div id="login-state-open" style="display:none">
       <!-- Passo 1: Selecionar ficheiro -->
       <div id="open-step-file">
-        <div class="u-fs-0712rem u-ls-105px u-tt-uppercase u-c-text-muted u-mb-16px" id="l-open-title">Abrir Cofre Existente</div>
+        <div class="u-fs-0712rem u-ls-105px u-tt-uppercase u-c-text-muted u-mb-16px" id="l-open-title">Abrir um cofre que já tens</div>
         <div class="u-bd-2px-dashed-border u-r-4px u-ta-center u-cur-pointer u-tr-02s" id="file-drop-zone" data-act="pickVaultFile" style="padding:28px">
           <div class="u-fs-2rem u-mb-8px"><span data-ic="pasta"></span></div>
-          <div class="u-fs-0736rem u-c-text-muted" id="l-file-hint">Clica para selecionar o ficheiro .vault</div>
+          <div class="u-fs-0736rem u-c-text-muted" id="l-file-hint">Escolhe o teu ficheiro .vault</div>
           <div class="u-fs-0716rem u-c-text-muted u-mt-4px" id="l-file-hint2">ou arrasta para aqui</div>
         </div>
         <input type="file" id="file-input" accept=".vault,.cofre" style="display:none" data-change="onFileSelected" data-ev>
@@ -168,7 +168,7 @@
           </div>
           <button class="btn btn-gold" data-act="submitOpenVault" id="l-unlock-btn" style="display:none">Desbloquear</button>
         </div>
-        <button type="button" class="lk-enter" id="l-enter-btn" data-act="lockEnter"><span id="l-enter-txt">Entrar no Cofre</span></button>
+        <button type="button" class="lk-enter" id="l-enter-btn" data-act="lockEnter"><span id="l-enter-txt">Entrar no cofre</span></button>
         <div class="u-jc-center u-ai-center u-gap-8px u-fwrap-wrap u-mt-16px" id="unlock-links" style="display:flex"></div>
         <div class="u-ta-center u-fs-0712rem u-c-text-muted u-ls-08px u-mt-14px u-op-07" id="l-version"></div>
         <div class="lock-actions u-mt-14px">
@@ -179,7 +179,7 @@
 
     <!-- ESTADO 3: Novo cofre -->
     <div id="login-state-new" style="display:none">
-      <div class="u-fs-0712rem u-ls-105px u-tt-uppercase u-c-text-muted u-mb-16px" id="l-new-title">Criar Novo Cofre</div>
+      <div class="u-fs-0712rem u-ls-105px u-tt-uppercase u-c-text-muted u-mb-16px" id="l-new-title">Criar um cofre novo</div>
       <div class="u-mb-12px">
         <label class="u-tt-uppercase u-c-text-muted u-mb-8px" style="display:block;font-size:0.708rem;letter-spacing:1.4px" id="l-new-name-label">O teu nome</label>
         <input class="u-w-100p u-p-12px-14px u-ff-inherit u-fs-09rem u-bg-bg u-bd-1px-solid-border u-r-3px u-c-text u-ol-none" type="text" id="new-name" placeholder="Como te chamas?" autocomplete="off" maxlength="30" data-enter-focus="new-pw1">
@@ -207,7 +207,7 @@
         <div class="u-fs-0716rem u-mt-6px u-minh-16px" id="new-pw-match"></div>
       </div>
       <div class="lock-actions">
-        <button class="btn btn-gold" data-act="submitNewVault" id="l-create-btn">✦ Criar Cofre</button>
+        <button class="btn btn-gold" data-act="submitNewVault" id="l-create-btn">✦ Criar cofre</button>
         <button class="btn btn-ghost" data-act="backToInitial" id="l-back-btn2">← Voltar</button>
       </div>
     </div>
@@ -237,33 +237,33 @@
       <div class="u-gtc-728013 u-gap-12px" style="display:grid">
         <div class="lock-how-card">
           <div class="s-emoji-h"><span data-ic="cadeado"></span></div>
-          <div id="sec-t1" class="s-subh">Encriptação Militar</div>
-          <div id="sec-d1" class="s-help">Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.</div>
+          <div id="sec-t1" class="s-subh">Encriptação AES-256</div>
+          <div id="sec-d1" class="s-help">Tudo o que guardas fica encriptado com <strong>AES-256-GCM</strong>, a mesma tecnologia que os bancos usam. Sem a tua palavra-passe, o ficheiro não serve para nada.</div>
         </div>
         <div class="lock-how-card">
           <div class="s-emoji-h"><span data-ic="disco"></span></div>
-          <div id="sec-t2" class="s-subh">Ficheiro Local</div>
-          <div id="sec-d2" class="s-help">Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.</div>
+          <div id="sec-t2" class="s-subh">Fica contigo</div>
+          <div id="sec-d2" class="s-help">O cofre vive no teu dispositivo. Se ligares o <strong>Google Drive</strong>, segue para lá uma cópia já encriptada, que só tu abres.</div>
         </div>
         <div class="lock-how-card">
           <div class="s-emoji-h"><span data-ic="globo"></span></div>
-          <div id="sec-t3" class="s-subh">Zero Servidores</div>
-          <div id="sec-d3" class="s-help">O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.</div>
+          <div id="sec-t3" class="s-subh">Sem servidores</div>
+          <div id="sec-d3" class="s-help">A app não tem servidores nem contas de utilizador. Ninguém do nosso lado recebe os teus dados.</div>
         </div>
         <div class="lock-how-card">
           <div class="s-emoji-h"><span data-ic="olho"></span></div>
-          <div id="sec-t4" class="s-subh">Zero Knowledge</div>
-          <div id="sec-d4" class="s-help"><strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.</div>
+          <div id="sec-t4" class="s-subh">Só tu abres</div>
+          <div id="sec-d4" class="s-help">Nem quem fez a app consegue abrir o teu cofre. Só a tua <strong>palavra-passe mestra</strong> o faz.</div>
         </div>
         <div class="lock-how-card">
           <div class="s-emoji-h"><span data-ic="wifi"></span></div>
-          <div id="sec-t5" class="s-subh">Funciona Offline</div>
-          <div id="sec-d5" class="s-help">Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.</div>
+          <div id="sec-t5" class="s-subh">Funciona sem internet</div>
+          <div id="sec-d5" class="s-help">Depois da primeira abertura, usas o cofre em qualquer lugar, <strong>mesmo sem rede</strong>.</div>
         </div>
         <div class="lock-how-card">
           <div class="s-emoji-h"><span data-ic="chave"></span></div>
-          <div id="sec-t6" class="s-subh">A tua Chave, o teu Cofre</div>
-          <div id="sec-d6" class="s-help">A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!</div>
+          <div id="sec-t6" class="s-subh">Não há recuperação</div>
+          <div id="sec-d6" class="s-help">A palavra-passe mestra <strong>nunca é enviada</strong> a ninguém. Se a perderes, ninguém a recupera: guarda-a num papel, em casa.</div>
         </div>
       </div>
     </div>
@@ -292,7 +292,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.37</span>
+      <span>Aurora Vault © 2026 · v13.38</span>
     </div>
   </div>
 </div>
@@ -306,7 +306,7 @@
   </div>
 
   <div class="topbar">
-    <div class="topbar-logo" role="button" tabindex="0" title="Painel" aria-label="Ir para o painel" data-act="switchTab" data-arg="dashboard" data-enter="switchTab">⬡ AURORA VAULT</div>
+    <div class="topbar-logo" role="button" tabindex="0" title="Início" aria-label="Ir para o Início" data-act="switchTab" data-arg="dashboard" data-enter="switchTab">AURORA VAULT</div>
     <div class="search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="search" id="search-input" placeholder="Pesquisar em tudo..." aria-label="Pesquisar em tudo" autocomplete="off" spellcheck="false" data-input="onSearchInput" data-esc="closeGlobalSearch" style="width:100%">
@@ -342,7 +342,7 @@
   <div class="u-p-20px-24px u-oy-auto u-flex-1" id="global-search-results" style="display:none"></div>
 
   <div class="tabs">
-    <button class="tab-btn active" id="grp-btn-dashboard" data-act="switchGroup" data-arg="dashboard"><span id="grp-dash-txt">Dashboard</span></button>
+    <button class="tab-btn active" id="grp-btn-dashboard" data-act="switchGroup" data-arg="dashboard"><span id="grp-dash-txt">Início</span></button>
     <button class="tab-btn" id="grp-btn-cofre" data-act="switchGroup" data-arg="cofre"><span id="grp-cofre-txt">Cofre</span></button>
     <button class="tab-btn" id="nav-2fa-btn" data-act="switchTab" data-arg="totp"><span id="nav-2fa-txt">2FA</span></button>
     <button class="tab-btn" id="grp-btn-cards" data-act="switchGroup" data-arg="cards"><span id="grp-cards-txt">Cartões</span></button>
@@ -357,7 +357,7 @@
     <button class="subtab-btn" id="tab-btn-vault" data-act="switchTab" data-arg="vault"><span id="tab-vault-txt">Cofre</span></button>
     <button class="subtab-btn" id="tab-btn-totp" data-act="switchTab" data-arg="totp"><span id="tab-totp-txt">2FA</span></button>
     <button class="subtab-btn" id="tab-btn-cards" data-act="switchTab" data-arg="cards"><span id="tab-cards-txt">Bancários</span></button>
-    <button class="subtab-btn" id="tab-btn-store" data-act="switchTab" data-arg="store"><span id="tab-store-txt">Cartões Loja</span></button>
+    <button class="subtab-btn" id="tab-btn-store" data-act="switchTab" data-arg="store"><span id="tab-store-txt">Cartões de loja</span></button>
     <button class="subtab-btn" id="tab-btn-docs" data-act="switchTab" data-arg="docs"><span id="tab-docs-txt">Documentos</span></button>
     <button class="subtab-btn" id="tab-btn-notes" data-act="switchTab" data-arg="notes"><span id="tab-notes-txt">Notas</span></button>
     <button class="subtab-btn" id="tab-btn-info" data-act="switchTab" data-arg="info"><span id="tab-info-txt">Info</span></button>
@@ -436,6 +436,7 @@
       </div>
       <div class="notes-editor" id="notes-editor-area">
         <div class="notes-empty" id="notes-empty"><span id="notes-empty-txt">Seleciona ou cria uma nota</span></div>
+        <button type="button" class="ne-back" id="ne-back" data-act="noteBack" aria-label="Voltar às notas">‹ <span id="ne-back-t">Notas</span></button>
         <input type="text" class="note-title-input" id="ne-title" placeholder="Título..." style="display:none">
         <textarea class="note-body-input" id="ne-body" placeholder="Escreve aqui..." style="display:none" data-input="updateNoteCharCount"></textarea>
         <div class="note-char-count" id="note-char-count" style="display:none"></div>
@@ -451,7 +452,7 @@
   <!-- INFO PESSOAL -->
   <div id="tab-info">
     <div class="content-header">
-      <div class="content-title s-ellip" role="heading" aria-level="2" id="info-title">Informação Pessoal</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="info-title">Dados pessoais</div>
       <div class="header-controls">
         <button class="btn btn-gold u-ai-center u-gap-5px u-ws-nowrap u-shrink-0" style="display:inline-flex;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="addPerson">
           <svg class="u-shrink-0" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -467,7 +468,7 @@
   <div id="tab-cards">
     <div class="content u-w-100p u-oy-auto">
       <div class="content-header u-mb-4px">
-        <div class="content-title" role="heading" aria-level="2" id="cards-title">Cartões Bancários</div>
+        <div class="content-title" role="heading" aria-level="2" id="cards-title">Cartões bancários</div>
         <button class="topbar-actions u-ff-f-body u-fs-0712rem u-ls-08px u-tt-uppercase u-bd-1px-solid-accent-dim u-bg-transparent u-c-accent-ink u-cur-pointer" data-act="openCardModal" style="padding:8px 14px">＋ <span id="cards-add-txt">Adicionar cartão</span></button>
       </div>
       <div class="u-gtc-c0e1c5 u-gap-14px u-mt-16px" id="cards-grid-area" style="display:grid"></div>
@@ -477,7 +478,7 @@
   <!-- STORE CARDS -->
   <div id="tab-store">
     <div class="content-header">
-      <div class="content-title s-ellip" role="heading" aria-level="2" id="store-tab-title">Cartões de Loja</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="store-tab-title">Cartões de loja</div>
       <div class="header-controls">
         <button class="btn btn-gold u-ai-center u-gap-5px u-ws-nowrap u-shrink-0" style="display:inline-flex;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="openStoreModal">
           <svg class="u-shrink-0" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -574,7 +575,7 @@
 
   <div id="tab-license">
     <div class="content-header">
-      <div class="content-title s-ellip" role="heading" aria-level="2" id="license-tab-title">Licenças de Software</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="license-tab-title">Licenças</div>
       <div class="header-controls">
         <button class="btn btn-gold u-ai-center u-gap-5px" style="display:inline-flex;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="openAssetModal" data-arg="license">
           <svg class="u-shrink-0" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -602,7 +603,7 @@
 
   <div id="tab-dates">
     <div class="content-header">
-      <div class="content-title s-ellip" role="heading" aria-level="2" id="dates-tab-title">Datas Importantes</div>
+      <div class="content-title s-ellip" role="heading" aria-level="2" id="dates-tab-title">Datas importantes</div>
       <div class="header-controls">
         <button class="btn btn-gold u-ai-center u-gap-5px" style="display:inline-flex;padding:8px 16px;font-size:0.712rem;letter-spacing:0.8px" data-act="openAssetModal" data-arg="dates">
           <svg class="u-shrink-0" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -690,7 +691,7 @@
     <div class="form-group">
       <label class="u-ai-center u-gap-9px u-cur-pointer" style="display:flex;font-size:0.744rem;color:var(--text);text-transform:none;letter-spacing:0">
         <input class="av-tg" type="checkbox" id="f-wifi">
-        <span id="f-wifi-lbl">É uma rede WiFi (gera QR para partilhar)</span>
+        <span id="f-wifi-lbl">É uma rede Wi-Fi (gera QR para partilhar)</span>
       </label>
     </div>
     <div class="form-group">
@@ -733,14 +734,14 @@
 <!-- CHANGE PW MODAL -->
 <div class="modal-overlay" id="changepw-overlay" data-act="closeChangePwModal" data-self>
   <div class="modal u-maxw-420px">
-    <div class="modal-title" id="cp-title">Alterar Palavra-passe Mestra</div>
+    <div class="modal-title" id="cp-title">Mudar a palavra-passe mestra</div>
     <div class="u-fs-072rem u-c-text-muted u-mb-16px u-lh-17" id="cp-info">Será gerado um novo <strong class="u-c-accent-ink">ciphervault.vault</strong>. Substitui o antigo na pen!</div>
     <div class="form-group"><label id="cp-cur-lbl">Palavra-passe atual</label><div class="lock-input-wrap"><input type="password" id="cp-current" autocomplete="off"><button class="toggle-pw" data-act="toggleField" data-arg="cp-current"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="form-group"><label id="cp-new-lbl">Nova palavra-passe</label><div class="lock-input-wrap"><input type="password" id="cp-new" autocomplete="off" data-input="renderPwStrength" data-args='["cp-new", "cp-new-strength"]'><button class="toggle-pw" data-act="toggleField" data-arg="cp-new"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="cp-new-strength" style="display:none"></div></div>
     <div class="form-group"><label id="cp-conf-lbl">Confirmar nova</label><div class="lock-input-wrap"><input type="password" id="cp-confirm" autocomplete="off"><button class="toggle-pw" data-act="toggleField" data-arg="cp-confirm"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="lock-error" id="cp-error"></div>
     <div class="modal-actions u-mt-12px">
-      <button class="btn btn-gold" id="cp-save-btn" data-act="changeMasterPw">Alterar e Guardar</button>
+      <button class="btn btn-gold" id="cp-save-btn" data-act="changeMasterPw">Mudar e guardar</button>
       <button class="btn btn-ghost" id="cp-cancel-btn" data-act="closeChangePwModal">Cancelar</button>
     </div>
   </div>
@@ -749,7 +750,7 @@
 <!-- PWGEN MODAL -->
 <div class="modal-overlay" id="pwgen-overlay" data-act="closePwGen" data-self>
   <div class="modal u-maxw-400px">
-    <div class="modal-title" id="pwgen-title">Gerador Avançado</div>
+    <div class="modal-title" id="pwgen-title">Gerar palavra-passe</div>
     <div class="pwgen-mode-tabs">
       <button class="pwgen-mode-tab active" id="pgm-random" data-act="setPwGenMode" data-arg="random"><span id="pgm-random-lbl">Aleatória</span></button>
       <button class="pwgen-mode-tab" id="pgm-memorable" data-act="setPwGenMode" data-arg="memorable"><span id="pgm-memorable-lbl">Memorável</span></button>
@@ -898,7 +899,7 @@
     </div>
 
     <div data-sec="heranca" class="settings-section">
-      <div class="settings-title" id="s-heranca-title">Herança Digital</div>
+      <div class="settings-title" id="s-heranca-title">Herança digital</div>
       <div class="hm-l">
         <button type="button" class="hm-r" id="s-heranca-btn" data-act="openLegacyModal"><span><b id="s-heranca-btn-txt">Folha para a família</b><small id="s-heranca-desc"></small></span><i aria-hidden="true">›</i></button>
         <button type="button" class="hm-r" id="s-pen-btn" data-act="avPenDownload"><span><b id="s-pen-btn-txt">Descarregar a app para uma pen</b><small id="s-pen-desc"></small></span><i aria-hidden="true">›</i></button>
@@ -929,7 +930,7 @@
     </div>
 
     <div data-sec="copias" class="settings-section">
-      <div class="settings-title" id="s-snap-title">Cópias de Segurança</div>
+      <div class="settings-title" id="s-snap-title">Cópias de segurança</div>
       <div class="hm-l">
         <button type="button" class="hm-r" id="s-ja-btn" data-act="setExport"><span><b id="s-ja-t">Exportar cópia do cofre</b><small id="s-ja-desc"></small></span><i aria-hidden="true">›</i></button>
         <button type="button" class="hm-r" id="snap-open-btn" data-act="openSnapshotModal"><span><b id="snap-open-txt">Ver e restaurar cópias</b><small id="snap-desc"></small></span><i aria-hidden="true">›</i></button>
@@ -974,7 +975,7 @@
 
     <div data-sec="legal" class="settings-section s-legal">
       <div class="s-help" id="s-legal-rights">© 2026 Carlos Silva. Todos os direitos reservados.</div>
-      <div class="s-help s-foot"><span id="footer-encrypt-txt">Encriptado · só neste dispositivo</span><br><span class="made-by-w">Feito por</span> Carlos Silva · Aurora Vault © 2026 · v13.37</div>
+      <div class="s-help s-foot"><span id="footer-encrypt-txt">Encriptado · só neste dispositivo</span><br><span class="made-by-w">Feito por</span> Carlos Silva · Aurora Vault © 2026 · v13.38</div>
     </div>
 
 
@@ -1004,7 +1005,7 @@
 <!-- FOLDER MODAL -->
 <div class="modal-overlay" id="folder-overlay" data-act="closeFolderModal" data-self>
   <div class="modal u-maxw-400px">
-    <div class="modal-title" id="folder-modal-title">Nova Pasta</div>
+    <div class="modal-title" id="folder-modal-title">Nova pasta</div>
     <div class="u-fs-0732rem u-c-text-muted u-mb-12px" id="folder-parent-line"></div>
     <div class="s-row8">
       <input type="hidden" id="folder-icon" value="📁">
@@ -1078,7 +1079,7 @@
 <!-- QR SCANNER MODAL -->
 <div class="modal-overlay" id="qrscan-overlay" data-act="closeQrScanner" data-self>
   <div class="modal u-maxw-440px u-ta-center">
-    <div class="modal-title u-jc-center" id="qrscan-title">Ler QR Code</div>
+    <div class="modal-title u-jc-center" id="qrscan-title">Ler um QR</div>
     <div class="u-pos-relative u-r-8px u-ov-hidden u-bg-black u-ar-1 u-maxh-340px">
       <video class="u-w-100p u-h-100p u-of-cover" id="qrscan-video" playsinline muted></video>
       <div class="qrscan-frame"></div>
@@ -1095,7 +1096,7 @@
 <!-- TOTP MODAL -->
 <div class="modal-overlay" id="totp-overlay" data-act="closeTotpModal" data-self>
   <div class="modal mw460">
-    <div class="modal-title" id="totp-modal-title">Novo Código 2FA</div>
+    <div class="modal-title" id="totp-modal-title">Novo código 2FA</div>
     <button type="button" class="av-ga-link" data-act="totpOpenGaImport"><span id="tf-ga-txt">Importar tudo do Google Authenticator</span></button>
     <div class="form-group">
       <label id="tf-name-lbl">Serviço</label>
@@ -1320,7 +1321,7 @@
       <input type="text" id="im-value" placeholder="Ex: 123456789">
     </div>
     <label class="im-check">
-      <input type="checkbox" id="im-sensitive">
+      <input class="av-tg" type="checkbox" id="im-sensitive">
       <span id="im-sensitive-lbl">Ocultar por omissão (mostrar só ao tocar)</span>
     </label>
     <div class="modal-actions">
@@ -1418,7 +1419,7 @@
 
 <div class="modal-overlay" id="snap-overlay" data-act="closeSnapshotModal" data-self>
   <div class="modal u-maxw-500px">
-    <div class="modal-title" id="snap-title">Cópias de Segurança</div>
+    <div class="modal-title" id="snap-title">Cópias de segurança</div>
     <div id="snap-intro" class="s-help mb16"></div>
     <div class="u-fdir-column u-gap-8px u-mb-16px" id="snap-list" style="display:flex"></div>
     <div class="modal-actions col">
@@ -1485,7 +1486,7 @@
 <!-- LEGACY MODAL -->
 <div class="modal-overlay" id="legacy-overlay" data-act="closeLegacyModal" data-self>
   <div class="modal u-maxw-480px">
-    <div class="modal-title" id="legacy-title">Herança Digital</div>
+    <div class="modal-title" id="legacy-title">Herança digital</div>
     <div id="legacy-intro" class="s-help mb16"></div>
     <div class="form-group">
       <label id="legacy-lang-lbl">Idioma do documento</label>
@@ -1522,7 +1523,7 @@
 <!-- PIN SETUP MODAL -->
 <div class="modal-overlay" id="pinsetup-overlay" data-act="closePinSetup" data-self>
   <div class="modal u-maxw-380px u-ta-center">
-    <div class="modal-title u-jc-center" id="pinsetup-title">PIN Rápido</div>
+    <div class="modal-title u-jc-center" id="pinsetup-title">PIN rápido</div>
     <div class="u-fs-074rem u-c-text-muted u-lh-17 u-mb-16px" id="pinsetup-intro"></div>
     <div class="form-group u-ta-left">
       <label id="ps-pin1-lbl">PIN (6 dígitos)</label>
@@ -1543,18 +1544,17 @@
 <!-- WIFI MANAGER MODAL -->
 <div class="modal-overlay" id="wifimgr-overlay" data-act="closeWifiManager" data-self>
   <div class="modal mw460">
-    <div class="modal-title" id="wifimgr-title">Redes WiFi</div>
-    <div class="u-fs-0736rem u-c-text-muted u-lh-16 u-mb-14px" id="wifimgr-intro">Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.</div>
+    <div class="modal-title" id="wifimgr-title">Redes Wi-Fi</div>
+    <div class="u-fs-0736rem u-c-text-muted u-lh-16 u-mb-14px" id="wifimgr-intro">Guardadas à parte das tuas palavras-passe. Toca numa rede para mostrar o QR que as visitas leem com a câmara.</div>
     <div class="u-fdir-column u-gap-7px u-mb-16px" id="wifimgr-list" style="display:flex"></div>
-    <div class="u-bdt-1px-solid-border u-pt-14px">
-      <div class="u-fs-0724rem u-ls-08px u-tt-uppercase u-c-accent-ink u-mb-10px" id="wifimgr-form-title">Adicionar rede</div>
+    <details class="s-dt ln-form"><summary class="hm-r"><span><b id="wifimgr-form-title">Adicionar rede</b></span><i aria-hidden="true">›</i></summary>
       <div class="form-group u-mb-9px">
         <label id="wf-name-lbl">Nome <span class="u-fs-0712rem u-c-text-muted">(ex: Casa, Escritório)</span></label>
         <input type="text" id="wf-name" placeholder="Casa">
       </div>
       <div class="form-group u-mb-9px">
         <label id="wf-ssid-lbl">Nome da rede (SSID)</label>
-        <input type="text" id="wf-ssid" placeholder="MEO-A1B2C3" autocomplete="off" spellcheck="false">
+        <input type="text" id="wf-ssid" placeholder="Casa-5G" autocomplete="off" spellcheck="false">
       </div>
       <div class="form-group u-mb-9px">
         <label id="wf-pw-lbl">Palavra-passe da rede</label>
@@ -1570,7 +1570,7 @@
         <button class="btn btn-gold u-flex-1" id="wf-save-btn" data-act="saveWifiNet">Guardar rede</button>
         <button class="btn btn-ghost u-flex-0-0-auto u-p-11px-16px" id="wf-clear-btn" data-act="resetWifiForm">✕</button>
       </div>
-    </div>
+    </details>
     <div class="modal-actions u-mt-16px">
       <button class="btn btn-ghost u-w-100p" id="wifimgr-close-btn" data-act="closeWifiManager">Fechar</button>
     </div>
@@ -1580,7 +1580,7 @@
 <!-- WIFI QR MODAL -->
 <div class="modal-overlay" id="qr-overlay" data-act="closeQrModal" data-self>
   <div class="modal u-maxw-380px u-ta-center">
-    <div class="modal-title u-jc-center" id="qr-title">WiFi QR Code</div>
+    <div class="modal-title u-jc-center" id="qr-title">QR da rede Wi-Fi</div>
     <div class="u-bg-white u-p-16px u-r-10px u-lh-0 u-sh-0-4px-20px-black-03" style="display:inline-block">
       <canvas id="qr-canvas"></canvas>
     </div>
@@ -1595,7 +1595,7 @@
 <!-- DOCUMENT MODAL -->
 <div class="modal-overlay" id="doc-overlay" data-act="closeDocModal" data-self>
   <div class="modal u-maxw-520px u-maxh-92vh u-oy-auto">
-    <div class="modal-title" id="doc-modal-title">Novo Documento</div>
+    <div class="modal-title" id="doc-modal-title">Novo documento</div>
     <div class="form-group">
       <label id="doc-title-lbl">Título</label>
       <input type="text" id="doc-title-input" placeholder="ex: CV 2026, Passaporte, Certidão...">
@@ -1636,7 +1636,7 @@
       <label id="doc-file-lbl">Ficheiro</label>
       <div class="u-bd-2px-dashed-border u-r-4px u-p-24px u-ta-center u-cur-pointer u-tr-02s" id="doc-drop-zone" data-click="doc-file-input" data-drop="handleDocFileDrop">
         <div class="u-fs-2rem u-mb-8px" id="doc-drop-icon"><span data-ic="clipe"></span></div>
-        <div class="u-fs-0744rem u-c-text-muted" id="doc-drop-text">Clica ou arrasta o ficheiro aqui</div>
+        <div class="u-fs-0744rem u-c-text-muted" id="doc-drop-text">Escolher o ficheiro</div>
         <div class="u-fs-0724rem u-c-text-muted u-mt-4px">PDF, imagem, Word, Excel...</div>
       </div>
       <input type="file" id="doc-file-input" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.txt,.csv" data-change="handleDocFileSelect" data-ev>
@@ -1673,7 +1673,7 @@
 <!-- CARD MODAL -->
 <div class="modal-overlay" id="card-overlay" data-act="closeCardModal" data-self>
   <div class="modal mw440">
-    <div class="modal-title" id="card-modal-title">Novo Cartão</div>
+    <div class="modal-title" id="card-modal-title">Novo cartão</div>
     <div class="form-group">
       <label id="card-bank-lbl">Banco / Emissor</label>
       <input type="text" id="card-bank" placeholder="ex: Santander, CGD, Visa...">
@@ -1744,8 +1744,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.37"></script>
-<script src="js/crypto.js?v=13.37"></script>
-<script src="app.min.js?v=13.37"></script>
+<script src="js/actions.js?v=13.38"></script>
+<script src="js/crypto.js?v=13.38"></script>
+<script src="app.min.js?v=13.38"></script>
 </body>
 </html>

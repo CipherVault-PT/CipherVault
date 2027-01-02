@@ -47,9 +47,9 @@ test.describe('Aurora: desfazer, gastos, limpeza e sugestões', () => {
   });
 
   test('gastos do mês no total e comparação com o mês passado', async ({ page }) => {
-    expect(await say(page, 'quanto gastei este mês no total')).toMatch(/gastaste €?120,00[\s\S]*Faturas: €?60,00[\s\S]*Subscrições: €?10,00[\s\S]*Combustível: €?50,00/);
+    expect(await say(page, 'quanto gastei este mês no total')).toMatch(/gastaste 120,00\s€[\s\S]*Faturas: 60,00\s€[\s\S]*Subscrições: 10,00\s€[\s\S]*Combustível: 50,00\s€/);
     const c = await say(page, 'compara com o mês passado');
-    expect(c).toMatch(/Faturas: €?60,00 \(\+€?20,00\)[\s\S]*Combustível: €?50,00 \(−€?20,00\)[\s\S]*Total: €?120,00/);
+    expect(c).toMatch(/Faturas: 60,00\s€ \(\+20,00\s€\)[\s\S]*Combustível: 50,00\s€ \(−20,00\s€\)[\s\S]*Total: 120,00\s€/);
     expect(c).toMatch(/igual ao mês passado/);
     // pedidos específicos continuam a ir para o sítio certo
     expect(await say(page, 'quanto gastei em combustível')).toMatch(/Combustível/);

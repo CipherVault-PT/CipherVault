@@ -11,7 +11,7 @@ function renderWelcome(){
   if(!inner)return;
   inner.innerHTML=`
     <div class="welcome-step active">
-      <div class="welcome-icon">${avIco(step.icon)}</div>
+      ${step.icon?`<div class="welcome-icon">${avIco(step.icon)}</div>`:`<div class="sk-stage sk-joia welcome-gem" aria-hidden="true">${skGemBuild('aurora')}</div>`}
       <div class="welcome-title">${step.title}</div>
       <div class="welcome-text">${step.text}</div>
       <div class="welcome-dots">${dots}</div>
@@ -85,8 +85,8 @@ function openReadMode(id){
   const actions=document.getElementById('read-actions');
   let actHtml='';
   if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/esconder palavra-passe'}</button>`;
-  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar palavra-passe'}</button>`;
-  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
+  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy password':'Copiar palavra-passe'}</button>`;
+  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">${currentLang==='en'?'Wi-Fi QR':'QR do Wi-Fi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readReviewed" data-arg="${esc(entry.id)}">${entry.reviewedAt?'✓ '+reviewedLabel(entry.reviewedAt):(en?'Mark as reviewed':'Marcar como revista')}</button>`;
@@ -146,7 +146,7 @@ try{refreshContinueBtn();}catch(e){}
 /* ══ ENTRADA DIRETA — cofre memorizado → pede logo o PIN ══
    O PIN desembrulha a chave guardada neste dispositivo e não precisa do ficheiro; o ficheiro só é
    lido no momento de entrar. O Chrome exige um toque para autorizar o acesso ao ficheiro, por isso
-   essa autorização é pedida ao tocar no campo ou em «Entrar no Cofre» — nunca sozinha. */
+   essa autorização é pedida ao tocar no campo ou em «Entrar no cofre» — nunca sozinha. */
 var lockHasMine=false;   // este dispositivo já tem um cofre
 let lockHeldPw=null,lockHeldQk=null,lockEnsureP=null;
 function lockOnPwStep(){const o=document.getElementById('login-state-open'),s=document.getElementById('open-step-pw');return !!(o&&s&&o.style.display!=='none'&&s.style.display!=='none');}
@@ -159,7 +159,7 @@ function lockSubText(){
 function lockLangExtras(){
   const en=currentLang==='en';
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('l-enter-txt',en?'Enter the Vault':'Entrar no Cofre');
+  s('l-enter-txt',en?'Enter the vault':'Entrar no cofre');
   s('l-forget-mine',en?'Forget my vault on this device':'Esquecer o meu cofre neste dispositivo');
   s('lock-encrypt-short',avSeal().short);
   s('l-master-label',en?'Master password':'Palavra-passe mestra');
@@ -221,7 +221,7 @@ function lockEnsureFile(){
       const f=await hd.getFile();pendingVaultFile=f;showFileMeta(f);
       return true;
     }catch(e){
-      if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){setLockError(en?'Tap “Enter the Vault” to allow access to the file.':'Toca em «Entrar no Cofre» para autorizar o acesso ao ficheiro.');return false;}
+      if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){setLockError(en?'Tap “Enter the vault” to allow access to the file.':'Toca em «Entrar no cofre» para autorizar o acesso ao ficheiro.');return false;}
       toast(en?'Could not open the file.':'Não foi possível abrir o ficheiro.');
       try{await idbDel('vaultHandle');}catch(_){}
       vaultFileHandle=null;lockOtherVault();return false;
@@ -362,7 +362,7 @@ function lockSwipeApply(){
   // enquanto o Android espera pelo dedo fica tudo como está: sem links nem caixas a aparecer por trás do pedido (v13.23)
   const on=(lockSwipeNeed||(lockBioPrompting&&unlockMode==='bio'))&&!lockedOut&&lockOnPwStep();
   sw.style.display=on?'':'none';sw.classList.remove('gone');sw.style.removeProperty('--dy');
-  ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on);});
+  ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on||lockedOut);});
   const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-wait',lockBioPrompting);   // à espera do dedo: escondido, sem mexer no resto
   if(on)lockSwipeText();
   const ls=document.getElementById('lock-screen');

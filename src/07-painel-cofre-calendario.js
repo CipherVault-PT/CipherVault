@@ -110,6 +110,7 @@ function openHealthCheck(){
         </div>
       </div>`).join('');
   }
+  document.getElementById('hc-score-ring').parentElement.style.display=r.total?'':'none';   // sem contas não há nota a dar: aparecia «0 · A melhorar»
   document.getElementById('hc-score-num').textContent=r.score;
   const scoreInk=r.score>=80?'var(--green)':r.score>=50?'var(--accent-ink)':'var(--red)';   // letras: a cor do anel é clara demais no modo claro
   document.getElementById('hc-score-num').style.color=scoreInk;
@@ -312,7 +313,7 @@ function renderCardsCore(){
   if(!filtered.length&&!vSubFolders.length){
     // filtro ligado e o cofre com contas: di-lo, em vez de parecer vazio
     const cf=currentCat==='all'?null:allEntryCats().find(c=>c.key===currentCat),only=!q&&activeAll.length?currentTag||(cf?cf.label:''):'';
-    grid.innerHTML=`<div class="empty-state"${only?' data-filter':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):only?(enV?'No accounts in':'Não há contas em')+' «'+esc(only)+'»':t('emptyState')}</p>${only?`<button type="button" class="btn btn-ghost" data-act="selectCat" data-arg="all">${enV?'Show all accounts':'Ver todas as contas'}</button>`:''}</div>`;
+    grid.innerHTML=`<div class="empty-state"${only?' data-filter':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):only?(enV?'No accounts in':'Não há contas em')+' «'+esc(only)+'»':!q&&!activeAll.length?(enV?'No accounts yet':'Ainda não tens contas'):t('emptyState')}</p>${only?`<button type="button" class="btn btn-ghost" data-act="selectCat" data-arg="all">${enV?'Show all accounts':'Ver todas as contas'}</button>`:''}</div>`;
     return;
   }
   let __lastL='';

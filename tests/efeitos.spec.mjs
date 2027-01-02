@@ -190,8 +190,8 @@ test.describe('Efeitos do segundo vídeo', () => {
     await page.evaluate(() => { subscriptions.push({ id: 'r', name: 'Y', amount: 1, cycle: 'monthly', renewDay: '1' }); openSubsScreen(); }); await page.waitForTimeout(1300);
     const mes = page.locator('#subsscreen-overlay .subs-total-num').first();
     await page.evaluate(() => { subscriptions.push({ id: 's', name: 'X', amount: 11.5, cycle: 'monthly', renewDay: '1' }); renderSubs(); });
-    expect(await mes.textContent()).toBe('€12,50'); expect(await mes.locator('.fx-d').count()).toBeGreaterThan(0);
-    await page.evaluate(() => renderSubs()); expect(await mes.textContent()).toBe('€12,50');   // redesenhar a meio não estraga nada
+    expect(await mes.textContent()).toBe('12,50\u00a0€'); expect(await mes.locator('.fx-d').count()).toBeGreaterThan(0);
+    await page.evaluate(() => renderSubs()); expect(await mes.textContent()).toBe('12,50\u00a0€');   // redesenhar a meio não estraga nada
     await page.waitForTimeout(1300); await page.evaluate(() => renderSubs()); await expect(mes.locator('.fx-d')).toHaveCount(0);
     await page.evaluate(() => lockApp()); expect(await page.evaluate(() => Object.keys(FX.num).length)).toBe(0);
   });
@@ -269,5 +269,33 @@ test.describe('Efeitos ao pormenor (13.34)', () => {
       let visto; b.addEventListener('click', e => { visto = b.innerHTML; e.stopImmediatePropagation(); }, { capture: true, once: true }); b.dispatchEvent(new MouseEvent('click', { bubbles: true })); return [meio[0], meio[1] === b.textContent, visto === h];
     });
     expect(r).toEqual([true, true, true]);
+  });
+});
+
+test.describe('com o dedo', () => {
+  test.use({ viewport: { width: 384, height: 780 }, hasTouch: true, isMobile: true });
+  test('mudar de tema, deslizar entre separadores e voltar a mudar: a app nunca fica presa debaixo de uma transição', async ({ page }) => {
+    await openApp(page); await createVault(page);
+    test.skip(!await page.evaluate(() => !!document.startViewTransition), 'este browser não tem transições de ecrã');
+    const tema = async s => { await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); }); await page.waitForTimeout(450); await page.locator(`.sk-opt[data-arg="${s}"]`).tap(); await expect.poll(() => page.evaluate(() => avSkin())).toBe(s); };
+    const presa = () => page.evaluate(() => document.getAnimations().filter(a => /view-transition/.test(a.effect?.pseudoElement || '')).length);
+    await page.evaluate(() => switchTab('vault')); await tema('nordico'); await expect.poll(presa, { timeout: 4000 }).toBe(0); await page.evaluate(() => closeSettings()); await page.waitForTimeout(400);
+    // o dedo arrasta a página do Cofre para o separador ao lado: a tinta do tema não pode voltar
+    const cdp = await page.context().newCDPSession(page), dedo = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 500 }] });
+    await dedo('touchStart', 330); for (const x of [310, 280, 240, 200, 160]) { await dedo('touchMove', x); await page.waitForTimeout(40); }
+    expect(await page.evaluate(() => document.getAnimations().filter(a => /view-transition/.test(a.effect?.pseudoElement || '') && a.effect.getKeyframes().some(k => /path/.test(k.clipPath || ''))).length)).toBe(0);
+    await dedo('touchEnd', 160); await expect.poll(presa, { timeout: 4000 }).toBe(0);
+    for (const s of ['onix', 'nordico']) { await tema(s); await expect.poll(presa, { timeout: 4000 }).toBe(0); await page.locator('#settings-x').tap(); await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/); }
+  });
+
+  test('uma transição que não acaba sai sozinha: a app volta a responder', async ({ page }) => {
+    await openApp(page); await createVault(page);
+    test.skip(!await page.evaluate(() => !!document.startViewTransition), 'este browser não tem transições de ecrã');
+    const r = await page.evaluate(async () => {
+      const t = avVTGuard(document.startViewTransition(() => {}), 700); await t.ready;
+      document.getAnimations().filter(a => /view-transition/.test(a.effect?.pseudoElement || '')).forEach(a => a.pause());
+      const t0 = performance.now(), fim = await Promise.race([t.finished.then(() => true), new Promise(x => setTimeout(() => x(false), 4000))]); return [fim, performance.now() - t0 < 2500];
+    });
+    expect(r).toEqual([true, true]);
   });
 });

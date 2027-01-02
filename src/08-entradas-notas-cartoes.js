@@ -8,68 +8,13 @@ function renderArchive(){
   const aNotes=notes.filter(n=>n.archived);
   const total=aVault.length+aDocs.length+aCards.length+aNotes.length;
   if(!total){grid.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg><p>${t('emptyArchive')}</p></div>`;return;}
-  const restoreSvg='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>';
-  const delSvg='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>';
-  let html='';
-  const section=(icon,label,count,cardsHtml)=>`
+  const section=(icon,label,k,n)=>n?`
     <div class="archive-section">
-      <div class="archive-section-head"><span>${avIco(icon)} ${label}</span><span class="archive-count">${count}</span></div>
-      <div class="archive-section-grid">${cardsHtml}</div>
-    </div>`;
-  // Contas / passwords
-  if(aVault.length){
-    const cards=aVault.map(e=>`
-      <div class="entry-card" style="opacity:.85" id="arc-${esc(e.id)}">
-        <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${avIco(vaultCatInfo(e.cat).icon)} ${esc(vaultCatInfo(e.cat).label)}</span></div>
-        <div class="card-name">${esc(e.name)}</div>
-        ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreEntry" data-arg="${esc(e.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteEntry" data-arg="${esc(e.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('🔐',en?'Accounts / passwords':'Contas / palavras-passe',aVault.length,cards);
-  }
-  // Documentos
-  if(aDocs.length){
-    const cards=aDocs.map(d=>`
-      <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${avSafeIcon(d.icon||'📄')} ${esc(d.title||'')}</div>
-        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(avDateTxt(d.expiry))}</span></div></div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('📁',en?'Documents':'Documentos',aDocs.length,cards);
-  }
-  // Cartões
-  if(aCards.length){
-    const cards=aCards.map(cd=>`
-      <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${esc(cd.name||cd.bank||'')}</div>
-        ${cd.expiry?`<div class="card-field"><span class="card-field-label">${en?'Valid thru':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(cd.expiry)}</span></div></div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreCard" data-arg="${esc(cd.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteCard" data-arg="${esc(cd.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('💳',en?'Bank cards':'Cartões bancários',aCards.length,cards);
-  }
-  // Notas
-  if(aNotes.length){
-    const cards=aNotes.map(n=>`
-      <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
-        ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('📝',en?'Notes':'Notas',aNotes.length,cards);
-  }
-  grid.innerHTML=html;
+      <div class="archive-section-head"><span>${avIco(icon)} ${label}</span><span class="archive-count">${n}</span></div>
+      <div class="ln-g">${arcRows(k)}</div>
+    </div>`:'';
+  grid.innerHTML=section('🔐',en?'Accounts':'Contas','vault',aVault.length)+section('📁',en?'Documents':'Documentos','doc',aDocs.length)
+    +section('💳',en?'Bank cards':'Cartões bancários','card',aCards.length)+section('📝',en?'Notes':'Notas','note',aNotes.length);
 }
 function deleteNoteById(id){
   const en=currentLang==='en';
@@ -448,7 +393,7 @@ function renderExportList(){
     const ci=vaultCatInfo(e.cat);
     const on=exportSelection.has(e.id);
     return `<label class="export-row ${on?'on':''}">
-      <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
+      <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}">
       <span style="flex-shrink:0">${avIco(ci.icon)}</span>
       <span class="export-who"><span>${esc(e.name||'')}</span>${e.user?`<small>${esc(e.user)}</small>`:''}</span>
     </label>`;
@@ -618,7 +563,7 @@ function renderNotesList(){
     hideNoteEditor();return;
   }
   notes.filter(n=>!n.archived).forEach(note=>{
-    const div=document.createElement('div');
+    const div=document.createElement('button');div.type='button';
     div.className=`note-item${editingNoteId===note.id?' active':''}`;
     div.innerHTML=`<div class="note-item-title">${esc(note.title||'...')}</div><div class="note-item-preview">${esc((note.body||'').slice(0,40))}</div>`;
     div.dataset.k=note.id;div.onclick=()=>selectNote(note.id);
@@ -626,13 +571,13 @@ function renderNotesList(){
   });
 }
 function hideNoteEditor(){
-  document.getElementById('notes-empty').style.display='flex';
+  document.getElementById('notes-empty').style.display='flex';noteShown(false);
   document.getElementById('ne-title').style.display='none';
   document.getElementById('ne-body').style.display='none';
   document.getElementById('ne-actions').style.display='none';
 }
 function showNoteEditor(note){
-  document.getElementById('notes-empty').style.display='none';
+  document.getElementById('notes-empty').style.display='none';noteShown(true);
   const titleEl=document.getElementById('ne-title');
   const bodyEl=document.getElementById('ne-body');
   const actionsEl=document.getElementById('ne-actions');
@@ -641,6 +586,7 @@ function showNoteEditor(note){
   actionsEl.style.display='flex';
   const counter=document.getElementById('note-char-count');
   if(counter){counter.style.display='block';counter.textContent=`${(note.body||'').length} ${currentLang==='en'?'characters':'caracteres'}`;}
+  document.getElementById('ne-back-t').textContent=t('notesTitle');
   document.getElementById('ne-save-btn').textContent=t('btnSaveNote');
   document.getElementById('ne-del-btn').textContent=t('btnDelNote');
   const arcBtn=document.getElementById('ne-archive-btn');
@@ -652,7 +598,7 @@ function notePrune(keep){
   if(editingNoteId&&!notes.some(x=>x.id===editingNoteId))editingNoteId=null;
   return notes.length!==n;
 }
-avHook('tab','before',()=>{if(avCurTab==='notes'&&notePrune()){hideNoteEditor();markUnsaved();}});
+avHook('tab','before',()=>{if(avCurTab!=='notes')return;if(matchMedia('(max-width:768px)').matches){noteBack();return;}if(notePrune()){hideNoteEditor();markUnsaved();}});
 avHook('lock','before',()=>{notePrune();});
 function newNote(){
   notePrune();

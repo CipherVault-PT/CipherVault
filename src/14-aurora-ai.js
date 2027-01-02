@@ -201,8 +201,8 @@ const AUR_TYPE_MAP={vault:['acesso','account'],doc:['documento','document'],bank
 function aurTypeLbl(t){const m=AUR_TYPE_MAP[t];return m?aurL(m[0],m[1]):'';}
 const AUR_ASSET_MAP={warranty:['garantia','warranty'],license:['licença','licence'],vehicle:['veículo','vehicle'],dates:['data importante','important date']};
 function aurAssetLbl(k){const m=AUR_ASSET_MAP[k];return m?aurL(m[0],m[1]):'';}
-const AUR_TAB_MAP={dashboard:['o Dashboard','the Dashboard'],vault:['o Cofre','the Vault'],totp:['os códigos 2FA','2FA codes'],cards:['os Cartões bancários','Bank cards'],store:['os Cartões de loja','Store cards'],docs:['os Documentos','Documents'],notes:['as Notas','Notes'],info:['a Informação Pessoal','Personal info'],archive:['o Arquivo','the Archive'],trash:['a Reciclagem','the Trash'],warranty:['as Garantias','Warranties'],license:['as Licenças','Licences'],vehicle:['os Veículos','Vehicles'],dates:['as Datas importantes','Important dates']};
-const AUR_TAB_SHORT={dashboard:['Dashboard','Dashboard'],vault:['Cofre','Vault'],totp:['2FA','2FA'],cards:['Cartões','Cards'],store:['Cartões de loja','Store cards'],docs:['Documentos','Documents'],notes:['Notas','Notes'],info:['Info','Info'],archive:['Arquivo','Archive'],trash:['Reciclagem','Trash'],warranty:['Garantias','Warranties'],license:['Licenças','Licences'],vehicle:['Veículos','Vehicles'],dates:['Datas','Dates']};
+const AUR_TAB_MAP={dashboard:['o Início','Home'],vault:['o Cofre','the Vault'],totp:['os códigos 2FA','2FA codes'],cards:['os Cartões bancários','Bank cards'],store:['os Cartões de loja','Store cards'],docs:['os Documentos','Documents'],notes:['as Notas','Notes'],info:['os Dados pessoais','Personal info'],archive:['o Arquivo','the Archive'],trash:['a Reciclagem','the Trash'],warranty:['as Garantias','Warranties'],license:['as Licenças','Licences'],vehicle:['os Veículos','Vehicles'],dates:['as Datas importantes','Important dates']};
+const AUR_TAB_SHORT={dashboard:['Início','Home'],vault:['Cofre','Vault'],totp:['2FA','2FA'],cards:['Cartões','Cards'],store:['Cartões de loja','Store cards'],docs:['Documentos','Documents'],notes:['Notas','Notes'],info:['Info','Info'],archive:['Arquivo','Archive'],trash:['Reciclagem','Trash'],warranty:['Garantias','Warranties'],license:['Licenças','Licences'],vehicle:['Veículos','Vehicles'],dates:['Datas','Dates']};
 function aurTabLbl(t){const m=AUR_TAB_MAP[t];return m?aurL(m[0],m[1]):t;}
 function aurTabShort(t){const m=AUR_TAB_SHORT[t];return m?aurL(m[0],m[1]):t;}
 const AUR_EV_ICON={renew:'🔁',doc:'📄',card:'💳',warranty:'🧾',license:'🔑',vehicle:'🚗',date:'📅'};
@@ -791,7 +791,7 @@ function aurOpenEntCore(e,F,open){
   return aurSay(aurL('Não sei abrir esse tipo de item.','I don’t know how to open that kind of item.'));
 }
 
-/* ── Informação Pessoal ── */
+/* ── Dados pessoais ── */
 function aurFieldRows(persons,F,all){
   const rows=[];const useLH=!F.fields.length;
   persons.forEach(p=>aurA(p&&p.fields).forEach(f=>{
@@ -802,11 +802,11 @@ function aurFieldRows(persons,F,all){
 }
 function aurPersonCard(persons,rows,all){
   rows=rows||[];if(!rows.length)persons.forEach(p=>aurA(p.fields).forEach(f=>{if(f.value!=null&&f.value!=='')rows.push({p,f});}));
-  if(!rows.length)return aurSay('<b>'+aurEsc(persons.map(p=>p.name).join(', '))+aurL('</b> ainda não tem dados guardados.','</b> has no data saved yet.'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);
+  if(!rows.length)return aurSay('<b>'+aurEsc(persons.map(p=>p.name).join(', '))+aurL('</b> ainda não tem dados guardados.','</b> has no data saved yet.'),[{label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')}]);
   const multi=new Set(rows.map(r=>r.p)).size>1;let out='',cur=null;
   rows.forEach(r=>{if(r.p!==cur){cur=r.p;out+=(out?'\n':'')+'<b>'+aurEsc(r.p.name)+'</b>\n';}out+='• '+aurEsc(r.f.label)+': <b>'+aurEsc(r.f.value)+'</b>\n';});
   const chips=rows.slice(0,14).map(r=>({label:aurL('Copiar ','Copy ')+r.f.label+(multi?' ('+String(r.p.name).split(' ')[0]+')':''),fn:()=>aurCopy(r.f.value,r.f.label+aurL(' copiado ✓',' copied ✓'))}));
-  chips.push({label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')});
+  chips.push({label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')});
   return aurSay(out.trim(),chips);
 }
 function aurFieldLbl(fd){return aurAppLang()==='en'?fd.labelEn:fd.label;}
@@ -821,7 +821,7 @@ function aurInfo(F,quiet){
   if(docEnt&&docLike&&c.has('OPEN')&&!c.has('NUM')&&!c.has('COPY')&&!c.has('D_INFO')&&!c.has('GET'))return AUR_PASS;
   if(!F.fields.length&&!F.labelHits.length&&!c.has('D_INFO')&&!(F.best&&F.best.type==='person'))return AUR_PASS;
   if(!F.fields.length&&!F.labelHits.length&&!c.has('D_INFO')&&F.best&&F.best.type==='person'&&F.confident===false&&F.cands.filter(e=>e.score>=0.5).length>1)return AUR_PASS;
-  if(!P.length){if(quiet||acct)return AUR_PASS;return aurSay(aurL('Ainda não tens pessoas na aba Info.','You don’t have anyone in the Info tab yet.'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);}
+  if(!P.length){if(quiet||acct)return AUR_PASS;return aurSay(aurL('Ainda não tens pessoas na aba Info.','You don’t have anyone in the Info tab yet.'),[{label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')}]);}
   let persons=F.persons.map(e=>e.obj);
   if(!persons.length&&c.has('MINE')){const o=aurOwner();if(o)persons=[o];}
   const all=c.has('ALL')||(!F.fields.length&&!F.labelHits.length);
@@ -856,7 +856,7 @@ function aurInfoSet(F,change){
   if(!fd||!val){
     if(fd&&['cc','carta','passaporte'].includes(fd.k)&&!change)return aurSay(aurL('Queres guardar o <b>número</b> na Info, ou adicionar o <b>documento</b> (foto/scan)?','Do you want to save the <b>number</b> in Info, or add the <b>document</b> (photo/scan)?'),[{label:aurL('Número na Info','Number in Info'),fn:()=>aurGoTab('info')},{label:aurL('Documento','Document'),fn:()=>{aurTab('docs');if(typeof openDocModal==='function'){aurClose();openDocModal();}}}]);
     const lbl=fd?aurL(fd.label.toLowerCase(),fd.labelEn.toLowerCase()):aurL('nif','tax number');
-    return aurSay(aurL('Diz-me o valor. Ex.: "'+(change?'muda o meu ':'adiciona o meu ')+lbl+(change?' para ':' ')+'123456789".','Tell me the value. E.g. "'+(change?'change my ':'add my ')+lbl+(change?' to ':' ')+'123456789".'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);
+    return aurSay(aurL('Diz-me o valor. Ex.: "'+(change?'muda o meu ':'adiciona o meu ')+lbl+(change?' para ':' ')+'123456789".','Tell me the value. E.g. "'+(change?'change my ':'add my ')+lbl+(change?' to ':' ')+'123456789".'),[{label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')}]);
   }
   const ex=aurA(person.fields).find(f=>fd.l.test(aurCanon(f.label||''))&&!(fd.k==='cc'&&/validade|expiry/.test(aurNorm(f.label))));
   const newLbl=aurFieldLbl(fd);

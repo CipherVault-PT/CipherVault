@@ -270,11 +270,12 @@ function avLwTick(){
   const o=avLwGet(),left=Math.ceil(((o.until||0)-Date.now())/1000);
   const pw=document.getElementById('master-pw'),aw=document.getElementById('attempts-warn'),en=currentLang==='en';
   if(left>0){
-    lockedOut=true;if(pw)pw.disabled=true;
+    if(!lockedOut){lockedOut=true;if(typeof lockSwipeApply==='function')lockSwipeApply();}   // com a entrada em pausa, o ecrã não convida a entrar
+    if(pw)pw.disabled=true;
     if(aw)aw.textContent=(en?'Too many wrong attempts. Try again in ':'Demasiadas tentativas erradas. Tenta outra vez daqui a ')+avLwFmt(left)+'.';
     AV_LW.tm=setTimeout(avLwTick,1000);return;
   }
-  if(lockedOut){lockedOut=false;if(pw)pw.disabled=false;if(aw)aw.textContent=en?'You can try again.':'Já podes tentar outra vez.';}
+  if(lockedOut){lockedOut=false;if(typeof lockSwipeApply==='function')lockSwipeApply();if(pw)pw.disabled=false;if(aw)aw.textContent=en?'You can try again.':'Já podes tentar outra vez.';}
 }
 function avLwReset(){clearTimeout(AV_LW.tm);avLwSet(null);failedAttempts=0;lockedOut=false;}
 function handleFailedAttempt(){

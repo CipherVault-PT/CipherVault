@@ -153,7 +153,7 @@ test('em inglês, o campo do cartão de loja também está em inglês', async ({
 for (const lang of ['pt', 'en']) for (const width of [320, 384]) test(`nota aberta (${lang}, ${width}px): os botões cabem com o texto todo`, async ({ page }) => {
   await page.setViewportSize({ width, height: 780 }); await abrir(page);
   await page.evaluate(l => { setLang(l); notes.push({ id: 'n', title: 'Nota', body: 'x' }); switchTab('notes'); selectNote('n'); }, lang);
-  await expect(page.locator('#ne-save-btn')).toBeVisible();
+  await expect(page.locator('#ne-archive-btn')).toBeVisible();
   expect(await page.evaluate(() => [...document.querySelectorAll('#ne-actions .btn')].filter(b => b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > innerWidth).map(b => b.textContent))).toEqual([]);
 });
 
@@ -164,7 +164,7 @@ for (const width of [320, 384, 1200]) test(`Wi-Fi (${width}px): sai do Início e
   await page.evaluate(() => openSettings()); await expect(page.locator('#s-list [data-arg="wifi"]')).toContainText(/Partilhar Wi-Fi/); await page.locator('#s-list [data-arg="wifi"]').click();
   await expect(page.locator('#wifimgr-overlay')).toHaveClass(/open/);
   expect(await page.evaluate(() => { const m = document.querySelector('#wifimgr-overlay .modal'); return m.scrollWidth - m.clientWidth; })).toBeLessThanOrEqual(0);
-  await page.getByRole('button', { name: 'Mostrar QR' }).click(); await expect(page.locator('#qr-overlay')).toContainText('Casa');
+  await page.locator('#wifimgr-list .doc-card').click(); await page.getByRole('button', { name: 'Mostrar o QR' }).click(); await expect(page.locator('#qr-overlay')).toContainText('Casa');
   await page.evaluate(() => { closeQrModal(); closeWifiManager(); closeSettings(); setLang('en'); openSettings(); }); await expect(page.locator('#s-list [data-arg="wifi"]')).toContainText(/Share Wi-Fi/);
 });
 

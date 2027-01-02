@@ -21,11 +21,10 @@
 .u-bd-none{border:none}
 .u-r-10px{border-radius:10px}
 .u-r-20px{border-radius:20px}
-.u-r-2px{border-radius:2px}
-.u-r-3px{border-radius:3px}
-.u-r-4px{border-radius:4px}
+.u-r-2px{border-radius:min(12px,var(--sk-r))}
+.u-r-3px{border-radius:min(12px,var(--sk-r))}
+.u-r-4px{border-radius:min(12px,var(--sk-r))}
 .u-r-8px{border-radius:8px}
-.u-bdt-1px-solid-border{border-top:1px solid var(--border)}
 .u-flex-0-0-auto{flex:0 0 auto}
 .u-flex-1{flex:1}
 .u-gap-10px{gap:10px}
@@ -101,7 +100,6 @@
 .u-fs-08rem{font-size:.8rem}
 .u-fs-095rem{font-size:.95rem}
 .u-fs-09rem{font-size:.9rem}
-.u-fs-12rem{font-size:1.2rem}
 .u-fs-16rem{font-size:1.6rem}
 .u-fs-1rem{font-size:1rem}
 .u-fs-24rem{font-size:2.4rem}
@@ -184,7 +182,6 @@
 .u-oy-auto{overflow-y:auto}
 .u-pl-26px{padding-left:26px}
 .u-pr-4px{padding-right:4px}
-.u-pt-14px{padding-top:14px}
 .u-pos-fixed{position:fixed}
 .u-pos-relative{position:relative}
 .u-rs-vertical{resize:vertical}

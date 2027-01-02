@@ -27,7 +27,7 @@ test.describe('Idioma e disposição', () => {
     });
     expect(r.title).toBe('All accounts');
     expect(r.search).toBe('Search');
-    expect(r.logo).toBe('Go to the dashboard');
+    expect(r.logo).toBe('Go to Home');
     expect(r.aurora).toMatch(/^Ask me/);
     expect(r.auroraLog).toBe('Conversation with Aurora');
     expect(r.name).toBe('Your name');

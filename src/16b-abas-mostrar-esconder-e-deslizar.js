@@ -1,5 +1,5 @@
 /* ══ v9.84 — ⚙ MOSTRAR / ESCONDER ABAS (esconder ≠ apagar · a Aurora vê tudo) ══ */
-const AV_GROUPS=[['dashboard','📊',['Dashboard','Dashboard'],['sempre visível','always visible']],['cofre','🔐',['Cofre','Vault'],['palavras-passe e 2FA','passwords and 2FA']],['cards','💳',['Cartões','Cards'],['bancários e de loja','bank and store']],['docs','📁',['Documentos','Documents'],['documentos, notas, info','documents, notes, info']],['bens','🏠',['Bens','Assets'],['garantias, veículos, datas','warranties, vehicles, dates']],['archive','📦',['Arquivo','Archive'],['arquivo e reciclagem','archive and trash']]];
+const AV_GROUPS=[['dashboard','📊',['Início','Home'],['sempre visível','always visible']],['cofre','🔐',['Cofre','Vault'],['palavras-passe e 2FA','passwords and 2FA']],['cards','💳',['Cartões','Cards'],['bancários e de loja','bank and store']],['docs','📁',['Documentos','Documents'],['documentos, notas, info','documents, notes, info']],['bens','🏠',['Bens','Assets'],['garantias, veículos, datas','warranties, vehicles, dates']],['archive','📦',['Arquivo','Archive'],['arquivo e reciclagem','archive and trash']]];
 function avHiddenTabs(){try{const a=JSON.parse(localStorage.getItem('av_hidden_tabs')||'[]');return Array.isArray(a)?a.filter(g=>g!=='dashboard'&&TAB_GROUPS[g]):[];}catch(e){return [];}}
 function avHideLock(){try{return localStorage.getItem('av_hide_lock')!=='0';}catch(e){return true;}}
 function avTabHidden(tab){if(!tab)return false;try{return avHiddenTabs().includes(groupOfTab(tab));}catch(e){return false;}}
@@ -78,6 +78,9 @@ function avGestPeek(){AV_G.raf=0;if(!AV_G.els||!AV_G.els.length)return;const W=i
   AV_G.els.forEach(el=>el.style.transform='translateX('+x.toFixed(1)+'px)');}
 function avGestReset(anim){const els=AV_G.els||[];els.forEach(el=>{if(anim){el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.style.transition='';el.style.willChange='';},220);}else{el.style.transition='';el.style.transform='';el.style.willChange='';}});AV_G.els=[];AV_G.el=null;}
 function avVTok(){return !!document.startViewTransition&&!skStill();}
+/* Enquanto dura uma transição, há uma fotografia do ecrã por cima de tudo e os toques não passam. Ela só sai quando todas as
+   animações acabam: uma que fique para trás em pausa prendia a app para sempre (13.37). Passado o prazo, sai à força. */
+function avVTGuard(vt,ms){const t=setTimeout(()=>{try{vt.skipTransition();}catch(e){}},ms);vt.finished.catch(()=>{}).then(()=>clearTimeout(t));return vt;}
 function avVTRun(run,dir,tap){
   const root=document.documentElement;
   if(!avVTok()){run();return;}
@@ -87,7 +90,7 @@ function avVTRun(run,dir,tap){
   const vt=document.startViewTransition(()=>{run();
     try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}
     {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */});
-  AV_G.vt=vt;
+  AV_G.vt=avVTGuard(vt,1500);
   const done=()=>{if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
 }
@@ -132,7 +135,7 @@ function avScrubStart(dir){
 function avScrubRelease(commit){
   if(!AV_S.on)return;AV_S.intent=commit;
   if(!AV_S.anims){AV_S.want=commit;return;}          // ainda a preparar as fotografias: decide assim que estiverem prontas
-  AV_S.want=null;cancelAnimationFrame(AV_S.tw);
+  AV_S.want=null;cancelAnimationFrame(AV_S.tw);avVTGuard(AV_S.vt,1500);
   const from=AV_S.p,to=commit?1:0,t0=performance.now(),dur=Math.max(110,300*Math.abs(to-from)),tok=AV_S.tok;
   const step=t=>{if(AV_S.tok!==tok)return;let k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,3);avScrubSet(from+(to-from)*k);if(k<1)AV_S.tw=requestAnimationFrame(step);else avScrubFinish(commit);};
   AV_S.tw=requestAnimationFrame(step);
@@ -149,7 +152,7 @@ function avScrubFinish(commit){
   }
   try{AV_S.vt.skipTransition();}catch(e){}
 }
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1){AV_G.cand=false;return;}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(AV_G.cand&&AV_G.mode==='scrub'&&AV_S.on)avScrubRelease(false);AV_G.cand=false;return;}   // segundo dedo a meio: a página volta ao sítio
   if(AV_S.on){const c=AV_S.intent!=null?AV_S.intent:AV_S.p>=0.5;avScrubSet(c?1:0);avScrubFinish(c);}      // gesto novo a meio: termina o anterior já
   else if(AV_G.busy&&AV_G.vt){try{AV_G.vt.skipTransition();}catch(err){}AV_G.busy=false;}
   const t=e.touches[0];AV_G.cand=!avSwBlocked(e.target);AV_G.lock=null;AV_G.mode=null;AV_G.sx=t.clientX;AV_G.sy=t.clientY;AV_G.t0=performance.now();AV_G.dx=0;AV_G.p=0;AV_G.fx=t.clientX;AV_G.fy=t.clientY;

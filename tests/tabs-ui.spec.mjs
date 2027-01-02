@@ -99,13 +99,13 @@ test.describe('Separadores e painel', () => {
     const copied = [];
     await page.exposeFunction('__copied', v => copied.push(v));
     await page.evaluate(() => { const o = copyText; copyText = (v, m) => { window.__copied(v); return o(v, m); }; });
-    await page.locator('#tab-totp [data-act="toggleTotpRecovery"]').first().click();
-    await page.locator('#tab-totp [data-act="copyText"]').first().click();
-    expect(copied).toContain('abc');
+    await page.locator('#tab-totp [data-act="totpOpen"]').first().click();
+    await page.locator('#avn-sheet .ln-ib').getByRole('button', { name: /^Copiar/ }).click();
+    expect(copied).toContain('abc'); await page.evaluate(() => avnClose());
 
     await page.evaluate(() => switchTab('info'));
-    await page.locator('#tab-info [data-act="toggleInfoMask"]').first().click();
-    await expect(page.locator('#tab-info')).toContainText('123');
+    await expect(page.locator('#tab-info')).not.toContainText('123'); await page.locator('#tab-info [data-act="infoOpen"]').first().click();
+    await page.locator('#avn-sheet').getByRole('button', { name: 'Mostrar ou esconder' }).click(); await expect(page.locator('#avn-sheet')).toContainText('123'); await page.evaluate(() => avnClose());
 
     await page.evaluate(() => switchTab('cards'));
     const pin = page.locator('#tab-cards [data-act="avCardPinTap"]').first();
@@ -114,7 +114,7 @@ test.describe('Separadores e painel', () => {
 
   test('lixo: apagar e restaurar com cliques', async ({ page }) => {
     await page.evaluate(() => { deleteEntry('a1'); switchTab('trash'); });
-    await page.locator('#tab-trash [data-act="restoreTrashItem"]').first().click();
-    expect(await page.evaluate(() => vault.some(e => e.id === 'a1'))).toBe(true);
+    await page.locator('#tab-trash .doc-card').first().click(); await page.locator('#avn-sheet').getByRole('button', { name: 'Restaurar' }).click();
+    await expect.poll(() => page.evaluate(() => vault.some(e => e.id === 'a1'))).toBe(true);
   });
 });

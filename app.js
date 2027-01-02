@@ -1,6 +1,7 @@
 /* ══ v13.35 — ícones de linha em vez de emojis ══
    Os emojis mudam de desenho em cada telemóvel e misturavam-se com os ícones da app. No cofre continua guardado o emoji que a
    pessoa escolheu (pastas, categorias, contas): aqui só se decide como se desenha. Um emoji sem ícone aparece tal e qual. */
+const LN_DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></svg>',LN_COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
 const AV_ICO={
   cadeado:['<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>','Cadeado','Lock'],
   aberto:['<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.3"/>','Cadeado aberto','Unlock'],
@@ -94,7 +95,7 @@ avIcoFill();
     }
   }catch(e){}
 })();
-const APP_VERSION='13.37';
+const APP_VERSION='13.38';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -172,25 +173,25 @@ let currentTheme='dark',currentLang='pt',currentAccent='gold';
 let editingNoteId=null,entryTags=[],entryAttachment=null;
 let entryAttachments=[],assetAttachments=[];
 const MAX_ATTEMPTS=5;
-const CATS={all:{icon:'◈'},email:{icon:'📧'},banco:{icon:'🏦'},jogo:{icon:'🎮'},social:{icon:'💬'},trabalho:{icon:'💼'},outro:{icon:'📁'}};
+const CATS={all:{icon:'🔐'},email:{icon:'📧'},banco:{icon:'🏦'},jogo:{icon:'🎮'},social:{icon:'💬'},trabalho:{icon:'💼'},outro:{icon:'📁'}};
 
 // ══ TRANSLATIONS ══
 const T={
   pt:{
-    sub:'Cofre Digital Pessoal',sub2:'Palavras-passe · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
-    openVault:'Abrir Cofre',newVault:'✦ Novo Cofre',
+    sub:'O teu cofre pessoal',sub2:'Palavras-passe · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
+    openVault:'Abrir o cofre',newVault:'✦ Novo cofre',
     firstUseInfo:'<strong>Primeiro uso?</strong> Toca em <strong>Criar cofre</strong> e escolhe uma palavra-passe só tua.',
     howToTitle:'Como usar o Aurora Vault',
     howCards:[
-      ['01','Cria o Cofre','Clica <strong>Novo Cofre</strong> e define a tua palavra-passe mestra — a única chave que precisas de decorar.'],
-      ['02','Guarda Tudo','Palavras-passe, <strong>notas seguras</strong>, cartões bancários e <strong>documentos</strong> reais (PDF, imagens, Word...) — tudo num só sítio.'],
-      ['03','Autenticador 2FA','Lê o <strong>QR code</strong> dos sites com a câmara e a app gera os códigos de 6 dígitos — como o Google Authenticator.'],
-      ['04','Encontra Rápido','Pesquisa <strong>em tudo</strong> na barra do topo, marca favoritos e vê alertas de palavras-passe fracas e documentos a expirar.'],
-      ['05','Faz Teu','Cores totalmente personalizáveis, <strong>categorias próprias</strong>, QR do WiFi para visitas, PT/EN — e uma reciclagem de 30 dias.'],
-      ['06','Guardar Ficheiro','<strong>Ctrl+S</strong> descarrega o <strong>.vault</strong> encriptado + um backup com data. Guarda na pen ou na cloud — só tu o abres.'],
+      ['01','Cria o cofre','Toca em <strong>Novo cofre</strong> e escolhe a tua palavra-passe mestra: a única que precisas de decorar.'],
+      ['02','Guarda tudo','Contas, <strong>notas</strong>, cartões e <strong>documentos</strong> (PDF, imagens, Word), no mesmo sítio.'],
+      ['03','Códigos 2FA','Lê com a câmara o <strong>QR</strong> que o site mostra e a app passa a dar-te os códigos de 6 dígitos.'],
+      ['04','Encontra depressa','A lupa procura <strong>em tudo</strong>. A app avisa-te das palavras-passe fracas e do que está a acabar o prazo.'],
+      ['05','À tua maneira','Escolhes o estilo, as cores e as <strong>categorias</strong>. O que apagas fica 30 dias na reciclagem.'],
+      ['06','Não percas nada','O cofre grava-se sozinho. Nas Definições podes ligar o <strong>Google Drive</strong> ou guardar uma cópia num ficheiro: só tu o abres.'],
     ],
     tbNew:'Nova conta',tbImport:'Importar CSV',tbSave:'Guardar ficheiro',tbPdf:'Exportar PDF',tbCsv:'Exportar CSV',tbChangePw:'Alterar pass',tbLock:'Bloquear',
-    tabDash:'Dashboard',tabVault:'Cofre',tabNotes:'Notas',tabArchive:'Arquivo',
+    tabDash:'Início',tabVault:'Cofre',tabNotes:'Notas',tabArchive:'Arquivo',
     allEntries:'Todas as contas',search:'Pesquisar em tudo...',
     sortFav:'Favoritas primeiro',sortName:'De A a Z',sortDate:'Mais recentes',sortCat:'Por categoria',
     catAll:'Todas',catEmail:'Email',catBanco:'Banco',catJogo:'Jogo',catSocial:'Social',catTrabalho:'Trabalho',catOutro:'Outro',
@@ -210,26 +211,25 @@ const T={
     btnEdit:'Editar',btnDel:'Apagar',btnArchive:'Arquivar',btnRestore:'Restaurar',btnGoSite:'Ir para o site',btnRead:'Ver',
     globalSearchResults:'Resultados da pesquisa',globalSearchEmpty:'Nenhum resultado para',
     welcomeSteps:[
-      {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda palavras-passe, documentos, notas, cartões bancários e muito mais.<br><br><strong>Encriptado, guardado no teu dispositivo, 100% teu.</strong>'},
-      {icon:'🔐',title:'O teu Cofre',text:'Guarda os teus <strong>utilizadores e palavras-passe</strong> no separador <strong>Cofre</strong>.<br><br>Organiza por categorias e adiciona <strong>tags personalizadas</strong> para encontrar tudo rapidamente.'},
-      {icon:'💳',title:'Cartões & Notas',text:'Guarda os teus <strong>cartões bancários com PIN</strong> no separador Cartões.<br><br>Usa as <strong>Notas seguras</strong> para PINs, IBANs, documentos ou qualquer texto encriptado.'},
-      {icon:'💾',title:'Guarda sempre!',text:'Após cada alteração, clica em <strong>Guardar ficheiro</strong> na barra de topo.<br><br>Ficheiro <strong>ciphervault.vault</strong> encriptado com <strong>AES-256-GCM</strong>.<br><br><strong>Nunca percas a palavra-passe mestra</strong> — não há recuperação.'},
+      {title:'Aurora Vault',text:'Um cofre só teu, para contas, cartões, documentos e notas.'},
+      {icon:'🔑',title:'Uma só palavra-passe',text:'É a única que tens de saber de cor. <strong>Ninguém a recupera por ti</strong>: guarda-a num papel, em casa.'},
+      {icon:'🔐',title:'Grava-se sozinho',text:'Tudo fica encriptado neste dispositivo. Nas Definições podes ligar o Google Drive, para teres o cofre também no computador.'},
     ],
-    wBtnStart:'Começar →',wBtnNext:'Seguinte →',wBtnPrev:'← Anterior',wBtnSkip:'Saltar',wBtnDone:'Entendido!',
-    dragOverlay:'⬡ Largar para abrir cofre',
+    wBtnStart:'Começar',wBtnNext:'Seguinte',wBtnPrev:'Anterior',wBtnSkip:'Saltar',wBtnDone:'Vamos lá',
+    dragOverlay:'Larga para abrir o cofre',
     pwHistory:'Histórico de palavras-passe',
     favAdd:'Marcar favorito',favRemove:'Remover favorito',
     pwOld:'Palavra-passe antiga (+6 meses)',pwRecent:'✓ Atualizada recentemente',
     emptyState:'Nenhuma conta encontrada',emptyArchive:'Arquivo vazio',
-    notesTitle:'Notas',notesEmpty:'Seleciona ou cria uma nota',notesNew:'Nova Nota',
+    notesTitle:'Notas',notesEmpty:'Seleciona ou cria uma nota',notesNew:'Nova nota',
     noteTitlePh:'Título da nota...',noteBodyPh:'Escreve aqui...',
     btnSaveNote:'Guardar nota',btnDelNote:'Apagar nota',
     archiveTitle:'Arquivo',
-    settingsTitle:'Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'Escuro',sLight:'Claro',sClose:'Fechar',
-    cpTitle:'Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
-    cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Alterar e Guardar',
+    settingsTitle:'Definições',sTheme:'Tema',sAccent:'Cor de destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'Escuro',sLight:'Claro',sClose:'Fechar',
+    cpTitle:'Mudar a palavra-passe mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
+    cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Mudar e guardar',
     cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 12 caracteres!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
-    pwgenTitle:'Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
+    pwgenTitle:'Gerar palavra-passe',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'Importar contas',importConfirm:'Importar tudo',
     toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Palavra-passe alterada! ✓',
@@ -245,8 +245,8 @@ const T={
     pwaTitle:'Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
     toNever:'∞ Nunca',
     // CARDS
-    tabCards:'Cartões',cardsTitle:'Cartões Bancários',cardsAdd:'Adicionar cartão',
-    cardModalNew:'Novo Cartão',cardModalEdit:'Editar Cartão',
+    tabCards:'Cartões',cardsTitle:'Cartões bancários',cardsAdd:'Adicionar cartão',
+    cardModalNew:'Novo cartão',cardModalEdit:'Editar cartão',
     cardBank:'Banco / Emissor',cardBankPh:'ex: Santander, CGD, Visa...',
     cardHolder:'Nome no cartão',cardHolderPh:'ex: ANA SILVA',
     cardNumber:'Número do cartão',cardNumberPh:'**** **** **** 1234',
@@ -262,20 +262,20 @@ const T={
     cardTypeLabels:{debito:'Débito',credito:'Crédito',prepago:'Pré-pago',outro:'Outro'},
   },
   en:{
-    sub:'Your Personal Digital Vault',sub2:'Passwords · Documents · Notes · Cards',masterLabel:'Master password',hint:'Minimum 4 characters',
-    openVault:'Open Vault',newVault:'✦ New Vault',
+    sub:'Your personal vault',sub2:'Passwords · Documents · Notes · Cards',masterLabel:'Master password',hint:'Minimum 4 characters',
+    openVault:'Open the vault',newVault:'✦ New vault',
     firstUseInfo:'<strong>First time?</strong> Tap <strong>Create vault</strong> and choose a password of your own.',
     howToTitle:'How to use Aurora Vault',
     howCards:[
-      ['01','Create the Vault','Click <strong>New Vault</strong> and set your master password — the only key you need to remember.'],
-      ['02','Store Everything','Passwords, <strong>secure notes</strong>, bank cards and real <strong>documents</strong> (PDF, images, Word...) — all in one place.'],
-      ['03','2FA Authenticator','Scan the sites\' <strong>QR code</strong> with your camera and the app generates the 6-digit codes — like Google Authenticator.'],
-      ['04','Find It Fast','Search <strong>everything</strong> from the top bar, pin favourites and get alerts for weak passwords and expiring documents.'],
-      ['05','Make It Yours','Fully customisable colours, <strong>your own categories</strong>, WiFi QR for guests, PT/EN — and a 30-day recycle bin.'],
-      ['06','Save the File','<strong>Ctrl+S</strong> downloads the encrypted <strong>.vault</strong> + a dated backup. Keep it on a drive or cloud — only you can open it.'],
+      ['01','Create the vault','Tap <strong>New vault</strong> and choose your master password: the only one you need to remember.'],
+      ['02','Store everything','Accounts, <strong>notes</strong>, cards and <strong>documents</strong> (PDF, images, Word), in one place.'],
+      ['03','2FA codes','Scan the <strong>QR</strong> the site shows and the app gives you the 6-digit codes.'],
+      ['04','Find it fast','The magnifying glass searches <strong>everything</strong>. The app warns you about weak passwords and what is about to expire.'],
+      ['05','Make it yours','Pick the style, the colours and the <strong>categories</strong>. What you delete stays 30 days in the recycle bin.'],
+      ['06','Lose nothing','The vault saves itself. In Settings you can connect <strong>Google Drive</strong> or keep a copy in a file: only you can open it.'],
     ],
     tbNew:'New account',tbImport:'Import CSV',tbSave:'Save file',tbPdf:'Export PDF',tbCsv:'Export CSV',tbChangePw:'Change pass',tbLock:'Lock',
-    tabDash:'Dashboard',tabVault:'Vault',tabNotes:'Notes',tabArchive:'Archive',
+    tabDash:'Home',tabVault:'Vault',tabNotes:'Notes',tabArchive:'Archive',
     allEntries:'All accounts',search:'Search everything...',
     sortFav:'Favourites first',sortName:'A to Z',sortDate:'Most recent',sortCat:'By category',
     catAll:'All',catEmail:'Email',catBanco:'Bank',catJogo:'Game',catSocial:'Social',catTrabalho:'Work',catOutro:'Other',
@@ -295,26 +295,25 @@ const T={
     btnEdit:'Edit',btnDel:'Delete',btnArchive:'Archive',btnRestore:'Restore',btnGoSite:'Go to site',btnRead:'View',
     globalSearchResults:'Search results',globalSearchEmpty:'No results for',
     welcomeSteps:[
-      {icon:'⬡',title:'Aurora Vault',text:'Welcome to your <strong>personal digital vault</strong>.<br>Store passwords, documents, notes, bank cards and more.<br><br><strong>Encrypted, kept on your device, 100% yours.</strong>'},
-      {icon:'🔐',title:'Your Vault',text:'Store your <strong>usernames and passwords</strong> in the <strong>Vault</strong> tab.<br><br>Organise by category and add <strong>custom tags</strong> to find everything quickly.'},
-      {icon:'💳',title:'Cards & Notes',text:'Store your <strong>bank cards with PIN</strong> in the Cards tab.<br><br>Use <strong>Secure Notes</strong> for PINs, IBANs, documents or any encrypted text.'},
-      {icon:'💾',title:'Always save!',text:'After every change, click <strong>Save file</strong> in the top bar.<br><br>A <strong>ciphervault.vault</strong> file encrypted with <strong>AES-256-GCM</strong> will be created.<br><br><strong>Never lose your master password</strong> — there is no recovery.'},
+      {title:'Aurora Vault',text:'A vault of your own, for accounts, cards, documents and notes.'},
+      {icon:'🔑',title:'Just one password',text:'It is the only one you need to remember. <strong>Nobody can recover it for you</strong>: keep it on paper, at home.'},
+      {icon:'🔐',title:'It saves itself',text:'Everything stays encrypted on this device. In Settings you can connect Google Drive, to have the vault on your computer too.'},
     ],
-    wBtnStart:'Get started →',wBtnNext:'Next →',wBtnPrev:'← Back',wBtnSkip:'Skip',wBtnDone:'Got it!',
-    dragOverlay:'⬡ Drop to open vault',
+    wBtnStart:'Get started',wBtnNext:'Next',wBtnPrev:'Back',wBtnSkip:'Skip',wBtnDone:'Let’s go',
+    dragOverlay:'Drop to open the vault',
     pwHistory:'Password history',
     favAdd:'Add to favourites',favRemove:'Remove favourite',
     pwOld:'Old password (+6 months)',pwRecent:'✓ Recently updated',
     emptyState:'No accounts found',emptyArchive:'Archive is empty',
-    notesTitle:'Notes',notesEmpty:'Select or create a note',notesNew:'New Note',
+    notesTitle:'Notes',notesEmpty:'Select or create a note',notesNew:'New note',
     noteTitlePh:'Note title...',noteBodyPh:'Write here...',
     btnSaveNote:'Save note',btnDelNote:'Delete note',
     archiveTitle:'Archive',
-    settingsTitle:'Settings',sTheme:'Theme',sAccent:'Accent Colour',sTimeout:'Auto-lock (minutes of inactivity)',sDark:'Dark',sLight:'Light',sClose:'Close',
-    cpTitle:'Change Master Password',cpInfo:'A new <strong style="color:var(--accent-ink)">ciphervault.vault</strong> will be generated. Replace the old one on your drive!',
-    cpCur:'Current password',cpNew:'New password',cpConf:'Confirm new',cpSave:'Change & Save',
+    settingsTitle:'Settings',sTheme:'Theme',sAccent:'Accent colour',sTimeout:'Auto-lock (minutes of inactivity)',sDark:'Dark',sLight:'Light',sClose:'Close',
+    cpTitle:'Change the master password',cpInfo:'A new <strong style="color:var(--accent-ink)">ciphervault.vault</strong> will be generated. Replace the old one on your drive!',
+    cpCur:'Current password',cpNew:'New password',cpConf:'Confirm new',cpSave:'Change and save',
     cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 12 characters!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
-    pwgenTitle:'Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
+    pwgenTitle:'Generate a password',pwgenLen:'Length: ',pwgenResult:'Generated password',pwgenUse:'Use this password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
     importTitle:'Import accounts',importConfirm:'Import all',
     toastSaved:'Vault saved! ✓',toastLocked:'Locked due to inactivity.',toastPwChanged:'Password changed! ✓',
@@ -325,13 +324,13 @@ const T={
     lockErr:'Wrong password.',lockErrFile:'This file isn’t an Aurora Vault vault (.vault).',lockErrTooMany:'Wrong password.',
     
     lockMinChars:'Minimum 4 characters!',newMinChars:'The master password must have at least 12 characters (a short sentence of your own is easiest to remember).',mpwWeak:'That password is easy to guess (common word, repetition or keyboard sequence). Use a short sentence of your own, e.g. “blue-cat-eats-bread”.',lockFirstRequired:'Enter your password first!',
-    sbCats:'Categories',sbTags:'Tags',tagAll:'All Tags',
+    sbCats:'Categories',sbTags:'Tags',tagAll:'All tags',
     userCopied:'Username copied!',pwCopied:'Password copied!',
     pwaTitle:'Install Aurora Vault',pwaSub:'Install as an app!',pwaInstall:'Install',pwaDismiss:'Not now',
     toNever:'∞ Never',
     // CARDS
-    tabCards:'Cards',cardsTitle:'Bank Cards',cardsAdd:'Add card',
-    cardModalNew:'New Card',cardModalEdit:'Edit Card',
+    tabCards:'Cards',cardsTitle:'Bank cards',cardsAdd:'Add card',
+    cardModalNew:'New card',cardModalEdit:'Edit card',
     cardBank:'Bank / Issuer',cardBankPh:'e.g. Barclays, Visa...',
     cardHolder:'Name on card',cardHolderPh:'e.g. ANA SILVA',
     cardNumber:'Card number',cardNumberPh:'**** **** **** 1234',
@@ -759,7 +758,7 @@ function applyUnlockModeCore(autoBio){
   if(unlockMode!=='master')parts.push(opt('setUnlockMode','master','<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.500 2.500"/>',en?'Master password':'Palavra-passe mestra',en?'Always works, even without the others':'Funciona sempre, mesmo sem as outras'));
   parts.push(opt('lockOtherVault','','<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.500-2"/>',en?'Another vault':'Outro cofre',en?'Open or create a different one':'Abrir ou criar um diferente'));
   const eb=document.getElementById('l-enter-btn');if(eb)eb.style.display=unlockMode==='bio'?'none':'';
-  const et=document.getElementById('l-enter-txt');if(et)et.textContent=en?'Enter the Vault':'Entrar no Cofre';
+  const et=document.getElementById('l-enter-txt');if(et)et.textContent=en?'Enter the vault':'Entrar no cofre';
   const ml=document.getElementById('l-master-label');if(ml)ml.textContent=en?'Master password':'Palavra-passe mestra';
   links.innerHTML=`<button type="button" class="unlock-link lk-more" id="lk-more" data-act="lockMore" aria-expanded="false" aria-controls="lk-opts">${en?'Other ways to unlock':'Outras formas de entrar'}</button><div class="lk-opts" id="lk-opts" hidden>${parts.join('')}</div>`;
   links.style.display='flex';lockMoreOn=false;
@@ -821,7 +820,7 @@ function openPinSetup(renew){
   if(!masterPwRaw){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
   if(AV_FILE_ORIGIN){toast(en?'No PIN when the app runs from files (USB kit).':'Sem PIN quando a app corre a partir de ficheiros (kit da pen).');return;}
   _pinSetupProven=renew==='upgrade';   // logo a seguir a abrir com o PIN antigo de 4 dígitos
-  document.getElementById('pinsetup-title').textContent=en?'Quick PIN':'PIN Rápido';
+  document.getElementById('pinsetup-title').textContent=en?'Quick PIN':'PIN rápido';
   document.getElementById('pinsetup-intro').textContent=renew==='upgrade'
     ?(en?'For extra security the PIN now has 6 digits. Choose a new one — your current PIN keeps working until you do.':'Para mais segurança, o PIN passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
     :renew
@@ -901,7 +900,7 @@ function renderExportSettings(){
 async function renderSnapshotSettings(){
   const en=currentLang==='en';
   const t1=document.getElementById('s-snap-title');
-  if(t1)t1.textContent=en?'Backups':'Cópias de Segurança';
+  if(t1)t1.textContent=en?'Backups':'Cópias de segurança';
   const ot=document.getElementById('snap-open-txt');
   if(ot)ot.textContent=en?'View & restore snapshots':'Ver e restaurar cópias';
   const list=await getSnapshots();
@@ -1208,10 +1207,10 @@ async function render2faGate(){
   const locked=isProtected&&!totpUnlocked;
   lockedEl.style.display=locked?'block':'none';
   if(setupEl){
-    setupEl.style.display=(!isProtected&&!presentationMode)?'block':'none';
+    setupEl.style.display=(!isProtected&&!presentationMode&&totp.length)?'block':'none';
     // v13.11: «Agora não» encolhe o convite para uma linha por baixo dos códigos (antes ficava sempre por cima)
     const later=t2LaterOn()&&!!totp.length;setupEl.classList.toggle('t2-later',later);
-    if(grid&&setupEl.parentNode===grid.parentNode){if(later){if(grid.nextElementSibling!==setupEl)grid.after(setupEl);}else if(setupEl.nextElementSibling!==grid)grid.before(setupEl);}
+    if(grid&&setupEl.parentNode===grid.parentNode){if(grid.nextElementSibling!==setupEl)grid.after(setupEl);}
     const lb=document.getElementById('t2-later-btn');if(lb)lb.textContent=en?'Not now':'Agora não';
   }
   if(grid)grid.style.display=locked?'none':'grid';
@@ -1836,11 +1835,12 @@ function avLwTick(){
   const o=avLwGet(),left=Math.ceil(((o.until||0)-Date.now())/1000);
   const pw=document.getElementById('master-pw'),aw=document.getElementById('attempts-warn'),en=currentLang==='en';
   if(left>0){
-    lockedOut=true;if(pw)pw.disabled=true;
+    if(!lockedOut){lockedOut=true;if(typeof lockSwipeApply==='function')lockSwipeApply();}   // com a entrada em pausa, o ecrã não convida a entrar
+    if(pw)pw.disabled=true;
     if(aw)aw.textContent=(en?'Too many wrong attempts. Try again in ':'Demasiadas tentativas erradas. Tenta outra vez daqui a ')+avLwFmt(left)+'.';
     AV_LW.tm=setTimeout(avLwTick,1000);return;
   }
-  if(lockedOut){lockedOut=false;if(pw)pw.disabled=false;if(aw)aw.textContent=en?'You can try again.':'Já podes tentar outra vez.';}
+  if(lockedOut){lockedOut=false;if(typeof lockSwipeApply==='function')lockSwipeApply();if(pw)pw.disabled=false;if(aw)aw.textContent=en?'You can try again.':'Já podes tentar outra vez.';}
 }
 function avLwReset(){clearTimeout(AV_LW.tm);avLwSet(null);failedAttempts=0;lockedOut=false;}
 function handleFailedAttempt(){
@@ -2110,7 +2110,7 @@ function applySettingsLang(){
   s('s-csv-import-txt',en_s?'Import CSV':'Importar CSV');
   s('s-csv-export-txt',en_s?'Export CSV':'Exportar CSV');
   s('s-pdf-export-txt',en_s?'Export PDF':'Exportar PDF');
-  s('s-heranca-title',en_s?'Digital Legacy':'Herança Digital');
+  s('s-heranca-title',en_s?'Digital legacy':'Herança digital');
   const pgd=document.getElementById('pgm-desc');if(pgd)pgd.textContent=en_s?'Easy-to-remember words, separated with a number. Strong and memorable.':'Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.';
   s('pgm-random-lbl',en_s?'Random':'Aleatória');
   s('pgm-memorable-lbl',en_s?'Memorable':'Memorável');
@@ -2153,11 +2153,11 @@ function applySettingsLang(){
   setTxt('sc-cancel',en2?'Cancel':'Cancelar');
   setTxt('barcode-close',en2?'Close':'Fechar');
   setTxt('tb-privacy-txt',en2?'Privacy mode':'Modo de privacidade');
-  setTxt('tab-store-txt',en2?'Store Cards':'Cartões Loja');
+  setTxt('tab-store-txt',en2?'Store cards':'Cartões de loja');
   setTxt('store-tab-add-txt',en2?'Add card':'Adicionar cartão');
   const scOpts=document.getElementById('sub-cycle');
   if(scOpts&&scOpts.options.length===2){scOpts.options[0].textContent=en2?'Monthly':'Mensal';scOpts.options[1].textContent=en2?'Yearly':'Anual';}
-  setTxt('doc-drop-text',en2?'Click or drag the file here':'Clica ou arrasta o ficheiro aqui');
+  setTxt('doc-drop-text',avIsDesk()?(en2?'Click or drag the file here':'Clica ou arrasta o ficheiro para aqui'):en2?'Choose the file':'Escolher o ficheiro');
   setTxt('doc-save-btn',en2?'Save document':'Guardar documento');
   setTxt('doc-cancel-btn',en2?'Cancel':'Cancelar');
   const del2=document.getElementById('doc-expiry-lbl');
@@ -2168,7 +2168,7 @@ function applySettingsLang(){
   setTxt('pres-exit-btn',en2?'✕ Exit':'✕ Sair');
   const dfl=document.getElementById('doc-folder-lbl');if(dfl)dfl.textContent=en2?'Folder':'Pasta';
   setTxt('f-folder-lbl',en2?'Folder':'Pasta');
-  setTxt('f-wifi-lbl',en2?'This is a WiFi network (generates a shareable QR)':'É uma rede WiFi (gera QR para partilhar)');
+  setTxt('f-wifi-lbl',en2?'This is a Wi-Fi network (generates a shareable QR)':'É uma rede Wi-Fi (gera QR para partilhar)');
   setTxt('vault-newfolder-txt',en2?'New folder':'Nova pasta');
   // barra do Cofre: cada botão diz o que faz (no telemóvel eram só ícones)
   const ttl=(id,v)=>{const e=document.getElementById(id);if(e){e.title=v;e.setAttribute('aria-label',v);}};
@@ -2176,7 +2176,7 @@ function applySettingsLang(){
   try{selLabel();}catch(e){}
   setTxt('view-compact-txt',en2?'List':'Lista');setTxt('view-normal-txt',en2?'Squares':'Quadrados');
   {const vv=document.getElementById('vault-view');if(vv)vv.setAttribute('aria-label',en2?'How to show the accounts':'Como mostrar as contas');}
-  setTxt('tb-kit-txt',en2?'Digital Legacy':'Herança Digital');
+  setTxt('tb-kit-txt',en2?'Digital legacy':'Herança digital');
   const scb=document.getElementById('search-clear');if(scb)scb.title=en2?'Clear':'Limpar';
   setTxt('tb-backup-txt',en2?'Download backup':'Descarregar cópia');
   setTxt('tb-settings-txt',en2?'Settings':'Definições');
@@ -2217,7 +2217,7 @@ if(window.matchMedia&&matchMedia('(hover:hover)').matches){
     requestAnimationFrame(()=>{
       spotPending=false;
       const ev=spotEvt;if(!ev)return;
-      const card=ev.target.closest?.('.entry-card,.doc-card,.totp-card,.dash-card,.trash-card,.fav-quick,.lock-how-card');
+      const card=ev.target.closest?.('.entry-card,.doc-card,.totp-card,.dash-card,.fav-quick,.lock-how-card');
       if(!card)return;
       const r=card.getBoundingClientRect();
       card.style.setProperty('--mx',(ev.clientX-r.left)+'px');
@@ -2328,7 +2328,7 @@ const AV_LANG_ATTRS=[
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
   ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
-  ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
+  ['.topbar-logo','title','Início','Home'],['.topbar-logo','aria-label','Ir para o Início','Go to Home'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
   ['.pw-gen-btn[data-act="openPwGen"]','title','Gerador avançado','Advanced generator'],['#f-url-go','title','Abrir site','Open site'],
   ['#doc-title-input','placeholder','ex: CV 2026, Passaporte, Certidão...','e.g. CV 2026, Passport, Certificate...'],
@@ -2365,8 +2365,8 @@ function applyLangStatic(){
   }
   h('l-first-use','firstUseInfo');
   // New login flow labels
-  const openTitle=document.getElementById('l-open-title');if(openTitle)openTitle.textContent=currentLang==='en'?'Open Existing Vault':'Abrir Cofre Existente';
-  const fileHint=document.getElementById('l-file-hint');if(fileHint)fileHint.textContent=currentLang==='en'?'Click to select your .vault file':'Clica para selecionar o ficheiro .vault';
+  const openTitle=document.getElementById('l-open-title');if(openTitle)openTitle.textContent=currentLang==='en'?'Open a vault you already have':'Abrir um cofre que já tens';
+  const fileHint=document.getElementById('l-file-hint');if(fileHint)fileHint.textContent=currentLang==='en'?'Choose your .vault file':'Escolhe o teu ficheiro .vault';
   const fileHint2=document.getElementById('l-file-hint2');if(fileHint2)fileHint2.textContent=currentLang==='en'?'or drag here':'ou arrasta para aqui';
   const fileChosenLbl=document.getElementById('l-file-chosen-label');if(fileChosenLbl)fileChosenLbl.textContent=currentLang==='en'?'File loaded':'Ficheiro carregado';
   const masterLbl=document.getElementById('l-master-label');if(masterLbl)masterLbl.textContent=currentLang==='en'?'Master password':'Palavra-passe mestra';
@@ -2374,20 +2374,20 @@ function applyLangStatic(){
   const changeFile=document.getElementById('l-change-file-btn');if(changeFile)changeFile.textContent=currentLang==='en'?'Other file':'Outro ficheiro';
   const backBtn=document.getElementById('l-back-btn');if(backBtn)backBtn.textContent=currentLang==='en'?'← Back':'← Voltar';
   const backBtn2=document.getElementById('l-back-btn2');if(backBtn2)backBtn2.textContent=currentLang==='en'?'← Back':'← Voltar';
-  const newTitle=document.getElementById('l-new-title');if(newTitle)newTitle.textContent=currentLang==='en'?'Create New Vault':'Criar Novo Cofre';
+  const newTitle=document.getElementById('l-new-title');if(newTitle)newTitle.textContent=currentLang==='en'?'Create a new vault':'Criar um cofre novo';
   const nnl=document.getElementById('l-new-name-label');if(nnl)nnl.textContent=currentLang==='en'?'Your name':'O teu nome';
   const nnh=document.getElementById('l-new-name-hint');if(nnh)nnh.textContent=currentLang==='en'?'To greet you when you open the app. Stored only in your vault.':'Para te saudar quando abrires a app. Fica guardado só no teu cofre.';
   const nni=document.getElementById('new-name');if(nni)nni.placeholder=currentLang==='en'?"What's your name?":'Como te chamas?';
   const newPwLbl=document.getElementById('l-new-pw-label');if(newPwLbl)newPwLbl.textContent=currentLang==='en'?'Choose a password':'Escolhe uma palavra-passe';
   const confPwLbl=document.getElementById('l-conf-pw-label');if(confPwLbl)confPwLbl.textContent=currentLang==='en'?'Confirm password':'Confirma a palavra-passe';
-  const createBtn=document.getElementById('l-create-btn');if(createBtn)createBtn.textContent=currentLang==='en'?'✦ Create Vault':'✦ Criar Cofre';
+  const createBtn=document.getElementById('l-create-btn');if(createBtn)createBtn.textContent=currentLang==='en'?'✦ Create vault':'✦ Criar cofre';
   s('l-howto-title','howToTitle');
   s('tab-vault-txt','tabVault');s('tab-notes-txt','tabNotes');s('tab-archive-txt','tabArchive');
   {const gd=document.getElementById('grp-dash-txt');if(gd)gd.textContent=skDashLabel();}
   s('tb-new-txt','tbNew');s('tb-import-txt','tbImport');s('tb-save-txt','tbSave');s('tb-pdf-txt','tbPdf');
   const tbCsv=document.getElementById('tb-csv-txt');if(tbCsv)tbCsv.textContent=t('tbCsv');
   const tdocs=document.getElementById('tab-docs-txt');if(tdocs)tdocs.textContent=currentLang==='en'?'Documents':'Documentos';
-  const ttrash=document.getElementById('tab-trash-txt');if(ttrash)ttrash.textContent=currentLang==='en'?'Recycle Bin':'Reciclagem';
+  const ttrash=document.getElementById('tab-trash-txt');if(ttrash)ttrash.textContent=currentLang==='en'?'Recycle bin':'Reciclagem';
   s('tb-changepw-txt','tbChangePw');s('tb-lock-txt','tbLock');
   // Modal labels
   document.getElementById('f-name-lbl').textContent=t('fName');document.getElementById('f-name').placeholder=t('fNamePh');
@@ -2443,52 +2443,33 @@ function applyLangStatic(){
   avSealRefresh();
   // Security section
   const secTitle=document.getElementById('l-security-title');if(secTitle)secTitle.textContent=currentLang==='en'?'How does the security work?':'Como funciona a segurança?';
-  const secTexts=currentLang==='en'?[
-    ['Military Encryption','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to break without your password.'],
-    ['Local File','Passwords, documents, notes, cards and 2FA codes are stored in a single <strong>.vault</strong> file on your device. Everything yours, under your control, never leaves your device.'],
-    ['Zero Servers','Aurora Vault stores passwords, documents, notes, cards and 2FA codes in a single encrypted file on your device. No servers, no cloud. GitHub only hosts the app code — your data always stays with you.'],
-    ['Zero Knowledge','<strong>Nobody</strong> has access to your data — not the app creators, not GitHub, not any server. Only you, with your master password, can open the vault.'],
-    ['Works Offline','After the first load, the app works <strong>without internet</strong>. Access your passwords, documents, notes and 2FA codes anywhere, without a connection. Your data never needs to be online.'],
-    ['Your Key, Your Vault','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!'],
-  ]:[
-    ['Encriptação Militar','Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.'],
-    ['Ficheiro Local','Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo. Tudo teu, sob o teu controlo, nunca sai do dispositivo.'],
-    ['Zero Servidores','O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.'],
-    ['Zero Knowledge','<strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.'],
-    ['Funciona Offline','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.'],
-    ['A tua Chave, o teu Cofre','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!'],
-  ];
-  secTexts.forEach(([title,desc],i)=>{
-    const t2=document.getElementById(`sec-t${i+1}`);if(t2)t2.textContent=title;
-    const d=document.getElementById(`sec-d${i+1}`);if(d)d.innerHTML=desc;
-  });
   // === Traduções em falta (auditoria de i18n) ===
   const _L=currentLang==='en';
   [
-    ['sec-t1','Encriptação Militar','Military-grade Encryption',0],
-    ['sec-d1','Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to crack without your password.',1],
-    ['sec-t2','Ficheiro Local','Local File',0],
-    ['sec-d2','Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.','Passwords, documents, notes, cards and 2FA codes live in a single <strong>.vault</strong> file on your device — USB stick, computer or phone. All yours, under your control, never leaves the device.',1],
-    ['sec-t3','Zero Servidores','Zero Servers',0],
-    ['sec-d3','O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.','Aurora Vault is a <strong>local app</strong> for storing passwords, documents, notes, cards and 2FA codes. No servers, no online database. GitHub only hosts the code — your data always stays on your device.',1],
-    ['sec-t4','Zero Knowledge','Zero Knowledge',0],
-    ['sec-d4','<strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.','<strong>Nobody</strong> has access to your data — not the app creators, not GitHub, not any server. Only you, with your master password, can open the vault.',1],
-    ['sec-t5','Funciona Offline','Works Offline',0],
-    ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
-    ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
-    ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
+    ['sec-t1','Encriptação AES-256','AES-256 encryption',0],
+    ['sec-d1','Tudo o que guardas fica encriptado com <strong>AES-256-GCM</strong>, a mesma tecnologia que os bancos usam. Sem a tua palavra-passe, o ficheiro não serve para nada.','Everything you store is encrypted with <strong>AES-256-GCM</strong>, the same technology banks use. Without your password the file is useless.',1],
+    ['sec-t2','Fica contigo','It stays with you',0],
+    ['sec-d2','O cofre vive no teu dispositivo. Se ligares o <strong>Google Drive</strong>, segue para lá uma cópia já encriptada, que só tu abres.','The vault lives on your device. If you connect <strong>Google Drive</strong>, an already encrypted copy goes there, and only you can open it.',1],
+    ['sec-t3','Sem servidores','No servers',0],
+    ['sec-d3','A app não tem servidores nem contas de utilizador. Ninguém do nosso lado recebe os teus dados.','The app has no servers and no user accounts. Nobody on our side receives your data.',1],
+    ['sec-t4','Só tu abres','Only you can open it',0],
+    ['sec-d4','Nem quem fez a app consegue abrir o teu cofre. Só a tua <strong>palavra-passe mestra</strong> o faz.','Not even the people who made the app can open your vault. Only your <strong>master password</strong> can.',1],
+    ['sec-t5','Funciona sem internet','Works offline',0],
+    ['sec-d5','Depois da primeira abertura, usas o cofre em qualquer lugar, <strong>mesmo sem rede</strong>.','After the first open you can use the vault anywhere, <strong>even offline</strong>.',1],
+    ['sec-t6','Não há recuperação','There is no recovery',0],
+    ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> a ninguém. Se a perderes, ninguém a recupera: guarda-a num papel, em casa.','The master password is <strong>never sent</strong> to anyone. If you lose it nobody can recover it: keep it on paper, at home.',1],
     ['s-act-title','Atividade recente','Recent activity',0],
     ['doc-expiry-lbl','Validade','Expiry',0],
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
     ['pgm-words-lbl','Número de palavras:','Number of words:',0],
     ['pin-dur-lbl','O PIN expira','The PIN expires',0],
-    ['s-snap-title','Cópias de Segurança','Backups',0],
-    ['snap-title','Cópias de Segurança','Backups',0],
+    ['s-snap-title','Cópias de segurança','Backups',0],
+    ['snap-title','Cópias de segurança','Backups',0],
     ['snap-open-txt','Ver e restaurar cópias','View and restore backups',0],
     ['t2-setup-btn','Ativar proteção','Enable protection',0],
     ['t2-setup-sub','Fecha este separador com um PIN próprio e uma chave que a palavra-passe mestra não abre.','Lock this tab with its own PIN and a key the master password cannot open.',0],
-    ['totp-modal-title','Novo Código 2FA','New 2FA Code',0],
+    ['totp-modal-title','Novo código 2FA','New 2FA code',0],
     ['totp-shield-txt','Proteção','Protection',0],
     ['tbm-save','Guardar','Save',0],
     ['tbm-priv','Privado','Private',0],
@@ -2513,9 +2494,9 @@ function applyLangStatic(){
     ['tab-vehicle-txt','Veículos','Vehicles',0],
     ['tab-dates-txt','Datas','Dates',0],
     ['warranty-tab-title','Garantias','Warranties',0],
-    ['license-tab-title','Licenças de Software','Software Licenses',0],
+    ['license-tab-title','Licenças','Licences',0],
     ['vehicle-tab-title','Veículos','Vehicles',0],
-    ['dates-tab-title','Datas Importantes','Important Dates',0],
+    ['dates-tab-title','Datas importantes','Important dates',0],
     ['warranty-add-txt','Adicionar garantia','Add warranty',0],
     ['license-add-txt','Adicionar licença','Add license',0],
     ['vehicle-add-txt','Adicionar veículo','Add vehicle',0],
@@ -2708,6 +2689,7 @@ function openHealthCheck(){
         </div>
       </div>`).join('');
   }
+  document.getElementById('hc-score-ring').parentElement.style.display=r.total?'':'none';   // sem contas não há nota a dar: aparecia «0 · A melhorar»
   document.getElementById('hc-score-num').textContent=r.score;
   const scoreInk=r.score>=80?'var(--green)':r.score>=50?'var(--accent-ink)':'var(--red)';   // letras: a cor do anel é clara demais no modo claro
   document.getElementById('hc-score-num').style.color=scoreInk;
@@ -2910,7 +2892,7 @@ function renderCardsCore(){
   if(!filtered.length&&!vSubFolders.length){
     // filtro ligado e o cofre com contas: di-lo, em vez de parecer vazio
     const cf=currentCat==='all'?null:allEntryCats().find(c=>c.key===currentCat),only=!q&&activeAll.length?currentTag||(cf?cf.label:''):'';
-    grid.innerHTML=`<div class="empty-state"${only?' data-filter':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):only?(enV?'No accounts in':'Não há contas em')+' «'+esc(only)+'»':t('emptyState')}</p>${only?`<button type="button" class="btn btn-ghost" data-act="selectCat" data-arg="all">${enV?'Show all accounts':'Ver todas as contas'}</button>`:''}</div>`;
+    grid.innerHTML=`<div class="empty-state"${only?' data-filter':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):only?(enV?'No accounts in':'Não há contas em')+' «'+esc(only)+'»':!q&&!activeAll.length?(enV?'No accounts yet':'Ainda não tens contas'):t('emptyState')}</p>${only?`<button type="button" class="btn btn-ghost" data-act="selectCat" data-arg="all">${enV?'Show all accounts':'Ver todas as contas'}</button>`:''}</div>`;
     return;
   }
   let __lastL='';
@@ -3550,68 +3532,13 @@ function renderArchive(){
   const aNotes=notes.filter(n=>n.archived);
   const total=aVault.length+aDocs.length+aCards.length+aNotes.length;
   if(!total){grid.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg><p>${t('emptyArchive')}</p></div>`;return;}
-  const restoreSvg='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>';
-  const delSvg='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>';
-  let html='';
-  const section=(icon,label,count,cardsHtml)=>`
+  const section=(icon,label,k,n)=>n?`
     <div class="archive-section">
-      <div class="archive-section-head"><span>${avIco(icon)} ${label}</span><span class="archive-count">${count}</span></div>
-      <div class="archive-section-grid">${cardsHtml}</div>
-    </div>`;
-  // Contas / passwords
-  if(aVault.length){
-    const cards=aVault.map(e=>`
-      <div class="entry-card" style="opacity:.85" id="arc-${esc(e.id)}">
-        <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${avIco(vaultCatInfo(e.cat).icon)} ${esc(vaultCatInfo(e.cat).label)}</span></div>
-        <div class="card-name">${esc(e.name)}</div>
-        ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreEntry" data-arg="${esc(e.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteEntry" data-arg="${esc(e.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('🔐',en?'Accounts / passwords':'Contas / palavras-passe',aVault.length,cards);
-  }
-  // Documentos
-  if(aDocs.length){
-    const cards=aDocs.map(d=>`
-      <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${avSafeIcon(d.icon||'📄')} ${esc(d.title||'')}</div>
-        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(avDateTxt(d.expiry))}</span></div></div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('📁',en?'Documents':'Documentos',aDocs.length,cards);
-  }
-  // Cartões
-  if(aCards.length){
-    const cards=aCards.map(cd=>`
-      <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${esc(cd.name||cd.bank||'')}</div>
-        ${cd.expiry?`<div class="card-field"><span class="card-field-label">${en?'Valid thru':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(cd.expiry)}</span></div></div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreCard" data-arg="${esc(cd.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteCard" data-arg="${esc(cd.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('💳',en?'Bank cards':'Cartões bancários',aCards.length,cards);
-  }
-  // Notas
-  if(aNotes.length){
-    const cards=aNotes.map(n=>`
-      <div class="entry-card" style="opacity:.85">
-        <div class="card-name">${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
-        ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
-        <div class="card-actions">
-          <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-hold data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
-        </div>
-      </div>`).join('');
-    html+=section('📝',en?'Notes':'Notas',aNotes.length,cards);
-  }
-  grid.innerHTML=html;
+      <div class="archive-section-head"><span>${avIco(icon)} ${label}</span><span class="archive-count">${n}</span></div>
+      <div class="ln-g">${arcRows(k)}</div>
+    </div>`:'';
+  grid.innerHTML=section('🔐',en?'Accounts':'Contas','vault',aVault.length)+section('📁',en?'Documents':'Documentos','doc',aDocs.length)
+    +section('💳',en?'Bank cards':'Cartões bancários','card',aCards.length)+section('📝',en?'Notes':'Notas','note',aNotes.length);
 }
 function deleteNoteById(id){
   const en=currentLang==='en';
@@ -3990,7 +3917,7 @@ function renderExportList(){
     const ci=vaultCatInfo(e.cat);
     const on=exportSelection.has(e.id);
     return `<label class="export-row ${on?'on':''}">
-      <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
+      <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}">
       <span style="flex-shrink:0">${avIco(ci.icon)}</span>
       <span class="export-who"><span>${esc(e.name||'')}</span>${e.user?`<small>${esc(e.user)}</small>`:''}</span>
     </label>`;
@@ -4160,7 +4087,7 @@ function renderNotesList(){
     hideNoteEditor();return;
   }
   notes.filter(n=>!n.archived).forEach(note=>{
-    const div=document.createElement('div');
+    const div=document.createElement('button');div.type='button';
     div.className=`note-item${editingNoteId===note.id?' active':''}`;
     div.innerHTML=`<div class="note-item-title">${esc(note.title||'...')}</div><div class="note-item-preview">${esc((note.body||'').slice(0,40))}</div>`;
     div.dataset.k=note.id;div.onclick=()=>selectNote(note.id);
@@ -4168,13 +4095,13 @@ function renderNotesList(){
   });
 }
 function hideNoteEditor(){
-  document.getElementById('notes-empty').style.display='flex';
+  document.getElementById('notes-empty').style.display='flex';noteShown(false);
   document.getElementById('ne-title').style.display='none';
   document.getElementById('ne-body').style.display='none';
   document.getElementById('ne-actions').style.display='none';
 }
 function showNoteEditor(note){
-  document.getElementById('notes-empty').style.display='none';
+  document.getElementById('notes-empty').style.display='none';noteShown(true);
   const titleEl=document.getElementById('ne-title');
   const bodyEl=document.getElementById('ne-body');
   const actionsEl=document.getElementById('ne-actions');
@@ -4183,6 +4110,7 @@ function showNoteEditor(note){
   actionsEl.style.display='flex';
   const counter=document.getElementById('note-char-count');
   if(counter){counter.style.display='block';counter.textContent=`${(note.body||'').length} ${currentLang==='en'?'characters':'caracteres'}`;}
+  document.getElementById('ne-back-t').textContent=t('notesTitle');
   document.getElementById('ne-save-btn').textContent=t('btnSaveNote');
   document.getElementById('ne-del-btn').textContent=t('btnDelNote');
   const arcBtn=document.getElementById('ne-archive-btn');
@@ -4194,7 +4122,7 @@ function notePrune(keep){
   if(editingNoteId&&!notes.some(x=>x.id===editingNoteId))editingNoteId=null;
   return notes.length!==n;
 }
-avHook('tab','before',()=>{if(avCurTab==='notes'&&notePrune()){hideNoteEditor();markUnsaved();}});
+avHook('tab','before',()=>{if(avCurTab!=='notes')return;if(matchMedia('(max-width:768px)').matches){noteBack();return;}if(notePrune()){hideNoteEditor();markUnsaved();}});
 avHook('lock','before',()=>{notePrune();});
 function newNote(){
   notePrune();
@@ -4422,48 +4350,7 @@ function renderAssets(kind){
     if(!x&&!y)return (a.name||'').localeCompare(b.name||'');
     if(!x)return 1;if(!y)return -1;return x.date-y.date;
   });
-  box.innerHTML='<div class="asset-grid">'+sorted.map(a=>{
-    // o que já passou aparece sempre: um seguro expirado ficava escondido atrás da próxima inspeção
-    const passou=assetDates(a).filter(x=>calDaysUntil(x.date)<0).sort((x,y)=>x.date-y.date),prox=assetNextDate(a);
-    let badge='';
-    for(const nx of prox&&calDaysUntil(prox.date)>=0?[...passou,prox]:passou){
-      const n=calDaysUntil(nx.date);
-      const col=n<0?'var(--red)':n<=30?'var(--accent-ink)':'var(--text-muted)';
-      const txt=(nx.sub?esc(nx.sub)+' · ':'')+calWhenLabel(n);
-      badge+='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
-    }
-    let meta=[];
-    if(a.kind==='warranty'){if(a.store)meta.push(esc(a.store));if(a.price)meta.push(fmtMoney(parseFloat(a.price)||0));}
-    if(a.kind==='license'){if(a.email)meta.push(esc(a.email));}
-    if(a.kind==='vehicle'){if(a.plate)meta.push(esc(a.plate));}
-
-    let keyRow='';
-    if(a.kind==='license'&&a.key){
-      keyRow='<div class="asset-key"><span class="asset-key-val" id="ak-'+esc(a.id)+'">••••••••••••</span>'+
-        '<button class="asset-mini" data-act="toggleAssetKey" data-arg="'+esc(a.id)+'" id="akb-'+esc(a.id)+'">'+(en?'Show':'Ver')+'</button>'+
-        '<button class="asset-mini" data-act="copyAssetKey" data-arg="'+esc(a.id)+'">'+(en?'Copy':'Copiar')+'</button></div>';
-    }
-    return '<div class="asset-card" data-k="'+esc(a.id)+'">'+
-      '<div class="asset-head"><span class="asset-ic">'+avIco(ASSET_SCHEMA[kind].icon)+'</span>'+
-        '<span class="asset-name">'+esc(a.name||'')+'</span>'+
-        '<span class="asset-acts"><button class="asset-mini" data-act="openAssetModal" data-arg="'+esc(kind)+'" data-arg2="'+esc(a.id)+'">'+(en?'Edit':'Editar')+'</button>'+
-        '<button class="asset-mini danger" data-hold data-act="deleteAsset" data-arg="'+esc(a.id)+'">'+(en?'Delete':'Apagar')+'</button></span></div>'+
-      (meta.length?'<div class="asset-meta">'+meta.join(' · ')+'</div>':'')+
-      keyRow+badge+
-      (a.kind==='vehicle'?'<button class="asset-mini" style="margin-top:8px" data-act="openFuelModal" data-arg="'+esc(a.id)+'">'+(en?'Refuelling':'Abastecimentos')+((a.fuel&&a.fuel.length)?' ('+a.fuel.length+')':'')+'</button>':'')+
-      attachChips(a,'asset')+
-      (a.notes?'<div class="asset-notes">'+esc(a.notes)+'</div>':'')+
-    '</div>';
-  }).join('')+'</div>';
-}
-
-function toggleAssetKey(id){
-  const a=assets.find(x=>x.id===id);if(!a)return;
-  const el=document.getElementById('ak-'+id),btn=document.getElementById('akb-'+id);
-  const en=currentLang==='en';
-  if(!el)return;
-  if(el.dataset.shown==='1'){el.textContent='••••••••••••';el.dataset.shown='0';if(btn)btn.textContent=en?'Show':'Ver';}
-  else{el.textContent=a.key||'';el.dataset.shown='1';if(btn)btn.textContent=en?'Hide':'Ocultar';}
+  box.innerHTML='<div class="ln-g">'+sorted.map(assetRow).join('')+'</div>';
 }
 function copyAssetKey(id){
   const a=assets.find(x=>x.id===id);if(!a||!a.key)return;
@@ -4476,13 +4363,13 @@ function openAssetModal(kind,id){
   const sch=ASSET_SCHEMA[kind];
   const a=id?assets.find(x=>x.id===id):null;
   attReset('asset');assetAttachments=a?normalizeAttachments(a):[];
-  document.getElementById('asset-modal-title').textContent=(id?(en?'Edit ':'Editar '):(en?'New ':'Nova '))+sch.title[en?1:0];
+  document.getElementById('asset-modal-title').textContent=(id?(en?'Edit ':'Editar '):en?'New ':kind==='vehicle'?'Novo ':'Nova ')+AUR_ASSET_MAP[kind][en?1:0];
   const box=document.getElementById('asset-fields');
   box.innerHTML=sch.fields.map(f=>{
     const v=a?(a[f.k]||''):'';
     const lbl=f.l[en?1:0]+(f.req?' *':'');
     if(f.t==='check'){
-      return '<div class="form-group"><label style="display:flex;align-items:center;gap:9px;cursor:pointer"><input type="checkbox" id="as-'+f.k+'"'+(a&&a[f.k]?' checked':'')+' style="width:auto;margin:0"> <span>'+lbl+'</span></label></div>';
+      return '<div class="form-group"><label style="display:flex;align-items:center;gap:9px;cursor:pointer"><input class="av-tg" type="checkbox" id="as-'+f.k+'"'+(a&&a[f.k]?' checked':'')+'> <span>'+lbl+'</span></label></div>';
     }
     if(f.t==='textarea'){
       return '<div class="form-group"><label>'+lbl+'</label><textarea id="as-'+f.k+'" rows="2">'+esc(v)+'</textarea></div>';
@@ -5183,7 +5070,7 @@ function syncModal(title,html,extra){
   let ov=document.getElementById('sync-modal');
   if(!ov){ov=document.createElement('div');ov.id='sync-modal';ov.className='modal-overlay';ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');});document.body.appendChild(ov);}
   const en=currentLang==='en';
-  ov.innerHTML='<div class="modal" style="max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-family:var(--f-display);font-size:1.15rem;color:var(--text)">'+title+'</div><button class="btn btn-ghost" style="padding:6px 12px" data-act="closeSyncModal">'+(en?'Close':'Fechar')+'</button></div><div style="font-size:0.748rem;color:var(--text-muted);line-height:1.7">'+html+'</div>'+(extra||'')+'</div>';
+  ov.innerHTML='<div class="modal" style="max-width:520px"><div class="f-head ln-head"><div class="modal-title">'+title+'</div><button type="button" class="f-x" data-act="closeSyncModal" aria-label="'+(en?'Close':'Fechar')+'">✕</button></div><div style="font-size:.86rem;color:var(--text-muted);line-height:1.6">'+html+'</div>'+(extra||'')+'</div>';
   const wb=document.createElement('div');wb.id='sync-wait';ov.firstElementChild.appendChild(wb);
   ov.classList.add('open');
   return ov;
@@ -5287,7 +5174,7 @@ async function syncRestoreFrom(id,label){
     avSameSession(k0);w.noCancel();
     let data;
     try{data=await syncDecrypt(txt,masterPwRaw);}
-    catch(e){const pw=prompt(en?'This copy uses a different master password. Enter the password used at that time:':'Esta cópia usa outra palavra-passe mestra. Escreve a palavra-passe usada nessa altura:');if(!pw){w.end();return;}data=await syncDecrypt(txt,pw);}
+    catch(e){const pw=await avAskText(en?'This copy uses another password':'Esta cópia usa outra palavra-passe',{type:'password',ok:en?'Open':'Abrir',text:en?'Write the master password you had at that time.':'Escreve a palavra-passe mestra que usavas nessa altura.'});if(!pw){w.end();return;}avSameSession(k0);data=await syncDecrypt(txt,pw);}
     avSameSession(k0);
     try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
     const keep={w:totpRecWrap,e:totpEnc,t:totp,k:totpKey,u:totpUnlocked,s:totpSig};
@@ -5326,7 +5213,7 @@ async function driveSyncNow(){
 
 // ── indicador na barra de topo ──
 function renderDriveChip(state){
-  if(state){DRV.state=state;if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
+  if(state){DRV.state=state;if(state==='ok')DRV.okAt=Date.now();if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
   avRenderSaveState();
   const el=document.getElementById('drive-chip');if(!el)return;
   const sb=document.getElementById('drive-sync-btn');if(sb)sb.style.display=driveOn()?'inline-flex':'none';
@@ -5355,7 +5242,8 @@ function renderDriveSettingsCore(){
   if(!cid)s=en?'Not connected yet':'Ainda por ligar';
   else if(!fid)s=en?'Almost: send the vault to Drive':'Falta enviar o cofre para o Drive';
   else if(driveOn()&&DRV.wait&&!driveBusy&&DRV.err)s=DRV.err.message==='sem-token'?(en?'Google needs you to sign in again. Tap “Sync now”.':'A Google precisa que entres outra vez. Toca em «Sincronizar agora».'):(en?'The last send didn’t get there. Tap “Sync now”.':'O último envio não chegou ao Drive. Toca em «Sincronizar agora».');
-  else if(driveOn())s=dCfg('mtime')?(en?'Last sync: ':'Última sincronização: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
+  else if(driveOn()&&!DRV.wait&&DRV.okAt)s=(en?'Up to date · checked at ':'Em dia · confirmado às ')+new Date(DRV.okAt).toLocaleTimeString(en?'en-GB':'pt-PT',{hour:'2-digit',minute:'2-digit'});
+  else if(driveOn())s=dCfg('mtime')?(en?'Last change sent: ':'Última alteração enviada: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
   else s=en?'Paused. Changes stay on this device.':'Em pausa. As alterações ficam neste dispositivo.';
   box.textContent=s;
   const b=document.getElementById('drive-toggle-btn');
@@ -5636,8 +5524,8 @@ async function saveFileRun(opts){
   markSavedAt(seq);
   if(FSA_OK&&vaultFileHandle){
     await avAlert(currentLang==='en'
-      ?'Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
-      :'Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
+      ?'Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open the vault" to pick it again.'
+      :'Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir o cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));
 }
 window.addEventListener('beforeunload',e=>{if((hasUnsaved||_avUpN)&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});
@@ -5841,8 +5729,8 @@ async function exportPDF(){
 <div class="page">
   <div class="header">
     <div class="header-left">
-      <h1>⬡ AURORA VAULT</h1>
-      <p>${currentLang==='en'?'Encrypted Credential Export':'Exportação de Credenciais Encriptadas'}</p>
+      <h1>Aurora Vault</h1>
+      <p>${currentLang==='en'?'Your vault, on paper':'O teu cofre, em papel'}</p>
     </div>
     <div class="header-right">
       <strong>${esc(userName)}</strong>
@@ -5900,9 +5788,8 @@ function getFileIcon(name){
 function docFileBytes(f){if(!f)return NaN;const n=+f.size;if(Number.isFinite(n)&&n>=0)return n;const d=String(f.data||''),i=d.indexOf(',');return i<0?NaN:Math.round((d.length-i-1)*3/4);}
 function formatFileSize(bytes){
   bytes=+bytes;if(!Number.isFinite(bytes)||bytes<0)return '';
-  if(bytes<1024)return bytes+'B';
-  if(bytes<1024*1024)return (bytes/1024).toFixed(1)+'KB';
-  return (bytes/(1024*1024)).toFixed(1)+'MB';
+  const u=bytes<1024?0:bytes<1048576?1:2;
+  return (bytes/1024**u).toLocaleString(currentLang==='en'?'en-GB':'pt-PT',{minimumFractionDigits:u&&1,maximumFractionDigits:u&&1})+' '+['B','KB','MB'][u];
 }
 function populateDocCatSelect(){
   const sel=document.getElementById('doc-cat');if(!sel)return;
@@ -5923,8 +5810,8 @@ function openDocModalCore(id=null){
   attReset('doc');editingDocId=id;pendingDocFile=null;
   const isEdit=!!id;
   document.getElementById('doc-modal-title').textContent=isEdit?
-    (currentLang==='en'?'Edit Document':'Editar Documento'):
-    (currentLang==='en'?'New Document':'Novo Documento');
+    (currentLang==='en'?'Edit document':'Editar documento'):
+    (currentLang==='en'?'New document':'Novo documento');
   if(isEdit){
     const d=documents.find(d=>d.id===id);
     document.getElementById('doc-title-input').value=d.title||'';
@@ -6260,7 +6147,7 @@ function renderStoreCardsCore(){
   const box=document.getElementById('store-content');
   if(!box)return;
   // Cabeçalho da aba
-  const tt=document.getElementById('store-tab-title');if(tt)tt.textContent=en?'Store Cards':'Cartões de Loja';
+  const tt=document.getElementById('store-tab-title');if(tt)tt.textContent=en?'Store cards':'Cartões de loja';
   const ta=document.getElementById('store-tab-add-txt');if(ta)ta.textContent=en?'Add card':'Adicionar cartão';
   const ti=document.getElementById('store-tab-intro');if(ti)ti.textContent=en?'Your loyalty cards — show the barcode at checkout without carrying the plastic.':'Os teus cartões de fidelização — mostra o código de barras na caixa sem andar com o plástico.';
   let html='';
@@ -6360,7 +6247,7 @@ function renderGreetingCore(){
   const name=(vaultName||'').trim();
   const greet=name?`${period}, ${esc(name)}`:period;
   const active=vault.filter(e=>!e.archived).length;
-  const itemsTxt=en?`${active} ${active===1?'account':'accounts'} protected`:`${active} ${active===1?'conta protegida':'contas protegidas'}`;
+  const itemsTxt=!active?(en?'Your vault is ready':'O teu cofre está pronto'):en?`${active} ${active===1?'account':'accounts'} protected`:`${active} ${active===1?'conta protegida':'contas protegidas'}`;
   const now=new Date();
   const dateStr=now.toLocaleDateString(en?'en-GB':'pt-PT',{weekday:'long',day:'numeric',month:'long'});
   const spark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
@@ -6399,7 +6286,7 @@ function subMonthly(s){
   return s.cycle==='yearly'?v/12:v;
 }
 function fmtMoney(v){
-  return '€'+(Math.round(v*100)/100).toFixed(2).replace('.',',');
+  const n=(Math.round(v*100)/100).toFixed(2);return currentLang==='en'?'€'+n:n.replace('.',',')+'\u00a0€';
 }
 function subNextCharge(s){
   // Calcula a próxima data de cobrança a partir do dia (mensal) ou data (anual)
@@ -6442,24 +6329,10 @@ function renderSubs(){
   const withNext=subscriptions.map(s=>({s,next:subNextCharge(s)})).sort((a,b)=>{
     if(!a.next)return 1;if(!b.next)return -1;return a.next-b.next;
   });
-  html+=`<div class="subs-list">`+withNext.map(({s,next})=>{
-    const m=subMonthly(s);
-    const nextTxt=next?next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short'}):'—';
-    const cycleTxt=s.cycle==='yearly'?(en?'yearly':'anual'):(en?'monthly':'mensal');
-    const daysLeft=next?calDaysUntil(next):null;
-    const soon=daysLeft!==null&&daysLeft<=7;
-    return `<div class="sub-row" data-k="${esc(s.id)}">
-      <div class="sub-color" style="background:${avSafeColor(s.color,'var(--accent)')}"></div>
-      <div style="flex:1;min-width:0">
-        <div class="sub-name">${esc(s.name||'')}</div>
-        <div class="sub-meta">${fmtMoney(parseFloat(s.amount)||0)} · ${cycleTxt} · <span class="${soon?'sub-soon':''}">${en?'next':'próx.'} ${nextTxt}</span></div>
-      </div>
-      <div class="sub-monthly">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></div>
-      <div class="sub-actions">
-        <button class="card-btn" data-act="editSub" data-arg="${esc(s.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-        <button class="card-btn danger" data-hold data-act="deleteSub" data-arg="${esc(s.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-      </div>
-    </div>`;
+  html+=`<div class="ln-g">`+withNext.map(({s,next})=>{
+    const n=next?calDaysUntil(next):null,soon=n!==null&&n<=7;
+    return lnRow({id:s.id,act:'subOpen',icon:`<span style="display:contents;color:${avSafeColor(s.color,'var(--accent)')}">${avIco('🔁')}</span>`,t:s.name,cls:'sub-row',
+      s:fmtMoney(parseFloat(s.amount)||0)+(s.cycle==='yearly'?(en?' a year':' por ano'):(en?' a month':' por mês'))+(next&&!soon?' · '+next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'numeric',month:'long'}):''),tag:soon?lnWhen(n):''});
   }).join('')+`</div>`;
   box.innerHTML=html;
   [totalM,totalY].forEach((v,k)=>{const e=document.querySelectorAll('#subsscreen-overlay .subs-total-num')[k];if(e)fxNum(e,'sub'+k,fmtMoney(v));});
@@ -6558,51 +6431,22 @@ function renderInfo(){
   if(intro)intro.textContent=en
     ?'Everyday details for you and your family, one tap away. Group them by person — each with their own tax ID, ID card, IBAN… Stored encrypted, like everything else.'
     :'Os dados do dia-a-dia teus e da família, a um toque. Organizados por pessoa — cada uma com o seu NIF, cartão de cidadão, IBAN… Guardado encriptado, como tudo o resto.';
-  document.getElementById('info-title').textContent=en?'Personal Info':'Informação Pessoal';
+  document.getElementById('info-title').textContent=en?'Personal details':'Dados pessoais';
   document.getElementById('info-add-txt').textContent=en?'New person':'Nova pessoa';
   const grid=document.getElementById('info-grid');
   if(!personalInfo.length){
     grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="40" height="40"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <p>${en?'No one added yet. Tap "New person" to create a profile (you, your family…) and store their details.':'Ninguém ainda. Toca em "Nova pessoa" para criar um perfil (tu, a família…) e guardar os dados.'}</p>
+      <p>${en?'No details stored yet. Start with a person: you or someone in the family.':'Ainda não tens dados guardados. Começa por uma pessoa: tu ou alguém da família.'}</p>
     </div>`;
     return;
   }
-  grid.innerHTML=personalInfo.map(person=>{
-    const fields=(person.fields||[]).map(f=>{
-      const val=esc(f.value||'');
-      const masked=f.sensitive?`<span class="info-val masked" id="infoval-${esc(f.id)}" data-real="${val}">••••••••</span>`:`<span class="info-val" id="infoval-${esc(f.id)}">${val}</span>`;
-      return `<div class="info-field">
-        <div class="info-field-head">
-          <span class="info-label">${esc(f.label||'')}</span>
-          <div class="info-field-actions">
-            ${f.sensitive?`<button class="card-btn" data-act="toggleInfoMask" data-arg="${esc(f.id)}" title="${en?'Show/Hide':'Mostrar/Ocultar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>`:''}
-            <button class="card-btn" data-act="copyInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Copy':'Copiar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <button class="card-btn" data-act="editInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-            <button class="card-btn danger" data-hold data-act="deleteInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-          </div>
-        </div>
-        ${masked}
-      </div>`;
-    }).join('');
-    return `<div class="info-person" data-k="${esc(person.id)}">
-      <div class="info-person-head">
-        <div class="info-person-name">${esc(person.name||'')}</div>
-        <div class="info-person-actions">
-          <button class="card-btn" data-act="renamePerson" data-arg="${esc(person.id)}" title="${en?'Rename':'Renomear'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="card-btn danger" data-hold data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-        </div>
-      </div>
-      <div class="info-fields">${fields||`<div style="font-size:0.736rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>
-      <button class="info-add-field" data-act="openInfoModal" data-arg="${esc(person.id)}">＋ ${en?'Add detail':'Adicionar dado'}</button>
-    </div>`;
-  }).join('');
-}
-function toggleInfoMask(id){
-  const el=document.getElementById('infoval-'+id);
-  if(!el)return;
-  if(el.classList.contains('masked')){el.textContent=el.dataset.real;el.classList.remove('masked');}
-  else{el.textContent='••••••••';el.classList.add('masked');}
+  grid.innerHTML=personalInfo.map(p=>`<div class="info-person" data-k="${esc(p.id)}">
+      <div class="info-person-head"><div class="info-person-name">${esc(p.name||'')}</div>
+        <button type="button" class="avn-ib" data-act="personOpen" data-arg="${esc(p.id)}" aria-label="${en?'Options for ':'Opções de '}${esc(p.name||'')}">${LN_DOTS}</button></div>
+      ${(p.fields||[]).length?'<div class="hm-l">'+p.fields.map(f=>`<div class="hm-rw info-field"><button type="button" class="hm-r" data-act="infoOpen" data-arg="${esc(p.id)}" data-arg2="${esc(f.id)}"><span><small>${esc(f.label||'')}</small><b class="info-val">${f.sensitive?'••••••••':esc(f.value||'')}</b></span></button><button type="button" class="avn-ib" data-act="copyInfoField" data-arg="${esc(p.id)}" data-arg2="${esc(f.id)}" aria-label="${en?'Copy ':'Copiar '}${esc(f.label||'')}">${LN_COPY}</button></div>`).join('')+'</div>':''}
+      <button class="info-add-field" data-act="openInfoModal" data-arg="${esc(p.id)}">＋ ${en?'Add a detail':'Adicionar um dado'}</button>
+    </div>`).join('');
 }
 function copyInfoField(personId,fieldId){
   const p=personalInfo.find(x=>x.id===personId);if(!p)return;
@@ -6610,19 +6454,19 @@ function copyInfoField(personId,fieldId){
   copyText(f.value,currentLang==='en'?'Copied!':'Copiado!');
 }
 // ── Pessoas ──
-function addPerson(){
+async function addPerson(){
   const en=currentLang==='en';
-  const name=prompt(en?'Person\'s name (e.g. Carlos, Aurora):':'Nome da pessoa (ex: Carlos, Aurora):');
+  const name=await avAskText(en?'New person':'Nova pessoa',{ph:en?'Name':'Nome'});
   if(name===null)return;
   const nm=name.trim();if(!nm)return;
   personalInfo.push({id:Date.now().toString(36),name:nm,fields:[]});
   logActivity('add',nm,'🆔');
   renderInfo();markUnsaved();
 }
-function renamePerson(id){
+async function renamePerson(id){
   const en=currentLang==='en';
   const p=personalInfo.find(x=>x.id===id);if(!p)return;
-  const name=prompt(en?'New name:':'Novo nome:',p.name||'');
+  const name=await avAskText(en?'Change the name':'Mudar o nome',{value:p.name});
   if(name===null)return;
   const nm=name.trim();if(!nm)return;
   p.name=nm;renderInfo();markUnsaved();
@@ -6750,8 +6594,8 @@ function openTotpModal(id=null){
   editingTotpId=id;
   const isEdit=!!id;
   document.getElementById('totp-modal-title').textContent=isEdit
-    ?(currentLang==='en'?'Edit 2FA Code':'Editar Código 2FA')
-    :(currentLang==='en'?'New 2FA Code':'Novo Código 2FA');
+    ?(currentLang==='en'?'Edit 2FA code':'Editar código 2FA')
+    :(currentLang==='en'?'New 2FA code':'Novo código 2FA');
   document.getElementById('tf-name-lbl').textContent=currentLang==='en'?'Service':'Serviço';
   document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   document.getElementById('tf-secret-lbl').textContent=currentLang==='en'?'Secret':'Segredo';
@@ -6843,10 +6687,6 @@ function copyTotpCode(id){
   const code=el?.dataset.code;
   if(code)copyText(code,currentLang==='en'?'Code copied! ✓':'Código copiado! ✓');
 }
-function toggleTotpRecovery(id){
-  const el=document.getElementById('totp-rec-'+id);
-  if(el)el.style.display=el.style.display==='none'?'block':'none';
-}
 function renderTotp(){return avHooked('renderTotp',renderTotpCore,this,arguments);}   // v13.15: extensível por avHook('renderTotp',…)
 function renderTotpCore(){
   const grid=document.getElementById('totp-grid');if(!grid)return;
@@ -6857,7 +6697,7 @@ function renderTotpCore(){
   if(addBtn)addBtn.textContent=currentLang==='en'?'+ Add 2FA':'+ Adicionar 2FA';
   const info=document.getElementById('totp-info');
   if(info)info.textContent=totp.length
-    ?(currentLang==='en'?'Codes refresh every 30 seconds. Tap a code to copy it.':'Os códigos renovam a cada 30 segundos. Toca num código para copiar.')
+    ?(currentLang==='en'?'Tap a code to copy it.':'Toca num código para o copiar.')
     :'';
   if(!totp.length){
     if(totpRecWrap&&!totpUnlocked){grid.innerHTML='';return;}
@@ -6869,9 +6709,8 @@ function renderTotpCore(){
   }
   grid.innerHTML=totp.map(t2=>`
     <div class="totp-card" data-k="${esc(t2.id)}">
-      <div class="totp-name">${esc(t2.name)}</div>
-      ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
-      ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
+      <div class="totp-top"><div><div class="totp-name">${esc(t2.name)}</div>${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}</div>
+        <button type="button" class="avn-ib" data-act="totpOpen" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Options for ':'Opções de '}${esc(t2.name)}">${LN_DOTS}</button></div>
       <div class="totp-code-row">
         <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" role="button" tabindex="0" data-act="copyTotpCode" data-enter="copyTotpCode" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Copy the code for ':'Copiar o código de '}${esc(t2.name)}" title="${currentLang==='en'?'Copy code':'Copiar código'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
@@ -6879,20 +6718,6 @@ function renderTotpCore(){
           <circle class="totp-ring-fg" id="totp-ring-${esc(t2.id)}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
         </svg>
         <span class="totp-secs" id="totp-secs-${esc(t2.id)}">--</span>
-      </div>
-      <div class="card-actions" style="margin-top:10px">
-        <button class="card-btn" data-act="copyTotpCode" data-arg="${esc(t2.id)}">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          ${currentLang==='en'?'Copy':'Copiar'}
-        </button>
-        <button class="card-btn" data-act="openTotpModal" data-arg="${esc(t2.id)}">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          ${t('btnEdit')}
-        </button>
-        <button class="card-btn danger" data-hold data-act="deleteTotp" data-arg="${esc(t2.id)}">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-          ${t('btnDel')}
-        </button>
       </div>
     </div>`).join('');
   totpCounters={};
@@ -7220,7 +7045,7 @@ async function getSnapshots(){
 async function clearSnapshots(){try{await idbDel('cv_snapshots');}catch(e){}}
 async function openSnapshotModal(){
   const en=currentLang==='en';
-  document.getElementById('snap-title').textContent=en?'Backups':'Cópias de Segurança';
+  document.getElementById('snap-title').textContent=en?'Backups':'Cópias de segurança';
   document.getElementById('snap-intro').textContent=en
     ?`The app keeps the last ${SNAP_KEEP} snapshots automatically, each time you save — encrypted, on this device only. If something goes wrong, roll back to any of them.`
     :`A app guarda automaticamente as últimas ${SNAP_KEEP} cópias, sempre que gravas — encriptadas, só neste dispositivo. Se algo correr mal, volta a qualquer uma delas.`;
@@ -7451,7 +7276,7 @@ function renderVaultInfo(){
     [en?'Bank cards':'Cartões',na(bankCards)],
     [en?'Documents':'Documentos',na(documents)],
     [en?'Folders':'Pastas',String(docFolders.length+vaultFolders.length)],
-    ['WiFi',String(wifiNets.length)],
+    ['Wi-Fi',String(wifiNets.length)],
     ['2FA',String(totp.length)],
     [en?'Recycle bin':'Reciclagem',String(trash.length)],
     [en?'Vault size (est.)':'Tamanho (aprox.)','~'+formatFileSize(fileEst)],
@@ -7718,7 +7543,7 @@ async function openQrScanner(mode='totp'){
   const en=currentLang==='en';
   document.getElementById('qrscan-title').textContent=qrScanMode==='share'
     ?(en?'Import via QR':'Importar por QR')
-    :(en?'Scan QR Code':'Ler QR Code');
+    :(en?'Scan QR Code':'Ler um QR');
   document.getElementById('qrscan-file-btn').textContent=en?'Read from an image':'Ler de uma imagem';
   document.getElementById('qrscan-cancel-btn').textContent=en?'Cancel':'Cancelar';
   const status=document.getElementById('qrscan-status');
@@ -7847,7 +7672,7 @@ function renderTrash(){
   const grid=document.getElementById('trash-grid');if(!grid)return;
   cleanOldTrash();
   const title=document.getElementById('trash-title');
-  if(title)title.textContent=currentLang==='en'?'Recycle Bin':'Reciclagem';
+  if(title)title.textContent=currentLang==='en'?'Recycle bin':'Reciclagem';
   const emptyBtn=document.getElementById('trash-empty-btn');
   if(emptyBtn){
     emptyBtn.style.display=trash.length?'block':'none';
@@ -7864,31 +7689,7 @@ function renderTrash(){
     </div>`;
     return;
   }
-  grid.innerHTML=trash.map((it,idx)=>{
-    const meta=TRASH_TYPE_META[it.type]||{icon:'📄',label:{pt:'Item',en:'Item'}};
-    const daysLeft=TRASH_DAYS-Math.floor((Date.now()-it.deletedAt)/86400000);
-    const urgent=daysLeft<=5;
-    return `<div class="trash-card">
-      <div class="trash-card-top">
-        <div class="trash-type-icon">${avIco(meta.icon)}</div>
-        <div style="flex:1;min-width:0">
-          <div class="trash-card-name">${esc(trashItemName(it))}</div>
-          <div class="trash-card-type">${meta.label[currentLang]||meta.label.pt} · ${timeAgo(it.deletedAt)}</div>
-        </div>
-        <span class="trash-days-badge${urgent?' urgent':''}">${daysLeft}d</span>
-      </div>
-      <div class="card-actions" style="margin-top:0">
-        <button class="card-btn" data-act="restoreTrashItem" data-args='[${idx}]'>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          ${currentLang==='en'?'Restore':'Restaurar'}
-        </button>
-        <button class="card-btn danger" data-act="deleteTrashForever" data-args='[${idx}]'>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-          ${currentLang==='en'?'Delete forever':'Apagar já'}
-        </button>
-      </div>
-    </div>`;
-  }).join('');
+  grid.innerHTML=trash.map(trashRow).join('');
 }
 function restoreTrashItem(idx){
   const it=trash[idx];if(!it)return false;
@@ -7998,8 +7799,8 @@ function openFolderModal(id=null,scope='doc'){
   const en=currentLang==='en';
   const isEdit=!!id;
   document.getElementById('folder-modal-title').textContent=isEdit
-    ?(en?'Rename Folder':'Renomear Pasta')
-    :(en?'New Folder':'Nova Pasta');
+    ?(en?'Rename folder':'Mudar o nome da pasta')
+    :(en?'New folder':'Nova pasta');
   document.getElementById('folder-save-btn').textContent=isEdit?(en?'Save':'Guardar'):(en?'Create':'Criar');
   document.getElementById('folder-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('folder-name').placeholder=en?'Folder name':'Nome da pasta';
@@ -8167,7 +7968,7 @@ function renderLegacyLang(){
 function openLegacyModal(){
   const en=currentLang==='en';
   if(!masterKey&&!presentationMode){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
-  document.getElementById('legacy-title').textContent=en?'Digital Legacy':'Herança Digital';
+  document.getElementById('legacy-title').textContent=en?'Digital legacy':'Herança digital';
   document.getElementById('legacy-intro').textContent=en
     ?'A sheet to print and keep for the people you trust. It explains how to reach everything in your vault — without containing the master password itself.'
     :'Uma folha para imprimires e guardares para quem confias. Explica como chegar a tudo o que está no cofre — sem conter a palavra-passe mestra.';
@@ -8224,7 +8025,7 @@ function generateLegacyDoc(){
     [bankCards.length,den?'bank cards':'cartões bancários'],
     [totp.length,den?'verification codes (2FA)':'códigos de verificação (2FA)'],
     [notes.length,den?'secure notes':'notas seguras'],
-    [wifiNets.length,den?'WiFi networks':'redes WiFi'],
+    [wifiNets.length,den?'Wi-Fi networks':'redes Wi-Fi'],
   ].filter(x=>x[0]>0);
   const line=n=>`<div class="wl"></div>`.repeat(n);
   const L=den?{
@@ -8240,7 +8041,7 @@ function generateLegacyDoc(){
     s4:'4. How to open it',
     p4:'On any computer or phone with a web browser:',
     st1:'Open this address (or scan the code with the phone camera):',
-    st2:'Tap <b>“Open Vault”</b>.',
+    st2:'Tap <b>“Open the vault”</b>.',
     st3:'Choose the <b>.vault</b> file.',
     st4:'Type the master password and confirm.',
     note:'No internet is needed after the page has loaded once, and nothing is ever uploaded anywhere. If this address no longer works, look for a USB stick labelled «Aurora Vault»: on a computer, open the file <b>ABRIR-AQUI.html</b> inside it.',
@@ -8283,7 +8084,7 @@ function generateLegacyDoc(){
     s4:'4. Como abrir',
     p4:'Em qualquer computador ou telemóvel com browser:',
     st1:'Abrir este endereço (ou apontar a câmara do telemóvel ao código):',
-    st2:'Clicar em <b>“Abrir Cofre”</b>.',
+    st2:'Clicar em <b>“Abrir o cofre”</b>.',
     st3:'Escolher o ficheiro <b>.vault</b>.',
     st4:'Escrever a palavra-passe mestra e confirmar.',
     note:'Não é preciso internet depois de a página abrir uma vez, e nada é enviado para lado nenhum. Se este endereço deixar de funcionar, procura uma pen «Aurora Vault»: num computador, abre o ficheiro <b>ABRIR-AQUI.html</b> que está lá dentro.',
@@ -8682,16 +8483,16 @@ function renderWifiBar(){return avHooked('renderWifiBar',renderWifiBarCore,this,
 function renderWifiBarCore(){
   const wrap=document.getElementById('tabs-wifi');if(!wrap)return;
   const en=currentLang==='en';
-  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share WiFi: ':'Partilhar WiFi: ')+esc(n.ssid)}">${esc(n.name||n.ssid)}</button>`).join('');
-  const manageLbl=wifiNets.length?(en?'Manage':'Gerir'):(en?'Add WiFi':'Add WiFi');
-  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage WiFi networks':'Gerir redes WiFi'}">${wifiNets.length?avIco('roda'):avIco('wifi')+'＋'} <span>${manageLbl}</span></button>`;
+  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share Wi-Fi: ':'Partilhar Wi-Fi: ')+esc(n.ssid)}">${esc(n.name||n.ssid)}</button>`).join('');
+  const manageLbl=wifiNets.length?(en?'Manage':'Gerir'):(en?'Add Wi-Fi':'Adicionar Wi-Fi');
+  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage Wi-Fi networks':'Gerir redes Wi-Fi'}">${wifiNets.length?avIco('roda'):avIco('wifi')+'＋'} <span>${manageLbl}</span></button>`;
 }
 function openWifiManager(){
   const en=currentLang==='en';
   document.getElementById('wifimgr-title').textContent=en?'Share Wi-Fi':'Partilhar Wi-Fi';
   document.getElementById('wifimgr-intro').textContent=en
-    ?'Stored separately from your passwords. Tap a network to generate the QR your guests scan with their camera.'
-    :'Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
+    ?'Stored separately from your passwords. Tap a network to show the QR your guests scan with their camera.'
+    :'Guardadas à parte das tuas palavras-passe. Toca numa rede para mostrar o QR que as visitas leem com a câmara.';
   document.getElementById('wf-name-lbl').innerHTML=(en?'Label':'Nome')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en?'e.g. Home, Office':'ex: Casa, Escritório')+')</span>';
   document.getElementById('wf-ssid-lbl').textContent=en?'Network name (SSID)':'Nome da rede (SSID)';
   document.getElementById('wf-pw-lbl').textContent=en?'Network password':'Palavra-passe da rede';
@@ -8709,15 +8510,7 @@ function renderWifiList(){
     list.innerHTML=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
     return;
   }
-  list.innerHTML=wifiNets.map(n=>`<div class="wifi-row" data-k="${esc(n.id)}">
-    <div class="wifi-row-name">
-      <div class="wifi-row-title">${esc(n.name||n.ssid)}</div>
-      <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
-    </div>
-    <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
-    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}" aria-label="${en?'Edit':'Editar'}">${AV_IC_EDIT}</button>
-    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
-  </div>`).join('');
+  list.innerHTML=wifiNets.map(n=>lnRow({id:n.id,act:'wifiOpen',ic:'wifi',t:n.name||n.ssid,s:esc(n.ssid)+(n.sec==='nopass'?' · '+(en?'open':'aberta'):''),cls:'wifi-row'})).join('');
 }
 function resetWifiForm(){
   editingWifiId=null;
@@ -8725,7 +8518,7 @@ function resetWifiForm(){
   ['wf-name','wf-ssid','wf-pw'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
   const op=document.getElementById('wf-open');if(op)op.checked=false;
   const pw=document.getElementById('wf-pw');if(pw)pw.disabled=false;
-  const ft=document.getElementById('wifimgr-form-title');if(ft)ft.textContent=en?'Add network':'Adicionar rede';
+  const ft=document.getElementById('wifimgr-form-title');if(ft){ft.textContent=en?'Add network':'Adicionar rede';ft.closest('details').open=!wifiNets.length;}
   const sb=document.getElementById('wf-save-btn');if(sb)sb.textContent=en?'Save network':'Guardar rede';
 }
 function editWifiNet(id){
@@ -8738,7 +8531,7 @@ function editWifiNet(id){
   const op=document.getElementById('wf-open');
   op.checked=n.sec==='nopass';
   document.getElementById('wf-pw').disabled=op.checked;
-  document.getElementById('wifimgr-form-title').textContent=en?'Edit network':'Editar rede';
+  const ft=document.getElementById('wifimgr-form-title');ft.textContent=en?'Edit network':'Editar rede';ft.closest('details').open=true;
   document.getElementById('wf-save-btn').textContent=en?'Save changes':'Guardar alterações';
   document.getElementById('wf-ssid').focus();
 }
@@ -8798,7 +8591,7 @@ function showWifiQR(ssid,pass,label){
   ctx.fillStyle='#000';
   for(let r=0;r<m.length;r++)for(let cc=0;cc<m.length;cc++)
     if(m[r][cc])ctx.fillRect((cc+quiet)*scale,(r+quiet)*scale,scale,scale);
-  document.getElementById('qr-title').innerHTML=avWifiIcon(20)+'&nbsp;'+(currentLang==='en'?'WiFi QR Code':'QR Code do WiFi');
+  document.getElementById('qr-title').innerHTML=avWifiIcon(20)+'&nbsp;'+(currentLang==='en'?'Wi-Fi QR code':'QR Code do Wi-Fi');
   document.getElementById('qr-ssid').textContent=`${ssid}`+(label&&label!==ssid?`  ·  ${label}`:'');
   document.getElementById('qr-hint').textContent=currentLang==='en'
     ?'Point the phone camera at the code to connect automatically'
@@ -8976,6 +8769,14 @@ function avFieldErr(id,msg){
   el.addEventListener('input',()=>{e.textContent='';el.removeAttribute('aria-invalid');},{once:true});
 }
 // substitutos do confirm()/alert() do navegador, com o aspeto da app (devolvem Promise)
+// uma pergunta com resposta escrita (em vez do prompt() do navegador): o texto, ou null se se cancelar
+async function avAskText(title,o){
+  o=o||{};const en=currentLang==='en',i=document.createElement('input');i.className='av-ask-in';
+  i.type=o.type||'text';i.value=o.value||'';i.placeholder=o.ph||'';i.autocomplete='off';i.maxLength=200;i.setAttribute('aria-label',title);
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();avAskClose(true);}};
+  const p=avAsk({title:title,text:o.text||'',body:i,ok:o.ok||(en?'Save':'Guardar')});setTimeout(()=>{i.focus();i.select();},60);
+  return await p?i.value:null;
+}
 function avConfirm(text,o){o=o||{};const en=currentLang==='en';
   return avAsk({title:o.title||'',text,ok:o.ok||(en?'Continue':'Continuar'),cancel:o.cancel||(en?'Cancel':'Cancelar'),danger:!!o.danger,focusOk:!!o.focusOk});}
 function avAlert(text,o){o=o||{};return avAsk({title:o.title||'',text,ok:'OK',alert:true});}
@@ -9019,7 +8820,7 @@ function renderWelcome(){
   if(!inner)return;
   inner.innerHTML=`
     <div class="welcome-step active">
-      <div class="welcome-icon">${avIco(step.icon)}</div>
+      ${step.icon?`<div class="welcome-icon">${avIco(step.icon)}</div>`:`<div class="sk-stage sk-joia welcome-gem" aria-hidden="true">${skGemBuild('aurora')}</div>`}
       <div class="welcome-title">${step.title}</div>
       <div class="welcome-text">${step.text}</div>
       <div class="welcome-dots">${dots}</div>
@@ -9093,8 +8894,8 @@ function openReadMode(id){
   const actions=document.getElementById('read-actions');
   let actHtml='';
   if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/esconder palavra-passe'}</button>`;
-  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar palavra-passe'}</button>`;
-  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
+  if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy password':'Copiar palavra-passe'}</button>`;
+  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">${currentLang==='en'?'Wi-Fi QR':'QR do Wi-Fi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readReviewed" data-arg="${esc(entry.id)}">${entry.reviewedAt?'✓ '+reviewedLabel(entry.reviewedAt):(en?'Mark as reviewed':'Marcar como revista')}</button>`;
@@ -9154,7 +8955,7 @@ try{refreshContinueBtn();}catch(e){}
 /* ══ ENTRADA DIRETA — cofre memorizado → pede logo o PIN ══
    O PIN desembrulha a chave guardada neste dispositivo e não precisa do ficheiro; o ficheiro só é
    lido no momento de entrar. O Chrome exige um toque para autorizar o acesso ao ficheiro, por isso
-   essa autorização é pedida ao tocar no campo ou em «Entrar no Cofre» — nunca sozinha. */
+   essa autorização é pedida ao tocar no campo ou em «Entrar no cofre» — nunca sozinha. */
 var lockHasMine=false;   // este dispositivo já tem um cofre
 let lockHeldPw=null,lockHeldQk=null,lockEnsureP=null;
 function lockOnPwStep(){const o=document.getElementById('login-state-open'),s=document.getElementById('open-step-pw');return !!(o&&s&&o.style.display!=='none'&&s.style.display!=='none');}
@@ -9167,7 +8968,7 @@ function lockSubText(){
 function lockLangExtras(){
   const en=currentLang==='en';
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('l-enter-txt',en?'Enter the Vault':'Entrar no Cofre');
+  s('l-enter-txt',en?'Enter the vault':'Entrar no cofre');
   s('l-forget-mine',en?'Forget my vault on this device':'Esquecer o meu cofre neste dispositivo');
   s('lock-encrypt-short',avSeal().short);
   s('l-master-label',en?'Master password':'Palavra-passe mestra');
@@ -9229,7 +9030,7 @@ function lockEnsureFile(){
       const f=await hd.getFile();pendingVaultFile=f;showFileMeta(f);
       return true;
     }catch(e){
-      if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){setLockError(en?'Tap “Enter the Vault” to allow access to the file.':'Toca em «Entrar no Cofre» para autorizar o acesso ao ficheiro.');return false;}
+      if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){setLockError(en?'Tap “Enter the vault” to allow access to the file.':'Toca em «Entrar no cofre» para autorizar o acesso ao ficheiro.');return false;}
       toast(en?'Could not open the file.':'Não foi possível abrir o ficheiro.');
       try{await idbDel('vaultHandle');}catch(_){}
       vaultFileHandle=null;lockOtherVault();return false;
@@ -9370,7 +9171,7 @@ function lockSwipeApply(){
   // enquanto o Android espera pelo dedo fica tudo como está: sem links nem caixas a aparecer por trás do pedido (v13.23)
   const on=(lockSwipeNeed||(lockBioPrompting&&unlockMode==='bio'))&&!lockedOut&&lockOnPwStep();
   sw.style.display=on?'':'none';sw.classList.remove('gone');sw.style.removeProperty('--dy');
-  ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on);});
+  ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on||lockedOut);});
   const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-wait',lockBioPrompting);   // à espera do dedo: escondido, sem mexer no resto
   if(on)lockSwipeText();
   const ls=document.getElementById('lock-screen');
@@ -9665,8 +9466,8 @@ const AUR_TYPE_MAP={vault:['acesso','account'],doc:['documento','document'],bank
 function aurTypeLbl(t){const m=AUR_TYPE_MAP[t];return m?aurL(m[0],m[1]):'';}
 const AUR_ASSET_MAP={warranty:['garantia','warranty'],license:['licença','licence'],vehicle:['veículo','vehicle'],dates:['data importante','important date']};
 function aurAssetLbl(k){const m=AUR_ASSET_MAP[k];return m?aurL(m[0],m[1]):'';}
-const AUR_TAB_MAP={dashboard:['o Dashboard','the Dashboard'],vault:['o Cofre','the Vault'],totp:['os códigos 2FA','2FA codes'],cards:['os Cartões bancários','Bank cards'],store:['os Cartões de loja','Store cards'],docs:['os Documentos','Documents'],notes:['as Notas','Notes'],info:['a Informação Pessoal','Personal info'],archive:['o Arquivo','the Archive'],trash:['a Reciclagem','the Trash'],warranty:['as Garantias','Warranties'],license:['as Licenças','Licences'],vehicle:['os Veículos','Vehicles'],dates:['as Datas importantes','Important dates']};
-const AUR_TAB_SHORT={dashboard:['Dashboard','Dashboard'],vault:['Cofre','Vault'],totp:['2FA','2FA'],cards:['Cartões','Cards'],store:['Cartões de loja','Store cards'],docs:['Documentos','Documents'],notes:['Notas','Notes'],info:['Info','Info'],archive:['Arquivo','Archive'],trash:['Reciclagem','Trash'],warranty:['Garantias','Warranties'],license:['Licenças','Licences'],vehicle:['Veículos','Vehicles'],dates:['Datas','Dates']};
+const AUR_TAB_MAP={dashboard:['o Início','Home'],vault:['o Cofre','the Vault'],totp:['os códigos 2FA','2FA codes'],cards:['os Cartões bancários','Bank cards'],store:['os Cartões de loja','Store cards'],docs:['os Documentos','Documents'],notes:['as Notas','Notes'],info:['os Dados pessoais','Personal info'],archive:['o Arquivo','the Archive'],trash:['a Reciclagem','the Trash'],warranty:['as Garantias','Warranties'],license:['as Licenças','Licences'],vehicle:['os Veículos','Vehicles'],dates:['as Datas importantes','Important dates']};
+const AUR_TAB_SHORT={dashboard:['Início','Home'],vault:['Cofre','Vault'],totp:['2FA','2FA'],cards:['Cartões','Cards'],store:['Cartões de loja','Store cards'],docs:['Documentos','Documents'],notes:['Notas','Notes'],info:['Info','Info'],archive:['Arquivo','Archive'],trash:['Reciclagem','Trash'],warranty:['Garantias','Warranties'],license:['Licenças','Licences'],vehicle:['Veículos','Vehicles'],dates:['Datas','Dates']};
 function aurTabLbl(t){const m=AUR_TAB_MAP[t];return m?aurL(m[0],m[1]):t;}
 function aurTabShort(t){const m=AUR_TAB_SHORT[t];return m?aurL(m[0],m[1]):t;}
 const AUR_EV_ICON={renew:'🔁',doc:'📄',card:'💳',warranty:'🧾',license:'🔑',vehicle:'🚗',date:'📅'};
@@ -10255,7 +10056,7 @@ function aurOpenEntCore(e,F,open){
   return aurSay(aurL('Não sei abrir esse tipo de item.','I don’t know how to open that kind of item.'));
 }
 
-/* ── Informação Pessoal ── */
+/* ── Dados pessoais ── */
 function aurFieldRows(persons,F,all){
   const rows=[];const useLH=!F.fields.length;
   persons.forEach(p=>aurA(p&&p.fields).forEach(f=>{
@@ -10266,11 +10067,11 @@ function aurFieldRows(persons,F,all){
 }
 function aurPersonCard(persons,rows,all){
   rows=rows||[];if(!rows.length)persons.forEach(p=>aurA(p.fields).forEach(f=>{if(f.value!=null&&f.value!=='')rows.push({p,f});}));
-  if(!rows.length)return aurSay('<b>'+aurEsc(persons.map(p=>p.name).join(', '))+aurL('</b> ainda não tem dados guardados.','</b> has no data saved yet.'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);
+  if(!rows.length)return aurSay('<b>'+aurEsc(persons.map(p=>p.name).join(', '))+aurL('</b> ainda não tem dados guardados.','</b> has no data saved yet.'),[{label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')}]);
   const multi=new Set(rows.map(r=>r.p)).size>1;let out='',cur=null;
   rows.forEach(r=>{if(r.p!==cur){cur=r.p;out+=(out?'\n':'')+'<b>'+aurEsc(r.p.name)+'</b>\n';}out+='• '+aurEsc(r.f.label)+': <b>'+aurEsc(r.f.value)+'</b>\n';});
   const chips=rows.slice(0,14).map(r=>({label:aurL('Copiar ','Copy ')+r.f.label+(multi?' ('+String(r.p.name).split(' ')[0]+')':''),fn:()=>aurCopy(r.f.value,r.f.label+aurL(' copiado ✓',' copied ✓'))}));
-  chips.push({label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')});
+  chips.push({label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')});
   return aurSay(out.trim(),chips);
 }
 function aurFieldLbl(fd){return aurAppLang()==='en'?fd.labelEn:fd.label;}
@@ -10285,7 +10086,7 @@ function aurInfo(F,quiet){
   if(docEnt&&docLike&&c.has('OPEN')&&!c.has('NUM')&&!c.has('COPY')&&!c.has('D_INFO')&&!c.has('GET'))return AUR_PASS;
   if(!F.fields.length&&!F.labelHits.length&&!c.has('D_INFO')&&!(F.best&&F.best.type==='person'))return AUR_PASS;
   if(!F.fields.length&&!F.labelHits.length&&!c.has('D_INFO')&&F.best&&F.best.type==='person'&&F.confident===false&&F.cands.filter(e=>e.score>=0.5).length>1)return AUR_PASS;
-  if(!P.length){if(quiet||acct)return AUR_PASS;return aurSay(aurL('Ainda não tens pessoas na aba Info.','You don’t have anyone in the Info tab yet.'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);}
+  if(!P.length){if(quiet||acct)return AUR_PASS;return aurSay(aurL('Ainda não tens pessoas na aba Info.','You don’t have anyone in the Info tab yet.'),[{label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')}]);}
   let persons=F.persons.map(e=>e.obj);
   if(!persons.length&&c.has('MINE')){const o=aurOwner();if(o)persons=[o];}
   const all=c.has('ALL')||(!F.fields.length&&!F.labelHits.length);
@@ -10320,7 +10121,7 @@ function aurInfoSet(F,change){
   if(!fd||!val){
     if(fd&&['cc','carta','passaporte'].includes(fd.k)&&!change)return aurSay(aurL('Queres guardar o <b>número</b> na Info, ou adicionar o <b>documento</b> (foto/scan)?','Do you want to save the <b>number</b> in Info, or add the <b>document</b> (photo/scan)?'),[{label:aurL('Número na Info','Number in Info'),fn:()=>aurGoTab('info')},{label:aurL('Documento','Document'),fn:()=>{aurTab('docs');if(typeof openDocModal==='function'){aurClose();openDocModal();}}}]);
     const lbl=fd?aurL(fd.label.toLowerCase(),fd.labelEn.toLowerCase()):aurL('nif','tax number');
-    return aurSay(aurL('Diz-me o valor. Ex.: "'+(change?'muda o meu ':'adiciona o meu ')+lbl+(change?' para ':' ')+'123456789".','Tell me the value. E.g. "'+(change?'change my ':'add my ')+lbl+(change?' to ':' ')+'123456789".'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);
+    return aurSay(aurL('Diz-me o valor. Ex.: "'+(change?'muda o meu ':'adiciona o meu ')+lbl+(change?' para ':' ')+'123456789".','Tell me the value. E.g. "'+(change?'change my ':'add my ')+lbl+(change?' to ':' ')+'123456789".'),[{label:aurL('Abrir os dados pessoais','Open personal details'),fn:()=>aurGoTab('info')}]);
   }
   const ex=aurA(person.fields).find(f=>fd.l.test(aurCanon(f.label||''))&&!(fd.k==='cc'&&/validade|expiry/.test(aurNorm(f.label))));
   const newLbl=aurFieldLbl(fd);
@@ -12744,6 +12545,7 @@ function avBackHandle(){
   if(q('#av-add-pop.open')){avAddClose();return true;}
   if(setBack())return true;
   const ov=avTopOverlay();if(ov){avCloseOverlay(ov);return true;}
+  if(avCurTab==='notes'&&matchMedia('(max-width:768px)').matches&&noteBack())return true;
   const ap=q('#aurora-panel.open');if(ap&&!ap.classList.contains('min')){aurClose(true);return true;}
   if(q('.topbar.m-search')){tbToggleSearch();return true;}
   const si=document.getElementById('search-input');if(si&&si.value){closeGlobalSearch();return true;}
@@ -12770,7 +12572,7 @@ window.addEventListener('popstate',()=>{
 
 
 /* ══ v9.84 — ⚙ MOSTRAR / ESCONDER ABAS (esconder ≠ apagar · a Aurora vê tudo) ══ */
-const AV_GROUPS=[['dashboard','📊',['Dashboard','Dashboard'],['sempre visível','always visible']],['cofre','🔐',['Cofre','Vault'],['palavras-passe e 2FA','passwords and 2FA']],['cards','💳',['Cartões','Cards'],['bancários e de loja','bank and store']],['docs','📁',['Documentos','Documents'],['documentos, notas, info','documents, notes, info']],['bens','🏠',['Bens','Assets'],['garantias, veículos, datas','warranties, vehicles, dates']],['archive','📦',['Arquivo','Archive'],['arquivo e reciclagem','archive and trash']]];
+const AV_GROUPS=[['dashboard','📊',['Início','Home'],['sempre visível','always visible']],['cofre','🔐',['Cofre','Vault'],['palavras-passe e 2FA','passwords and 2FA']],['cards','💳',['Cartões','Cards'],['bancários e de loja','bank and store']],['docs','📁',['Documentos','Documents'],['documentos, notas, info','documents, notes, info']],['bens','🏠',['Bens','Assets'],['garantias, veículos, datas','warranties, vehicles, dates']],['archive','📦',['Arquivo','Archive'],['arquivo e reciclagem','archive and trash']]];
 function avHiddenTabs(){try{const a=JSON.parse(localStorage.getItem('av_hidden_tabs')||'[]');return Array.isArray(a)?a.filter(g=>g!=='dashboard'&&TAB_GROUPS[g]):[];}catch(e){return [];}}
 function avHideLock(){try{return localStorage.getItem('av_hide_lock')!=='0';}catch(e){return true;}}
 function avTabHidden(tab){if(!tab)return false;try{return avHiddenTabs().includes(groupOfTab(tab));}catch(e){return false;}}
@@ -12849,6 +12651,9 @@ function avGestPeek(){AV_G.raf=0;if(!AV_G.els||!AV_G.els.length)return;const W=i
   AV_G.els.forEach(el=>el.style.transform='translateX('+x.toFixed(1)+'px)');}
 function avGestReset(anim){const els=AV_G.els||[];els.forEach(el=>{if(anim){el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.style.transition='';el.style.willChange='';},220);}else{el.style.transition='';el.style.transform='';el.style.willChange='';}});AV_G.els=[];AV_G.el=null;}
 function avVTok(){return !!document.startViewTransition&&!skStill();}
+/* Enquanto dura uma transição, há uma fotografia do ecrã por cima de tudo e os toques não passam. Ela só sai quando todas as
+   animações acabam: uma que fique para trás em pausa prendia a app para sempre (13.37). Passado o prazo, sai à força. */
+function avVTGuard(vt,ms){const t=setTimeout(()=>{try{vt.skipTransition();}catch(e){}},ms);vt.finished.catch(()=>{}).then(()=>clearTimeout(t));return vt;}
 function avVTRun(run,dir,tap){
   const root=document.documentElement;
   if(!avVTok()){run();return;}
@@ -12858,7 +12663,7 @@ function avVTRun(run,dir,tap){
   const vt=document.startViewTransition(()=>{run();
     try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}
     {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */});
-  AV_G.vt=vt;
+  AV_G.vt=avVTGuard(vt,1500);
   const done=()=>{if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
 }
@@ -12903,7 +12708,7 @@ function avScrubStart(dir){
 function avScrubRelease(commit){
   if(!AV_S.on)return;AV_S.intent=commit;
   if(!AV_S.anims){AV_S.want=commit;return;}          // ainda a preparar as fotografias: decide assim que estiverem prontas
-  AV_S.want=null;cancelAnimationFrame(AV_S.tw);
+  AV_S.want=null;cancelAnimationFrame(AV_S.tw);avVTGuard(AV_S.vt,1500);
   const from=AV_S.p,to=commit?1:0,t0=performance.now(),dur=Math.max(110,300*Math.abs(to-from)),tok=AV_S.tok;
   const step=t=>{if(AV_S.tok!==tok)return;let k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,3);avScrubSet(from+(to-from)*k);if(k<1)AV_S.tw=requestAnimationFrame(step);else avScrubFinish(commit);};
   AV_S.tw=requestAnimationFrame(step);
@@ -12920,7 +12725,7 @@ function avScrubFinish(commit){
   }
   try{AV_S.vt.skipTransition();}catch(e){}
 }
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1){AV_G.cand=false;return;}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(AV_G.cand&&AV_G.mode==='scrub'&&AV_S.on)avScrubRelease(false);AV_G.cand=false;return;}   // segundo dedo a meio: a página volta ao sítio
   if(AV_S.on){const c=AV_S.intent!=null?AV_S.intent:AV_S.p>=0.5;avScrubSet(c?1:0);avScrubFinish(c);}      // gesto novo a meio: termina o anterior já
   else if(AV_G.busy&&AV_G.vt){try{AV_G.vt.skipTransition();}catch(err){}AV_G.busy=false;}
   const t=e.touches[0];AV_G.cand=!avSwBlocked(e.target);AV_G.lock=null;AV_G.mode=null;AV_G.sx=t.clientX;AV_G.sy=t.clientY;AV_G.t0=performance.now();AV_G.dx=0;AV_G.p=0;AV_G.fx=t.clientX;AV_G.fy=t.clientY;
@@ -13882,7 +13687,7 @@ const AUR_HOWTO=[
   [/\b(documento|documentos|digitaliza\w*|scan\w*|fotografa\w*|fatura|faturas|pdf|ficheiro)\b/,()=>aurL('Toca em ＋ → Documento, ou <b>larga/partilha o ficheiro aqui na conversa</b> — eu leio-o (PDF ou foto), guardo-o encriptado e digo-te o que encontrei (valor, datas, NIF…).','Tap ＋ → Document, or <b>drop/share the file here in the chat</b> — I read it (PDF or photo), store it encrypted and tell you what I found (amount, dates, tax no.…).'),()=>[{label:aurL('Adicionar documento','Add document'),fn:()=>aurQuick(aurL('adiciona um documento','add a document'))}]],
   [/\b(heranca)\b/,()=>aurL('A <b>herança digital</b> prepara um kit para alguém de confiança aceder ao cofre se te acontecer algo.','<b>Digital legacy</b> prepares a kit so someone you trust can access the vault if something happens to you.'),()=>[{label:aurL('Abrir herança','Open legacy'),fn:()=>aurSettings('heranca')}]],
   [/\b(tema|temas|cor|cores|aspeto|estilo)\b/,()=>aurL('Diz-me «modo escuro», «modo claro» ou o nome de um estilo: «Ónix & Ouro» ou «Nórdico».','Say “dark mode”, “light mode” or a style name: “Ónix & Ouro” or “Nordic”.')],
-  [/\b(apag\w*|recuper\w*|reciclagem|lixo|arquiv\w*)\b/,()=>aurL('O que apagas vai para a <b>Reciclagem</b> — dá para recuperar («recupera o gmail»). O <b>Arquivo</b> guarda o que já não usas sem apagar.','What you delete goes to the <b>Trash</b> — you can restore it (“restore gmail”). The <b>Archive</b> keeps what you no longer use without deleting it.'),()=>[{label:aurL('Abrir Reciclagem','Open Trash'),fn:()=>aurGoTab('trash')}]],
+  [/\b(apag\w*|recuper\w*|reciclagem|lixo|arquiv\w*)\b/,()=>aurL('O que apagas vai para a <b>Reciclagem</b> — dá para recuperar («recupera o gmail»). O <b>Arquivo</b> guarda o que já não usas sem apagar.','What you delete goes to the <b>Trash</b> — you can restore it (“restore gmail”). The <b>Archive</b> keeps what you no longer use without deleting it.'),()=>[{label:aurL('Abrir a reciclagem','Open the recycle bin'),fn:()=>aurGoTab('trash')}]],
   [/\b(password|passwords|conta|contas|acesso|acessos|entrada)\b/,()=>aurL('Toca em ＋ (canto superior) → Palavra-passe, ou diz-me, por exemplo: «adiciona a netflix com user eu@mail.pt e palavra-passe …» — se não disseres a palavra-passe, gero uma forte.','Tap ＋ (top corner) → Password, or tell me e.g. “add netflix with user me@mail.com and password …” — if you don’t give one, I generate a strong password.'),()=>[{label:aurL('Adicionar agora','Add now'),fn:()=>{if(typeof openModal==='function'){aurClose();openModal();}}}]],
 ];
 const AUR_SAFE=/\b(cofre|dados|app|aplicacao|isto|vault|data)\b.*\b(seguros?|seguras?|protegid\w*|encriptad\w*|safe|secure)\b|\b(onde ficam|onde estao|onde sao guardad\w*|quem (ve|pode ver|tem acesso)|where (is|are) my (data|passwords)|who can see)\b|\b(e seguro|is it safe|is this safe)\b/;
@@ -14135,7 +13940,7 @@ aurPre('conta.favDupPasta',320,F=>{
   if(/\b(favorit\w*|estrela|estrelas|favourit\w*|favorite\w*|star|pin to top)\b/.test(n)&&/\b(poe|por|mete|meter|marca|marcar|adiciona|adicionar|coloca|colocar|tira|tirar|remove|remover|retira|desmarca|add|mark|make|set|unfav\w*|unstar)\b/.test(n)){
     const off=/\b(tira|tirar|remove|remover|retira|desmarca|unfav\w*|unstar|sai)\b/.test(n);
     v.fav=!off;aurLog('edit',v.name,'⭐');aurDirty();
-    return aurSay(off?aurL('☆ Tirei <b>'+aurEsc(v.name)+'</b> dos favoritos.','☆ Removed <b>'+aurEsc(v.name)+'</b> from favourites.'):aurL('<b>'+aurEsc(v.name)+'</b> está nos favoritos — aparece no topo e no Dashboard.','<b>'+aurEsc(v.name)+'</b> is now a favourite — it shows at the top and on the Dashboard.'));
+    return aurSay(off?aurL('☆ Tirei <b>'+aurEsc(v.name)+'</b> dos favoritos.','☆ Removed <b>'+aurEsc(v.name)+'</b> from favourites.'):aurL('<b>'+aurEsc(v.name)+'</b> está nos favoritos — aparece no Início.','<b>'+aurEsc(v.name)+'</b> is now a favourite — it shows on Home.'));
   }
   if(/\b(duplica|duplicar|copia a entrada|clona|clonar|duplicate|clone)\b/.test(n)){
     const c=JSON.parse(JSON.stringify(v));c.id=Date.now().toString(36);c.name=v.name+aurL(' (cópia)',' (copy)');c.createdAt=Date.now();c.fav=false;
@@ -14878,7 +14683,7 @@ Made on ${d}
 HOW TO OPEN (on a computer, no internet needed)
 1. If this is still a ZIP file: right-click it → «Extract All…» and keep the «Aurora Vault» folder (on the stick or on the computer).
 2. Double-click «ABRIR-AQUI.html» — it opens in the web browser (Chrome or Edge work best).
-3. Choose «Open Vault» and pick the file «ciphervault.vault»${withVault?' that is in this folder':''}.
+3. Choose «Open the vault» and pick the file «ciphervault.vault»${withVault?' that is in this folder':''}.
 4. Type the master password.
 
 GOOD TO KNOW
@@ -14893,7 +14698,7 @@ Feito a ${d}
 COMO ABRIR (num computador, não precisa de internet)
 1. Se isto ainda for um ficheiro ZIP: botão direito → «Extrair Tudo…» e guarda a pasta «Aurora Vault» (na pen ou no computador).
 2. Faz duplo clique em «ABRIR-AQUI.html» — abre no browser (o Chrome ou o Edge funcionam melhor).
-3. Escolhe «Abrir Cofre» e seleciona o ficheiro «ciphervault.vault»${withVault?', que está nesta pasta':''}.
+3. Escolhe «Abrir o cofre» e seleciona o ficheiro «ciphervault.vault»${withVault?', que está nesta pasta':''}.
 4. Escreve a palavra-passe mestra.
 
 BOM SABER
@@ -17220,13 +17025,15 @@ function fxTheme(run){
   const b=AVM.tap;
   if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
   const r=b.getBoundingClientRect(),h=document.documentElement;
-  h.classList.add('fx-wipe');
+  let ink=null;h.classList.add('fx-wipe');
   const t=FX.vt=document.startViewTransition(async()=>{
     run();void document.body.offsetWidth;   // cada estilo tem as suas letras: espera por elas, senão a tinta mostrava umas e trocava a seguir
     if(document.fonts&&document.fonts.status==='loading')await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,300))]);
   });
-  t.ready.then(()=>h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
+  avVTGuard(t,2600);
+  t.ready.then(()=>{ink=h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'});}).catch(()=>{});
+  // a tinta apaga-se no fim: com «fill» ficava presa à página e voltava a aparecer na transição seguinte
+  t.finished.catch(()=>{}).then(()=>{if(ink)ink.cancel();if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
 }
 // mancha de tinta: uma nódoa de bordo irregular que cresce, com salpicos que saem à frente e são engolidos por ela.
 // Todas as imagens têm os mesmos pontos pela mesma ordem, para o browser poder ligar umas às outras
@@ -17422,3 +17229,159 @@ function openSettingsCore(){
 // o que se muda numa página (ou o idioma) fica logo escrito na lista
 avHook('setLang','after',()=>{if(document.getElementById('settings-overlay').classList.contains('open')){applySettingsLang();setList();setShow(SETN.page);}});
 avAllow('setOpen','setHome','setExport','setSafe','setPinSwitch','driveSyncNow');
+/* ══ v13.38 — LINHAS E FOLHAS ══
+   Em toda a app, uma lista é feita de linhas curtas e tocar numa abre a mesma folha do Cofre, com o resto e as ações.
+   Antes cada área tinha os seus cartões, com quatro ou cinco botões em cada um. */
+const LN={acts:[]};
+function lnRow(o){
+  return '<button type="button" class="doc-card'+(o.cls?' '+o.cls:'')+'" data-k="'+esc(o.id)+'" data-act="'+o.act+'" data-arg="'+esc(o.id)+'">'
+    +'<span class="doc-file-icon">'+(o.icon||avIco(o.ic))+'</span><span class="doc-card-info"><b class="doc-card-title">'+esc(o.t||'—')+'</b>'+(o.s?'<small class="doc-card-cat">'+o.s+'</small>':'')+'</span>'+(o.tag||'')+'</button>';
+}
+// prazo: vermelho se já passou, dourado até 30 dias
+function lnWhen(n){return '<span class="doc-expiry-badge '+(n<0?'expired':'soon')+'">'+calWhenLabel(n)+'</span>';}
+/* {ic|icon, t, s, rows:[[nome, valor em HTML, {copy,mask}]], html, main:[texto,fn], acts:[[texto,fn]], del:[texto,fn,{hold}]}
+   «copy» e «mask» recebem o texto verdadeiro: fica aqui em memória, nunca no HTML */
+function lnSheet(o){
+  if(!AVN.sheet)AVN.ret=document.activeElement;
+  const en=currentLang==='en',ov=avnBox(),F=[],ic=s=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+s+'</svg>';
+  const b=(l,fn,c,x)=>{F.push(fn);return '<button type="button" class="'+c+'" data-act="'+(x||'lnDo')+'" data-args="['+(F.length-1)+']">'+l+'</button>';};
+  const ib=(lbl,svg,fn)=>{F.push(fn);return '<button type="button" class="avn-ib" data-act="lnKeep" data-args="['+(F.length-1)+']" aria-label="'+lbl+'">'+ic(svg)+'</button>';};
+  const COPY='<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',EYE='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+  const row=([k,v,x],i)=>{x=x||{};let t='';
+    if(x.mask){v='<span id="ln-v'+i+'" class="ln-mask">••••••••••</span>';t+=ib(en?'Show or hide':'Mostrar ou esconder',EYE,()=>{const e=document.getElementById('ln-v'+i);if(!e)return;const on=e.classList.toggle('ln-mask');e.textContent=on?'••••••••••':x.mask;});}
+    if(x.copy)t+=ib((en?'Copy ':'Copiar ')+esc(k),COPY,()=>copyText(x.copy));
+    return avnFld(esc(k),v,t?'<div class="ln-ib">'+t+'</div>':'');};
+  const d=o.del;
+  ov.innerHTML='<div class="modal avn-sheet" role="dialog" aria-modal="true" aria-label="'+esc(o.t||'')+'"><div class="avn-grab" aria-hidden="true"></div>'
+    +'<div class="avn-sh-head"><span class="service-icon">'+(o.icon||avIco(o.ic))+'</span><div class="avn-sh-t"><b>'+esc(o.t||'—')+'</b>'+(o.s?'<small>'+o.s+'</small>':'')+'</div><button type="button" class="avn-x" data-act="avnClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button></div>'
+    +(o.rows||[]).filter(r=>r&&r[1]!==''&&r[1]!=null).map(row).join('')+(o.html||'')
+    +(o.main?b(o.main[0],o.main[1],'btn btn-gold avn-main'):'')
+    +((o.acts||[]).filter(Boolean).length?'<div class="avn-acts">'+o.acts.filter(Boolean).map(a=>b(a[0],a[1],'avn-a')).join('')+'</div>':'')
+    +(d?b('<span aria-live="polite">'+d[0]+'</span>',d[1],'avn-a avn-del').replace('<button ',d[2]?'<button data-hold ':'<button '):'')+'</div>';
+  LN.acts=F;avnShow(ov,'ln');
+}
+function lnDo(i){const f=LN.acts[i];avnClose();if(f)setTimeout(()=>{if(masterKey||presentationMode)f();},30);}
+function lnKeep(i){const f=LN.acts[i];if(f)f();}
+avHook('avnClose','after',()=>{LN.acts=[];});
+avAllow('lnDo','lnKeep','assetOpen','arcOpen','trashOpen','totpOpen','subOpen','wifiOpen','infoOpen','personOpen','noteBack','pkPick');
+
+/* ── garantias, licenças, veículos e datas ── */
+function assetOpen(id){
+  const a=assets.find(x=>x.id===id);if(!a)return;
+  const en=currentLang==='en'?1:0,sch=ASSET_SCHEMA[a.kind],when=Object.fromEntries(assetDates(a).map(d=>[avIsoDay(d.date),calDaysUntil(d.date)]));
+  const rows=sch.fields.filter(f=>f.k!=='name'&&f.t!=='check'&&a[f.k]).map(f=>{
+    const v=a[f.k],l=f.l[en];
+    if(f.k==='key')return[l,'',{mask:v,copy:v}];
+    if(f.t==='date'){const n=when[v];return[l,esc(avDateTxt(v))+(n!==undefined&&n<=30?' '+lnWhen(n):'')];}
+    if(f.t==='money')return[l,fmtMoney(parseFloat(v)||0)];
+    return[l,f.t==='textarea'?'<span class="avn-notes">'+esc(v)+'</span>':esc(v),f.k==='plate'||f.k==='email'?{copy:v}:0];
+  }).map(r=>r[2]&&r[2].mask?[r[0],' ',r[2]]:r);
+  if(a.kind==='warranty')assetDates(a).forEach(d=>rows.push([en?'Warranty ends':'Fim da garantia',esc(avDateTxt(avIsoDay(d.date)))+' '+(calDaysUntil(d.date)<=30?lnWhen(calDaysUntil(d.date)):'')]));
+  if(a.kind==='dates'&&a.yearly)rows.push([en?'Repeats':'Repete',en?'Every year':'Todos os anos']);
+  lnSheet({ic:sch.icon,t:a.name,s:sch.title[en],rows,html:attachChips(a,'asset'),
+    main:a.kind==='vehicle'?[(en?'Refuelling':'Abastecimentos')+(a.fuel&&a.fuel.length?' ('+a.fuel.length+')':''),()=>openFuelModal(id)]:a.kind==='license'&&a.key?[en?'Copy the key':'Copiar a chave',()=>copyAssetKey(id)]:null,
+    acts:[[en?'Edit':'Editar',()=>openAssetModal(a.kind,id)]],del:[en?'Delete':'Apagar',()=>deleteAsset(id),1]});
+}
+function assetRow(a){
+  const en=currentLang==='en',D=assetDates(a).map(x=>({...x,n:calDaysUntil(x.date)})).sort((x,y)=>x.n-y.n),late=D.filter(x=>x.n<0),nx=late[late.length-1]||D.find(x=>x.n>=0);
+  const s=[a.kind==='warranty'?a.store:a.kind==='license'?a.email:a.kind==='vehicle'?a.plate:'',...(nx?[(nx.sub?nx.sub+' ':'')+(nx.n<=30?'':avDateTxt(avIsoDay(nx.date)))]:[]),...D.filter(x=>x!==nx&&x.n<=30).map(x=>(x.sub?x.sub+' ':'')+calWhenLabel(x.n))].filter(x=>x&&x.trim()).map(x=>esc(x.trim())).join(' · ');
+  return lnRow({id:a.id,act:'assetOpen',ic:ASSET_SCHEMA[a.kind].icon,t:a.name,s,tag:nx&&nx.n<=30?lnWhen(nx.n):'',cls:'asset-card'});
+}
+
+/* ── arquivo ── */
+const ARC={vault:{get:()=>vault,ic:e=>avnIcon(e),t:e=>e.name,s:e=>e.user,see:id=>openReadMode(id),back:id=>restoreEntry(id),del:id=>deleteEntry(id)},
+  doc:{get:()=>documents,ico:d=>getDocAutoIcon(d),t:d=>d.title,s:d=>getDocCatLabel(d.cat),see:id=>openDocPreview(id),back:id=>restoreDoc(id),del:id=>deleteDoc(id)},
+  card:{get:()=>bankCards,ico:()=>'💳',t:c=>c.bank||c.name,s:c=>c.expiry,back:id=>restoreCard(id),del:id=>deleteCard(id)},
+  note:{get:()=>notes,ico:()=>'📝',t:n=>n.title||(currentLang==='en'?'Untitled note':'Nota sem título'),s:n=>(n.body||'').slice(0,60),back:id=>restoreNote(id),del:id=>deleteNoteById(id)}};
+function arcRows(k){const A=ARC[k];return A.get().filter(x=>x.archived).map(x=>lnRow({id:k+':'+x.id,act:'arcOpen',icon:A.ic?A.ic(x):avIco(A.ico(x)),t:A.t(x),s:esc(A.s(x)||'')})).join('');}
+function arcOpen(key){
+  const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1),A=ARC[k],x=A&&A.get().find(y=>y.id===id);if(!x)return;const en=currentLang==='en';
+  lnSheet({icon:A.ic?A.ic(x):avIco(A.ico(x)),t:A.t(x),s:en?'In the archive':'No arquivo',rows:k==='note'?[[en?'Note':'Nota','<span class="avn-notes">'+esc(x.body||'')+'</span>']]:[],
+    main:[t('btnRestore'),()=>A.back(id)],acts:[A.see&&[en?'View':'Ver',()=>A.see(id)]],del:[en?'Delete':'Apagar',()=>A.del(id),1]});
+}
+
+/* ── reciclagem ── */
+function trashLeft(it){return Math.max(0,TRASH_DAYS-Math.floor((Date.now()-it.deletedAt)/86400000));}
+function trashRow(it,i){
+  const en=currentLang==='en',m=TRASH_TYPE_META[it.type]||{icon:'📄',label:{pt:'Item',en:'Item'}},n=trashLeft(it);
+  return lnRow({id:String(i),act:'trashOpen',ic:m.icon,t:trashItemName(it),s:(m.label[currentLang]||m.label.pt)+' · '+timeAgo(it.deletedAt),tag:'<span class="doc-expiry-badge '+(n<=5?'expired':'soon')+'">'+n+(en?(n===1?' day':' days'):(n===1?' dia':' dias'))+'</span>',cls:'trash-card'});
+}
+function trashOpen(i){
+  const it=trash[+i];if(!it)return;const en=currentLang==='en',m=TRASH_TYPE_META[it.type]||{icon:'📄',label:{pt:'Item',en:'Item'}},n=trashLeft(it);
+  // a lista pode mudar com a folha aberta (outro item expira): procura-se sempre o que se viu
+  const at=f=>()=>{const k=trash.indexOf(it);if(k>=0)f(k);};
+  lnSheet({ic:m.icon,t:trashItemName(it),s:m.label[currentLang]||m.label.pt,rows:[[en?'Deleted':'Apagado',timeAgo(it.deletedAt)],[en?'Gone for good in':'Desaparece de vez daqui a',n+(en?(n===1?' day':' days'):(n===1?' dia':' dias'))]],
+    main:[en?'Restore':'Restaurar',at(restoreTrashItem)],del:[en?'Delete forever':'Apagar já',at(deleteTrashForever)]});
+}
+
+/* ── códigos 2FA ── */
+function totpOpen(id){
+  const x=totp.find(y=>y.id===id);if(!x)return;const en=currentLang==='en';
+  lnSheet({ic:'relogio',t:x.name,s:esc(x.account||''),rows:x.recovery?[[en?'Recovery codes':'Códigos de recuperação','<span class="avn-notes">'+esc(x.recovery)+'</span>',{copy:x.recovery}]]:[],
+    main:[en?'Copy the code':'Copiar o código',()=>copyTotpCode(id)],acts:[[en?'Edit':'Editar',()=>openTotpModal(id)]],del:[en?'Delete':'Apagar',()=>deleteTotp(id),1]});
+}
+
+/* ── subscrições ── */
+function subOpen(id){
+  const s=subscriptions.find(x=>x.id===id);if(!s)return;const en=currentLang==='en',nx=subNextCharge(s),n=nx?calDaysUntil(nx):null;
+  lnSheet({ic:'🔁',t:s.name,s:en?'Subscription':'Subscrição',rows:[[en?'Price':'Valor',fmtMoney(parseFloat(s.amount)||0)+' '+(s.cycle==='yearly'?(en?'a year':'por ano'):(en?'a month':'por mês'))],[en?'Next charge':'Próxima cobrança',nx?esc(avDateTxt(avIsoDay(nx)))+' '+(n<=7?lnWhen(n):''):'']],
+    main:[en?'Edit':'Editar',()=>editSub(id)],del:[en?'Delete':'Apagar',()=>deleteSub(id),1]});
+}
+
+/* ── redes Wi-Fi ── */
+function wifiOpen(id){
+  const n=wifiNets.find(x=>x.id===id);if(!n)return;const en=currentLang==='en';
+  lnSheet({ic:'wifi',t:n.name||n.ssid,s:esc(n.ssid),rows:n.pw?[[en?'Password':'Palavra-passe',' ',{mask:n.pw,copy:n.pw}]]:[],
+    main:[en?'Show the QR':'Mostrar o QR',()=>openWifiNetQR(id)],acts:[[en?'Edit':'Editar',()=>editWifiNet(id)]],del:[en?'Delete':'Apagar',()=>deleteWifiNet(id),1]});
+}
+
+/* ── dados pessoais ── */
+function infoOpen(pid,fid){
+  const p=personalInfo.find(x=>x.id===pid),f=p&&(p.fields||[]).find(x=>x.id===fid);if(!f)return;const en=currentLang==='en';
+  lnSheet({ic:'🪪',t:f.label,s:esc(p.name||''),rows:[[en?'Value':'Valor',f.sensitive?' ':esc(f.value||''),f.sensitive?{mask:f.value}:0]],
+    main:[en?'Copy':'Copiar',()=>copyInfoField(pid,fid)],acts:[[en?'Edit':'Editar',()=>editInfoField(pid,fid)]],del:[en?'Delete':'Apagar',()=>deleteInfoField(pid,fid),1]});
+}
+function personOpen(pid){
+  const p=personalInfo.find(x=>x.id===pid);if(!p)return;const en=currentLang==='en',n=(p.fields||[]).length;
+  lnSheet({ic:'pessoa',t:p.name,s:n+(en?(n===1?' detail':' details'):(n===1?' dado':' dados')),main:[en?'Add a detail':'Adicionar um dado',()=>openInfoModal(pid)],acts:[[en?'Rename':'Mudar o nome',()=>renamePerson(pid)]],del:[en?'Delete person':'Apagar pessoa',()=>deletePerson(pid),1]});
+}
+
+/* ── notas: no telemóvel, a lista ou a nota; nunca as duas ao mesmo tempo ── */
+function noteShown(on){const l=document.querySelector('.notes-layout');if(l)l.classList.toggle('open',on);}
+function noteBack(){if(!editingNoteId)return false;if(notePrune())markUnsaved();editingNoteId=null;hideNoteEditor();renderNotesList();return true;}
+
+/* ── todas as janelas com título levam um ✕, como a da conta ── */
+document.querySelectorAll('.modal-overlay[data-act]>.modal').forEach(m=>{
+  const ti=m.querySelector(':scope>.modal-title');if(!ti||m.querySelector('.f-x,.av-x'))return;
+  const h=document.createElement('div');h.className='f-head ln-head';ti.classList.remove('u-jc-center');ti.replaceWith(h);h.append(ti);
+  const x=document.createElement('button');x.type='button';x.className='f-x';x.dataset.act=m.parentElement.dataset.act;x.textContent='✕';x.setAttribute('aria-label','Fechar');h.append(x);
+});
+avHook('setLang','after',()=>document.querySelectorAll('.ln-head>.f-x').forEach(x=>x.setAttribute('aria-label',currentLang==='en'?'Close':'Fechar')));
+
+/* ── listas de escolha: no telemóvel abrem numa folha da app, em vez da lista cinzenta do Android ── */
+const PK={sel:null};
+function pkOpen(sel){
+  PK.sel=sel;const lb=sel.labels&&sel.labels[0]||(sel.closest('.form-group')||sel.parentElement).querySelector('label,span'),en=currentLang==='en';
+  const nome=(lb?lb.textContent:sel.getAttribute('aria-label')||'').replace(/\s*[*(].*$/,'').trim()||(en?'Choose':'Escolher');
+  if(!AVN.sheet)AVN.ret=sel;const ov=avnBox();
+  ov.innerHTML='<div class="modal avn-sheet" role="dialog" aria-modal="true" aria-label="'+esc(nome)+'"><div class="avn-grab" aria-hidden="true"></div><div class="avn-sh-head"><div class="avn-sh-t"><b>'+esc(nome)+'</b></div><button type="button" class="avn-x" data-act="avnClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button></div><div class="pk-l">'
+    +[...sel.options].map((o,i)=>o.hidden||o.disabled?'':'<button type="button" class="cv-r'+(o.selected?' on':'')+'" aria-pressed="'+o.selected+'" data-act="pkPick" data-args="['+i+']"><b>'+esc(o.textContent)+'</b></button>').join('')+'</div></div>';
+  avnShow(ov,'pk');const on=ov.querySelector('.cv-r.on');if(on)on.scrollIntoView({block:'nearest'});
+}
+function pkPick(i){
+  const s=PK.sel;avnClose();if(!s||!s.isConnected||s.selectedIndex===i)return;
+  s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));
+}
+document.addEventListener('mousedown',e=>{
+  const s=e.target.closest&&e.target.closest('select');if(!s||s.disabled||s.multiple||!matchMedia('(pointer:coarse)').matches)return;
+  e.preventDefault();pkOpen(s);
+},true);
+
+/* ── datas por extenso: com o telemóvel em inglês, o campo mostra «01/07/2027» e não se sabe qual é o mês ── */
+function dtSay(i){
+  let s=i.nextElementSibling;if(!s||!s.classList.contains('dt-say')){s=document.createElement('small');s.className='dt-say';i.after(s);}
+  const d=i.value?avDay(i.value):null;
+  s.textContent=d&&!isNaN(d)&&d.getFullYear()>1899?d.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'numeric',month:'long',year:'numeric'}):'';
+}
+document.addEventListener('input',e=>{if(e.target.type==='date')dtSay(e.target);});
+new MutationObserver(ms=>ms.forEach(m=>{if(m.target.classList.contains('open'))m.target.querySelectorAll('input[type=date]').forEach(dtSay);})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});

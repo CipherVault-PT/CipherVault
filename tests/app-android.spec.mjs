@@ -1235,3 +1235,10 @@ test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
     await expect(page.locator('#s-ai-sec')).toBeVisible({ timeout: 5000 });
   });
 });
+
+// o esticar é feito pelo Android por cima da página: nem o browser nem o emulador do CI (Android antigo) o mostram
+test('puxar uma página que já chegou ao fim não estica o ecrã: desligado no Android e na página', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  expect(readFileSync('android/app/src/main/java/pt/ciphervault/auroravault/MainActivity.java', 'utf8')).toContain('page.setOverScrollMode(View.OVER_SCROLL_NEVER)');
+  await openApp(page); expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('none');
+});

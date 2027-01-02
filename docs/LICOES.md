@@ -15,6 +15,7 @@
 - **Uma função que engole os erros** (`driveCheckOnOpen`) fez dizer «Já estava atualizado ✓» sem ter chegado ao Drive. → Ver `DRV.state`.
 
 ## Android
+- **O ecrã esticava todo ao puxar para baixo** (13.37): é do Android 12+, e `overscroll-behavior` não chega no WebView. → `setOverScrollMode(OVER_SCROLL_NEVER)`. Nem o browser nem o emulador antigo do CI o mostram.
 - **Copiar/colar desaparecia:** em segundo plano o Android 10+ responde «nulo» sobre a área de transferência; isso foi lido como «é nosso» e apagado.
   → «Não sei» não é «sim»: `Clip` espera que a app volte.
 - **Palavra-passe forte perdida ao redefinir:** o Android não pergunta se guarda quando os campos têm exatamente o que ele preencheu.
@@ -24,6 +25,8 @@
 - **ML Kit** traz envio de estatísticas para a Google. Está cortado no manifesto e o CI falha se voltar.
 
 ## Ecrã e toque
+- **A app deixou de responder depois de mudar de tema** (13.37): a tinta ficava presa à página (`fill:'both'`), o deslizar entre separadores punha-a em pausa (`getAnimations` apanha tudo) e a transição seguinte nunca acabava, com a fotografia do ecrã por cima dos botões.
+  → Uma animação feita em JS num `::view-transition-*` cancela-se no fim, e toda a transição leva `avVTGuard` (prazo). Testar efeitos **uns a seguir aos outros**, com o dedo, não só um de cada vez.
 - **Uma animação fotografa-se a meio, não só no princípio e no fim** (13.37): a marca das escolhas era redonda parada e quadrada a deslizar; as fotografias e o teste só viam as pontas.
 - **Ao tirar um menu, procurar as mensagens que mandam lá** (13.37): «usa … no menu ⋯» ficou na gravação automática depois de o menu sair.
 - **Anexo perdido:** a leitura do ficheiro acaba depois de se tocar em «Guardar», ou já com outra conta aberta. → `ATT`: guardar espera, e cada
@@ -111,3 +114,6 @@
 - **Nada aparece atrasado no ecrã de entrada** (13.35): «Instalar como app» surgia 2,5 s depois e empurrava a joia 21 px (e fazia falhar, às vezes, o teste de deslizar no iPhone).
 - **Ao tirar um emoji, ver se era ele que dizia o estado** (13.35): na lista de versões do Drive, só a estrela distinguia a versão atual. Trocar por texto («Atual»).
 - **O espaço no fim da página mede-se depois de tudo se arrumar** (13.35): `avFoot` corria antes de os cartões encolherem e, num ecrã do tamanho do iPhone, o «+» tapava o «⋯» do último documento. Agora segue o tamanho do conteúdo.
+- **Fotografias de trabalho foram parar ao repositório** (13.34 e 13.36, só com dados inventados): um `git add -A` apanhou-as. Ficam sempre fora da pasta do projeto, e um teste falha se aparecer uma imagem que não seja da app.
+- **Ao limpar CSS «que não se usa», procurar também no que o JavaScript desenha** (13.38): a grelha dos ícones da conta perdeu o estilo e ficou uma coluna, sem nenhum teste dar por isso.
+- **Ver também o cofre vazio e as janelas raras.** As vistorias anteriores só fotografavam o cofre cheio e os ecrãs principais; os erros feios estavam nos outros.
