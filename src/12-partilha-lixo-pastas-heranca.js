@@ -396,7 +396,8 @@ function folderDirectCounts(id,arr,items){
   const list=arr||docFolders,its=items||documents;
   return{
     folders:list.filter(f=>(f.parentId||null)===(id||null)).length,
-    docs:its.filter(d=>(d.folderId||null)===(id||null)).length
+    docs:its.filter(d=>!d.archived&&(d.folderId||null)===(id||null)).length,
+    arch:its.filter(d=>d.archived&&(d.folderId||null)===(id||null)).length
   };
 }
 function openFolderModal(id=null,scope='doc'){
@@ -449,11 +450,11 @@ async function deleteFolder(id,scope='doc'){
   const arr=scopeFolderArr(scope),items=scopeItems(scope);
   const f=folderById(id,arr);if(!f)return;
   const c2=folderDirectCounts(id,arr,items);
-  const total=c2.docs+c2.folders;
+  const total=c2.docs+c2.folders+c2.arch,more=c2.arch?(en?` (+ ${c2.arch} archived)`:` (+ ${c2.arch} arquivado${c2.arch===1?'':'s'})`):'';
   const parentLabel=scopePathLabel(f.parentId||null,scope);
   const msg=total
-    ?(en?`Delete "${f.name}"? Its ${c2.docs} document(s) and ${c2.folders} subfolder(s) move up to ${parentLabel}.`
-        :`Apagar "${f.name}"? Os ${c2.docs} documento(s) e ${c2.folders} subpasta(s) passam para ${parentLabel}.`)
+    ?(en?`Delete "${f.name}"? Its ${c2.docs} document(s)${more} and ${c2.folders} subfolder(s) move up to ${parentLabel}.`
+        :`Apagar "${f.name}"? Os ${c2.docs} documento(s)${more} e ${c2.folders} subpasta(s) passam para ${parentLabel}.`)
     :(en?`Delete folder "${f.name}"?`:`Apagar a pasta "${f.name}"?`);
   if(!await avConfirm(msg))return;
   items.forEach(d=>{if((d.folderId||null)===id)d.folderId=f.parentId||null;});

@@ -331,7 +331,7 @@ function deleteDoc(id){
   const d=documents.find(doc=>doc.id===id);let rec=null;
   if(d){logActivity('delete',d.title,'🗑️');rec={type:'doc',data:d,deletedAt:Date.now()};trash.unshift(rec);}
   documents=documents.filter(doc=>doc.id!==id);
-  avShift(renderDocs);if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
+  avRedraw('docs',renderDocs);if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 let docPreviewId=null;
 function previewDoc(id){
@@ -424,7 +424,7 @@ function renderRenewals(){
   if(title)title.textContent=en?'📅 Renewals':'📅 Renovações';
   const items=[];
   documents.forEach(d=>{
-    if(!d.expiry)return;
+    if(d.archived||!d.expiry)return;
     const st=getExpiryStatus(d.expiry);
     if(!st)return;
     items.push({name:d.title||(en?'Document':'Documento'),icon:d.icon||'📄',
@@ -432,6 +432,7 @@ function renderRenewals(){
       go:()=>{switchTab('docs');}});
   });
   bankCards.forEach(cd=>{
+    if(cd.archived)return;
     const dt=cardExpiryToDate(cd.expiry);
     if(!dt)return;
     const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');   // data local (toISOString podia recuar um dia no verão)

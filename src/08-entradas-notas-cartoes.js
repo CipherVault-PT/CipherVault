@@ -716,7 +716,7 @@ function saveCard(){
 function deleteCard(id){
   const cd=bankCards.find(cc=>cc.id===id);let rec=null;
   if(cd){logActivity('delete',cd.bank,'🗑️');rec={type:'card',data:cd,deletedAt:Date.now()};trash.unshift(rec);}
-  bankCards=bankCards.filter(cc=>cc.id!==id);avShift(renderBankCards);
+  bankCards=bankCards.filter(cc=>cc.id!==id);avRedraw('cards',renderBankCards);
   if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 /* renderBankCards: definida em 15g-cartoes-bancarios.js (v13.15 — antes era substituída lá ao arrancar) */

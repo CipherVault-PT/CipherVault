@@ -48,6 +48,8 @@ function avRows(){
   l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top});});
   return m;
 }
+// apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
+function avRedraw(tab,draw){avShift(()=>{draw();if(avActiveTab()!==tab)renderAll();});}
 function avShift(draw){
   if(skStill()||avCut()||document.hidden)return draw();
   const was=avRows(),out=draw();if(!was.size)return out;

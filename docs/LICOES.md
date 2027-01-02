@@ -58,6 +58,11 @@
 - Nas sessões na nuvem não se consegue: descarregar artefactos do CI, o Android SDK (`dl.google.com`), nem ler segredos.
   Alternativas: capturas nos registos (skill `publicar-versao`) e `npm run java`.
 
+## Dados
+- **Arquivado = tratado.** Um seguro caducado e arquivado continuava na conta da pasta, nas Renovações, nos avisos, no calendário e nas notificações
+  (o dono é que reparou). Qualquer lista, contagem ou aviso novo sobre contas, documentos, cartões ou notas exclui `archived`; `tests/arquivados.spec.mjs`.
+- **Apagar tem de mudar o separador que está à vista,** não só o do tipo apagado: usar `avRedraw`.
+
 ## Trabalhar com o dono
 - Conversas muito compridas ficam caras e perdem pormenores. **Uma conversa por tema ou versão**, com estas notas como memória.
 - Prometer só o que foi confirmado no código: já se propôs uma coisa que a app não consegue fazer sozinha («Mudar no site», em `ESTADO.md`).

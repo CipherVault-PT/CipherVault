@@ -3033,7 +3033,7 @@ function renderDashboardCore(){
   });
   // Document expiry alerts
   documents.forEach(doc=>{
-    if(!doc.expiry)return;
+    if(doc.archived||!doc.expiry)return;
     const status=getExpiryStatus(doc.expiry);
     if(!status)return;
     if(status.cls==='expired')alerts.push({type:'danger',icon:'📁',text:`${esc(doc.title)}: ${currentLang==='en'?'Document expired!':'Documento expirado!'}`,sub:esc(doc.expiry)});
@@ -3455,15 +3455,15 @@ function gsRun(){
   }
   if(noteMatches.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📝 ${t('tabNotes')} (${noteMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${noteMatches.slice(0,GS_MAX).map(n=>`<div class="entry-card" data-act="gsOpenNote" data-arg="${esc(n.id)}" style="cursor:pointer"><div class="card-name">${esc(n.title||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc((n.body||'').slice(0,60))}</div></div>`).join('')}</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${noteMatches.slice(0,GS_MAX).map(n=>`<div class="entry-card" data-act="gsOpenNote" data-arg="${esc(n.id)}" style="cursor:pointer"><div class="card-name">${esc(n.title||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc((n.body||'').slice(0,60))}${n.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
   }
   if(cardMatches.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">💳 ${t('tabCards')} (${cardMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${cardMatches.slice(0,GS_MAX).map(c=>`<div class="entry-card" data-act="gsOpenCards" style="cursor:pointer"><div class="card-name">${esc(c.bank)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(c.holder||'')} ${c.expiry?'· '+esc(c.expiry):''}</div></div>`).join('')}</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${cardMatches.slice(0,GS_MAX).map(c=>`<div class="entry-card" data-act="gsOpenCards" style="cursor:pointer"><div class="card-name">${esc(c.bank)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(c.holder||'')} ${c.expiry?'· '+esc(c.expiry):''}${c.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
   }
   if(docMatches.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
-    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
+    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
   const cut=[vaultMatches,totpMatches,noteMatches,cardMatches,docMatches].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
   if(cut)html+=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin:6px 0 14px">${currentLang==='en'?`+${cut} more — keep typing to narrow it down`:`+${cut} — escreve mais para afinar`}</div>`;
@@ -3519,11 +3519,12 @@ function calCollectEvents(){
     const d=subNextCharge(s);
     if(d)events.push({date:d,type:'renew',label:s.name||'Subscrição',color:'var(--accent)',amount:s.amount,cycle:s.cycle});
   });
+  // o que está arquivado já foi tratado: não avisa em lado nenhum (calendário, Aurora, avisos do telemóvel)
   (documents||[]).forEach(dc=>{
-    if(dc.expiry){const d=new Date(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
+    if(!dc.archived&&dc.expiry){const d=new Date(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
   });
   (bankCards||[]).forEach(bc=>{
-    if(bc.expiry&&/^\d{2}\/\d{2}$/.test(bc.expiry)){const[mm,aa]=bc.expiry.split('/');const d=new Date(2000+parseInt(aa),parseInt(mm),0);if(!isNaN(d))events.push({date:d,type:'card',label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
+    if(!bc.archived&&bc.expiry&&/^\d{2}\/\d{2}$/.test(bc.expiry)){const[mm,aa]=bc.expiry.split('/');const d=new Date(2000+parseInt(aa),parseInt(mm),0);if(!isNaN(d))events.push({date:d,type:'card',label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
   });
   (assets||[]).forEach(as=>{
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
@@ -4667,7 +4668,7 @@ function saveCard(){
 function deleteCard(id){
   const cd=bankCards.find(cc=>cc.id===id);let rec=null;
   if(cd){logActivity('delete',cd.bank,'🗑️');rec={type:'card',data:cd,deletedAt:Date.now()};trash.unshift(rec);}
-  bankCards=bankCards.filter(cc=>cc.id!==id);avShift(renderBankCards);
+  bankCards=bankCards.filter(cc=>cc.id!==id);avRedraw('cards',renderBankCards);
   if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 /* renderBankCards: definida em 15g-cartoes-bancarios.js (v13.15 — antes era substituída lá ao arrancar) */
@@ -6341,7 +6342,7 @@ function deleteDoc(id){
   const d=documents.find(doc=>doc.id===id);let rec=null;
   if(d){logActivity('delete',d.title,'🗑️');rec={type:'doc',data:d,deletedAt:Date.now()};trash.unshift(rec);}
   documents=documents.filter(doc=>doc.id!==id);
-  avShift(renderDocs);if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
+  avRedraw('docs',renderDocs);if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 let docPreviewId=null;
 function previewDoc(id){
@@ -6434,7 +6435,7 @@ function renderRenewals(){
   if(title)title.textContent=en?'📅 Renewals':'📅 Renovações';
   const items=[];
   documents.forEach(d=>{
-    if(!d.expiry)return;
+    if(d.archived||!d.expiry)return;
     const st=getExpiryStatus(d.expiry);
     if(!st)return;
     items.push({name:d.title||(en?'Document':'Documento'),icon:d.icon||'📄',
@@ -6442,6 +6443,7 @@ function renderRenewals(){
       go:()=>{switchTab('docs');}});
   });
   bankCards.forEach(cd=>{
+    if(cd.archived)return;
     const dt=cardExpiryToDate(cd.expiry);
     if(!dt)return;
     const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');   // data local (toISOString podia recuar um dia no verão)
@@ -7382,7 +7384,7 @@ function deleteTotp(id){
     const rec=trash.find(it=>it.type==='totp'&&it.data&&it.data.id===t2.id);
     if(rec)avUndoSnack(currentLang==='en'?'2FA code moved to the recycle bin':'Código 2FA movido para a reciclagem',()=>avTrashUndo(rec));}).catch(()=>{});}
   totp=totp.filter(x=>x.id!==id);
-  avShift(renderTotp);
+  avRedraw('totp',renderTotp);
   markUnsaved();
 }
 function fmtTotpCode(code,digits){
@@ -8363,12 +8365,13 @@ function renderVaultInfo(){
   const archN=vault.filter(e=>e.archived).length;
   const bytes=estimateVaultBytes();
   const fileEst=Math.round(bytes*4/3);
+  const na=L=>{const a=L.filter(x=>x.archived).length;return (L.length-a)+(a?` (+${a} 📦)`:'');};
   const rows=[
     [en?'Version':'Versão','v'+APP_VERSION],
     [en?'Entries':'Entradas',`${activeN}${archN?` (+${archN} 📦)`:''}`],
-    [en?'Notes':'Notas',String(notes.length)],
-    [en?'Bank cards':'Cartões',String(bankCards.length)],
-    [en?'Documents':'Documentos',String(documents.length)],
+    [en?'Notes':'Notas',na(notes)],
+    [en?'Bank cards':'Cartões',na(bankCards)],
+    [en?'Documents':'Documentos',na(documents)],
     [en?'Folders':'Pastas',String(docFolders.length+vaultFolders.length)],
     ['WiFi',String(wifiNets.length)],
     ['2FA',String(totp.length)],
@@ -8892,7 +8895,8 @@ function folderDirectCounts(id,arr,items){
   const list=arr||docFolders,its=items||documents;
   return{
     folders:list.filter(f=>(f.parentId||null)===(id||null)).length,
-    docs:its.filter(d=>(d.folderId||null)===(id||null)).length
+    docs:its.filter(d=>!d.archived&&(d.folderId||null)===(id||null)).length,
+    arch:its.filter(d=>d.archived&&(d.folderId||null)===(id||null)).length
   };
 }
 function openFolderModal(id=null,scope='doc'){
@@ -8945,11 +8949,11 @@ async function deleteFolder(id,scope='doc'){
   const arr=scopeFolderArr(scope),items=scopeItems(scope);
   const f=folderById(id,arr);if(!f)return;
   const c2=folderDirectCounts(id,arr,items);
-  const total=c2.docs+c2.folders;
+  const total=c2.docs+c2.folders+c2.arch,more=c2.arch?(en?` (+ ${c2.arch} archived)`:` (+ ${c2.arch} arquivado${c2.arch===1?'':'s'})`):'';
   const parentLabel=scopePathLabel(f.parentId||null,scope);
   const msg=total
-    ?(en?`Delete "${f.name}"? Its ${c2.docs} document(s) and ${c2.folders} subfolder(s) move up to ${parentLabel}.`
-        :`Apagar "${f.name}"? Os ${c2.docs} documento(s) e ${c2.folders} subpasta(s) passam para ${parentLabel}.`)
+    ?(en?`Delete "${f.name}"? Its ${c2.docs} document(s)${more} and ${c2.folders} subfolder(s) move up to ${parentLabel}.`
+        :`Apagar "${f.name}"? Os ${c2.docs} documento(s)${more} e ${c2.folders} subpasta(s) passam para ${parentLabel}.`)
     :(en?`Delete folder "${f.name}"?`:`Apagar a pasta "${f.name}"?`);
   if(!await avConfirm(msg))return;
   items.forEach(d=>{if((d.folderId||null)===id)d.folderId=f.parentId||null;});
@@ -14269,7 +14273,7 @@ function avAlertsModel(){
   try{const b=avBackupAlert();if(b)out.push(b);}catch(e){}   // v13.17: cópias de segurança
   try{(subscriptions||[]).forEach(s=>{const d=subNextCharge(s);if(!d)return;const n=avDayN(d);if(n===null||n<0||n>14)return;
     out.push({k:'sub:'+s.id+':'+n,sev:n<=3?3:2,n,ic:'🔁',t:'<b>'+esc(s.name||'')+'</b> '+(en?'renews ':'renova ')+avRelDays(n,en)+(s.amount?' · '+fmtMoney(parseFloat(s.amount)):''),s:en?'Subscription':'Subscrição',go:()=>openSubsScreen()});});}catch(e){}
-  try{(documents||[]).forEach(d=>{if(!d.expiry)return;const n=avDayN(d.expiry);if(n===null||n>30||n<-90)return;
+  try{(documents||[]).forEach(d=>{if(d.archived||!d.expiry)return;const n=avDayN(d.expiry);if(n===null||n>30||n<-90)return;
     out.push({k:'doc:'+d.id+':'+n,sev:n<0||n<=7?3:2,n,ic:'📄',t:'<b>'+esc(d.title||'')+'</b> '+(n<0?(en?'expired ':'expirou ')+avRelDays(n,en):(en?'expires ':'expira ')+avRelDays(n,en)),s:en?'Document':'Documento',go:()=>switchGroup('docs')});});}catch(e){}
   try{(bankCards||[]).forEach(c=>{if(c.archived||!c.expiry||c.expiry.length<5)return;const [mm,yy]=c.expiry.split('/');if(!mm||!yy)return;const n=avDayN(new Date(2000+parseInt(yy,10),parseInt(mm,10),0));if(n===null||n>60||n<-90)return;
     out.push({k:'card:'+c.id+':'+n,sev:n<0||n<=14?3:2,n,ic:'💳',t:'<b>'+esc(c.bank||'')+'</b> '+(n<0?(en?'card expired':'cartão expirou'):(en?'card expires ':'cartão expira ')+avRelDays(n,en)),s:en?'Bank card':'Cartão bancário',go:()=>switchTab('cards')});});}catch(e){}
@@ -14823,7 +14827,7 @@ function aurInsights(all){
   const out=[],docs=aurA(typeof documents!=='undefined'?documents:[]),V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>v&&!v.archived&&v.pw);
   const openDoc=d=>({label:aurL('Abrir','Open'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},{c:new Set(['OPEN']),n:'',raw:''},true)});
   // 1) faturas por pagar
-  docs.forEach(d=>{const f=d.facts;if(!f||!f.dueDate||d.paid)return;const n=auriDays(f.dueDate);if(n<-10||n>10)return;
+  docs.forEach(d=>{const f=d.facts;if(!f||!f.dueDate||d.paid||d.archived)return;const n=auriDays(f.dueDate);if(n<-10||n>10)return;
     out.push({id:'due:'+d.id+':'+f.dueDate,sev:n<=3?3:2,icon:'🧾',
       text:aurL('Fatura ','Bill ')+'<b>'+aurEsc(f.entity||d.title)+'</b>'+(f.total!=null?' ('+aurMoney(f.total)+')':'')+(n<0?aurL(' venceu ',' was due ')+auriWhen(n):aurL(' vence ',' is due ')+auriWhen(n)),
       chips:[{label:aurL('✓ Já paguei','✓ Paid'),fn:()=>{d.paid=true;aurDirty();auriBadge();return aurSay(aurL('✓ Marquei a fatura de <b>','✓ Marked the <b>')+aurEsc(f.entity||d.title)+aurL('</b> como paga.','</b> bill as paid.'));}},openDoc(d)]});});
@@ -14831,7 +14835,7 @@ function aurInsights(all){
   const byEnt={};docs.forEach(d=>{const f=d.facts;if(f&&f.kind==='fatura'&&f.entity&&f.total!=null&&f.issueDate)(byEnt[f.entity]=byEnt[f.entity]||[]).push(d);});
   Object.keys(byEnt).forEach(e=>{const L=byEnt[e].sort((a,b)=>a.facts.issueDate.localeCompare(b.facts.issueDate));if(L.length<2)return;
     const a=L[L.length-2].facts.total,b=L[L.length-1].facts.total,last=L[L.length-1];
-    if(!(a>0)||b<a*1.15||b-a<3||auriDays(last.facts.issueDate)<-75)return;
+    if(last.archived||!(a>0)||b<a*1.15||b-a<3||auriDays(last.facts.issueDate)<-75)return;
     out.push({id:'rise:'+last.id,sev:2,icon:'📈',text:aurL('A fatura da <b>','The <b>')+aurEsc(e)+aurL('</b> subiu <b>','</b> bill went up <b>')+Math.round((b/a-1)*100)+'%</b> ('+aurMoney(a)+' → '+aurMoney(b)+')',chips:[openDoc(last)]});});
   // 3) validades e datas (documentos, cartões, garantias, veículos, datas importantes)
   const ICON={doc:'📄',card:'💳',warranty:'🧾',license:'🔑',vehicle:'🚗',date:'📅'};
@@ -14850,7 +14854,7 @@ function aurInsights(all){
   const weak=typeof getPwScore==='function'?V.filter(v=>getPwScore(v.pw)<2):[];
   if(weak.length)out.push({id:'weak:'+weak.length,sev:1,icon:'⚠️',text:aurL('<b>'+weak.length+'</b> '+(weak.length===1?'palavra-passe fraca':'palavras-passe fracas'),'<b>'+weak.length+'</b> weak '+(weak.length===1?'password':'passwords')),chips:[{label:aurL('Ver','View'),fn:()=>aurQuick(aurL('tenho palavras-passe fracas','any weak passwords'))}]});
   // 6) documentos por ler
-  const unread=docs.filter(d=>d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));
+  const unread=docs.filter(d=>!d.archived&&d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));
   if(unread.length)out.push({id:'unread:'+unread.length,sev:1,icon:'📑',text:aurL('Tens <b>'+unread.length+'</b> '+(unread.length===1?'documento que ainda não li':'documentos que ainda não li'),'<b>'+unread.length+'</b> '+(unread.length===1?'document I haven’t read yet':'documents I haven’t read yet')),chips:[{label:aurL('Lê agora','Read now'),fn:()=>aurQuick(aurL('lê os meus documentos','read my documents'))}]});
   const sn=all?{}:auriSnoozed();
   return out.filter(x=>!sn[x.id]).sort((a,b)=>b.sev-a.sev);
@@ -15024,7 +15028,7 @@ aurPre('docs.pessoais',250,F=>{
   const n=F.n,D=aurA(typeof documents!=='undefined'?documents:[]);
   const fd=F.fields.find(f=>['cc','carta','passaporte'].includes(f.k));
   if(fd&&/\b(onde|abre|mostra|ve|ver|show|open|where|foto|digitalizado)\b/.test(n)&&!aurHas(F,'ADD','CHANGE','D_EXPIRY')){
-    const doc=D.find(d=>fd.l.test(aurCanon(d.title||d.name||'')));
+    const is=d=>fd.l.test(aurCanon(d.title||d.name||'')),doc=D.find(d=>!d.archived&&is(d))||D.find(is);   // o arquivado só se não houver outro
     if(doc)return aurOpenEnt({type:'doc',obj:doc,name:doc.title},F,true);
   }
   if(/\bdocumentos?\b.*\b(pessoais|pessoal)\b|\b(pessoais|personal)\b.*\bdocuments?\b/.test(n)&&!aurHas(F,'ADD','DELETE')){
@@ -15562,7 +15566,7 @@ function aurCleanIssues(){
   aurA(typeof bankCards!=='undefined'?bankCards:[]).filter(c=>!c.archived&&/^\d{2}\/\d{2}$/.test(c.expiry||'')).forEach(c=>{const[mm,aa]=c.expiry.split('/');if(new Date(2000+ +aa,+mm,0)<new Date())Q.push({k:'card',c});});
   aurA(typeof documents!=='undefined'?documents:[]).filter(d=>!d.archived&&d.expiry&&d.expiry<today).forEach(d=>Q.push({k:'doc',d}));
   aurA(typeof notes!=='undefined'?notes:[]).filter(x=>!x.archived&&!String(x.title||'').trim()&&!String(x.body||'').trim()).forEach(x=>Q.push({k:'note',x}));
-  const unread=aurA(typeof documents!=='undefined'?documents:[]).filter(d=>d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));if(unread.length)Q.push({k:'unread',n:unread.length});
+  const unread=aurA(typeof documents!=='undefined'?documents:[]).filter(d=>!d.archived&&d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));if(unread.length)Q.push({k:'unread',n:unread.length});
   if(typeof avWeakList==='function'&&avWeakList().length)Q.push({k:'weak',n:avWeakList().length});
   return Q;
 }
@@ -18071,6 +18075,8 @@ function avRows(){
   l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top});});
   return m;
 }
+// apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
+function avRedraw(tab,draw){avShift(()=>{draw();if(avActiveTab()!==tab)renderAll();});}
 function avShift(draw){
   if(skStill()||avCut()||document.hidden)return draw();
   const was=avRows(),out=draw();if(!was.size)return out;

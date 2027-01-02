@@ -123,7 +123,7 @@ aurPre('docs.pessoais',250,F=>{
   const n=F.n,D=aurA(typeof documents!=='undefined'?documents:[]);
   const fd=F.fields.find(f=>['cc','carta','passaporte'].includes(f.k));
   if(fd&&/\b(onde|abre|mostra|ve|ver|show|open|where|foto|digitalizado)\b/.test(n)&&!aurHas(F,'ADD','CHANGE','D_EXPIRY')){
-    const doc=D.find(d=>fd.l.test(aurCanon(d.title||d.name||'')));
+    const is=d=>fd.l.test(aurCanon(d.title||d.name||'')),doc=D.find(d=>!d.archived&&is(d))||D.find(is);   // o arquivado só se não houver outro
     if(doc)return aurOpenEnt({type:'doc',obj:doc,name:doc.title},F,true);
   }
   if(/\bdocumentos?\b.*\b(pessoais|pessoal)\b|\b(pessoais|personal)\b.*\bdocuments?\b/.test(n)&&!aurHas(F,'ADD','DELETE')){

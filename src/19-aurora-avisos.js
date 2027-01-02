@@ -22,7 +22,7 @@ function aurInsights(all){
   const out=[],docs=aurA(typeof documents!=='undefined'?documents:[]),V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>v&&!v.archived&&v.pw);
   const openDoc=d=>({label:aurL('Abrir','Open'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},{c:new Set(['OPEN']),n:'',raw:''},true)});
   // 1) faturas por pagar
-  docs.forEach(d=>{const f=d.facts;if(!f||!f.dueDate||d.paid)return;const n=auriDays(f.dueDate);if(n<-10||n>10)return;
+  docs.forEach(d=>{const f=d.facts;if(!f||!f.dueDate||d.paid||d.archived)return;const n=auriDays(f.dueDate);if(n<-10||n>10)return;
     out.push({id:'due:'+d.id+':'+f.dueDate,sev:n<=3?3:2,icon:'🧾',
       text:aurL('Fatura ','Bill ')+'<b>'+aurEsc(f.entity||d.title)+'</b>'+(f.total!=null?' ('+aurMoney(f.total)+')':'')+(n<0?aurL(' venceu ',' was due ')+auriWhen(n):aurL(' vence ',' is due ')+auriWhen(n)),
       chips:[{label:aurL('✓ Já paguei','✓ Paid'),fn:()=>{d.paid=true;aurDirty();auriBadge();return aurSay(aurL('✓ Marquei a fatura de <b>','✓ Marked the <b>')+aurEsc(f.entity||d.title)+aurL('</b> como paga.','</b> bill as paid.'));}},openDoc(d)]});});
@@ -30,7 +30,7 @@ function aurInsights(all){
   const byEnt={};docs.forEach(d=>{const f=d.facts;if(f&&f.kind==='fatura'&&f.entity&&f.total!=null&&f.issueDate)(byEnt[f.entity]=byEnt[f.entity]||[]).push(d);});
   Object.keys(byEnt).forEach(e=>{const L=byEnt[e].sort((a,b)=>a.facts.issueDate.localeCompare(b.facts.issueDate));if(L.length<2)return;
     const a=L[L.length-2].facts.total,b=L[L.length-1].facts.total,last=L[L.length-1];
-    if(!(a>0)||b<a*1.15||b-a<3||auriDays(last.facts.issueDate)<-75)return;
+    if(last.archived||!(a>0)||b<a*1.15||b-a<3||auriDays(last.facts.issueDate)<-75)return;
     out.push({id:'rise:'+last.id,sev:2,icon:'📈',text:aurL('A fatura da <b>','The <b>')+aurEsc(e)+aurL('</b> subiu <b>','</b> bill went up <b>')+Math.round((b/a-1)*100)+'%</b> ('+aurMoney(a)+' → '+aurMoney(b)+')',chips:[openDoc(last)]});});
   // 3) validades e datas (documentos, cartões, garantias, veículos, datas importantes)
   const ICON={doc:'📄',card:'💳',warranty:'🧾',license:'🔑',vehicle:'🚗',date:'📅'};
@@ -49,7 +49,7 @@ function aurInsights(all){
   const weak=typeof getPwScore==='function'?V.filter(v=>getPwScore(v.pw)<2):[];
   if(weak.length)out.push({id:'weak:'+weak.length,sev:1,icon:'⚠️',text:aurL('<b>'+weak.length+'</b> '+(weak.length===1?'palavra-passe fraca':'palavras-passe fracas'),'<b>'+weak.length+'</b> weak '+(weak.length===1?'password':'passwords')),chips:[{label:aurL('Ver','View'),fn:()=>aurQuick(aurL('tenho palavras-passe fracas','any weak passwords'))}]});
   // 6) documentos por ler
-  const unread=docs.filter(d=>d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));
+  const unread=docs.filter(d=>!d.archived&&d.file&&!d.textAt&&/pdf|image/.test(d.file.type||''));
   if(unread.length)out.push({id:'unread:'+unread.length,sev:1,icon:'📑',text:aurL('Tens <b>'+unread.length+'</b> '+(unread.length===1?'documento que ainda não li':'documentos que ainda não li'),'<b>'+unread.length+'</b> '+(unread.length===1?'document I haven’t read yet':'documents I haven’t read yet')),chips:[{label:aurL('Lê agora','Read now'),fn:()=>aurQuick(aurL('lê os meus documentos','read my documents'))}]});
   const sn=all?{}:auriSnoozed();
   return out.filter(x=>!sn[x.id]).sort((a,b)=>b.sev-a.sev);
