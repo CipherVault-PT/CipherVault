@@ -46,7 +46,7 @@ function renderTabNavCore(tab){
   }
   const leaves=TAB_GROUPS[g];
   const bar=document.getElementById('subtabs');
-  if(bar)bar.style.display=leaves.length>1?'flex':'none';
+  if(bar){bar.style.display=leaves.length>1?'':'none';bar.classList.toggle('in-nav',g==='cofre');}   // «in-nav»: Cofre e 2FA já estão na barra de baixo do telemóvel
   ['dashboard','vault','notes','cards','store','info','archive','docs','totp','trash','warranty','license','vehicle','dates'].forEach(id=>{
     const b=document.getElementById('tab-btn-'+id);
     if(b){b.style.display=leaves.includes(id)?'':'none';b.classList.toggle('active',id===tab);}
@@ -87,9 +87,10 @@ const AV_LANG_ATTRS=[
   ['#cal-topbar-btn','title','Calendário','Calendar'],['#cal-topbar-btn','aria-label','Calendário','Calendar'],
   ['#privacy-btn','aria-label','Modo de privacidade','Privacy mode'],
   ['#vault-newfolder-btn','title','Nova pasta','New folder'],['#vault-newfolder-btn','aria-label','Nova pasta','New folder'],
-  ['.docview-close','title','Fechar','Close'],
+  ['.docview-close','title','Fechar','Close'],['#docview-bar button:first-of-type','aria-label','Reduzir','Zoom out'],['#docview-bar button:last-of-type','aria-label','Ampliar','Zoom in'],
   ['#doc-desc','placeholder','Sobre o que é, onde foi emitido, notas importantes...','What it is, where it was issued, important notes...'],
 
+  ['#sc-number','placeholder','O número por baixo do código de barras','The number under the barcode'],
   ['#tf-recovery','placeholder','Cola aqui os códigos de recuperação que o serviço te deu (um por linha)','Paste the recovery codes the service gave you (one per line)'],
   ['.tb-lock-btn','aria-label','Bloquear','Lock'],['#sort-select,#doc-sort','aria-label','Ordenar','Sort'],['.sidebar','aria-label','Categorias','Categories'],
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
@@ -246,7 +247,7 @@ function applyLangStatic(){
     ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
     ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
     ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
-    ['dash-renewals-title','📅 Renovações','📅 Renewals',0],
+    ['s-act-title','📋 Atividade recente','📋 Recent activity',0],
     ['doc-expiry-lbl','Validade','Expiry',0],
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
@@ -264,7 +265,7 @@ function applyLangStatic(){
     ['tbm-cal','Calendário','Calendar',0],
     ['tbm-set','Ajustes','Settings',0],
     ['tbm-lock','Bloquear','Lock',0],
-    ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],
+    ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],['s-wifi-txt','Partilhar Wi-Fi','Share Wi-Fi',0],
     ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead, and on the day itself).',0],
     ['s-notif-btn-txt','Avisos','Alerts',0],
     ['s-legal-title','📄 Privacidade e direitos','📄 Privacy and rights',0],

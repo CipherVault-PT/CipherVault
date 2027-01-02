@@ -27,63 +27,40 @@ test.describe('Cofre de passwords', () => {
     expect(await found()).toEqual([]);
   });
 
-  test('botões de cada entrada', async ({ page }) => {
-    const card = page.locator('#card-a1');
-    // Rever, Mover, Arquivar e Apagar ficam no menu «⋯» de cada entrada
-    // (se a lista se redesenhar entretanto, o menu fecha: volta a abrir, mas só se a ação ainda não ficou feita)
-    const fromMenu = (id, act, done) => expect(async () => {
-      if (!(await page.evaluate(done))) {
-        await page.locator(`#card-${id} .cbx-more`).click();
-        await page.locator(`body > .cbx-menu [data-act="${act}"]`).click({ timeout: 2000 });
-      }
-      expect(await page.evaluate(done)).toBe(true);
-    }).toPass({ timeout: 30_000 });
-    const copied = [];
+  test('cada conta: a folha e o «Ver» fazem tudo (copiar, mostrar, histórico, anexos, favorito, rever, editar, arquivar)', async ({ page }) => {
+    const copied = [], folha = page.locator('#avn-sheet'), ver = page.locator('#read-modal'), abre = async id => { await page.locator('#card-' + id + ' .card-name').click(); await expect(folha).toHaveClass(/open/); };
     await page.exposeFunction('__copied', v => copied.push(v));
-    await page.evaluate(() => { const o = copyText; copyText = (v, m) => { window.__copied(v); return o(v, m); }; });
-
-    await card.locator('[data-act="copyText"]').first().click();                 // utilizador (com apóstrofo)
-    await card.locator('[data-act="togglePw"]').click();                         // mostrar password
-    await confirmIdentity(page);                                                  // pede confirmação (depois 60 s de folga)
-    await expect(page.locator('#pw-a1')).toHaveText('Segredo#1');
-    await card.locator('[data-act="copyText"][data-arg2="✓"]').click();         // campo extra
-    await card.locator('[data-act="toggleHistory"]').click();
-    await card.locator('[data-act="toggleHistPw"]').click();
-    await expect(page.locator('#hist-pw-a1-0')).toHaveText('Antiga#0');
-    await expect.poll(() => copied).toEqual(["o'neil@mail.pt", '4321']);
-
-    await card.locator('[data-act="toggleFav"]').click();
-    expect(await page.evaluate(() => vault.find(v => v.id === 'a1').fav)).toBe(true);
-    await fromMenu('a1', 'toggleReviewed', () => !!vault.find(v => v.id === 'a1').reviewedAt);
-    expect(await page.evaluate(() => !!vault.find(v => v.id === 'a1').reviewedAt)).toBe(true);
-
-    await page.locator('#card-a1 [data-act="editEntry"]').click();
-    await expect(page.locator('#modal-overlay')).toHaveClass(/open/);
-    await expect(page.locator('#f-name')).toHaveValue('Gmail');
+    await page.evaluate(() => { const o = copyText; copyText = (v, m) => { window.__copied(v); return o(v, m); }; vault[0].attachments = [{ id: 'x', name: 'recibo.txt', type: 'text/plain', size: 3, data: 'data:text/plain;base64,YWJj' }]; });
+    await abre('a1');
+    await folha.locator('[data-act="copyText"]').click();                         // utilizador (com apóstrofo)
+    await folha.locator('[data-act="avnPw"]').click(); await confirmIdentity(page);   // pede confirmação (depois 60 s de folga)
+    await expect(page.locator('#avn-pw')).toHaveText('Segredo#1');
+    await folha.locator('[data-arg="toggleFav"]').click(); expect(await page.evaluate(() => vault.find(v => v.id === 'a1').fav)).toBe(true);
+    await folha.locator('[data-arg="openReadMode"]').click(); await expect(ver).toHaveClass(/open/);
+    await ver.locator('.read-field', { hasText: '4321' }).getByRole('button', { name: 'Copiar' }).click();   // campo extra
+    await expect(page.locator('#hist-pw-a1-0')).toHaveText('••••••••'); await ver.locator('[data-act="toggleHistPw"]').click(); await expect(page.locator('#hist-pw-a1-0')).toHaveText('Antiga#0');
+    await ver.locator('[data-act="avCopyHistPw"]').click(); await expect.poll(() => copied).toEqual(["o'neil@mail.pt", '4321', 'Antiga#0']);
+    await expect(ver.locator('.att-chip')).toContainText('recibo.txt');
+    await ver.locator('[data-act="readReviewed"]').click(); await expect(ver.locator('[data-act="readReviewed"]')).toContainText('Revista hoje');
+    await ver.locator('[data-act="readEdit"]').click(); await expect(page.locator('#modal-overlay')).toHaveClass(/open/); await expect(page.locator('#f-name')).toHaveValue('Gmail');
     await page.evaluate(() => closeModal(true));
-
-    await page.locator('#card-a1 [data-act="openReadMode"]').click();
-    await expect(page.locator('#read-modal')).toHaveClass(/open/);
-    await page.evaluate(() => closeReadMode());
-
-    await fromMenu('b2', 'archiveEntry', () => !!vault.find(v => v.id === 'b2').archived);
-    expect(await page.evaluate(() => vault.find(v => v.id === 'b2').archived)).toBe(true);
-    await fromMenu('a1', 'deleteEntry', () => !vault.some(v => v.id === 'a1'));   // confirmação aceite
-    expect(await page.evaluate(() => vault.some(v => v.id === 'a1'))).toBe(false);
+    await abre('b2'); await folha.locator('[data-arg="archiveEntry"]').click(); await expect.poll(() => page.evaluate(() => !!vault.find(v => v.id === 'b2').archived)).toBe(true);
   });
 
   test('categorias, etiquetas, pastas e vista', async ({ page }) => {
-    await page.locator('.sidebar [data-act="selectCat"][data-arg="banco"]').click();
+    // no PC há a barra ao lado; no telemóvel é a linha por cima da lista, que abre uma folha
+    const phone = (page.viewportSize()?.width ?? 1280) <= 768;
+    const pick = async (btn, fn, arg, desk) => { if (!phone) return desk.click(); await page.locator(btn).click(); await page.locator(`#cv-sheet [data-arg="${fn}"][data-arg2="${arg}"]`).click(); await expect(page.locator('#cv-sheet')).toBeHidden(); };
+    const side = (act, arg) => page.locator(`.sidebar [data-act="${act}"][data-arg="${arg}"]`);
+    await pick('#cv-cat', 'cat', 'banco', side('selectCat', 'banco'));
     expect(await page.evaluate(() => currentCat)).toBe('banco');
     await expect(page.locator('#card-b2')).toBeVisible();
     await expect(page.locator('#card-a1')).toHaveCount(0);
-    // no telemóvel as etiquetas não aparecem na barra (só as categorias, em fila)
-    if ((page.viewportSize()?.width ?? 1280) > 768) {
-      await page.locator('.sidebar [data-act="selectTag"][data-arg="it\'s"]').click();
-      expect(await page.evaluate(() => currentTag)).toBe("it's");
-      await page.locator('.sidebar [data-act="selectTag"][data-arg=""]').click();
-    }
-    await page.locator('.sidebar [data-act="selectCat"][data-arg="all"]').click();
+    await pick('#cv-cat', 'tag', "it's", side('selectTag', "it's"));
+    expect(await page.evaluate(() => currentTag)).toBe("it's");
+    if (!phone) await side('selectTag', '').click();
+    await pick('#cv-cat', 'cat', 'all', side('selectCat', 'all'));
+    expect(await page.evaluate(() => [currentCat, currentTag])).toEqual(['all', '']);
 
     await page.locator('.folder-card[data-act="openVaultFolder"]').click();
     expect(await page.evaluate(() => currentVaultFolderId)).toBe('f1');
@@ -91,10 +68,10 @@ test.describe('Cofre de passwords', () => {
     await page.locator('#vault-breadcrumb [data-act="goToVaultFolder"][data-null]').click();
     expect(await page.evaluate(() => currentVaultFolderId)).toBeNull();
 
-    await page.locator('#view-compact').click();
+    await pick('#cv-more', 'view', 'compact', page.locator('#view-compact'));
     await expect(page.locator('#view-compact')).toHaveClass(/active/);
-    await page.locator('#view-normal').click();
-    await page.locator('#sort-select').selectOption('name');
+    await pick('#cv-more', 'view', 'normal', page.locator('#view-normal'));
+    if (phone) await pick('#cv-sort', 'sort', 'name'); else await page.locator('#sort-select').selectOption('name');
     expect(await page.evaluate(() => [...document.querySelectorAll('#cards-grid .entry-card')].map(c => c.id))).toEqual(['card-b2', 'card-a1']);
   });
 
@@ -112,9 +89,8 @@ test.describe('Cofre de passwords', () => {
       renderAll(); avFlushChunks(); AV_CC.authAt = Date.now();
     });
     const card = page.locator('.entry-card', { hasText: '"><img' });
-    await card.locator('[data-act="togglePw"]').click();
-    await card.locator('[data-act="copyText"]').first().click();
-    await card.locator('[data-act="copyText"][data-arg2="✓"]').click();
+    await card.locator('.card-name').click(); await page.locator('#avn-sheet [data-act="avnPw"]').click(); await page.locator('#avn-sheet [data-act="copyText"]').click();
+    await page.locator('#avn-sheet [data-arg="openReadMode"]').click(); await page.locator('#read-modal .read-old [data-act="copyText"]').click();
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   });

@@ -1,10 +1,37 @@
 # Ponto de situação
 
-**Última versão publicada: 13.31** (2 de janeiro de 2027). 507 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.32** (2 de janeiro de 2027).
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.32 (falta o dono confirmar no telemóvel)
+Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
+- Notas: o que se escreve fica guardado sozinho (perdia-se ao abrir outra nota ou ao bloquear). «Guardar nota» continua lá.
+- Reciclagem: restaurar com a pasta já apagada põe o item na raiz (ficava no cofre, mas fora das listas).
+- Cartões, documentos, subscrições, bens, 2FA, cartões de loja e dados pessoais: fechar com algo escrito pergunta antes (`formOpen`/`formHold`).
+- Datas: «hoje» no próprio dia no verão, sem dia a mais na mudança da hora, certas nos Açores (`avDay`, `avIsoDay`).
+- Calendário sem eventos repetidos; cartões com o nome do banco nas Renovações; tocar numa renovação ou aviso abre o documento na pasta dele.
+- «Ver» um PDF no telemóvel abria em branco: agora é a app que o desenha (`15k-ver-pdf`), com páginas e zoom. O nome comprido já não passa por baixo de «Transferir».
+- Cofre no telemóvel: uma linha (categoria, ordem, «⋯»; a segurança está no «⋯» e no Início) em vez de quatro faixas; cada botão abre uma folha (`36-cofre-barra`). No PC ficou igual.
+- Auditoria e fugas: linhas discretas, sem brilho. Transições entre separadores: só o «Deslize suave», sem opção. «Tema automático» saiu.
+- Definições: título inteiro ao descer; o fim das janelas fica acima dos botões do Android.
+- «Disposição» saiu (fica a lista); os cartões antigos e os botões escondidos deles também. O «Ver» passou a ter anexos, palavras-passe anteriores, copiar campos e «Marcar como revista».
+- «Apagar» na folha da conta: manter premido até a barra encher (`37-manter-premido`, atributo `data-hold`).
+- Dez efeitos de um vídeo que o dono mandou (`38-efeitos`): interruptores elásticos, marca que desliza, botão magnético, botão que vira barra, menu e pesquisa que nascem do botão, número que balança, estrela que enche. Um par novo Ligado/Desligado leva a classe `sw`.
+- A barra da folha da Aurora arrasta-se: para baixo fecha; recolhida, para cima abre (`AVM_SHEETS`, só pelo cabeçalho).
+- Entrada com impressão digital no telemóvel: círculo em baixo, ao centro; «Outras formas de entrar» por cima; sem a frase da joia (fica só o aviso contra páginas falsas onde se escreve PIN ou palavra-passe). No PC ficou igual.
+- «Movimento» deixou de ser opção: sempre completo (`data-motion`, posto pelo `skin-boot`); só para se o aparelho pedir menos animações.
+- Aspeto: dois botões baixos com uma bolinha de cor, e Escuro/Claro. Sem imagens.
+- Ponto do topo: amarelo enquanto grava, espera ou envia, e enquanto o Drive não confirmar (`DRV.wait`); verde só com tudo feito.
+- A luz da joia só segue o dedo que começa em cima dela.
+- Menu «⋯» dos documentos: fechava-se só ao tocar fora; agora fecha ao escolher.
+- Início novo (`33-inicio`): quatro quadrados (segurança, a seguir, subscrições, cópia) e as favoritas, que copiam num toque. Avisos só para o que já
+  expirou, cópias e fugas. Subscrições em «Mais», datas no calendário (tocar num evento abre-o), atividade em Definições → Dados.
+- Wi-Fi: saiu do Início; está em Definições → «Partilhar Wi-Fi» (pedido do dono).
+- Nota aberta no telemóvel: «Guardar nota» numa linha só dela (os botões estavam cortados).
+- Mudar de separador fecha a pesquisa. Validade 13/30, cobrança no dia 45 e anual sem data já não se guardam.
 
 ## Novo na 13.31 (falta o dono confirmar no telemóvel)
 - Saíram a Safira & Platina, o Clássico, as entradas Lanterna, Constelação, Voz da Aurora e Surpreende-me, os fundos animados, os temas de cores e as cores

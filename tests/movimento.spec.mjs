@@ -59,9 +59,9 @@ test('apagar uma conta: as outras deslizam para o sítio e «Desfazer» fá-la e
   await expect(page.locator('#cards-grid .entry-card')).toHaveCount(3);
 });
 
-for (const modo of ['sistema', 'app']) test('com menos movimento (' + modo + ') nada desliza e tudo funciona', async ({ page }) => {
-  if (modo === 'sistema') await page.emulateMedia({ reducedMotion: 'reduce' });
-  await comCofre(page); if (modo === 'app') await page.evaluate(() => setMotion('desligado'));
+for (const modo of ['antes de abrir', 'com a app aberta']) test('com menos movimento pedido ao aparelho (' + modo + ') nada desliza e tudo funciona', async ({ page }) => {
+  if (modo === 'antes de abrir') await page.emulateMedia({ reducedMotion: 'reduce' });
+  await comCofre(page); if (modo === 'com a app aberta') await page.emulateMedia({ reducedMotion: 'reduce' });
   const r = await page.evaluate(() => {
     openModal(); closeModal(true); const d = getComputedStyle(document.getElementById('modal-overlay')).display;
     avConfirm('Sim?'); avAskClose(false); const q = document.getElementById('av-ask').innerHTML;
@@ -84,7 +84,8 @@ test('ao confirmar quem és, o que se escreveu sai logo do campo, antes de a jan
 });
 
 test('o menu «⋯» sai com efeito, mas só em imagem: o verdadeiro já está no sítio', async ({ page }) => {
-  await comCofre(page); const mais = page.locator('#cards-grid .cbx-more').first();
+  await comCofre(page); await page.evaluate(() => { documents.push({ id: 'd', title: 'Recibo', cat: 'outro', file: { name: 'r.txt', type: 'text/plain', data: 'data:text/plain;base64,YQ==' } }); renderAll(); switchTab('docs'); });
+  const mais = page.locator('#docs-grid .cbx-more').first();
   await expect(mais).toBeVisible(); await mais.click(); await expect(page.locator('body>.cbx-menu')).toBeVisible(); await page.waitForTimeout(250);
   expect(await page.evaluate(() => { avxClose(); const g = [...document.querySelectorAll('body>.cbx-menu')]; return [g.length, g.every(x => x.inert && !x.querySelector('[data-act],[id]')), !!AVX.menu]; })).toEqual([1, true, false]);
   await expect(page.locator('body>.cbx-menu')).toHaveCount(0);

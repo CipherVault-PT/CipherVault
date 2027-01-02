@@ -17,15 +17,20 @@
     try { if (skin || get('av_skin_intro', '') === '2') localStorage.setItem('av_skin_moved', '1'); localStorage.setItem('av_skin', 'onix'); } catch (e) {}
     skin = 'onix';
   }
-  var motion = get('av_motion', 'suave');
-  if (!/^(completo|suave|desligado)$/.test(motion)) motion = 'suave';
   var mode = get('cv_theme_mode', 'dark');
-  if (get('av_theme_auto', '0') === '1' && window.matchMedia) mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // o «Tema automático» saiu (v13.32): quem o tinha ligado fica com o modo em que estava
+  if (get('av_theme_auto', '')) try {
+    if (get('av_theme_auto', '') === '1' && window.matchMedia) localStorage.setItem('cv_theme_mode', mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    localStorage.removeItem('av_theme_auto');
+  } catch (e) {}
   d.setAttribute('data-skin', skin);
   d.classList.add('sk-new');
-  d.setAttribute('data-motion', motion);
-  var layout = get('av_layout', 'nova');
-  d.setAttribute('data-layout', layout === 'atual' ? 'atual' : 'nova');
+  // movimento: sempre completo (a escolha saiu na v13.32); só para quando o próprio aparelho pede menos animações
+  var less = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var motion = function () { d.setAttribute('data-motion', less && less.matches ? 'desligado' : 'completo'); };
+  motion(); if (less && less.addEventListener) less.addEventListener('change', motion);
+  try { localStorage.removeItem('av_motion'); } catch (e) {}
+  try { localStorage.removeItem('av_layout'); } catch (e) {} // a disposição «Anterior» saiu (v13.32)
   d.setAttribute('data-theme', mode === 'light' ? 'light' : 'dark');
   var fonts = skin === 'onix' ? ['inter-latin-400-normal', 'bodoni-moda-latin-500-normal'] : ['manrope-latin-400-normal', 'fraunces-latin-400-normal'];
   if (location.protocol !== 'file:') fonts.forEach(function (f) { // no kit da pen as fontes já vão dentro do ficheiro

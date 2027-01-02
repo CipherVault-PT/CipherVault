@@ -34,6 +34,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Quer esses efeitos em toda a app, onde couberem:** janelas, listas, botões com «✓» depois de correr bem. O mesmo gesto curto em todo o lado,
   nunca a atrasar um toque, e nada a desaparecer devagar quando o cofre bloqueia.
 - **O que parece que se arrasta, arrasta-se:** uma janelinha com pega em cima fecha puxando-a para baixo, tocando fora ou recuando.
+- **Ligar/desligar é um interruptor à direita do texto**, com a bolinha elástica; botões lado a lado só para três opções ou para escolhas que não são sim/não.
 - **Cada botão diz o que faz.** Um ícone sozinho só serve se for óbvio. Se há dois modos, têm de se notar.
 - **Nada repetido:** se já está na barra de cima, não volta a aparecer no «Mais».
 - **Nada sobreposto, cortado ou deformado**, nem uma forma dentro de outra que não encaixa. É das primeiras coisas em que repara.
@@ -41,6 +42,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **O brilho RGB é só da Aurora.** O resto fica sóbrio, sem saudações gigantes.
 - **Os estilos são mesmo diferentes** (disposição, não só cores), aplicam-se logo e nunca se misturam. **São só dois (Ónix & Ouro e Nórdico) e uma entrada, a Joia:**
   quis a app simples (jan. 2027). Não propor voltar a juntar temas, fundos ou cores personalizadas.
+- **Um toque tem de ter sempre o mesmo efeito:** se arrastar só funciona em cima da joia, tocar fora dela não pode mexer-lhe. Nada de reações a meias.
 - **Emojis:** fora das mensagens da app. Na conversa, um de vez em quando, a acompanhar o tom.
 
 ## Funcionamento
@@ -52,6 +54,15 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
   descrição e respeita-se.
 - **Um só pedido de cada vez:** se o Android já pergunta (impressão digital), a app não mostra a sua janela por baixo.
 - **Arquivar é dar por tratado:** o que está arquivado não conta nem avisa em lado nenhum; só volta se for restaurado.
+- **Não andar a instalar versões.** As mudanças juntam-se numa só; o APK sai quando ele disser.
+- **Opções só quando fazem falta.** Escolhas que nenhuma app dá (efeito das transições, tema automático) não entram: escolhe-se bem uma vez.
+- **Bonito, simples e minimalista:** nada de imagens grandes a ilustrar uma opção, nem frases a explicar o que já se percebe. Uma cor e um nome chegam.
+- **Um sinal de estado diz a verdade toda:** verde é mesmo tudo feito, incluindo o envio; enquanto falta alguma coisa, amarelo.
+- **Discreto.** Ações de vez em quando são linhas de menu, não botões grandes a brilhar.
+- **A lista primeiro.** Filtros, estatísticas e botões não empurram o conteúdo para fora do ecrã: uma linha curta, e o resto numa folha que sobe de baixo.
+- **Informação verdadeira, mas curta.** Um número e uma linha; o pormenor fica a um toque. Nada se diz duas vezes no mesmo ecrã.
+- **O Início é para o que se vê todos os dias.** O que só se usa de vez em quando (partilhar o Wi-Fi) vive nas Definições.
+- **O que se escreve não se perde:** ou fica guardado sozinho (notas), ou a app pergunta antes de o deitar fora.
 - **Não perguntar duas vezes** nem fazer escrever duas vezes a mesma coisa. Se foi guardado, tem de se ver que foi.
 - **Fazer sozinho o que puder** (guardar contas, gravar, avisar de validades), sempre com possibilidade de desligar.
 - **Nada sai do telemóvel sem se saber.** Em cada novidade, dizer o que é enviado, para onde, e que funciona sem internet.

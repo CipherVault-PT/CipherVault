@@ -26,7 +26,7 @@ const AV_BK={drivePendDays:2,warnDays:14,urgentDays:45};
 function avBkGet(k){try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function avBkDirty(){try{if(!localStorage.getItem('av_bk_since'))localStorage.setItem('av_bk_since',String(Date.now()));}catch(e){}}
 function avBkClean(){try{localStorage.removeItem('av_bk_since');localStorage.removeItem('av_bk_pend');localStorage.setItem('av_off_copy',String(Date.now()));}catch(e){}}
-function avBkPend(p){try{if(p){if(!localStorage.getItem('av_bk_pend'))localStorage.setItem('av_bk_pend',String(Date.now()));}else localStorage.removeItem('av_bk_pend');}catch(e){}}
+function avBkPend(p){try{if(p){if(!localStorage.getItem('av_bk_pend'))localStorage.setItem('av_bk_pend',String(Date.now()));}else localStorage.removeItem('av_bk_pend');}catch(e){}try{homeRender();}catch(e){}}
 function avBackupAlert(){
   if((typeof presentationMode!=='undefined'&&presentationMode)||typeof masterKey==='undefined'||!masterKey)return null;
   const has=[vault,notes,documents,bankCards,totp,personalInfo].some(a=>Array.isArray(a)&&a.length);if(!has)return null;

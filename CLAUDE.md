@@ -55,9 +55,11 @@ npm run versao 13.24        # muda a versão em todo o lado e gera o app.js
 - Mudou dados do cofre → `markUnsaved()`. Só no Android → `avIsApp()`. Comentários em português, só quando explicam um porquê.
 
 ## Publicar
-- **O dono autorizou publicar sem perguntar** (PR e junção ao `main`) quando o CI estiver todo verde, para o trabalho que pediu.
+- Quando o dono disser para publicar, não perguntar mais nada: PR e junção ao `main` com o CI todo verde.
 - `main` publica logo o site; o APK só sai quando o número da versão muda. Avisar o dono quando o APK estiver pronto.
 - GitHub só por `gh api` (REST): `gh pr`, `gh release` e semelhantes falham nas sessões na nuvem.
+- **Uma versão de cada vez** (pedido do dono, jan. 2027): juntar tudo o que ele for pedindo no ramo da versão em curso e só a publicar quando ele disser.
+  O número da versão em curso está em `docs/ESTADO.md`.
 - No fim de cada versão, atualizar `docs/ESTADO.md` **no mesmo PR**; também `LICOES.md` se algo correu mal e `GOSTOS.md` se o dono mostrou uma preferência nova.
 
 ## Gastar pouco

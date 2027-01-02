@@ -35,9 +35,9 @@ function avAlertsModel(){
   try{(subscriptions||[]).forEach(s=>{const d=subNextCharge(s);if(!d)return;const n=avDayN(d);if(n===null||n<0||n>14)return;
     out.push({k:'sub:'+s.id+':'+n,sev:n<=3?3:2,n,ic:'🔁',t:'<b>'+esc(s.name||'')+'</b> '+(en?'renews ':'renova ')+avRelDays(n,en)+(s.amount?' · '+fmtMoney(parseFloat(s.amount)):''),s:en?'Subscription':'Subscrição',go:()=>openSubsScreen()});});}catch(e){}
   try{(documents||[]).forEach(d=>{if(d.archived||!d.expiry)return;const n=avDayN(d.expiry);if(n===null||n>30||n<-90)return;
-    out.push({k:'doc:'+d.id+':'+n,sev:n<0||n<=7?3:2,n,ic:'📄',t:'<b>'+esc(d.title||'')+'</b> '+(n<0?(en?'expired ':'expirou ')+avRelDays(n,en):(en?'expires ':'expira ')+avRelDays(n,en)),s:en?'Document':'Documento',go:()=>switchGroup('docs')});});}catch(e){}
-  try{(bankCards||[]).forEach(c=>{if(c.archived||!c.expiry||c.expiry.length<5)return;const [mm,yy]=c.expiry.split('/');if(!mm||!yy)return;const n=avDayN(new Date(2000+parseInt(yy,10),parseInt(mm,10),0));if(n===null||n>60||n<-90)return;
-    out.push({k:'card:'+c.id+':'+n,sev:n<0||n<=14?3:2,n,ic:'💳',t:'<b>'+esc(c.bank||'')+'</b> '+(n<0?(en?'card expired':'cartão expirou'):(en?'card expires ':'cartão expira ')+avRelDays(n,en)),s:en?'Bank card':'Cartão bancário',go:()=>switchTab('cards')});});}catch(e){}
+    out.push({k:'doc:'+d.id+':'+n,sev:n<0||n<=7?3:2,n,ic:'📄',t:'<b>'+esc(d.title||'')+'</b> '+(n<0?(en?'expired ':'expirou ')+avRelDays(n,en):(en?'expires ':'expira ')+avRelDays(n,en)),s:en?'Document':'Documento',go:()=>docGo(d.id)});});}catch(e){}
+  try{(bankCards||[]).forEach(c=>{const e=c.archived?null:cardExpiryToDate(c.expiry);if(!e)return;const n=avDayN(e);if(n===null||n>60||n<-90)return;
+    out.push({k:'card:'+c.id+':'+n,sev:n<0||n<=14?3:2,n,ic:'💳',t:'<b>'+esc(c.bank||'')+'</b> '+(n<0?(en?'card expired':'cartão expirou'):(en?'card expires ':'cartão expira ')+avRelDays(n,en)),s:en?'Bank card':'Cartão bancário',go:()=>cardGo(c.id)});});}catch(e){}
   try{(assets||[]).forEach(as=>{const ic={warranty:'🧾',license:'🔑',vehicle:'🚗',dates:'📅'}[as.kind]||'📌';assetDates(as).forEach(ev=>{const n=avDayN(ev.date);if(n===null||n>30||n<-90)return;
     out.push({k:'as:'+as.id+':'+(ev.sub||'')+':'+n,sev:n<0||n<=7?3:2,n,ic,t:'<b>'+esc(as.name||'')+(ev.sub?' ('+esc(ev.sub)+')':'')+'</b> '+(n<0?(en?'expired ':'expirou ')+avRelDays(n,en):avRelDays(n,en)),s:{warranty:en?'Warranty':'Garantia',license:en?'License':'Licença',vehicle:en?'Vehicle':'Veículo',dates:en?'Date':'Data'}[as.kind]||'',go:()=>switchTab(as.kind||'warranty')});});});}catch(e){}
   try{const L=leakedEntries();if(L.length)out.push({k:'leak:'+L.length,sev:3,n:-1,ic:'🚨',t:'<b>'+L.length+'</b> '+(en?(L.length===1?'password in known breaches':'passwords in known breaches'):(L.length===1?'palavra-passe em fugas conhecidas':'palavras-passe em fugas conhecidas')),s:names(L),go:()=>leakOpen()});}catch(e){}
@@ -59,12 +59,12 @@ function aurAlertsRender(){
   if(typeof document==='undefined'||!window.AV_LOADED)return;   // (durante o carregamento: ainda não há avisos)
   const launch=document.querySelector('.aur-launch');let box=document.getElementById('aur-alerts');
   if(!launch||typeof masterKey==='undefined'||!masterKey){if(box)box.remove();return;}
-  const list=avAlertsModel();AV_AL_RUN=list;
+  // no Início só o que precisa de ser tratado agora: cópias, fugas e o que já expirou. O resto está nos quadrados «Segurança» e «A seguir»
+  const list=avAlertsModel().filter(a=>a.n<0||/^(bk|leak)/.test(a.k));AV_AL_RUN=list;
+  if(!list.length){if(box)box.remove();return;}
   if(!box){box=document.createElement('div');box.id='aur-alerts';}
   box.className='aur-alerts avw';
-  const side=document.getElementById('av-side');
-  if(side&&side.previousElementSibling===launch){if(box.parentElement!==side)side.insertBefore(box,side.firstChild);}
-  else if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);
+  if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);
   const en=avEn(),shown=AV_AL_ALL?list:list.slice(0,4);
   box.innerHTML='<div class="avw-h"><span>✨ '+(en?'Heads-up':'Avisos')+'</span>'+(list.length?'<b>'+list.length+'</b>':'')+'</div>'
    +(list.length?shown.map((a,i)=>'<div class="avw-row s'+a.sev+'" tabindex="0" data-act="avAlGo" data-enter="avAlGo" data-args="['+(i)+']"><span class="avw-ic">'+a.ic+'</span><span class="avw-tx"><b>'+a.t+'</b>'+(a.s?'<i>'+esc(a.s)+'</i>':'')+(a.chips&&a.chips.length?'<span class="avw-chips">'+a.chips.map(c=>'<span>'+esc(c)+'</span>').join('')+'</span>':'')+'</span><button class="avw-x" data-act="avAlX" data-args="['+i+']" data-ev-last title="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'" aria-label="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'">✕</button></div>').join('')

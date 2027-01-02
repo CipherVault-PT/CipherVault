@@ -49,17 +49,16 @@ test.describe('v13.12 — design', () => {
   });
 
   test('folha da conta: «Apagar» à parte, depois das outras ações', async ({ page }) => {
-    await page.evaluate(() => { document.documentElement.setAttribute('data-layout', 'nova'); vault.push({ id: 's1', name: 'Steam', cat: 'jogo', pw: 'Xk9!fA2#pQ' }); renderAll(); avnOpen('s1'); });
+    await page.evaluate(() => { vault.push({ id: 's1', name: 'Steam', cat: 'jogo', pw: 'Xk9!fA2#pQ' }); renderAll(); avnOpen('s1'); });
     const del = page.locator('#avn-sheet .avn-del');
     await expect(del).toHaveText('Apagar');
     expect(await page.locator('#avn-sheet .avn-acts [data-arg="deleteEntry"]').count()).toBe(0);
   });
 
-  test('Início: procurar e favoritas no topo, com copiar; 2FA tem lugar na barra', async ({ page }) => {
+  test('Início: favoritas com copiar num toque; 2FA tem lugar na barra', async ({ page }) => {
     await page.evaluate(() => { vault.push({ id: 'f1', name: 'Banco Favorito', cat: 'banco', pw: 'Abc#12345xyz', fav: true }); renderAll(); switchTab('dashboard'); });
-    await expect(page.locator('#dash-quick .dq-find')).toBeVisible();
-    await expect(page.locator('#dash-quick .dq-fav')).toContainText('Banco Favorito');
-    await expect(page.locator('#dash-quick .dq-copy')).toHaveAttribute('aria-label', 'Copiar a palavra-passe de Banco Favorito');
+    await expect(page.locator('.hm-fav')).toContainText('Banco Favorito');
+    await expect(page.locator('.hm-fav')).toHaveAttribute('aria-label', 'Copiar a palavra-passe de Banco Favorito');
     await page.evaluate(() => switchTab('totp'));
     await expect(page.locator('#nav-2fa-btn')).toHaveClass(/active/);
   });

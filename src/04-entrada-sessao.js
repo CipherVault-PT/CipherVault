@@ -132,6 +132,8 @@ function pickSubColor(c){selectedSubColor=c;renderSubColors();}
 function fillField(id,v){const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}}
 function hcGoEntry(id){closeHealthCheck();goToEntry(id);}
 function readShare(id){closeReadMode();openShareModal(id);}
+function readReviewed(id){toggleReviewed(id);openReadMode(id);}
+avAllow('readReviewed');
 function readEdit(id){closeReadMode();editEntry(id);}
 function avAddAurora(){avAddClose();if(typeof auroraOpen==='function')auroraOpen();}
 // Chamada escrita como texto («fn('x')») → atributos data-act/data-args (para geradores que recebem a ação em texto)
@@ -144,7 +146,7 @@ function t2mgrSetup(){close2faManager();open2faSetup();}
 function openSettingsTab(t){openSettings();if(typeof switchSettingsTab==='function')switchSettingsTab(t);}
 function auroraOpenSafe(){if(typeof auroraOpen==='function')auroraOpen();}
 // v13.11: na disposição nova abre a folha da conta (copiar/mostrar), não o formulário de edição
-function gsOpenEntry(id){closeGlobalSearch();if(typeof avnOn==='function'&&avnOn()&&typeof avnOpen==='function'){switchTab('vault');setTimeout(()=>avnOpen(id),60);}else editEntry(id);}
+function gsOpenEntry(id){closeGlobalSearch();switchTab('vault');setTimeout(()=>avnOpen(id),60);}
 function gsOpen2fa(id){
   closeGlobalSearch();switchTab('totp');
   setTimeout(()=>{const c=document.getElementById('totp-code-'+id),card=c&&c.closest('.totp-card');if(!card)return;
@@ -158,7 +160,7 @@ function gsOpenCards(){closeGlobalSearch();switchTab('cards');}
 function closeSyncModal(){const m=document.getElementById('sync-modal');if(m)m.classList.remove('open');}
 function setEntryField(i,key,v){if(entryFields[i])entryFields[i][key]=v;}
 function readOpenDoc(id){closeReadMode();switchTab('docs');setTimeout(()=>openDocModal(id),150);}
-function readGoFolder(id){closeReadMode();switchTab('docs');goToFolder(id||null);}
+function readGoFolder(id){closeReadMode();switchTab('docs');goToFolder(avFolderOf(id,docFolders));}
 function auroraHeadTap(){if(window.matchMedia('(max-width:760px)').matches)auroraToggleMin();}
 function aurLaunchKey(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();auroraOpen();}}
 function avGaScan(){avGaClose();openQrScanner('gauth');}
@@ -167,7 +169,7 @@ function avWalDelete(id){avWalClose(true);deleteStoreCard(id);}
 function avAlToggleAll(){AV_AL_ALL=!AV_AL_ALL;aurAlertsRender();}
 function avCardPinTap(id,el){avCardPin(el,id);}
 function onEntryPwInput(){checkPwStrength();checkDuplicate();}
-function totpOpenGaImport(){closeTotpModal();avGaOpen();}
+function totpOpenGaImport(){closeTotpModal(true);avGaOpen();}
 function onNewPw1Input(){checkNewPwMatch();renderPwStrength('new-pw1','new-pw-strength');}
 function checkNewPwMatch(){
   const p1=document.getElementById('new-pw1').value;
@@ -298,7 +300,7 @@ function doUnlock(){return avHooked('unlock',doUnlockCore,this,arguments);}
 function doUnlockCore(){
   const lockScreen=document.getElementById('lock-screen');
   const app=document.getElementById('app');
-  const reduce=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.getAttribute('data-motion')==='desligado';
+  const reduce=skStill();
   // abertura curta: a joia abre-se (~0,5 s; nada com «Movimento: desligado»)
   lockScreen.classList.remove('sk-opening');if(!reduce){void lockScreen.offsetWidth;lockScreen.classList.add('sk-opening');}
   const unlockDelay=reduce?60:470;

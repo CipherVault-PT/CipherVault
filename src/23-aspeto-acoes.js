@@ -56,8 +56,9 @@ function avxPlace(){
   const r=b.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
   if(r.bottom<0||r.top>vh){avxClose();return;}
   let top=r.bottom+6;const up=top+mh>vh-8;if(up)top=Math.max(8,r.top-mh-6);
-  m.style.transformOrigin=(up?'bottom':'top')+' right';   // abre e fecha a partir do botão
-  m.style.left=Math.max(8,Math.min(vw-mw-8,r.right-mw))+'px';m.style.top=top+'px';
+  const left=Math.max(8,Math.min(vw-mw-8,r.right-mw));
+  m.style.transformOrigin=(r.left+r.width/2-left)+'px '+(up?mh+6:-6)+'px';   // nasce do botão e volta para ele
+  m.style.left=left+'px';m.style.top=top+'px';
 }
 function avxClose(focus){
   const m=AVX.menu,b=AVX.btn;if(!m)return;
@@ -72,7 +73,8 @@ function avxClose(focus){
   // junta só os cartões que entraram (antes procurava-se na página inteira a cada lote)
   const add=n=>{if(n.nodeType!==1)return;const q=AVX.q||(AVX.q=new Set());if(n.matches('.card-actions'))q.add(n);n.querySelectorAll('.card-actions:not([data-avx])').forEach(b=>q.add(b));};
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)add(n);if(AVX.q&&AVX.q.size)go();else AVX.q=null;}).observe(document.documentElement,{childList:true,subtree:true});go();
-  document.addEventListener('click',e=>{if(AVX.menu&&!(AVX.btn&&AVX.btn.contains(e.target)))avxClose();});
+  // à ida (capture): os botões dos documentos travam o clique (data-stop) e o menu ficava aberto depois de Arquivar ou Apagar
+  document.addEventListener('click',e=>{const m=AVX.menu;if(m&&!(AVX.btn&&AVX.btn.contains(e.target)))setTimeout(()=>{if(AVX.menu===m)avxClose();},0);},true);
   document.addEventListener('keydown',e=>{
     if(!AVX.menu)return;
     if(e.key==='Escape'){e.stopPropagation();avxClose(true);return;}

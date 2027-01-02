@@ -12,7 +12,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `05-aspeto-definicoes` | temas e cores, Definições, exportar CSV |
 | `06-abas-idioma` | separadores (`switchTab`), `renderAll`, idioma |
 | `07-painel-cofre-calendario` | Início, lista do Cofre e vistas, `markUnsaved`, `esc`, calendário, avisos |
-| `08-entradas-notas-cartoes` | janela da entrada, anexos, gerador, notas, cartões, mudar a palavra-passe mestra |
+| `08-entradas-notas-cartoes` | janela da entrada, anexos, gerador, notas, cartões, perguntar antes de descartar (`formHold`), mudar a palavra-passe mestra |
 | `09-gravar-bens-drive` | **gravar** (`saveFile`, `localVaultSave`), bens, **Google Drive** (envio, junção em 3 vias, histórico) |
 | `10-documentos-carteira-subscricoes` | importar CSV, PDF, documentos, cartões de loja, subscrições, dados pessoais |
 | `11-totp-fundos-marcas` | códigos 2FA, fundos animados, ícones de marcas, cópias locais, fugas (`checkBreaches`), modo privado |
@@ -20,6 +20,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `13-boas-vindas-ecra-entrada-pwa` | boas-vindas, ecrã de entrada (`lock*`), instalar a PWA |
 | `14-aurora-ai` | Aurora: motor de regras PT/EN e janela |
 | `15j-esperas` | `waitBtn` (rodinha), `waitBar` (barra com progresso verdadeiro), `waitSkel` (linhas de uma lista a chegar) |
+| `15k-ver-pdf` | ver PDFs dentro da app no telemóvel (pdf.js, zoom); no PC é o leitor do browser |
 | `15h-testar-copia` | «Testar a minha cópia»: abre um `.vault` só para confirmar e contar |
 | `15i-fugas-mensais` | consulta das fugas (`leakScan`), verificação mensal; o resultado vive no cofre (`leakChk`) |
 | `15a`–`15g` | adicionar e gravação automática · partilhar, códigos de barras, OCR · lista em lotes · visita guiada · cofre na app e cópias · Wi-Fi, aspeto, alcunhas · cartões bancários |
@@ -28,10 +29,13 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `23-aspeto-acoes` | ações dos cartões, menu «⋯», categorias |
 | `24-seguranca-extra` | tentativas falhadas, limpar a página ao bloquear, campos fora do corretor |
 | `25-pen` | cópia para uma pen USB |
-| `26-estilos`, `27-fluidez`, `28-interior` | estilos, desenhar só o separador à vista, disposição «Nova» |
+| `26-estilos`, `27-fluidez`, `28-interior` | estilos, desenhar só o separador à vista, Cofre em lista e folha da conta |
 | `30-app-android` | tudo o que só existe no APK (`avIsApp()`): preenchimento, caixa de entrada, avisos, atualizações |
 | `31-aurora-ia-telemovel` | Gemini Nano: só escolhe uma ação de uma lista, nunca vê segredos |
-| `32`–`34` | acessibilidade das janelas · Início rápido · selecionar várias contas |
+| `32`–`34` | acessibilidade das janelas · Início (quadrados e favoritas) · selecionar várias contas |
+| `37-manter-premido` | botões `data-hold`: só agem depois de premidos (apagar uma conta) |
+| `38-efeitos` | resposta ao toque: marca das abas (`fxPill`), botão magnético, número do gerador, botão que vira barra (`fxBar`), pesquisa que sai da lupa (`fxFind`); interruptores (`.sw`, `.av-tg`), menus e estrela são CSS no fim do `styles.css` |
+| `36-cofre-barra` | barra do Cofre no telemóvel e as folhas dela (`cvOpen`, `cvDo`); o cartão de segurança muda de sítio (`cvPlace`) |
 | `35-movimento` | efeitos com ida e volta: `avOk` («✓» no botão), `avShift` (linhas que deslizam ao apagar/juntar), `avEmpty`; janelas no fim do `styles.css` |
 
 `js/crypto.js` cifra do cofre · `js/actions.js` botões (`AV_ACTS`) · `js/skin-boot.js` estilo antes do 1.º desenho ·

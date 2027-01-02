@@ -160,7 +160,7 @@ function aurrStore(raw,P){
   if(!name||!number)return aurSay(aurL('Preciso do nome da loja e do número do cartão: «cartão de loja: nome Continente; número 2600000012345».','I need the store name and the card number: “store card: name Lidl; number 2600000012345”.'));
   AUR.pending={ok:()=>{
     const s={id:Date.now().toString(36),name,number,color:'#c9a84c'};
-    storeCards.push(s);aurLog('add',name,'🎟️');aurDirty();if(typeof updateWalletTiles==='function')try{updateWalletTiles();}catch(x){}
+    storeCards.push(s);aurLog('add',name,'🎟️');aurDirty();
     return aurSay(aurL('🎟️ Guardei o cartão <b>','🎟️ Saved the card <b>')+aurEsc(name)+'</b>.');
   }};
   return aurSay(aurL('Vou guardar este cartão de loja:\n','I’ll save this store card:\n')+aurrSayList([[aurL('Loja','Store'),name],[aurL('Número','Number'),number]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());

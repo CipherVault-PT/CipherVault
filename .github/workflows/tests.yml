@@ -17,6 +17,10 @@ jobs:
   playwright:
     runs-on: ubuntu-24.04   # o Playwright 1.56 ainda não suporta o Ubuntu 26.04 (ubuntu-latest)
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]   # os testes todos, em três máquinas ao mesmo tempo: numa só já passavam dos 20 minutos
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -29,12 +33,12 @@ jobs:
       - name: Instalar o Chromium e o WebKit (Safari)
         run: npx playwright install --with-deps chromium webkit
       - name: Correr os testes
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.parte }}/3
       - name: Guardar o relatório (se falhar)
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: relatorio-testes
+          name: relatorio-testes-${{ matrix.parte }}
           path: |
             playwright-report/
             test-results/

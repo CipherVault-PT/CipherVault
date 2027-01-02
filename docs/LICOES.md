@@ -63,6 +63,15 @@
 ## Dados
 - **Arquivado = tratado.** Um seguro caducado e arquivado continuava na conta da pasta, nas Renovações, nos avisos, no calendário e nas notificações
   (o dono é que reparou). Qualquer lista, contagem ou aviso novo sobre contas, documentos, cartões ou notas exclui `archived`; `tests/arquivados.spec.mjs`.
+- **Uma data «2027-07-10» lê-se com `avDay`, e a de hoje escreve-se com `avIsoDay`.** `new Date('2027-07-10')` e `toISOString()` usam a hora de Londres:
+  no verão «hoje» passava a «amanhã». Dias que faltam: sempre `calDaysUntil`, nunca `Math.ceil` de milissegundos. Testar no verão e nos Açores.
+- **O WebView do Android não mostra PDFs** num `iframe` (fica branco, sem erro). Os testes correm no Chromium do PC, que também não avisa: o que depende
+  de o browser saber mostrar um ficheiro tem de ser desenhado pela app.
+- **Antes de tirar um ecrã antigo, ver o que só existia nele.** Os anexos e as palavras-passe anteriores de uma conta só apareciam nos cartões da disposição «Anterior».
+- **O estilo Ónix deita abaixo o emulador do GitHub** (desenha por software); o Nórdico não. Já acontecia na 13.30 com o Ónix escolhido; na 13.31 passou a ser
+  o de origem. Ver sempre as quedas por estilo antes de dizer que é acaso.
+- **Um item pode apontar para uma pasta que já não existe** (reciclagem, outro aparelho): comparar com `avFolderOf`, senão desaparece das listas.
+- **Janela nova com campos:** `formOpen` ao abrir, `formHold` ao fechar, e `fechar(true)` depois de guardar. Um campo que só grava com um botão perde-se.
 - **Apagar tem de mudar o separador que está à vista,** não só o do tipo apagado: usar `avRedraw`.
 
 ## Trabalhar com o dono
@@ -76,3 +85,5 @@
   não fazia efeito nenhum (um teste falhava 1 em 10 vezes por isso).
 - **Antes de dizer que algo está feito, ver a fotografia:** a descarga mostrava MB e barra, mas não o número da percentagem.
 - **O emulador do CI caía sempre com o Ónix & Ouro:** não era a app nem as letras, era a forma de o emulador desenhar (`-gpu swiftshader_indirect`). Com `swangle_indirect`, a mesma app passou 3 em 3. Quando o emulador **inteiro** morre sem nenhuma verificação falhada, mudar primeiro o emulador com a app intacta, e só depois andar à procura na app.
+- **O CI cortou os testes aos 20 minutos** sem nenhum ter falhado: tinham crescido até ao limite. Correm agora em três partes (`--shard`). «cancelled» num check não é «falhou»: ver as anotações do job.
+- **O formato iPhone só corre no GitHub:** um teste que usava a barra do PC no tamanho de telemóvel só falhou lá. Um teste que mexe na barra do Cofre corre também no formato `mobile`, aqui.

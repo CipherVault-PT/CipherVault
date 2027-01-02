@@ -182,3 +182,24 @@ test('telemóvel: o botão ＋ desce ao esconder-se, como sobe ao voltar', async
   expect(sobe.meio).toBeGreaterThan(3);
   expect(sobe.fim.v).toBe(true);
 });
+
+test('ponto do topo: amarelo até o Drive confirmar (a gravar, à espera, a enviar, falhou), verde só no fim', async ({ page }) => {
+  await start(page);
+  const ponto = async () => { await page.waitForTimeout(350); return page.evaluate(() => { const b = document.getElementById('tb-save-state'); return [b.className, b.textContent.trim(), getComputedStyle(b.querySelector('.tb-saved-dot')).color]; }); };
+  const [cls, , verde] = await ponto(); expect(cls).toBe('tb-saved');
+  await page.evaluate(() => __add('B')); const porGravar = await ponto();
+  expect(porGravar[0]).toContain('dirty'); expect(porGravar[2]).not.toBe(verde);
+  // gravado no aparelho há pouco: o envio espera pela vez, e o ponto não dá isso por acabado
+  await page.evaluate(async () => { avLastDriveUp = Date.now(); await saveFile({ auto: true }); });
+  const espera = await ponto(); expect(espera[0]).toContain('wait'); expect(espera[1]).toBe('Falta o Drive'); expect(espera[2]).toBe(porGravar[2]);
+  // a enviar
+  await page.evaluate(async () => { __D.hold = true; driveFlushPending(true); for (let i = 0; i < 50 && !__D.go; i++) await new Promise(r => setTimeout(r, 20)); });
+  const envia = await ponto(); expect(envia[0]).toContain('saving'); expect(envia[1]).toBe('A enviar…'); expect(envia[2]).toBe(porGravar[2]);
+  await page.evaluate(async () => { __D.hold = false; __D.go(); await _avDQ; await new Promise(r => setTimeout(r, 50)); });
+  expect((await ponto()).slice(0, 2)).toEqual(['tb-saved', 'Guardado']);
+  // o Drive falha: fica amarelo, e um toque volta a enviar
+  await page.evaluate(async () => { const up = driveUpload; driveUpload = async () => { throw new Error('rede'); }; avLastDriveUp = 0; __add('C'); await saveFile({ auto: true }); await _avDQ; await new Promise(r => setTimeout(r, 50)); driveUpload = up; });
+  expect((await ponto())[0]).toContain('wait');
+  await page.locator('#tb-save-state').click(); await expect.poll(async () => (await ponto())[0]).toBe('tb-saved');
+  expect(await page.evaluate(() => __open(__D.body))).toEqual(['A', 'B', 'C']);
+});

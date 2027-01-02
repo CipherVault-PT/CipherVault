@@ -38,7 +38,7 @@ function aurMonthRange(off){const t=new Date(),a=new Date(t.getFullYear(),t.getM
 function aurSpend(R){
   const inR=d=>d&&d>=R.from&&d<=R.to,out={bills:0,subs:0,fuel:0,items:[]};
   aurA(typeof documents!=='undefined'?documents:[]).forEach(d=>{const f=d.facts;if(!f||f.kind==='trabalho'||f.total==null||d.archived)return;if(!(f.kind==='fatura'||f.dueDate))return;const w=f.issueDate||(d.createdAt?new Date(d.createdAt).toISOString().slice(0,10):'');if(inR(w)){out.bills+=f.total;out.items.push({k:'bill',name:f.entity||d.title,v:f.total});}});
-  aurA(typeof subscriptions!=='undefined'?subscriptions:[]).forEach(s=>{const a=+s.amount||0;let v=0;if(s.cycle==='yearly'){const d=s.renewDate?new Date(s.renewDate):null;if(d&&!isNaN(d)&&d.getMonth()===R.m)v=a;}else if(s.cycle==='weekly')v=a*52/12;else v=a;if(v){out.subs+=v;out.items.push({k:'sub',name:s.name,v});}});
+  aurA(typeof subscriptions!=='undefined'?subscriptions:[]).forEach(s=>{const a=+s.amount||0;let v=0;if(s.cycle==='yearly'){const d=s.renewDate?avDay(s.renewDate):null;if(d&&!isNaN(d)&&d.getMonth()===R.m)v=a;}else if(s.cycle==='weekly')v=a*52/12;else v=a;if(v){out.subs+=v;out.items.push({k:'sub',name:s.name,v});}});
   aurA(typeof assets!=='undefined'?assets:[]).filter(a=>a.kind==='vehicle').forEach(a=>aurA(a.fuel).forEach(f=>{if(inR(String(f.date||'').slice(0,10))){const v=+f.euros||0;out.fuel+=v;out.items.push({k:'fuel',name:a.name,v});}}));
   out.total=out.bills+out.subs+out.fuel;return out;
 }
@@ -70,7 +70,7 @@ aurPre('gastos',450,F=>{
 /* ── «arruma o meu cofre»: limpeza guiada, um problema de cada vez ── */
 const AURL={q:[],i:0,fixed:0};
 function aurCleanIssues(){
-  const Q=[],today=new Date().toISOString().slice(0,10);
+  const Q=[],today=avIsoDay();
   try{(typeof findDuplicateEntries==='function'?findDuplicateEntries():[]).forEach(g=>{const G=Array.isArray(g)?g:(g&&(g.entries||g.items))||[];if(G.length>1)Q.push({k:'dup',G});});}catch(e){}
   aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&!v.pw&&!v.isWifi).forEach(v=>Q.push({k:'nopw',v}));
   aurA(typeof bankCards!=='undefined'?bankCards:[]).filter(c=>!c.archived&&/^\d{2}\/\d{2}$/.test(c.expiry||'')).forEach(c=>{const[mm,aa]=c.expiry.split('/');if(new Date(2000+ +aa,+mm,0)<new Date())Q.push({k:'card',c});});

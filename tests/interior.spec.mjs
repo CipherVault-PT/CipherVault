@@ -15,7 +15,7 @@ async function seed(page) {
 }
 
 test.describe('Disposição Nova', () => {
-  test('Início: saudação e Aurora, avisos ao lado e o que expira — sem cartão grande nem contas', async ({ page }) => {
+  test('Início: saudação e Aurora, quatro quadrados e favoritas — sem cartão grande nem outras contas', async ({ page }) => {
     await nova(page);
     await openApp(page);
     await createVault(page);
@@ -23,32 +23,22 @@ test.describe('Disposição Nova', () => {
     // sem o cartão grande de boas-vindas: a saudação é simples e só a Aurora tem as cores
     await expect(page.locator('#avn-home, .avn-hero')).toHaveCount(0);
     await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
-    await expect(page.locator('#avn-home2 .avn-exp')).toContainText('Cartão de Cidadão');
-    // as contas ficam no Cofre: o Início não mostra nomes nem utilizadores
-    const home = await page.evaluate(() => ['dash-greeting', 'avn-home2'].map(id => document.getElementById(id).innerText).join(' '));
-    for (const s of ['Steam', 'jogador_um', 'Gmail', 'ana@gmail.com']) expect(home).not.toContain(s);
-    // ordem (v13.12): acesso rápido (procurar e favoritas), saudação (com a Aurora e os avisos), (primeiros passos) e o que expira
-    await expect.poll(() => page.evaluate(() => [...document.querySelector('#tab-dashboard .dashboard').children].map(c => c.id).filter(id => id && id !== 'av-onboard').slice(0, 3)))
-      .toEqual(['dash-quick', 'dash-greeting', 'avn-home2']);
-    await expect(page.locator('#dash-quick .dq-find')).toBeVisible();
-    await expect(page.locator('#dash-quick .dq-fav')).toHaveCount(1);                 // só as favoritas (Gmail), com copiar
-    await expect(page.locator('#dash-quick .dq-fav')).toContainText('Gmail');
-    await expect(page.locator('#dash-quick .dq-copy')).toHaveCount(1);
-    // no computador: a Aurora na mesma linha da saudação; avisos (e Wi-Fi) à direita ou, com pouca largura, numa linha própria a toda a largura
+    await expect(page.locator('.hm-t')).toHaveCount(4); await expect(page.locator('.hm-t').nth(1)).toContainText('Cartão de Cidadão');
+    // as contas ficam no Cofre: o Início só mostra o nome das favoritas, nunca utilizadores
+    const home = await page.evaluate(() => ['dash-greeting', 'dash-home'].map(id => document.getElementById(id).innerText).join(' '));
+    for (const s of ['Steam', 'jogador_um', 'ana@gmail.com']) expect(home).not.toContain(s);
+    await expect.poll(() => page.evaluate(() => [...document.querySelector('#tab-dashboard .dashboard').children].map(c => c.id).filter(id => id && id !== 'av-onboard'))).toEqual(['dash-greeting', 'dash-home']);
+    await expect(page.locator('.hm-fav')).toHaveCount(1); await expect(page.locator('.hm-fav')).toContainText('Gmail');   // só as favoritas
+    // no computador: a Aurora na mesma linha da saudação; avisos à direita ou, com pouca largura, numa linha própria a toda a largura
     const aur = page.locator('#dash-greeting .aur-launch');
+    await page.evaluate(() => { documents.push({ id: 'dx', title: 'Passe', cat: 'outro', expiry: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10) }); renderAll(); });   // um aviso a sério
     if (await aur.isVisible()) {
-      for (const side of ['#aur-alerts', '#av-side']) {
-        if (side === '#av-side') await page.evaluate(() => { wifiNets.push({ id: 'w1', name: 'Casa', ssid: 'Casa', pw: 'x', sec: 'WPA' }); renderAll(); switchTab('dashboard'); });
-        const [g, a, s, row] = await Promise.all(['#dash-greeting .dash-greet-left', '#dash-greeting .aur-launch', side, '#dash-greeting'].map(q => page.locator(q).boundingBox()));
-        expect(a.x, side).toBeGreaterThanOrEqual(g.x + g.width);
-        expect(Math.abs((a.y + a.height / 2) - (g.y + g.height / 2)), side).toBeLessThan(40);
-        if (s.x >= a.x + a.width) expect(s.y, side).toBeLessThan(a.y + a.height);
-        else { expect(s.y, side).toBeGreaterThanOrEqual(a.y + a.height - 1); expect(s.width, side).toBeGreaterThan(row.width * 0.9); }
-      }
-      if (await page.locator('#av-side #av-wifi-card').isVisible()) {
-        const [al, wf] = await Promise.all(['#av-side #aur-alerts', '#av-side #av-wifi-card'].map(q => page.locator(q).boundingBox()));
-        if (wf.x > al.x) expect(Math.abs(wf.y - al.y)).toBeLessThan(4);
-      }
+      await expect(page.locator('#aur-alerts')).toBeVisible(); const side = '#aur-alerts';
+      const [g, a, s, row] = await Promise.all(['#dash-greeting .dash-greet-left', '#dash-greeting .aur-launch', side, '#dash-greeting'].map(q => page.locator(q).boundingBox()));
+      expect(a.x, side).toBeGreaterThanOrEqual(g.x + g.width);
+      expect(Math.abs((a.y + a.height / 2) - (g.y + g.height / 2)), side).toBeLessThan(40);
+      if (s.x >= a.x + a.width) expect(s.y, side).toBeLessThan(a.y + a.height);
+      else { expect(s.y, side).toBeGreaterThanOrEqual(a.y + a.height - 1); expect(s.width, side).toBeGreaterThan(row.width * 0.9); }
     }
     // já não se guarda um histórico das contas usadas
     await page.evaluate(() => { switchTab('vault'); avnOpen('n2'); avCopyPw('n2'); });
@@ -96,41 +86,17 @@ test.describe('Disposição Nova', () => {
     expect(await page.inputValue('#f-name')).toBe('Steam');
   });
 
-  test('Definições → Aspeto: trocar para a Anterior volta aos cartões e fica guardado', async ({ page }) => {
-    await nova(page);
+  test('já não há disposição para escolher: quem tinha a «Anterior» fica com a lista', async ({ page }) => {
+    await page.addInitScript(() => { if (!sessionStorage.getItem('__x')) { sessionStorage.setItem('__x', '1'); localStorage.setItem('av_layout', 'atual'); } });
     await openApp(page);
     await createVault(page);
     await seed(page);
-    await page.evaluate(() => setLayout('atual'));
-    expect(await page.evaluate(() => [document.documentElement.dataset.layout, localStorage.getItem('av_layout')])).toEqual(['atual', 'atual']);
-    await expect(page.locator('#avn-home2')).toBeHidden();
-    await page.evaluate(() => switchTab('vault'));
-    await expect(page.locator('#card-n2 .card-actions')).toBeVisible();
-    await expect(page.locator('#card-n2 .avn-sub')).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('av_layout'))).toBeNull();
+    await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
+    await expect(page.locator('[data-spane="aspeto"]')).not.toContainText('Disposição');
+    await page.evaluate(() => { closeSettings(); switchTab('vault'); });
     await page.locator('#card-n2 .card-name').click();
-    await expect(page.locator('#avn-sheet.open')).toHaveCount(0);
-    await page.reload();
-    await page.waitForFunction(() => typeof submitOpenVault === 'function');
-    expect(await page.evaluate(() => document.documentElement.dataset.layout)).toBe('atual');
-  });
-
-  test('mudar de disposição com o cofre aberto não mistura as duas (e voltar repõe a nova)', async ({ page }) => {
-    await nova(page);
-    await openApp(page);
-    await createVault(page);
-    await seed(page);
-    await expect(page.locator('#avn-home2 .avn-exp')).toBeVisible();
-    await page.evaluate(() => setLayout('atual'));
-    await expect(page.locator('#avn-home2')).toBeHidden();
-    await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
-    await page.evaluate(() => switchTab('vault'));
-    await expect(page.locator('#card-n2 .card-actions')).toBeVisible();
-    await expect(page.locator('#card-n2 .avn-sub')).toBeHidden();
-    await page.locator('#card-n2 .card-name').click();
-    await expect(page.locator('#avn-sheet.open')).toHaveCount(0);
-    await page.evaluate(() => { setLayout('nova'); switchTab('dashboard'); });
-    await expect(page.locator('#avn-home2 .avn-exp')).toBeVisible();
-    await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
+    await expect(page.locator('#avn-sheet.open')).toHaveCount(1);
   });
 
   test('o botão «•••» no fundo da barra lateral abre as abas visíveis dentro do ecrã', async ({ page }, testInfo) => {

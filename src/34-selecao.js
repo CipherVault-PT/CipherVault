@@ -10,7 +10,8 @@ function selPaint(){
   bar.querySelector('.selbar-n').textContent=n?(en?n+' selected':(n===1?'1 selecionada':n+' selecionadas')):(en?'Tap the accounts you want to move, archive or delete':'Toca nas contas que queres mover, arquivar ou apagar');
   bar.querySelectorAll('[data-need]').forEach(b=>b.disabled=!n);
 }
-function selToggleMode(on){
+function selToggleMode(){return avHooked('selToggleMode',selToggleModeCore,this,arguments);}
+function selToggleModeCore(on){
   AV_SEL.on=typeof on==='boolean'?on:!AV_SEL.on;AV_SEL.ids.clear();
   document.body.classList.toggle('av-sel',AV_SEL.on);
   const en=currentLang==='en';

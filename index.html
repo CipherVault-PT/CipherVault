@@ -16,13 +16,13 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.31">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.31' -->
+<meta name="app-version" content="13.32">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.32' -->
 <!-- Estilo escolhido (Ónix & Ouro ou Nórdico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.31"></script>
-<link rel="stylesheet" href="styles.css?v=13.31">
-<link rel="stylesheet" href="skin.css?v=13.31">
-<link rel="stylesheet" href="utilities.css?v=13.31">
+<script src="js/skin-boot.js?v=13.32"></script>
+<link rel="stylesheet" href="styles.css?v=13.32">
+<link rel="stylesheet" href="skin.css?v=13.32">
+<link rel="stylesheet" href="utilities.css?v=13.32">
 </head>
 <body>
 <div id="drop-overlay">
@@ -292,7 +292,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.31</span>
+      <span>Aurora Vault © 2026 · v13.32</span>
     </div>
   </div>
 </div>
@@ -373,76 +373,9 @@
   <!-- DASHBOARD -->
   <div id="tab-dashboard" class="active">
     <div class="dashboard">
-      <!-- v13.13: acesso rápido — procurar e as contas favoritas, logo ao abrir o cofre -->
-      <div id="dash-quick" class="dash-quick"></div>
-      <!-- SAUDAÇÃO -->
       <div id="dash-greeting" class="dash-greeting"></div>
-
-      <!-- SUBSCRIÇÕES (secção própria, bonita) -->
-      <div id="dash-subs-section" class="subs-section"></div>
-
-      <!-- RENOVAÇÕES (destaque próprio, sempre visível se houver) -->
-      <div id="dash-renewals-wrap" class="renewals-section" style="display:none">
-        <div class="renewals-head">
-          <div class="renewals-title" id="dash-renewals-title">📅 Renovações</div>
-          <div id="renewal-filter" class="renewals-filter"></div>
-        </div>
-        <div id="dash-renewals"></div>
-      </div>
-
-      <!-- CARTÕES EXPANSÍVEIS -->
-      <div class="dash-cards u-mt-24px">
-        <div class="dcard" id="dcard-alerts">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="alerts">
-            <span class="dcard-head-left"><span class="dcard-icon">🔔</span><span class="dcard-title" id="dcard-alerts-title">Alertas & Relatório</span></span>
-            <span class="dcard-head-right"><span class="dcard-badge" id="alerts-badge"></span><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-alerts-body"><div class="dcard-inner"><div class="dash-alerts" id="dash-alerts"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-report">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="report">
-            <span class="dcard-head-left"><span class="dcard-icon">📈</span><span class="dcard-title" id="dcard-report-title">Relatório do Mês</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-report-body"><div class="dcard-inner">
-            <div id="dash-report"></div>
-            <button class="cal-open-btn" data-act="openCalendar">📅 <span id="cal-open-txt">Ver calendário de renovações</span></button>
-          </div></div>
-        </div>
-
-        <div class="dcard" id="dcard-favs" style="display:none">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="favs">
-            <span class="dcard-head-left"><span class="dcard-icon">⭐</span><span class="dcard-title" id="dcard-favs-title">Favoritos</span></span>
-            <span class="dcard-head-right"><span class="dcard-badge" id="favs-badge"></span><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-favs-body"><div class="dcard-inner"><div class="u-gtc-d79cf8 u-gap-10px" id="dash-favs" style="display:grid"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-cats">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="cats">
-            <span class="dcard-head-left"><span class="dcard-icon">📊</span><span class="dcard-title" id="dcard-cats-title">Entradas por categoria</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-cats-body"><div class="dcard-inner"><div class="u-fdir-column u-gap-6px" id="dash-cat-chart" style="display:flex"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-oldest">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="oldest">
-            <span class="dcard-head-left"><span class="dcard-icon">⏳</span><span class="dcard-title" id="dcard-oldest-title">Palavras-passe mais antigas</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-oldest-body"><div class="dcard-inner"><div class="u-fdir-column u-gap-6px" id="dash-oldest-list" style="display:flex"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-activity">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="activity">
-            <span class="dcard-head-left"><span class="dcard-icon">📋</span><span class="dcard-title" id="dcard-activity-title">Atividade recente</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-activity-body"><div class="dcard-inner"><div class="u-fdir-column u-gap-6px" id="dash-activity-list" style="display:flex"></div></div></div>
-        </div>
-      </div>
+      <!-- quatro quadrados e as favoritas (33-inicio) -->
+      <div id="dash-home"></div>
     </div>
   </div>
 
@@ -461,6 +394,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="search" id="vault-find" placeholder="Procurar no cofre" aria-label="Procurar no cofre" autocomplete="off" spellcheck="false" data-input="renderCards" data-esc="vaultFindClear">
         </div>
+        <div id="cv-bar" class="cv-bar"></div>
         <!-- BARRA DE SEGURANÇA DO COFRE (score + números + fugas) -->
         <div id="vault-securebar" class="vault-securebar"></div>
         <div class="content-header">
@@ -507,7 +441,7 @@
         <textarea class="note-body-input" id="ne-body" placeholder="Escreve aqui..." style="display:none" data-input="updateNoteCharCount"></textarea>
         <div class="note-char-count" id="note-char-count" style="display:none"></div>
         <div class="note-actions" id="ne-actions" style="display:none">
-          <button class="btn btn-gold" id="ne-save-btn" data-act="saveNote" style="flex:1">Guardar nota</button>
+          <button class="btn btn-gold" id="ne-save-btn" data-act="saveNote">Guardar nota</button>
           <button class="btn btn-ghost" id="ne-archive-btn" data-act="archiveCurrentNote">📦 Arquivar</button>
           <button class="btn btn-ghost" id="ne-del-btn" data-act="deleteCurrentNote">Apagar nota</button>
         </div>
@@ -717,7 +651,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong class="u-c-accent-ink">Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.31</span>
+      <span>Aurora Vault © 2026 · v13.32</span>
     </div>
   </div>
   </div>
@@ -784,7 +718,7 @@
     </div>
     <div class="form-group">
       <label class="u-ai-center u-gap-9px u-cur-pointer" style="display:flex;font-size:0.744rem;color:var(--text);text-transform:none;letter-spacing:0">
-        <input class="u-acc-accent u-shrink-0" type="checkbox" id="f-wifi">
+        <input class="av-tg" type="checkbox" id="f-wifi">
         <span id="f-wifi-lbl">📶 É uma rede WiFi (gera QR para partilhar)</span>
       </label>
     </div>
@@ -909,6 +843,8 @@
     <!-- ═══ ABA GERAL ═══ -->
     <div class="settings-pane active" data-spane="geral">
 
+    <button type="button" class="s-wifi" id="s-wifi" data-act="openWifiManager"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.2 12.6a10.3 10.3 0 0 1 13.6 0"/><path d="M8.6 16.3a5.2 5.2 0 0 1 6.8 0"/><circle cx="12" cy="19.9" r="1.35" fill="currentColor" stroke="none"/></svg><span id="s-wifi-txt">Partilhar Wi-Fi</span><i aria-hidden="true">›</i></button>
+
     <div class="settings-section">
       <div class="settings-title" id="s-name-title">👤 O teu nome</div>
       <div id="s-name-desc" class="s-help mb12">Usado para te saudar no ecrã inicial. Guardado só no teu cofre.</div>
@@ -920,16 +856,16 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-use-title">🧭 Utilização</div>
-      <div class="av-set-row"><div><b id="s-autosave-lbl">Gravação automática</b><small id="s-autosave-desc">Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.</small></div><div class="av-seg"><button id="s-autosave-on" data-act="avSetAutosave" data-args='[true]'>Ligada</button><button id="s-autosave-off" data-act="avSetAutosave" data-args='[false]'>Desligada</button></div></div>
+      <div class="av-set-row"><div><b id="s-autosave-lbl">Gravação automática</b><small id="s-autosave-desc">Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-autosave-lbl"><button id="s-autosave-on" data-act="avSetAutosave" data-args='[true]'>Ligada</button><button id="s-autosave-off" data-act="avSetAutosave" data-args='[false]'>Desligada</button></div></div>
       <div class="av-set-row" id="s-bk-row" style="display:none"><div><b id="s-bk-lbl">Cópia automática para as Transferências</b><small id="s-bk-desc">Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências, só quando há alterações.</small></div><div class="av-seg"><button id="s-bk-weekly" data-act="avSetBkFreq" data-arg="weekly">Semanal</button><button id="s-bk-daily" data-act="avSetBkFreq" data-arg="daily">Diária</button><button id="s-bk-off" data-act="avSetBkFreq" data-arg="off">Desligada</button></div></div>
-      <div class="av-set-row"><div><b id="s-nudge-lbl">Sugestões da Aurora</b><small id="s-nudge-desc">Pequenas sugestões depois de gravares (ex.: guardar o código 2FA, ler a validade de uma foto).</small></div><div class="av-seg"><button id="s-nudge-on" data-act="avSetNudges" data-args='[true]'>Ligadas</button><button id="s-nudge-off" data-act="avSetNudges" data-args='[false]'>Desligadas</button></div></div>
+      <div class="av-set-row"><div><b id="s-nudge-lbl">Sugestões da Aurora</b><small id="s-nudge-desc">Pequenas sugestões depois de gravares (ex.: guardar o código 2FA, ler a validade de uma foto).</small></div><div class="av-seg sw" role="group" aria-labelledby="s-nudge-lbl"><button id="s-nudge-on" data-act="avSetNudges" data-args='[true]'>Ligadas</button><button id="s-nudge-off" data-act="avSetNudges" data-args='[false]'>Desligadas</button></div></div>
       <div class="av-set-row"><div><b id="s-mode-lbl">Modo da app</b><small id="s-mode-desc">Simples: só o essencial. Completo: todas as funções (bens, arquivo, relatórios…).</small></div><div class="av-seg"><button id="s-mode-simple" data-act="avSetMode" data-arg="simple">Simples</button><button id="s-mode-full" data-act="avSetMode" data-arg="full">Completo</button></div></div>
     </div>
 
     <div class="settings-section">
       <div class="settings-title" id="s-notif-title">🔔 Avisos de validades</div>
       <div id="s-notif-desc" class="s-help mb12">Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).</div>
-      <button class="btn btn-ghost u-w-100p u-p-11px" data-act="toggleNotifs">🔔 <span id="s-notif-btn-txt">Avisos</span>: <span id="notif-state">Desligados</span></button>
+      <div class="av-set-row"><div><b id="s-notif-btn-txt">Avisos</b><small id="notif-state">Desligados</small></div><div class="av-seg sw" role="group" aria-labelledby="s-notif-btn-txt"><button id="s-notif-on" data-act="toggleNotifs">Ligados</button><button id="s-notif-off" class="on" data-act="toggleNotifs">Desligados</button></div></div>
     </div>
 
     </div><!-- /pane geral -->
@@ -938,12 +874,6 @@
     <div class="settings-pane" data-spane="aspeto">
 
     <div class="settings-section sk-settings" id="sk-settings"></div>
-
-    <div class="settings-section">
-      <div class="settings-title" id="s-themes-title">🎨 Outras opções</div>
-      <div class="av-set-row u-mb-6px u-fwrap-wrap" id="s-sw-row"><div><b id="s-sw-lbl">Transições entre abas</b><small id="s-sw-desc">Ao deslizar o dedo para o lado, no telemóvel.</small><small id="s-sw-rm"></small></div><div class="av-seg u-fwrap-wrap"><button id="s-sw-parallax" data-act="avSetSwStyle" data-arg="parallax">Parallax</button><button id="s-sw-stack" data-act="avSetSwStyle" data-arg="stack">Cartões em pilha</button><button id="s-sw-reveal" data-act="avSetSwStyle" data-arg="reveal">Revelação Aurora</button><button id="s-sw-fade" data-act="avSetSwStyle" data-arg="fade">Deslize suave</button><button id="s-sw-off" data-act="avSetSwStyle" data-arg="off">Desligado</button></div></div>
-      <div class="av-set-row u-mb-10px" id="s-auto-row"><div><b id="s-auto-lbl">Tema automático</b><small id="s-auto-desc">Segue o modo claro/escuro do telemóvel ou computador.</small></div><div class="av-seg"><button id="s-auto-on" data-act="avSetThemeAuto" data-args='[true]'>Ligado</button><button id="s-auto-off" data-act="avSetThemeAuto" data-args='[false]'>Desligado</button></div></div>
-    </div>
 
     </div><!-- /pane aspeto -->
 
@@ -989,12 +919,12 @@
         <button class="timeout-btn" id="to-30" data-act="setTimeout2" data-args='[30]'>30 min</button>
         <button class="timeout-btn" id="to-0" data-act="setTimeout2" data-args='[0]'>∞ Nunca</button>
       </div>
-      <div class="av-set-row av-app-only u-mt-14px"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe, e fica desligado até o voltares a ligar.</small></div><div class="av-seg"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
-      <div class="av-set-row av-app-only" id="s-af-row"><div><b id="s-af-lbl">Preenchimento automático</b><small id="s-af-desc">As tuas contas noutras apps e no browser: toca na tua conta por baixo do campo de entrada (ou no teclado) e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas e quando redefines uma.</small><small id="s-af-state" class="av-af-state" hidden></small></div><div class="av-seg"><button id="s-af-on" data-act="avAfSet" data-args='[true]'>Ligado</button><button id="s-af-off" data-act="avAfSet" data-args='[false]'>Desligado</button></div></div>
+      <div class="av-set-row av-app-only u-mt-14px"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe, e fica desligado até o voltares a ligar.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-secure-lbl"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
+      <div class="av-set-row av-app-only" id="s-af-row"><div><b id="s-af-lbl">Preenchimento automático</b><small id="s-af-desc">As tuas contas noutras apps e no browser: toca na tua conta por baixo do campo de entrada (ou no teclado) e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas e quando redefines uma.</small><small id="s-af-state" class="av-af-state" hidden></small></div><div class="av-seg sw" role="group" aria-labelledby="s-af-lbl"><button id="s-af-on" data-act="avAfSet" data-args='[true]'>Ligado</button><button id="s-af-off" data-act="avAfSet" data-args='[false]'>Desligado</button></div></div>
       <div class="av-af-more av-app-only" id="s-af-more" hidden>
         <button class="btn btn-gold av-af-pick" id="s-af-pick" data-act="avAfPick" hidden>⚙️ <span id="s-af-pick-txt">Escolher o Aurora Vault no Android</span></button>
-        <div class="av-set-row"><div><b id="s-afsave-lbl">Oferecer para guardar contas novas</b><small id="s-afsave-desc">Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar — um toque e ela entra no cofre.</small></div><div class="av-seg"><button id="s-afsave-on" data-act="avAfSaveSet" data-args='[true]'>Ligado</button><button id="s-afsave-off" data-act="avAfSaveSet" data-args='[false]'>Desligado</button></div></div>
-        <div class="av-set-row"><div><b id="s-afnames-lbl">Mostrar as contas nas sugestões</b><small id="s-afnames-desc">Ao tocar num campo de entrada aparece logo o nome e o utilizador da conta desse site ou app; depois da impressão digital fica preenchido. Quem tiver o telemóvel desbloqueado na mão pode ver esse nome — nunca a palavra-passe.</small></div><div class="av-seg"><button id="s-afnames-on" data-act="avAfNamesSet" data-args='[true]'>Ligado</button><button id="s-afnames-off" data-act="avAfNamesSet" data-args='[false]'>Desligado</button></div></div>
+        <div class="av-set-row"><div><b id="s-afsave-lbl">Oferecer para guardar contas novas</b><small id="s-afsave-desc">Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar — um toque e ela entra no cofre.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-afsave-lbl"><button id="s-afsave-on" data-act="avAfSaveSet" data-args='[true]'>Ligado</button><button id="s-afsave-off" data-act="avAfSaveSet" data-args='[false]'>Desligado</button></div></div>
+        <div class="av-set-row"><div><b id="s-afnames-lbl">Mostrar as contas nas sugestões</b><small id="s-afnames-desc">Ao tocar num campo de entrada aparece logo o nome e o utilizador da conta desse site ou app; depois da impressão digital fica preenchido. Quem tiver o telemóvel desbloqueado na mão pode ver esse nome — nunca a palavra-passe.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-afnames-lbl"><button id="s-afnames-on" data-act="avAfNamesSet" data-args='[true]'>Ligado</button><button id="s-afnames-off" data-act="avAfNamesSet" data-args='[false]'>Desligado</button></div></div>
         <small class="av-af-tip av-af-diag" id="s-af-diag"></small>
         <small class="av-af-tip" id="s-af-chrome">Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a palavra-passe na app.</small>
       </div>
@@ -1003,7 +933,7 @@
 
     <div class="settings-section">
       <div class="settings-title" id="s-leak-title">🔎 Fugas de palavras-passe</div>
-      <div class="av-set-row"><div><b id="s-leak-lbl">Verificar uma vez por mês</b><small id="s-leak-desc"></small><small id="s-leak-state" role="status"></small></div><div class="av-seg"><button id="s-leak-on" data-act="avLeakAuto" data-args='[true]'>Ligada</button><button id="s-leak-off" data-act="avLeakAuto" data-args='[false]'>Desligada</button></div></div>
+      <div class="av-set-row"><div><b id="s-leak-lbl">Verificar uma vez por mês</b><small id="s-leak-desc"></small><small id="s-leak-state" role="status"></small></div><div class="av-seg sw" role="group" aria-labelledby="s-leak-lbl"><button id="s-leak-on" data-act="avLeakAuto" data-args='[true]'>Ligada</button><button id="s-leak-off" data-act="avLeakAuto" data-args='[false]'>Desligada</button></div></div>
     </div>
 
     <div class="settings-section">
@@ -1061,6 +991,11 @@
       <button class="btn btn-ghost u-w-100p u-p-11px" id="export-open-btn" data-act="openSelectiveExport">📤 <span id="export-open-txt">Escolher e exportar</span></button>
     </div>
 
+    <div class="settings-section">
+      <div class="settings-title" id="s-act-title">📋 Atividade recente</div>
+      <div id="dash-activity-list" class="s-act"></div>
+    </div>
+
     </div><!-- /pane dados -->
 
     <!-- ═══ ABA SOBRE ═══ -->
@@ -1076,7 +1011,7 @@
       <div class="av-set-row"><div><b id="s-ai-lbl">Testar a IA do telemóvel</b><small id="s-ai-desc">Vê se este telemóvel deixa o Aurora Vault usar a IA que corre dentro dele (Gemini Nano), sem internet. O teste faz uma pergunta fixa — nada do teu cofre é enviado.</small></div><button class="btn btn-ghost av-set-btn" id="s-ai-test" data-act="avAiTest">Testar</button></div>
       <div class="av-ai-out" id="s-ai-out" role="status" hidden></div>
       <div class="av-ai-btns"><button class="btn btn-gold av-set-btn" id="s-ai-dl" data-act="avAiDownload" hidden>Descarregar o modelo</button><button class="btn btn-ghost av-set-btn" id="s-ai-copy" data-act="avAiCopy" hidden>Copiar resultado</button></div>
-      <div class="av-set-row" id="s-ainano-row" hidden><div><b id="s-ainano-lbl">Aurora com IA do telemóvel</b><small id="s-ainano-desc">A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com palavras-passe, emails ou números. A IA não consegue apagar nem alterar nada.</small></div><div class="av-seg"><button id="s-ainano-on" data-act="avNanoSet" data-args='[true]'>Ligado</button><button id="s-ainano-off" data-act="avNanoSet" data-args='[false]'>Desligado</button></div></div>
+      <div class="av-set-row" id="s-ainano-row" hidden><div><b id="s-ainano-lbl">Aurora com IA do telemóvel</b><small id="s-ainano-desc">A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com palavras-passe, emails ou números. A IA não consegue apagar nem alterar nada.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-ainano-lbl"><button id="s-ainano-on" data-act="avNanoSet" data-args='[true]'>Ligado</button><button id="s-ainano-off" data-act="avNanoSet" data-args='[false]'>Desligado</button></div></div>
     </div>
 
     <div class="settings-section">
@@ -1445,6 +1380,22 @@
   </div>
 </div>
 
+<!-- COFRE NO TELEMÓVEL: folhas da barra (36-cofre-barra.js) -->
+<div class="modal-overlay avn-sheet-ov" id="cv-sheet" data-act="cvClose" data-self>
+  <div class="modal avn-sheet" role="dialog" aria-modal="true" aria-labelledby="cv-title">
+    <div class="avn-grab" aria-hidden="true"></div>
+    <div class="avn-sh-head"><div class="avn-sh-t"><b id="cv-title"></b></div><button type="button" class="avn-x" data-act="cvClose" aria-label="Fechar">✕</button></div>
+    <div id="cv-rows"></div>
+  </div>
+</div>
+<div class="modal-overlay avn-sheet-ov" id="cv-sec" data-act="cvClose" data-self>
+  <div class="modal avn-sheet" role="dialog" aria-modal="true" aria-labelledby="cv-sec-title">
+    <div class="avn-grab" aria-hidden="true"></div>
+    <div class="avn-sh-head"><div class="avn-sh-t"><b id="cv-sec-title"></b></div><button type="button" class="avn-x" data-act="cvClose" aria-label="Fechar">✕</button></div>
+    <div id="cv-sec-body"></div>
+  </div>
+</div>
+
 <!-- PRÉ-VISUALIZAÇÃO DE DOCUMENTO -->
 <div class="modal-overlay" id="docview-overlay" data-act="closeDocPreview" data-self>
   <div class="modal u-maxw-820px u-w-94vw u-p-0 u-ov-hidden">
@@ -1460,6 +1411,12 @@
       <button class="docview-close" title="Fechar" data-act="closeDocPreview">✕</button>
     </div>
     <div id="docview-body" class="docview-body"></div>
+    <div class="dv-bar" id="docview-bar" hidden>
+      <span id="docview-page"></span>
+      <button type="button" data-act="pdfZoom" data-args="[-1]" aria-label="Reduzir">−</button>
+      <span id="docview-zoom"></span>
+      <button type="button" data-act="pdfZoom" data-args="[1]" aria-label="Ampliar">+</button>
+    </div>
   </div>
 </div>
 
@@ -1663,7 +1620,7 @@
       </div>
       <div class="form-group u-mb-12px">
         <label class="u-ai-center u-gap-9px u-cur-pointer" style="display:flex;font-size:0.744rem;color:var(--text);text-transform:none;letter-spacing:0">
-          <input class="u-acc-accent u-h-16px" type="checkbox" id="wf-open" data-disables="wf-pw" style="width:16px">
+          <input class="av-tg" type="checkbox" id="wf-open" data-disables="wf-pw">
           <span id="wf-open-lbl">Rede aberta (sem palavra-passe)</span>
         </label>
       </div>
@@ -1845,8 +1802,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.31"></script>
-<script src="js/crypto.js?v=13.31"></script>
-<script src="app.min.js?v=13.31"></script>
+<script src="js/actions.js?v=13.32"></script>
+<script src="js/crypto.js?v=13.32"></script>
+<script src="app.min.js?v=13.32"></script>
 </body>
 </html>

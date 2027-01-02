@@ -334,6 +334,7 @@ function restoreTrashItem(idx){
     })();
     return true;
   }
+  if(it.type==='vault'||it.type==='doc')it.data.folderId=avFolderOf(it.data.folderId,it.type==='vault'?vaultFolders:docFolders);
   if(it.type==='vault')vault.push(it.data);
   else if(it.type==='note')notes.push(it.data);
   else if(it.type==='card')bankCards.push(it.data);
@@ -378,6 +379,8 @@ function rerenderScope(s){
   if((s||folderScope)==='vault'){renderSidebar();renderCards();renderDashboard();}
   else renderDocs();
 }
+// A pasta de um item, ou a raiz se já não existir: um item restaurado (ou vindo de outro aparelho) depois de a pasta ser apagada ficava sem lugar à vista
+function avFolderOf(id,arr){return id&&arr.some(f=>f.id===id)?id:null;}
 function folderById(id,arr){return (arr||docFolders).find(f=>f.id===id)||null;}
 function folderPath(id,arr){
   const list=arr||docFolders;
@@ -395,7 +398,7 @@ function folderPathLabel(id,arr,rootLabel){
 function folderDirectCounts(id,arr,items){
   const list=arr||docFolders,its=items||documents;
   return{
-    folders:list.filter(f=>(f.parentId||null)===(id||null)).length,
+    folders:list.filter(f=>avFolderOf(f.parentId,list)===(id||null)).length,
     docs:its.filter(d=>!d.archived&&(d.folderId||null)===(id||null)).length,
     arch:its.filter(d=>d.archived&&(d.folderId||null)===(id||null)).length
   };
@@ -1089,7 +1092,7 @@ function renderWifiBarCore(){
 }
 function openWifiManager(){
   const en=currentLang==='en';
-  document.getElementById('wifimgr-title').textContent=en?'📶 WiFi Networks':'📶 Redes WiFi';
+  document.getElementById('wifimgr-title').textContent=en?'Share Wi-Fi':'Partilhar Wi-Fi';
   document.getElementById('wifimgr-intro').textContent=en
     ?'Stored separately from your passwords. Tap a network to generate the QR your guests scan with their camera.'
     :'Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
@@ -1111,12 +1114,11 @@ function renderWifiList(){
     return;
   }
   list.innerHTML=wifiNets.map(n=>`<div class="wifi-row">
-    <span style="font-size:1.1rem">📶</span>
     <div class="wifi-row-name">
       <div class="wifi-row-title">${esc(n.name||n.ssid)}</div>
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
-    <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="QR">📷</button>
+    <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
     <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
     <button class="card-btn danger" data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
   </div>`).join('');
@@ -1405,7 +1407,7 @@ function avAskClose(v){
 // ══ KEYBOARD ══
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&avAskOpen()){avAskClose(false);return;}
-  if(e.key==='Escape'){if(closeModal()===false)return;closeCopyTest();closeChangePwModal();closePwGen();closeImport();closeSettings();closeCardModal();closeReadMode();closeDocModal();closeQrModal();closeTotpModal();closeQrScanner();closeShareModal();closeShareImport();closeFolderModal();closeMoveModal();closeWifiManager();closePinSetup();closeTopMenu();closeLegacyModal();close2faSetup();close2faManager();closeSnapshotModal();closeDedupeModal();closeSelectiveExport();closeDocPreview();closeInfoModal();closeSubModal();closeSubsScreen();closeStoreModal();closeBarcode();}
+  if(e.key==='Escape'){if([closeModal,closeCardModal,closeDocModal,closeTotpModal,closeInfoModal,closeSubModal,closeStoreModal,closeAssetModal].some(f=>f()===false))return;closeCopyTest();closeChangePwModal();closePwGen();closeImport();closeSettings();closeReadMode();closeQrModal();closeQrScanner();closeShareModal();closeShareImport();closeFolderModal();closeMoveModal();closeWifiManager();closePinSetup();closeTopMenu();closeLegacyModal();close2faSetup();close2faManager();closeSnapshotModal();closeDedupeModal();closeSelectiveExport();closeDocPreview();closeSubsScreen();closeBarcode();}
   if(!masterKey)return;
   const anyOpen=document.querySelector('.modal-overlay.open');
   if(anyOpen)return;
