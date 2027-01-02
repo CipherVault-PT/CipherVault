@@ -53,12 +53,12 @@ async function showFileMeta(file){
     if(days>=1)ago=en?`${days} day(s) ago`:`há ${days} dia(s)`;
     else if(hrs>=1)ago=en?`${hrs}h ago`:`há ${hrs}h`;
     else ago=en?'less than 1h ago':'há menos de 1h';
-    if(days>=30)warn.push('⚠️ '+(en?'This copy is over a month old.':'Esta cópia tem mais de um mês.'));
+    if(days>=30)warn.push((en?'This copy is over a month old.':'Esta cópia tem mais de um mês.'));
   }
   try{
     const obj=JSON.parse(await file.text());
     const fmt=obj&&obj.payload&&obj.payload.v?obj.payload.v:1;
-    if(fmt>3)warn.push('<span style="color:var(--red)">⚠️ '+(en?'Saved by a newer app version.':'Gravado por uma versão mais recente da app.')+'</span>');
+    if(fmt>3)warn.push('<span style="color:var(--red)">'+(en?'Saved by a newer app version.':'Gravado por uma versão mais recente da app.')+'</span>');
   }catch(e){}
   const fn=document.getElementById('l-file-name');
   if(fn)fn.textContent=file.name+(ago?' · '+(en?'saved ':'gravado ')+ago:'');
@@ -79,7 +79,7 @@ async function continueLastVault(){
     document.getElementById('login-state-open').style.display='block';
     document.getElementById('open-step-file').style.display='none';
     document.getElementById('open-step-pw').style.display='block';
-    document.getElementById('l-file-name').textContent='📁 '+file.name;
+    document.getElementById('l-file-name').textContent=file.name;
     document.getElementById('master-pw').value='';
     showFileMeta(file);
     refreshQuickUnlock(true);
@@ -469,7 +469,7 @@ function openPinSetup(renew){
   if(!masterPwRaw){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
   if(AV_FILE_ORIGIN){toast(en?'No PIN when the app runs from files (USB kit).':'Sem PIN quando a app corre a partir de ficheiros (kit da pen).');return;}
   _pinSetupProven=renew==='upgrade';   // logo a seguir a abrir com o PIN antigo de 4 dígitos
-  document.getElementById('pinsetup-title').textContent=en?'🔢 Quick PIN':'🔢 PIN Rápido';
+  document.getElementById('pinsetup-title').textContent=en?'Quick PIN':'PIN Rápido';
   document.getElementById('pinsetup-intro').textContent=renew==='upgrade'
     ?(en?'For extra security the PIN now has 6 digits. Choose a new one — your current PIN keeps working until you do.':'Para mais segurança, o PIN passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
     :renew
@@ -536,16 +536,16 @@ async function doBioSetup(){
 function renderExportSettings(){
   const en=currentLang==='en';
   const t1=document.getElementById('s-export-title');
-  if(t1)t1.textContent=en?'📤 Share selected entries':'📤 Partilhar entradas selecionadas';
+  if(t1)t1.textContent=en?'Share selected accounts':'Partilhar contas selecionadas';
   const ot=document.getElementById('export-open-txt');
   if(ot)ot.textContent=en?'Choose & export':'Escolher e exportar';
   const desc=document.getElementById('export-desc');
-  if(desc)desc.textContent=en?'Export a few entries as their own encrypted file — to give family or a colleague only what they need.':'Exporta algumas entradas como um ficheiro encriptado próprio — para dares à família ou a um colega só o que precisam.';
+  if(desc)desc.textContent=en?'Export a few accounts as their own encrypted file — to give family or a colleague only what they need.':'Exporta algumas contas como um ficheiro encriptado próprio — para dares à família ou a um colega só o que precisam.';
 }
 async function renderSnapshotSettings(){
   const en=currentLang==='en';
   const t1=document.getElementById('s-snap-title');
-  if(t1)t1.textContent=en?'💾 Backups':'💾 Cópias de Segurança';
+  if(t1)t1.textContent=en?'Backups':'Cópias de Segurança';
   const ot=document.getElementById('snap-open-txt');
   if(ot)ot.textContent=en?'View & restore snapshots':'Ver e restaurar cópias';
   const list=await getSnapshots();
@@ -557,7 +557,7 @@ async function renderSnapshotSettings(){
 async function renderQuickSettings(){
   const st=document.getElementById('quick-status');if(!st)return;
   const en=currentLang==='en';
-  document.getElementById('s-quick-title').textContent=en?'🔓 Quick Unlock':'🔓 Desbloqueio Rápido';
+  document.getElementById('s-quick-title').textContent=en?'Quick Unlock':'Desbloqueio Rápido';
   const pinRec=await getPinRec();
   let bioRec=null;try{bioRec=await idbGet('qu_bio');}catch(e){}
   const bioOk=await bioSupported();
@@ -572,10 +572,10 @@ async function renderQuickSettings(){
         ?(en?`${days} day(s) left`:`faltam ${days} dia(s)`)
         :(en?`~${Math.max(1,Math.round(ms/3600000))}h left`:`faltam ~${Math.max(1,Math.round(ms/3600000))}h`);
     }
-    lines.push(`🔢 <strong style="color:var(--accent-ink)">${en?'PIN active':'PIN ativo'}</strong> — ${when}`);
-  }else lines.push(`🔢 ${en?'PIN not set':'PIN não configurado'}`);
-  if(bioRec)lines.push(`👆 <strong style="color:var(--accent-ink)">${en?'Biometrics active':'Biometria ativa'}</strong> ${en?'on this device':'neste dispositivo'}`);
-  else lines.push(`👆 ${bioOk?(en?'Biometrics available — not enabled':'Biometria disponível — por ativar'):(en?'No biometric sensor here':'Sem sensor biométrico aqui')}`);
+    lines.push(`<strong style="color:var(--accent-ink)">${en?'PIN active':'PIN ativo'}</strong> — ${when}`);
+  }else lines.push(`${en?'PIN not set':'PIN não configurado'}`);
+  if(bioRec)lines.push(`<strong style="color:var(--accent-ink)">${en?'Biometrics active':'Biometria ativa'}</strong> ${en?'on this device':'neste dispositivo'}`);
+  else lines.push(`${bioOk?(en?'Biometrics available — not enabled':'Biometria disponível — por ativar'):(en?'No biometric sensor here':'Sem sensor biométrico aqui')}`);
   st.innerHTML=lines.join('<br>');
   document.getElementById('pin-cfg-txt').textContent=pinRec?(en?'Change / remove PIN':'Alterar / remover PIN'):(en?'Set up PIN':'Configurar PIN');
   const bcb=document.getElementById('bio-cfg-btn');

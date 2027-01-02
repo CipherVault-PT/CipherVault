@@ -159,3 +159,41 @@ test('Documentos: sem documentos não há filtros; com um, aparecem', async ({ p
   await start(page); await page.evaluate(() => switchTab('docs')); await expect(page.locator('#docs-filter-row')).toBeHidden(); await expect(page.locator('#docs-validity-row')).toBeHidden();
   await page.evaluate(() => { documents.push({ id: 'd1', title: 'Apólice', cat: 'outro', expiry: '2027-07-10' }); renderAll(); switchTab('docs'); }); await expect(page.locator('#docs-validity-row')).toBeVisible();
 });
+
+// Sem emojis: o que se vê é desenhado com os ícones de linha da app (00-icones). O que a pessoa escreveu fica como está.
+for (const en of [false, true]) test('nenhum ecrã mostra emojis, e diz-se sempre «conta» (' + (en ? 'EN' : 'PT') + ')', async ({ page }) => {
+  await start(page);
+  const r = await page.evaluate(async en => {
+    setLang(en ? 'en' : 'pt'); const now = Date.now(), W = t => new Promise(r => setTimeout(r, t)), D = n => { const d = new Date(); d.setDate(d.getDate() + n); return avIsoDay(d); };
+    vaultFolders.push({ id: 'vf', name: 'Casa', icon: '💼' }); docFolders.push({ id: 'df', name: 'Seguros', icon: '🏠' }); customCats.push({ key: 'cx', name: 'Loja', icon: '🛒', color: '#4c8caf' });
+    vault.push({ id: 'e1', name: 'Exemplo', user: 'ana', pw: '123456', url: 'https://exemplo.pt', cat: 'cx', icon: '🏦', tags: ['luz'], fav: true, notes: 'x', createdAt: now, pwUpdated: now - 5e10 }, { id: 'e2', name: 'Outra', user: 'ana', pw: '123456', cat: 'banco', tags: [] }, { id: 'e3', name: 'Velha', pw: 'x', cat: 'outro', tags: [], archived: true });
+    documents.push({ id: 'd1', title: 'Passaporte', cat: 'pessoal', expiry: D(5), date: D(-9), desc: 'x' }); notes.push({ id: 'n1', title: 'Nota', body: 'x', updatedAt: now });
+    bankCards.push({ id: 'c1', bank: 'Banco', number: '4111111111111111', holder: 'ANA', expiry: '12/30', type: 'debito', color: '#1a237e' }); storeCards.push({ id: 's1', name: 'Loja', number: '123', color: '#2e7d32' });
+    subscriptions.push({ id: 'u1', name: 'Filmes', amount: '9.99', cycle: 'monthly', renewDay: '15' }); personalInfo.push({ id: 'p1', name: 'Ana', fields: [{ id: 'f', label: 'NIF', value: '1', sensitive: true }] });
+    assets.push({ id: 'a1', kind: 'warranty', name: 'TV', buyDate: D(-9), years: '2' }, { id: 'a2', kind: 'license', name: 'App', key: 'K' }, { id: 'a3', kind: 'vehicle', name: 'Carro', inspection: D(9) }, { id: 'a4', kind: 'dates', name: 'Festa', date: D(3) });
+    wifiNets.push({ id: 'w1', name: 'Casa', ssid: 'R', pw: 'x', sec: 'WPA' }); totp.push({ id: 't1', name: 'Exemplo', secret: 'JBSWY3DPEHPK3PXP' }); trash.push({ type: 'vault', data: { id: 'z', name: 'Z' }, deletedAt: now }); logActivity('edit', 'Exemplo', '✏️'); renderAll();
+    const E = /(?![©®™✓✔✕✗✎✦])\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}/u, out = [], palavra = en ? /\b(entry|entries)\b/i : /\bentradas?\b/i;
+    const ver = n => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let t; (t = w.nextNode());) { const e = t.parentElement; if (!e || e.closest('script,style') || (!e.getClientRects().length && e.tagName !== 'OPTION')) continue; if (E.test(t.data)) out.push(n + ': ' + t.data.trim().slice(0, 50)); if (palavra.test(t.data) && !/campo de entrada|inbox/i.test(t.data)) out.push(n + ' palavra: ' + t.data.trim().slice(0, 60)); } };
+    for (const t of ['dashboard', 'vault', 'totp', 'docs', 'notes', 'cards', 'store', 'info', 'warranty', 'license', 'vehicle', 'dates', 'archive', 'trash']) { switchTab(t); await W(30); ver(t); }
+    const J = { nova: () => openModal(), editar: () => openModal('e1'), ver: () => openReadMode('e1'), folha: () => { switchTab('vault'); avnOpen('e1'); }, doc: () => openDocModal(), verdoc: () => openDocPreview('d1'), cartao: () => openCardModal(), codigo: () => openTotpModal(), garantia: () => openAssetModal('warranty'), abast: () => openFuelModal('a3'), subs: () => openSubsScreen(), cal: () => openCalendar(), cats: () => openCatManager(), pasta: () => openFolderModal(), mover: () => openMoveModal('d1'), gerador: () => openPwGen(), auditoria: () => openHealthCheck(), exportar: () => openSelectiveExport(), wifi: () => openWifiManager(), mais: () => skMoreOpen(), aurora: () => auroraOpen(), ...Object.fromEntries(['geral', 'aspeto', 'seguranca', 'dados', 'sobre'].map(t => ['def-' + t, () => { openSettings(); switchSettingsTab(t); }])) };
+    for (const [n, f] of Object.entries(J)) { document.querySelectorAll('.modal-overlay.open,[id$="-overlay"].open').forEach(x => x.classList.remove('open')); try { f(); } catch (e) { out.push(n + ' ERRO ' + e.message); } await W(90); ver(n); }
+    return [...new Set(out)];
+  }, en);
+  expect(r).toEqual([]);
+});
+
+test('o ícone escolhido para uma pasta fica guardado e desenha-se em linha', async ({ page }) => {
+  await start(page); await page.evaluate(() => { switchTab('vault'); openFolderModal(null, 'vault'); });
+  await page.locator('#folder-name').fill('Casa'); await page.locator('#folder-icons [data-arg="🏠"]').click(); await expect(page.locator('#folder-icons [data-arg="🏠"]')).toHaveAttribute('aria-checked', 'true');
+  await page.evaluate(() => saveFolder()); expect(await page.evaluate(() => vaultFolders[0].icon)).toBe('🏠');
+  await expect(page.locator('#cards-grid .folder-icon svg.av-ic')).toBeVisible();
+  // uma pasta antiga com um emoji que não temos mostra-o na mesma, e nunca como HTML
+  expect(await page.evaluate(() => [avIco('🦄'), avIco('<img src=x>')])).toEqual(['🦄', '&lt;img src=x&gt;']);
+});
+
+test('calendário: a semana começa à segunda-feira', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-20T10:00:00') }); await openApp(page); await createVault(page); await page.evaluate(() => openCalendar());
+  expect(await page.evaluate(() => [...document.querySelectorAll('#cal-weekdays span')].map(s => s.textContent).join(''))).toBe('STQQSSD');
+  // 1 de janeiro de 2027 é uma sexta: quinta casa da primeira fila
+  expect(await page.evaluate(() => [...document.querySelectorAll('#cal-grid .cal-day')].findIndex(c => c.textContent.trim() === '1'))).toBe(4);
+});

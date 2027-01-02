@@ -221,8 +221,8 @@ async function check2faMismatch(){
     const en=currentLang==='en';
     setTimeout(()=>{
       avAlert(en
-        ?'⚠️ This device remembers a protected 2FA vault, but the file you just opened has no protection.\n\nThis usually means the file is an older copy — the one you saved after enabling protection may be somewhere else (check your Downloads folder).\n\nNothing was deleted from this file.'
-        :'⚠️ Este dispositivo tem memória de um cofre 2FA protegido, mas o ficheiro que acabaste de abrir não tem proteção nenhuma.\n\nNormalmente isto significa que este ficheiro é uma cópia mais antiga — o que gravaste depois de ativar a proteção pode estar noutro sítio (vê as Transferências).\n\nNada foi apagado deste ficheiro.');
+        ?'This device remembers a protected 2FA vault, but the file you just opened has no protection.\n\nThis usually means the file is an older copy — the one you saved after enabling protection may be somewhere else (check your Downloads folder).\n\nNothing was deleted from this file.'
+        :'Este dispositivo tem memória de um cofre 2FA protegido, mas o ficheiro que acabaste de abrir não tem proteção nenhuma.\n\nNormalmente isto significa que este ficheiro é uma cópia mais antiga — o que gravaste depois de ativar a proteção pode estar noutro sítio (vê as Transferências).\n\nNada foi apagado deste ficheiro.');
     },900);
   }catch(e){}
 }
@@ -231,8 +231,8 @@ function checkVaultFormat(){
   const en=currentLang==='en';
   setTimeout(()=>{
     avAlert(en
-      ?'⚠️ This vault was saved by a NEWER version of Aurora Vault.\n\nSaving from here would delete data this version does not understand. Saving is disabled until you update the app (reload the page twice).'
-      :'⚠️ Este cofre foi gravado por uma versão MAIS RECENTE do Aurora Vault.\n\nGravar a partir daqui apagaria dados que esta versão não entende. A gravação fica bloqueada até atualizares a app (recarrega a página duas vezes).');
+      ?'This vault was saved by a NEWER version of Aurora Vault.\n\nSaving from here would delete data this version does not understand. Saving is disabled until you update the app (reload the page twice).'
+      :'Este cofre foi gravado por uma versão MAIS RECENTE do Aurora Vault.\n\nGravar a partir daqui apagaria dados que esta versão não entende. A gravação fica bloqueada até atualizares a app (recarrega a página duas vezes).');
   },700);
 }
 async function has2faPin(){try{return !!(await idbGet('t2_pin'));}catch(e){return false;}}
@@ -298,9 +298,9 @@ async function render2faUnlockPanel(reset){
   document.getElementById('t2-rec-wrap').style.display=t2Mode==='rec'?'block':'none';
   if(reset)t2Err('');
   const parts=[];
-  if(t2Mode!=='bio'&&hasBio)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="bio">👆 ${en?'Use biometrics':'Usar biometria'}</button>`);
-  if(t2Mode!=='pin'&&hasPin)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="pin">🔢 ${en?'Enter PIN':'Introduzir PIN'}</button>`);
-  if(t2Mode!=='rec')parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="rec">🔑 ${en?'Recovery code':'Código de recuperação'}</button>`);
+  if(t2Mode!=='bio'&&hasBio)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="bio">${en?'Use biometrics':'Usar biometria'}</button>`);
+  if(t2Mode!=='pin'&&hasPin)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="pin">${en?'Enter PIN':'Introduzir PIN'}</button>`);
+  if(t2Mode!=='rec')parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="rec">${en?'Recovery code':'Código de recuperação'}</button>`);
   document.getElementById('t2-links').innerHTML=parts.join('<span class="link-sep">·</span>');
   if(t2Mode==='pin'){const i=document.getElementById('t2-pin-input');if(i){i.value='';i.maxLength=t2PinLen;i.placeholder='•'.repeat(t2PinLen);setTimeout(()=>i.focus(),120);}}
   if(t2Mode==='rec'){const i=document.getElementById('t2-rec-input');if(i&&reset)i.value='';}
@@ -308,8 +308,8 @@ async function render2faUnlockPanel(reset){
     // o PIN e a impressão digital do cofre 2FA ficam só no dispositivo onde foram definidos: num dispositivo novo
     // (ou na app Android, que é um dispositivo à parte do browser) explica o caminho em vez de só pedir o código
     document.getElementById('t2-lock-sub').textContent=en
-      ?'New device: the 2FA PIN only lives where you set it. Use your recovery code — or, if you lost it, open the 2FA where the PIN works (e.g. your computer) and create a new code in 🛡️ Protection. Then set a PIN here.'
-      :'Dispositivo novo: o PIN do 2FA só existe onde o definiste. Usa o código de recuperação — ou, se não o tiveres, abre o 2FA onde o PIN funciona (ex.: no computador) e cria um código novo em 🛡️ Proteção. Depois defines aqui um PIN.';
+      ?'New device: the 2FA PIN only lives where you set it. Use your recovery code — or, if you lost it, open the 2FA where the PIN works (e.g. your computer) and create a new code in Protection. Then set a PIN here.'
+      :'Dispositivo novo: o PIN do 2FA só existe onde o definiste. Usa o código de recuperação — ou, se não o tiveres, abre o 2FA onde o PIN funciona (ex.: no computador) e cria um código novo em Proteção. Depois defines aqui um PIN.';
   }
 }
 function set2faMode(m){t2Mode=m;t2Err('');render2faUnlockPanel(false);}
@@ -397,9 +397,9 @@ function open2faSetup(isDeviceOnly){
   const en=currentLang==='en';
   if(presentationMode){toast(en?'Not available in demo mode.':'Indisponível no modo demonstração.');return;}
   const devOnly=!!isDeviceOnly||t2SetupMode==='change',rot=t2SetupMode==='rotate';
-  document.getElementById('t2setup-title').textContent=rot?(en?'🔑 New recovery code':'🔑 Novo código de recuperação'):devOnly
-    ?(en?'🔢 PIN for this device':'🔢 PIN para este dispositivo')
-    :(en?'🛡️ Protect the 2FA vault':'🛡️ Proteger o cofre 2FA');
+  document.getElementById('t2setup-title').textContent=rot?(en?'New recovery code':'Novo código de recuperação'):devOnly
+    ?(en?'PIN for this device':'PIN para este dispositivo')
+    :(en?'Protect the 2FA vault':'Proteger o cofre 2FA');
   document.getElementById('t2setup-intro').textContent=rot
     ?(en?'The new code comes with a new 2FA key, so the PIN of this device is set again (it can be the same). Biometrics must be enabled again afterwards.'
         :'O código novo vem com uma chave 2FA nova, por isso o PIN deste dispositivo é definido outra vez (pode ser o mesmo). A biometria tem de ser ativada outra vez depois.')
@@ -472,7 +472,7 @@ async function confirm2faSetupRun(){
 function showRecoveryModal(code,isReview){
   const en=currentLang==='en';
   t2PendingCode=code;t2ReviewMode=!!isReview;
-  document.getElementById('t2rec-title').textContent=en?'🔑 Recovery code':'🔑 Código de recuperação';
+  document.getElementById('t2rec-title').textContent=en?'Recovery code':'Código de recuperação';
   document.getElementById('t2rec-intro').textContent=isReview
     ?(en?'This is your current recovery code. It opens the 2FA vault on any device.':'Este é o teu código de recuperação atual. Abre o cofre 2FA em qualquer dispositivo.')
     :(en?'Protection is on. Write this code down now — it is the only way into the 2FA vault on a new device.':'Proteção ativada. Escreve este código agora — é a única forma de entrar no cofre 2FA num dispositivo novo.');
@@ -480,8 +480,8 @@ function showRecoveryModal(code,isReview){
   document.getElementById('t2rec-warn').innerHTML=en
     ?'Keep it on paper, away from the vault file. The master password does <b>not</b> open the 2FA vault.'
     :'Guarda-o em papel, longe do ficheiro do cofre. A palavra-passe mestra <b>não</b> abre o cofre 2FA.';
-  document.getElementById('t2rec-copy').textContent=en?'📋 Copy':'📋 Copiar';
-  document.getElementById('t2rec-print').textContent=en?'🖨️ Print':'🖨️ Imprimir';
+  document.getElementById('t2rec-copy').textContent=en?'Copy':'Copiar';
+  document.getElementById('t2rec-print').textContent=en?'Print':'Imprimir';
   document.getElementById('t2rec-ack-lbl').textContent=en?'I saved the code somewhere safe':'Guardei o código num sítio seguro';
   document.getElementById('t2rec-done').textContent=en?'Done':'Concluído';
   const ack=document.getElementById('t2rec-ack');
@@ -507,11 +507,11 @@ h1{font-size:19pt;border-bottom:2px solid #111;padding-bottom:8px}
 .w{background:#fff4f4;border:2px solid #c00;padding:11px 14px;color:#900;font-weight:bold;font-size:11pt}
 .pbtn{position:fixed;top:14px;right:14px;padding:11px 20px;font-family:system-ui;background:#111;color:#fff;border:0;border-radius:5px;cursor:pointer}
 @media print{.pbtn{display:none}body{padding:0}}</style></head><body>
-<button class="pbtn">🖨️ ${en?'Print':'Imprimir'}</button>
+<button class="pbtn">${en?'Print':'Imprimir'}</button>
 <h1>${en?'2FA recovery code — Aurora Vault':'Código de recuperação 2FA — Aurora Vault'}</h1>
 <p>${en?'This code opens the 2FA vault (verification codes) on any device. It is independent from the master password.':'Este código abre o cofre 2FA (códigos de verificação) em qualquer dispositivo. É independente da palavra-passe mestra.'}</p>
 <div class="code">${esc(t2PendingCode)}</div>
-<div class="w">⚠️ ${en?'Without this code and without the device PIN, the 2FA codes cannot be recovered. Not even the master password opens them.':'Sem este código e sem o PIN do dispositivo, os códigos 2FA não podem ser recuperados. Nem a palavra-passe mestra os abre.'}</div>
+<div class="w">${en?'Without this code and without the device PIN, the 2FA codes cannot be recovered. Not even the master password opens them.':'Sem este código e sem o PIN do dispositivo, os códigos 2FA não podem ser recuperados. Nem a palavra-passe mestra os abre.'}</div>
 <p style="margin-top:22px;font-size:10pt;color:#666">${en?'Generated on':'Gerado a'} ${now}</p>
 </body></html>`;
   const w=window.open('','_blank');
@@ -525,27 +525,27 @@ function open2faManager(){render2faManager();document.getElementById('t2mgr-over
 function close2faManager(){document.getElementById('t2mgr-overlay').classList.remove('open');}
 async function render2faManager(){
   const en=currentLang==='en';
-  document.getElementById('t2mgr-title').textContent=en?'🛡️ 2FA vault protection':'🛡️ Proteção do cofre 2FA';
+  document.getElementById('t2mgr-title').textContent=en?'2FA vault protection':'Proteção do cofre 2FA';
   document.getElementById('t2mgr-close').textContent=en?'Close':'Fechar';
   const isProt=!!totpRecWrap, hasPin=await has2faPin(), hasBio=await has2faBio(), bioOk=await bioSupported();
   const S=[],A=[];
-  const btn=(fn,label,danger)=>`<button class="btn ${danger?'btn-ghost':'btn-ghost'}" ${avActAttrs(fn)} style="width:100%;padding:12px;text-align:left;justify-content:flex-start${danger?';color:var(--red);border-color:var(--red)':''}">${label}</button>`;
+  const btn=(fn,label,danger)=>`<button class="btn ${danger?'btn-ghost':'btn-ghost'}" ${avActAttrs(fn)} style="width:100%;padding:12px${danger?';color:var(--red);border-color:var(--red)':''}">${label}</button>`;
   if(!isProt){
     S.push(en?'The 2FA vault is <b>not protected</b> — codes are encrypted with the master password only.':'O cofre 2FA <b>não está protegido</b> — os códigos estão encriptados apenas com a palavra-passe mestra.');
-    A.push(btn('t2mgrSetup()','🛡️ '+(en?'Enable protection':'Ativar proteção')));
+    A.push(btn('t2mgrSetup()',(en?'Enable protection':'Ativar proteção')));
   }else if(!totpUnlocked){
-    S.push(en?'🛡️ <b style="color:var(--accent-ink)">Protected</b> and closed.':'🛡️ <b style="color:var(--accent-ink)">Protegido</b> e fechado.');
-    S.push('🔢 '+(hasPin?(en?'PIN saved on this device':'PIN guardado neste dispositivo'):(en?'<b style="color:var(--red)">No PIN on this device</b>':'<b style="color:var(--red)">Sem PIN neste dispositivo</b>')));
-    S.push('👆 '+(hasBio?(en?'Biometrics saved here':'Biometria guardada aqui'):(en?'No biometrics here':'Sem biometria aqui')));
+    S.push(en?'<b style="color:var(--accent-ink)">Protected</b> and closed.':'<b style="color:var(--accent-ink)">Protegido</b> e fechado.');
+    S.push((hasPin?(en?'PIN saved on this device':'PIN guardado neste dispositivo'):(en?'<b style="color:var(--red)">No PIN on this device</b>':'<b style="color:var(--red)">Sem PIN neste dispositivo</b>')));
+    S.push((hasBio?(en?'Biometrics saved here':'Biometria guardada aqui'):(en?'No biometrics here':'Sem biometria aqui')));
     S.push('<span style="font-size:.9em;opacity:.8">'+(en?'Open the vault to manage it.':'Abre o cofre para o gerires.')+'</span>');
   }else{
-    S.push('🛡️ <b style="color:var(--accent-ink)">'+(en?'Protected':'Protegido')+'</b> — '+(en?'independent key':'chave independente'));
-    S.push('🔢 '+(hasPin?(en?'PIN set on this device':'PIN definido neste dispositivo'):(en?'No PIN on this device':'Sem PIN neste dispositivo')));
-    S.push('👆 '+(hasBio?(en?'Biometrics active here':'Biometria ativa aqui'):(bioOk?(en?'Biometrics available':'Biometria disponível'):(en?'No biometric sensor here':'Sem sensor biométrico aqui'))));
-    A.push(btn('regen2faRecovery()','🔑 '+(en?'New recovery code':'Novo código de recuperação')));
-    A.push(btn('change2faPin()','🔢 '+(hasPin?(en?'Change PIN':'Alterar PIN'):(en?'Set PIN':'Definir PIN'))));
-    if(bioOk||hasBio)A.push(btn('toggle2faBio()','👆 '+(hasBio?(en?'Remove biometrics':'Remover biometria'):(en?'Enable biometrics':'Ativar biometria'))));
-    A.push(btn('disable2faProtection()','⚠️ '+(en?'Disable protection':'Desativar proteção'),true));
+    S.push('<b style="color:var(--accent-ink)">'+(en?'Protected':'Protegido')+'</b> — '+(en?'independent key':'chave independente'));
+    S.push((hasPin?(en?'PIN set on this device':'PIN definido neste dispositivo'):(en?'No PIN on this device':'Sem PIN neste dispositivo')));
+    S.push((hasBio?(en?'Biometrics active here':'Biometria ativa aqui'):(bioOk?(en?'Biometrics available':'Biometria disponível'):(en?'No biometric sensor here':'Sem sensor biométrico aqui'))));
+    A.push(btn('regen2faRecovery()',(en?'New recovery code':'Novo código de recuperação')));
+    A.push(btn('change2faPin()',(hasPin?(en?'Change PIN':'Alterar PIN'):(en?'Set PIN':'Definir PIN'))));
+    if(bioOk||hasBio)A.push(btn('toggle2faBio()',(hasBio?(en?'Remove biometrics':'Remover biometria'):(en?'Enable biometrics':'Ativar biometria'))));
+    A.push(btn('disable2faProtection()',(en?'Disable protection':'Desativar proteção'),true));
   }
   document.getElementById('t2mgr-status').innerHTML=S.join('<br>');
   document.getElementById('t2mgr-actions').innerHTML=A.join('');

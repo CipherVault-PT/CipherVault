@@ -54,12 +54,12 @@ function aurInsights(all){
   const sn=all?{}:auriSnoozed();
   return out.filter(x=>!sn[x.id]).sort((a,b)=>b.sev-a.sev);
 }
-function auriLine(x,i){return x.icon+' '+x.text;}
+function auriLine(x,i){return x.text;}
 function auriChips(x){return x.chips.concat([{label:aurL('Lembra-me amanhã','Remind me tomorrow'),fn:()=>{auriSnooze(x.id,1);return aurSay(aurL('Ok, volto a lembrar amanhã.','Ok, I’ll remind you tomorrow.'));}},{label:aurL('Ignorar','Dismiss'),fn:()=>{auriSnooze(x.id,3650);return aurSay(aurL('Ok, não volto a avisar disto.','Ok, I won’t mention it again.'));}}]);}
 function aurInsightsSay(){
   const L=aurInsights();
-  if(!L.length)return aurSay(aurL('✅ Está tudo em ordem — não tenho avisos para ti.','✅ All good — nothing needs your attention.'));
-  aurSay(aurL('📌 <b>'+L.length+(L.length===1?' coisa':' coisas')+' para tratar:</b>','📌 <b>'+L.length+(L.length===1?' thing':' things')+' to look at:</b>'));
+  if(!L.length)return aurSay(aurL('Está tudo em ordem — não tenho avisos para ti.','All good — nothing needs your attention.'));
+  aurSay(aurL('<b>'+L.length+(L.length===1?' coisa':' coisas')+' para tratar:</b>','<b>'+L.length+(L.length===1?' thing':' things')+' to look at:</b>'));
   L.slice(0,8).forEach(x=>aurSay(auriLine(x),auriChips(x)));
   if(L.length>8)aurSay('<span class="a-dim">'+aurL('… e mais '+(L.length-8)+'.','… and '+(L.length-8)+' more.')+'</span>');
   return true;
@@ -86,7 +86,7 @@ function auriBadge(){
   // saudação: junta os avisos mais importantes
   // v13.13: a saudação diz quantos avisos há e deixa vê-los (antes repetia a lista que já está no Início e no aviso)
   avHook('aurGreet','after',ctx=>{ctx.result=undefined;const L=aurInsights();if(!L.length)return;
-    aurSay(aurL('📌 Tens <b>'+L.length+(L.length===1?' aviso':' avisos')+'</b> — estão também no Início.','📌 You have <b>'+L.length+(L.length===1?' alert':' alerts')+'</b> — they’re also on Home.'),
+    aurSay(aurL('Tens <b>'+L.length+(L.length===1?' aviso':' avisos')+'</b> — estão também no Início.','You have <b>'+L.length+(L.length===1?' alert':' alerts')+'</b> — they’re also on Home.'),
       [{label:aurL(L.length===1?'Ver o aviso':'Ver os avisos',L.length===1?'See it':'See them'),fn:aurInsightsSay}]);});
   // manter o contador em dia
   avHook('renderAll','after',()=>auriBadge());
@@ -96,5 +96,5 @@ function auriBadge(){
     const keep=AUR.lang;AUR.lang=aurAppLang();let u;try{u=aurInsights().filter(i=>i.sev>=3);}finally{AUR.lang=keep;}
     if(!u.length||typeof toast!=='function')return;const day=new Date().toDateString();
     if(localStorage.getItem('av_aur_toast')===day)return;if(typeof avBootSlot==='function'&&!avBootSlot())return;localStorage.setItem('av_aur_toast',day);
-    const en=aurAppLang()==='en';toast('✨ Aurora: '+u[0].text.replace(/<[^>]+>/g,'')+(u.length>1?(en?' (+'+(u.length-1)+' more)':' (+'+(u.length-1)+')'):''));}catch(e){}},2500);});
+    const en=aurAppLang()==='en';toast('Aurora: '+u[0].text.replace(/<[^>]+>/g,'')+(u.length>1?(en?' (+'+(u.length-1)+' more)':' (+'+(u.length-1)+')'):''));}catch(e){}},2500);});
 })();

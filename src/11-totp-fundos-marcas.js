@@ -60,8 +60,8 @@ function openTotpModal(id=null){
   editingTotpId=id;
   const isEdit=!!id;
   document.getElementById('totp-modal-title').textContent=isEdit
-    ?(currentLang==='en'?'🔢 Edit 2FA Code':'🔢 Editar Código 2FA')
-    :(currentLang==='en'?'🔢 New 2FA Code':'🔢 Novo Código 2FA');
+    ?(currentLang==='en'?'Edit 2FA Code':'Editar Código 2FA')
+    :(currentLang==='en'?'New 2FA Code':'Novo Código 2FA');
   document.getElementById('tf-name-lbl').textContent=currentLang==='en'?'Service':'Serviço';
   document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   document.getElementById('tf-secret-lbl').textContent=currentLang==='en'?'Secret':'Segredo';
@@ -181,7 +181,7 @@ function renderTotpCore(){
     <div class="totp-card" data-k="${esc(t2.id)}">
       <div class="totp-name">${esc(t2.name)}</div>
       ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
-      ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">🔑 ${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">📋 ${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
+      ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
       <div class="totp-code-row">
         <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" role="button" tabindex="0" data-act="copyTotpCode" data-enter="copyTotpCode" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Copy the code for ':'Copiar o código de '}${esc(t2.name)}" title="${currentLang==='en'?'Copy code':'Copiar código'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
@@ -530,7 +530,7 @@ async function getSnapshots(){
 async function clearSnapshots(){try{await idbDel('cv_snapshots');}catch(e){}}
 async function openSnapshotModal(){
   const en=currentLang==='en';
-  document.getElementById('snap-title').textContent=en?'💾 Backups':'💾 Cópias de Segurança';
+  document.getElementById('snap-title').textContent=en?'Backups':'Cópias de Segurança';
   document.getElementById('snap-intro').textContent=en
     ?`The app keeps the last ${SNAP_KEEP} snapshots automatically, each time you save — encrypted, on this device only. If something goes wrong, roll back to any of them.`
     :`A app guarda automaticamente as últimas ${SNAP_KEEP} cópias, sempre que gravas — encriptadas, só neste dispositivo. Se algo correr mal, volta a qualquer uma delas.`;
@@ -557,9 +557,9 @@ async function renderSnapshotList(){
     if(m.docs)bits.push(`${m.docs} ${en?'docs':'docs'}`);
     if(m.cards)bits.push(`${m.cards} ${en?'cards':'cartões'}`);
     if(m.notes)bits.push(`${m.notes} ${en?'notes':'notas'}`);
-    if(m.protected2fa)bits.push('🛡️ 2FA');
+    if(m.protected2fa)bits.push('2FA');
     return `<div class="snap-item ${i===0?'latest':''}">
-      <span style="font-size:1.2rem">${i===0?'🟢':'💾'}</span>
+      <span style="font-size:1.2rem">${avIco(i===0?'ponto':'disco')}</span>
       <div class="snap-body">
         <div class="snap-when">${when}${i===0?` · <span style="color:var(--accent-ink);font-size:0.732rem">${en?'most recent':'mais recente'}</span>`:''}</div>
         <div class="snap-meta">${bits.join(' · ')}</div>
@@ -638,7 +638,7 @@ async function checkBreaches(){
   if(LEAK.manual)return;
   let status=document.getElementById('breach-status'),out=document.getElementById('breach-results');
   if(!navigator.onLine){
-    status.textContent=en?'⚠️ No connection — this check needs the internet.':'⚠️ Sem ligação — esta verificação precisa de internet.';
+    status.textContent=en?'No connection — this check needs the internet.':'Sem ligação — esta verificação precisa de internet.';
     return;
   }
   const active=vault.filter(e=>!e.archived&&e.pw);
@@ -666,10 +666,10 @@ async function checkBreaches(){
   const okCount=active.length-breached.length-active.filter(e=>pwCount.get(e.pw)===-1).length;
   let html='';
   if(breached.length){
-    html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
-    html+=breached.map(b=>`<div class="breach-row pwned"><span style="font-size:1.1rem">🚨</span><div class="breach-row-body"><div class="breach-row-name">${esc(b.name)}</div><div class="breach-row-meta">${en?'seen in':'vista em'} ${b.count.toLocaleString(en?'en':'pt')} ${en?'breaches':'fugas'}</div></div></div>`).join('');
+    html+=`<div class="breach-summary dirty"><b>${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
+    html+=breached.map(b=>`<div class="breach-row pwned"><span style="font-size:1.1rem">${avIco('alerta')}</span><div class="breach-row-body"><div class="breach-row-name">${esc(b.name)}</div><div class="breach-row-meta">${en?'seen in':'vista em'} ${b.count.toLocaleString(en?'en':'pt')} ${en?'breaches':'fugas'}</div></div></div>`).join('');
   }else if(failed<uniquePws.length){
-    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of the ${okCount} passwords checked appear in known breaches.`:`Nenhuma das ${okCount} palavras-passe verificadas aparece em fugas conhecidas.`}</div>`;
+    html+=`<div class="breach-summary clean"><b>${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of the ${okCount} passwords checked appear in known breaches.`:`Nenhuma das ${okCount} palavras-passe verificadas aparece em fugas conhecidas.`}</div>`;
   }
   if(failed>0)html+=`<div style="font-size:0.736rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
   if(failed>0)html+=`<button class="btn btn-ghost leak-retry" data-act="checkBreaches">${en?'Try again':'Tentar outra vez'}</button>`;
@@ -696,7 +696,7 @@ function refreshBreachButton(){
 function populateCatSelect(){
   const fc=document.getElementById('f-cat');if(!fc)return;
   const cur=fc.value;
-  fc.innerHTML=allEntryCats().map(ci=>`<option value="${esc(ci.key)}">${ci.icon} ${esc(ci.label)}</option>`).join('');
+  fc.innerHTML=allEntryCats().map(ci=>`<option value="${esc(ci.key)}">${esc(ci.label)}</option>`).join('');
   if([...fc.options].some(o=>o.value===cur))fc.value=cur;
 }
 function renderCatManager(){
@@ -714,7 +714,7 @@ function renderCatManager(){
       <span class="catmgr-dot" style="background:${avSafeColor(cu.color,'#888888')}"></span>
       <span style="font-size:1rem">${avSafeIcon(cu.icon||'📁')}</span>
       <span style="flex:1;color:var(--text)">${esc(cu.name)}</span>
-      <span style="color:var(--text-muted);font-size:0.736rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
+      <span style="color:var(--text-muted);font-size:0.736rem">${count} ${currentLang==='en'?(count===1?'account':'accounts'):(count===1?'conta':'contas')}</span>
       <button class="card-btn danger" data-act="deleteCustomCat" data-arg="${esc(cu.key)}" style="padding:5px 9px">✕</button>
     </div>`;
   }).join('');
@@ -739,7 +739,7 @@ async function deleteCustomCat(key){
   const cu=customCats.find(x=>x.key===key);if(!cu)return;
   const count=vault.filter(e=>e.cat===key).length;
   const msg=count
-    ?(currentLang==='en'?`Delete "${cu.name}"? ${count} entries will move to 📁 Other.`:`Apagar "${cu.name}"? ${count} entradas passam para 📁 Outro.`)
+    ?(currentLang==='en'?`Delete "${cu.name}"? ${count} accounts will move to Other.`:`Apagar "${cu.name}"? ${count} contas passam para Outro.`)
     :(currentLang==='en'?`Delete category "${cu.name}"?`:`Apagar a categoria "${cu.name}"?`);
   if(!await avConfirm(msg))return;
   vault.forEach(e=>{if(e.cat===key)e.cat='outro';});
@@ -763,10 +763,10 @@ function renderVaultInfo(){
   const archN=vault.filter(e=>e.archived).length;
   const bytes=estimateVaultBytes();
   const fileEst=Math.round(bytes*4/3);
-  const na=L=>{const a=L.filter(x=>x.archived).length;return (L.length-a)+(a?` (+${a} 📦)`:'');};
+  const na=L=>{const a=L.filter(x=>x.archived).length;return (L.length-a)+(a?` (+${a} ${en?'archived':'arquivadas'})`:'');};
   const rows=[
     [en?'Version':'Versão','v'+APP_VERSION],
-    [en?'Entries':'Entradas',`${activeN}${archN?` (+${archN} 📦)`:''}`],
+    [en?'Accounts':'Contas',`${activeN}${archN?` (+${archN} ${en?'archived':'arquivadas'})`:''}`],
     [en?'Notes':'Notas',na(notes)],
     [en?'Bank cards':'Cartões',na(bankCards)],
     [en?'Documents':'Documentos',na(documents)],
@@ -779,7 +779,7 @@ function renderVaultInfo(){
   ];
   grid.innerHTML=rows.map(([l,v])=>`<div class="vinfo-row"><span class="vinfo-label">${l}</span><span class="vinfo-val">${v}</span></div>`).join('');
   if(hasUnsaved){
-    grid.innerHTML+=`<div class="vinfo-row" style="grid-column:1/-1;border-color:var(--accent-dim)"><span class="vinfo-label" style="color:var(--accent-ink)">⚠️ ${en?'Unsaved changes — remember to save the file!':'Alterações por guardar — lembra-te de guardar o ficheiro!'}</span></div>`;
+    grid.innerHTML+=`<div class="vinfo-row" style="grid-column:1/-1;border-color:var(--accent-dim)"><span class="vinfo-label" style="color:var(--accent-ink)">${en?'Unsaved changes — remember to save the file!':'Alterações por guardar — lembra-te de guardar o ficheiro!'}</span></div>`;
   }
 }
 
@@ -816,7 +816,7 @@ async function promptInstall(){
 window.addEventListener('appinstalled',()=>{
   deferredInstall=null;
   const b=document.getElementById('pwa-install-btn');if(b)b.style.display='none';
-  toast(currentLang==='en'?'App installed! 📲':'App instalada! 📲');
+  toast(currentLang==='en'?'App installed!':'App instalada!');
 });
 
 // (Packs de tema antigos removidos — substituídos pelos Temas Predefinidos)

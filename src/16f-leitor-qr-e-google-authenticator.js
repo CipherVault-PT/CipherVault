@@ -61,13 +61,13 @@ function avGaOpen(){
   const en=avEn();
   if(typeof totpRecWrap!=='undefined'&&totpRecWrap&&!totpUnlocked){toast(en?'Unlock the 2FA tab first.':'Desbloqueia primeiro a aba 2FA.');try{switchTab('totp');}catch(e){}return;}
   const o=avGaOv();
-  o.innerHTML='<div class="av-ga-box"><button class="av-ga-x" data-act="avGaClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button><h4>📲 '+(en?'Import from Google Authenticator':'Importar do Google Authenticator')+'</h4>'
+  o.innerHTML='<div class="av-ga-box"><button class="av-ga-x" data-act="avGaClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button><h4>'+(en?'Import from Google Authenticator':'Importar do Google Authenticator')+'</h4>'
    +'<div class="av-ga-sub">'+(en?'Brings all your 2FA codes at once. They keep working in Google Authenticator too.':'Traz todos os teus códigos 2FA de uma vez. Continuam a funcionar também no Google Authenticator.')+'</div>'
    +'<ol>'+(en?'<li>In <b>Google Authenticator</b>: menu <b>☰ → Transfer accounts → Export accounts</b>.</li><li>Pick the accounts → <b>Next</b>. A QR code appears (with many accounts, several).</li><li>Read each QR here.</li>':'<li>No <b>Google Authenticator</b>: menu <b>☰ → Transferir contas → Exportar contas</b>.</li><li>Escolhe as contas → <b>Seguinte</b>. Aparece um QR (com muitas contas, aparecem vários).</li><li>Lê cada QR aqui.</li>')+'</ol>'
-   +'<div class="av-ga-warn">⚠ '+(en?'Is Authenticator on <b>this</b> phone? You can’t scan your own screen: open Aurora Vault on your <b>PC or another device</b> to read the QR.':'O Authenticator está <b>neste</b> telemóvel? Não consegues ler o teu próprio ecrã: abre o Aurora Vault no <b>PC ou noutro aparelho</b> para ler o QR.')+'</div>'
-   +'<div class="av-ga-warn">🔐 '+(en?'<b>A photo of this QR holds ALL your 2FA codes.</b> Never send it by WhatsApp or email — move it by cable or directly between your devices, and <b>delete the photo</b> right after importing.':'<b>Uma foto deste QR contém TODOS os teus códigos 2FA.</b> Nunca a envies por WhatsApp nem por email — passa-a por cabo ou diretamente entre os teus aparelhos, e <b>apaga a foto</b> logo a seguir a importar.')+'</div>'
-   +'<button class="av-ga-go" data-act="avGaScan">📷 '+(en?'Scan QR with the camera':'Ler QR com a câmara')+'</button>'
-   +'<button class="av-ga-alt" data-click="av-ga-file">🖼️ '+(en?'Load a photo of the QR':'Carregar foto do QR')+'</button></div>';
+   +'<div class="av-ga-warn">'+(en?'Is Authenticator on <b>this</b> phone? You can’t scan your own screen: open Aurora Vault on your <b>PC or another device</b> to read the QR.':'O Authenticator está <b>neste</b> telemóvel? Não consegues ler o teu próprio ecrã: abre o Aurora Vault no <b>PC ou noutro aparelho</b> para ler o QR.')+'</div>'
+   +'<div class="av-ga-warn">'+(en?'<b>A photo of this QR holds ALL your 2FA codes.</b> Never send it by WhatsApp or email — move it by cable or directly between your devices, and <b>delete the photo</b> right after importing.':'<b>Uma foto deste QR contém TODOS os teus códigos 2FA.</b> Nunca a envies por WhatsApp nem por email — passa-a por cabo ou diretamente entre os teus aparelhos, e <b>apaga a foto</b> logo a seguir a importar.')+'</div>'
+   +'<button class="av-ga-go" data-act="avGaScan">'+(en?'Scan QR with the camera':'Ler QR com a câmara')+'</button>'
+   +'<button class="av-ga-alt" data-click="av-ga-file">'+(en?'Load a photo of the QR':'Carregar foto do QR')+'</button></div>';
   o.classList.add('open');
 }
 async function avGaFile(ev){
@@ -89,7 +89,7 @@ function avGaResults(){
   o.innerHTML='<div class="av-ga-box"><button class="av-ga-x" data-act="avGaClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button><h4>'+(en?'Found '+AV_GA.accs.length+' account'+(AV_GA.accs.length===1?'':'s'):'Encontrei '+AV_GA.accs.length+' conta'+(AV_GA.accs.length===1?'':'s'))+'</h4>'
    +'<div class="av-ga-ok">✓ '+(AV_GA.size>1?(en?'QR '+AV_GA.got.size+' of '+AV_GA.size+' read':'QR '+AV_GA.got.size+' de '+AV_GA.size+' lido'+(AV_GA.got.size>1?'s':''))+(more?(en?' — read the next one to bring the rest':' — lê o próximo para trazer o resto'):''):(en?'QR read':'QR lido'))+'</div>'
    +rows+'<div class="av-ga-sub" style="margin-top:10px">'+(en?'Accounts you already have stay out, so nothing is duplicated.':'As que já tens no cofre ficam de fora, para não duplicar.')+'</div>'
-   +(more?'<button class="av-ga-alt" data-act="avGaScan">📷 '+(en?'Read the next QR':'Ler o próximo QR')+'</button>':'')
+   +(more?'<button class="av-ga-alt" data-act="avGaScan">'+(en?'Read the next QR':'Ler o próximo QR')+'</button>':'')
    +'<button class="av-ga-go" id="av-ga-imp" data-act="avGaImport"></button></div>';
   o.classList.add('open');avGaCount();
 }

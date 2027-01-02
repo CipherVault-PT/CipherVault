@@ -122,7 +122,7 @@ async function avAppSaveHref(href,name){
     const b=await (await fetch(href)).blob();
     const r=await waitLimit(avNative('saveDownload',{name,mime:(b.type||'').split(';')[0],data:await avBlobB64(b)}),120000);
     w.end();
-    toast('📥 '+(en?'Saved in ':'Guardado em ')+(r&&r.folder?r.folder.replace(/^Download\b/,en?'Downloads':'Transferências'):'Transferências')+' ✓');
+    toast((en?'Saved in ':'Guardado em ')+(r&&r.folder?r.folder.replace(/^Download\b/,en?'Downloads':'Transferências'):'Transferências')+' ✓');
   }catch(e){w.end();toast(en?'Could not save the file.':'Não foi possível guardar o ficheiro.');}
 }
 async function avAppOpenHref(href){
@@ -140,7 +140,7 @@ function avAppSheet(){
   let ov=document.getElementById('av-sheet-ov');if(ov)ov.remove();
   ov=document.createElement('div');ov.id='av-sheet-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   ov.innerHTML='<div class="av-sheet-bar"><button type="button" class="av-sheet-x">✕ '+(en?'Close':'Fechar')+'</button>'
-    +'<button type="button" class="av-sheet-p">🖨️ '+(en?'Print / save PDF':'Imprimir / guardar PDF')+'</button></div>'
+    +'<button type="button" class="av-sheet-p">'+(en?'Print / save PDF':'Imprimir / guardar PDF')+'</button></div>'
     +'<iframe class="av-sheet-fr" title="'+(en?'Document':'Documento')+'"></iframe>';
   document.body.appendChild(ov);
   const w=ov.querySelector('iframe').contentWindow;
@@ -190,8 +190,8 @@ async function avAfPush(force){
     if(e&&e.code==='nokey'&&avAfOn()){
       try{localStorage.setItem('av_af','0');}catch(_){}
       const en=avEn();if(typeof avBootSlot==='function')avBootSlot(true);
-      avNudge(en?'🔐 Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
-        :'🔐 As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',
+      avNudge(en?'Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
+        :'As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',
         [{label:en?'Settings':'Definições',fn:()=>{try{openSettings();switchSettingsTab('seguranca');}catch(_){}}}],20000);
       try{avAfRender();}catch(_){}
     }
@@ -274,7 +274,7 @@ async function avAfRender(){
   s('s-tile-lbl',en?'«Lock» button in quick settings':'Botão «Bloquear» nas definições rápidas');
   s('s-tile-desc',AV_APP.sdk>=33
     ?(en?'Pull down the top bar and lock the vault with one tap.':'Puxa a barra de cima e bloqueia o cofre num toque.')
-    :(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».'));
+    :(en?'Pull down the top bar → Edit → drag «Aurora Vault».':'Puxa a barra de cima → Editar → arrasta «Aurora Vault».'));
   const tb=document.getElementById('s-tile-add');if(tb){tb.hidden=AV_APP.sdk<33;tb.textContent=en?'Add':'Adicionar';}
 }
 // Diagnóstico: o último pedido que o Android fez ao Aurora Vault (que app e quantos campos reconheceu) — para perceber
@@ -298,7 +298,7 @@ async function avTileAdd(){
     toast(r&&r.result===1?(en?'The button is already in quick settings.':'O botão já está nas definições rápidas.')
       :r&&r.added?(en?'✓ Button added to quick settings.':'✓ Botão adicionado às definições rápidas.')
       :(en?'Not added.':'Não foi adicionado.'));
-  }catch(e){toast(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».');}
+  }catch(e){toast(en?'Pull down the top bar → Edit → drag «Aurora Vault».':'Puxa a barra de cima → Editar → arrasta «Aurora Vault».');}
 }
 
 // ── IA do telemóvel (Gemini Nano, corre no aparelho): o teste (pergunta fixa) e o interruptor da Aurora com IA ──
@@ -309,7 +309,7 @@ function avNanoOn(){try{return localStorage.getItem('av_aur_nano')==='1';}catch(
 function avNanoSet(on){
   try{localStorage.setItem('av_aur_nano',on?'1':'0');}catch(e){}
   const en=avEn();
-  toast(on?(en?'✨ Aurora now uses the phone’s AI to understand your requests.':'✨ A Aurora passa a usar a IA do telemóvel para perceber os teus pedidos.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
+  toast(on?(en?'Aurora now uses the phone’s AI to understand your requests.':'A Aurora passa a usar a IA do telemóvel para perceber os teus pedidos.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
   avAiRender();
 }
 // estado do modelo sem fazer pergunta nenhuma (rápido); uma vez por sessão, ou quando se pede
@@ -324,7 +324,7 @@ function avAiStatus(force){
 function avAiRender(){
   if(!avIsApp()||!document.getElementById('s-ai-sec'))return;
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('s-ai-title',en?'✨ Phone AI':'✨ IA do telemóvel');
+  s('s-ai-title',en?'Phone AI':'IA do telemóvel');
   s('s-ai-lbl',en?'Test the phone’s AI':'Testar a IA do telemóvel');
   s('s-ai-desc',en?'Checks whether this phone lets Aurora Vault use the AI that runs inside it (Gemini Nano), with no internet. The test asks a fixed question — nothing from your vault is sent.'
     :'Vê se este telemóvel deixa o Aurora Vault usar a IA que corre dentro dele (Gemini Nano), sem internet. O teste faz uma pergunta fixa — nada do teu cofre é enviado.');
@@ -345,24 +345,24 @@ const avMB=b=>Math.max(0,Math.round((b||0)/1048576)).toLocaleString(avEn()?'en-G
 function avAiLines(r,en){
   const L=[];
   if(r.status==='available'){
-    L.push(en?'✅ Available — this phone lets Aurora Vault use its AI.':'✅ Disponível — este telemóvel deixa o Aurora Vault usar a IA dele.');
+    L.push(en?'Available — this phone lets Aurora Vault use its AI.':'Disponível — este telemóvel deixa o Aurora Vault usar a IA dele.');
     if(r.model)L.push((en?'Model: ':'Modelo: ')+r.model);
     if(AV_AI.size)L.push((en?'Model size: ':'Tamanho do modelo: ')+avMB(AV_AI.size)+' MB');
     if(r.answer!=null){
       L.push((en?'Answer in ':'Resposta em ')+(Math.round((r.ms||0)/100)/10).toLocaleString(en?'en-GB':'pt-PT')+' s: «'+r.answer+'»');
       L.push(r.right?(en?'✓ It understood the request.':'✓ Percebeu o pedido.'):(en?'✗ It did not understand the request.':'✗ Não percebeu o pedido.'));
     }
-  }else if(r.status==='downloadable')L.push(en?'⬇️ Supported, but the model is not on the phone yet. Android can download it (Wi‑Fi recommended).':'⬇️ Suportado, mas o modelo ainda não está no telemóvel. O Android pode descarregá-lo (de preferência em Wi‑Fi).');
-  else if(r.status==='downloading')L.push(en?'⏳ Android is downloading the model. Test again in a few minutes.':'⏳ O Android está a descarregar o modelo. Volta a testar daqui a uns minutos.');
-  else if(r.status==='unavailable')L.push(en?'❌ This phone does not let other apps use its AI (or Android AICore needs an update in the Play Store).':'❌ Este telemóvel não deixa outras apps usarem a IA dele (ou o Android AICore precisa de ser atualizado na Play Store).');
-  else L.push((en?'⚠️ The test failed.':'⚠️ O teste falhou.'));
+  }else if(r.status==='downloadable')L.push(en?'Supported, but the model is not on the phone yet. Android can download it (Wi‑Fi recommended).':'Suportado, mas o modelo ainda não está no telemóvel. O Android pode descarregá-lo (de preferência em Wi‑Fi).');
+  else if(r.status==='downloading')L.push(en?'Android is downloading the model. Test again in a few minutes.':'O Android está a descarregar o modelo. Volta a testar daqui a uns minutos.');
+  else if(r.status==='unavailable')L.push(en?'This phone does not let other apps use its AI (or Android AICore needs an update in the Play Store).':'Este telemóvel não deixa outras apps usarem a IA dele (ou o Android AICore precisa de ser atualizado na Play Store).');
+  else L.push((en?'The test failed.':'O teste falhou.'));
   if(r.err)L.push((en?'Detail: ':'Detalhe: ')+r.err);
   return L;
 }
 function avAiDlMsg(en){
   const d=AV_AI.dl||{},t=d.total||0,n=d.done||0;
   const prog=t>0?' '+avMB(n)+(en?' of ':' de ')+avMB(t)+' MB ('+Math.min(100,Math.floor(n*100/t))+' %)':n>0?' '+avMB(n)+' MB':'';
-  return (en?'⏳ Android is downloading the model…':'⏳ O Android está a descarregar o modelo…')+prog+'\n'
+  return (en?'Android is downloading the model…':'O Android está a descarregar o modelo…')+prog+'\n'
     +(en?'You can keep using the app; the test runs by itself at the end (and you get a notice if the app is in the background).':'Podes continuar a usar a app; no fim o teste corre sozinho (e recebes um aviso se a app estiver em segundo plano).');
 }
 function avAiShow(r){
@@ -552,9 +552,9 @@ async function avAfInboxImport(){
     try{all.forEach(e=>logActivity(added.includes(e)?'add':'edit',e.name,'🔐'));}catch(e){}
     markUnsaved();renderAll();
     const nm=e=>'<b>'+esc(e.name)+'</b>';
-    const msg=added.length===1&&!updated.length?(en?'Saved the new account '+nm(added[0])+' 🔐':'Guardei a conta nova '+nm(added[0])+' 🔐')
-      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history) 🔐':'Atualizei a palavra-passe de '+nm(updated[0])+' (a anterior fica no histórico) 🔐')
-      :(en?'Saved '+all.length+' accounts from autofill 🔐':'Guardei '+all.length+' contas do preenchimento automático 🔐');
+    const msg=added.length===1&&!updated.length?(en?'Saved the new account '+nm(added[0])+'':'Guardei a conta nova '+nm(added[0])+'')
+      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history)':'Atualizei a palavra-passe de '+nm(updated[0])+' (a anterior fica no histórico)')
+      :(en?'Saved '+all.length+' accounts from autofill':'Guardei '+all.length+' contas do preenchimento automático');
     setTimeout(()=>avNudge(msg,[{label:en?'View':'Ver',fn:()=>{try{switchTab('vault');editEntry(all[0].id);}catch(e){}}}],15000),400);
   }finally{AV_AF.importing=false;}
 }
@@ -684,7 +684,7 @@ function avAppAskNotifs(){
     try{localStorage.setItem('av_notif_ask',JSON.stringify({n:(a.n||0)+1,at:Date.now()}));}catch(e){}
     avNudge(en?'Want reminders on your phone when a document, card or subscription is about to expire? They work even with the app closed.'
       :'Queres avisos no telemóvel quando um documento, cartão ou subscrição estiver a expirar? Funcionam mesmo com a app fechada.',
-      [{label:en?'🔔 Turn on':'🔔 Ativar avisos',fn:()=>{if(!notifsOn)toggleNotifs();}},{label:en?'Not now':'Agora não',fn:()=>{}}],20000);
+      [{label:en?'Turn on':'Ativar avisos',fn:()=>{if(!notifsOn)toggleNotifs();}},{label:en?'Not now':'Agora não',fn:()=>{}}],20000);
   },5000);
 }
 
@@ -728,7 +728,7 @@ function avAppGen(){
   openPwGen();
   const formOpen=document.getElementById('modal-overlay')?.classList.contains('open');
   AV_APP.genAlone=!formOpen;
-  const b=document.getElementById('pwgen-use-btn');if(b&&AV_APP.genAlone)b.textContent=avEn()?'📋 Copy':'📋 Copiar';
+  const b=document.getElementById('pwgen-use-btn');if(b&&AV_APP.genAlone)b.textContent=avEn()?'Copy':'Copiar';
 }
 
 (function(){

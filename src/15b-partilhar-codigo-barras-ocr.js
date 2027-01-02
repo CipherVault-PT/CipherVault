@@ -48,12 +48,12 @@ async function avShareApply(meta,files){
     try{logActivity('add',made.map(d=>d.title).join(', '),'📥');}catch(e){}
     markUnsaved();renderAll();switchTab('docs');
     setTimeout(()=>{try{openDocModal(made[0].id);}catch(e){}},300);
-    toast(made.length===1?(en?'📥 Shared file saved in Documents — check the name and expiry.':'📥 Ficheiro partilhado guardado em Documentos — confirma o nome e a validade.'):(en?`📥 ${made.length} shared files saved in Documents.`:`📥 ${made.length} ficheiros partilhados guardados em Documentos.`));
+    toast(made.length===1?(en?'Shared file saved in Documents — check the name and expiry.':'Ficheiro partilhado guardado em Documentos — confirma o nome e a validade.'):(en?`${made.length} shared files saved in Documents.`:`${made.length} ficheiros partilhados guardados em Documentos.`));
   }else if(meta&&(meta.text||meta.url)){
     switchTab('notes');newNote();
     const n=notes.find(x=>x.id===editingNoteId);
     if(n){n.title=(meta.title||(en?'Shared':'Partilhado')).slice(0,80);n.body=[meta.text,meta.url].filter(Boolean).join('\n');try{showNoteEditor(n);renderNotesList();}catch(e){}}
-    markUnsaved();toast(en?'📥 Shared text saved as a note.':'📥 Texto partilhado guardado numa nota.');
+    markUnsaved();toast(en?'Shared text saved as a note.':'Texto partilhado guardado numa nota.');
   }
   return true;
 }
@@ -99,7 +99,7 @@ function avScanFill(raw){
 }
 (function(){
   if(typeof openStoreModal!=='function')return;
-  avHook('openStoreModal','after',()=>{const b=document.getElementById('sc-scan-btn');if(b){b.style.display=('BarcodeDetector' in window)?'block':'none';b.textContent=avEn()?'📷 Scan with the camera':'📷 Ler com a câmara';}});
+  avHook('openStoreModal','after',()=>{const b=document.getElementById('sc-scan-btn');if(b){b.style.display=('BarcodeDetector' in window)?'block':'none';b.textContent=avEn()?'Scan with the camera':'Ler com a câmara';}});
 })();
 
 /* ── ⑤ ler a validade de uma foto (OCR local, motor descarregado 1× e guardado offline) ──
@@ -197,7 +197,7 @@ async function avOcrDoc(){
 (function(){
   if(typeof openDocModal!=='function')return;
   const stop=()=>{if(_avOcrW){_avOcrW.abort();_avOcrW=null;}};avHook('openDocModal','before',stop);avHook('lock','before',stop);
-  avHook('openDocModal','after',()=>{const b=document.getElementById('doc-ocr-btn'),s=document.getElementById('doc-ocr-status');if(b)b.textContent=avEn()?'🔍 Read the expiry from the photo':'🔍 Ler a validade da foto';if(s){s.style.display='none';s.textContent='';}});
+  avHook('openDocModal','after',()=>{const b=document.getElementById('doc-ocr-btn'),s=document.getElementById('doc-ocr-status');if(b)b.textContent=avEn()?'Read the expiry from the photo':'Ler a validade da foto';if(s){s.style.display='none';s.textContent='';}});
 })();
 
 

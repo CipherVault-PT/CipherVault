@@ -88,7 +88,7 @@ function aurNanoHint(){
   // telemóvel compatível com a opção desligada: a Aurora diz uma vez por sessão que pode perceber melhor
   if(AUR_NANO.hinted||typeof avIsApp!=='function'||!avIsApp()||avNanoOn()||typeof AV_AI==='undefined'||AV_AI.status!=='available')return;
   AUR_NANO.hinted=true;
-  aurSay('<span class="a-dim">💡 '+aurL('Neste telemóvel posso usar a IA do próprio aparelho para perceber melhor pedidos como este — sem enviar nada do cofre.','On this phone I can use the device’s own AI to understand requests like this one better — without sending anything from your vault.')+'</span>',
+  aurSay('<span class="a-dim">'+aurL('Neste telemóvel posso usar a IA do próprio aparelho para perceber melhor pedidos como este — sem enviar nada do cofre.','On this phone I can use the device’s own AI to understand requests like this one better — without sending anything from your vault.')+'</span>',
     [{label:aurL('Ligar em Definições','Turn on in Settings'),fn:()=>{aurClose();if(typeof openSettings==='function'){openSettings();switchSettingsTab('sobre');}}}]);
 }
 // texto da IA numa conversa: só texto simples, curto, sem marcas
@@ -122,7 +122,7 @@ function aurNanoAsk(raw){
     // a ação da IA não deu em nada: a Aurora tenta com a frase original
     if(AUR_NANO_WEAK.has(second.trace))return plain();
     AUR.lang=lang;
-    aurSay('<span class="a-dim">✨ '+aurL('Percebi: «','I understood: «')+aurEsc(phrase)+'»</span>');
+    aurSay('<span class="a-dim">'+aurL('Percebi: «','I understood: «')+aurEsc(phrase)+'»</span>');
     AUR.trace='nano:'+act.id+'>'+second.trace;
     return second.flush();
   },()=>{done();AUR_NANO.last={raw,err:'bridge'};return my===AUR_NANO.seq?plain():true;});

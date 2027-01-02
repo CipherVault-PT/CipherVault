@@ -13,14 +13,14 @@ function renderArchive(){
   let html='';
   const section=(icon,label,count,cardsHtml)=>`
     <div class="archive-section">
-      <div class="archive-section-head"><span>${icon} ${label}</span><span class="archive-count">${count}</span></div>
+      <div class="archive-section-head"><span>${avIco(icon)} ${label}</span><span class="archive-count">${count}</span></div>
       <div class="archive-section-grid">${cardsHtml}</div>
     </div>`;
   // Contas / passwords
   if(aVault.length){
     const cards=aVault.map(e=>`
       <div class="entry-card" style="opacity:.85" id="arc-${esc(e.id)}">
-        <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span></div>
+        <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${avIco(vaultCatInfo(e.cat).icon)} ${esc(vaultCatInfo(e.cat).label)}</span></div>
         <div class="card-name">${esc(e.name)}</div>
         ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
         <div class="card-actions">
@@ -47,7 +47,7 @@ function renderArchive(){
   if(aCards.length){
     const cards=aCards.map(cd=>`
       <div class="entry-card" style="opacity:.85">
-        <div class="card-name">💳 ${esc(cd.name||cd.bank||'')}</div>
+        <div class="card-name">${esc(cd.name||cd.bank||'')}</div>
         ${cd.expiry?`<div class="card-field"><span class="card-field-label">${en?'Valid thru':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(cd.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreCard" data-arg="${esc(cd.id)}">${restoreSvg} ${t('btnRestore')}</button>
@@ -60,7 +60,7 @@ function renderArchive(){
   if(aNotes.length){
     const cards=aNotes.map(n=>`
       <div class="entry-card" style="opacity:.85">
-        <div class="card-name">📝 ${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
+        <div class="card-name">${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
         ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
@@ -111,7 +111,7 @@ function openModal(id=null){
     const wf2=document.getElementById('f-wifi');if(wf2)wf2.checked=false;
     entryFields=[];
   }
-  document.getElementById('f-icon-preview').textContent=entryEmoji;
+  document.getElementById('f-icon-preview').innerHTML=avIco(entryEmoji);
   document.getElementById('emoji-picker-wrap').style.display='none';
   renderTagPills();renderFieldRows();renderAttachList('entry');renderFlagPicker();
   checkPwStrength();checkDuplicate();
@@ -154,7 +154,7 @@ function closeModal(){return avHooked('closeModal',closeModalCore,this,arguments
 function closeModalCore(force){
   if(force!==true&&entryDirty()){
     const en=currentLang==='en';
-    avAsk({title:en?'Discard changes?':'Descartar alterações?',text:en?'What you changed in this entry will be lost.':'O que alteraste nesta entrada vai perder-se.',
+    avAsk({title:en?'Discard changes?':'Descartar alterações?',text:en?'What you changed in this account will be lost.':'O que alteraste nesta conta vai perder-se.',
       cancel:en?'Keep editing':'Continuar a editar',ok:en?'Discard':'Descartar',danger:true}).then(ok=>{if(ok)closeModal(true);});
     return false;
   }
@@ -338,7 +338,7 @@ function renderAttachList(ctx){
   const total=list.reduce((s,a)=>s+(a.size||0),0);
   box.innerHTML=list.map((a,i)=>
     '<div class="att-row">'+
-      '<span class="att-ic">'+attachIcon(a.type)+'</span>'+
+      '<span class="att-ic">'+avIco(attachIcon(a.type))+'</span>'+
       '<span class="att-name" title="'+esc(a.name)+'">'+esc(a.name)+'</span>'+
       '<span class="att-size">'+fmtSize(a.size)+'</span>'+
       '<button type="button" class="att-btn" data-act="openAttachment" data-args="['+esc(JSON.stringify(ctx))+','+(i)+']">'+(en?'Open':'Abrir')+'</button>'+
@@ -396,7 +396,7 @@ function checkPwStrength(){
   if(!pw){bar.style.setProperty('--w','0%');lbl.textContent='';return;}
   if(isCommonPassword(pw)){
     bar.style.setProperty('--w','10%');bar.style.background='#e05252';
-    lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Palavra-passe muito comum!';
+    lbl.textContent=currentLang==='en'?'Very common password!':'Palavra-passe muito comum!';
     lbl.style.color='var(--red)';return;
   }
   // a barra mantém as cores vivas; o texto usa as cores do tema (as vivas ficavam abaixo do contraste legível nos temas claros)
@@ -423,10 +423,10 @@ let exportSelection=new Set();
 function openSelectiveExport(){
   const en=currentLang==='en';
   exportSelection=new Set();
-  document.getElementById('export-title').textContent=en?'📤 Share selected entries':'📤 Partilhar entradas selecionadas';
+  document.getElementById('export-title').textContent=en?'Share selected accounts':'Partilhar contas selecionadas';
   document.getElementById('export-intro').textContent=en
-    ?'Pick the entries to include. They are exported as their own encrypted .vault file with a password you choose — perfect for handing a few accounts to family without sharing everything.'
-    :'Escolhe as entradas a incluir. Serão exportadas como um ficheiro .vault encriptado próprio, com uma palavra-passe à tua escolha — ideal para dar algumas contas à família sem partilhar tudo.';
+    ?'Pick the accounts to include. They are exported as their own encrypted .vault file with a password you choose — perfect for handing a few accounts to family without sharing everything.'
+    :'Escolhe as contas a incluir. Serão exportadas como um ficheiro .vault encriptado próprio, com uma palavra-passe à tua escolha — ideal para dar algumas contas à família sem partilhar tudo.';
   document.getElementById('export-all-btn').textContent=en?'Select all':'Selecionar todas';
   document.getElementById('export-none-btn').textContent=en?'Clear':'Limpar';
   document.getElementById('export-pw-lbl').textContent=en?'Password for the exported file':'Palavra-passe para o ficheiro exportado';
@@ -443,13 +443,13 @@ function renderExportList(){
   const en=currentLang==='en';
   const items=vault.filter(e=>!e.archived).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   const el=document.getElementById('export-list');
-  if(!items.length){el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No entries to export.':'Sem entradas para exportar.'}</div>`;return;}
+  if(!items.length){el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No accounts to export.':'Sem contas para exportar.'}</div>`;return;}
   el.innerHTML=items.map(e=>{
     const ci=vaultCatInfo(e.cat);
     const on=exportSelection.has(e.id);
     return `<label class="export-row ${on?'on':''}">
       <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
-      <span style="flex-shrink:0">${ci.icon}</span>
+      <span style="flex-shrink:0">${avIco(ci.icon)}</span>
       <span class="export-who"><span>${esc(e.name||'')}</span>${e.user?`<small>${esc(e.user)}</small>`:''}</span>
     </label>`;
   }).join('');
@@ -472,7 +472,7 @@ async function doSelectiveExportRun(){
   const en=currentLang==='en';
   const err=document.getElementById('export-err');
   const pw=document.getElementById('export-pw').value;
-  if(!exportSelection.size){err.textContent=en?'Select at least one entry.':'Seleciona pelo menos uma entrada.';return;}
+  if(!exportSelection.size){err.textContent=en?'Select at least one entry.':'Seleciona pelo menos uma conta.';return;}
   if(pw.length<8){err.textContent=en?'Choose a password (8+ characters).':'Escolhe uma palavra-passe (8+ caracteres).';return;}
   err.textContent='';
   const chosen=vault.filter(e=>exportSelection.has(e.id)).map(e=>{
@@ -509,10 +509,10 @@ function openDedupeModal(){
   const en=currentLang==='en';
   const groups=findDuplicateEntries();
   if(!groups.length){toast(en?'No duplicates found.':'Sem duplicados.');return;}
-  document.getElementById('dedupe-title').textContent=en?'👥 Duplicate entries':'👥 Entradas duplicadas';
+  document.getElementById('dedupe-title').textContent=en?'Duplicate accounts':'Contas duplicadas';
   document.getElementById('dedupe-intro').textContent=en
-    ?'These entries share the same name and username. Keep one of each and remove the extras (they go to the recycle bin).'
-    :'Estas entradas têm o mesmo nome e utilizador. Mantém uma de cada e remove as repetidas (vão para a reciclagem).';
+    ?'These accounts share the same name and username. Keep one of each and remove the extras (they go to the recycle bin).'
+    :'Estas contas têm o mesmo nome e utilizador. Mantém uma de cada e remove as repetidas (vão para a reciclagem).';
   document.getElementById('dedupe-close').textContent=en?'Close':'Fechar';
   renderDedupeList();
   document.getElementById('dedupe-overlay').classList.add('open');
@@ -529,7 +529,7 @@ function renderDedupeList(){
       const when=e.pwUpdated?new Date(e.pwUpdated).toLocaleDateString(en?'en-GB':'pt-PT'):'—';
       return `<div class="dedupe-entry">
         <div style="flex:1;min-width:0">
-          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'newest, keep':'a mais recente, manter'}</span>`:''}</div>
+          <div style="font-size:.78rem;color:var(--text)">${avIco(cat.icon)} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'newest, keep':'a mais recente, manter'}</span>`:''}</div>
           <div style="font-size:0.724rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
         </div>
         <button class="snap-restore"${i?' style="border-color:var(--red);color:var(--red)"':''} data-hold data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>
@@ -644,7 +644,7 @@ function showNoteEditor(note){
   document.getElementById('ne-save-btn').textContent=t('btnSaveNote');
   document.getElementById('ne-del-btn').textContent=t('btnDelNote');
   const arcBtn=document.getElementById('ne-archive-btn');
-  if(arcBtn)arcBtn.textContent='📦 '+t('btnArchive');
+  if(arcBtn)arcBtn.textContent=t('btnArchive');
 }
 // uma nota em que nada se escreveu não fica na lista (nem vai para a reciclagem)
 function notePrune(keep){
@@ -687,7 +687,7 @@ function deleteCurrentNote(){
     setTimeout(()=>avUndoSnack(currentLang==='en'?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec)),0);}
   notes=notes.filter(nn=>nn.id!==editingNoteId);
   editingNoteId=null;avShift(renderNotesList);hideNoteEditor();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movida para a reciclagem 🗑️');markUnsaved();
+  toast(currentLang==='en'?'Moved to recycle bin':'Movida para a reciclagem');markUnsaved();
 }
 
 // ══ BANK CARDS ══
@@ -768,8 +768,8 @@ function togglePin(id){
   const pinEl=document.getElementById('pin-'+id);
   const maskedEl=document.getElementById('pin-masked-'+id);
   const btn=document.getElementById('pin-btn-'+id);
-  if(pinEl.style.display==='inline'){pinEl.style.display='none';maskedEl.style.display='inline';btn.textContent='👁️';}
-  else{pinEl.style.display='inline';maskedEl.style.display='none';btn.textContent='🙈';}
+  if(pinEl.style.display==='inline'){pinEl.style.display='none';maskedEl.style.display='inline';btn.innerHTML=avIco('olho');}
+  else{pinEl.style.display='inline';maskedEl.style.display='none';btn.innerHTML=avIco('olhofechado');}
 }
 
 // ══ CHANGE MASTER PW ══

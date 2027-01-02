@@ -116,8 +116,8 @@ async function avPenRun(){
     if(vaultIn)try{avBkClean();}catch(e){}
     const d=new Date(),z=n=>String(n).padStart(2,'0');
     downloadBlob(blob,'aurora-vault-pen-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.zip');
-    toast(vaultIn?(en?'📦 Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')
-      :(en?'📦 Kit ready (app only). Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto (só a app). Extrai o ZIP para a pen (botão direito → Extrair Tudo).'));
+    toast(vaultIn?(en?'Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')
+      :(en?'Kit ready (app only). Extract the ZIP onto the stick (right-click → Extract All).':'Kit pronto (só a app). Extrai o ZIP para a pen (botão direito → Extrair Tudo).'));
     return 'ok';
   }catch(e){toast(en?'Could not make the kit — check the connection and try again.':'Não foi possível fazer o kit — verifica a ligação e tenta outra vez.');}
 }

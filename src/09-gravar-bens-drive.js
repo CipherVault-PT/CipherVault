@@ -71,7 +71,7 @@ function renderAssets(kind){
   const en=currentLang==='en';
   const list=(assets||[]).filter(a=>a.kind===kind);
   if(!list.length){
-    box.innerHTML='<div class="av-empty" style="text-align:center;padding:50px 20px;color:var(--text-muted)"><div style="font-size:2.4rem;margin-bottom:12px;opacity:.5">'+ASSET_SCHEMA[kind].icon+'</div><div style="font-size:.78rem">'+(en?'Nothing here yet.':'Ainda não há nada aqui.')+'</div></div>';
+    box.innerHTML='<div class="av-empty" style="text-align:center;padding:50px 20px;color:var(--text-muted)"><div style="font-size:2.4rem;margin-bottom:12px;opacity:.5">'+avIco(ASSET_SCHEMA[kind].icon)+'</div><div style="font-size:.78rem">'+(en?'Nothing here yet.':'Ainda não há nada aqui.')+'</div></div>';
     return;
   }
   const sorted=list.slice().sort((a,b)=>{
@@ -101,13 +101,13 @@ function renderAssets(kind){
         '<button class="asset-mini" data-act="copyAssetKey" data-arg="'+esc(a.id)+'">'+(en?'Copy':'Copiar')+'</button></div>';
     }
     return '<div class="asset-card" data-k="'+esc(a.id)+'">'+
-      '<div class="asset-head"><span class="asset-ic">'+ASSET_SCHEMA[kind].icon+'</span>'+
+      '<div class="asset-head"><span class="asset-ic">'+avIco(ASSET_SCHEMA[kind].icon)+'</span>'+
         '<span class="asset-name">'+esc(a.name||'')+'</span>'+
         '<span class="asset-acts"><button class="asset-mini" data-act="openAssetModal" data-arg="'+esc(kind)+'" data-arg2="'+esc(a.id)+'">'+(en?'Edit':'Editar')+'</button>'+
         '<button class="asset-mini danger" data-hold data-act="deleteAsset" data-arg="'+esc(a.id)+'">'+(en?'Delete':'Apagar')+'</button></span></div>'+
       (meta.length?'<div class="asset-meta">'+meta.join(' · ')+'</div>':'')+
       keyRow+badge+
-      (a.kind==='vehicle'?'<button class="asset-mini" style="margin-top:8px" data-act="openFuelModal" data-arg="'+esc(a.id)+'">⛽ '+(en?'Refuelling':'Abastecimentos')+((a.fuel&&a.fuel.length)?' ('+a.fuel.length+')':'')+'</button>':'')+
+      (a.kind==='vehicle'?'<button class="asset-mini" style="margin-top:8px" data-act="openFuelModal" data-arg="'+esc(a.id)+'">'+(en?'Refuelling':'Abastecimentos')+((a.fuel&&a.fuel.length)?' ('+a.fuel.length+')':'')+'</button>':'')+
       attachChips(a,'asset')+
       (a.notes?'<div class="asset-notes">'+esc(a.notes)+'</div>':'')+
     '</div>';
@@ -133,7 +133,7 @@ function openAssetModal(kind,id){
   const sch=ASSET_SCHEMA[kind];
   const a=id?assets.find(x=>x.id===id):null;
   attReset('asset');assetAttachments=a?normalizeAttachments(a):[];
-  document.getElementById('asset-modal-title').textContent=sch.icon+' '+(id?(en?'Edit ':'Editar '):(en?'New ':'Nova '))+sch.title[en?1:0];
+  document.getElementById('asset-modal-title').textContent=(id?(en?'Edit ':'Editar '):(en?'New ':'Nova '))+sch.title[en?1:0];
   const box=document.getElementById('asset-fields');
   box.innerHTML=sch.fields.map(f=>{
     const v=a?(a[f.k]||''):'';
@@ -190,7 +190,7 @@ function openFuelModal(vid){
   fuelVehicleId=vid;
   const v=(assets||[]).find(x=>x.id===vid);if(!v)return;
   const en=currentLang==='en';
-  document.getElementById('fuel-modal-title').textContent='⛽ '+(en?'Refuelling — ':'Abastecimentos — ')+(v.name||'');
+  document.getElementById('fuel-modal-title').textContent=(en?'Refuelling — ':'Abastecimentos — ')+(v.name||'');
   document.getElementById('fuel-date').value=avIsoDay();
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   document.getElementById('fuel-lbl-date').textContent=en?'Date':'Data';
@@ -823,7 +823,7 @@ function syncReport(rep){
   try{logActivity('edit',(en?'Drive sync: merged':'Sincronização: versões juntas')+(parts.length?' ('+parts.join(' · ')+')':''),'☁️');}catch(e){}
   if(!rep.conflicts.length)return;
   const lines=rep.conflicts.slice(0,12).map(c=>{const L=SYNC_KEY_LBL[c.key];return '• '+(L?(en?L[1]:L[0]):c.key)+(c.name?' — <b>'+esc(c.name)+'</b>':'');}).join('<br>');
-  syncModal((en?'⚠️ Edited on both devices':'⚠️ Editado nos dois dispositivos'),
+  syncModal((en?'Edited on both devices':'Editado nos dois dispositivos'),
     (en?'These items were changed here and on another device at the same time. I kept <b>this device\'s version</b>; the other one is in the Drive history (Settings → Data → Version history).':'Estes itens foram alterados aqui e noutro dispositivo ao mesmo tempo. Ficou a <b>versão deste dispositivo</b>; a outra está no histórico do Drive (Definições → Dados → Histórico de versões).')+'<div style="margin-top:12px;line-height:1.9">'+lines+'</div>');
 }
 function syncModal(title,html,extra){
@@ -905,7 +905,7 @@ async function openSyncHistory(){
   const en=currentLang==='en';
   if(!driveOn()){toast(en?'Drive sync is off.':'A sincronização com o Drive está desligada.');return;}
   if(!navigator.onLine){toast(en?'No Internet connection.':'Sem ligação à Internet.');return;}
-  const title=en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive',run=++DRV.seen;
+  const title=en?'Version history on Drive':'Histórico de versões no Drive',run=++DRV.seen;
   const fmtD=s=>new Date(s).toLocaleString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const show=files=>{const rows=files.map(f=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text);font-size:.78rem">'+esc(fmtD(f.createdTime))+'</div><div style="font-size:0.724rem;opacity:.7">'+Math.max(1,Math.round((+f.size||0)/1024))+' KB</div></div><button class="btn btn-ghost" style="padding:7px 14px;font-size:0.74rem" data-act="syncRestoreFrom" data-arg="'+esc(f.id)+'" data-arg2="'+esc(fmtD(f.createdTime))+'">'+(en?'Restore':'Restaurar')+'</button></div>').join('');
     syncModal(title,(en?'Encrypted copies kept automatically before Drive is overwritten (all from the last 48 h, one per day for 14 days, one per month for 6 months). Restoring loads that version here — then save to confirm.':'Cópias encriptadas guardadas automaticamente antes de o Drive ser substituído (todas das últimas 48 h, uma por dia durante 14 dias, uma por mês durante 6 meses). Restaurar carrega essa versão aqui — depois gravas para confirmar.')
@@ -980,12 +980,12 @@ function renderDriveChip(state){
   if(!driveOn()){el.style.display='none';return;}
   el.style.display='inline-flex';
   const en=currentLang==='en';
-  if(driveBusy){el.innerHTML='☁️ <i class="av-spin" aria-hidden="true"></i>';el.title=en?'Syncing':'A sincronizar';el.style.color='var(--text-muted)';return;}
+  if(driveBusy){el.innerHTML='<i class="av-spin" aria-hidden="true"></i>';el.title=en?'Syncing':'A sincronizar';el.style.color='var(--text-muted)';return;}
   const map={
-    ok:['☁️ ✓',en?'Synced with Drive':'Sincronizado com o Drive','var(--green)'],
-    pend:['☁️ !',en?'Changes pending upload':'Alterações por enviar','var(--accent)'],
-    old:['☁️ ↓',en?'Newer version on Drive':'Há versão mais recente no Drive','var(--accent)'],
-    off:['☁️ ✕',en?'No connection to Drive':'Sem ligação ao Drive','var(--text-muted)']
+    ok:['✓',en?'Synced with Drive':'Sincronizado com o Drive','var(--green)'],
+    pend:['!',en?'Changes pending upload':'Alterações por enviar','var(--accent)'],
+    old:['↓',en?'Newer version on Drive':'Há versão mais recente no Drive','var(--accent)'],
+    off:['✕',en?'No connection to Drive':'Sem ligação ao Drive','var(--text-muted)']
   };
   const s=map[state]||map.ok;
   el.textContent=s[0];el.title=s[1];el.style.color=s[2];
@@ -1004,7 +1004,7 @@ function renderDriveSettingsCore(){
   else if(driveOn())s=(en?'Active. File on Drive: ':'Ativo. Ficheiro no Drive: ')+DRIVE_NAME+(dCfg('mtime')?(en?' · last sync ':' · última sync ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT'):'');
   else s=en?'Configured but switched off.':'Configurado mas desligado.';
   box.textContent=s;
-  const hb=document.getElementById('drive-hist-btn');if(hb){hb.style.display=fid?'':'none';hb.textContent=en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive';}
+  const hb=document.getElementById('drive-hist-btn');if(hb){hb.style.display=fid?'':'none';hb.textContent=en?'Version history on Drive':'Histórico de versões no Drive';}
   const b=document.getElementById('drive-toggle-btn');
   if(b)b.textContent=driveOn()?(en?'Turn off sync':'Desligar sincronização'):(en?'Turn on sync':'Ligar sincronização');
   renderDriveChip();
@@ -1062,7 +1062,7 @@ async function driveOpenLinkPicker(){
       const isCurrent=f.id===dCfg('fid');
       const kb=f.size?(parseInt(f.size)/1024).toFixed(0)+' KB':'';
       return '<div class="fuel-row" style="flex-direction:column;align-items:flex-start;gap:6px'+(isCurrent?';border-color:var(--accent-dim)':'')+'">'+
-        '<span class="fuel-main">'+(isCurrent?'⭐ ':'')+(en?'Modified':'Modificado')+': '+ds+' · '+kb+'</span>'+
+        '<span class="fuel-main">'+(isCurrent?(en?'<b>Current</b> · ':'<b>Atual</b> · '):'')+(en?'Modified':'Modificado')+': '+ds+' · '+kb+'</span>'+
         '<div style="display:flex;gap:6px;width:100%">'+
           '<button type="button" class="att-btn" style="flex:1" data-act="driveLinkExisting" data-arg="'+esc(f.id)+'">'+(en?'Load this':'Carregar este')+'</button>'+
           '<button type="button" class="att-btn" style="flex:1" data-act="driveLinkKeepLocal" data-arg="'+esc(f.id)+'">'+(en?'Use, keep my current data':'Usar, manter os meus dados')+'</button>'+
@@ -1259,7 +1259,7 @@ async function saveFileRun(opts){
             bk=currentLang==='en'?' (+ daily backup)':' (+ backup do dia)';
           }
         }catch(e){}
-        toast(`💾 ${currentLang==='en'?'Saved to':'Guardado em'} ${vaultFileHandle.name}${bk} ✓`);
+        toast(`${currentLang==='en'?'Saved to':'Guardado em'} ${vaultFileHandle.name}${bk} ✓`);
         markSavedAt(seq);return;
       }
     }catch(e){/* falhou escrita direta → fallback download */}
@@ -1282,8 +1282,8 @@ async function saveFileRun(opts){
   markSavedAt(seq);
   if(FSA_OK&&vaultFileHandle){
     await avAlert(currentLang==='en'
-      ?'⚠️ Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
-      :'⚠️ Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
+      ?'Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
+      :'Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));
 }
 window.addEventListener('beforeunload',e=>{if((hasUnsaved||_avUpN)&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});

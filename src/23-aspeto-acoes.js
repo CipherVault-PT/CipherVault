@@ -91,7 +91,7 @@ function avxClose(focus){
 /* ══ v10.27 — categorias do cofre: geridas a partir do próprio Cofre, com ícone escolhido num toque ══ */
 function openCatManager(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('s-cats-title',en?'🗂️ Categories':'🗂️ Categorias');
+  s('s-cats-title',en?'Categories':'Categorias');
   s('cats-intro',en?'Create your own categories to organise the vault. Pick an icon, a name and a colour.':'Cria as tuas categorias para organizar o cofre. Escolhe um ícone, um nome e uma cor.');
   s('cats-close-btn',en?'Close':'Fechar');
   pickCatIcon(document.getElementById('catmgr-icon')?.value||'📁');
@@ -102,7 +102,7 @@ function openCatManager(){
 function closeCatManager(){document.getElementById('cats-overlay').classList.remove('open');}
 function pickCatIcon(icon){
   const inp=document.getElementById('catmgr-icon');if(inp)inp.value=icon||'📁';
-  document.querySelectorAll('#catmgr-icons .catmgr-ic').forEach(b=>{const on=b.dataset.arg===inp.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});
+  document.querySelectorAll('#catmgr-icons .catmgr-ic').forEach(b=>{const on=b.dataset.arg===inp.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');b.setAttribute('aria-label',avIcoLbl(b.dataset.arg));});
 }
 
 /* ══ v10.27 — definições mais simples ══ */

@@ -1,20 +1,20 @@
 /* ══ v9.74 — APRESENTAÇÃO ANIMADA DA AURORA (visita guiada) ══ */
 // v13.19: segue a ordem do ecrã (baixo → cima), mostra os ícones novos da barra e «Saltar» passa só este passo
 const AV_TOUR=[
- {k:'hello',t:['Olá! Sou a Aurora ✨','Hi! I’m Aurora ✨'],d:()=>['Tudo o que guardas aqui fica encriptado neste dispositivo e só tu o consegues abrir. Mostro-te o essencial em '+AV_TOUR.length+' passos — podes saltar qualquer um.','Everything you store here is encrypted on this device and only you can open it. I’ll show you the essentials in '+AV_TOUR.length+' steps — skip any you like.']},
- {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Palavras-passe, cartões, documentos, notas, códigos 2FA… Em cada área, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each area this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira palavra-passe. Eu espero ✨','Tap ＋ and save your first password. I’ll wait ✨'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
+ {k:'hello',t:['Olá! Sou a Aurora','Hi! I’m Aurora'],d:()=>['Tudo o que guardas aqui fica encriptado neste dispositivo e só tu o consegues abrir. Mostro-te o essencial em '+AV_TOUR.length+' passos — podes saltar qualquer um.','Everything you store here is encrypted on this device and only you can open it. I’ll show you the essentials in '+AV_TOUR.length+' steps — skip any you like.']},
+ {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Palavras-passe, cartões, documentos, notas, códigos 2FA… Em cada área, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each area this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira palavra-passe. Eu espero','Tap ＋ and save your first password. I’ll wait'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
  {k:'tabs',el:()=>{const g=document.getElementById('grp-btn-dashboard'),tb=g&&g.parentElement;return avtVisible(tb)?tb:(document.getElementById('sk-bnav')||tb);},t:['As tuas áreas','Your areas'],d:()=>avBnavOn()?['Início, Cofre e 2FA estão sempre aqui em baixo. Cartões, documentos e o resto estão em «Mais».','Home, Vault and 2FA are always down here. Cards, documents and the rest are under «More».']:['Cofre (palavras-passe e 2FA), Cartões, Documentos, Bens e datas, Arquivo… Clica numa para a abrir.','Vault (passwords and 2FA), Cards, Documents, Assets & dates, Archive… Click one to open it.']},
- {k:'aurora',el:()=>{const l=document.querySelector('.aur-launch'),f=document.getElementById('aurora-fab');return avtVisible(l)?l:avtVisible(f)?f:(document.querySelector('.sk-bn-aur')||f);},t:['Fala comigo','Talk to me'],d:['Pede-me coisas por palavras: «qual o meu NIF?», «o que expira este mês?». E carrega ficheiros com o 📎 — eu arrumo-os onde disseres.','Ask me things in plain words: “what’s my tax number?”, “what expires this month?”. And upload files with the 📎 — I’ll put them where you say.']},
+ {k:'aurora',el:()=>{const l=document.querySelector('.aur-launch'),f=document.getElementById('aurora-fab');return avtVisible(l)?l:avtVisible(f)?f:(document.querySelector('.sk-bn-aur')||f);},t:['Fala comigo','Talk to me'],d:['Pede-me coisas por palavras: «qual o meu NIF?», «o que expira este mês?». E carrega ficheiros com o clipe — eu arrumo-os onde disseres.','Ask me things in plain words: “what’s my tax number?”, “what expires this month?”. And upload files with the paperclip — I’ll put them where you say.']},
  {k:'search',el:()=>avIsDesk()?document.getElementById('search-input'):document.getElementById('tb-search-btn'),t:['Pesquisa tudo','Search everything'],d:['Palavras-passe, documentos, cartões, notas… escreve e encontras em segundos.','Passwords, documents, cards, notes… type and find it in seconds.']},
  {k:'calendar',el:()=>document.getElementById('cal-topbar-btn'),t:['Calendário','Calendar'],d:['Validades, renovações, garantias e datas importantes, mês a mês — tudo o que guardaste com data aparece aqui.','Expiry dates, renewals, warranties and important dates, month by month — everything you saved with a date shows up here.']},
- {k:'privacy',el:()=>document.getElementById('privacy-btn'),t:['Modo de privacidade','Privacy mode'],d:()=>avtVisible(document.getElementById('privacy-btn'))?['O olho esconde os valores do ecrã — útil em público. Para ver um, toca e mantém.','The eye hides values on screen — handy in public. To see one, touch and hold.']:['No menu ⚙️, «Modo de privacidade» esconde os valores do ecrã — passa o rato por cima para ver um.','In the ⚙️ menu, «Privacy mode» hides values on screen — hover to see one.']},
+ {k:'privacy',el:()=>document.getElementById('privacy-btn'),t:['Modo de privacidade','Privacy mode'],d:()=>avtVisible(document.getElementById('privacy-btn'))?['O olho esconde os valores do ecrã — útil em público. Para ver um, toca e mantém.','The eye hides values on screen — handy in public. To see one, touch and hold.']:['No menu da roda dentada, «Modo de privacidade» esconde os valores do ecrã — passa o rato por cima para ver um.','In the gear menu, «Privacy mode» hides values on screen — hover to see one.']},
  {k:'saved',el:()=>document.getElementById('tb-save-state'),t:['Grava sozinho','Saves by itself'],d:['Verde: está tudo guardado. Amarelo: ainda está a gravar ou a enviar para o Google Drive — espera que volte a verde antes de fechar a app.','Green: everything is saved. Yellow: still saving or sending to Google Drive — wait for green before closing the app.']},
  {k:'more',el:()=>document.getElementById('tb-more-btn'),t:['Definições e opções','Settings & options'],d:['Segurança (PIN e impressão digital), cópias de segurança, Google Drive, idioma — e esta visita guiada, para a veres outra vez.','Security (PIN and fingerprint), backups, Google Drive, language — and this guided tour, to see it again.']},
  {k:'lock',el:()=>document.querySelector('.topbar-actions .tb-lock-btn'),t:['Bloquear','Lock'],d:['Quando terminares, bloqueia. Para entrares mais depressa, ativa o PIN ou a impressão digital em Definições → Segurança.','When you’re done, lock it. To get in faster, turn on PIN or fingerprint in Settings → Security.']}
 ];
 const AVT={on:false,i:0,st:{},typ:0,poll:0,paused:false};
 function avtReduce(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
-// a visita guiada está nos «Primeiros passos», no menu ⚙️ (v13.19) e em Definições › Sobre; a Aurora também a abre com «tutorial»
+// a visita guiada está nos «Primeiros passos», no menu da roda dentada (v13.19) e em Definições › Sobre; a Aurora também a abre com «tutorial»
 function avHelpTour(){try{closeSettings();}catch(e){}setTimeout(avTourStart,260);}
 avAllow('avHelpTour','avtPrev');
 function avTourStart(){
@@ -64,12 +64,12 @@ function avtRender(){
   const s=AV_TOUR[AVT.i],bub=document.getElementById('avt-bub');if(!s||!bub)return;
   const en=avEn(),last=AVT.i===AV_TOUR.length-1,task=s.task&&!(s.check&&s.check(AVT.st));
   bub.classList.remove('show');
-  bub.innerHTML='<div class="avt-h"><i>✨</i><span>Aurora · '+(en?'step ':'passo ')+(AVT.i+1)+(en?' of ':' de ')+AV_TOUR.length+'</span><button class="avt-x" data-act="avTourEnd" aria-label="'+(en?'Leave the tour':'Sair da visita')+'" title="'+(en?'Leave the tour':'Sair da visita')+'">✕</button></div><div class="avt-t">'+avT(s.t)+'</div><div class="avt-d" id="avt-d"></div>'
-   +(task?'<div class="avt-task">👉 '+avT(s.task)+'</div>':'')
+  bub.innerHTML='<div class="avt-h"><i>'+avIco('brilho')+'</i><span>Aurora · '+(en?'step ':'passo ')+(AVT.i+1)+(en?' of ':' de ')+AV_TOUR.length+'</span><button class="avt-x" data-act="avTourEnd" aria-label="'+(en?'Leave the tour':'Sair da visita')+'" title="'+(en?'Leave the tour':'Sair da visita')+'">✕</button></div><div class="avt-t">'+avT(s.t)+'</div><div class="avt-d" id="avt-d"></div>'
+   +(task?'<div class="avt-task">'+avT(s.task)+'</div>':'')
    +'<div class="avt-dots" aria-hidden="true">'+AV_TOUR.map((x,i)=>'<span class="'+(i===AVT.i?'on':(i<AVT.i?'ok':''))+'"></span>').join('')+'</div>'
    +'<div class="avt-f">'+(AVT.i>0?'<button class="avt-b avt-back" data-act="avtPrev" aria-label="'+(en?'Previous step':'Passo anterior')+'">←</button>':'')
    +(task?'<button class="avt-b" data-act="avtNext">'+(en?'Skip this step':'Saltar este passo')+'</button><button class="avt-b go" data-act="avtShowMe">'+(en?'Show me':'Mostra-me')+'</button>'
-         :'<button class="avt-b go" data-act="avtNext">'+(last?(en?'Finish ✨':'Terminar ✨'):(en?'Next →':'Seguinte →'))+'</button>')+'</div>';
+         :'<button class="avt-b go" data-act="avtNext">'+(last?(en?'Finish':'Terminar'):(en?'Next →':'Seguinte →'))+'</button>')+'</div>';
   avtPlace();requestAnimationFrame(()=>{avtPlace();bub.classList.add('show');});
   const d=document.getElementById('avt-d'),txt=avT(typeof s.d==='function'?s.d():s.d);clearInterval(AVT.typ);
   if(avtReduce()){d.textContent=txt;}else{let n=0;AVT.typ=setInterval(()=>{n+=3;d.textContent=txt.slice(0,n);if(n>=txt.length)clearInterval(AVT.typ);},16);}
@@ -90,7 +90,7 @@ function avtTick(){
 function avTourFinish(){
   const en=avEn(),bub=document.getElementById('avt-bub');AVT.i=AV_TOUR.length;
   const spot=document.getElementById('avt-spot');spot.classList.add('center');
-  bub.innerHTML='<div class="avt-h"><i>✨</i>Aurora</div><div class="avt-t">'+(en?'You’re ready ✨':'Estás pronto ✨')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask. To see this again: ⚙️ menu → Guided tour.':'É isto! Sempre que precisares, pergunta-me. Para veres isto outra vez: menu ⚙️ → Visita guiada.')+'</div><div class="avt-dots" aria-hidden="true">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><div class="avt-f"><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
+  bub.innerHTML='<div class="avt-h"><i>'+avIco('brilho')+'</i>Aurora</div><div class="avt-t">'+(en?'You’re ready':'Estás pronto')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask. To see this again: gear menu → Guided tour.':'É isto! Sempre que precisares, pergunta-me. Para veres isto outra vez: menu da roda dentada → Visita guiada.')+'</div><div class="avt-dots" aria-hidden="true">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><div class="avt-f"><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
   avtPlace();
   try{localStorage.setItem('av_tour_done','1');}catch(e){}
   if(!avtReduce()){const cx=innerWidth/2,cy=innerHeight/2;for(let k=0;k<40;k++){const s=document.createElement('i');s.className='avt-star';const a=Math.random()*Math.PI*2,dist=120+Math.random()*260;s.style.left=cx+'px';s.style.top=cy+'px';s.style.setProperty('--dx',Math.cos(a)*dist+'px');s.style.setProperty('--dy',Math.sin(a)*dist+'px');s.style.animationDelay=(Math.random()*.25)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800);}}
@@ -99,15 +99,15 @@ function avTourEnd(){AVT.on=false;clearInterval(AVT.poll);clearInterval(AVT.typ)
 function avTourOffer(){
   if(AVT.on||typeof masterKey==='undefined'||!masterKey)return;
   try{if(localStorage.getItem('av_tour_offered')==='1')return;localStorage.setItem('av_tour_offered','1');}catch(e){}
-  setTimeout(()=>{try{auroraOpen();AUR.lang=aurAppLang();aurSay(aurL('✨ Olá! Queres que te mostre como funciona o cofre? Demora 2 minutos.','✨ Hi! Would you like me to show you how the vault works? It takes 2 minutes.'),[{label:aurL('Sim, mostra-me','Yes, show me'),fn:()=>avTourStart()},{label:aurL('Agora não','Not now'),fn:()=>aurSay(aurL('Ok! Quando quiseres, escreve «tutorial».','Ok! Whenever you like, type “tutorial”.'))}]);}catch(e){}},900);
+  setTimeout(()=>{try{auroraOpen();AUR.lang=aurAppLang();aurSay(aurL('Olá! Queres que te mostre como funciona o cofre? Demora 2 minutos.','Hi! Would you like me to show you how the vault works? It takes 2 minutes.'),[{label:aurL('Sim, mostra-me','Yes, show me'),fn:()=>avTourStart()},{label:aurL('Agora não','Not now'),fn:()=>aurSay(aurL('Ok! Quando quiseres, escreve «tutorial».','Ok! Whenever you like, type “tutorial”.'))}]);}catch(e){}},900);
 }
 const AV_TOUR_RX=/\b(tutorial|apresentacao|visita guiada|tour|guia rapido)\b|como funciona (a app|isto|o cofre|a aplicacao)|mostra[- ]?me como (funciona|se usa)|ensina[- ]?me|show me around|how does (this|the app|it) work/;
 (function(){
   aurStage('ficheiros-tutorial',50,(raw,next)=>{
     if(typeof avFileHandleText==='function'&&avFileHandleText(raw))return true;
-    if(AV_TOUR_RX.test(aurNorm(raw||''))){const dl=aurDetectLang(raw);if(dl)AUR.lang=dl;aurSay(aurL('Vamos a isso! ✨','Let’s go! ✨'));setTimeout(avTourStart,500);return true;}
+    if(AV_TOUR_RX.test(aurNorm(raw||''))){const dl=aurDetectLang(raw);if(dl)AUR.lang=dl;aurSay(aurL('Vamos a isso!','Let’s go!'));setTimeout(avTourStart,500);return true;}
     return next(raw);});
-  avHook('aurHelp','after',()=>{aurSay(aurL('🎓 Queres uma apresentação guiada? Escreve «tutorial». 📎 Para guardar ficheiros, usa o clipe ou arrasta-os para aqui.','🎓 Want a guided tour? Type “tutorial”. 📎 To store files, use the paperclip or drag them here.'),[{label:aurL('Ver a apresentação','Start the tour'),fn:()=>avTourStart()}]);});
+  avHook('aurHelp','after',()=>{aurSay(aurL('Queres uma apresentação guiada? Escreve «tutorial». Para guardar ficheiros, usa o clipe ou arrasta-os para aqui.','Want a guided tour? Type “tutorial”. To store files, use the paperclip or drag them here.'),[{label:aurL('Ver a apresentação','Start the tour'),fn:()=>avTourStart()}]);});
 })();
 
 
@@ -162,9 +162,9 @@ async function avFilesReceive(list){
   const en=avEn(),files=[...(list||[])].filter(f=>f&&f.size>=0).slice(0,10);if(!files.length)return;
   try{auroraOpen();}catch(e){}AUR.lang=aurAppLang();
   const big=files.filter(f=>f.size>50*1048576);
-  if(big.length){aurSay(aurL('⚠️ Ficheiros acima de 50 MB não podem ir para o cofre: ','⚠️ Files over 50 MB can’t go into the vault: ')+big.map(f=>'<b>'+esc(f.name)+'</b>').join(', ')+'.');}
+  if(big.length){aurSay(aurL('Ficheiros acima de 50 MB não podem ir para o cofre: ','Files over 50 MB can’t go into the vault: ')+big.map(f=>'<b>'+esc(f.name)+'</b>').join(', ')+'.');}
   const ok=files.filter(f=>f.size<=50*1048576);if(!ok.length)return;
-  AUR.out(ok.map(f=>'<span class="av-fchip">📎 <b>'+esc(f.name)+'</b> <span class="a-dim">· '+(typeof formatFileSize==='function'?formatFileSize(f.size):Math.round(f.size/1024)+' KB')+'</span></span>').join(''),'me');
+  AUR.out(ok.map(f=>'<span class="av-fchip"><b>'+esc(f.name)+'</b> <span class="a-dim">· '+(typeof formatFileSize==='function'?formatFileSize(f.size):Math.round(f.size/1024)+' KB')+'</span></span>').join(''),'me');
   const typing=AUR.out('','ai'),w=waitBar(typing,{text:aurL('A abrir os ficheiros…','Opening the files…'),cancel:true});
   const read=await Promise.all(ok.map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>res({name:f.name,type:f.type||'',size:f.size,data:r.result});r.onerror=()=>res(null);r.readAsDataURL(f);})));
   const fl=read.filter(Boolean);
@@ -184,17 +184,17 @@ async function avFilesReceive(list){
 function avFileAsk(){
   const q=AVF.q;if(!q)return;const en=avEn(),n=q.files.length;
   const sug=avFileSuggest(q),chips=[];
-  sug.assetsM.forEach(x=>chips.push({label:'🏠 '+aurL('Anexar a ','Attach to ')+avAssetLabelFull(x.a),fn:()=>avFilePlan({dest:{type:'asset',id:x.a.id}})}));
-  sug.folders.forEach(x=>chips.push({label:'📁 '+aurL('Documentos','Documents')+' › '+x.path.join(' › '),fn:()=>avFilePlan({dest:{type:'doc',path:x.path}})}));
-  chips.push({label:'📁 '+aurL('Documentos (sem pasta)','Documents (no folder)'),fn:()=>avFilePlan({dest:{type:'doc',path:[]}})});
-  chips.push({label:'➕ '+aurL('Nova pasta…','New folder…'),fn:()=>{AVF.q.ask='folder';aurSay(aurL('Como se chama a pasta? Podes pôr subpastas: «Casa/Seguros».','What’s the folder called? You can nest: “Home/Insurance”.'));}});
-  if(typeof assets!=='undefined'&&assets.length)chips.push({label:'🏠 '+aurL('Anexar a um bem…','Attach to an asset…'),fn:()=>aurSay(aurL('A qual?','Which one?'),assets.slice(0,10).map(a=>({label:avAssetLabelFull(a),fn:()=>avFilePlan({dest:{type:'asset',id:a.id}})})))});
-  if(!q.expiry&&q.files.length===1&&/^image\//.test(q.files[0].type)&&!q.files[0].text)chips.push({label:'🔍 '+aurL('Ler validade da foto','Read expiry from photo'),fn:()=>avFileOcr()});
+  sug.assetsM.forEach(x=>chips.push({label:aurL('Anexar a ','Attach to ')+avAssetLabelFull(x.a),fn:()=>avFilePlan({dest:{type:'asset',id:x.a.id}})}));
+  sug.folders.forEach(x=>chips.push({label:aurL('Documentos','Documents')+' › '+x.path.join(' › '),fn:()=>avFilePlan({dest:{type:'doc',path:x.path}})}));
+  chips.push({label:aurL('Documentos (sem pasta)','Documents (no folder)'),fn:()=>avFilePlan({dest:{type:'doc',path:[]}})});
+  chips.push({label:aurL('Nova pasta…','New folder…'),fn:()=>{AVF.q.ask='folder';aurSay(aurL('Como se chama a pasta? Podes pôr subpastas: «Casa/Seguros».','What’s the folder called? You can nest: “Home/Insurance”.'));}});
+  if(typeof assets!=='undefined'&&assets.length)chips.push({label:aurL('Anexar a um bem…','Attach to an asset…'),fn:()=>aurSay(aurL('A qual?','Which one?'),assets.slice(0,10).map(a=>({label:avAssetLabelFull(a),fn:()=>avFilePlan({dest:{type:'asset',id:a.id}})})))});
+  if(!q.expiry&&q.files.length===1&&/^image\//.test(q.files[0].type)&&!q.files[0].text)chips.push({label:aurL('Ler validade da foto','Read expiry from photo'),fn:()=>avFileOcr()});
   chips.push({label:aurL('Cancelar','Cancel'),fn:()=>{AVF.q=null;aurSay(aurL('Ok, não guardei nada.','Ok, nothing was saved.'));}});
   const what=q.kind?aurL(' Parece '+(n>1?'ser ':'uma ')+'<b>'+q.kind.t[0]+'</b>.',' Looks like '+(n>1?'':'a ')+'<b>'+q.kind.t[1]+'</b>.'):'';
-  const exp=q.expiry?aurL('\n⏳ Encontrei a validade <b>','\n⏳ I found the expiry <b>')+aurDate(q.expiry)+'</b>.':'';
-  const heavy=q.files.reduce((s,f)=>s+f.size,0)>15*1048576?aurL('\n⚠️ São ficheiros grandes — o cofre fica mais pesado de gravar e sincronizar.','\n⚠️ These are large files — the vault gets heavier to save and sync.'):'';
-  aurSay('📄 '+aurL(n>1?'Recebi <b>'+n+' ficheiros</b>.':'Recebi <b>'+esc(q.files[0].name)+'</b>.',n>1?'I got <b>'+n+' files</b>.':'I got <b>'+esc(q.files[0].name)+'</b>.')+what+exp+heavy+aurL('\nOnde queres guardar?','\nWhere should I store it?')+'<div class="a-dim" style="margin-top:6px">'+aurL('Ou diz-me por palavras: <i>«cria a pasta Casa/Seguros e guarda lá, chama-lhe Apólice Casa»</i>','Or tell me: <i>“create the folder Home/Insurance and put it there, call it Home Policy”</i>')+'</div>',chips);
+  const exp=q.expiry?aurL('\nEncontrei a validade <b>','\nI found the expiry <b>')+aurDate(q.expiry)+'</b>.':'';
+  const heavy=q.files.reduce((s,f)=>s+f.size,0)>15*1048576?aurL('\nSão ficheiros grandes — o cofre fica mais pesado de gravar e sincronizar.','\nThese are large files — the vault gets heavier to save and sync.'):'';
+  aurSay(aurL(n>1?'Recebi <b>'+n+' ficheiros</b>.':'Recebi <b>'+esc(q.files[0].name)+'</b>.',n>1?'I got <b>'+n+' files</b>.':'I got <b>'+esc(q.files[0].name)+'</b>.')+what+exp+heavy+aurL('\nOnde queres guardar?','\nWhere should I store it?')+'<div class="a-dim" style="margin-top:6px">'+aurL('Ou diz-me por palavras: <i>«cria a pasta Casa/Seguros e guarda lá, chama-lhe Apólice Casa»</i>','Or tell me: <i>“create the folder Home/Insurance and put it there, call it Home Policy”</i>')+'</div>',chips);
 }
 async function avFileOcr(){
   const q=AVF.q;if(!q)return;const bub=AUR.out('','ai'),w=waitBar(bub,{text:aurL('A ler a foto…','Reading the photo…'),cancel:true});

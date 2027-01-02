@@ -70,7 +70,7 @@ function importCSVCore(e){
       pendingImportData.push(e);
     });
     document.getElementById('csv-input-app').value='';
-    if(!pendingImportData.length){toast(currentLang==='en'?'No valid entries found!':'Nenhuma entrada válida!');return;}
+    if(!pendingImportData.length){toast(currentLang==='en'?'No valid accounts found!':'Nenhuma conta válida!');return;}
     const en=currentLang==='en',N=(n,a,b)=>n?'<strong style="color:var(--accent-ink)">'+n+'</strong> '+(n===1?a:b):'';
     const nt=pendingImportData.filter(e=>e.kind==='note').length,ot=pendingImportData.filter(e=>e.otp).length,np=pendingImportData.filter(e=>!e.kind&&!e.pw).length;
     const has=[N(pendingImportData.length-nt,en?'account':'conta',en?'accounts':'contas'),N(nt,en?'note':'nota',en?'notes':'notas'),N(ot,en?'2FA code':'código 2FA',en?'2FA codes':'códigos 2FA')].filter(Boolean).join(' · ');
@@ -81,7 +81,7 @@ function importCSVCore(e){
       <div style="font-size:0.724rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
         ${en?'Found':'Encontrei'} ${has}.${np?'<br>'+(en?np+' without a password.':np+' sem palavra-passe.'):''}
         ${miss.length?`<br><strong style="color:var(--red)" id="import-miss">${en?'Will not come:':'Não vem:'}</strong> ${esc(miss.join(' · '))}.<br>${en?'Check this before deleting the file.':'Vê isto antes de apagares o ficheiro.'}`
-          :`<br>⚠️ <strong style="color:var(--red)">${en?'Delete the CSV file':'Apaga o ficheiro CSV'}</strong> ${en?'after importing!':'após importar!'}`}
+          :`<br><strong style="color:var(--red)">${en?'Delete the CSV file':'Apaga o ficheiro CSV'}</strong> ${en?'after importing!':'após importar!'}`}
       </div>
       <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
         ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:0.724rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
@@ -140,7 +140,7 @@ async function exportPDF(){
     sectionsHtml+=`
       <div class="section">
         <h2 style="color:${g.color};border-bottom:2px solid ${g.color};padding-bottom:6px;margin-bottom:12px">
-          ${g.icon} ${esc(g.label)} <span style="font-size:13px;color:#999;font-weight:400">(${entries.length})</span>
+          ${esc(g.label)} <span style="font-size:13px;color:#999;font-weight:400">(${entries.length})</span>
         </h2>
         <table>
           <thead><tr>
@@ -195,7 +195,7 @@ async function exportPDF(){
       ${dateStr} • ${timeStr}
     </div>
   </div>
-  <div class="warn">⚠️ ${currentLang==='en'?'This document contains sensitive information. Store it securely, do not share it, and delete it after use.':'Este documento contém informação sensível. Guarda-o em segurança, não o partilhes e apaga-o após uso.'}</div>
+  <div class="warn">${currentLang==='en'?'This document contains sensitive information. Store it securely, do not share it, and delete it after use.':'Este documento contém informação sensível. Guarda-o em segurança, não o partilhes e apaga-o após uso.'}</div>
   <div class="stats">
     <div class="stat"><div class="stat-num">${active.length}</div><div class="stat-label">${currentLang==='en'?'Total':'Total'}</div></div>
     <div class="stat"><div class="stat-num">${active.filter(e=>e.fav).length}</div><div class="stat-label">${currentLang==='en'?'Favourites':'Favoritos'}</div></div>
@@ -253,7 +253,7 @@ function formatFileSize(bytes){
 function populateDocCatSelect(){
   const sel=document.getElementById('doc-cat');if(!sel)return;
   const cur=sel.value;
-  sel.innerHTML=Object.entries(DOC_CATS).map(([k,v])=>`<option value="${k}">${v.icon} ${v.label[currentLang]||v.label.pt}</option>`).join('');
+  sel.innerHTML=Object.entries(DOC_CATS).map(([k,v])=>`<option value="${k}">${v.label[currentLang]||v.label.pt}</option>`).join('');
   if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
 }
 function getDocCatLabel(cat){
@@ -269,8 +269,8 @@ function openDocModalCore(id=null){
   attReset('doc');editingDocId=id;pendingDocFile=null;
   const isEdit=!!id;
   document.getElementById('doc-modal-title').textContent=isEdit?
-    (currentLang==='en'?'📁 Edit Document':'📁 Editar Documento'):
-    (currentLang==='en'?'📁 New Document':'📁 Novo Documento');
+    (currentLang==='en'?'Edit Document':'Editar Documento'):
+    (currentLang==='en'?'New Document':'Novo Documento');
   if(isEdit){
     const d=documents.find(d=>d.id===id);
     document.getElementById('doc-title-input').value=d.title||'';
@@ -322,7 +322,7 @@ function showDocFilePreview(name,size,type){
   document.getElementById('doc-drop-zone').style.display='none';
   const preview=document.getElementById('doc-file-preview');
   preview.style.display='block';
-  document.getElementById('doc-file-icon').textContent=getFileIcon(name);
+  document.getElementById('doc-file-icon').innerHTML=avIco(getFileIcon(name));
   document.getElementById('doc-file-name').textContent=name;
   document.getElementById('doc-file-size').textContent=formatFileSize(size)+(type?` • ${type}`:'');
 }
@@ -404,7 +404,7 @@ function previewDoc(id){
 function docNoPreview(ext,en,why){
   const icon=getFileIcon('x.'+ext);
   return `<div class="docview-noprev">
-    <div class="dnp-icon">${icon}</div>
+    <div class="dnp-icon">${avIco(icon)}</div>
     <div class="dnp-title">${en?'Preview not available':'Pré-visualização indisponível'}</div>
     <div class="dnp-text">${why?esc(why):en
       ?`Files of type <b>.${esc(ext)}</b> can't be shown here. Download it to open with the right app.`
@@ -484,7 +484,7 @@ function renderDocs(){
     const count=cat==='all'?scope.length:(catCount[cat]||0);
     if(cat!=='all'&&count===0)return '';
     const label=cat==='all'?(currentLang==='en'?'All':'Todas'):getDocCatLabel(cat);
-    return `<button class="doc-filter-btn${currentDocFilter===cat?' active':''}" data-act="setDocFilter" data-arg="${esc(cat)}">${cat==='all'?'📁 ':''}${label} (${count})</button>`;
+    return `<button class="doc-filter-btn${currentDocFilter===cat?' active':''}" data-act="setDocFilter" data-arg="${esc(cat)}">${label} (${count})</button>`;
   }).join('');
 
   // Breadcrumb
@@ -492,7 +492,7 @@ function renderDocs(){
   const bc=document.getElementById('docs-breadcrumb');
   if(bc){
     const path=folderPath(currentFolderId);
-    let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>🏠 ${en?'Documents':'Documentos'}</button>`;
+    let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>${en?'Documents':'Documentos'}</button>`;
     path.forEach((f,i)=>{
       const isLast=i===path.length-1;
       html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
@@ -524,10 +524,10 @@ function renderDocs(){
   const sortSel=document.getElementById('doc-sort');
   if(sortSel){
     const opts=[
-      ['added',currentLang==='en'?'📅 Recent':'📅 Recentes'],
-      ['name',currentLang==='en'?'🔤 Name A-Z':'🔤 Nome A-Z'],
-      ['date',currentLang==='en'?'📆 Doc date':'📆 Data doc'],
-      ['expiry',currentLang==='en'?'⏰ Expiry first':'⏰ Validade']
+      ['added',currentLang==='en'?'Recent':'Recentes'],
+      ['name',currentLang==='en'?'Name A-Z':'Nome A-Z'],
+      ['date',currentLang==='en'?'Doc date':'Data doc'],
+      ['expiry',currentLang==='en'?'Expiry first':'Validade']
     ];
     sortSel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
     sortSel.value=currentDocSort;
@@ -581,17 +581,17 @@ function renderDocs(){
     const fileIcon=getDocAutoIcon(doc);
     return `<div class="doc-card" data-k="${esc(doc.id)}">
       <div class="doc-card-top">
-        <div class="doc-file-icon">${fileIcon}</div>
+        <div class="doc-file-icon">${avIco(fileIcon)}</div>
         <div class="doc-card-info">
           <div class="doc-card-title">${esc(doc.title)}</div>
-          <div class="doc-card-cat">${catInfo.icon} ${getDocCatLabel(doc.cat)}</div>
+          <div class="doc-card-cat">${avIco(catInfo.icon)} ${getDocCatLabel(doc.cat)}</div>
           ${doc.desc?`<div class="doc-card-desc">${esc(doc.desc)}</div>`:''}
         </div>
       </div>
       <div class="doc-card-meta">
-        ${doc.date?`<span>📅 ${esc(avDateTxt(doc.date))}</span>`:''}
-        ${doc.file?`<span>📎 ${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
-        ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">⏰ ${expStatus.label}</span>`:''}
+        ${doc.date?`<span>${esc(avDateTxt(doc.date))}</span>`:''}
+        ${doc.file?`<span>${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
+        ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">${expStatus.label}</span>`:''}
       </div>
       <div class="card-actions">
         ${doc.file?`<button class="card-btn" data-act="previewDoc" data-arg="${esc(doc.id)}" data-stop>
@@ -603,7 +603,7 @@ function renderDocs(){
           ${currentLang==='en'?'Download':'Transferir'}
         </button>`:''}
         <button class="card-btn" data-act="openMoveModal" data-arg="${esc(doc.id)}" data-stop>
-          📂 ${currentLang==='en'?'Move':'Mover'}
+          ${currentLang==='en'?'Move':'Mover'}
         </button>
         <button class="card-btn" data-act="openDocModal" data-arg="${esc(doc.id)}" data-stop>
           <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -673,7 +673,7 @@ function renderStoreCardsCore(){
         </div>
       </div>
       <div class="store-card-num" data-act="showBarcode" data-arg="${esc(sc.id)}">${esc(sc.number||'')}</div>
-      <button class="store-show-btn" data-act="showBarcode" data-arg="${esc(sc.id)}">📷 ${en?'Show at checkout':'Mostrar na caixa'}</button>
+      <button class="store-show-btn" data-act="showBarcode" data-arg="${esc(sc.id)}">${en?'Show at checkout':'Mostrar na caixa'}</button>
     </div>`;
   }).join('')+`</div>`;
   box.innerHTML=html;
@@ -808,7 +808,7 @@ document.addEventListener('click',e=>{const m=document.getElementById('tb-more-m
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
 function openSubsScreen(){
   const en=currentLang==='en';
-  document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
+  document.getElementById('subsscreen-title').textContent=en?'Subscriptions':'Subscrições';
   renderSubs();
   document.getElementById('subsscreen-overlay').classList.add('open');
 }
@@ -1010,7 +1010,7 @@ function renderInfo(){
     }).join('');
     return `<div class="info-person" data-k="${esc(person.id)}">
       <div class="info-person-head">
-        <div class="info-person-name">👤 ${esc(person.name||'')}</div>
+        <div class="info-person-name">${esc(person.name||'')}</div>
         <div class="info-person-actions">
           <button class="card-btn" data-act="renamePerson" data-arg="${esc(person.id)}" title="${en?'Rename':'Renomear'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
           <button class="card-btn danger" data-hold data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>

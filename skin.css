@@ -696,7 +696,7 @@ html.sk-new.sk-new #cards-grid .entry-card>.avn-sub:has(.avn-weak){display:flex;
 .export-who small{font-size:.74rem;color:var(--text-muted)}
 /* escolher ficheiros: botão da app em vez do do browser, que vinha em inglês */
 .file-btn{position:relative;display:flex;justify-content:center;width:100%;cursor:pointer}
-.form-group label.file-btn{margin:0;letter-spacing:1.2px;color:var(--text)}
+.form-group label.file-btn{display:flex;margin:0;letter-spacing:1.2px;color:var(--text)}
 .file-btn>span{flex:1;text-align:center}
 .file-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .file-btn:focus-within{border-color:var(--accent)}
@@ -753,3 +753,12 @@ html.sk-new #lock-screen :is(#new-name,.lock-input-wrap input){border-radius:var
   html.sk-new .topbar-actions{flex-wrap:nowrap}
   html.sk-new .topbar .search-wrap{min-width:90px}
 }
+/* ícones de linha (00-icones): do tamanho da letra e da cor do sítio onde estão */
+.av-ic{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.av-ic circle[r^="."]{fill:currentColor}
+:is(.folder-icon,.doc-file-icon,.trash-type-icon,.welcome-icon,.sk-more-it>span,.asset-ic,.cal-detail-ic,.hc-issue-ico,.login-modal-icon,.s-emoji-h,.avw-ic,.read-brand-emoji,.dnp-icon){color:var(--accent-ink)}
+.emoji-opt,.catmgr-ic{color:var(--text-muted)}
+:is(.emoji-opt.selected,.catmgr-ic.on){color:var(--accent-ink)}
+#folder-icons{margin:12px 0 0}
+.read-brand-emoji>.av-mono,.read-brand-emoji>.service-icon{width:100%;height:100%;border-radius:inherit;font-size:1.6rem}
+@media(min-width:769px){#ne-actions{padding-right:72px}}   /* computador: o botão da Aurora ficava em cima de «Apagar nota» */

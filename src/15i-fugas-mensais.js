@@ -72,7 +72,7 @@ function avLeakAuto(on){
 }
 function leakRender(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;},on=leakAutoOn(),r=leakRec();
-  s('s-leak-title',en?'🔎 Password breaches':'🔎 Fugas de palavras-passe');
+  s('s-leak-title',en?'Password breaches':'Fugas de palavras-passe');
   s('s-leak-lbl',en?'Check once a month':'Verificar uma vez por mês');
   s('s-leak-desc',en?'When you open the vault, compares your passwords with lists of known breaches (Have I Been Pwned). Your passwords never leave this device: only 5 characters of a code calculated from each one are sent.'
     :'Ao abrires o cofre, compara as tuas palavras-passe com listas de fugas conhecidas (Have I Been Pwned). As palavras-passe nunca saem daqui: só são enviados 5 caracteres de um código calculado a partir de cada uma.');
