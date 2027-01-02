@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-diagnostico-3
+  group: android-diagnostico-4
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        v: [{ n: vcss, sha: 8c9783b00bd11c1cbeee98e0c28faee38be6a6f2 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
+        v: [{ n: v31, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: v30, sha: 606e3276647994c4559fc053892eaa1d0b5109de }]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -72,9 +72,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [{ n: vcss, sha: 8c9783b00bd11c1cbeee98e0c28faee38be6a6f2 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
+        v: [{ n: v31, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: v30, sha: 606e3276647994c4559fc053892eaa1d0b5109de }]
         g: [{ n: atual, o: '' }]
-        r: [1, 2, 3, 4, 5, 6, 7, 8]
+        r: [1, 2, 3, 4, 5, 6]
     env:
       # também usadas por run-smoke.mjs, quando o emulador morre e é preciso arrancar outro
       EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none ${{ matrix.g.o }}
