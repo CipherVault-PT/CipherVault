@@ -1,20 +1,18 @@
 name: Android
+# RAMO DE DIAGNÓSTICO: compara a 13.29 com a 13.30 e duas formas de o emulador desenhar. Não publica nem assina nada.
 
 # APK do Aurora Vault: compila, testa num emulador Android e, no main, publica nos lançamentos do GitHub
 # (a app instalada vê lá as versões novas). A assinatura usa o segredo ANDROID_KEYSTORE_PASSWORD, criado pelo dono
 # do repositório; sem ele o APK é compilado e testado, mas não é assinado nem publicado.
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-diagnostico
   cancel-in-progress: true
 
 jobs:
@@ -22,14 +20,13 @@ jobs:
     name: Compilar o APK
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    permissions:
-      contents: write   # só para guardar a chave de assinatura (cifrada) da primeira vez
-    outputs:
-      version: ${{ steps.ver.outputs.version }}
-      signed: ${{ steps.sign.outputs.signed }}
-      apk_sha256: ${{ steps.apk.outputs.sha256 }}
+    strategy:
+      matrix:
+        v: [{ n: v29, sha: af1a2a59e48093dac0a654fc0c5a4c3890956220 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ matrix.v.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -47,39 +44,6 @@ jobs:
         run: echo "version=$(node -p "require('fs').readFileSync('src/01-estado-idiomas.js','utf8').match(/const APP_VERSION='([\d.]+)'/)[1]")" >> "$GITHUB_OUTPUT"
       - name: Preparar a app web e copiá-la para o projeto Android
         run: node scripts/build-android-web.mjs && npx cap sync android
-      - name: Chave de assinatura
-        id: sign
-        env:
-          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ON_MAIN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-        run: |
-          KS=android/keystore/release.p12
-          if [ -z "$PW" ]; then
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Sem o segredo ANDROID_KEYSTORE_PASSWORD: o APK é compilado e testado, mas não é assinado nem publicado."
-            exit 0
-          fi
-          if [ ! -f "$KS" ]; then
-            if [ "$ON_MAIN" != "true" ]; then
-              echo "signed=false" >> "$GITHUB_OUTPUT"
-              echo "::notice::A chave de assinatura é criada no primeiro build do main."
-              exit 0
-            fi
-            if [ "${#PW}" -lt 20 ]; then echo "::error::A palavra-passe da chave (ANDROID_KEYSTORE_PASSWORD) tem de ter pelo menos 20 caracteres."; exit 1; fi
-            mkdir -p android/keystore
-            keytool -genkeypair -storetype PKCS12 -keystore "$KS" -alias aurora -keyalg RSA -keysize 4096 -validity 36500 \
-              -storepass:env PW -keypass:env PW -dname "CN=Aurora Vault, O=CipherVault PT, C=PT"
-            keytool -list -v -keystore "$KS" -storepass:env PW | grep -E "SHA1:|SHA256:" | sed 's/^[[:space:]]*//' > android/keystore/FINGERPRINTS.txt
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add android/keystore
-            git commit -m "Android: chave de assinatura (cifrada com o segredo do repositório) e impressões digitais"
-            git push
-          fi
-          keytool -list -keystore "$KS" -storepass:env PW >/dev/null || { echo "::error::O segredo ANDROID_KEYSTORE_PASSWORD não abre a chave guardada."; exit 1; }
-          echo "AV_KEYSTORE_FILE=$GITHUB_WORKSPACE/$KS" >> "$GITHUB_ENV"
-          echo "signed=true" >> "$GITHUB_OUTPUT"
-          { echo "### Chave de assinatura"; echo '```'; cat android/keystore/FINGERPRINTS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Espelho do Maven Central (o principal limita os pedidos dos runners do GitHub — «429 Too Many Requests»)
         run: |
           mkdir -p ~/.gradle/init.d
@@ -92,66 +56,33 @@ jobs:
           cat ~/.gradle/init.d/espelho-maven-central.gradle
       - name: Compilar (testes do código Java, depuração e versão final)
         working-directory: android
-        env:
-          AV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug assembleRelease
-      - name: Permissões e bibliotecas do APK final (para rever o que cada biblioteca traz)
-        working-directory: android
-        run: |
-          M=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
-          tr '\n' ' ' < "$M" > /tmp/manifesto.txt
-          {
-            echo "### Permissões do APK"; echo '```'
-            grep -oE '<uses-permission[^>]*' /tmp/manifesto.txt | grep -o 'android:name="[^"]*"' | sort -u || true
-            echo '```'; echo "### Serviços, recetores e fornecedores"; echo '```'
-            grep -oE '<(service|receiver|provider)[^>]*' /tmp/manifesto.txt | grep -o 'android:name="[^"]*"' | sort -u || true
-            echo '```'; echo "### Bibliotecas Google/Kotlin incluídas (versão final)"; echo '```'
-            ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | sed -E 's/:[^: ]+ -> ([^ ]+)/:\1/' | grep -oE '(com\.google\.[a-z.]+|org\.jetbrains\.[a-z.]+):[a-z0-9.-]+:[^ ]+' | sort -u || true
-            echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Sem envio de estatísticas para a Google (a app não fala com terceiros)
-        run: |
-          # o ML Kit traz o «datatransport», que envia métricas de uso para a Google; o AndroidManifest.xml tira-lhe o
-          # destino (TransportBackendDiscovery). Se uma biblioteca nova o voltar a trazer, o build falha aqui.
-          if grep -qE 'TransportBackendDiscovery|android:name="backend:' /tmp/manifesto.txt; then
-            echo "::error::O APK voltou a ter destino para envio de estatísticas (datatransport). Ver AndroidManifest.xml."
-            grep -oE '(TransportBackendDiscovery|backend:[^"]*)' /tmp/manifesto.txt | sort -u
-            exit 1
-          fi
-          echo "Sem destino para estatísticas no APK final ✓"
-      - name: Juntar os APK
-        id: apk
-        env:
-          VER: ${{ steps.ver.outputs.version }}
-        run: |
-          mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/AuroraVault-debug.apk
-          cp android/logintest/build/outputs/apk/debug/logintest-debug.apk out/LojaDeTeste.apk
-          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk "out/AuroraVault-$VER.apk"
-            # impressão digital do APK assinado: o lançamento só publica o ficheiro se for exatamente este
-            echo "sha256=$(sha256sum "out/AuroraVault-$VER.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          else
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/AuroraVault-unsigned.apk
-          fi
-          ls -la out
+        run: ./gradlew --no-daemon assembleDebug
+      - run: mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk out/AuroraVault-debug.apk && cp android/logintest/build/outputs/apk/debug/logintest-debug.apk out/LojaDeTeste.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: apk
+          name: apk-${{ matrix.v.n }}
           path: out/
-          retention-days: 14
+          retention-days: 2
 
   emulator:
-    name: Testar no emulador Android
+    name: emu ${{ matrix.v.n }} ${{ matrix.g.n }} ${{ matrix.r }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [{ n: v29, sha: af1a2a59e48093dac0a654fc0c5a4c3890956220 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
+        g: [{ n: atual, o: '' }, { n: semvulkan, o: '-feature -Vulkan' }]
+        r: [1, 2, 3]
     env:
       # também usadas por run-smoke.mjs, quando o emulador morre e é preciso arrancar outro
-      EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+      EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none ${{ matrix.g.o }}
       AV_APKS: out/AuroraVault-debug.apk out/LojaDeTeste.apk
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ matrix.v.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -159,7 +90,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: apk
+          name: apk-${{ matrix.v.n }}
           path: out
       - name: Ativar a aceleração do emulador (KVM)
         run: |
@@ -177,54 +108,6 @@ jobs:
           disable-animations: true
           emulator-options: ${{ env.EMU_OPTS }}
           script: adb install -r out/AuroraVault-debug.apk && adb install -r out/LojaDeTeste.apk && node tests/android/run-smoke.mjs
-      - name: Guardar as capturas
+      - name: Como morreu
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: capturas-android
-          path: android-shots/
-          retention-days: 14
-          if-no-files-found: ignore
-
-  release:
-    name: Publicar o APK
-    needs: [build, emulator]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: apk
-          path: out
-      - name: Confirmar que o APK é o que foi compilado (SHA-256)
-        env:
-          VER: ${{ needs.build.outputs.version }}
-          SHA: ${{ needs.build.outputs.apk_sha256 }}
-        run: |
-          if [ -z "$SHA" ]; then echo "::error::Falta a impressão digital do APK compilado."; exit 1; fi
-          echo "$SHA  out/AuroraVault-$VER.apk" | sha256sum -c -
-          echo "### APK $VER" >> "$GITHUB_STEP_SUMMARY"; echo "SHA-256: \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"
-      - name: Criar o lançamento (só quando a versão muda)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VER: ${{ needs.build.outputs.version }}
-        run: |
-          if gh release view "v$VER" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::notice::A v$VER já está publicada — nada a fazer (o APK só é publicado quando a versão muda)."
-            exit 0
-          fi
-          cat > notes.md <<EOF
-          ## Aurora Vault $VER para Android
-
-          **Instalar pela primeira vez:** descarrega \`AuroraVault-$VER.apk\` abaixo, abre-o e autoriza o browser a instalar apps.
-
-          **Já tens a app:** ela avisa-te sozinha e atualiza com um toque — os dados ficam.
-
-          A mesma app do site, com: impressão digital e PIN guardados no chip do telemóvel, sem capturas de ecrã,
-          cópias de segurança nas Transferências e avisos de validades.
-          EOF
-          sed -i 's/^          //' notes.md
-          gh release create "v$VER" "out/AuroraVault-$VER.apk" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Aurora Vault $VER (Android)" --notes-file notes.md
+        run: sudo dmesg | grep -iE 'qemu|emulator|segfault|killed|trap|oom' | tail -20; ls -la /tmp/android-runner 2>/dev/null | tail -5
