@@ -35,15 +35,15 @@ function selDelete(){
   const L=selChosen();if(!L.length)return;const en=currentLang==='en',recs=[];
   L.forEach(e=>{logActivity('delete',e.name,'🗑️');const r={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(r);recs.push(r);});
   const ids=new Set(L.map(e=>e.id));vault=vault.filter(v=>!ids.has(v.id));
-  selToggleMode(false);renderAll();markUnsaved();
+  selToggleMode(false);avShift(renderAll);markUnsaved();
   avUndoSnack(en?L.length+' moved to the recycle bin':(L.length===1?'1 conta movida':L.length+' contas movidas')+' para a reciclagem',()=>{
-    recs.slice().reverse().forEach(r=>{const i=trash.indexOf(r);if(i>=0){trash.splice(i,1);vault.push(r.data);}});renderAll();markUnsaved();});
+    recs.slice().reverse().forEach(r=>{const i=trash.indexOf(r);if(i>=0){trash.splice(i,1);vault.push(r.data);}});avShift(renderAll);markUnsaved();});
 }
 function selArchive(){
   const L=selChosen();if(!L.length)return;const en=currentLang==='en';
   L.forEach(e=>{e.archived=true;logActivity('archive',e.name,'📦');});
-  selToggleMode(false);renderAll();markUnsaved();
-  avUndoSnack(en?L.length+' archived':(L.length===1?'1 conta arquivada':L.length+' contas arquivadas'),()=>{L.forEach(e=>{delete e.archived;});renderAll();markUnsaved();});
+  selToggleMode(false);avShift(renderAll);markUnsaved();
+  avUndoSnack(en?L.length+' archived':(L.length===1?'1 conta arquivada':L.length+' contas arquivadas'),()=>{L.forEach(e=>{delete e.archived;});avShift(renderAll);markUnsaved();});
 }
 function selMove(){
   const L=selChosen();if(!L.length)return;

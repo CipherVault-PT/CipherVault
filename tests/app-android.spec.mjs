@@ -793,7 +793,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await openApp(page); await createVault(page);
     await page.evaluate(async () => { await avAppUpdCheck(true); avNudgeClose(); window.__nat.upd = { done: 11 * 1048576, total: 22 * 1048576 }; avAppUpdInstall(); avAppUpdInstall(); });
     const f = page.locator('.av-wait.float');
-    await expect(f).toContainText('11,0 MB de 22,0 MB');
+    await expect(f).toContainText('50 % · 11,0 MB de 22,0 MB');
     await expect(f.locator('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '50');
     expect((await calls(page, 'installUpdate')).length).toBe(1);   // um segundo toque não começa outra
     await page.evaluate(() => lockApp()); await expect(f).toBeVisible();   // bloquear o cofre não para a descarga
@@ -807,6 +807,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(() => { window.__nat.upd = null; });
     await f.locator('button', { hasText: 'Tentar outra vez' }).click();
     await expect.poll(async () => (await calls(page, 'installUpdate')).length).toBe(3);
+    await expect(f).toContainText('Confirma a instalação no ecrã do Android');   // diz o passo que falta
   });
 
   test('barra de estado acompanha o tema (claro/escuro)', async ({ page }) => {

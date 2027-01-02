@@ -134,7 +134,7 @@ function openAssetModal(kind,id){
   currentAssetKind=kind;editingAssetId=id||null;
   const sch=ASSET_SCHEMA[kind];
   const a=id?assets.find(x=>x.id===id):null;
-  assetAttachments=a?normalizeAttachments(a):[];
+  attReset('asset');assetAttachments=a?normalizeAttachments(a):[];
   document.getElementById('asset-modal-title').textContent=sch.icon+' '+(id?(en?'Edit ':'Editar '):(en?'New ':'Nova '))+sch.title[en?1:0];
   const box=document.getElementById('asset-fields');
   box.innerHTML=sch.fields.map(f=>{
@@ -158,9 +158,10 @@ function openAssetModal(kind,id){
   document.getElementById('asset-save-btn').textContent=en?'Save':'Guardar';
   document.getElementById('asset-overlay').classList.add('open');
 }
-function closeAssetModal(){document.getElementById('asset-overlay').classList.remove('open');editingAssetId=null;assetAttachments=[];}
+function closeAssetModal(){document.getElementById('asset-overlay').classList.remove('open');attReset('asset');editingAssetId=null;assetAttachments=[];}
 
 function saveAsset(){
+  if(attBusy('asset'))return attThen('asset','asset-save-btn',saveAsset);
   const en=currentLang==='en';
   const kind=currentAssetKind,sch=ASSET_SCHEMA[kind];
   // Ao editar, parte do bem existente: antes os campos fora do formulário (ex.: abastecimentos do veículo) perdiam-se
@@ -969,6 +970,7 @@ async function driveSyncNow(){
     if(err||DRV.state==='off'||DRV.state==='pend'){w.fail(driveErrText(err||DRV.err)+(DRV.state==='pend'?(en?' Your changes are kept here and will be sent later.':' As tuas alterações ficam guardadas aqui e seguem mais tarde.'):''),()=>driveSyncNow());return;}
     w.end();
     if(!loaded&&DRV.state==='ok')toast(en?'Already up to date ✓':'Já estava atualizado ✓');
+    return DRV.state==='ok'?'ok':'';
   });
 }
 

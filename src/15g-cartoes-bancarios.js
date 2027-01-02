@@ -81,7 +81,7 @@ function avAuth(sub,opt){
     const en=avEn();let hasPin=false,hasBio=false;
     if(!onlyMaster){try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}}
     let ov=document.getElementById('av-auth');if(!ov){ov=document.createElement('div');ov.id='av-auth';document.body.appendChild(ov);}
-    let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');ov.innerHTML='';if(ok)AV_CC.authAt=Date.now();resolve(ok);};
+    let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');avEmpty(ov);if(ok)AV_CC.authAt=Date.now();resolve(ok);};
     const same=pw=>!masterPwRaw||pw===masterPwRaw;
     const FP='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11c0 3.5-1 6.5-3 9M8.5 7.5A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.5 9.5A8 8 0 0 1 12 4a8 8 0 0 1 8 8c0 1.5-.2 3-.5 4.3M12 15c-.3 2-1 4-2 5.5M15 13.5c0 2.5-.5 5-1.5 7"/></svg>';
     const show=mode=>{
@@ -98,13 +98,13 @@ function avAuth(sub,opt){
       if(mode==='bio'){const go=async()=>{err('');const r=await tryBio();if(r&&r.pw&&same(r.pw))finish(true);else if(r&&r.gone){hasBio=false;show(hasPin?'pin':'master');}else if(r&&r.err==='cancelled')err(en?'Cancelled — tap the fingerprint to try again.':'Cancelado — toca na impressão digital para tentar outra vez.');else err(en?'Couldn’t confirm — try again or use another method.':'Não foi possível confirmar — tenta outra vez ou usa outro método.');};
         document.getElementById('av-auth-fp').onclick=go;go();}
       else{const inp=document.getElementById('av-auth-in'),gob=document.getElementById('av-auth-go');setTimeout(()=>inp.focus(),60);
-        const go=async()=>{const v=inp.value;if(!v)return;gob.disabled=true;err('');
-          if(mode==='pin'){const r=await tryPin(v);gob.disabled=false;
+        const go=async()=>{const v=inp.value;if(!v)return;const stop=waitOn(gob,{delay:200});gob.disabled=true;err('');
+          if(mode==='pin'){const r=await tryPin(v);stop();gob.disabled=false;
             if(r&&r.pw&&same(r.pw))return finish(true);
             if(r&&r.blocked){hasPin=false;err(en?'PIN blocked after too many tries — use the master password.':'PIN bloqueado por tentativas a mais — usa a palavra-passe mestra.');setTimeout(()=>show('master'),1400);return;}
             if(r&&r.gone){hasPin=false;show('master');return;}
             inp.value='';err((en?'Wrong PIN':'PIN errado')+(r&&r.left!=null?(en?' — '+r.left+' tries left':' — faltam '+r.left+' tentativas'):''));}
-          else{gob.disabled=false;if(masterPwRaw&&v===masterPwRaw){avMasterAt=Date.now();return finish(true);}inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
+          else{stop();gob.disabled=false;if(masterPwRaw&&v===masterPwRaw){avMasterAt=Date.now();return finish(true);}inp.value='';err(en?'Wrong password':'Palavra-passe errada');}};
         gob.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')finish(false);};}
     };
     show(hasBio?'bio':(hasPin?'pin':'master'));

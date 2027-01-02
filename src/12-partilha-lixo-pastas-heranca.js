@@ -68,7 +68,8 @@ function openShareModal(id){
   setTimeout(()=>{const i=document.getElementById('share-pw');i.focus();i.select();},100);
 }
 function closeShareModal(){document.getElementById('share-overlay').classList.remove('open');shareEntryId=null;}
-async function generateShareQR(){
+function generateShareQR(){return waitBtn('share-gen-btn',generateShareQRRun);}
+async function generateShareQRRun(){
   const en=currentLang==='en';
   const pw=document.getElementById('share-pw').value.trim();
   if(pw.length<8){toast(en?'Password: at least 8 characters (the suggested code is best).':'Palavra-passe: mínimo 8 caracteres (o código sugerido é o melhor).');return;}
@@ -115,7 +116,8 @@ function openShareImport(raw){
   avFocusSoon('shimport-pw',100);
 }
 function closeShareImport(){document.getElementById('shimport-overlay').classList.remove('open');pendingSharePayload=null;}
-async function confirmShareImport(){
+function confirmShareImport(){return waitBtn('shimport-ok-btn',confirmShareImportRun);}
+async function confirmShareImportRun(){
   const en=currentLang==='en';
   const pw=document.getElementById('shimport-pw').value.trim();
   const errEl=document.getElementById('shimport-err');
@@ -162,7 +164,9 @@ async function openQrScanner(mode='totp'){
   qrDetector=avMakeQrDetector();
   if(!qrDetector){status.textContent=en?'QR detector unavailable — use the image option.':'Detetor indisponível — usa a opção de imagem.';return;}
   try{
-    qrScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    if(!document.getElementById('qrscan-overlay').classList.contains('open')){cam.getTracks().forEach(x=>x.stop());return;}   // fechado enquanto a câmara abria
+    qrScanStream=cam;
     const video=document.getElementById('qrscan-video');
     video.srcObject=qrScanStream;
     await video.play();
@@ -1372,7 +1376,7 @@ function avUndoSnack(msg,undo){
   el.classList.add('show');
   AV_SNACK.t=setTimeout(()=>el.classList.remove('show'),6000);
 }
-function avTrashUndo(rec){const i=trash.indexOf(rec);if(i>=0)restoreTrashItem(i);}
+function avTrashUndo(rec){const i=trash.indexOf(rec);if(i>=0)avShift(()=>restoreTrashItem(i));}
 avHook('lock','before',()=>{const el=document.getElementById('av-snack');if(el)el.classList.remove('show');clearTimeout(AV_SNACK.t);});
 // v13.12: erro junto ao campo (em vez de um alert()): fica por baixo dele, é anunciado e sai quando voltas a escrever
 function avFieldErr(id,msg){
@@ -1391,7 +1395,7 @@ function avAskOpen(){const ov=document.getElementById('av-ask');return !!(ov&&ov
 function avAskClose(v){
   const ov=document.getElementById('av-ask'),r=AV_ASK.res;AV_ASK.res=null;
   if(ov&&ov.classList.contains('open')){
-    ov.classList.remove('open');ov.innerHTML='';
+    ov.classList.remove('open');avEmpty(ov);
     const back=AV_ASK.ret;AV_ASK.ret=null;if(back&&back.isConnected&&back!==document.body)try{back.focus({preventScroll:true});}catch(e){}
   }
   if(r)r(v==='extra'?v:!!v);

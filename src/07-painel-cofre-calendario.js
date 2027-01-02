@@ -1037,7 +1037,7 @@ function goToSiteEntry(url,pw){
   if(pw)copyText(pw,t('pwCopied'));
   const h=siteHref(url);if(h)window.open(h,'_blank','noopener');
 }
-function toggleFav(id){const e=vault.find(v=>v.id===id);if(e){e.fav=!e.fav;renderCards();renderSidebar();renderDashboard();markUnsaved();}}
+function toggleFav(id){const e=vault.find(v=>v.id===id);if(e){e.fav=!e.fav;avShift(renderCards);renderSidebar();renderDashboard();markUnsaved();}}
 function toggleReviewed(id){
   const e=vault.find(v=>v.id===id);
   if(e){
@@ -1058,12 +1058,12 @@ function reviewedLabel(ts){
   const years=Math.floor(days/365);
   return en?`Reviewed ${years} year${years>1?'s':''} ago`:`Revista há ${years} ano${years>1?'s':''}`;
 }
-function archiveEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('archive',e.name,'📦');e.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('archive',e.name,'📦');e.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 let clipboardTimerInterval=null,clipClearAt=0,clipClearPending=false;
 // Tudo o que sai do cofre é sensível (passwords, cartões, CVV, códigos 2FA, chaves): apaga-se sempre ao fim de 30 s
 function copyText(text,msg){
   navigator.clipboard.writeText(text).then(()=>{
-    toast(msg);
+    toast(msg);avOkCopy();
     startClipboardTimer();
   }).catch(()=>toast(currentLang==='en'?'Could not copy — try again.':'Não foi possível copiar — tenta outra vez.'));
 }

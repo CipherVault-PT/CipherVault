@@ -79,9 +79,9 @@ function deleteNoteById(id){
   renderAll();if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
-function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 function restoreDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('restore',d.title,'♻️');delete d.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
-function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name,'📦');cd.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name,'📦');cd.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 function restoreCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('restore',cd.name,'♻️');delete cd.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveNote(id){const n=notes.find(x=>x.id===id);if(n){logActivity('archive',n.title||'Nota','📦');n.archived=true;if(editingNoteId===id){editingNoteId=null;hideNoteEditor();}renderAll();toast(t('toastArchived'));markUnsaved();}}
 function archiveCurrentNote(){if(editingNoteId)archiveNote(editingNoteId);}
@@ -89,7 +89,7 @@ function restoreNote(id){const n=notes.find(x=>x.id===id);if(n){logActivity('res
 
 // ══ ENTRY MODAL ══
 function openModal(id=null){
-  editingId=id;entryTags=[];entryAttachment=null;entryAttachments=[];entryEmoji='⭐';
+  attReset('entry');editingId=id;entryTags=[];entryAttachment=null;entryAttachments=[];entryEmoji='⭐';
   document.getElementById('modal-title').textContent=id?t('modalEdit'):t('modalNew');
   populateCatSelect();
   if(id){
@@ -159,7 +159,7 @@ function closeModalCore(force){
     return false;
   }
   entrySnap=null;
-  document.getElementById('modal-overlay').classList.remove('open');editingId=null;entryTags=[];entryAttachments=[];entryAttachment=null;entryFields=[];
+  document.getElementById('modal-overlay').classList.remove('open');attReset('entry');editingId=null;entryTags=[];entryAttachments=[];entryAttachment=null;entryFields=[];
 }
 /* v13.11: a palavra-passe do formulário fica escondida (antes era texto à vista); o olho mostra-a.
    Numa entrada que já existe, mostrar a palavra-passe guardada pede a mesma confirmação que o cartão. */
@@ -173,7 +173,7 @@ function entryPwEye(){
   entryPwShow();
 }
 avAllow('entryPwEye');
-function saveEntry(){return avHooked('saveEntry',saveEntryCore,this,arguments);}   // v13.15: extensível por avHook('saveEntry',…)
+function saveEntry(){if(attBusy('entry'))return attThen('entry','modal-save-btn',saveEntry);return avHooked('saveEntry',saveEntryCore,this,arguments);}   // v13.15: extensível por avHook('saveEntry',…)
 function saveEntryCore(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){avFieldErr('f-name',t('nameRequired'));return;}
@@ -198,12 +198,12 @@ function saveEntryCore(){
   const idx=wasEditing?vault.indexOf(existing):-1;
   if(idx>=0)vault[idx]=entry;else vault.push(entry);
   logActivity(wasEditing?'edit':'add', name, entryEmoji||'📝');
-  closeModal(true);renderAll();toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
+  closeModal(true);avShift(renderAll);toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
 }
 function deleteEntry(id){
   const e=vault.find(v=>v.id===id);let rec=null;
   if(e){logActivity('delete',e.name,'🗑️');rec={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(rec);}
-  vault=vault.filter(v=>v.id!==id);renderAll();
+  vault=vault.filter(v=>v.id!==id);avShift(renderAll);
   if(rec)avUndoSnack(currentLang==='en'?'«'+e.name+'» moved to the recycle bin':'«'+e.name+'» movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 
@@ -242,6 +242,19 @@ function normalizeAttachments(o){
   if(o&&o.attachment)return [{id:'old',name:'anexo.jpg',type:'image/jpeg',size:0,data:o.attachment}];
   return [];
 }
+/* Ficheiros ainda a ser lidos ou reduzidos. Guardar espera por eles: antes a conta ficava sem a foto, sem aviso. Cada
+   janela aberta tem o seu número: uma foto lenta já não vai parar à conta que se abriu a seguir. */
+const ATT={entry:{n:0,run:0,t:0},asset:{n:0,run:0,t:0},doc:{n:0,run:0,t:0}};
+function attReset(ctx){const a=ATT[ctx];a.run++;a.n=0;clearTimeout(a.t);}
+function attBusy(ctx){return ATT[ctx].n>0;}
+async function attThen(ctx,btn,save){
+  const run=ATT[ctx].run;
+  await waitBtn(btn,async()=>{const end=Date.now()+60000;while(attBusy(ctx)&&ATT[ctx].run===run&&Date.now()<end)await new Promise(r=>setTimeout(r,60));},{delay:0,label:avEn()?'Getting the files ready…':'A preparar os ficheiros…'});
+  if(ATT[ctx].run!==run)return;
+  if(attBusy(ctx)){ATT[ctx].n=0;toast(avEn()?'A file could not be read. Check the attachments and save again.':'Não foi possível ler um ficheiro. Vê os anexos e guarda outra vez.');renderAttachList(ctx);return;}
+  return save();
+}
+avHook('lock','before',()=>{['entry','asset','doc'].forEach(attReset);});
 function compressImage(file,cb){
   const rd=new FileReader();
   rd.onload=e=>{
@@ -258,6 +271,7 @@ function compressImage(file,cb){
     img.onerror=()=>cb(e.target.result);
     img.src=e.target.result;
   };
+  rd.onerror=()=>cb(null);
   rd.readAsDataURL(file);
 }
 function handleAttachment(ev,ctx){
@@ -265,23 +279,22 @@ function handleAttachment(ev,ctx){
   const en=currentLang==='en';
   const files=Array.from(ev.target.files||[]);
   if(!files.length)return;
-  const MAXF=8*1024*1024;
-  let pend=files.length;
-  files.forEach(file=>{
-    if(file.size>MAXF){
-      toast(en?('Too big (max 8 MB): '+file.name):('Demasiado grande (máx 8 MB): '+file.name));
-      if(--pend===0)renderAttachList(ctx);
-      return;
-    }
+  const MAXF=8*1024*1024,a=ATT[ctx],run=a.run;
+  const ok=files.filter(f=>{if(f.size<=MAXF)return true;toast(en?('Too big (max 8 MB): '+f.name):('Demasiado grande (máx 8 MB): '+f.name));return false;});
+  a.n+=ok.length;
+  clearTimeout(a.t);a.t=setTimeout(()=>{if(a.run===run&&a.n)renderAttachList(ctx);},150);
+  ok.forEach(file=>{
     const done=data=>{
-      const list=attachListOf(ctx);
-      list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+      if(a.run!==run)return;   // a janela fechou: este ficheiro já não tem onde ficar
+      a.n=Math.max(0,a.n-1);
+      if(data)attachListOf(ctx).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),
                  name:file.name,type:file.type||'application/octet-stream',
                  size:Math.round((data.length||0)*0.75),data});
-      if(--pend===0)renderAttachList(ctx);
+      else toast(en?('Could not read '+file.name):('Não foi possível ler '+file.name));
+      renderAttachList(ctx);
     };
     if(file.type&&file.type.startsWith('image/'))compressImage(file,done);
-    else{const rd=new FileReader();rd.onload=e=>done(e.target.result);rd.onerror=()=>{if(--pend===0)renderAttachList(ctx);};rd.readAsDataURL(file);}
+    else{const rd=new FileReader();rd.onload=e=>done(e.target.result);rd.onerror=()=>done(null);rd.readAsDataURL(file);}
   });
   ev.target.value='';
 }
@@ -297,7 +310,8 @@ function renderAttachList(ctx){
   if(!box)return;
   const en=currentLang==='en';
   const list=attachListOf(ctx);
-  if(!list.length){box.innerHTML='';return;}
+  const n=ATT[ctx].n,wait=n?'<div class="att-wait" role="status"><i class="av-spin" aria-hidden="true"></i>'+(en?(n===1?'Getting 1 file ready…':'Getting '+n+' files ready…'):(n===1?'A preparar 1 ficheiro…':'A preparar '+n+' ficheiros…'))+'</div>':'';
+  if(!list.length){box.innerHTML=wait;return;}
   const total=list.reduce((s,a)=>s+(a.size||0),0);
   box.innerHTML=list.map((a,i)=>
     '<div class="att-row">'+
@@ -308,7 +322,7 @@ function renderAttachList(ctx){
       '<button type="button" class="att-btn danger" data-act="removeAttachment" data-args="['+esc(JSON.stringify(ctx))+','+(i)+']">✕</button>'+
     '</div>').join('')+
     '<div class="att-total">'+list.length+' '+(en?'file(s)':'ficheiro(s)')+' · '+fmtSize(total)+
-    (total>3*1024*1024?' <span style="color:var(--accent-ink)">'+(en?'— heavy, the vault file grows':'— pesado, o ficheiro do cofre cresce')+'</span>':'')+'</div>';
+    (total>3*1024*1024?' <span style="color:var(--accent-ink)">'+(en?'— heavy, the vault file grows':'— pesado, o ficheiro do cofre cresce')+'</span>':'')+'</div>'+wait;
 }
 // Só tipos inofensivos abrem no browser; o resto (HTML, SVG…) é descarregado. Um blob abre com a origem da app:
 // um anexo HTML/SVG (ex.: vindo de um ficheiro partilhado) corria código com acesso ao cofre aberto.
@@ -431,7 +445,8 @@ function updateExportCount(){
   const el=document.getElementById('export-count');
   if(el)el.textContent=exportSelection.size;
 }
-async function doSelectiveExport(){
+function doSelectiveExport(){return waitBtn('export-do-btn',doSelectiveExportRun);}
+async function doSelectiveExportRun(){
   const en=currentLang==='en';
   const err=document.getElementById('export-err');
   const pw=document.getElementById('export-pw').value;
@@ -584,7 +599,7 @@ function renderNotesList(){
     const div=document.createElement('div');
     div.className=`note-item${editingNoteId===note.id?' active':''}`;
     div.innerHTML=`<div class="note-item-title">${esc(note.title||'...')}</div><div class="note-item-preview">${esc((note.body||'').slice(0,40))}</div>`;
-    div.onclick=()=>selectNote(note.id);
+    div.dataset.k=note.id;div.onclick=()=>selectNote(note.id);
     el.appendChild(div);
   });
 }
@@ -631,7 +646,7 @@ function deleteCurrentNote(){
   if(n){logActivity('delete',n.title||'...','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);
     setTimeout(()=>avUndoSnack(currentLang==='en'?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec)),0);}
   notes=notes.filter(nn=>nn.id!==editingNoteId);
-  editingNoteId=null;renderNotesList();hideNoteEditor();
+  editingNoteId=null;avShift(renderNotesList);hideNoteEditor();
   toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movida para a reciclagem 🗑️');markUnsaved();
 }
 
@@ -695,13 +710,13 @@ function saveCard(){
   };
   const idx=existing?bankCards.indexOf(existing):-1;
   if(idx>=0)bankCards[idx]=card;else bankCards.push(card);
-  closeCardModal();renderBankCards();
+  closeCardModal();avShift(renderBankCards);
   toast(existing?t('cardUpdated'):t('cardAdded'));markUnsaved();
 }
 function deleteCard(id){
   const cd=bankCards.find(cc=>cc.id===id);let rec=null;
   if(cd){logActivity('delete',cd.bank,'🗑️');rec={type:'card',data:cd,deletedAt:Date.now()};trash.unshift(rec);}
-  bankCards=bankCards.filter(cc=>cc.id!==id);renderBankCards();
+  bankCards=bankCards.filter(cc=>cc.id!==id);avShift(renderBankCards);
   if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 /* renderBankCards: definida em 15g-cartoes-bancarios.js (v13.15 — antes era substituída lá ao arrancar) */
@@ -718,7 +733,8 @@ function openChangePwModal(){
   if(presentationMode){toast(currentLang==='en'?'Not available in demo mode.':'Indisponível no modo demonstração.');return;}
   ['cp-current','cp-new','cp-confirm'].forEach(id=>document.getElementById(id).value='');document.getElementById('cp-error').textContent='';document.getElementById('changepw-overlay').classList.add('open');avFocusSoon('cp-current',100);}
 function closeChangePwModal(){document.getElementById('changepw-overlay').classList.remove('open');}
-async function changeMasterPw(){
+function changeMasterPw(){return waitBtn('cp-save-btn',changeMasterPwRun);}
+async function changeMasterPwRun(){
   const cur=document.getElementById('cp-current').value,np=document.getElementById('cp-new').value,cf=document.getElementById('cp-confirm').value,err=document.getElementById('cp-error');
   if(cur!==masterPwRaw){err.textContent=t('cpErrWrong');return;}{const e=avMasterPwProblem(np);if(e){err.textContent=e;return;}}if(np!==cf){err.textContent=t('cpErrMatch');return;}if(np===cur){err.textContent=t('cpErrSame');return;}
   const k0=masterKey,oldSalt=Array.from(window._salt||[]);

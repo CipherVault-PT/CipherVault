@@ -233,7 +233,7 @@ let currentDocFilter='all';
 function openDocModal(){return avHooked('openDocModal',openDocModalCore,this,arguments);}   // v13.15: extensível por avHook('openDocModal',…)
 
 function openDocModalCore(id=null){
-  editingDocId=id;pendingDocFile=null;
+  attReset('doc');editingDocId=id;pendingDocFile=null;
   const isEdit=!!id;
   document.getElementById('doc-modal-title').textContent=isEdit?
     (currentLang==='en'?'📁 Edit Document':'📁 Editar Documento'):
@@ -260,7 +260,7 @@ function openDocModalCore(id=null){
   document.getElementById('doc-overlay').classList.add('open');
   avFocusSoon('doc-title-input',100);
 }
-function closeDocModal(){document.getElementById('doc-overlay').classList.remove('open');editingDocId=null;pendingDocFile=null;}
+function closeDocModal(){document.getElementById('doc-overlay').classList.remove('open');attReset('doc');editingDocId=null;pendingDocFile=null;}
 
 function handleDocFileSelect(e){
   const file=e.target.files[0];if(!file)return;
@@ -274,11 +274,15 @@ function handleDocFileDrop(e){
   readDocFile(file);
 }
 function readDocFile(file){
-  const reader=new FileReader();
+  attReset('doc');const a=ATT.doc,run=a.run,en=currentLang==='en',reader=new FileReader();a.n=1;
+  a.t=setTimeout(()=>{if(a.run===run&&a.n){showDocFilePreview(file.name,file.size,'');document.getElementById('doc-file-size').textContent=(en?'Getting it ready…':'A preparar…')+' '+formatFileSize(file.size);}},150);
   reader.onload=ev=>{
+    if(a.run!==run)return;   // outro ficheiro, ou a janela fechou
+    a.n=0;clearTimeout(a.t);
     pendingDocFile={name:file.name,size:file.size,type:file.type,data:ev.target.result};
     showDocFilePreview(file.name,file.size,file.type);
   };
+  reader.onerror=()=>{if(a.run!==run)return;clearDocFile();toast(en?('Could not read '+file.name):('Não foi possível ler '+file.name));};
   reader.readAsDataURL(file);
 }
 function showDocFilePreview(name,size,type){
@@ -290,12 +294,13 @@ function showDocFilePreview(name,size,type){
   document.getElementById('doc-file-size').textContent=formatFileSize(size)+(type?` • ${type}`:'');
 }
 function clearDocFile(){
+  attReset('doc');
   pendingDocFile=null;
   document.getElementById('doc-drop-zone').style.display='block';
   document.getElementById('doc-file-preview').style.display='none';
 }
 
-function saveDoc(){return avHooked('saveDoc',saveDocCore,this,arguments);}
+function saveDoc(){if(attBusy('doc'))return attThen('doc','doc-save-btn',saveDoc);return avHooked('saveDoc',saveDocCore,this,arguments);}
 function saveDocCore(){
   const title=document.getElementById('doc-title-input').value.trim();
   if(!title){toast(currentLang==='en'?'Title is required!':'Título obrigatório!');return;}
@@ -317,7 +322,7 @@ function saveDocCore(){
   logActivity(wasEditing?'edit':'add',title,'📁');
   closeDocModal();
   setTimeout(()=>{
-    renderDocs();
+    avShift(renderDocs);
     toast(wasEditing?(currentLang==='en'?'Document updated!':'Documento atualizado!'):(currentLang==='en'?'Document added!':'Documento adicionado!'));
     markUnsaved();
   },50);
@@ -326,7 +331,7 @@ function deleteDoc(id){
   const d=documents.find(doc=>doc.id===id);let rec=null;
   if(d){logActivity('delete',d.title,'🗑️');rec={type:'doc',data:d,deletedAt:Date.now()};trash.unshift(rec);}
   documents=documents.filter(doc=>doc.id!==id);
-  renderDocs();if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
+  avShift(renderDocs);if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 let docPreviewId=null;
 function previewDoc(id){
@@ -608,7 +613,7 @@ function renderDocs(){
     const expStatus=getExpiryStatus(doc.expiry);
     const catInfo=DOC_CATS[doc.cat]||{icon:'📋'};
     const fileIcon=getDocAutoIcon(doc);
-    return `<div class="doc-card">
+    return `<div class="doc-card" data-k="${esc(doc.id)}">
       <div class="doc-card-top">
         <div class="doc-file-icon">${fileIcon}</div>
         <div class="doc-card-info">

@@ -24,6 +24,8 @@
 - **ML Kit** traz envio de estatísticas para a Google. Está cortado no manifesto e o CI falha se voltar.
 
 ## Ecrã e toque
+- **Anexo perdido:** a leitura do ficheiro acaba depois de se tocar em «Guardar», ou já com outra conta aberta. → `ATT`: guardar espera, e cada
+  janela tem o seu número. Vale para tudo o que chega tarde a uma janela (câmara, fotos, Drive): confirmar que ela ainda é a mesma.
 - **Esperas:** usar `waitBtn`, `waitBar` e `waitSkel` (`15j-esperas`), nunca um «A carregar…» solto. Rodinha dentro do botão é CSS: várias
   funções reescrevem o texto dos botões e apagavam-na.
 - **Toque fantasma:** agir em `pointerup` mudava o ecrã e o mesmo toque caía no botão que aparecia por baixo.
@@ -57,3 +59,7 @@
 ## Trabalhar com o dono
 - Conversas muito compridas ficam caras e perdem pormenores. **Uma conversa por tema ou versão**, com estas notas como memória.
 - Prometer só o que foi confirmado no código: já se propôs uma coisa que a app não consegue fazer sozinha («Mudar no site», em `ESTADO.md`).
+- **Animar o fecho com CSS não pode deixar segredos no ecrã:** a janela continua visível enquanto sai. Ao bloquear, a classe `av-cut` corta as saídas na hora
+  (`transition:none`, senão uma saída já começada continuava) e quem esvazia uma janela usa `avEmpty`. Uma janela a sair é só imagem: sem foco, sem
+  ids e sem o que se escreveu (um teste falhava 1 em 6 vezes por escrever no campo da janela que já estava a fechar).
+- **Antes de dizer que algo está feito, ver a fotografia:** a descarga mostrava MB e barra, mas não o número da percentagem.

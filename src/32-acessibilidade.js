@@ -37,6 +37,7 @@ function avDlgClosed(ov){
   const f=document.activeElement;
   if(f&&f!==document.body&&!ov.contains(f))return;               // o foco já foi para outro lado de propósito
   const r=rec.ret;if(r&&r.isConnected&&avDlgVisible(r))try{r.focus({preventScroll:true});}catch(e){}
+  if(ov.contains(document.activeElement))document.activeElement.blur();   // a janela ainda está a sair: um Enter não volta a carregar no botão
 }
 function avDlgTopOpen(){
   for(let i=AV_DLG.stack.length-1;i>=0;i--){const r=AV_DLG.stack[i];if(r.ov.isConnected&&avDlgIsOpen(r.ov))return r.ov;}

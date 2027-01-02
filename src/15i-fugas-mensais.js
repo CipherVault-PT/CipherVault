@@ -9,12 +9,14 @@ function leakRec(){const r=typeof payloadExtras!=='undefined'&&payloadExtras.lea
 function leakMark(e){return avSha256Hex('leak|'+e.id+'|'+e.pw).slice(0,24);}   // igual em todos os dispositivos (avHashKey não é)
 function leakedEntries(){const h=leakRec().hits;return vault.filter(e=>!e.archived&&e.pw&&Object.hasOwn(h,e.id)&&h[e.id]===leakMark(e));}
 // Map: palavra-passe → vezes em fugas (-1: não deu para verificar). Devolve null se o cofre for bloqueado a meio.
-async function leakScan(pws,onStep,giveUp){
+async function leakScan(pws,onStep,giveUp,job){
   const k0=masterKey,count=new Map();let failed=0,row=0,i=0;
   for(const pw of pws){
+    if(job&&job.cancelled)return {count,failed,cancelled:true};
     if(onStep)onStep(++i);
     if(giveUp&&row>=giveUp){failed++;count.set(pw,-1);continue;}   // sem serviço: não insiste com as outras todas
-    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000),off=()=>ctrl.abort();
+    if(job)job.signal.addEventListener('abort',off,{once:true});
     try{
       const hash=await sha1Hex(pw),suffix=hash.slice(5);
       const resp=await fetch('https://api.pwnedpasswords.com/range/'+hash.slice(0,5),{signal:ctrl.signal});
@@ -22,10 +24,10 @@ async function leakScan(pws,onStep,giveUp){
       const line=(await resp.text()).split('\n').find(l=>l.split(':')[0].trim().toUpperCase()===suffix);
       count.set(pw,line?parseInt(line.split(':')[1].trim(),10)||0:0);row=0;
     }catch(e){failed++;row++;count.set(pw,-1);}
-    clearTimeout(timer);
+    clearTimeout(timer);if(job)job.signal.removeEventListener('abort',off);
     if(!masterKey||masterKey!==k0)return null;
   }
-  return {count,failed};
+  return job&&job.cancelled?{count,failed,cancelled:true}:{count,failed};
 }
 // guarda o resultado; devolve quantas contas passaram agora a estar em fugas. Com falhas, a data não avança (volta a tentar)
 function leakSave(list,scan){

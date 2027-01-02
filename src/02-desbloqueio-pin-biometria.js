@@ -433,7 +433,8 @@ async function onPinInput(){
   el.value='';
   const en=currentLang==='en';
   const err=document.getElementById('pin-err');
-  const res=await tryPin(pin);
+  const slow=setTimeout(()=>{err.textContent=en?'Opening…':'A abrir…';},300);
+  const res=await tryPin(pin);clearTimeout(slow);
   if(res.pw){err.textContent='';_pinUpgradeDue=res.len<PIN_LEN;submitOpenVault(res.pw,res.qk);return;}
   if(!res.gone&&typeof avFailRecord==='function')avFailRecord('pin');
   if(res.blocked){
@@ -491,7 +492,8 @@ function weakPin(p){
   return ['123123','112233','121212','159753','147258','258369','696969','102030'].includes(p);
 }
 function closePinSetup(){document.getElementById('pinsetup-overlay').classList.remove('open');}
-async function confirmPinSetup(){
+function confirmPinSetup(){return waitBtn('ps-ok-btn',confirmPinSetupRun);}
+async function confirmPinSetupRun(){
   const en=currentLang==='en';
   const p1=document.getElementById('ps-pin1').value.replace(/\D/g,'');
   const p2=document.getElementById('ps-pin2').value.replace(/\D/g,'');

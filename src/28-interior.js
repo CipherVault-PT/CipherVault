@@ -85,12 +85,13 @@ function avnOpen(id){
     <div class="avn-acts avn-acts2">${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}</div>
     <button type="button" class="avn-a avn-del" data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}">${en?'Delete':'Apagar'}</button>
   </div>`;
+  if(ov.classList.contains('open'))ov.firstElementChild.classList.add('no-in');   // só mudou um dado (favorito): não volta a entrar
   AVN.sheet=id;ov.classList.add('open');
   setTimeout(()=>{const d=ov.querySelector('.avn-sheet');if(d){d.tabIndex=-1;d.focus({preventScroll:true});}},60);
 }
 function avnClose(){
   const ov=document.getElementById('avn-sheet');if(!ov||!ov.classList.contains('open'))return;
-  ov.classList.remove('open');ov.innerHTML='';AVN.sheet=null;clearInterval(AVN.pwT);
+  ov.classList.remove('open');avEmpty(ov);AVN.sheet=null;clearInterval(AVN.pwT);
   // o foco volta à linha ou ao botão que abriu a folha
   const r=AVN.ret;AVN.ret=null;if(r&&r.isConnected&&r!==document.body)try{r.focus({preventScroll:true});}catch(e){}
 }

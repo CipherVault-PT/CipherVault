@@ -166,5 +166,5 @@ test('componentes: percentagem só quando há total, botão do mesmo tamanho e s
     return o;
   });
   expect(r.botao[1]).toBe(r.botao[2]);
-  expect(r).toEqual({ semTotal: [true, '1,0 MB'], comTotal: [false, '25', '1,0 MB de 4,0 MB'], botao: [1, r.botao[1], r.botao[1], 'true'], anim: ['spinCW', '""'], parado: ['none', '"…"'], fim: [null, false] });
+  expect(r).toEqual({ semTotal: [true, '1,0 MB'], comTotal: [false, '25', '25 % · 1,0 MB de 4,0 MB'], botao: [1, r.botao[1], r.botao[1], 'true'], anim: ['spinCW', '""'], parado: ['none', '"…"'], fim: [null, false] });
 });

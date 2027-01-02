@@ -165,14 +165,16 @@ async function avFilesReceive(list){
   if(big.length){aurSay(aurL('⚠️ Ficheiros acima de 50 MB não podem ir para o cofre: ','⚠️ Files over 50 MB can’t go into the vault: ')+big.map(f=>'<b>'+esc(f.name)+'</b>').join(', ')+'.');}
   const ok=files.filter(f=>f.size<=50*1048576);if(!ok.length)return;
   AUR.out(ok.map(f=>'<span class="av-fchip">📎 <b>'+esc(f.name)+'</b> <span class="a-dim">· '+(typeof formatFileSize==='function'?formatFileSize(f.size):Math.round(f.size/1024)+' KB')+'</span></span>').join(''),'me');
-  const typing=AUR.out('<span class="a-dim">'+aurL('A ler…','Reading…')+'</span>','ai');
+  const typing=AUR.out('','ai'),w=waitBar(typing,{text:aurL('A abrir os ficheiros…','Opening the files…'),cancel:true});
   const read=await Promise.all(ok.map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>res({name:f.name,type:f.type||'',size:f.size,data:r.result});r.onerror=()=>res(null);r.readAsDataURL(f);})));
   const fl=read.filter(Boolean);
   let text='';
   // lê cada ficheiro (PDF e fotos, no dispositivo): o texto fica guardado com o documento para a Aurora responder depois
-  if(fl.some(f=>/^image\//.test(f.type))&&typing)typing.innerHTML='<span class="a-dim">'+aurL('A ler… (as fotos demoram uns segundos)','Reading… (photos take a few seconds)')+'</span>';
-  for(const f of fl.slice(0,5)){try{const r=typeof avDocExtractText==='function'?await avDocExtractText(f):{text:''};f.text=r.text||'';f.src=r.src||'';text+=f.text+'\n';}catch(e){f.text=null;}}
-  if(typing&&typing.remove)typing.remove();
+  const todo=fl.slice(0,5);let k=0;
+  w.say(fl.some(f=>/^image\//.test(f.type))?aurL('A ler (as fotos demoram uns segundos)…','Reading (photos take a few seconds)…'):aurL('A ler…','Reading…'));
+  for(const f of todo){if(w.cancelled||!masterKey)break;if(todo.length>1)w.set(k,todo.length,'n');k++;try{const r=typeof avDocExtractText==='function'?await avDocExtractText(f):{text:''};f.text=r.text||'';f.src=r.src||'';text+=f.text+'\n';}catch(e){f.text=null;}}
+  w.end();if(typing&&typing.remove)typing.remove();
+  if(!masterKey)return;
   const nt=aurNorm(fl.map(f=>f.name.replace(/[_\-.]+/g,' ')).join(' ')+' '+text);
   const kind=AVF_KINDS.find(k=>k.rx.test(nt))||null;
   let expiry='';try{const d=text&&avFindExpiry(text);if(d)expiry=d;}catch(e){}
@@ -195,9 +197,9 @@ function avFileAsk(){
   aurSay('📄 '+aurL(n>1?'Recebi <b>'+n+' ficheiros</b>.':'Recebi <b>'+esc(q.files[0].name)+'</b>.',n>1?'I got <b>'+n+' files</b>.':'I got <b>'+esc(q.files[0].name)+'</b>.')+what+exp+heavy+aurL('\nOnde queres guardar?','\nWhere should I store it?')+'<div class="a-dim" style="margin-top:6px">'+aurL('Ou diz-me por palavras: <i>«cria a pasta Casa/Seguros e guarda lá, chama-lhe Apólice Casa»</i>','Or tell me: <i>“create the folder Home/Insurance and put it there, call it Home Policy”</i>')+'</div>',chips);
 }
 async function avFileOcr(){
-  const q=AVF.q;if(!q)return;aurSay(aurL('🔍 A ler a foto… (na 1.ª vez descarrega o leitor)','🔍 Reading the photo… (the first time it downloads the reader)'));
-  try{const t=await avOcrText(q.files[0].data);q.text=(q.text||'')+'\n'+t;const d=avFindExpiry(t);if(d){q.expiry=d;}const nt=aurNorm(t);if(!q.kind)q.kind=AVF_KINDS.find(k=>k.rx.test(nt))||null;}
-  catch(e){aurSay(aurL('Não consegui ler a foto (sem internet na 1.ª vez?).','Couldn’t read the photo (no Internet the first time?).'));}
+  const q=AVF.q;if(!q)return;const bub=AUR.out('','ai'),w=waitBar(bub,{text:aurL('A ler a foto…','Reading the photo…'),cancel:true});
+  try{const t=await avOcrRead(q.files[0].data,w);w.end();if(bub)bub.remove();if(AVF.q!==q)return;q.text=(q.text||'')+'\n'+t;const d=avFindExpiry(t);if(d){q.expiry=d;}const nt=aurNorm(t);if(!q.kind)q.kind=AVF_KINDS.find(k=>k.rx.test(nt))||null;}
+  catch(e){if(AVF.q!==q||w.cancelled){w.end();if(bub)bub.remove();if(AVF.q!==q)return;}else{w.fail(avOcrErr(e),()=>{if(bub)bub.remove();avFileOcr();});return;}}
   avFileAsk();
 }
 function avFileParse(raw){
