@@ -1,12 +1,12 @@
 # Ponto de situação
 
-**Última versão publicada: 13.32** (2 de janeiro de 2027). **Em curso: 13.33** (ramo `claude/correcoes-13-33`), só se publica quando o dono disser.
+**Última versão publicada: 13.33** (2 de janeiro de 2027).
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
 
-## Em curso: 13.33 (por publicar)
+## Novo na 13.33 (falta o dono confirmar no telemóvel)
 - **Um só modo:** saiu «Modo da app». «Bens e datas» (garantias, licenças, veículos, datas) aparece sozinho quando tem alguma coisa (`avBensHas`), e cria-se sempre pelo «+». Não esconder uma área com coisas lá dentro.
 - Exportar para PDF: cancelar é cancelar (usava o `prompt()` do browser).
 - Importar: 2FA, notas e contas sem palavra-passe; «;», tabulações e ANSI; diz o que não vem antes de mandar apagar o ficheiro.
