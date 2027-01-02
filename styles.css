@@ -2479,4 +2479,5 @@ body.av-sel .content.content{padding-bottom:150px}
 /* a barra de deslizar não pode mexer a página: numa aba que cabe no ecrã ela desaparecia e tudo andava uns pontos para a direita.
    Com o dedo não faz falta (não ocupa espaço); com rato o lugar dela fica sempre guardado */
 @media(hover:none),(pointer:coarse){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}}
-@media(hover:hover) and (pointer:fine){html,.modal{scrollbar-gutter:stable}}
+@media(hover:hover) and (pointer:fine){.modal{scrollbar-gutter:stable}}
+@media(hover:hover) and (pointer:fine) and (min-width:769px){html{scrollbar-gutter:stable}}
