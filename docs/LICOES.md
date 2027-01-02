@@ -49,8 +49,8 @@
 ## CI e emulador
 - **O emulador do GitHub morre ou bloqueia em ~1 de cada 4 vezes**, sem culpa da app. `tests/android/run-smoke.mjs` já arranca outro
   (até 5) e corta um teste calado 180 s. Com o emulador vivo, uma verificação falhada («✘») é a sério.
-- **Morre por igual com qualquer versão da app** (jan. 2027: 13.29 contra 13.30, 12 emuladores ao mesmo tempo; sem Vulkan não melhora). Antes de culpar
-  uma versão nova, repetir essa comparação num ramo temporário com `workflow_dispatch`.
+- **É o emulador ou a versão nova?** Comparar as duas versões lado a lado, várias vezes, num ramo temporário com `workflow_dispatch`, e só concluir com a
+  ronda toda acabada (a meio pareciam iguais e não chegava para o dizer). Sem Vulkan não melhora.
 - **Teclas perdidas no emulador** («Escrita-22» ficou «E»): a lista de sugestões fecha à primeira letra e engole as seguintes do `input text`.
   → Escrever letra a letra e confirmar o campo. Repetir a mesma escrita rápida não resolveu.
 - Repetir um job falhado no máximo **uma** vez; à segunda é um erro verdadeiro.
