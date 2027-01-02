@@ -263,10 +263,11 @@ test('tocar no selo pede a impressão digital e entra', async ({ page, context, 
 
 // v11.1 — fluidez: estas garantias impedem que o gasto escondido volte
 test.describe('Fluidez', () => {
-  test('parado no Início: o anel da Aurora fica quieto no «Suave» e flui no «Completo»', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'no telemóvel a Aurora está na barra de baixo: não há anel no Início');
+  test('parado: o anel da Aurora fica quieto no «Suave» e flui no «Completo»', async ({ page }, testInfo) => {
     await openApp(page);
     await createVault(page);
+    // no telemóvel o Início não tem o botão da Aurora: o anel que se vê é o da janela dela
+    if (testInfo.project.name !== 'desktop') { await page.evaluate(() => auroraOpen()); await expect(page.locator('#aurora-panel .aur-ring')).toBeVisible(); }
     const ring = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.classList && a.effect.target.classList.contains('aur-ring')).length);
     await page.waitForTimeout(300);
     expect(await ring()).toBe(0);
