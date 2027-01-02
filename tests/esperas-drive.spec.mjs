@@ -137,8 +137,9 @@ test('procurar ficheiros no Drive: falha com botão para repetir', async ({ page
 });
 
 test('cópias antigas: mostra quantas já foram e dá para parar', async ({ page }) => {
-  const D = await ligado(page); D.lento = 250;
-  D.responde = u => /files\?/.test(u) && { files: Array.from({ length: 8 }, (_, i) => ({ id: 'c' + i, createdTime: '2026-12-01T10:00:00Z', size: '10' })) };
+  const D = await ligado(page); await page.evaluate(() => { DRV.ms = DRV.stall = 60000; });
+  // o Drive a fingir demora à terceira cópia: «2 de 8» fica à vista o tempo de se ler, seja o computador rápido ou lento
+  D.responde = (u, m) => { D.lento = m === 'PATCH' && D.pedidos.filter(p => p.startsWith('PATCH')).length >= 2 ? 5000 : 0; return /files\?/.test(u) && { files: Array.from({ length: 8 }, (_, i) => ({ id: 'c' + i, createdTime: '2026-12-01T10:00:00Z', size: '10' })) }; };
   await page.evaluate(() => { driveHistOfferPurge(); });
   await expect(faixa(page).locator('[role="progressbar"]')).toHaveAttribute('aria-valuetext', '2 de 8');
   await faixa(page).locator('.av-wait-btn').click();
