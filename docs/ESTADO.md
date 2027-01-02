@@ -1,10 +1,14 @@
 # Ponto de situação
 
-**Última versão publicada: 13.28** (2 de janeiro de 2027). 502 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.29** (2 de janeiro de 2027). 505 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.29 (falta o dono confirmar no telemóvel)
+- O menu «⋯» das contas, o painel do «+» e o dos separadores saem como entraram (`avGhost` e fim do `styles.css`). As listas do próprio
+  sistema (`<select>`, p. ex. «Favoritas primeiro») são desenhadas pelo Android: a app não lhes muda o efeito.
 
 ## Novo na 13.28 (falta o dono confirmar no telemóvel)
 - Mais esperas à vista: ler a validade de fotos, ficheiros na Aurora, fugas à mão (com «Cancelar»), anexos «A preparar…», rodinha nos botões curtos.
