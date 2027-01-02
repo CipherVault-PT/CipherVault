@@ -59,7 +59,9 @@ function aurAlertsRender(){
   if(typeof document==='undefined'||!window.AV_LOADED)return;   // (durante o carregamento: ainda não há avisos)
   const launch=document.querySelector('.aur-launch');let box=document.getElementById('aur-alerts');
   if(!launch||typeof masterKey==='undefined'||!masterKey){if(box)box.remove();return;}
-  const list=avAlertsModel();AV_AL_RUN=list;
+  // no Início só o que precisa de ser tratado agora: cópias, fugas e o que já expirou. O resto está nos quadrados «Segurança» e «A seguir»
+  const list=avAlertsModel().filter(a=>a.n<0||/^(bk|leak)/.test(a.k));AV_AL_RUN=list;
+  if(!list.length){if(box)box.remove();return;}
   if(!box){box=document.createElement('div');box.id='aur-alerts';}
   box.className='aur-alerts avw';
   if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);

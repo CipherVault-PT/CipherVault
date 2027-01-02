@@ -238,7 +238,7 @@ setInterval(totpTick,1000);
 // ══ EFEITOS: CASCATA + BRILHO DOS BOTÕES ══
 function applyStagger(){
   // Numera os cartões visíveis para a animação em cascata (teto de 14 p/ não atrasar demais)
-  ['#cards-grid .entry-card','#docs-grid .doc-card','#totp-grid .totp-card','.dash-cards .dcard'].forEach(sel=>{
+  ['#cards-grid .entry-card','#docs-grid .doc-card','#totp-grid .totp-card'].forEach(sel=>{
     const els=document.querySelectorAll(sel);
     for(let i=0;i<els.length&&i<15;i++){const v=String(Math.min(i,14));if(els[i].style.getPropertyValue('--i')!==v)els[i].style.setProperty('--i',v);}
   });
@@ -457,23 +457,6 @@ function renderPwStrength(inputId,barId){
   box.innerHTML=`<div class="pwbar">${segs}</div><div class="pwbar-label ${r.cls}">${r.label}${r.bits?` · ${r.bits} bits`:''}</div><div class="pwbar-tip">${r.tip}</div>`;
 }
 
-// ══ DASHBOARD — CARTÕES EXPANSÍVEIS ══
-function toggleDashCard(key){
-  const card=document.getElementById('dcard-'+key);
-  if(!card)return;
-  const open=card.classList.toggle('open');
-  try{localStorage.setItem('cv_dcard_'+key,open?'1':'0');}catch(e){}
-}
-function applyDashCardStates(){
-  // Todos fechados por omissão (escolha do utilizador)
-  ['alerts','report','favs','cats','oldest','activity'].forEach(key=>{
-    const card=document.getElementById('dcard-'+key);
-    if(!card)return;
-    let open=false;
-    try{open=localStorage.getItem('cv_dcard_'+key)==='1';}catch(e){}
-    card.classList.toggle('open',open);
-  });
-}
 
 // ══ ROTAÇÃO DE CÓPIAS (instantâneos locais encriptados) ══
 const SNAP_KEEP=5;

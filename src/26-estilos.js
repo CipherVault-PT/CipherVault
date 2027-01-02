@@ -266,7 +266,7 @@ avHook('setLang','after',()=>{skDecorate();skArtBuild();skRenderSettings();});
 const SK_MORE=[
   ['cards',['Cartões','Cards'],[['cards','💳','Bancários','Bank'],['store','🎟️','De loja','Store']]],
   ['docs',['Documentos','Documents'],[['docs','📁','Documentos','Documents'],['notes','📝','Notas','Notes'],['info','🆔','Dados pessoais','Personal info']]],
-  ['bens',['Bens e datas','Assets & dates'],[['warranty','🧾','Garantias','Warranties'],['license','🔑','Licenças','Licences'],['vehicle','🚗','Veículos','Vehicles'],['dates','🎂','Datas','Dates']]],
+  ['bens',['Bens e datas','Assets & dates'],[['subs','🔁','Subscrições','Subscriptions'],['warranty','🧾','Garantias','Warranties'],['license','🔑','Licenças','Licences'],['vehicle','🚗','Veículos','Vehicles'],['dates','🎂','Datas','Dates']]],
   ['archive',['Arquivo','Archive'],[['archive','📦','Arquivo','Archive'],['trash','🗑️','Reciclagem','Trash']]]
 ];
 function skMoreGroups(){
@@ -277,7 +277,7 @@ function skMoreOpen(){
   let ov=document.getElementById('sk-more-overlay');
   if(!ov){ov=document.createElement('div');ov.id='sk-more-overlay';ov.className='modal-overlay sk-more';ov.dataset.act='skMoreClose';ov.setAttribute('data-self','');document.body.appendChild(ov);}
   const en=skEn(),cur=typeof avCurTab!=='undefined'?avCurTab:'';
-  const it=([t,ic,pt,e])=>`<button type="button" class="sk-more-it" data-act="skMoreGo" data-arg="switchTab" data-arg2="${t}"${t===cur?' aria-current="page"':''}><span aria-hidden="true">${ic}</span>${en?e:pt}</button>`;
+  const it=([t,ic,pt,e])=>`<button type="button" class="sk-more-it" data-act="skMoreGo" ${t==='subs'?'data-arg="openSubsScreen"':`data-arg="switchTab" data-arg2="${t}"`}${t===cur?' aria-current="page"':''}><span aria-hidden="true">${ic}</span>${en?e:pt}</button>`;
   ov.innerHTML=`<div class="modal sk-more-sheet" role="dialog" aria-modal="true" aria-label="${en?'More':'Mais'}"><div class="sk-more-h">${en?'More':'Mais'}</div>
     ${skMoreGroups().map(([g,l,leaves])=>`<section class="sk-more-sec" aria-label="${en?l[1]:l[0]}"><div class="sk-more-st">${en?l[1]:l[0]}</div><div class="sk-more-grid">${leaves.map(it).join('')}</div></section>`).join('')}
     <button type="button" class="btn btn-ghost sk-more-x" data-act="skMoreClose">${en?'Close':'Fechar'}</button></div>`;

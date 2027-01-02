@@ -17,7 +17,6 @@ function calcSecurityScore(){
   else if(active.some(e=>e.pw&&getPwScore(e.pw)<2)||dups)score=Math.min(score,79);
   return Math.max(0,Math.min(100,score));
 }
-function updateWalletTiles(){/* substituído por renderSubsSection + aba Cartões Loja */}
 
 function runHealthCheck(){
   const active=vault.filter(e=>!e.archived);
@@ -198,87 +197,7 @@ function renderVaultSecureBar(){
 function renderDashboard(){return avHooked('renderDashboard',renderDashboardCore,this,arguments);}   // v13.15: extensível por avHook('renderDashboard',…)
 function renderDashboardCore(){
   renderVaultSecureBar();
-  updateWalletTiles();
-  renderMonthlyReport();
-  const active=vault.filter(e=>!e.archived);const total=active.length,favs=active.filter(e=>e.fav).length;
-  const weak=active.filter(e=>getPwScore(e.pw)<2).length;
-  const pwMap={};active.forEach(e=>{if(e.pw)pwMap[e.pw]=(pwMap[e.pw]||0)+1;});
-  const dups=active.filter(e=>e.pw&&pwMap[e.pw]>1).length;
-  const now=Date.now();const old=active.filter(e=>e.pwUpdated&&(now-e.pwUpdated)>180*86400000).length;
-  const alerts=[];
-  if(total===0)alerts.push({type:'warn',icon:'💡',text:t('alertEmpty'),sub:t('alertEmptySub')});
-  const common=active.filter(e=>isCommonPassword(e.pw));
-  // Os nomes vêm do cofre (e de ficheiros/CSV importados): têm de ser escapados antes de irem para o innerHTML
-  const namesOf=list=>list.map(e=>esc(e.name)).join(', ');
-  if(weak>0){const names=namesOf(active.filter(e=>getPwScore(e.pw)<2));alerts.push({type:'danger',icon:'⚠️',text:`${weak} ${t('alertWeak')}`,sub:names});}
-  if(common.length>0){const names=namesOf(common);alerts.push({type:'danger',icon:'🚨',text:`${common.length} ${t('alertCommon')}`,sub:names});}
-  if(dups>0){const names=namesOf(active.filter(e=>e.pw&&pwMap[e.pw]>1));alerts.push({type:'danger',icon:'🔁',text:`${dups} ${t('alertDups')}`,sub:names});}
-  if(old>0){const names=namesOf(active.filter(e=>e.pwUpdated&&(now-e.pwUpdated)>180*86400000));alerts.push({type:'warn',icon:'⏰',text:`${old} ${t('alertOld')}`,sub:names});}
-  // Entradas duplicadas (mesmo nome + utilizador) — típico de importações repetidas
-  const dupEntries=findDuplicateEntries();
-  if(dupEntries.length>0){
-    const names=namesOf(dupEntries);
-    alerts.push({type:'warn',icon:'👥',text:`${dupEntries.length} ${t('alertDupEntries')}`,sub:names,action:'dedupe'});
-  }
-  if(weak===0&&common.length===0&&dups===0&&old===0&&dupEntries.length===0&&total>0)alerts.push({type:'good',icon:'✅',text:t('alertGood'),sub:t('alertGoodSub')});
-  // Card expiry alerts
-  bankCards.forEach(card=>{
-    if(card.archived)return;
-    // Um cartão «MM/AA» é válido até ao ÚLTIMO dia desse mês (antes contava-se a partir do dia 1)
-    const exp=cardExpiryToDate(card.expiry);
-    if(!exp)return;
-    const daysLeft=calDaysUntil(exp);
-    if(daysLeft<0)alerts.push({type:'danger',icon:'💳',text:`${esc(card.bank)}: ${t('cardExpired')}`,sub:esc(card.expiry)});
-    else if(daysLeft<=60)alerts.push({type:'warn',icon:'💳',text:`${esc(card.bank)}: ${t('cardExpiringSoon')}`,sub:`${esc(card.expiry)} — ${daysLeft} ${t('cardDaysLeft')}`});
-  });
-  // Document expiry alerts
-  documents.forEach(doc=>{
-    if(doc.archived||!doc.expiry)return;
-    const status=getExpiryStatus(doc.expiry);
-    if(!status)return;
-    if(status.cls==='expired')alerts.push({type:'danger',icon:'📁',text:`${esc(doc.title)}: ${currentLang==='en'?'Document expired!':'Documento expirado!'}`,sub:esc(doc.expiry)});
-    else if(status.cls==='soon')alerts.push({type:'warn',icon:'📁',text:`${esc(doc.title)}: ${status.label}`,sub:esc(doc.expiry)});
-  });
-  // Renovações de subscrições
-  (subscriptions||[]).forEach(s=>{
-    try{
-      const d=subNextCharge(s);if(!d)return;
-      const n=calDaysUntil(d);
-      if(n<0||n>14)return;
-      const val=s.amount?' · '+fmtMoney(parseFloat(s.amount)||0):'';
-      alerts.push({type:n<=3?'danger':'warn',icon:'🔄',
-        text:esc(s.name||'')+': '+(currentLang==='en'?'renews':'renova')+' '+calWhenLabel(n),sub:d.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})+val});
-    }catch(e){}
-  });
-  // Grupo Bens: garantias, licenças, veículos e datas
-  (assets||[]).forEach(as=>{
-    try{
-      const ic={warranty:'🧾',license:'🔑',vehicle:'🚗',dates:'🎂'}[as.kind]||'📌';
-      assetDates(as).forEach(ev=>{
-        const n=calDaysUntil(ev.date);
-        if(n>30)return;
-        const nome=esc(as.name||'')+(ev.sub?' ('+esc(ev.sub)+')':'');
-        if(n<0){
-          if(n<-90)return;
-          alerts.push({type:'danger',icon:ic,text:nome+': '+(currentLang==='en'?'expired!':'expirou!'),sub:ev.date.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})});
-        }else alerts.push({type:n<=7?'danger':'warn',icon:ic,text:nome+': '+calWhenLabel(n),sub:ev.date.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})});
-      });
-    }catch(e){}
-  });
-  document.getElementById('dash-alerts').innerHTML=alerts.map(a=>`<div class="dash-alert ${a.type}${a.action?' clickable':''}"${a.action==='dedupe'?' data-act="openDedupeModal"':''}><span class="dash-alert-icon">${a.icon}</span><div class="dash-alert-text">${a.text}${a.sub?`<small>${a.sub}</small>`:''}</div>${a.action==='dedupe'?`<span class="dash-alert-cta">${currentLang==='en'?'Fix →':'Resolver →'}</span>`:''}</div>`).join('');
-  // Badge do cartão de alertas: nº de problemas (ou ✓ se tudo bem)
-  const problems=alerts.filter(a=>a.type==='danger'||a.type==='warn').length;
-  const aBadge=document.getElementById('alerts-badge');
-  if(aBadge){
-    if(problems>0){aBadge.textContent=problems;aBadge.className='dcard-badge warn';}
-    else{aBadge.textContent='✓';aBadge.className='dcard-badge ok';}
-  }
-  // Títulos dos cartões (traduzidos)
-  const dcEn=currentLang==='en';
-  const setT=(id,pt,en)=>{const el=document.getElementById(id);if(el)el.textContent=dcEn?en:pt;};
-  setT('dcard-alerts-title','Alertas & Relatório','Alerts & Report');
-  setT('dcard-report-title','Relatório do Mês','Monthly Report');
-  setT('cal-open-txt','Ver calendário de renovações','View renewals calendar');
+  const setT=(id,pt,en)=>{const el=document.getElementById(id);if(el)el.textContent=currentLang==='en'?en:pt;};
   setT('calendar-title','📅 Calendário','📅 Calendar');
   setT('cal-sub','Renovações, validades e feriados ao longo do mês.','Renewals, expiries and holidays through the month.');
   setT('cal-leg-renew','Renovação','Renewal');
@@ -286,82 +205,12 @@ function renderDashboardCore(){
   setT('cal-leg-card','Validade cartão','Card expiry');
   setT('cal-leg-holiday','Feriado','Holiday');
   setT('cal-ics-txt','Adicionar ao calendário do telemóvel','Add to phone calendar');
-  setT('dcard-favs-title','Favoritos','Favourites');
-  setT('dcard-cats-title','Entradas por categoria','Entries by category');
-  setT('dcard-oldest-title','Palavras-passe mais antigas','Oldest passwords');
-  setT('dcard-activity-title','Atividade recente','Recent activity');
-
   renderGreeting();
-  renderRenewals();
-  renderSubsSection();
-  applyDashCardStates();
+  homeRender();
   refreshBreachButton();
-  // ── FAVORITOS ──
-  renderWifiBar();
-  const favList=active.filter(e=>e.fav).slice(0,8);
-  const favsWrap=document.getElementById('dcard-favs');
-  const favBadge=document.getElementById('favs-badge');
-  if(favBadge)favBadge.textContent=favList.length||'';
-  if(favsWrap){
-    favsWrap.style.display=favList.length?'block':'none';
-    const favsEl=document.getElementById('dash-favs');
-    if(favsEl)favsEl.innerHTML=favList.map(e=>{
-      const ic=avEntryIcon(e)||getServiceIcon(e.name)||'🔐';
-      return `<div class="fav-quick" data-act="openReadMode" data-arg="${esc(e.id)}">
-        <span class="fav-quick-icon">${ic}</span>
-        <div class="fav-quick-name">${esc(e.name)}</div>
-        <span class="fav-quick-arrow">→</span>
-      </div>`;
-    }).join('');
-  }
-
-  // ── CATEGORY CHART ──
-  const chartTitle=document.getElementById('dash-chart-title');
-  if(chartTitle)chartTitle.textContent=currentLang==='en'?'📊 Entries by category':'📊 Entradas por categoria';
-  const chartEl=document.getElementById('dash-cat-chart');
-  if(chartEl&&total>0){
-    const catEntries=allEntryCats().map(ci=>({...ci,count:active.filter(e=>e.cat===ci.key).length}))
-      .filter(ci=>ci.count>0).sort((a,b)=>b.count-a.count);
-    const max=Math.max(...catEntries.map(c=>c.count));
-    chartEl.innerHTML=catEntries.map(c=>`
-      <div class="cat-bar-row">
-        <div class="cat-bar-label">${c.icon} ${esc(c.label)}</div>
-        <div class="cat-bar-track">
-          <div class="cat-bar-fill" style="width:${Math.round((c.count/max)*100)}%;background:${c.color}"></div>
-        </div>
-        <div class="cat-bar-count">${c.count}</div>
-      </div>`).join('');
-    // (as barras crescem por CSS, só com «transform»: a animar a largura, o browser recalculava a página 60×/s durante 0,8 s a cada desenho do Início)
-  } else if(chartEl){
-    chartEl.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No entries yet.':'Sem entradas ainda.'}</div>`;
-  }
-
-  // ── OLDEST PASSWORDS ──
-  const withDates=active.filter(e=>e.pwUpdated).sort((a,b)=>a.pwUpdated-b.pwUpdated).slice(0,5);
-  const oldestTitle=document.getElementById('dash-oldest-title');
-  if(oldestTitle)oldestTitle.textContent=currentLang==='en'?'⏳ Oldest passwords':'⏳ Palavras-passe mais antigas';
-  const oldestList=document.getElementById('dash-oldest-list');
-  if(oldestList){
-    if(!withDates.length){
-      oldestList.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No data yet.':'Sem dados ainda.'}</div>`;
-    } else {
-      const enO=currentLang==='en';
-      oldestList.innerHTML=withDates.map(e=>{
-        const days=Math.floor((Date.now()-e.pwUpdated)/86400000);
-        const dc=days>180?'color:var(--red)':days>90?'color:var(--accent-ink)':'color:var(--green)';
-        const nudge=days>180?`<span class="oldest-nudge">${enO?'consider changing':'considera trocar'}</span>`:'';
-        return `<div class="oldest-item clickable" data-act="goToEntry" data-arg="${esc(e.id)}" title="${enO?'Open entry':'Abrir entrada'}">
-          <div class="oldest-days" style="${dc}">${days}</div>
-          <div style="flex:1;min-width:0"><div class="oldest-name">${esc(e.name)}</div><div class="oldest-label">${enO?'days without update':'dias sem atualizar'}${nudge}</div></div>
-          <span class="oldest-arrow">→</span>
-        </div>`;
-      }).join('');
-    }
-  }
-
-  // ── ACTIVITY LOG ──
-  const actTitle=document.getElementById('dash-activity-title');
-  if(actTitle)actTitle.textContent=currentLang==='en'?'📋 Recent activity':'📋 Atividade recente';
+}
+// o registo do que se fez vive em Definições → Dados
+function renderActivity(){
   const actList=document.getElementById('dash-activity-list');
   if(actList){
     if(!activityLog.length){
@@ -383,6 +232,7 @@ function renderDashboardCore(){
     }
   }
 }
+avHook('openSettings','after',renderActivity);
 
 // ══ SIDEBAR ══
 function getCatLabel(key){const cu=customCats.find(x=>x.key===key);if(cu)return cu.name;const m={all:'catAll',email:'catEmail',banco:'catBanco',jogo:'catJogo',social:'catSocial',trabalho:'catTrabalho',outro:'catOutro'};return t(m[key])||key;}
@@ -684,20 +534,20 @@ function calCollectEvents(){
   const events=[];
   (subscriptions||[]).forEach(s=>{
     const d=subNextCharge(s);
-    if(d)events.push({date:d,type:'renew',label:s.name||'Subscrição',color:'var(--accent)',amount:s.amount,cycle:s.cycle});
+    if(d)events.push({date:d,type:'renew',go:['sub',s.id],label:s.name||'Subscrição',color:'var(--accent)',amount:s.amount,cycle:s.cycle});
   });
   // o que está arquivado já foi tratado: não avisa em lado nenhum (calendário, Aurora, avisos do telemóvel)
   (documents||[]).forEach(dc=>{
-    if(!dc.archived&&dc.expiry){const d=avDay(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
+    if(!dc.archived&&dc.expiry){const d=avDay(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',go:['doc',dc.id],label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
   });
   (bankCards||[]).forEach(bc=>{
-    const d=bc.archived?null:cardExpiryToDate(bc.expiry);if(d){events.push({date:d,type:'card',label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
+    const d=bc.archived?null:cardExpiryToDate(bc.expiry);if(d){events.push({date:d,type:'card',go:['card',bc.id],label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
   });
   (assets||[]).forEach(as=>{
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
     const kindColor={warranty:'#6fae7a',license:'#c98fd0',vehicle:'#5aa9c9',dates:'#e0a052'}[as.kind];
     assetDates(as).forEach(d=>{
-      events.push({date:d.date,type:kindType,label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
+      events.push({date:d.date,type:kindType,go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
     });
   });
   return events;
@@ -890,6 +740,8 @@ function checkNotifs(){
   });
   lsSet('av_notif_seen',JSON.stringify(seen));
 }
+function calGo(k,id){closeCalendar();({doc:docGo,card:cardGo,sub:openSubsScreen,asset:switchTab})[k]?.(id);}
+avAllow('calGo');
 function renderUpcoming(){
   const box=document.getElementById('cal-upcoming');if(!box)return;
   const en=currentLang==='en';
@@ -904,7 +756,7 @@ function renderUpcoming(){
     const d=new Date(e.date);const n=calDaysUntil(d);
     let extra='';
     if(e.type==='renew'&&e.amount)extra='<span class="cal-detail-amount">'+fmtMoney(parseFloat(e.amount)||0)+'</span>';
-    return '<div class="cal-up-item">'+
+    return '<div class="cal-up-item"'+(e.go?' role="button" tabindex="0" data-act="calGo" data-enter="calGo" data-args="'+esc(JSON.stringify(e.go))+'"':'')+'>'+
       '<span class="cal-up-date"><span class="cal-up-day">'+d.getDate()+'</span><span class="cal-up-mon">'+months[d.getMonth()]+'</span></span>'+
       '<span class="cal-detail-ic">'+(CAL_ICON[e.type]||'•')+'</span>'+
       '<span class="cal-detail-main"><span class="cal-detail-label">'+esc(e.label)+'</span><span class="cal-detail-type">'+calTypeLabel(e.type)+' · '+calWhenLabel(n)+'</span></span>'+
@@ -912,52 +764,6 @@ function renderUpcoming(){
     '</div>';
   }).join('');
   box.innerHTML=inner;
-}
-function renderMonthlyReport(){
-  const el=document.getElementById('dash-report');
-  if(!el)return;
-  const en=currentLang==='en';
-  const now=Date.now();
-  const monthAgo=now-30*86400000;
-  const active=vault.filter(e=>!e.archived);
-  // Contagens do último mês a partir do registo de atividade
-  const recent=(activityLog||[]).filter(a=>a.ts>=monthAgo);
-  const added=recent.filter(a=>a.action==='add').length;
-  const edited=recent.filter(a=>a.action==='edit').length;
-  // Contas criadas no último mês
-  const newAccounts=active.filter(e=>e.createdAt&&e.createdAt>=monthAgo).length;
-  // Passwords alteradas no último mês
-  const pwChanged=active.filter(e=>e.pwUpdated&&e.pwUpdated>=monthAgo).length;
-  // Revistas no último mês
-  const reviewed=active.filter(e=>e.reviewedAt&&e.reviewedAt>=monthAgo).length;
-  // Pontuação de segurança atual
-  const score=calcSecurityScore();
-  const monthName=new Date().toLocaleDateString(en?'en-US':'pt-PT',{month:'long'});
-  const stats=[
-    {icon:'➕',n:newAccounts,label:en?'new accounts':'contas novas'},
-    {icon:'✏️',n:edited,label:en?'entries edited':'entradas editadas'},
-    {icon:'🔑',n:pwChanged,label:en?'passwords changed':'palavras-passe alteradas'},
-    {icon:'✅',n:reviewed,label:en?'accounts reviewed':'contas revistas'},
-  ];
-  let msg='';
-  if(newAccounts+edited+pwChanged+reviewed===0){
-    msg=en?'Quiet month — no changes yet. 😌':'Mês tranquilo — ainda sem alterações. 😌';
-  }else if(score>=80){
-    msg=en?'Great work keeping things secure! 🎉':'Bom trabalho a manter tudo seguro! 🎉';
-  }else if(pwChanged>0||reviewed>0){
-    msg=en?'Nice progress this month. Keep it up! 💪':'Bom progresso este mês. Continua! 💪';
-  }else{
-    msg=en?'Tip: review a weak password to boost your score. 🔒':'Dica: revê uma palavra-passe fraca para subir a pontuação. 🔒';
-  }
-  el.innerHTML=`
-    <div class="report-head">
-      <span class="report-month">${monthName.charAt(0).toUpperCase()+monthName.slice(1)}</span>
-      <span class="report-score">${en?'Security':'Segurança'}: <b>${score}%</b></span>
-    </div>
-    <div class="report-stats">
-      ${stats.map(s=>`<div class="report-stat"><span class="report-stat-icon">${s.icon}</span><span class="report-stat-n">${s.n}</span><span class="report-stat-label">${s.label}</span></div>`).join('')}
-    </div>
-    <div class="report-msg">${msg}</div>`;
 }
 function logActivity(action, name, icon='📝'){
   activityLog.unshift({action, name, icon, ts:Date.now()});

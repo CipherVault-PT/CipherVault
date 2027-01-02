@@ -247,7 +247,7 @@ function applyLangStatic(){
     ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
     ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
     ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
-    ['dash-renewals-title','📅 Renovações','📅 Renewals',0],
+    ['s-act-title','📋 Atividade recente','📋 Recent activity',0],
     ['doc-expiry-lbl','Validade','Expiry',0],
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],

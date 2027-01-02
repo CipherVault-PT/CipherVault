@@ -243,7 +243,6 @@ function applySettingsLang(){
   if(del2)del2.innerHTML=(en2?'Expiry':'Validade')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en2?'optional':'opcional')+')</span>';
   populateDocCatSelect();
   // ── Dashboard / gerador / demo ──
-  setTxt('dash-alerts-title',en2?'Alerts & Report':'Alertas & Relatório');
   setTxt('pwgen-len-lbl',en2?'Length:':'Comprimento:');
   setTxt('pres-exit-btn',en2?'✕ Exit':'✕ Sair');
   const dfl=document.getElementById('doc-folder-lbl');if(dfl)dfl.textContent=en2?'Folder':'Pasta';

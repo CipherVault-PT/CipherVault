@@ -2119,7 +2119,6 @@ function applySettingsLang(){
   if(del2)del2.innerHTML=(en2?'Expiry':'Validade')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en2?'optional':'opcional')+')</span>';
   populateDocCatSelect();
   // ── Dashboard / gerador / demo ──
-  setTxt('dash-alerts-title',en2?'Alerts & Report':'Alertas & Relatório');
   setTxt('pwgen-len-lbl',en2?'Length:':'Comprimento:');
   setTxt('pres-exit-btn',en2?'✕ Exit':'✕ Sair');
   const dfl=document.getElementById('doc-folder-lbl');if(dfl)dfl.textContent=en2?'Folder':'Pasta';
@@ -2435,7 +2434,7 @@ function applyLangStatic(){
     ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
     ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
     ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
-    ['dash-renewals-title','📅 Renovações','📅 Renewals',0],
+    ['s-act-title','📋 Atividade recente','📋 Recent activity',0],
     ['doc-expiry-lbl','Validade','Expiry',0],
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
@@ -2583,7 +2582,6 @@ function calcSecurityScore(){
   else if(active.some(e=>e.pw&&getPwScore(e.pw)<2)||dups)score=Math.min(score,79);
   return Math.max(0,Math.min(100,score));
 }
-function updateWalletTiles(){/* substituído por renderSubsSection + aba Cartões Loja */}
 
 function runHealthCheck(){
   const active=vault.filter(e=>!e.archived);
@@ -2764,87 +2762,7 @@ function renderVaultSecureBar(){
 function renderDashboard(){return avHooked('renderDashboard',renderDashboardCore,this,arguments);}   // v13.15: extensível por avHook('renderDashboard',…)
 function renderDashboardCore(){
   renderVaultSecureBar();
-  updateWalletTiles();
-  renderMonthlyReport();
-  const active=vault.filter(e=>!e.archived);const total=active.length,favs=active.filter(e=>e.fav).length;
-  const weak=active.filter(e=>getPwScore(e.pw)<2).length;
-  const pwMap={};active.forEach(e=>{if(e.pw)pwMap[e.pw]=(pwMap[e.pw]||0)+1;});
-  const dups=active.filter(e=>e.pw&&pwMap[e.pw]>1).length;
-  const now=Date.now();const old=active.filter(e=>e.pwUpdated&&(now-e.pwUpdated)>180*86400000).length;
-  const alerts=[];
-  if(total===0)alerts.push({type:'warn',icon:'💡',text:t('alertEmpty'),sub:t('alertEmptySub')});
-  const common=active.filter(e=>isCommonPassword(e.pw));
-  // Os nomes vêm do cofre (e de ficheiros/CSV importados): têm de ser escapados antes de irem para o innerHTML
-  const namesOf=list=>list.map(e=>esc(e.name)).join(', ');
-  if(weak>0){const names=namesOf(active.filter(e=>getPwScore(e.pw)<2));alerts.push({type:'danger',icon:'⚠️',text:`${weak} ${t('alertWeak')}`,sub:names});}
-  if(common.length>0){const names=namesOf(common);alerts.push({type:'danger',icon:'🚨',text:`${common.length} ${t('alertCommon')}`,sub:names});}
-  if(dups>0){const names=namesOf(active.filter(e=>e.pw&&pwMap[e.pw]>1));alerts.push({type:'danger',icon:'🔁',text:`${dups} ${t('alertDups')}`,sub:names});}
-  if(old>0){const names=namesOf(active.filter(e=>e.pwUpdated&&(now-e.pwUpdated)>180*86400000));alerts.push({type:'warn',icon:'⏰',text:`${old} ${t('alertOld')}`,sub:names});}
-  // Entradas duplicadas (mesmo nome + utilizador) — típico de importações repetidas
-  const dupEntries=findDuplicateEntries();
-  if(dupEntries.length>0){
-    const names=namesOf(dupEntries);
-    alerts.push({type:'warn',icon:'👥',text:`${dupEntries.length} ${t('alertDupEntries')}`,sub:names,action:'dedupe'});
-  }
-  if(weak===0&&common.length===0&&dups===0&&old===0&&dupEntries.length===0&&total>0)alerts.push({type:'good',icon:'✅',text:t('alertGood'),sub:t('alertGoodSub')});
-  // Card expiry alerts
-  bankCards.forEach(card=>{
-    if(card.archived)return;
-    // Um cartão «MM/AA» é válido até ao ÚLTIMO dia desse mês (antes contava-se a partir do dia 1)
-    const exp=cardExpiryToDate(card.expiry);
-    if(!exp)return;
-    const daysLeft=calDaysUntil(exp);
-    if(daysLeft<0)alerts.push({type:'danger',icon:'💳',text:`${esc(card.bank)}: ${t('cardExpired')}`,sub:esc(card.expiry)});
-    else if(daysLeft<=60)alerts.push({type:'warn',icon:'💳',text:`${esc(card.bank)}: ${t('cardExpiringSoon')}`,sub:`${esc(card.expiry)} — ${daysLeft} ${t('cardDaysLeft')}`});
-  });
-  // Document expiry alerts
-  documents.forEach(doc=>{
-    if(doc.archived||!doc.expiry)return;
-    const status=getExpiryStatus(doc.expiry);
-    if(!status)return;
-    if(status.cls==='expired')alerts.push({type:'danger',icon:'📁',text:`${esc(doc.title)}: ${currentLang==='en'?'Document expired!':'Documento expirado!'}`,sub:esc(doc.expiry)});
-    else if(status.cls==='soon')alerts.push({type:'warn',icon:'📁',text:`${esc(doc.title)}: ${status.label}`,sub:esc(doc.expiry)});
-  });
-  // Renovações de subscrições
-  (subscriptions||[]).forEach(s=>{
-    try{
-      const d=subNextCharge(s);if(!d)return;
-      const n=calDaysUntil(d);
-      if(n<0||n>14)return;
-      const val=s.amount?' · '+fmtMoney(parseFloat(s.amount)||0):'';
-      alerts.push({type:n<=3?'danger':'warn',icon:'🔄',
-        text:esc(s.name||'')+': '+(currentLang==='en'?'renews':'renova')+' '+calWhenLabel(n),sub:d.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})+val});
-    }catch(e){}
-  });
-  // Grupo Bens: garantias, licenças, veículos e datas
-  (assets||[]).forEach(as=>{
-    try{
-      const ic={warranty:'🧾',license:'🔑',vehicle:'🚗',dates:'🎂'}[as.kind]||'📌';
-      assetDates(as).forEach(ev=>{
-        const n=calDaysUntil(ev.date);
-        if(n>30)return;
-        const nome=esc(as.name||'')+(ev.sub?' ('+esc(ev.sub)+')':'');
-        if(n<0){
-          if(n<-90)return;
-          alerts.push({type:'danger',icon:ic,text:nome+': '+(currentLang==='en'?'expired!':'expirou!'),sub:ev.date.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})});
-        }else alerts.push({type:n<=7?'danger':'warn',icon:ic,text:nome+': '+calWhenLabel(n),sub:ev.date.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})});
-      });
-    }catch(e){}
-  });
-  document.getElementById('dash-alerts').innerHTML=alerts.map(a=>`<div class="dash-alert ${a.type}${a.action?' clickable':''}"${a.action==='dedupe'?' data-act="openDedupeModal"':''}><span class="dash-alert-icon">${a.icon}</span><div class="dash-alert-text">${a.text}${a.sub?`<small>${a.sub}</small>`:''}</div>${a.action==='dedupe'?`<span class="dash-alert-cta">${currentLang==='en'?'Fix →':'Resolver →'}</span>`:''}</div>`).join('');
-  // Badge do cartão de alertas: nº de problemas (ou ✓ se tudo bem)
-  const problems=alerts.filter(a=>a.type==='danger'||a.type==='warn').length;
-  const aBadge=document.getElementById('alerts-badge');
-  if(aBadge){
-    if(problems>0){aBadge.textContent=problems;aBadge.className='dcard-badge warn';}
-    else{aBadge.textContent='✓';aBadge.className='dcard-badge ok';}
-  }
-  // Títulos dos cartões (traduzidos)
-  const dcEn=currentLang==='en';
-  const setT=(id,pt,en)=>{const el=document.getElementById(id);if(el)el.textContent=dcEn?en:pt;};
-  setT('dcard-alerts-title','Alertas & Relatório','Alerts & Report');
-  setT('dcard-report-title','Relatório do Mês','Monthly Report');
-  setT('cal-open-txt','Ver calendário de renovações','View renewals calendar');
+  const setT=(id,pt,en)=>{const el=document.getElementById(id);if(el)el.textContent=currentLang==='en'?en:pt;};
   setT('calendar-title','📅 Calendário','📅 Calendar');
   setT('cal-sub','Renovações, validades e feriados ao longo do mês.','Renewals, expiries and holidays through the month.');
   setT('cal-leg-renew','Renovação','Renewal');
@@ -2852,82 +2770,12 @@ function renderDashboardCore(){
   setT('cal-leg-card','Validade cartão','Card expiry');
   setT('cal-leg-holiday','Feriado','Holiday');
   setT('cal-ics-txt','Adicionar ao calendário do telemóvel','Add to phone calendar');
-  setT('dcard-favs-title','Favoritos','Favourites');
-  setT('dcard-cats-title','Entradas por categoria','Entries by category');
-  setT('dcard-oldest-title','Palavras-passe mais antigas','Oldest passwords');
-  setT('dcard-activity-title','Atividade recente','Recent activity');
-
   renderGreeting();
-  renderRenewals();
-  renderSubsSection();
-  applyDashCardStates();
+  homeRender();
   refreshBreachButton();
-  // ── FAVORITOS ──
-  renderWifiBar();
-  const favList=active.filter(e=>e.fav).slice(0,8);
-  const favsWrap=document.getElementById('dcard-favs');
-  const favBadge=document.getElementById('favs-badge');
-  if(favBadge)favBadge.textContent=favList.length||'';
-  if(favsWrap){
-    favsWrap.style.display=favList.length?'block':'none';
-    const favsEl=document.getElementById('dash-favs');
-    if(favsEl)favsEl.innerHTML=favList.map(e=>{
-      const ic=avEntryIcon(e)||getServiceIcon(e.name)||'🔐';
-      return `<div class="fav-quick" data-act="openReadMode" data-arg="${esc(e.id)}">
-        <span class="fav-quick-icon">${ic}</span>
-        <div class="fav-quick-name">${esc(e.name)}</div>
-        <span class="fav-quick-arrow">→</span>
-      </div>`;
-    }).join('');
-  }
-
-  // ── CATEGORY CHART ──
-  const chartTitle=document.getElementById('dash-chart-title');
-  if(chartTitle)chartTitle.textContent=currentLang==='en'?'📊 Entries by category':'📊 Entradas por categoria';
-  const chartEl=document.getElementById('dash-cat-chart');
-  if(chartEl&&total>0){
-    const catEntries=allEntryCats().map(ci=>({...ci,count:active.filter(e=>e.cat===ci.key).length}))
-      .filter(ci=>ci.count>0).sort((a,b)=>b.count-a.count);
-    const max=Math.max(...catEntries.map(c=>c.count));
-    chartEl.innerHTML=catEntries.map(c=>`
-      <div class="cat-bar-row">
-        <div class="cat-bar-label">${c.icon} ${esc(c.label)}</div>
-        <div class="cat-bar-track">
-          <div class="cat-bar-fill" style="width:${Math.round((c.count/max)*100)}%;background:${c.color}"></div>
-        </div>
-        <div class="cat-bar-count">${c.count}</div>
-      </div>`).join('');
-    // (as barras crescem por CSS, só com «transform»: a animar a largura, o browser recalculava a página 60×/s durante 0,8 s a cada desenho do Início)
-  } else if(chartEl){
-    chartEl.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No entries yet.':'Sem entradas ainda.'}</div>`;
-  }
-
-  // ── OLDEST PASSWORDS ──
-  const withDates=active.filter(e=>e.pwUpdated).sort((a,b)=>a.pwUpdated-b.pwUpdated).slice(0,5);
-  const oldestTitle=document.getElementById('dash-oldest-title');
-  if(oldestTitle)oldestTitle.textContent=currentLang==='en'?'⏳ Oldest passwords':'⏳ Palavras-passe mais antigas';
-  const oldestList=document.getElementById('dash-oldest-list');
-  if(oldestList){
-    if(!withDates.length){
-      oldestList.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);padding:10px 0">${currentLang==='en'?'No data yet.':'Sem dados ainda.'}</div>`;
-    } else {
-      const enO=currentLang==='en';
-      oldestList.innerHTML=withDates.map(e=>{
-        const days=Math.floor((Date.now()-e.pwUpdated)/86400000);
-        const dc=days>180?'color:var(--red)':days>90?'color:var(--accent-ink)':'color:var(--green)';
-        const nudge=days>180?`<span class="oldest-nudge">${enO?'consider changing':'considera trocar'}</span>`:'';
-        return `<div class="oldest-item clickable" data-act="goToEntry" data-arg="${esc(e.id)}" title="${enO?'Open entry':'Abrir entrada'}">
-          <div class="oldest-days" style="${dc}">${days}</div>
-          <div style="flex:1;min-width:0"><div class="oldest-name">${esc(e.name)}</div><div class="oldest-label">${enO?'days without update':'dias sem atualizar'}${nudge}</div></div>
-          <span class="oldest-arrow">→</span>
-        </div>`;
-      }).join('');
-    }
-  }
-
-  // ── ACTIVITY LOG ──
-  const actTitle=document.getElementById('dash-activity-title');
-  if(actTitle)actTitle.textContent=currentLang==='en'?'📋 Recent activity':'📋 Atividade recente';
+}
+// o registo do que se fez vive em Definições → Dados
+function renderActivity(){
   const actList=document.getElementById('dash-activity-list');
   if(actList){
     if(!activityLog.length){
@@ -2949,6 +2797,7 @@ function renderDashboardCore(){
     }
   }
 }
+avHook('openSettings','after',renderActivity);
 
 // ══ SIDEBAR ══
 function getCatLabel(key){const cu=customCats.find(x=>x.key===key);if(cu)return cu.name;const m={all:'catAll',email:'catEmail',banco:'catBanco',jogo:'catJogo',social:'catSocial',trabalho:'catTrabalho',outro:'catOutro'};return t(m[key])||key;}
@@ -3250,20 +3099,20 @@ function calCollectEvents(){
   const events=[];
   (subscriptions||[]).forEach(s=>{
     const d=subNextCharge(s);
-    if(d)events.push({date:d,type:'renew',label:s.name||'Subscrição',color:'var(--accent)',amount:s.amount,cycle:s.cycle});
+    if(d)events.push({date:d,type:'renew',go:['sub',s.id],label:s.name||'Subscrição',color:'var(--accent)',amount:s.amount,cycle:s.cycle});
   });
   // o que está arquivado já foi tratado: não avisa em lado nenhum (calendário, Aurora, avisos do telemóvel)
   (documents||[]).forEach(dc=>{
-    if(!dc.archived&&dc.expiry){const d=avDay(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
+    if(!dc.archived&&dc.expiry){const d=avDay(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',go:['doc',dc.id],label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
   });
   (bankCards||[]).forEach(bc=>{
-    const d=bc.archived?null:cardExpiryToDate(bc.expiry);if(d){events.push({date:d,type:'card',label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
+    const d=bc.archived?null:cardExpiryToDate(bc.expiry);if(d){events.push({date:d,type:'card',go:['card',bc.id],label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
   });
   (assets||[]).forEach(as=>{
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
     const kindColor={warranty:'#6fae7a',license:'#c98fd0',vehicle:'#5aa9c9',dates:'#e0a052'}[as.kind];
     assetDates(as).forEach(d=>{
-      events.push({date:d.date,type:kindType,label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
+      events.push({date:d.date,type:kindType,go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
     });
   });
   return events;
@@ -3456,6 +3305,8 @@ function checkNotifs(){
   });
   lsSet('av_notif_seen',JSON.stringify(seen));
 }
+function calGo(k,id){closeCalendar();({doc:docGo,card:cardGo,sub:openSubsScreen,asset:switchTab})[k]?.(id);}
+avAllow('calGo');
 function renderUpcoming(){
   const box=document.getElementById('cal-upcoming');if(!box)return;
   const en=currentLang==='en';
@@ -3470,7 +3321,7 @@ function renderUpcoming(){
     const d=new Date(e.date);const n=calDaysUntil(d);
     let extra='';
     if(e.type==='renew'&&e.amount)extra='<span class="cal-detail-amount">'+fmtMoney(parseFloat(e.amount)||0)+'</span>';
-    return '<div class="cal-up-item">'+
+    return '<div class="cal-up-item"'+(e.go?' role="button" tabindex="0" data-act="calGo" data-enter="calGo" data-args="'+esc(JSON.stringify(e.go))+'"':'')+'>'+
       '<span class="cal-up-date"><span class="cal-up-day">'+d.getDate()+'</span><span class="cal-up-mon">'+months[d.getMonth()]+'</span></span>'+
       '<span class="cal-detail-ic">'+(CAL_ICON[e.type]||'•')+'</span>'+
       '<span class="cal-detail-main"><span class="cal-detail-label">'+esc(e.label)+'</span><span class="cal-detail-type">'+calTypeLabel(e.type)+' · '+calWhenLabel(n)+'</span></span>'+
@@ -3478,52 +3329,6 @@ function renderUpcoming(){
     '</div>';
   }).join('');
   box.innerHTML=inner;
-}
-function renderMonthlyReport(){
-  const el=document.getElementById('dash-report');
-  if(!el)return;
-  const en=currentLang==='en';
-  const now=Date.now();
-  const monthAgo=now-30*86400000;
-  const active=vault.filter(e=>!e.archived);
-  // Contagens do último mês a partir do registo de atividade
-  const recent=(activityLog||[]).filter(a=>a.ts>=monthAgo);
-  const added=recent.filter(a=>a.action==='add').length;
-  const edited=recent.filter(a=>a.action==='edit').length;
-  // Contas criadas no último mês
-  const newAccounts=active.filter(e=>e.createdAt&&e.createdAt>=monthAgo).length;
-  // Passwords alteradas no último mês
-  const pwChanged=active.filter(e=>e.pwUpdated&&e.pwUpdated>=monthAgo).length;
-  // Revistas no último mês
-  const reviewed=active.filter(e=>e.reviewedAt&&e.reviewedAt>=monthAgo).length;
-  // Pontuação de segurança atual
-  const score=calcSecurityScore();
-  const monthName=new Date().toLocaleDateString(en?'en-US':'pt-PT',{month:'long'});
-  const stats=[
-    {icon:'➕',n:newAccounts,label:en?'new accounts':'contas novas'},
-    {icon:'✏️',n:edited,label:en?'entries edited':'entradas editadas'},
-    {icon:'🔑',n:pwChanged,label:en?'passwords changed':'palavras-passe alteradas'},
-    {icon:'✅',n:reviewed,label:en?'accounts reviewed':'contas revistas'},
-  ];
-  let msg='';
-  if(newAccounts+edited+pwChanged+reviewed===0){
-    msg=en?'Quiet month — no changes yet. 😌':'Mês tranquilo — ainda sem alterações. 😌';
-  }else if(score>=80){
-    msg=en?'Great work keeping things secure! 🎉':'Bom trabalho a manter tudo seguro! 🎉';
-  }else if(pwChanged>0||reviewed>0){
-    msg=en?'Nice progress this month. Keep it up! 💪':'Bom progresso este mês. Continua! 💪';
-  }else{
-    msg=en?'Tip: review a weak password to boost your score. 🔒':'Dica: revê uma palavra-passe fraca para subir a pontuação. 🔒';
-  }
-  el.innerHTML=`
-    <div class="report-head">
-      <span class="report-month">${monthName.charAt(0).toUpperCase()+monthName.slice(1)}</span>
-      <span class="report-score">${en?'Security':'Segurança'}: <b>${score}%</b></span>
-    </div>
-    <div class="report-stats">
-      ${stats.map(s=>`<div class="report-stat"><span class="report-stat-icon">${s.icon}</span><span class="report-stat-n">${s.n}</span><span class="report-stat-label">${s.label}</span></div>`).join('')}
-    </div>
-    <div class="report-msg">${msg}</div>`;
 }
 function logActivity(action, name, icon='📝'){
   activityLog.unshift({action, name, icon, ts:Date.now()});
@@ -6190,83 +5995,6 @@ function cardExpiryToDate(mmYY){
   // Cartões expiram no último dia do mês indicado
   return new Date(2000+yy,mm,0);
 }
-let renewalWindow=90;
-function setRenewalWindow(days){renewalWindow=days;renderRenewals();}
-function renderRenewals(){
-  const wrap=document.getElementById('dash-renewals-wrap');
-  if(!wrap)return;
-  const en=currentLang==='en';
-  const title=document.getElementById('dash-renewals-title');
-  if(title)title.textContent=en?'📅 Renewals':'📅 Renovações';
-  const items=[];
-  documents.forEach(d=>{
-    if(d.archived||!d.expiry)return;
-    const st=getExpiryStatus(d.expiry);
-    if(!st)return;
-    items.push({name:d.title||(en?'Document':'Documento'),icon:d.icon||'📄',
-      kind:en?'Document':'Documento',date:avDay(d.expiry),iso:d.expiry,status:st,
-      go:()=>docGo(d.id)});
-  });
-  bankCards.forEach(cd=>{
-    if(cd.archived)return;
-    const dt=cardExpiryToDate(cd.expiry);
-    if(!dt)return;
-    const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');   // data local (toISOString podia recuar um dia no verão)
-    const st=getExpiryStatus(iso);
-    if(!st)return;
-    items.push({name:cd.name||cd.bank||(en?'Card':'Cartão'),icon:'💳',
-      kind:en?'Bank card':'Cartão bancário',date:dt,iso,status:st,
-      go:()=>cardGo(cd.id)});
-  });
-  // Nada com validade em lado nenhum → esconde a secção por completo
-  if(!items.length){wrap.style.display='none';return;}
-  wrap.style.display='block';
-  // Botões de janela temporal
-  const windows=[[90,en?'90 days':'90 dias'],[180,en?'6 months':'6 meses'],[365,en?'1 year':'1 ano'],[0,en?'All':'Tudo']];
-  const fb=document.getElementById('renewal-filter');
-  if(fb)fb.innerHTML=windows.map(([d,lbl])=>`<button class="renewal-filter-btn ${renewalWindow===d?'active':''}" data-act="setRenewalWindow" data-args='[${d}]'>${lbl}</button>`).join('');
-  // Filtra pela janela escolhida (0 = tudo)
-  const soon=items.filter(i=>renewalWindow===0||i.status.days<=renewalWindow).sort((a,b)=>a.date-b.date);
-  if(!soon.length){
-    document.getElementById('dash-renewals').innerHTML=`<div class="renewal-empty">${en?`Nothing expiring within this period. Everything is valid further out.`:`Nada a expirar neste período. Está tudo válido para lá disso.`}</div>`;
-    return;
-  }
-  const fmt=dt=>dt.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short',year:'numeric'});
-  const humanDur=n=>{
-    // Prazos curtos: dias soltos são mais claros que "1 mês 15 dias"
-    if(n<60){const dLbl=en?(n===1?'day':'days'):(n===1?'dia':'dias');return `${n} ${dLbl}`;}
-    // n em dias → "2 anos 3 meses", "5 meses"
-    const years=Math.floor(n/365);
-    const rem=n-years*365;
-    const months=Math.floor(rem/30);
-    const days=rem-months*30;
-    const yLbl=en?(years===1?'year':'years'):(years===1?'ano':'anos');
-    const mLbl=en?(months===1?'month':'months'):(months===1?'mês':'meses');
-    const dLbl=en?(days===1?'day':'days'):(days===1?'dia':'dias');
-    if(years>0)return months>0?`${years} ${yLbl} ${months} ${mLbl}`:`${years} ${yLbl}`;
-    if(months>0)return days>0?`${months} ${mLbl} ${days} ${dLbl}`:`${months} ${mLbl}`;
-    return `${n} ${dLbl}`;
-  };
-  const whenLabel=st=>{
-    const a=Math.abs(st.days);
-    if(st.days===0)return en?'today':'hoje';
-    if(st.days<0)return en?`${humanDur(a)} ago`:`há ${humanDur(a)}`;
-    return en?`in ${humanDur(a)}`:`em ${humanDur(a)}`;
-  };
-  document.getElementById('dash-renewals').innerHTML=soon.map((i,idx)=>`
-    <div class="renewal-row ${i.status.cls}" data-act="_renewalGo" data-args='[${idx}]'>
-      <span class="renewal-icon">${avSafeIcon(i.icon)}</span>
-      <div class="renewal-body">
-        <div class="renewal-name">${esc(i.name)}</div>
-        <div class="renewal-meta">${i.kind}</div>
-      </div>
-      <div class="renewal-when">
-        <div class="${i.status.cls}">${whenLabel(i.status)}</div>
-        <div class="renewal-date">${fmt(i.date)}</div>
-      </div>
-    </div>`).join('');
-  window._renewalItems=soon;
-}
 // abre o documento na pasta dele, sem filtros que o escondam
 function docGo(id){
   const d=documents.find(x=>x.id===id);if(!d)return;
@@ -6277,10 +6005,6 @@ function cardGo(id){
   switchTab('cards');
   setTimeout(()=>{const c=document.getElementById('cc-'+id);if(!c)return;
     c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('av-flash');setTimeout(()=>c.classList.remove('av-flash'),1600);},120);
-}
-function _renewalGo(idx){
-  const it=(window._renewalItems||[])[idx];
-  if(it&&it.go)it.go();
 }
 // v13.11: conta dias de calendário (como o Início e a Aurora) — antes dava «19d» num ecrã e «20 dias» noutro,
 // e no último dia válido já dizia «Expirado»
@@ -6542,7 +6266,7 @@ function saveStoreCard(){
   const obj={id:editingStoreId||Date.now().toString(36),name,number,color:selectedStoreColor};
   if(editingStoreId){const i=storeCards.findIndex(x=>x.id===editingStoreId);if(i>=0)storeCards[i]=obj;logActivity('edit',name,'🎟️');}
   else{storeCards.push(obj);logActivity('add',name,'🎟️');}
-  closeStoreModal(true);renderStoreCards();updateWalletTiles();markUnsaved();
+  closeStoreModal(true);renderStoreCards();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
 function closeStoreModal(force){if(force!==true&&formHold('store-overlay',closeStoreModal))return false;document.getElementById('store-overlay').classList.remove('open');}
@@ -6552,7 +6276,7 @@ async function deleteStoreCard(id){
   if(!await avConfirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
   storeCards=storeCards.filter(x=>x.id!==id);
   logActivity('delete',sc.name,'🗑️');
-  renderStoreCards();updateWalletTiles();markUnsaved();
+  renderStoreCards();markUnsaved();
   toast(en?'Deleted':'Apagado');
 }
 function showBarcode(id){
@@ -6573,15 +6297,15 @@ function renderGreetingCore(){
   if(!box)return;
   const en=currentLang==='en';
   const h=new Date().getHours();
-  let period,ico;
-  if(h<6){period=en?'Good night':'Boa noite';ico='🌙';}
-  else if(h<12){period=en?'Good morning':'Bom dia';ico='☀️';}
-  else if(h<20){period=en?'Good afternoon':'Boa tarde';ico='🌤️';}
-  else{period=en?'Good evening':'Boa noite';ico='🌙';}
+  let period;
+  if(h<6){period=en?'Good night':'Boa noite';}
+  else if(h<12){period=en?'Good morning':'Bom dia';}
+  else if(h<20){period=en?'Good afternoon':'Boa tarde';}
+  else{period=en?'Good evening':'Boa noite';}
   const name=(vaultName||'').trim();
   const greet=name?`${period}, ${esc(name)}`:period;
   const active=vault.filter(e=>!e.archived).length;
-  const itemsTxt=en?`${active} ${active===1?'entry':'entries'} protected`:`${active} ${active===1?'entrada protegida':'entradas protegidas'}`;
+  const itemsTxt=en?`${active} ${active===1?'account':'accounts'} protected`:`${active} ${active===1?'conta protegida':'contas protegidas'}`;
   const now=new Date();
   const dateStr=now.toLocaleDateString(en?'en-GB':'pt-PT',{weekday:'long',day:'numeric',month:'long'});
   const spark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
@@ -6589,10 +6313,9 @@ function renderGreetingCore(){
   box.innerHTML=`
     <div class="dash-greet-left">
       <div class="dash-greeting-main">
-        <span class="dash-greeting-ico">${ico}</span>
         <span class="dash-greeting-text">${greet}</span>
       </div>
-      <div class="dash-greeting-sub">${dateStr.charAt(0).toUpperCase()+dateStr.slice(1)} · ${itemsTxt}</div>
+      <div class="dash-greeting-sub">${itemsTxt} · ${dateStr}</div>
     </div>
     <div class="aur-launch aur-ring" role="button" tabindex="0" title="Aurora AI" data-act="auroraOpen" data-keydown="aurLaunchKey" data-ev>
       <div class="aur-launch-in">
@@ -6602,60 +6325,6 @@ function renderGreetingCore(){
       </div>
     </div>`;
 }
-function renderSubsSection(){
-  const en=currentLang==='en';
-  const box=document.getElementById('dash-subs-section');
-  if(!box)return;
-  const totalM=subscriptions.reduce((a,s)=>a+subMonthly(s),0);
-  const totalY=totalM*12;
-  if(!subscriptions.length){
-    box.innerHTML=`
-      <div class="subs-sec-head">
-        <div class="subs-sec-titlewrap"><span class="subs-sec-ico">💸</span><span class="subs-sec-title">${en?'Subscriptions':'Subscrições'}</span></div>
-        <button class="subs-sec-add" data-act="openSubsScreen">＋ ${en?'Add':'Adicionar'}</button>
-      </div>
-      <div class="subs-sec-empty">${en?'Track what you spend each month on Netflix, gym, insurance…':'Controla o que gastas por mês na Netflix, ginásio, seguros…'}</div>`;
-    return;
-  }
-  // Ordenar por próxima cobrança
-  const withNext=subscriptions.map(s=>({s,next:subNextCharge(s)})).sort((a,b)=>{
-    if(!a.next)return 1;if(!b.next)return -1;return a.next-b.next;
-  });
-  const chips=withNext.map(({s,next})=>{
-    const m=subMonthly(s);
-    const nextTxt=next?next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short'}):'—';
-    const daysLeft=next?calDaysUntil(next):null;
-    const soon=daysLeft!==null&&daysLeft<=7;
-    return `<button class="sub-chip" data-act="openSubsScreen" title="${esc(s.name)} · ${fmtMoney(m)}${en?'/mo':'/mês'}">
-      <span class="sub-chip-dot" style="background:${avSafeColor(s.color,'var(--accent)')}"></span>
-      <span class="sub-chip-name">${esc(s.name||'')}</span>
-      <span class="sub-chip-price">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></span>
-      <span class="sub-chip-next ${soon?'soon':''}">${en?'renews':'renova'} ${nextTxt}</span>
-    </button>`;
-  }).join('');
-  const open=subsSectionOpen();
-  const nxt=withNext.find(x=>x.next);
-  const nxtDays=nxt?calDaysUntil(nxt.next):null;
-  const nxtSoon=nxtDays!==null&&nxtDays<=7;
-  const nxtRel=nxt?(nxtDays<=0?(en?'today':'hoje'):nxtDays===1?(en?'tomorrow':'amanhã'):(en?'in '+nxtDays+' days':'em '+nxtDays+' dias')):'';
-  box.innerHTML=`
-    <div class="subs-sec-head">
-      <div class="subs-sec-titlewrap"><span class="subs-sec-ico">💸</span><span class="subs-sec-title">${en?'Subscriptions':'Subscrições'}</span></div>
-      <button class="subs-sec-add" data-act="openSubsScreen">${en?'Manage':'Gerir'} →</button>
-    </div>
-    <div class="subs-sec-totals">
-      <div class="subs-sec-total"><span class="subs-sec-total-num">${fmtMoney(totalM)}</span><span class="subs-sec-total-lbl">${en?'per month':'por mês'}</span></div>
-      <div class="subs-sec-total dim"><span class="subs-sec-total-num">${fmtMoney(totalY)}</span><span class="subs-sec-total-lbl">${en?'per year':'por ano'}</span></div>
-      <div class="subs-sec-count">${subscriptions.length} ${en?(subscriptions.length===1?'service':'services'):(subscriptions.length===1?'serviço':'serviços')}</div>
-    </div>
-    <button class="subs-sec-toggle ${open?'open':''}" data-act="toggleSubsSection" aria-expanded="${open}">
-      <span class="subs-sec-toggle-lbl">${en?(open?'Hide subscriptions':'Show subscriptions'):(open?'Esconder subscrições':'Ver subscrições')}</span>
-      <span class="subs-sec-next">${nxt?`${en?'Next':'Próxima'}: <b>${esc(nxt.s.name||'')}</b> · <span class="${nxtSoon?'soon':''}">${nxtRel}</span>`:''}</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="subs-sec-collapse ${open?'open':''}"><div><div class="subs-sec-chips">${chips}</div></div></div>`;
-}
-
 // ══ BARRA COMPACTA NO TELEMÓVEL (v9.62) ══
 function tbToggleSearch(){
   const tb=document.querySelector('.topbar');if(!tb)return;
@@ -6695,15 +6364,6 @@ document.addEventListener('click',e=>{const m=document.getElementById('tb-more-m
 (function(){const m=document.getElementById('tb-more-menu'),tb=document.querySelector('.topbar');if(m&&tb&&m.parentElement!==tb)tb.appendChild(m);})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
 (function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim()){tb.classList.remove('m-search');const b=document.getElementById('tb-search-btn');if(b)b.classList.remove('on');}},180));})();
-// ══ SUBSCRIÇÕES RECOLHÍVEIS (v9.62) ══
-function subsSectionOpen(){try{return localStorage.getItem('av_subs_open')==='1';}catch(e){return false;}}
-function toggleSubsSection(){
-  const o=!subsSectionOpen();try{localStorage.setItem('av_subs_open',o?'1':'0');}catch(e){}
-  const box=document.getElementById('dash-subs-section');if(!box)return;
-  const c=box.querySelector('.subs-sec-collapse'),t=box.querySelector('.subs-sec-toggle');
-  if(c)c.classList.toggle('open',o);
-  if(t){t.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');const l=t.querySelector('.subs-sec-toggle-lbl');if(l)l.textContent=currentLang==='en'?(o?'Hide subscriptions':'Show subscriptions'):(o?'Esconder subscrições':'Ver subscrições');}
-}
 function openSubsScreen(){
   const en=currentLang==='en';
   document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
@@ -6846,7 +6506,7 @@ function saveSub(){
   };
   if(editingSubId){const i=subscriptions.findIndex(x=>x.id===editingSubId);if(i>=0)subscriptions[i]=obj;logActivity('edit',name,'💸');}
   else{subscriptions.push(obj);logActivity('add',name,'💸');}
-  closeSubModal(true);renderSubs();renderSubsSection();renderRenewals();markUnsaved();
+  closeSubModal(true);renderSubs();homeRender();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
 function closeSubModal(force){if(force!==true&&formHold('sub-overlay',closeSubModal))return false;document.getElementById('sub-overlay').classList.remove('open');}
@@ -6856,7 +6516,7 @@ async function deleteSub(id){
   if(!await avConfirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
   subscriptions=subscriptions.filter(x=>x.id!==id);
   logActivity('delete',s.name,'🗑️');
-  renderSubs();renderSubsSection();renderRenewals();markUnsaved();
+  renderSubs();homeRender();markUnsaved();
   toast(en?'Deleted':'Apagado');
 }
 
@@ -7268,7 +6928,7 @@ setInterval(totpTick,1000);
 // ══ EFEITOS: CASCATA + BRILHO DOS BOTÕES ══
 function applyStagger(){
   // Numera os cartões visíveis para a animação em cascata (teto de 14 p/ não atrasar demais)
-  ['#cards-grid .entry-card','#docs-grid .doc-card','#totp-grid .totp-card','.dash-cards .dcard'].forEach(sel=>{
+  ['#cards-grid .entry-card','#docs-grid .doc-card','#totp-grid .totp-card'].forEach(sel=>{
     const els=document.querySelectorAll(sel);
     for(let i=0;i<els.length&&i<15;i++){const v=String(Math.min(i,14));if(els[i].style.getPropertyValue('--i')!==v)els[i].style.setProperty('--i',v);}
   });
@@ -7487,23 +7147,6 @@ function renderPwStrength(inputId,barId){
   box.innerHTML=`<div class="pwbar">${segs}</div><div class="pwbar-label ${r.cls}">${r.label}${r.bits?` · ${r.bits} bits`:''}</div><div class="pwbar-tip">${r.tip}</div>`;
 }
 
-// ══ DASHBOARD — CARTÕES EXPANSÍVEIS ══
-function toggleDashCard(key){
-  const card=document.getElementById('dcard-'+key);
-  if(!card)return;
-  const open=card.classList.toggle('open');
-  try{localStorage.setItem('cv_dcard_'+key,open?'1':'0');}catch(e){}
-}
-function applyDashCardStates(){
-  // Todos fechados por omissão (escolha do utilizador)
-  ['alerts','report','favs','cats','oldest','activity'].forEach(key=>{
-    const card=document.getElementById('dcard-'+key);
-    if(!card)return;
-    let open=false;
-    try{open=localStorage.getItem('cv_dcard_'+key)==='1';}catch(e){}
-    card.classList.toggle('open',open);
-  });
-}
 
 // ══ ROTAÇÃO DE CÓPIAS (instantâneos locais encriptados) ══
 const SNAP_KEEP=5;
@@ -11478,7 +11121,6 @@ function avSaveClick(){clearTimeout(_avAsT);saveFile();}
 function avMode(){try{return localStorage.getItem('av_mode')==='simple'?'simple':'full';}catch(e){return 'full';}}
 function avApplyMode(){
   const simple=avMode()==='simple';document.body.classList.toggle('av-simple',simple);
-  const subs=document.getElementById('dash-subs-section');if(subs)subs.classList.toggle('av-empty',!(typeof subscriptions!=='undefined'&&subscriptions.length));
   if(simple&&typeof groupOfTab==='function'&&['bens','archive'].includes(groupOfTab(avCurTab))&&typeof switchTab==='function')switchTab('dashboard');
 }
 function avSetMode(m){try{localStorage.setItem('av_mode',m==='simple'?'simple':'full');}catch(e){}avApplyMode();avRenderSettings();try{renderDashboard();}catch(e){}toast(m==='simple'?(avEn()?'Simple mode — only the essentials.':'Modo Simples — só o essencial.'):(avEn()?'Complete mode — every feature visible.':'Modo Completo — todas as funções à vista.'));}
@@ -12176,7 +11818,7 @@ const AV_BK={drivePendDays:2,warnDays:14,urgentDays:45};
 function avBkGet(k){try{return +localStorage.getItem(k)||0;}catch(e){return 0;}}
 function avBkDirty(){try{if(!localStorage.getItem('av_bk_since'))localStorage.setItem('av_bk_since',String(Date.now()));}catch(e){}}
 function avBkClean(){try{localStorage.removeItem('av_bk_since');localStorage.removeItem('av_bk_pend');localStorage.setItem('av_off_copy',String(Date.now()));}catch(e){}}
-function avBkPend(p){try{if(p){if(!localStorage.getItem('av_bk_pend'))localStorage.setItem('av_bk_pend',String(Date.now()));}else localStorage.removeItem('av_bk_pend');}catch(e){}}
+function avBkPend(p){try{if(p){if(!localStorage.getItem('av_bk_pend'))localStorage.setItem('av_bk_pend',String(Date.now()));}else localStorage.removeItem('av_bk_pend');}catch(e){}try{homeRender();}catch(e){}}
 function avBackupAlert(){
   if((typeof presentationMode!=='undefined'&&presentationMode)||typeof masterKey==='undefined'||!masterKey)return null;
   const has=[vault,notes,documents,bankCards,totp,personalInfo].some(a=>Array.isArray(a)&&a.length);if(!has)return null;
@@ -13599,7 +13241,9 @@ function aurAlertsRender(){
   if(typeof document==='undefined'||!window.AV_LOADED)return;   // (durante o carregamento: ainda não há avisos)
   const launch=document.querySelector('.aur-launch');let box=document.getElementById('aur-alerts');
   if(!launch||typeof masterKey==='undefined'||!masterKey){if(box)box.remove();return;}
-  const list=avAlertsModel();AV_AL_RUN=list;
+  // no Início só o que precisa de ser tratado agora: cópias, fugas e o que já expirou. O resto está nos quadrados «Segurança» e «A seguir»
+  const list=avAlertsModel().filter(a=>a.n<0||/^(bk|leak)/.test(a.k));AV_AL_RUN=list;
+  if(!list.length){if(box)box.remove();return;}
   if(!box){box=document.createElement('div');box.id='aur-alerts';}
   box.className='aur-alerts avw';
   if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);
@@ -15214,7 +14858,7 @@ function avBackupLine(){
    edição (com a password), o editor de notas, o titular do cartão e as renovações — e a palavra-passe mestra nos
    campos do ecrã de criação durante toda a sessão. Quem abrisse as ferramentas do browser lia tudo. */
 const AV_WIPE_KEEP=new Set(['drive-cid']);   // configuração, não dados do cofre
-const AV_WIPE_HTML=['read-content','read-actions','dash-renewals','docview-body','docview-title','docview-sub','cv-rows','cv-bar'];
+const AV_WIPE_HTML=['read-content','read-actions','dash-home','dash-activity-list','docview-body','docview-title','docview-sub','cv-rows','cv-bar'];
 function avWipeInputs(root){
   (root||document).querySelectorAll('input,textarea').forEach(el=>{
     const t=(el.type||'').toLowerCase();
@@ -15640,7 +15284,7 @@ avHook('setLang','after',()=>{skDecorate();skArtBuild();skRenderSettings();});
 const SK_MORE=[
   ['cards',['Cartões','Cards'],[['cards','💳','Bancários','Bank'],['store','🎟️','De loja','Store']]],
   ['docs',['Documentos','Documents'],[['docs','📁','Documentos','Documents'],['notes','📝','Notas','Notes'],['info','🆔','Dados pessoais','Personal info']]],
-  ['bens',['Bens e datas','Assets & dates'],[['warranty','🧾','Garantias','Warranties'],['license','🔑','Licenças','Licences'],['vehicle','🚗','Veículos','Vehicles'],['dates','🎂','Datas','Dates']]],
+  ['bens',['Bens e datas','Assets & dates'],[['subs','🔁','Subscrições','Subscriptions'],['warranty','🧾','Garantias','Warranties'],['license','🔑','Licenças','Licences'],['vehicle','🚗','Veículos','Vehicles'],['dates','🎂','Datas','Dates']]],
   ['archive',['Arquivo','Archive'],[['archive','📦','Arquivo','Archive'],['trash','🗑️','Reciclagem','Trash']]]
 ];
 function skMoreGroups(){
@@ -15651,7 +15295,7 @@ function skMoreOpen(){
   let ov=document.getElementById('sk-more-overlay');
   if(!ov){ov=document.createElement('div');ov.id='sk-more-overlay';ov.className='modal-overlay sk-more';ov.dataset.act='skMoreClose';ov.setAttribute('data-self','');document.body.appendChild(ov);}
   const en=skEn(),cur=typeof avCurTab!=='undefined'?avCurTab:'';
-  const it=([t,ic,pt,e])=>`<button type="button" class="sk-more-it" data-act="skMoreGo" data-arg="switchTab" data-arg2="${t}"${t===cur?' aria-current="page"':''}><span aria-hidden="true">${ic}</span>${en?e:pt}</button>`;
+  const it=([t,ic,pt,e])=>`<button type="button" class="sk-more-it" data-act="skMoreGo" ${t==='subs'?'data-arg="openSubsScreen"':`data-arg="switchTab" data-arg2="${t}"`}${t===cur?' aria-current="page"':''}><span aria-hidden="true">${ic}</span>${en?e:pt}</button>`;
   ov.innerHTML=`<div class="modal sk-more-sheet" role="dialog" aria-modal="true" aria-label="${en?'More':'Mais'}"><div class="sk-more-h">${en?'More':'Mais'}</div>
     ${skMoreGroups().map(([g,l,leaves])=>`<section class="sk-more-sec" aria-label="${en?l[1]:l[0]}"><div class="sk-more-st">${en?l[1]:l[0]}</div><div class="sk-more-grid">${leaves.map(it).join('')}</div></section>`).join('')}
     <button type="button" class="btn btn-ghost sk-more-x" data-act="skMoreClose">${en?'Close':'Fechar'}</button></div>`;
@@ -15677,8 +15321,7 @@ function avTabsClear(){
 avHook('lock','before',ctx=>{ctx.demo=typeof presentationMode!=='undefined'&&presentationMode;});
 avHook('lock','after',ctx=>{if(!ctx.demo)avTabsClear();});
 
-/* ══ INTERIOR (v12.4) — Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
-   O Início não mostra contas (essas estão no Cofre). */
+/* ══ INTERIOR (v12.4) — Cofre em lista com folha de detalhes ══ */
 const AVN={sheet:null,pwT:0,ret:null};
 avAllow('avnOpen','avnClose','avnPw','avnDo');
 
@@ -15692,25 +15335,6 @@ function avnIcon(e){
   return svc?`<span class="service-icon">${svc}</span>`:avMono(e.name);
 }
 function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'');}catch(e){return String(u||'');}}
-
-// ── Início: a saudação e a Aurora (só a Aurora tem as cores) e, por baixo, o que expira ──
-function avnHome(){
-  let box2=document.getElementById('avn-home2');
-  const old=document.getElementById('avn-home');if(old)old.remove();
-  const greet=document.getElementById('dash-greeting');if(!greet)return;
-  // a seguir à saudação e aos primeiros passos (se ainda houver)
-  if(!box2){box2=document.createElement('div');box2.id='avn-home2';}
-  const onb=greet.nextElementSibling&&greet.nextElementSibling.id==='av-onboard'?greet.nextElementSibling:greet;
-  if(onb.nextElementSibling!==box2)onb.after(box2);
-  const en=currentLang==='en';
-  // o que expira nos próximos 90 dias (documentos, cartões, subscrições, bens)
-  let ev=[];try{const now=new Date();now.setHours(0,0,0,0);const lim=now.getTime()+90*864e5;ev=(typeof aurEvents==='function'?aurEvents():[]).filter(x=>x.date>=now.getTime()&&x.date<=lim).sort((a,b)=>a.date-b.date).slice(0,3);}catch(e){ev=[];}
-  const day=d=>Math.max(0,Math.round((d-new Date().setHours(0,0,0,0))/864e5));
-  const fmt=d=>new Date(d).toLocaleDateString(en?'en-GB':'pt-PT',{day:'numeric',month:'long'});
-  box2.innerHTML=`${ev.length?`<div class="avn-rail-h"><b>${en?'Expiring soon':'A expirar'}</b><button type="button" data-act="openCalendar">${en?'Calendar':'Calendário'}</button></div>
-    ${ev.map(x=>`<button type="button" class="avn-exp" data-act="openCalendar"><span class="avn-days"><b>${day(x.date)}</b><span>${en?'DAYS':'DIAS'}</span></span><span class="avn-exp-t"><b>${esc(x.label)}</b><small>${fmt(x.date)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}`:''}`;
-}
-avHook('renderDashboard','after',()=>avnHome());
 
 // ── Cofre: tocar numa conta abre a folha com os detalhes e as ações ──
 document.addEventListener('click',e=>{
@@ -15947,7 +15571,7 @@ function aurrStore(raw,P){
   if(!name||!number)return aurSay(aurL('Preciso do nome da loja e do número do cartão: «cartão de loja: nome Continente; número 2600000012345».','I need the store name and the card number: “store card: name Lidl; number 2600000012345”.'));
   AUR.pending={ok:()=>{
     const s={id:Date.now().toString(36),name,number,color:'#c9a84c'};
-    storeCards.push(s);aurLog('add',name,'🎟️');aurDirty();if(typeof updateWalletTiles==='function')try{updateWalletTiles();}catch(x){}
+    storeCards.push(s);aurLog('add',name,'🎟️');aurDirty();
     return aurSay(aurL('🎟️ Guardei o cartão <b>','🎟️ Saved the card <b>')+aurEsc(name)+'</b>.');
   }};
   return aurSay(aurL('Vou guardar este cartão de loja:\n','I’ll save this store card:\n')+aurrSayList([[aurL('Loja','Store'),name],[aurL('Número','Number'),number]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
@@ -17079,30 +16703,42 @@ function avDlgTopOpen(){
     else if(!e.shiftKey&&a===last){e.preventDefault();first.focus();}
   },true);
 })();
-/* ══ v13.12 — Início: quem abre o cofre vem buscar uma coisa ══
-   No topo do Início ficam a pesquisa e as contas favoritas (copiar a palavra-passe num toque); a saudação, os avisos e os
-   primeiros passos ficam por baixo. O 2FA passa a ter lugar próprio na barra do PC, como no telemóvel. */
-function dqRender(){
-  const box=document.getElementById('dash-quick');if(!box)return;
-  if(typeof masterKey==='undefined'||!masterKey){box.innerHTML='';return;}
-  const en=currentLang==='en';
-  const favs=(vault||[]).filter(e=>e&&e.fav&&!e.archived).sort((a,b)=>(a.order||0)-(b.order||0)).slice(0,8);
-  const COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
-  const ico=e=>typeof avnIcon==='function'?avnIcon(e):'<span class="dq-ic">'+esc((e.name||'?').slice(0,1).toUpperCase())+'</span>';
-  box.innerHTML='<button type="button" class="dq-find" data-act="dqFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>'+(en?'Search everything':'Procurar em tudo')+'</span></button>'
-    +(favs.length
-      ?'<div class="dq-h">'+(en?'Favourites':'Favoritas')+'</div><div class="dq-favs">'+favs.map(e=>'<div class="dq-fav"><button type="button" class="dq-open" data-act="dqOpen" data-arg="'+esc(e.id)+'">'+ico(e)+'<span>'+esc(e.name)+'</span></button>'
-        +(e.pw?'<button type="button" class="dq-copy" data-act="avCopyPw" data-arg="'+esc(e.id)+'" aria-label="'+(en?'Copy the password of ':'Copiar a palavra-passe de ')+esc(e.name)+'" title="'+(en?'Copy password':'Copiar palavra-passe')+'">'+COPY+'</button>':'')+'</div>').join('')+'</div>'
-      :((vault||[]).length?'<div class="dq-empty">'+(en?'Mark accounts with ☆ Favourite to have them here, one tap away.':'Marca contas com ☆ Favorito para as teres aqui, a um toque.')+'</div>':''));
+/* ══ INÍCIO ══
+   Quatro quadrados, cada um com um número e uma linha: segurança, o que vem a seguir, subscrições e cópia. Por baixo, as
+   favoritas, que copiam a palavra-passe num toque. Os avisos só aparecem quando há alguma coisa para tratar (16g).
+   Pedido do dono: informação verdadeira, mas curta; o pormenor fica a um toque. */
+function homeTiles(){
+  const en=currentLang==='en',act=vault.filter(e=>!e.archived),P=act.filter(e=>e.pw),cap=s=>s.charAt(0).toUpperCase()+s.slice(1),T=[];
+  // segurança
+  const seen={};P.forEach(e=>{seen[e.pw]=(seen[e.pw]||0)+1;});
+  const leaks=leakedEntries().length,weak=P.filter(e=>getPwScore(e.pw)<2||isCommonPassword(e.pw)).length,dup=P.filter(e=>seen[e.pw]>1).length,w=[];
+  if(leaks)w.push(leaks+(en?' leaked':leaks===1?' exposta':' expostas'));if(weak)w.push(weak+(en?' weak':weak===1?' fraca':' fracas'));if(dup)w.push(dup+(en?' reused':dup===1?' repetida':' repetidas'));
+  T.push(['sec',en?'Security':'Segurança',P.length?calcSecurityScore():'—',!P.length?(en?'No passwords yet':'Ainda sem palavras-passe'):w.length?w.slice(0,2).join(' · '):en?'All in order':'Tudo em ordem',leaks>0]);
+  // o que vem a seguir (documentos, cartões, subscrições e bens)
+  const nx=calCollectEvents().map(e=>({...e,n:calDaysUntil(e.date)})).filter(e=>e.n>=0).sort((a,b)=>a.n-b.n)[0];
+  T.push(['next',en?'Coming up':'A seguir',!nx?'—':nx.n===0?(en?'Today':'Hoje'):nx.n===1?(en?'Tomorrow':'Amanhã'):nx.n+(en?' days':' dias'),nx?nx.label:en?'Nothing scheduled':'Nada marcado']);
+  if(subscriptions.length)T.push(['subs',en?'Subscriptions':'Subscrições',fmtMoney(subscriptions.reduce((a,s)=>a+subMonthly(s),0)),(en?'a month · ':'por mês · ')+subscriptions.length+(en?(subscriptions.length===1?' service':' services'):subscriptions.length===1?' serviço':' serviços')]);
+  else{const d=documents.filter(x=>!x.archived).length;T.push(['docs',en?'Documents':'Documentos',d,en?(d===1?'stored':'stored'):d===1?'guardado':'guardados']);}
+  // cópia fora deste dispositivo
+  if(driveOn()){const p=avBkGet('av_bk_pend');T.push(['copy',en?'Backup':'Cópia',p?(en?'To send':'Por enviar'):en?'Up to date':'Em dia','Google Drive']);}
+  else{const l=avBkGet('av_off_copy');T.push(['copy',en?'Backup':'Cópia',l?cap(avRelDays(-Math.floor((Date.now()-l)/864e5),en)):en?'None':'Nenhuma',l?(en?'outside this device':'fora deste dispositivo'):en?'Make the first one':'Faz a primeira',!l]);}
+  return T;
 }
-function dqFind(){
-  if(typeof tbToggleSearch==='function'&&window.matchMedia&&matchMedia('(max-width:768px)').matches&&!document.querySelector('.topbar.m-search'))tbToggleSearch();
-  const si=document.getElementById('search-input');if(si)setTimeout(()=>{try{si.focus();}catch(e){}},30);
+function homeRender(){
+  const box=document.getElementById('dash-home');if(!box)return;
+  if(!masterKey&&!presentationMode){box.innerHTML='';return;}
+  const en=currentLang==='en',favs=vault.filter(e=>e.fav&&!e.archived).sort((a,b)=>(a.order||0)-(b.order||0)).slice(0,8);
+  box.innerHTML='<div class="hm-g">'+homeTiles().map(([k,l,v,s,bad])=>'<button type="button" class="hm-t'+(bad?' bad':'')+'" data-act="homeGo" data-arg="'+k+'"><small>'+l+'</small><b>'+esc(String(v))+'</b><span>'+esc(s)+'</span></button>').join('')+'</div>'
+    +(favs.length?'<div class="hm-h"><b>'+(en?'Favourites':'Favoritas')+'</b><small>'+(en?'Tap to copy':'Toca para copiar')+'</small></div><div class="hm-f">'+favs.map(e=>{const i=avnIcon(e);
+      return '<button type="button" class="hm-fav" data-act="'+(e.pw?'avCopyPw':'avnOpen')+'" data-arg="'+esc(e.id)+'" aria-label="'+(e.pw?(en?'Copy the password of ':'Copiar a palavra-passe de '):en?'Open ':'Abrir ')+esc(e.name)+'">'+i+'<span>'+esc(e.name)+'</span></button>';}).join('')+'</div>'
+      :vault.length?'<p class="hm-e">'+(en?'Mark accounts with ☆ Favourite to have them here, one tap away.':'Marca contas com ☆ Favorito para as teres aqui, a um toque.')+'</p>':'');
 }
-function dqOpen(id){avnOpen(id);}
-avAllow('dqFind','dqOpen');
-avHook('renderAll','after',()=>{try{dqRender();}catch(e){}});
-avHook('lock','before',()=>{const b=document.getElementById('dash-quick');if(b)b.innerHTML='';});
+function homeGo(k){
+  if(k==='sec'){if(avIsDesk())openHealthCheck();else cvOpen('sec');}
+  else if(k==='next')openCalendar();else if(k==='subs')openSubsScreen();else if(k==='docs')switchTab('docs');else if(k==='copy')openSettingsTab('dados');
+}
+avAllow('homeGo');
+avHook('lock','before',()=>{const b=document.getElementById('dash-home');if(b)b.innerHTML='';});
 // 2FA na barra: acesa quando estás no 2FA (e o Cofre não)
 avHook('renderTabNav','after',ctx=>{const t=ctx&&ctx.args?ctx.args[0]:null,b=document.getElementById('nav-2fa-btn'),c=document.getElementById('grp-btn-cofre');
   if(b)b.classList.toggle('active',t==='totp');if(c&&t==='totp')c.classList.remove('active');
@@ -17290,7 +16926,7 @@ function avFoot(){const b=document.body;b.classList.remove('av-short');if(docume
   avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}
 /* ══ BARRA DO COFRE NO TELEMÓVEL ══
    Antes havia quatro faixas por cima da lista (Cofre/2FA, categorias, segurança e botões) e só cabia uma conta no ecrã.
-   Agora é uma linha: o que se está a ver, a ordem, a nota de segurança e «⋯»; cada uma abre uma folha que sobe de baixo.
+   Agora é uma linha: o que se está a ver, a ordem e «⋯»; cada uma abre uma folha que sobe de baixo.
    No PC há espaço: continuam as categorias ao lado e o cartão de segurança à vista. */
 const CV_SORT={fav:['Favoritas','Favourites'],name:['A→Z','A→Z'],date:['Recentes','Recent'],cat:['Categoria','Category']};
 const cvMq=window.matchMedia?matchMedia('(max-width:768px)'):null;
@@ -17301,11 +16937,9 @@ function cvBar(){
   if(AV_SEL.on){bar.innerHTML='<button type="button" class="cv-p on" id="cv-cancel" data-act="selToggleMode">✕ '+(en?'Cancel the selection':'Cancelar a seleção')+'</button>';return;}
   const act=vault.filter(e=>!e.archived),all=currentCat==='all'&&!currentTag,n=currentTag?act.filter(e=>(e.tags||[]).includes(currentTag)).length:currentCat==='all'?act.length:act.filter(e=>e.cat===currentCat).length;
   const cat=currentCat==='all'?null:allEntryCats().find(c=>c.key===currentCat),name=currentTag||(cat?cat.label:en?'All':'Todas'),ico=currentTag?'🏷️':cat?cat.icon:'';
-  const sort=CV_SORT[document.getElementById('sort-select').value]||CV_SORT.fav,score=act.length?calcSecurityScore():null;
-  const col=score>=80?'var(--green)':score>=50?'var(--accent-ink)':'var(--red)';
+  const sort=CV_SORT[document.getElementById('sort-select').value]||CV_SORT.fav;
   bar.innerHTML='<button type="button" class="cv-p cv-cat'+(all?'':' on')+'" id="cv-cat" data-act="cvOpen" data-arg="cat" aria-haspopup="dialog" aria-label="'+esc((en?'Category: ':'Categoria: ')+name+', '+n)+'">'+(ico?'<span aria-hidden="true">'+avSafeIcon(ico)+'</span>':'')+'<b>'+esc(name)+'</b><small>'+n+'</small>'+D+'</button>'
     +'<button type="button" class="cv-p cv-sort" id="cv-sort" data-act="cvOpen" data-arg="sort" aria-haspopup="dialog" aria-label="'+(en?'Sort: ':'Ordenar: ')+sort[en?1:0]+'"><b>'+sort[en?1:0]+'</b>'+D+'</button>'
-    +(score===null?'':'<button type="button" class="cv-p cv-score" id="cv-score" data-act="cvOpen" data-arg="sec" aria-haspopup="dialog" aria-label="'+(en?'Security: '+score+' out of 100':'Segurança: '+score+' em 100')+'" style="color:'+col+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><b>'+score+'</b></button>')
     +'<button type="button" class="cv-p cv-more" id="cv-more" data-act="cvOpen" data-arg="more" aria-haspopup="dialog" aria-label="'+(en?'More vault options':'Mais opções do cofre')+'">⋯</button>';
 }
 function cvRows(k){
@@ -17315,7 +16949,7 @@ function cvRows(k){
     const v=vaultView(),S=(id)=>{const s=document.querySelector('#'+id+' svg');return s?s.outerHTML:'';};
     return '<div class="av-seg cv-view" role="group" aria-label="'+(en?'How to show the accounts':'Como mostrar as contas')+'">'+[['compact','Lista','List'],['normal','Quadrados','Grid']].map(([x,p,e])=>'<button type="button" class="'+(v===x?'on':'')+'" aria-pressed="'+(v===x)+'" data-act="cvDo" data-arg="view" data-arg2="'+x+'">'+(en?e:p)+'</button>').join('')+'</div>'
       +row(0,'select','',S('vault-select-btn'),en?'Select several accounts':'Selecionar várias contas')+row(0,'folder','',S('vault-newfolder-btn'),en?'New folder':'Nova pasta')
-      +row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an entry’s QR code':'Ler o QR de uma entrada')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
+      +row(0,'sec','','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',en?'Vault security':'Segurança do cofre')+row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an entry’s QR code':'Ler o QR de uma entrada')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
   }
   const act=vault.filter(e=>!e.archived),cnt={};act.forEach(e=>{cnt[e.cat]=(cnt[e.cat]||0)+1;});
   const tags=[...new Set(act.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b));
@@ -17336,11 +16970,11 @@ function cvOpen(k){
 function cvClose(){
   document.querySelectorAll('#cv-sheet.open,#cv-sec.open').forEach(ov=>{
     const inside=ov.contains(document.activeElement);ov.classList.remove('open');
-    const b=document.getElementById({cat:'cv-cat',sort:'cv-sort',sec:'cv-score',more:'cv-more'}[ov.dataset.k]);if(inside&&b)b.focus({preventScroll:true});
+    const b=document.getElementById({cat:'cv-cat',sort:'cv-sort',sec:'cv-more',more:'cv-more'}[ov.dataset.k]);if(inside&&b)b.focus({preventScroll:true});
   });
 }
 const CV_DO={cat:a=>selectCat(a),tag:a=>selectTag(a),sort:a=>{document.getElementById('sort-select').value=a;avShift(renderCards);},view:a=>setView(a),select:()=>selToggleMode(true),
-  folder:()=>openFolderModal(null,'vault'),qr:()=>openQrScanner('share'),cats:()=>openCatManager()};
+  folder:()=>openFolderModal(null,'vault'),qr:()=>openQrScanner('share'),cats:()=>openCatManager(),sec:()=>cvOpen('sec')};
 function cvDo(k,a){if(!Object.hasOwn(CV_DO,k))return;cvClose();CV_DO[k](a);cvBar();}
 avAllow('cvOpen','cvClose','cvDo');
 // no telemóvel o cartão de segurança vive dentro da folha; no PC volta ao sítio dele

@@ -373,76 +373,9 @@
   <!-- DASHBOARD -->
   <div id="tab-dashboard" class="active">
     <div class="dashboard">
-      <!-- v13.13: acesso rápido — procurar e as contas favoritas, logo ao abrir o cofre -->
-      <div id="dash-quick" class="dash-quick"></div>
-      <!-- SAUDAÇÃO -->
       <div id="dash-greeting" class="dash-greeting"></div>
-
-      <!-- SUBSCRIÇÕES (secção própria, bonita) -->
-      <div id="dash-subs-section" class="subs-section"></div>
-
-      <!-- RENOVAÇÕES (destaque próprio, sempre visível se houver) -->
-      <div id="dash-renewals-wrap" class="renewals-section" style="display:none">
-        <div class="renewals-head">
-          <div class="renewals-title" id="dash-renewals-title">📅 Renovações</div>
-          <div id="renewal-filter" class="renewals-filter"></div>
-        </div>
-        <div id="dash-renewals"></div>
-      </div>
-
-      <!-- CARTÕES EXPANSÍVEIS -->
-      <div class="dash-cards u-mt-24px">
-        <div class="dcard" id="dcard-alerts">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="alerts">
-            <span class="dcard-head-left"><span class="dcard-icon">🔔</span><span class="dcard-title" id="dcard-alerts-title">Alertas & Relatório</span></span>
-            <span class="dcard-head-right"><span class="dcard-badge" id="alerts-badge"></span><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-alerts-body"><div class="dcard-inner"><div class="dash-alerts" id="dash-alerts"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-report">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="report">
-            <span class="dcard-head-left"><span class="dcard-icon">📈</span><span class="dcard-title" id="dcard-report-title">Relatório do Mês</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-report-body"><div class="dcard-inner">
-            <div id="dash-report"></div>
-            <button class="cal-open-btn" data-act="openCalendar">📅 <span id="cal-open-txt">Ver calendário de renovações</span></button>
-          </div></div>
-        </div>
-
-        <div class="dcard" id="dcard-favs" style="display:none">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="favs">
-            <span class="dcard-head-left"><span class="dcard-icon">⭐</span><span class="dcard-title" id="dcard-favs-title">Favoritos</span></span>
-            <span class="dcard-head-right"><span class="dcard-badge" id="favs-badge"></span><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-favs-body"><div class="dcard-inner"><div class="u-gtc-d79cf8 u-gap-10px" id="dash-favs" style="display:grid"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-cats">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="cats">
-            <span class="dcard-head-left"><span class="dcard-icon">📊</span><span class="dcard-title" id="dcard-cats-title">Entradas por categoria</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-cats-body"><div class="dcard-inner"><div class="u-fdir-column u-gap-6px" id="dash-cat-chart" style="display:flex"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-oldest">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="oldest">
-            <span class="dcard-head-left"><span class="dcard-icon">⏳</span><span class="dcard-title" id="dcard-oldest-title">Palavras-passe mais antigas</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-oldest-body"><div class="dcard-inner"><div class="u-fdir-column u-gap-6px" id="dash-oldest-list" style="display:flex"></div></div></div>
-        </div>
-
-        <div class="dcard" id="dcard-activity">
-          <button class="dcard-head" data-act="toggleDashCard" data-arg="activity">
-            <span class="dcard-head-left"><span class="dcard-icon">📋</span><span class="dcard-title" id="dcard-activity-title">Atividade recente</span></span>
-            <span class="dcard-head-right"><span class="dcard-chevron">▾</span></span>
-          </button>
-          <div class="dcard-body" id="dcard-activity-body"><div class="dcard-inner"><div class="u-fdir-column u-gap-6px" id="dash-activity-list" style="display:flex"></div></div></div>
-        </div>
-      </div>
+      <!-- quatro quadrados e as favoritas (33-inicio) -->
+      <div id="dash-home"></div>
     </div>
   </div>
 
@@ -1056,6 +989,11 @@
       <div class="settings-title" id="s-export-title">📤 Partilhar entradas selecionadas</div>
       <div id="export-desc" class="s-help mb12"></div>
       <button class="btn btn-ghost u-w-100p u-p-11px" id="export-open-btn" data-act="openSelectiveExport">📤 <span id="export-open-txt">Escolher e exportar</span></button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title" id="s-act-title">📋 Atividade recente</div>
+      <div id="dash-activity-list" class="s-act"></div>
     </div>
 
     </div><!-- /pane dados -->

@@ -1,6 +1,6 @@
 /* ══ BARRA DO COFRE NO TELEMÓVEL ══
    Antes havia quatro faixas por cima da lista (Cofre/2FA, categorias, segurança e botões) e só cabia uma conta no ecrã.
-   Agora é uma linha: o que se está a ver, a ordem, a nota de segurança e «⋯»; cada uma abre uma folha que sobe de baixo.
+   Agora é uma linha: o que se está a ver, a ordem e «⋯»; cada uma abre uma folha que sobe de baixo.
    No PC há espaço: continuam as categorias ao lado e o cartão de segurança à vista. */
 const CV_SORT={fav:['Favoritas','Favourites'],name:['A→Z','A→Z'],date:['Recentes','Recent'],cat:['Categoria','Category']};
 const cvMq=window.matchMedia?matchMedia('(max-width:768px)'):null;
@@ -11,11 +11,9 @@ function cvBar(){
   if(AV_SEL.on){bar.innerHTML='<button type="button" class="cv-p on" id="cv-cancel" data-act="selToggleMode">✕ '+(en?'Cancel the selection':'Cancelar a seleção')+'</button>';return;}
   const act=vault.filter(e=>!e.archived),all=currentCat==='all'&&!currentTag,n=currentTag?act.filter(e=>(e.tags||[]).includes(currentTag)).length:currentCat==='all'?act.length:act.filter(e=>e.cat===currentCat).length;
   const cat=currentCat==='all'?null:allEntryCats().find(c=>c.key===currentCat),name=currentTag||(cat?cat.label:en?'All':'Todas'),ico=currentTag?'🏷️':cat?cat.icon:'';
-  const sort=CV_SORT[document.getElementById('sort-select').value]||CV_SORT.fav,score=act.length?calcSecurityScore():null;
-  const col=score>=80?'var(--green)':score>=50?'var(--accent-ink)':'var(--red)';
+  const sort=CV_SORT[document.getElementById('sort-select').value]||CV_SORT.fav;
   bar.innerHTML='<button type="button" class="cv-p cv-cat'+(all?'':' on')+'" id="cv-cat" data-act="cvOpen" data-arg="cat" aria-haspopup="dialog" aria-label="'+esc((en?'Category: ':'Categoria: ')+name+', '+n)+'">'+(ico?'<span aria-hidden="true">'+avSafeIcon(ico)+'</span>':'')+'<b>'+esc(name)+'</b><small>'+n+'</small>'+D+'</button>'
     +'<button type="button" class="cv-p cv-sort" id="cv-sort" data-act="cvOpen" data-arg="sort" aria-haspopup="dialog" aria-label="'+(en?'Sort: ':'Ordenar: ')+sort[en?1:0]+'"><b>'+sort[en?1:0]+'</b>'+D+'</button>'
-    +(score===null?'':'<button type="button" class="cv-p cv-score" id="cv-score" data-act="cvOpen" data-arg="sec" aria-haspopup="dialog" aria-label="'+(en?'Security: '+score+' out of 100':'Segurança: '+score+' em 100')+'" style="color:'+col+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><b>'+score+'</b></button>')
     +'<button type="button" class="cv-p cv-more" id="cv-more" data-act="cvOpen" data-arg="more" aria-haspopup="dialog" aria-label="'+(en?'More vault options':'Mais opções do cofre')+'">⋯</button>';
 }
 function cvRows(k){
@@ -25,7 +23,7 @@ function cvRows(k){
     const v=vaultView(),S=(id)=>{const s=document.querySelector('#'+id+' svg');return s?s.outerHTML:'';};
     return '<div class="av-seg cv-view" role="group" aria-label="'+(en?'How to show the accounts':'Como mostrar as contas')+'">'+[['compact','Lista','List'],['normal','Quadrados','Grid']].map(([x,p,e])=>'<button type="button" class="'+(v===x?'on':'')+'" aria-pressed="'+(v===x)+'" data-act="cvDo" data-arg="view" data-arg2="'+x+'">'+(en?e:p)+'</button>').join('')+'</div>'
       +row(0,'select','',S('vault-select-btn'),en?'Select several accounts':'Selecionar várias contas')+row(0,'folder','',S('vault-newfolder-btn'),en?'New folder':'Nova pasta')
-      +row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an entry’s QR code':'Ler o QR de uma entrada')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
+      +row(0,'sec','','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',en?'Vault security':'Segurança do cofre')+row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an entry’s QR code':'Ler o QR de uma entrada')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
   }
   const act=vault.filter(e=>!e.archived),cnt={};act.forEach(e=>{cnt[e.cat]=(cnt[e.cat]||0)+1;});
   const tags=[...new Set(act.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b));
@@ -46,11 +44,11 @@ function cvOpen(k){
 function cvClose(){
   document.querySelectorAll('#cv-sheet.open,#cv-sec.open').forEach(ov=>{
     const inside=ov.contains(document.activeElement);ov.classList.remove('open');
-    const b=document.getElementById({cat:'cv-cat',sort:'cv-sort',sec:'cv-score',more:'cv-more'}[ov.dataset.k]);if(inside&&b)b.focus({preventScroll:true});
+    const b=document.getElementById({cat:'cv-cat',sort:'cv-sort',sec:'cv-more',more:'cv-more'}[ov.dataset.k]);if(inside&&b)b.focus({preventScroll:true});
   });
 }
 const CV_DO={cat:a=>selectCat(a),tag:a=>selectTag(a),sort:a=>{document.getElementById('sort-select').value=a;avShift(renderCards);},view:a=>setView(a),select:()=>selToggleMode(true),
-  folder:()=>openFolderModal(null,'vault'),qr:()=>openQrScanner('share'),cats:()=>openCatManager()};
+  folder:()=>openFolderModal(null,'vault'),qr:()=>openQrScanner('share'),cats:()=>openCatManager(),sec:()=>cvOpen('sec')};
 function cvDo(k,a){if(!Object.hasOwn(CV_DO,k))return;cvClose();CV_DO[k](a);cvBar();}
 avAllow('cvOpen','cvClose','cvDo');
 // no telemóvel o cartão de segurança vive dentro da folha; no PC volta ao sítio dele

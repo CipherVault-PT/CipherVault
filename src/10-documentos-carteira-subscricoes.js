@@ -414,83 +414,6 @@ function cardExpiryToDate(mmYY){
   // Cartões expiram no último dia do mês indicado
   return new Date(2000+yy,mm,0);
 }
-let renewalWindow=90;
-function setRenewalWindow(days){renewalWindow=days;renderRenewals();}
-function renderRenewals(){
-  const wrap=document.getElementById('dash-renewals-wrap');
-  if(!wrap)return;
-  const en=currentLang==='en';
-  const title=document.getElementById('dash-renewals-title');
-  if(title)title.textContent=en?'📅 Renewals':'📅 Renovações';
-  const items=[];
-  documents.forEach(d=>{
-    if(d.archived||!d.expiry)return;
-    const st=getExpiryStatus(d.expiry);
-    if(!st)return;
-    items.push({name:d.title||(en?'Document':'Documento'),icon:d.icon||'📄',
-      kind:en?'Document':'Documento',date:avDay(d.expiry),iso:d.expiry,status:st,
-      go:()=>docGo(d.id)});
-  });
-  bankCards.forEach(cd=>{
-    if(cd.archived)return;
-    const dt=cardExpiryToDate(cd.expiry);
-    if(!dt)return;
-    const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');   // data local (toISOString podia recuar um dia no verão)
-    const st=getExpiryStatus(iso);
-    if(!st)return;
-    items.push({name:cd.name||cd.bank||(en?'Card':'Cartão'),icon:'💳',
-      kind:en?'Bank card':'Cartão bancário',date:dt,iso,status:st,
-      go:()=>cardGo(cd.id)});
-  });
-  // Nada com validade em lado nenhum → esconde a secção por completo
-  if(!items.length){wrap.style.display='none';return;}
-  wrap.style.display='block';
-  // Botões de janela temporal
-  const windows=[[90,en?'90 days':'90 dias'],[180,en?'6 months':'6 meses'],[365,en?'1 year':'1 ano'],[0,en?'All':'Tudo']];
-  const fb=document.getElementById('renewal-filter');
-  if(fb)fb.innerHTML=windows.map(([d,lbl])=>`<button class="renewal-filter-btn ${renewalWindow===d?'active':''}" data-act="setRenewalWindow" data-args='[${d}]'>${lbl}</button>`).join('');
-  // Filtra pela janela escolhida (0 = tudo)
-  const soon=items.filter(i=>renewalWindow===0||i.status.days<=renewalWindow).sort((a,b)=>a.date-b.date);
-  if(!soon.length){
-    document.getElementById('dash-renewals').innerHTML=`<div class="renewal-empty">${en?`Nothing expiring within this period. Everything is valid further out.`:`Nada a expirar neste período. Está tudo válido para lá disso.`}</div>`;
-    return;
-  }
-  const fmt=dt=>dt.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short',year:'numeric'});
-  const humanDur=n=>{
-    // Prazos curtos: dias soltos são mais claros que "1 mês 15 dias"
-    if(n<60){const dLbl=en?(n===1?'day':'days'):(n===1?'dia':'dias');return `${n} ${dLbl}`;}
-    // n em dias → "2 anos 3 meses", "5 meses"
-    const years=Math.floor(n/365);
-    const rem=n-years*365;
-    const months=Math.floor(rem/30);
-    const days=rem-months*30;
-    const yLbl=en?(years===1?'year':'years'):(years===1?'ano':'anos');
-    const mLbl=en?(months===1?'month':'months'):(months===1?'mês':'meses');
-    const dLbl=en?(days===1?'day':'days'):(days===1?'dia':'dias');
-    if(years>0)return months>0?`${years} ${yLbl} ${months} ${mLbl}`:`${years} ${yLbl}`;
-    if(months>0)return days>0?`${months} ${mLbl} ${days} ${dLbl}`:`${months} ${mLbl}`;
-    return `${n} ${dLbl}`;
-  };
-  const whenLabel=st=>{
-    const a=Math.abs(st.days);
-    if(st.days===0)return en?'today':'hoje';
-    if(st.days<0)return en?`${humanDur(a)} ago`:`há ${humanDur(a)}`;
-    return en?`in ${humanDur(a)}`:`em ${humanDur(a)}`;
-  };
-  document.getElementById('dash-renewals').innerHTML=soon.map((i,idx)=>`
-    <div class="renewal-row ${i.status.cls}" data-act="_renewalGo" data-args='[${idx}]'>
-      <span class="renewal-icon">${avSafeIcon(i.icon)}</span>
-      <div class="renewal-body">
-        <div class="renewal-name">${esc(i.name)}</div>
-        <div class="renewal-meta">${i.kind}</div>
-      </div>
-      <div class="renewal-when">
-        <div class="${i.status.cls}">${whenLabel(i.status)}</div>
-        <div class="renewal-date">${fmt(i.date)}</div>
-      </div>
-    </div>`).join('');
-  window._renewalItems=soon;
-}
 // abre o documento na pasta dele, sem filtros que o escondam
 function docGo(id){
   const d=documents.find(x=>x.id===id);if(!d)return;
@@ -501,10 +424,6 @@ function cardGo(id){
   switchTab('cards');
   setTimeout(()=>{const c=document.getElementById('cc-'+id);if(!c)return;
     c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('av-flash');setTimeout(()=>c.classList.remove('av-flash'),1600);},120);
-}
-function _renewalGo(idx){
-  const it=(window._renewalItems||[])[idx];
-  if(it&&it.go)it.go();
 }
 // v13.11: conta dias de calendário (como o Início e a Aurora) — antes dava «19d» num ecrã e «20 dias» noutro,
 // e no último dia válido já dizia «Expirado»
@@ -766,7 +685,7 @@ function saveStoreCard(){
   const obj={id:editingStoreId||Date.now().toString(36),name,number,color:selectedStoreColor};
   if(editingStoreId){const i=storeCards.findIndex(x=>x.id===editingStoreId);if(i>=0)storeCards[i]=obj;logActivity('edit',name,'🎟️');}
   else{storeCards.push(obj);logActivity('add',name,'🎟️');}
-  closeStoreModal(true);renderStoreCards();updateWalletTiles();markUnsaved();
+  closeStoreModal(true);renderStoreCards();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
 function closeStoreModal(force){if(force!==true&&formHold('store-overlay',closeStoreModal))return false;document.getElementById('store-overlay').classList.remove('open');}
@@ -776,7 +695,7 @@ async function deleteStoreCard(id){
   if(!await avConfirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
   storeCards=storeCards.filter(x=>x.id!==id);
   logActivity('delete',sc.name,'🗑️');
-  renderStoreCards();updateWalletTiles();markUnsaved();
+  renderStoreCards();markUnsaved();
   toast(en?'Deleted':'Apagado');
 }
 function showBarcode(id){
@@ -797,15 +716,15 @@ function renderGreetingCore(){
   if(!box)return;
   const en=currentLang==='en';
   const h=new Date().getHours();
-  let period,ico;
-  if(h<6){period=en?'Good night':'Boa noite';ico='🌙';}
-  else if(h<12){period=en?'Good morning':'Bom dia';ico='☀️';}
-  else if(h<20){period=en?'Good afternoon':'Boa tarde';ico='🌤️';}
-  else{period=en?'Good evening':'Boa noite';ico='🌙';}
+  let period;
+  if(h<6){period=en?'Good night':'Boa noite';}
+  else if(h<12){period=en?'Good morning':'Bom dia';}
+  else if(h<20){period=en?'Good afternoon':'Boa tarde';}
+  else{period=en?'Good evening':'Boa noite';}
   const name=(vaultName||'').trim();
   const greet=name?`${period}, ${esc(name)}`:period;
   const active=vault.filter(e=>!e.archived).length;
-  const itemsTxt=en?`${active} ${active===1?'entry':'entries'} protected`:`${active} ${active===1?'entrada protegida':'entradas protegidas'}`;
+  const itemsTxt=en?`${active} ${active===1?'account':'accounts'} protected`:`${active} ${active===1?'conta protegida':'contas protegidas'}`;
   const now=new Date();
   const dateStr=now.toLocaleDateString(en?'en-GB':'pt-PT',{weekday:'long',day:'numeric',month:'long'});
   const spark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
@@ -813,10 +732,9 @@ function renderGreetingCore(){
   box.innerHTML=`
     <div class="dash-greet-left">
       <div class="dash-greeting-main">
-        <span class="dash-greeting-ico">${ico}</span>
         <span class="dash-greeting-text">${greet}</span>
       </div>
-      <div class="dash-greeting-sub">${dateStr.charAt(0).toUpperCase()+dateStr.slice(1)} · ${itemsTxt}</div>
+      <div class="dash-greeting-sub">${itemsTxt} · ${dateStr}</div>
     </div>
     <div class="aur-launch aur-ring" role="button" tabindex="0" title="Aurora AI" data-act="auroraOpen" data-keydown="aurLaunchKey" data-ev>
       <div class="aur-launch-in">
@@ -826,60 +744,6 @@ function renderGreetingCore(){
       </div>
     </div>`;
 }
-function renderSubsSection(){
-  const en=currentLang==='en';
-  const box=document.getElementById('dash-subs-section');
-  if(!box)return;
-  const totalM=subscriptions.reduce((a,s)=>a+subMonthly(s),0);
-  const totalY=totalM*12;
-  if(!subscriptions.length){
-    box.innerHTML=`
-      <div class="subs-sec-head">
-        <div class="subs-sec-titlewrap"><span class="subs-sec-ico">💸</span><span class="subs-sec-title">${en?'Subscriptions':'Subscrições'}</span></div>
-        <button class="subs-sec-add" data-act="openSubsScreen">＋ ${en?'Add':'Adicionar'}</button>
-      </div>
-      <div class="subs-sec-empty">${en?'Track what you spend each month on Netflix, gym, insurance…':'Controla o que gastas por mês na Netflix, ginásio, seguros…'}</div>`;
-    return;
-  }
-  // Ordenar por próxima cobrança
-  const withNext=subscriptions.map(s=>({s,next:subNextCharge(s)})).sort((a,b)=>{
-    if(!a.next)return 1;if(!b.next)return -1;return a.next-b.next;
-  });
-  const chips=withNext.map(({s,next})=>{
-    const m=subMonthly(s);
-    const nextTxt=next?next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short'}):'—';
-    const daysLeft=next?calDaysUntil(next):null;
-    const soon=daysLeft!==null&&daysLeft<=7;
-    return `<button class="sub-chip" data-act="openSubsScreen" title="${esc(s.name)} · ${fmtMoney(m)}${en?'/mo':'/mês'}">
-      <span class="sub-chip-dot" style="background:${avSafeColor(s.color,'var(--accent)')}"></span>
-      <span class="sub-chip-name">${esc(s.name||'')}</span>
-      <span class="sub-chip-price">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></span>
-      <span class="sub-chip-next ${soon?'soon':''}">${en?'renews':'renova'} ${nextTxt}</span>
-    </button>`;
-  }).join('');
-  const open=subsSectionOpen();
-  const nxt=withNext.find(x=>x.next);
-  const nxtDays=nxt?calDaysUntil(nxt.next):null;
-  const nxtSoon=nxtDays!==null&&nxtDays<=7;
-  const nxtRel=nxt?(nxtDays<=0?(en?'today':'hoje'):nxtDays===1?(en?'tomorrow':'amanhã'):(en?'in '+nxtDays+' days':'em '+nxtDays+' dias')):'';
-  box.innerHTML=`
-    <div class="subs-sec-head">
-      <div class="subs-sec-titlewrap"><span class="subs-sec-ico">💸</span><span class="subs-sec-title">${en?'Subscriptions':'Subscrições'}</span></div>
-      <button class="subs-sec-add" data-act="openSubsScreen">${en?'Manage':'Gerir'} →</button>
-    </div>
-    <div class="subs-sec-totals">
-      <div class="subs-sec-total"><span class="subs-sec-total-num">${fmtMoney(totalM)}</span><span class="subs-sec-total-lbl">${en?'per month':'por mês'}</span></div>
-      <div class="subs-sec-total dim"><span class="subs-sec-total-num">${fmtMoney(totalY)}</span><span class="subs-sec-total-lbl">${en?'per year':'por ano'}</span></div>
-      <div class="subs-sec-count">${subscriptions.length} ${en?(subscriptions.length===1?'service':'services'):(subscriptions.length===1?'serviço':'serviços')}</div>
-    </div>
-    <button class="subs-sec-toggle ${open?'open':''}" data-act="toggleSubsSection" aria-expanded="${open}">
-      <span class="subs-sec-toggle-lbl">${en?(open?'Hide subscriptions':'Show subscriptions'):(open?'Esconder subscrições':'Ver subscrições')}</span>
-      <span class="subs-sec-next">${nxt?`${en?'Next':'Próxima'}: <b>${esc(nxt.s.name||'')}</b> · <span class="${nxtSoon?'soon':''}">${nxtRel}</span>`:''}</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="subs-sec-collapse ${open?'open':''}"><div><div class="subs-sec-chips">${chips}</div></div></div>`;
-}
-
 // ══ BARRA COMPACTA NO TELEMÓVEL (v9.62) ══
 function tbToggleSearch(){
   const tb=document.querySelector('.topbar');if(!tb)return;
@@ -919,15 +783,6 @@ document.addEventListener('click',e=>{const m=document.getElementById('tb-more-m
 (function(){const m=document.getElementById('tb-more-menu'),tb=document.querySelector('.topbar');if(m&&tb&&m.parentElement!==tb)tb.appendChild(m);})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
 (function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim()){tb.classList.remove('m-search');const b=document.getElementById('tb-search-btn');if(b)b.classList.remove('on');}},180));})();
-// ══ SUBSCRIÇÕES RECOLHÍVEIS (v9.62) ══
-function subsSectionOpen(){try{return localStorage.getItem('av_subs_open')==='1';}catch(e){return false;}}
-function toggleSubsSection(){
-  const o=!subsSectionOpen();try{localStorage.setItem('av_subs_open',o?'1':'0');}catch(e){}
-  const box=document.getElementById('dash-subs-section');if(!box)return;
-  const c=box.querySelector('.subs-sec-collapse'),t=box.querySelector('.subs-sec-toggle');
-  if(c)c.classList.toggle('open',o);
-  if(t){t.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');const l=t.querySelector('.subs-sec-toggle-lbl');if(l)l.textContent=currentLang==='en'?(o?'Hide subscriptions':'Show subscriptions'):(o?'Esconder subscrições':'Ver subscrições');}
-}
 function openSubsScreen(){
   const en=currentLang==='en';
   document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
@@ -1070,7 +925,7 @@ function saveSub(){
   };
   if(editingSubId){const i=subscriptions.findIndex(x=>x.id===editingSubId);if(i>=0)subscriptions[i]=obj;logActivity('edit',name,'💸');}
   else{subscriptions.push(obj);logActivity('add',name,'💸');}
-  closeSubModal(true);renderSubs();renderSubsSection();renderRenewals();markUnsaved();
+  closeSubModal(true);renderSubs();homeRender();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
 function closeSubModal(force){if(force!==true&&formHold('sub-overlay',closeSubModal))return false;document.getElementById('sub-overlay').classList.remove('open');}
@@ -1080,7 +935,7 @@ async function deleteSub(id){
   if(!await avConfirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
   subscriptions=subscriptions.filter(x=>x.id!==id);
   logActivity('delete',s.name,'🗑️');
-  renderSubs();renderSubsSection();renderRenewals();markUnsaved();
+  renderSubs();homeRender();markUnsaved();
   toast(en?'Deleted':'Apagado');
 }
 

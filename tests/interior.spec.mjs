@@ -15,7 +15,7 @@ async function seed(page) {
 }
 
 test.describe('Disposição Nova', () => {
-  test('Início: saudação e Aurora, avisos ao lado e o que expira — sem cartão grande nem contas', async ({ page }) => {
+  test('Início: saudação e Aurora, quatro quadrados e favoritas — sem cartão grande nem outras contas', async ({ page }) => {
     await nova(page);
     await openApp(page);
     await createVault(page);
@@ -23,21 +23,17 @@ test.describe('Disposição Nova', () => {
     // sem o cartão grande de boas-vindas: a saudação é simples e só a Aurora tem as cores
     await expect(page.locator('#avn-home, .avn-hero')).toHaveCount(0);
     await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
-    await expect(page.locator('#avn-home2 .avn-exp')).toContainText('Cartão de Cidadão');
-    // as contas ficam no Cofre: o Início não mostra nomes nem utilizadores
-    const home = await page.evaluate(() => ['dash-greeting', 'avn-home2'].map(id => document.getElementById(id).innerText).join(' '));
-    for (const s of ['Steam', 'jogador_um', 'Gmail', 'ana@gmail.com']) expect(home).not.toContain(s);
-    // ordem (v13.12): acesso rápido (procurar e favoritas), saudação (com a Aurora e os avisos), (primeiros passos) e o que expira
-    await expect.poll(() => page.evaluate(() => [...document.querySelector('#tab-dashboard .dashboard').children].map(c => c.id).filter(id => id && id !== 'av-onboard').slice(0, 3)))
-      .toEqual(['dash-quick', 'dash-greeting', 'avn-home2']);
-    await expect(page.locator('#dash-quick .dq-find')).toBeVisible();
-    await expect(page.locator('#dash-quick .dq-fav')).toHaveCount(1);                 // só as favoritas (Gmail), com copiar
-    await expect(page.locator('#dash-quick .dq-fav')).toContainText('Gmail');
-    await expect(page.locator('#dash-quick .dq-copy')).toHaveCount(1);
+    await expect(page.locator('.hm-t')).toHaveCount(4); await expect(page.locator('.hm-t').nth(1)).toContainText('Cartão de Cidadão');
+    // as contas ficam no Cofre: o Início só mostra o nome das favoritas, nunca utilizadores
+    const home = await page.evaluate(() => ['dash-greeting', 'dash-home'].map(id => document.getElementById(id).innerText).join(' '));
+    for (const s of ['Steam', 'jogador_um', 'ana@gmail.com']) expect(home).not.toContain(s);
+    await expect.poll(() => page.evaluate(() => [...document.querySelector('#tab-dashboard .dashboard').children].map(c => c.id).filter(id => id && id !== 'av-onboard'))).toEqual(['dash-greeting', 'dash-home']);
+    await expect(page.locator('.hm-fav')).toHaveCount(1); await expect(page.locator('.hm-fav')).toContainText('Gmail');   // só as favoritas
     // no computador: a Aurora na mesma linha da saudação; avisos à direita ou, com pouca largura, numa linha própria a toda a largura
     const aur = page.locator('#dash-greeting .aur-launch');
+    await page.evaluate(() => { documents.push({ id: 'dx', title: 'Passe', cat: 'outro', expiry: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10) }); renderAll(); });   // um aviso a sério
     if (await aur.isVisible()) {
-      const side = '#aur-alerts';
+      await expect(page.locator('#aur-alerts')).toBeVisible(); const side = '#aur-alerts';
       const [g, a, s, row] = await Promise.all(['#dash-greeting .dash-greet-left', '#dash-greeting .aur-launch', side, '#dash-greeting'].map(q => page.locator(q).boundingBox()));
       expect(a.x, side).toBeGreaterThanOrEqual(g.x + g.width);
       expect(Math.abs((a.y + a.height / 2) - (g.y + g.height / 2)), side).toBeLessThan(40);

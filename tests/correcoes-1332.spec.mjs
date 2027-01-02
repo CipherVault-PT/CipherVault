@@ -81,12 +81,12 @@ test('guardar não pergunta nada', async ({ page }) => {
 
 test.describe('datas', () => {
   const fuso = (nome, timezoneId, quando, fn) => test.describe(() => { test.use({ timezoneId }); test(nome, async ({ page }) => { await page.clock.setFixedTime(new Date(quando)); await abrir(page); await fn(page); }); });
-  const proxima = page => page.evaluate(() => { renderSubsSection(); return document.querySelector('.subs-sec-next').textContent; });
+  const proxima = page => page.evaluate(() => { homeRender(); return document.querySelectorAll('.hm-t')[1].textContent; });
   fuso('no verão, uma anual que renova hoje diz «hoje»', 'Europe/Lisbon', '2027-07-10T10:00:00+01:00', async page => {
-    await page.evaluate(() => subscriptions.push({ id: 'a', name: 'Anual', amount: 10, cycle: 'yearly', renewDate: '2027-07-10' })); expect(await proxima(page)).toContain('hoje');
+    await page.evaluate(() => subscriptions.push({ id: 'a', name: 'Anual', amount: 10, cycle: 'yearly', renewDate: '2027-07-10' })); expect(await proxima(page)).toContain('Hoje');
   });
   fuso('a mudança da hora não acrescenta um dia', 'Europe/Lisbon', '2027-10-20T10:00:00+01:00', async page => {
-    await page.evaluate(() => subscriptions.push({ id: 'm', name: 'Mensal', amount: 5, cycle: 'monthly', renewDay: '5' })); expect(await proxima(page)).toContain('em 16 dias');
+    await page.evaluate(() => subscriptions.push({ id: 'm', name: 'Mensal', amount: 5, cycle: 'monthly', renewDay: '5' })); expect(await proxima(page)).toContain('16 dias');
   });
   fuso('nos Açores, as datas são as que se escreveram', 'Atlantic/Azores', '2027-02-10T10:00:00-01:00', async page => {
     expect(await page.evaluate(() => {
@@ -110,17 +110,16 @@ test('calendário: cada evento aparece uma vez em «Próximos eventos», e os fe
   expect(await page.evaluate(() => { const y = new Date().getFullYear(); return calComing(y).filter(e => e.type === 'holiday').map(e => e.date.getFullYear() - y).join(''); })).toBe('0'.repeat(14) + '1'.repeat(14));
 });
 
-test('renovações: o cartão tem o nome do banco e tocar leva ao documento, na pasta dele', async ({ page }) => {
+test('próximos eventos: o cartão tem o nome do banco e tocar leva ao documento, na pasta dele', async ({ page }) => {
   await abrir(page);
   await page.evaluate(([d, m]) => {
     docFolders.push({ id: 'f', name: 'Seguros', icon: '📁', parentId: null }); documents.push({ id: 'd', title: 'Apólice', cat: 'outro', expiry: d, folderId: 'f' });
-    bankCards.push({ id: 'c', bank: 'Banco Azul', expiry: m }); setDocValidityFilter('expired'); switchTab('dashboard'); renderRenewals();
-  }, [dia(3), dia(40).slice(5, 7) + '/' + dia(40).slice(2, 4)]);
-  await expect(page.locator('#dash-renewals')).toContainText('Banco Azul');
-  await page.evaluate(() => _renewalGo(0));
+    bankCards.push({ id: 'c', bank: 'Banco Azul', expiry: m }); setDocValidityFilter('expired'); switchTab('dashboard'); openCalendar();
+  }, [dia(3), dia(20).slice(5, 7) + '/' + dia(20).slice(2, 4)]);
+  await page.locator('.cal-up-item', { hasText: 'Apólice' }).click(); await expect(page.locator('#calendar-overlay')).not.toHaveClass(/open/);
   expect(await page.evaluate(() => [avActiveTab(), currentFolderId, currentDocValidityFilter])).toEqual(['docs', 'f', 'all']);
   await expect(page.locator('#read-content')).toContainText('Apólice');
-  await page.evaluate(() => { closeReadMode(); _renewalGo(1); });
+  await page.evaluate(() => { closeReadMode(); openCalendar(); }); await page.locator('.cal-up-item', { hasText: 'Banco Azul' }).click();
   await expect(page.locator('#cc-c')).toHaveClass(/av-flash/);
   expect(await page.evaluate(() => { archiveCard('c'); return activityLog[0].name; })).toBe('Banco Azul');
 });
@@ -161,7 +160,7 @@ for (const lang of ['pt', 'en']) for (const width of [320, 384]) test(`nota aber
 for (const width of [320, 384, 1200]) test(`Wi-Fi (${width}px): sai do Início e partilha-se nas Definições`, async ({ page }) => {
   await page.setViewportSize({ width, height: 780 }); await abrir(page);
   await page.evaluate(() => { wifiNets.push({ id: 'w', name: 'Casa', ssid: 'Rede Exemplo Comprida 5G', pw: 'exemplo-123', sec: 'WPA' }); renderAll(); switchTab('dashboard'); });
-  await expect(page.locator('#tab-dashboard')).toContainText('Avisos'); await expect(page.locator('#tab-dashboard')).not.toContainText('Casa');
+  await expect(page.locator('#dash-home')).toContainText('Segurança'); await expect(page.locator('#tab-dashboard')).not.toContainText('Casa');
   await page.evaluate(() => openSettings()); await expect(page.locator('#s-wifi')).toHaveText(/Partilhar Wi-Fi/); await page.locator('#s-wifi').click();
   await expect(page.locator('#wifimgr-overlay')).toHaveClass(/open/);
   expect(await page.evaluate(() => { const m = document.querySelector('#wifimgr-overlay .modal'); return m.scrollWidth - m.clientWidth; })).toBeLessThanOrEqual(0);

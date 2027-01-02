@@ -14,7 +14,7 @@ for (const width of [320, 384]) for (const lang of ['pt', 'en']) test(`a barra c
   await start(page, width);
   await page.evaluate(l => { setLang(l); customCats.push({ key: 'x', label: 'Categoria com um nome mesmo muito comprido', icon: '⭐', color: '#5b8def' }); vault[0].cat = 'x'; renderAll(); selectCat('x'); }, lang);
   const r = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, b: [...document.querySelectorAll('#cv-bar button')].map(b => { const x = b.getBoundingClientRect(); return [x.left >= 0 && x.right <= innerWidth, x.height >= 44, b.getAttribute('aria-label') || b.textContent]; }), topo: document.querySelector('#cards-grid .entry-card').getBoundingClientRect().top }));
-  expect(r.w).toBeLessThanOrEqual(width); expect(r.b).toHaveLength(4); r.b.forEach(([cabe, alto, nome]) => { expect(cabe, nome).toBe(true); expect(alto, nome).toBe(true); });
+  expect(r.w).toBeLessThanOrEqual(width); expect(r.b).toHaveLength(3); r.b.forEach(([cabe, alto, nome]) => { expect(cabe, nome).toBe(true); expect(alto, nome).toBe(true); });
   expect(r.topo).toBeLessThan(300);
   for (const s of ['#subtabs', '#tab-vault .sidebar', '#tab-vault .content-header']) await expect(page.locator(s)).toBeHidden();
   await page.evaluate(() => switchTab('totp')); await expect(page.locator('#subtabs')).toBeHidden();
@@ -39,9 +39,9 @@ test('ordenar pela folha muda a ordem', async ({ page }) => {
   expect(await page.locator('#cards-grid .card-name').allTextContents()).toEqual(['EDP', 'Google', 'Netflix', 'SeguroTeste']);
 });
 
-test('segurança: a nota abre o cartão; a auditoria abre-se por cima e a folha sai', async ({ page }) => {
+test('segurança: abre-se pelo «⋯»; a auditoria abre-se por cima e a folha sai', async ({ page }) => {
   await start(page); await expect(page.locator('#vault-securebar')).toBeHidden();
-  const nota = await page.evaluate(() => String(calcSecurityScore())); await expect(page.locator('#cv-score')).toHaveText(nota); await page.locator('#cv-score').click();
+  await page.locator('#cv-more').click(); await page.locator('.cv-r', { hasText: 'Segurança do cofre' }).click();
   await expect(page.locator('#cv-sec #vault-securebar')).toBeVisible(); await expect(page.locator('#cv-sec #breach-btn')).toBeVisible();
   // números sem se sobreporem e ações como linhas, sem brilho
   const st = await page.evaluate(() => ({ n: [...document.querySelectorAll('#cv-sec .vsb-stat')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }), a: [...document.querySelectorAll('#cv-sec .breach-cta')].map(e => [getComputedStyle(e).boxShadow, getComputedStyle(e).textTransform]) }));

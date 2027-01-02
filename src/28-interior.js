@@ -1,6 +1,5 @@
 
-/* ══ INTERIOR (v12.4) — Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
-   O Início não mostra contas (essas estão no Cofre). */
+/* ══ INTERIOR (v12.4) — Cofre em lista com folha de detalhes ══ */
 const AVN={sheet:null,pwT:0,ret:null};
 avAllow('avnOpen','avnClose','avnPw','avnDo');
 
@@ -14,25 +13,6 @@ function avnIcon(e){
   return svc?`<span class="service-icon">${svc}</span>`:avMono(e.name);
 }
 function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'');}catch(e){return String(u||'');}}
-
-// ── Início: a saudação e a Aurora (só a Aurora tem as cores) e, por baixo, o que expira ──
-function avnHome(){
-  let box2=document.getElementById('avn-home2');
-  const old=document.getElementById('avn-home');if(old)old.remove();
-  const greet=document.getElementById('dash-greeting');if(!greet)return;
-  // a seguir à saudação e aos primeiros passos (se ainda houver)
-  if(!box2){box2=document.createElement('div');box2.id='avn-home2';}
-  const onb=greet.nextElementSibling&&greet.nextElementSibling.id==='av-onboard'?greet.nextElementSibling:greet;
-  if(onb.nextElementSibling!==box2)onb.after(box2);
-  const en=currentLang==='en';
-  // o que expira nos próximos 90 dias (documentos, cartões, subscrições, bens)
-  let ev=[];try{const now=new Date();now.setHours(0,0,0,0);const lim=now.getTime()+90*864e5;ev=(typeof aurEvents==='function'?aurEvents():[]).filter(x=>x.date>=now.getTime()&&x.date<=lim).sort((a,b)=>a.date-b.date).slice(0,3);}catch(e){ev=[];}
-  const day=d=>Math.max(0,Math.round((d-new Date().setHours(0,0,0,0))/864e5));
-  const fmt=d=>new Date(d).toLocaleDateString(en?'en-GB':'pt-PT',{day:'numeric',month:'long'});
-  box2.innerHTML=`${ev.length?`<div class="avn-rail-h"><b>${en?'Expiring soon':'A expirar'}</b><button type="button" data-act="openCalendar">${en?'Calendar':'Calendário'}</button></div>
-    ${ev.map(x=>`<button type="button" class="avn-exp" data-act="openCalendar"><span class="avn-days"><b>${day(x.date)}</b><span>${en?'DAYS':'DIAS'}</span></span><span class="avn-exp-t"><b>${esc(x.label)}</b><small>${fmt(x.date)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}`:''}`;
-}
-avHook('renderDashboard','after',()=>avnHome());
 
 // ── Cofre: tocar numa conta abre a folha com os detalhes e as ações ──
 document.addEventListener('click',e=>{

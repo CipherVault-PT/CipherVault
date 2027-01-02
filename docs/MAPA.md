@@ -29,10 +29,10 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `23-aspeto-acoes` | ações dos cartões, menu «⋯», categorias |
 | `24-seguranca-extra` | tentativas falhadas, limpar a página ao bloquear, campos fora do corretor |
 | `25-pen` | cópia para uma pen USB |
-| `26-estilos`, `27-fluidez`, `28-interior` | estilos, desenhar só o separador à vista, disposição «Nova» |
+| `26-estilos`, `27-fluidez`, `28-interior` | estilos, desenhar só o separador à vista, Cofre em lista e folha da conta |
 | `30-app-android` | tudo o que só existe no APK (`avIsApp()`): preenchimento, caixa de entrada, avisos, atualizações |
 | `31-aurora-ia-telemovel` | Gemini Nano: só escolhe uma ação de uma lista, nunca vê segredos |
-| `32`–`34` | acessibilidade das janelas · Início rápido · selecionar várias contas |
+| `32`–`34` | acessibilidade das janelas · Início (quadrados e favoritas) · selecionar várias contas |
 | `37-manter-premido` | botões `data-hold`: só agem depois de premidos (apagar uma conta) |
 | `36-cofre-barra` | barra do Cofre no telemóvel e as folhas dela (`cvOpen`, `cvDo`); o cartão de segurança muda de sítio (`cvPlace`) |
 | `35-movimento` | efeitos com ida e volta: `avOk` («✓» no botão), `avShift` (linhas que deslizam ao apagar/juntar), `avEmpty`; janelas no fim do `styles.css` |

@@ -14,24 +14,24 @@ const preparar = async page => {
 };
 const ver = page => page.evaluate(() => {
   switchTab('docs'); const pasta = document.querySelector('.folder-card .folder-count').textContent;
-  renewalWindow = 0; switchTab('dashboard'); renderDashboard(); renderRenewals();
-  const tem = (s, x) => s.includes(x), ren = document.getElementById('dash-renewals').textContent, al = document.getElementById('dash-alerts').textContent, mod = avAlertsModel().map(a => a.t).join('|'), cal = calCollectEvents().map(e => e.label).join('|'), rem = avAppRemindItems().map(e => e.b).join('|'), aur = aurInsights(true).map(x => x.text).join('|');
-  const em = x => ({ renovacoes: tem(ren, x), alertas: tem(al, x), avisos: tem(mod, x), calendario: tem(cal, x), aurora: tem(aur, x) });
-  return { pasta, velho: em('Seguro antigo'), novo: em('Seguro novo'), telemovel: tem(rem, 'Seguro novo'), cartaoCal: tem(cal, 'Banco Velho'), cartaoRen: window._renewalItems.filter(i => i.icon === '💳').length };
+  switchTab('dashboard'); renderDashboard(); aurAlertsRender(); openCalendar(); renderUpcoming();
+  const tem = (s, x) => s.includes(x), ren = document.getElementById('cal-upcoming').textContent, al = (document.getElementById('aur-alerts') || { textContent: '' }).textContent + document.getElementById('dash-home').textContent, mod = avAlertsModel().map(a => a.t).join('|'), cal = calCollectEvents().map(e => e.label).join('|'), rem = avAppRemindItems().map(e => e.b).join('|'), aur = aurInsights(true).map(x => x.text).join('|');
+  const em = x => ({ alertas: tem(al, x), avisos: tem(mod, x), calendario: tem(cal, x), aurora: tem(aur, x) });
+  closeCalendar(); return { pasta, velho: em('Seguro antigo'), novo: em('Seguro novo'), telemovel: tem(rem, 'Seguro novo'), cartaoCal: tem(cal, 'Banco Velho'), cartaoRen: tem(ren, 'Banco Velho') };
 });
-const todos = v => ({ renovacoes: v, alertas: v, avisos: v, calendario: v, aurora: v });
+const todos = v => ({ alertas: v, avisos: v, calendario: v, aurora: v });
 
 test('arquivar o seguro caducado: sai da conta da pasta, das renovações, dos avisos e do calendário; o novo fica', async ({ page }) => {
   await preparar(page);
   let r = await ver(page);
-  expect(r.pasta).toBe('2 docs'); expect(r.velho).toEqual(todos(true)); expect(r.cartaoCal).toBe(true); expect(r.cartaoRen).toBe(1);
+  expect(r.pasta).toBe('2 docs'); expect(r.velho).toEqual(todos(true)); expect(r.cartaoCal).toBe(true); expect(r.cartaoRen).toBe(true);
   await page.evaluate(() => { archiveDoc('sv'); archiveCard('cv'); });
   r = await ver(page);
   expect(r.pasta).toBe('1 doc'); expect(r.velho).toEqual(todos(false)); expect(r.novo).toEqual(todos(true)); expect(r.telemovel).toBe(true);
-  expect(r.cartaoCal).toBe(false); expect(r.cartaoRen).toBe(0);
+  expect(r.cartaoCal).toBe(false); expect(r.cartaoRen).toBe(false);
   await page.evaluate(() => { restoreDoc('sv'); restoreCard('cv'); });
   r = await ver(page);
-  expect(r.pasta).toBe('2 docs'); expect(r.velho).toEqual(todos(true)); expect(r.cartaoRen).toBe(1);
+  expect(r.pasta).toBe('2 docs'); expect(r.velho).toEqual(todos(true)); expect(r.cartaoRen).toBe(true);
 });
 
 test('uma fatura arquivada já não aparece por pagar nem por ler', async ({ page }) => {
@@ -61,7 +61,7 @@ test('o que vai para a reciclagem (documentos e cartões) também deixa de conta
   await expect(c).toHaveCount(0); await expect(page.locator('#av-snack')).toContainText('reciclagem');
   await page.evaluate(() => { deleteCard('cv'); goToFolder(null); });
   let r = await ver(page);
-  expect(r.pasta).toBe('1 doc'); expect(r.velho).toEqual(todos(false)); expect(r.novo).toEqual(todos(true)); expect(r.cartaoCal).toBe(false); expect(r.cartaoRen).toBe(0);
+  expect(r.pasta).toBe('1 doc'); expect(r.velho).toEqual(todos(false)); expect(r.novo).toEqual(todos(true)); expect(r.cartaoCal).toBe(false); expect(r.cartaoRen).toBe(false);
   await page.evaluate(() => { document.getElementById('search-input').value = 'seguro'; gsRun(); });
   await expect(page.locator('#global-search-results .entry-card')).toHaveCount(1); await page.evaluate(() => closeGlobalSearch());
   // recuperar volta a pô-lo na pasta
@@ -71,10 +71,10 @@ test('o que vai para a reciclagem (documentos e cartões) também deixa de conta
 
 test('apagar e arquivar com o Início à vista: as Renovações e os avisos mudam logo', async ({ page }) => {
   await preparar(page);
-  const tem = () => page.evaluate(() => ['dash-renewals', 'dash-alerts'].map(i => document.getElementById(i).textContent.includes('Seguro antigo')));
+  const tem = () => page.evaluate(() => [(document.getElementById('aur-alerts') || { textContent: '' }).textContent.includes('Seguro antigo')]);
   for (const f of ['archiveDoc', 'deleteDoc']) {
-    await page.evaluate(() => { renewalWindow = 0; switchTab('dashboard'); renderAll(); }); expect(await tem()).toEqual([true, true]);
-    await page.evaluate(f => window[f] ? window[f]('sv') : avFn(f)('sv'), f); expect(await tem(), f).toEqual([false, false]);
+    await page.evaluate(() => { switchTab('dashboard'); renderAll(); aurAlertsRender(); }); expect(await tem()).toEqual([true]);
+    await page.evaluate(f => window[f] ? window[f]('sv') : avFn(f)('sv'), f); expect(await tem(), f).toEqual([false]);
     if (f === 'archiveDoc') await page.evaluate(() => restoreDoc('sv'));
   }
 });
