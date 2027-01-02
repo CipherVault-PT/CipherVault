@@ -10,6 +10,11 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 - Corrigido: a app podia deixar de responder aos toques (mudar de tema, deslizar entre separadores, voltar a mudar de tema). Nenhuma transição de ecrã dura mais do que o prazo (`avVTGuard`).
 - No Android, puxar uma página que já chegou ao fim não estica o ecrã; deslizar a seguir já não fica desnivelado (`MainActivity`).
 - Drive: «Em dia · confirmado às …», em vez da hora da última alteração.
+- **Segunda vistoria à app toda**, agora também aos sítios pouco usados (53 janelas esquecidas, cofre vazio, entrada bloqueada, boas-vindas, visita guiada). Cada erro tem teste em `tests/vistoria-1338.spec.mjs`.
+- **Listas iguais em toda a app** (`40-linhas`): garantias, licenças, veículos, datas, arquivo, reciclagem, subscrições, Wi-Fi e dados pessoais são linhas; tocar abre a folha do Cofre com o resto e as ações. Os códigos 2FA têm «⋯»; tocar no código copia. No telemóvel, as Notas mostram a lista ou a nota aberta («‹ Notas» volta).
+- Com o dedo, as listas de escolha abrem numa folha da app (`pkOpen`), e por baixo de cada data aparece o dia por extenso. Dar nome a uma pessoa já não abre a janela do navegador (`avAskText`).
+- Aspeto atual na visita guiada, sugestões, Google Authenticator, boas-vindas, ícones da conta e histórico do Drive. Todas as janelas têm ✕; títulos só com maiúscula no início; «Início» em vez de «Dashboard»; «9,99 €» em vez de «€9,99».
+- Corrigido: cofre vazio com nota «0 · A melhorar»; convite a deslizar com a entrada em pausa; ícones da conta numa só coluna; «Nova Veículo».
 
 ## Novo na 13.37 (falta o dono confirmar no telemóvel)
 - A marca que desliza nas escolhas (tempos, modo, idioma) fica redonda do princípio ao fim. A validade do PIN escolhe-se na mesma barra, sem a lista cinzenta do Android.

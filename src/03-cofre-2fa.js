@@ -257,10 +257,10 @@ async function render2faGate(){
   const locked=isProtected&&!totpUnlocked;
   lockedEl.style.display=locked?'block':'none';
   if(setupEl){
-    setupEl.style.display=(!isProtected&&!presentationMode)?'block':'none';
+    setupEl.style.display=(!isProtected&&!presentationMode&&totp.length)?'block':'none';
     // v13.11: «Agora não» encolhe o convite para uma linha por baixo dos códigos (antes ficava sempre por cima)
     const later=t2LaterOn()&&!!totp.length;setupEl.classList.toggle('t2-later',later);
-    if(grid&&setupEl.parentNode===grid.parentNode){if(later){if(grid.nextElementSibling!==setupEl)grid.after(setupEl);}else if(setupEl.nextElementSibling!==grid)grid.before(setupEl);}
+    if(grid&&setupEl.parentNode===grid.parentNode){if(grid.nextElementSibling!==setupEl)grid.after(setupEl);}
     const lb=document.getElementById('t2-later-btn');if(lb)lb.textContent=en?'Not now':'Agora não';
   }
   if(grid)grid.style.display=locked?'none':'grid';

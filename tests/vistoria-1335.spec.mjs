@@ -28,9 +28,9 @@ test.describe('Datas e valores', () => {
     const t = await page.evaluate(() => {
       const D = n => { const d = new Date(); d.setDate(d.getDate() + n); return avIsoDay(d); };
       assets.push({ id: 'a1', kind: 'vehicle', name: 'Carro', insurance: D(-3), inspection: D(12) }); switchTab('vehicle'); renderAssets('vehicle');
-      return [...document.querySelectorAll('#vehicle-content .asset-when')].map(e => e.textContent);
+      const c = document.querySelector('#vehicle-content .doc-card'); return [c.querySelector('small').textContent, c.querySelector('.doc-expiry-badge').textContent];
     });
-    expect(t).toEqual(['seguro · há 3 dias', 'inspeção · em 12 dias']);
+    expect(t).toEqual(['seguro · inspeção em 12 dias', 'há 3 dias']);
     expect(await page.evaluate(() => [calWhenLabel(-24433), calWhenLabel(-400)])).toEqual(['há 66 anos', 'há 400 dias']);
   });
 

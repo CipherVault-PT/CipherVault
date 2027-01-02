@@ -220,7 +220,7 @@ test.describe('Aurora: nomes de contas com palavras-chave', () => {
     ['assinatura apk', /Assinatura APK \(GitHub\)/],
     ['password do github', /GitHub[\s\S]*carlos[\s\S]*github\.com/],
     ['assinaturas', /Subscrições \(2\)/],
-    ['quanto pago de assinaturas', /Gastas €31,97\/mês/],
+    ['quanto pago de assinaturas', /Gastas 31,97\s€\/mês/],
     ['password da segurança social', /Segurança Social[\s\S]*11223344/],
     ['segurança social', /Segurança Social[\s\S]*11223344/],
     ['password do banco ctt', /Banco CTT[\s\S]*bancoctt\.pt/],

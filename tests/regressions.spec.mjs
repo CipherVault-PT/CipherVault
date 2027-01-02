@@ -73,7 +73,7 @@ test.describe('Regressões', () => {
       const t8 = totp.find(x => x.id === 't8');
       switchTab('totp'); renderTotp(); await new Promise(r => setTimeout(r, 50));
       let copied = null; const oc = copyText; copyText = x => { copied = x; };
-      document.querySelector('#totp-grid .totp-recovery .card-btn').click();
+      totpOpen('t8'); document.querySelector('#avn-sheet .ln-ib .avn-ib').click(); avnClose();
       copyText = oc;
       vault.push({ id: 'tg', name: 'T', cat: 'email', tags: ["it's"], pw: 'x' }); renderSidebar();
       [...document.querySelectorAll('#sidebar-tags .cat-item')].find(el => el.textContent.includes("it's")).click();

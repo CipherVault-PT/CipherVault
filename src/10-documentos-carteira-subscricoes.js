@@ -187,8 +187,8 @@ async function exportPDF(){
 <div class="page">
   <div class="header">
     <div class="header-left">
-      <h1>⬡ AURORA VAULT</h1>
-      <p>${currentLang==='en'?'Encrypted Credential Export':'Exportação de Credenciais Encriptadas'}</p>
+      <h1>Aurora Vault</h1>
+      <p>${currentLang==='en'?'Your vault, on paper':'O teu cofre, em papel'}</p>
     </div>
     <div class="header-right">
       <strong>${esc(userName)}</strong>
@@ -246,9 +246,8 @@ function getFileIcon(name){
 function docFileBytes(f){if(!f)return NaN;const n=+f.size;if(Number.isFinite(n)&&n>=0)return n;const d=String(f.data||''),i=d.indexOf(',');return i<0?NaN:Math.round((d.length-i-1)*3/4);}
 function formatFileSize(bytes){
   bytes=+bytes;if(!Number.isFinite(bytes)||bytes<0)return '';
-  if(bytes<1024)return bytes+'B';
-  if(bytes<1024*1024)return (bytes/1024).toFixed(1)+'KB';
-  return (bytes/(1024*1024)).toFixed(1)+'MB';
+  const u=bytes<1024?0:bytes<1048576?1:2;
+  return (bytes/1024**u).toLocaleString(currentLang==='en'?'en-GB':'pt-PT',{minimumFractionDigits:u&&1,maximumFractionDigits:u&&1})+' '+['B','KB','MB'][u];
 }
 function populateDocCatSelect(){
   const sel=document.getElementById('doc-cat');if(!sel)return;
@@ -269,8 +268,8 @@ function openDocModalCore(id=null){
   attReset('doc');editingDocId=id;pendingDocFile=null;
   const isEdit=!!id;
   document.getElementById('doc-modal-title').textContent=isEdit?
-    (currentLang==='en'?'Edit Document':'Editar Documento'):
-    (currentLang==='en'?'New Document':'Novo Documento');
+    (currentLang==='en'?'Edit document':'Editar documento'):
+    (currentLang==='en'?'New document':'Novo documento');
   if(isEdit){
     const d=documents.find(d=>d.id===id);
     document.getElementById('doc-title-input').value=d.title||'';
@@ -606,7 +605,7 @@ function renderStoreCardsCore(){
   const box=document.getElementById('store-content');
   if(!box)return;
   // Cabeçalho da aba
-  const tt=document.getElementById('store-tab-title');if(tt)tt.textContent=en?'Store Cards':'Cartões de Loja';
+  const tt=document.getElementById('store-tab-title');if(tt)tt.textContent=en?'Store cards':'Cartões de loja';
   const ta=document.getElementById('store-tab-add-txt');if(ta)ta.textContent=en?'Add card':'Adicionar cartão';
   const ti=document.getElementById('store-tab-intro');if(ti)ti.textContent=en?'Your loyalty cards — show the barcode at checkout without carrying the plastic.':'Os teus cartões de fidelização — mostra o código de barras na caixa sem andar com o plástico.';
   let html='';
@@ -706,7 +705,7 @@ function renderGreetingCore(){
   const name=(vaultName||'').trim();
   const greet=name?`${period}, ${esc(name)}`:period;
   const active=vault.filter(e=>!e.archived).length;
-  const itemsTxt=en?`${active} ${active===1?'account':'accounts'} protected`:`${active} ${active===1?'conta protegida':'contas protegidas'}`;
+  const itemsTxt=!active?(en?'Your vault is ready':'O teu cofre está pronto'):en?`${active} ${active===1?'account':'accounts'} protected`:`${active} ${active===1?'conta protegida':'contas protegidas'}`;
   const now=new Date();
   const dateStr=now.toLocaleDateString(en?'en-GB':'pt-PT',{weekday:'long',day:'numeric',month:'long'});
   const spark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
@@ -745,7 +744,7 @@ function subMonthly(s){
   return s.cycle==='yearly'?v/12:v;
 }
 function fmtMoney(v){
-  return '€'+(Math.round(v*100)/100).toFixed(2).replace('.',',');
+  const n=(Math.round(v*100)/100).toFixed(2);return currentLang==='en'?'€'+n:n.replace('.',',')+'\u00a0€';
 }
 function subNextCharge(s){
   // Calcula a próxima data de cobrança a partir do dia (mensal) ou data (anual)
@@ -788,24 +787,10 @@ function renderSubs(){
   const withNext=subscriptions.map(s=>({s,next:subNextCharge(s)})).sort((a,b)=>{
     if(!a.next)return 1;if(!b.next)return -1;return a.next-b.next;
   });
-  html+=`<div class="subs-list">`+withNext.map(({s,next})=>{
-    const m=subMonthly(s);
-    const nextTxt=next?next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short'}):'—';
-    const cycleTxt=s.cycle==='yearly'?(en?'yearly':'anual'):(en?'monthly':'mensal');
-    const daysLeft=next?calDaysUntil(next):null;
-    const soon=daysLeft!==null&&daysLeft<=7;
-    return `<div class="sub-row" data-k="${esc(s.id)}">
-      <div class="sub-color" style="background:${avSafeColor(s.color,'var(--accent)')}"></div>
-      <div style="flex:1;min-width:0">
-        <div class="sub-name">${esc(s.name||'')}</div>
-        <div class="sub-meta">${fmtMoney(parseFloat(s.amount)||0)} · ${cycleTxt} · <span class="${soon?'sub-soon':''}">${en?'next':'próx.'} ${nextTxt}</span></div>
-      </div>
-      <div class="sub-monthly">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></div>
-      <div class="sub-actions">
-        <button class="card-btn" data-act="editSub" data-arg="${esc(s.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-        <button class="card-btn danger" data-hold data-act="deleteSub" data-arg="${esc(s.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-      </div>
-    </div>`;
+  html+=`<div class="ln-g">`+withNext.map(({s,next})=>{
+    const n=next?calDaysUntil(next):null,soon=n!==null&&n<=7;
+    return lnRow({id:s.id,act:'subOpen',icon:`<span style="display:contents;color:${avSafeColor(s.color,'var(--accent)')}">${avIco('🔁')}</span>`,t:s.name,cls:'sub-row',
+      s:fmtMoney(parseFloat(s.amount)||0)+(s.cycle==='yearly'?(en?' a year':' por ano'):(en?' a month':' por mês'))+(next&&!soon?' · '+next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'numeric',month:'long'}):''),tag:soon?lnWhen(n):''});
   }).join('')+`</div>`;
   box.innerHTML=html;
   [totalM,totalY].forEach((v,k)=>{const e=document.querySelectorAll('#subsscreen-overlay .subs-total-num')[k];if(e)fxNum(e,'sub'+k,fmtMoney(v));});
@@ -904,51 +889,22 @@ function renderInfo(){
   if(intro)intro.textContent=en
     ?'Everyday details for you and your family, one tap away. Group them by person — each with their own tax ID, ID card, IBAN… Stored encrypted, like everything else.'
     :'Os dados do dia-a-dia teus e da família, a um toque. Organizados por pessoa — cada uma com o seu NIF, cartão de cidadão, IBAN… Guardado encriptado, como tudo o resto.';
-  document.getElementById('info-title').textContent=en?'Personal Info':'Informação Pessoal';
+  document.getElementById('info-title').textContent=en?'Personal details':'Dados pessoais';
   document.getElementById('info-add-txt').textContent=en?'New person':'Nova pessoa';
   const grid=document.getElementById('info-grid');
   if(!personalInfo.length){
     grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="40" height="40"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <p>${en?'No one added yet. Tap "New person" to create a profile (you, your family…) and store their details.':'Ninguém ainda. Toca em "Nova pessoa" para criar um perfil (tu, a família…) e guardar os dados.'}</p>
+      <p>${en?'No details stored yet. Start with a person: you or someone in the family.':'Ainda não tens dados guardados. Começa por uma pessoa: tu ou alguém da família.'}</p>
     </div>`;
     return;
   }
-  grid.innerHTML=personalInfo.map(person=>{
-    const fields=(person.fields||[]).map(f=>{
-      const val=esc(f.value||'');
-      const masked=f.sensitive?`<span class="info-val masked" id="infoval-${esc(f.id)}" data-real="${val}">••••••••</span>`:`<span class="info-val" id="infoval-${esc(f.id)}">${val}</span>`;
-      return `<div class="info-field">
-        <div class="info-field-head">
-          <span class="info-label">${esc(f.label||'')}</span>
-          <div class="info-field-actions">
-            ${f.sensitive?`<button class="card-btn" data-act="toggleInfoMask" data-arg="${esc(f.id)}" title="${en?'Show/Hide':'Mostrar/Ocultar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>`:''}
-            <button class="card-btn" data-act="copyInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Copy':'Copiar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <button class="card-btn" data-act="editInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-            <button class="card-btn danger" data-hold data-act="deleteInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-          </div>
-        </div>
-        ${masked}
-      </div>`;
-    }).join('');
-    return `<div class="info-person" data-k="${esc(person.id)}">
-      <div class="info-person-head">
-        <div class="info-person-name">${esc(person.name||'')}</div>
-        <div class="info-person-actions">
-          <button class="card-btn" data-act="renamePerson" data-arg="${esc(person.id)}" title="${en?'Rename':'Renomear'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="card-btn danger" data-hold data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-        </div>
-      </div>
-      <div class="info-fields">${fields||`<div style="font-size:0.736rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>
-      <button class="info-add-field" data-act="openInfoModal" data-arg="${esc(person.id)}">＋ ${en?'Add detail':'Adicionar dado'}</button>
-    </div>`;
-  }).join('');
-}
-function toggleInfoMask(id){
-  const el=document.getElementById('infoval-'+id);
-  if(!el)return;
-  if(el.classList.contains('masked')){el.textContent=el.dataset.real;el.classList.remove('masked');}
-  else{el.textContent='••••••••';el.classList.add('masked');}
+  grid.innerHTML=personalInfo.map(p=>`<div class="info-person" data-k="${esc(p.id)}">
+      <div class="info-person-head"><div class="info-person-name">${esc(p.name||'')}</div>
+        <button type="button" class="avn-ib" data-act="personOpen" data-arg="${esc(p.id)}" aria-label="${en?'Options for ':'Opções de '}${esc(p.name||'')}">${LN_DOTS}</button></div>
+      ${(p.fields||[]).length?'<div class="hm-l">'+p.fields.map(f=>`<div class="hm-rw info-field"><button type="button" class="hm-r" data-act="infoOpen" data-arg="${esc(p.id)}" data-arg2="${esc(f.id)}"><span><small>${esc(f.label||'')}</small><b class="info-val">${f.sensitive?'••••••••':esc(f.value||'')}</b></span></button><button type="button" class="avn-ib" data-act="copyInfoField" data-arg="${esc(p.id)}" data-arg2="${esc(f.id)}" aria-label="${en?'Copy ':'Copiar '}${esc(f.label||'')}">${LN_COPY}</button></div>`).join('')+'</div>':''}
+      <button class="info-add-field" data-act="openInfoModal" data-arg="${esc(p.id)}">＋ ${en?'Add a detail':'Adicionar um dado'}</button>
+    </div>`).join('');
 }
 function copyInfoField(personId,fieldId){
   const p=personalInfo.find(x=>x.id===personId);if(!p)return;
@@ -956,19 +912,19 @@ function copyInfoField(personId,fieldId){
   copyText(f.value,currentLang==='en'?'Copied!':'Copiado!');
 }
 // ── Pessoas ──
-function addPerson(){
+async function addPerson(){
   const en=currentLang==='en';
-  const name=prompt(en?'Person\'s name (e.g. Carlos, Aurora):':'Nome da pessoa (ex: Carlos, Aurora):');
+  const name=await avAskText(en?'New person':'Nova pessoa',{ph:en?'Name':'Nome'});
   if(name===null)return;
   const nm=name.trim();if(!nm)return;
   personalInfo.push({id:Date.now().toString(36),name:nm,fields:[]});
   logActivity('add',nm,'🆔');
   renderInfo();markUnsaved();
 }
-function renamePerson(id){
+async function renamePerson(id){
   const en=currentLang==='en';
   const p=personalInfo.find(x=>x.id===id);if(!p)return;
-  const name=prompt(en?'New name:':'Novo nome:',p.name||'');
+  const name=await avAskText(en?'Change the name':'Mudar o nome',{value:p.name});
   if(name===null)return;
   const nm=name.trim();if(!nm)return;
   p.name=nm;renderInfo();markUnsaved();

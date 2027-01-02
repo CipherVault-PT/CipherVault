@@ -98,7 +98,7 @@ const AV_LANG_ATTRS=[
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
   ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
-  ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
+  ['.topbar-logo','title','Início','Home'],['.topbar-logo','aria-label','Ir para o Início','Go to Home'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
   ['.pw-gen-btn[data-act="openPwGen"]','title','Gerador avançado','Advanced generator'],['#f-url-go','title','Abrir site','Open site'],
   ['#doc-title-input','placeholder','ex: CV 2026, Passaporte, Certidão...','e.g. CV 2026, Passport, Certificate...'],
@@ -135,8 +135,8 @@ function applyLangStatic(){
   }
   h('l-first-use','firstUseInfo');
   // New login flow labels
-  const openTitle=document.getElementById('l-open-title');if(openTitle)openTitle.textContent=currentLang==='en'?'Open Existing Vault':'Abrir Cofre Existente';
-  const fileHint=document.getElementById('l-file-hint');if(fileHint)fileHint.textContent=currentLang==='en'?'Click to select your .vault file':'Clica para selecionar o ficheiro .vault';
+  const openTitle=document.getElementById('l-open-title');if(openTitle)openTitle.textContent=currentLang==='en'?'Open a vault you already have':'Abrir um cofre que já tens';
+  const fileHint=document.getElementById('l-file-hint');if(fileHint)fileHint.textContent=currentLang==='en'?'Choose your .vault file':'Escolhe o teu ficheiro .vault';
   const fileHint2=document.getElementById('l-file-hint2');if(fileHint2)fileHint2.textContent=currentLang==='en'?'or drag here':'ou arrasta para aqui';
   const fileChosenLbl=document.getElementById('l-file-chosen-label');if(fileChosenLbl)fileChosenLbl.textContent=currentLang==='en'?'File loaded':'Ficheiro carregado';
   const masterLbl=document.getElementById('l-master-label');if(masterLbl)masterLbl.textContent=currentLang==='en'?'Master password':'Palavra-passe mestra';
@@ -144,20 +144,20 @@ function applyLangStatic(){
   const changeFile=document.getElementById('l-change-file-btn');if(changeFile)changeFile.textContent=currentLang==='en'?'Other file':'Outro ficheiro';
   const backBtn=document.getElementById('l-back-btn');if(backBtn)backBtn.textContent=currentLang==='en'?'← Back':'← Voltar';
   const backBtn2=document.getElementById('l-back-btn2');if(backBtn2)backBtn2.textContent=currentLang==='en'?'← Back':'← Voltar';
-  const newTitle=document.getElementById('l-new-title');if(newTitle)newTitle.textContent=currentLang==='en'?'Create New Vault':'Criar Novo Cofre';
+  const newTitle=document.getElementById('l-new-title');if(newTitle)newTitle.textContent=currentLang==='en'?'Create a new vault':'Criar um cofre novo';
   const nnl=document.getElementById('l-new-name-label');if(nnl)nnl.textContent=currentLang==='en'?'Your name':'O teu nome';
   const nnh=document.getElementById('l-new-name-hint');if(nnh)nnh.textContent=currentLang==='en'?'To greet you when you open the app. Stored only in your vault.':'Para te saudar quando abrires a app. Fica guardado só no teu cofre.';
   const nni=document.getElementById('new-name');if(nni)nni.placeholder=currentLang==='en'?"What's your name?":'Como te chamas?';
   const newPwLbl=document.getElementById('l-new-pw-label');if(newPwLbl)newPwLbl.textContent=currentLang==='en'?'Choose a password':'Escolhe uma palavra-passe';
   const confPwLbl=document.getElementById('l-conf-pw-label');if(confPwLbl)confPwLbl.textContent=currentLang==='en'?'Confirm password':'Confirma a palavra-passe';
-  const createBtn=document.getElementById('l-create-btn');if(createBtn)createBtn.textContent=currentLang==='en'?'✦ Create Vault':'✦ Criar Cofre';
+  const createBtn=document.getElementById('l-create-btn');if(createBtn)createBtn.textContent=currentLang==='en'?'✦ Create vault':'✦ Criar cofre';
   s('l-howto-title','howToTitle');
   s('tab-vault-txt','tabVault');s('tab-notes-txt','tabNotes');s('tab-archive-txt','tabArchive');
   {const gd=document.getElementById('grp-dash-txt');if(gd)gd.textContent=skDashLabel();}
   s('tb-new-txt','tbNew');s('tb-import-txt','tbImport');s('tb-save-txt','tbSave');s('tb-pdf-txt','tbPdf');
   const tbCsv=document.getElementById('tb-csv-txt');if(tbCsv)tbCsv.textContent=t('tbCsv');
   const tdocs=document.getElementById('tab-docs-txt');if(tdocs)tdocs.textContent=currentLang==='en'?'Documents':'Documentos';
-  const ttrash=document.getElementById('tab-trash-txt');if(ttrash)ttrash.textContent=currentLang==='en'?'Recycle Bin':'Reciclagem';
+  const ttrash=document.getElementById('tab-trash-txt');if(ttrash)ttrash.textContent=currentLang==='en'?'Recycle bin':'Reciclagem';
   s('tb-changepw-txt','tbChangePw');s('tb-lock-txt','tbLock');
   // Modal labels
   document.getElementById('f-name-lbl').textContent=t('fName');document.getElementById('f-name').placeholder=t('fNamePh');
@@ -213,52 +213,33 @@ function applyLangStatic(){
   avSealRefresh();
   // Security section
   const secTitle=document.getElementById('l-security-title');if(secTitle)secTitle.textContent=currentLang==='en'?'How does the security work?':'Como funciona a segurança?';
-  const secTexts=currentLang==='en'?[
-    ['Military Encryption','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to break without your password.'],
-    ['Local File','Passwords, documents, notes, cards and 2FA codes are stored in a single <strong>.vault</strong> file on your device. Everything yours, under your control, never leaves your device.'],
-    ['Zero Servers','Aurora Vault stores passwords, documents, notes, cards and 2FA codes in a single encrypted file on your device. No servers, no cloud. GitHub only hosts the app code — your data always stays with you.'],
-    ['Zero Knowledge','<strong>Nobody</strong> has access to your data — not the app creators, not GitHub, not any server. Only you, with your master password, can open the vault.'],
-    ['Works Offline','After the first load, the app works <strong>without internet</strong>. Access your passwords, documents, notes and 2FA codes anywhere, without a connection. Your data never needs to be online.'],
-    ['Your Key, Your Vault','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!'],
-  ]:[
-    ['Encriptação Militar','Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.'],
-    ['Ficheiro Local','Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo. Tudo teu, sob o teu controlo, nunca sai do dispositivo.'],
-    ['Zero Servidores','O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.'],
-    ['Zero Knowledge','<strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.'],
-    ['Funciona Offline','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.'],
-    ['A tua Chave, o teu Cofre','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!'],
-  ];
-  secTexts.forEach(([title,desc],i)=>{
-    const t2=document.getElementById(`sec-t${i+1}`);if(t2)t2.textContent=title;
-    const d=document.getElementById(`sec-d${i+1}`);if(d)d.innerHTML=desc;
-  });
   // === Traduções em falta (auditoria de i18n) ===
   const _L=currentLang==='en';
   [
-    ['sec-t1','Encriptação Militar','Military-grade Encryption',0],
-    ['sec-d1','Palavras-passe, documentos, notas, cartões e códigos 2FA — tudo protegido com <strong>AES-256-GCM</strong>, a mesma tecnologia usada por bancos e governos. Impossível de quebrar sem a tua palavra-passe.','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to crack without your password.',1],
-    ['sec-t2','Ficheiro Local','Local File',0],
-    ['sec-d2','Palavras-passe, documentos, notas, cartões e códigos 2FA ficam num único ficheiro <strong>.vault</strong> no teu dispositivo — pen, computador ou telemóvel. Tudo teu, sob o teu controlo, nunca sai do dispositivo.','Passwords, documents, notes, cards and 2FA codes live in a single <strong>.vault</strong> file on your device — USB stick, computer or phone. All yours, under your control, never leaves the device.',1],
-    ['sec-t3','Zero Servidores','Zero Servers',0],
-    ['sec-d3','O Aurora Vault é uma <strong>app local</strong> para guardar palavras-passe, documentos, notas, cartões e códigos 2FA. Sem servidores, sem base de dados online. O GitHub hospeda apenas o código — os teus dados ficam sempre no teu dispositivo.','Aurora Vault is a <strong>local app</strong> for storing passwords, documents, notes, cards and 2FA codes. No servers, no online database. GitHub only hosts the code — your data always stays on your device.',1],
-    ['sec-t4','Zero Knowledge','Zero Knowledge',0],
-    ['sec-d4','<strong>Ninguém</strong> tem acesso aos teus dados — nem os criadores da app, nem o GitHub, nem qualquer servidor. Só tu, com a tua palavra-passe mestra, podes abrir o cofre.','<strong>Nobody</strong> has access to your data — not the app creators, not GitHub, not any server. Only you, with your master password, can open the vault.',1],
-    ['sec-t5','Funciona Offline','Works Offline',0],
-    ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
-    ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
-    ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
+    ['sec-t1','Encriptação AES-256','AES-256 encryption',0],
+    ['sec-d1','Tudo o que guardas fica encriptado com <strong>AES-256-GCM</strong>, a mesma tecnologia que os bancos usam. Sem a tua palavra-passe, o ficheiro não serve para nada.','Everything you store is encrypted with <strong>AES-256-GCM</strong>, the same technology banks use. Without your password the file is useless.',1],
+    ['sec-t2','Fica contigo','It stays with you',0],
+    ['sec-d2','O cofre vive no teu dispositivo. Se ligares o <strong>Google Drive</strong>, segue para lá uma cópia já encriptada, que só tu abres.','The vault lives on your device. If you connect <strong>Google Drive</strong>, an already encrypted copy goes there, and only you can open it.',1],
+    ['sec-t3','Sem servidores','No servers',0],
+    ['sec-d3','A app não tem servidores nem contas de utilizador. Ninguém do nosso lado recebe os teus dados.','The app has no servers and no user accounts. Nobody on our side receives your data.',1],
+    ['sec-t4','Só tu abres','Only you can open it',0],
+    ['sec-d4','Nem quem fez a app consegue abrir o teu cofre. Só a tua <strong>palavra-passe mestra</strong> o faz.','Not even the people who made the app can open your vault. Only your <strong>master password</strong> can.',1],
+    ['sec-t5','Funciona sem internet','Works offline',0],
+    ['sec-d5','Depois da primeira abertura, usas o cofre em qualquer lugar, <strong>mesmo sem rede</strong>.','After the first open you can use the vault anywhere, <strong>even offline</strong>.',1],
+    ['sec-t6','Não há recuperação','There is no recovery',0],
+    ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> a ninguém. Se a perderes, ninguém a recupera: guarda-a num papel, em casa.','The master password is <strong>never sent</strong> to anyone. If you lose it nobody can recover it: keep it on paper, at home.',1],
     ['s-act-title','Atividade recente','Recent activity',0],
     ['doc-expiry-lbl','Validade','Expiry',0],
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
     ['pgm-words-lbl','Número de palavras:','Number of words:',0],
     ['pin-dur-lbl','O PIN expira','The PIN expires',0],
-    ['s-snap-title','Cópias de Segurança','Backups',0],
-    ['snap-title','Cópias de Segurança','Backups',0],
+    ['s-snap-title','Cópias de segurança','Backups',0],
+    ['snap-title','Cópias de segurança','Backups',0],
     ['snap-open-txt','Ver e restaurar cópias','View and restore backups',0],
     ['t2-setup-btn','Ativar proteção','Enable protection',0],
     ['t2-setup-sub','Fecha este separador com um PIN próprio e uma chave que a palavra-passe mestra não abre.','Lock this tab with its own PIN and a key the master password cannot open.',0],
-    ['totp-modal-title','Novo Código 2FA','New 2FA Code',0],
+    ['totp-modal-title','Novo código 2FA','New 2FA code',0],
     ['totp-shield-txt','Proteção','Protection',0],
     ['tbm-save','Guardar','Save',0],
     ['tbm-priv','Privado','Private',0],
@@ -283,9 +264,9 @@ function applyLangStatic(){
     ['tab-vehicle-txt','Veículos','Vehicles',0],
     ['tab-dates-txt','Datas','Dates',0],
     ['warranty-tab-title','Garantias','Warranties',0],
-    ['license-tab-title','Licenças de Software','Software Licenses',0],
+    ['license-tab-title','Licenças','Licences',0],
     ['vehicle-tab-title','Veículos','Vehicles',0],
-    ['dates-tab-title','Datas Importantes','Important Dates',0],
+    ['dates-tab-title','Datas importantes','Important dates',0],
     ['warranty-add-txt','Adicionar garantia','Add warranty',0],
     ['license-add-txt','Adicionar licença','Add license',0],
     ['vehicle-add-txt','Adicionar veículo','Add vehicle',0],

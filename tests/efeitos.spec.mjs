@@ -190,8 +190,8 @@ test.describe('Efeitos do segundo vídeo', () => {
     await page.evaluate(() => { subscriptions.push({ id: 'r', name: 'Y', amount: 1, cycle: 'monthly', renewDay: '1' }); openSubsScreen(); }); await page.waitForTimeout(1300);
     const mes = page.locator('#subsscreen-overlay .subs-total-num').first();
     await page.evaluate(() => { subscriptions.push({ id: 's', name: 'X', amount: 11.5, cycle: 'monthly', renewDay: '1' }); renderSubs(); });
-    expect(await mes.textContent()).toBe('€12,50'); expect(await mes.locator('.fx-d').count()).toBeGreaterThan(0);
-    await page.evaluate(() => renderSubs()); expect(await mes.textContent()).toBe('€12,50');   // redesenhar a meio não estraga nada
+    expect(await mes.textContent()).toBe('12,50\u00a0€'); expect(await mes.locator('.fx-d').count()).toBeGreaterThan(0);
+    await page.evaluate(() => renderSubs()); expect(await mes.textContent()).toBe('12,50\u00a0€');   // redesenhar a meio não estraga nada
     await page.waitForTimeout(1300); await page.evaluate(() => renderSubs()); await expect(mes.locator('.fx-d')).toHaveCount(0);
     await page.evaluate(() => lockApp()); expect(await page.evaluate(() => Object.keys(FX.num).length)).toBe(0);
   });

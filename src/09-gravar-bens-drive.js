@@ -79,48 +79,7 @@ function renderAssets(kind){
     if(!x&&!y)return (a.name||'').localeCompare(b.name||'');
     if(!x)return 1;if(!y)return -1;return x.date-y.date;
   });
-  box.innerHTML='<div class="asset-grid">'+sorted.map(a=>{
-    // o que já passou aparece sempre: um seguro expirado ficava escondido atrás da próxima inspeção
-    const passou=assetDates(a).filter(x=>calDaysUntil(x.date)<0).sort((x,y)=>x.date-y.date),prox=assetNextDate(a);
-    let badge='';
-    for(const nx of prox&&calDaysUntil(prox.date)>=0?[...passou,prox]:passou){
-      const n=calDaysUntil(nx.date);
-      const col=n<0?'var(--red)':n<=30?'var(--accent-ink)':'var(--text-muted)';
-      const txt=(nx.sub?esc(nx.sub)+' · ':'')+calWhenLabel(n);
-      badge+='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
-    }
-    let meta=[];
-    if(a.kind==='warranty'){if(a.store)meta.push(esc(a.store));if(a.price)meta.push(fmtMoney(parseFloat(a.price)||0));}
-    if(a.kind==='license'){if(a.email)meta.push(esc(a.email));}
-    if(a.kind==='vehicle'){if(a.plate)meta.push(esc(a.plate));}
-
-    let keyRow='';
-    if(a.kind==='license'&&a.key){
-      keyRow='<div class="asset-key"><span class="asset-key-val" id="ak-'+esc(a.id)+'">••••••••••••</span>'+
-        '<button class="asset-mini" data-act="toggleAssetKey" data-arg="'+esc(a.id)+'" id="akb-'+esc(a.id)+'">'+(en?'Show':'Ver')+'</button>'+
-        '<button class="asset-mini" data-act="copyAssetKey" data-arg="'+esc(a.id)+'">'+(en?'Copy':'Copiar')+'</button></div>';
-    }
-    return '<div class="asset-card" data-k="'+esc(a.id)+'">'+
-      '<div class="asset-head"><span class="asset-ic">'+avIco(ASSET_SCHEMA[kind].icon)+'</span>'+
-        '<span class="asset-name">'+esc(a.name||'')+'</span>'+
-        '<span class="asset-acts"><button class="asset-mini" data-act="openAssetModal" data-arg="'+esc(kind)+'" data-arg2="'+esc(a.id)+'">'+(en?'Edit':'Editar')+'</button>'+
-        '<button class="asset-mini danger" data-hold data-act="deleteAsset" data-arg="'+esc(a.id)+'">'+(en?'Delete':'Apagar')+'</button></span></div>'+
-      (meta.length?'<div class="asset-meta">'+meta.join(' · ')+'</div>':'')+
-      keyRow+badge+
-      (a.kind==='vehicle'?'<button class="asset-mini" style="margin-top:8px" data-act="openFuelModal" data-arg="'+esc(a.id)+'">'+(en?'Refuelling':'Abastecimentos')+((a.fuel&&a.fuel.length)?' ('+a.fuel.length+')':'')+'</button>':'')+
-      attachChips(a,'asset')+
-      (a.notes?'<div class="asset-notes">'+esc(a.notes)+'</div>':'')+
-    '</div>';
-  }).join('')+'</div>';
-}
-
-function toggleAssetKey(id){
-  const a=assets.find(x=>x.id===id);if(!a)return;
-  const el=document.getElementById('ak-'+id),btn=document.getElementById('akb-'+id);
-  const en=currentLang==='en';
-  if(!el)return;
-  if(el.dataset.shown==='1'){el.textContent='••••••••••••';el.dataset.shown='0';if(btn)btn.textContent=en?'Show':'Ver';}
-  else{el.textContent=a.key||'';el.dataset.shown='1';if(btn)btn.textContent=en?'Hide':'Ocultar';}
+  box.innerHTML='<div class="ln-g">'+sorted.map(assetRow).join('')+'</div>';
 }
 function copyAssetKey(id){
   const a=assets.find(x=>x.id===id);if(!a||!a.key)return;
@@ -133,13 +92,13 @@ function openAssetModal(kind,id){
   const sch=ASSET_SCHEMA[kind];
   const a=id?assets.find(x=>x.id===id):null;
   attReset('asset');assetAttachments=a?normalizeAttachments(a):[];
-  document.getElementById('asset-modal-title').textContent=(id?(en?'Edit ':'Editar '):(en?'New ':'Nova '))+sch.title[en?1:0];
+  document.getElementById('asset-modal-title').textContent=(id?(en?'Edit ':'Editar '):en?'New ':kind==='vehicle'?'Novo ':'Nova ')+AUR_ASSET_MAP[kind][en?1:0];
   const box=document.getElementById('asset-fields');
   box.innerHTML=sch.fields.map(f=>{
     const v=a?(a[f.k]||''):'';
     const lbl=f.l[en?1:0]+(f.req?' *':'');
     if(f.t==='check'){
-      return '<div class="form-group"><label style="display:flex;align-items:center;gap:9px;cursor:pointer"><input type="checkbox" id="as-'+f.k+'"'+(a&&a[f.k]?' checked':'')+' style="width:auto;margin:0"> <span>'+lbl+'</span></label></div>';
+      return '<div class="form-group"><label style="display:flex;align-items:center;gap:9px;cursor:pointer"><input class="av-tg" type="checkbox" id="as-'+f.k+'"'+(a&&a[f.k]?' checked':'')+'> <span>'+lbl+'</span></label></div>';
     }
     if(f.t==='textarea'){
       return '<div class="form-group"><label>'+lbl+'</label><textarea id="as-'+f.k+'" rows="2">'+esc(v)+'</textarea></div>';
@@ -840,7 +799,7 @@ function syncModal(title,html,extra){
   let ov=document.getElementById('sync-modal');
   if(!ov){ov=document.createElement('div');ov.id='sync-modal';ov.className='modal-overlay';ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');});document.body.appendChild(ov);}
   const en=currentLang==='en';
-  ov.innerHTML='<div class="modal" style="max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-family:var(--f-display);font-size:1.15rem;color:var(--text)">'+title+'</div><button class="btn btn-ghost" style="padding:6px 12px" data-act="closeSyncModal">'+(en?'Close':'Fechar')+'</button></div><div style="font-size:0.748rem;color:var(--text-muted);line-height:1.7">'+html+'</div>'+(extra||'')+'</div>';
+  ov.innerHTML='<div class="modal" style="max-width:520px"><div class="f-head ln-head"><div class="modal-title">'+title+'</div><button type="button" class="f-x" data-act="closeSyncModal" aria-label="'+(en?'Close':'Fechar')+'">✕</button></div><div style="font-size:.86rem;color:var(--text-muted);line-height:1.6">'+html+'</div>'+(extra||'')+'</div>';
   const wb=document.createElement('div');wb.id='sync-wait';ov.firstElementChild.appendChild(wb);
   ov.classList.add('open');
   return ov;
@@ -944,7 +903,7 @@ async function syncRestoreFrom(id,label){
     avSameSession(k0);w.noCancel();
     let data;
     try{data=await syncDecrypt(txt,masterPwRaw);}
-    catch(e){const pw=prompt(en?'This copy uses a different master password. Enter the password used at that time:':'Esta cópia usa outra palavra-passe mestra. Escreve a palavra-passe usada nessa altura:');if(!pw){w.end();return;}data=await syncDecrypt(txt,pw);}
+    catch(e){const pw=await avAskText(en?'This copy uses another password':'Esta cópia usa outra palavra-passe',{type:'password',ok:en?'Open':'Abrir',text:en?'Write the master password you had at that time.':'Escreve a palavra-passe mestra que usavas nessa altura.'});if(!pw){w.end();return;}avSameSession(k0);data=await syncDecrypt(txt,pw);}
     avSameSession(k0);
     try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
     const keep={w:totpRecWrap,e:totpEnc,t:totp,k:totpKey,u:totpUnlocked,s:totpSig};
@@ -1294,8 +1253,8 @@ async function saveFileRun(opts){
   markSavedAt(seq);
   if(FSA_OK&&vaultFileHandle){
     await avAlert(currentLang==='en'
-      ?'Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
-      :'Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
+      ?'Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open the vault" to pick it again.'
+      :'Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir o cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));
 }
 window.addEventListener('beforeunload',e=>{if((hasUnsaved||_avUpN)&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});

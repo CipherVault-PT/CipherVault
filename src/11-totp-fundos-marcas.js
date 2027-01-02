@@ -60,8 +60,8 @@ function openTotpModal(id=null){
   editingTotpId=id;
   const isEdit=!!id;
   document.getElementById('totp-modal-title').textContent=isEdit
-    ?(currentLang==='en'?'Edit 2FA Code':'Editar Código 2FA')
-    :(currentLang==='en'?'New 2FA Code':'Novo Código 2FA');
+    ?(currentLang==='en'?'Edit 2FA code':'Editar código 2FA')
+    :(currentLang==='en'?'New 2FA code':'Novo código 2FA');
   document.getElementById('tf-name-lbl').textContent=currentLang==='en'?'Service':'Serviço';
   document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   document.getElementById('tf-secret-lbl').textContent=currentLang==='en'?'Secret':'Segredo';
@@ -153,10 +153,6 @@ function copyTotpCode(id){
   const code=el?.dataset.code;
   if(code)copyText(code,currentLang==='en'?'Code copied! ✓':'Código copiado! ✓');
 }
-function toggleTotpRecovery(id){
-  const el=document.getElementById('totp-rec-'+id);
-  if(el)el.style.display=el.style.display==='none'?'block':'none';
-}
 function renderTotp(){return avHooked('renderTotp',renderTotpCore,this,arguments);}   // v13.15: extensível por avHook('renderTotp',…)
 function renderTotpCore(){
   const grid=document.getElementById('totp-grid');if(!grid)return;
@@ -167,7 +163,7 @@ function renderTotpCore(){
   if(addBtn)addBtn.textContent=currentLang==='en'?'+ Add 2FA':'+ Adicionar 2FA';
   const info=document.getElementById('totp-info');
   if(info)info.textContent=totp.length
-    ?(currentLang==='en'?'Codes refresh every 30 seconds. Tap a code to copy it.':'Os códigos renovam a cada 30 segundos. Toca num código para copiar.')
+    ?(currentLang==='en'?'Tap a code to copy it.':'Toca num código para o copiar.')
     :'';
   if(!totp.length){
     if(totpRecWrap&&!totpUnlocked){grid.innerHTML='';return;}
@@ -179,9 +175,8 @@ function renderTotpCore(){
   }
   grid.innerHTML=totp.map(t2=>`
     <div class="totp-card" data-k="${esc(t2.id)}">
-      <div class="totp-name">${esc(t2.name)}</div>
-      ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
-      ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
+      <div class="totp-top"><div><div class="totp-name">${esc(t2.name)}</div>${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}</div>
+        <button type="button" class="avn-ib" data-act="totpOpen" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Options for ':'Opções de '}${esc(t2.name)}">${LN_DOTS}</button></div>
       <div class="totp-code-row">
         <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" role="button" tabindex="0" data-act="copyTotpCode" data-enter="copyTotpCode" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Copy the code for ':'Copiar o código de '}${esc(t2.name)}" title="${currentLang==='en'?'Copy code':'Copiar código'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
@@ -189,20 +184,6 @@ function renderTotpCore(){
           <circle class="totp-ring-fg" id="totp-ring-${esc(t2.id)}" cx="15" cy="15" r="12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="0" transform="rotate(-90 15 15)"/>
         </svg>
         <span class="totp-secs" id="totp-secs-${esc(t2.id)}">--</span>
-      </div>
-      <div class="card-actions" style="margin-top:10px">
-        <button class="card-btn" data-act="copyTotpCode" data-arg="${esc(t2.id)}">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          ${currentLang==='en'?'Copy':'Copiar'}
-        </button>
-        <button class="card-btn" data-act="openTotpModal" data-arg="${esc(t2.id)}">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          ${t('btnEdit')}
-        </button>
-        <button class="card-btn danger" data-hold data-act="deleteTotp" data-arg="${esc(t2.id)}">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-          ${t('btnDel')}
-        </button>
       </div>
     </div>`).join('');
   totpCounters={};
@@ -530,7 +511,7 @@ async function getSnapshots(){
 async function clearSnapshots(){try{await idbDel('cv_snapshots');}catch(e){}}
 async function openSnapshotModal(){
   const en=currentLang==='en';
-  document.getElementById('snap-title').textContent=en?'Backups':'Cópias de Segurança';
+  document.getElementById('snap-title').textContent=en?'Backups':'Cópias de segurança';
   document.getElementById('snap-intro').textContent=en
     ?`The app keeps the last ${SNAP_KEEP} snapshots automatically, each time you save — encrypted, on this device only. If something goes wrong, roll back to any of them.`
     :`A app guarda automaticamente as últimas ${SNAP_KEEP} cópias, sempre que gravas — encriptadas, só neste dispositivo. Se algo correr mal, volta a qualquer uma delas.`;
@@ -761,7 +742,7 @@ function renderVaultInfo(){
     [en?'Bank cards':'Cartões',na(bankCards)],
     [en?'Documents':'Documentos',na(documents)],
     [en?'Folders':'Pastas',String(docFolders.length+vaultFolders.length)],
-    ['WiFi',String(wifiNets.length)],
+    ['Wi-Fi',String(wifiNets.length)],
     ['2FA',String(totp.length)],
     [en?'Recycle bin':'Reciclagem',String(trash.length)],
     [en?'Vault size (est.)':'Tamanho (aprox.)','~'+formatFileSize(fileEst)],

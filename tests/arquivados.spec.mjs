@@ -82,7 +82,7 @@ test('apagar e arquivar com o Início à vista: as Renovações e os avisos muda
 test('apagar no Arquivo: o documento e o cartão saem logo da lista do Arquivo', async ({ page }) => {
   await preparar(page); await page.evaluate(() => { archiveDoc('sv'); archiveCard('cv'); switchTab('archive'); });
   const a = page.locator('#tab-archive'); await expect(a).toContainText('Seguro antigo'); await expect(a).toContainText('Banco Velho');
-  await a.locator('[data-act="deleteDoc"]').click({ delay: 1000 }); await expect(a).not.toContainText('Seguro antigo');
-  await a.locator('[data-act="deleteCard"]').click({ delay: 1000 }); await expect(a).not.toContainText('Banco Velho');
+  await a.locator('.doc-card', { hasText: 'Seguro antigo' }).click(); await page.waitForTimeout(400); await page.locator('#avn-sheet .avn-del').click({ delay: 1000 }); await expect(a).not.toContainText('Seguro antigo');
+  await a.locator('.doc-card', { hasText: 'Banco Velho' }).click(); await page.waitForTimeout(400); await page.locator('#avn-sheet .avn-del').click({ delay: 1000 }); await expect(a).not.toContainText('Banco Velho');
   await page.evaluate(() => switchTab('trash')); await expect(page.locator('#tab-trash')).toContainText('Seguro antigo');
 });

@@ -136,7 +136,7 @@ function applySettingsLang(){
   s('s-csv-import-txt',en_s?'Import CSV':'Importar CSV');
   s('s-csv-export-txt',en_s?'Export CSV':'Exportar CSV');
   s('s-pdf-export-txt',en_s?'Export PDF':'Exportar PDF');
-  s('s-heranca-title',en_s?'Digital Legacy':'Herança Digital');
+  s('s-heranca-title',en_s?'Digital legacy':'Herança digital');
   const pgd=document.getElementById('pgm-desc');if(pgd)pgd.textContent=en_s?'Easy-to-remember words, separated with a number. Strong and memorable.':'Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.';
   s('pgm-random-lbl',en_s?'Random':'Aleatória');
   s('pgm-memorable-lbl',en_s?'Memorable':'Memorável');
@@ -179,11 +179,11 @@ function applySettingsLang(){
   setTxt('sc-cancel',en2?'Cancel':'Cancelar');
   setTxt('barcode-close',en2?'Close':'Fechar');
   setTxt('tb-privacy-txt',en2?'Privacy mode':'Modo de privacidade');
-  setTxt('tab-store-txt',en2?'Store Cards':'Cartões Loja');
+  setTxt('tab-store-txt',en2?'Store cards':'Cartões de loja');
   setTxt('store-tab-add-txt',en2?'Add card':'Adicionar cartão');
   const scOpts=document.getElementById('sub-cycle');
   if(scOpts&&scOpts.options.length===2){scOpts.options[0].textContent=en2?'Monthly':'Mensal';scOpts.options[1].textContent=en2?'Yearly':'Anual';}
-  setTxt('doc-drop-text',en2?'Click or drag the file here':'Clica ou arrasta o ficheiro aqui');
+  setTxt('doc-drop-text',avIsDesk()?(en2?'Click or drag the file here':'Clica ou arrasta o ficheiro para aqui'):en2?'Choose the file':'Escolher o ficheiro');
   setTxt('doc-save-btn',en2?'Save document':'Guardar documento');
   setTxt('doc-cancel-btn',en2?'Cancel':'Cancelar');
   const del2=document.getElementById('doc-expiry-lbl');
@@ -194,7 +194,7 @@ function applySettingsLang(){
   setTxt('pres-exit-btn',en2?'✕ Exit':'✕ Sair');
   const dfl=document.getElementById('doc-folder-lbl');if(dfl)dfl.textContent=en2?'Folder':'Pasta';
   setTxt('f-folder-lbl',en2?'Folder':'Pasta');
-  setTxt('f-wifi-lbl',en2?'This is a WiFi network (generates a shareable QR)':'É uma rede WiFi (gera QR para partilhar)');
+  setTxt('f-wifi-lbl',en2?'This is a Wi-Fi network (generates a shareable QR)':'É uma rede Wi-Fi (gera QR para partilhar)');
   setTxt('vault-newfolder-txt',en2?'New folder':'Nova pasta');
   // barra do Cofre: cada botão diz o que faz (no telemóvel eram só ícones)
   const ttl=(id,v)=>{const e=document.getElementById(id);if(e){e.title=v;e.setAttribute('aria-label',v);}};
@@ -202,7 +202,7 @@ function applySettingsLang(){
   try{selLabel();}catch(e){}
   setTxt('view-compact-txt',en2?'List':'Lista');setTxt('view-normal-txt',en2?'Squares':'Quadrados');
   {const vv=document.getElementById('vault-view');if(vv)vv.setAttribute('aria-label',en2?'How to show the accounts':'Como mostrar as contas');}
-  setTxt('tb-kit-txt',en2?'Digital Legacy':'Herança Digital');
+  setTxt('tb-kit-txt',en2?'Digital legacy':'Herança digital');
   const scb=document.getElementById('search-clear');if(scb)scb.title=en2?'Clear':'Limpar';
   setTxt('tb-backup-txt',en2?'Download backup':'Descarregar cópia');
   setTxt('tb-settings-txt',en2?'Settings':'Definições');
@@ -243,7 +243,7 @@ if(window.matchMedia&&matchMedia('(hover:hover)').matches){
     requestAnimationFrame(()=>{
       spotPending=false;
       const ev=spotEvt;if(!ev)return;
-      const card=ev.target.closest?.('.entry-card,.doc-card,.totp-card,.dash-card,.trash-card,.fav-quick,.lock-how-card');
+      const card=ev.target.closest?.('.entry-card,.doc-card,.totp-card,.dash-card,.fav-quick,.lock-how-card');
       if(!card)return;
       const r=card.getBoundingClientRect();
       card.style.setProperty('--mx',(ev.clientX-r.left)+'px');

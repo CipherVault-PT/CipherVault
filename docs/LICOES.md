@@ -114,3 +114,6 @@
 - **Nada aparece atrasado no ecrã de entrada** (13.35): «Instalar como app» surgia 2,5 s depois e empurrava a joia 21 px (e fazia falhar, às vezes, o teste de deslizar no iPhone).
 - **Ao tirar um emoji, ver se era ele que dizia o estado** (13.35): na lista de versões do Drive, só a estrela distinguia a versão atual. Trocar por texto («Atual»).
 - **O espaço no fim da página mede-se depois de tudo se arrumar** (13.35): `avFoot` corria antes de os cartões encolherem e, num ecrã do tamanho do iPhone, o «+» tapava o «⋯» do último documento. Agora segue o tamanho do conteúdo.
+- **Fotografias de trabalho foram parar ao repositório** (13.34 e 13.36, só com dados inventados): um `git add -A` apanhou-as. Ficam sempre fora da pasta do projeto, e um teste falha se aparecer uma imagem que não seja da app.
+- **Ao limpar CSS «que não se usa», procurar também no que o JavaScript desenha** (13.38): a grelha dos ícones da conta perdeu o estilo e ficou uma coluna, sem nenhum teste dar por isso.
+- **Ver também o cofre vazio e as janelas raras.** As vistorias anteriores só fotografavam o cofre cheio e os ecrãs principais; os erros feios estavam nos outros.

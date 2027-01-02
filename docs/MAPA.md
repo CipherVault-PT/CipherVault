@@ -38,6 +38,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `38-efeitos` | resposta ao toque: marca das abas (`fxPill`), botão magnético, número do gerador, botão que vira barra (`fxBar`), pesquisa que sai da lupa (`fxFind`); interruptores (`.sw`, `.av-tg`), menus e estrela são CSS no fim do `styles.css` |
 | `36-cofre-barra` | barra do Cofre no telemóvel e as folhas dela (`cvOpen`, `cvDo`), também dos documentos |
 | `39-definicoes` | lista das Definições e as páginas (`SET_PG`: secções `data-sec` do `index.html`), textos fixos (`SET_TX`) |
+| `40-linhas` | linhas (`lnRow`) e folhas (`lnSheet`) de garantias, arquivo, reciclagem, 2FA, subscrições, Wi-Fi e dados; listas de escolha com o dedo (`pkOpen`); datas por extenso; ✕ nas janelas |
 | `35-movimento` | efeitos com ida e volta: `avOk` («✓» no botão), `avShift` (linhas que deslizam ao apagar/juntar), `avEmpty`; janelas no fim do `styles.css` |
 
 `js/crypto.js` cifra do cofre · `js/actions.js` botões (`AV_ACTS`) · `js/skin-boot.js` estilo antes do 1.º desenho ·

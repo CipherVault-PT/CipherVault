@@ -408,7 +408,7 @@ function applyUnlockModeCore(autoBio){
   if(unlockMode!=='master')parts.push(opt('setUnlockMode','master','<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.500 2.500"/>',en?'Master password':'Palavra-passe mestra',en?'Always works, even without the others':'Funciona sempre, mesmo sem as outras'));
   parts.push(opt('lockOtherVault','','<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.500-2"/>',en?'Another vault':'Outro cofre',en?'Open or create a different one':'Abrir ou criar um diferente'));
   const eb=document.getElementById('l-enter-btn');if(eb)eb.style.display=unlockMode==='bio'?'none':'';
-  const et=document.getElementById('l-enter-txt');if(et)et.textContent=en?'Enter the Vault':'Entrar no Cofre';
+  const et=document.getElementById('l-enter-txt');if(et)et.textContent=en?'Enter the vault':'Entrar no cofre';
   const ml=document.getElementById('l-master-label');if(ml)ml.textContent=en?'Master password':'Palavra-passe mestra';
   links.innerHTML=`<button type="button" class="unlock-link lk-more" id="lk-more" data-act="lockMore" aria-expanded="false" aria-controls="lk-opts">${en?'Other ways to unlock':'Outras formas de entrar'}</button><div class="lk-opts" id="lk-opts" hidden>${parts.join('')}</div>`;
   links.style.display='flex';lockMoreOn=false;
@@ -470,7 +470,7 @@ function openPinSetup(renew){
   if(!masterPwRaw){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
   if(AV_FILE_ORIGIN){toast(en?'No PIN when the app runs from files (USB kit).':'Sem PIN quando a app corre a partir de ficheiros (kit da pen).');return;}
   _pinSetupProven=renew==='upgrade';   // logo a seguir a abrir com o PIN antigo de 4 dígitos
-  document.getElementById('pinsetup-title').textContent=en?'Quick PIN':'PIN Rápido';
+  document.getElementById('pinsetup-title').textContent=en?'Quick PIN':'PIN rápido';
   document.getElementById('pinsetup-intro').textContent=renew==='upgrade'
     ?(en?'For extra security the PIN now has 6 digits. Choose a new one — your current PIN keeps working until you do.':'Para mais segurança, o PIN passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
     :renew
@@ -550,7 +550,7 @@ function renderExportSettings(){
 async function renderSnapshotSettings(){
   const en=currentLang==='en';
   const t1=document.getElementById('s-snap-title');
-  if(t1)t1.textContent=en?'Backups':'Cópias de Segurança';
+  if(t1)t1.textContent=en?'Backups':'Cópias de segurança';
   const ot=document.getElementById('snap-open-txt');
   if(ot)ot.textContent=en?'View & restore snapshots':'Ver e restaurar cópias';
   const list=await getSnapshots();

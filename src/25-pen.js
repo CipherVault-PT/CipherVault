@@ -43,7 +43,7 @@ Made on ${d}
 HOW TO OPEN (on a computer, no internet needed)
 1. If this is still a ZIP file: right-click it → «Extract All…» and keep the «Aurora Vault» folder (on the stick or on the computer).
 2. Double-click «ABRIR-AQUI.html» — it opens in the web browser (Chrome or Edge work best).
-3. Choose «Open Vault» and pick the file «ciphervault.vault»${withVault?' that is in this folder':''}.
+3. Choose «Open the vault» and pick the file «ciphervault.vault»${withVault?' that is in this folder':''}.
 4. Type the master password.
 
 GOOD TO KNOW
@@ -58,7 +58,7 @@ Feito a ${d}
 COMO ABRIR (num computador, não precisa de internet)
 1. Se isto ainda for um ficheiro ZIP: botão direito → «Extrair Tudo…» e guarda a pasta «Aurora Vault» (na pen ou no computador).
 2. Faz duplo clique em «ABRIR-AQUI.html» — abre no browser (o Chrome ou o Edge funcionam melhor).
-3. Escolhe «Abrir Cofre» e seleciona o ficheiro «ciphervault.vault»${withVault?', que está nesta pasta':''}.
+3. Escolhe «Abrir o cofre» e seleciona o ficheiro «ciphervault.vault»${withVault?', que está nesta pasta':''}.
 4. Escreve a palavra-passe mestra.
 
 BOM SABER

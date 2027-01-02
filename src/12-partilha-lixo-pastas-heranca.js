@@ -155,7 +155,7 @@ async function openQrScanner(mode='totp'){
   const en=currentLang==='en';
   document.getElementById('qrscan-title').textContent=qrScanMode==='share'
     ?(en?'Import via QR':'Importar por QR')
-    :(en?'Scan QR Code':'Ler QR Code');
+    :(en?'Scan QR Code':'Ler um QR');
   document.getElementById('qrscan-file-btn').textContent=en?'Read from an image':'Ler de uma imagem';
   document.getElementById('qrscan-cancel-btn').textContent=en?'Cancel':'Cancelar';
   const status=document.getElementById('qrscan-status');
@@ -284,7 +284,7 @@ function renderTrash(){
   const grid=document.getElementById('trash-grid');if(!grid)return;
   cleanOldTrash();
   const title=document.getElementById('trash-title');
-  if(title)title.textContent=currentLang==='en'?'Recycle Bin':'Reciclagem';
+  if(title)title.textContent=currentLang==='en'?'Recycle bin':'Reciclagem';
   const emptyBtn=document.getElementById('trash-empty-btn');
   if(emptyBtn){
     emptyBtn.style.display=trash.length?'block':'none';
@@ -301,31 +301,7 @@ function renderTrash(){
     </div>`;
     return;
   }
-  grid.innerHTML=trash.map((it,idx)=>{
-    const meta=TRASH_TYPE_META[it.type]||{icon:'📄',label:{pt:'Item',en:'Item'}};
-    const daysLeft=TRASH_DAYS-Math.floor((Date.now()-it.deletedAt)/86400000);
-    const urgent=daysLeft<=5;
-    return `<div class="trash-card">
-      <div class="trash-card-top">
-        <div class="trash-type-icon">${avIco(meta.icon)}</div>
-        <div style="flex:1;min-width:0">
-          <div class="trash-card-name">${esc(trashItemName(it))}</div>
-          <div class="trash-card-type">${meta.label[currentLang]||meta.label.pt} · ${timeAgo(it.deletedAt)}</div>
-        </div>
-        <span class="trash-days-badge${urgent?' urgent':''}">${daysLeft}d</span>
-      </div>
-      <div class="card-actions" style="margin-top:0">
-        <button class="card-btn" data-act="restoreTrashItem" data-args='[${idx}]'>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          ${currentLang==='en'?'Restore':'Restaurar'}
-        </button>
-        <button class="card-btn danger" data-act="deleteTrashForever" data-args='[${idx}]'>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-          ${currentLang==='en'?'Delete forever':'Apagar já'}
-        </button>
-      </div>
-    </div>`;
-  }).join('');
+  grid.innerHTML=trash.map(trashRow).join('');
 }
 function restoreTrashItem(idx){
   const it=trash[idx];if(!it)return false;
@@ -435,8 +411,8 @@ function openFolderModal(id=null,scope='doc'){
   const en=currentLang==='en';
   const isEdit=!!id;
   document.getElementById('folder-modal-title').textContent=isEdit
-    ?(en?'Rename Folder':'Renomear Pasta')
-    :(en?'New Folder':'Nova Pasta');
+    ?(en?'Rename folder':'Mudar o nome da pasta')
+    :(en?'New folder':'Nova pasta');
   document.getElementById('folder-save-btn').textContent=isEdit?(en?'Save':'Guardar'):(en?'Create':'Criar');
   document.getElementById('folder-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('folder-name').placeholder=en?'Folder name':'Nome da pasta';
@@ -604,7 +580,7 @@ function renderLegacyLang(){
 function openLegacyModal(){
   const en=currentLang==='en';
   if(!masterKey&&!presentationMode){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
-  document.getElementById('legacy-title').textContent=en?'Digital Legacy':'Herança Digital';
+  document.getElementById('legacy-title').textContent=en?'Digital legacy':'Herança digital';
   document.getElementById('legacy-intro').textContent=en
     ?'A sheet to print and keep for the people you trust. It explains how to reach everything in your vault — without containing the master password itself.'
     :'Uma folha para imprimires e guardares para quem confias. Explica como chegar a tudo o que está no cofre — sem conter a palavra-passe mestra.';
@@ -661,7 +637,7 @@ function generateLegacyDoc(){
     [bankCards.length,den?'bank cards':'cartões bancários'],
     [totp.length,den?'verification codes (2FA)':'códigos de verificação (2FA)'],
     [notes.length,den?'secure notes':'notas seguras'],
-    [wifiNets.length,den?'WiFi networks':'redes WiFi'],
+    [wifiNets.length,den?'Wi-Fi networks':'redes Wi-Fi'],
   ].filter(x=>x[0]>0);
   const line=n=>`<div class="wl"></div>`.repeat(n);
   const L=den?{
@@ -677,7 +653,7 @@ function generateLegacyDoc(){
     s4:'4. How to open it',
     p4:'On any computer or phone with a web browser:',
     st1:'Open this address (or scan the code with the phone camera):',
-    st2:'Tap <b>“Open Vault”</b>.',
+    st2:'Tap <b>“Open the vault”</b>.',
     st3:'Choose the <b>.vault</b> file.',
     st4:'Type the master password and confirm.',
     note:'No internet is needed after the page has loaded once, and nothing is ever uploaded anywhere. If this address no longer works, look for a USB stick labelled «Aurora Vault»: on a computer, open the file <b>ABRIR-AQUI.html</b> inside it.',
@@ -720,7 +696,7 @@ function generateLegacyDoc(){
     s4:'4. Como abrir',
     p4:'Em qualquer computador ou telemóvel com browser:',
     st1:'Abrir este endereço (ou apontar a câmara do telemóvel ao código):',
-    st2:'Clicar em <b>“Abrir Cofre”</b>.',
+    st2:'Clicar em <b>“Abrir o cofre”</b>.',
     st3:'Escolher o ficheiro <b>.vault</b>.',
     st4:'Escrever a palavra-passe mestra e confirmar.',
     note:'Não é preciso internet depois de a página abrir uma vez, e nada é enviado para lado nenhum. Se este endereço deixar de funcionar, procura uma pen «Aurora Vault»: num computador, abre o ficheiro <b>ABRIR-AQUI.html</b> que está lá dentro.',
@@ -1119,16 +1095,16 @@ function renderWifiBar(){return avHooked('renderWifiBar',renderWifiBarCore,this,
 function renderWifiBarCore(){
   const wrap=document.getElementById('tabs-wifi');if(!wrap)return;
   const en=currentLang==='en';
-  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share WiFi: ':'Partilhar WiFi: ')+esc(n.ssid)}">${esc(n.name||n.ssid)}</button>`).join('');
-  const manageLbl=wifiNets.length?(en?'Manage':'Gerir'):(en?'Add WiFi':'Add WiFi');
-  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage WiFi networks':'Gerir redes WiFi'}">${wifiNets.length?avIco('roda'):avIco('wifi')+'＋'} <span>${manageLbl}</span></button>`;
+  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share Wi-Fi: ':'Partilhar Wi-Fi: ')+esc(n.ssid)}">${esc(n.name||n.ssid)}</button>`).join('');
+  const manageLbl=wifiNets.length?(en?'Manage':'Gerir'):(en?'Add Wi-Fi':'Adicionar Wi-Fi');
+  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage Wi-Fi networks':'Gerir redes Wi-Fi'}">${wifiNets.length?avIco('roda'):avIco('wifi')+'＋'} <span>${manageLbl}</span></button>`;
 }
 function openWifiManager(){
   const en=currentLang==='en';
   document.getElementById('wifimgr-title').textContent=en?'Share Wi-Fi':'Partilhar Wi-Fi';
   document.getElementById('wifimgr-intro').textContent=en
-    ?'Stored separately from your passwords. Tap a network to generate the QR your guests scan with their camera.'
-    :'Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
+    ?'Stored separately from your passwords. Tap a network to show the QR your guests scan with their camera.'
+    :'Guardadas à parte das tuas palavras-passe. Toca numa rede para mostrar o QR que as visitas leem com a câmara.';
   document.getElementById('wf-name-lbl').innerHTML=(en?'Label':'Nome')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(en?'e.g. Home, Office':'ex: Casa, Escritório')+')</span>';
   document.getElementById('wf-ssid-lbl').textContent=en?'Network name (SSID)':'Nome da rede (SSID)';
   document.getElementById('wf-pw-lbl').textContent=en?'Network password':'Palavra-passe da rede';
@@ -1146,15 +1122,7 @@ function renderWifiList(){
     list.innerHTML=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
     return;
   }
-  list.innerHTML=wifiNets.map(n=>`<div class="wifi-row" data-k="${esc(n.id)}">
-    <div class="wifi-row-name">
-      <div class="wifi-row-title">${esc(n.name||n.ssid)}</div>
-      <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
-    </div>
-    <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
-    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}" aria-label="${en?'Edit':'Editar'}">${AV_IC_EDIT}</button>
-    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
-  </div>`).join('');
+  list.innerHTML=wifiNets.map(n=>lnRow({id:n.id,act:'wifiOpen',ic:'wifi',t:n.name||n.ssid,s:esc(n.ssid)+(n.sec==='nopass'?' · '+(en?'open':'aberta'):''),cls:'wifi-row'})).join('');
 }
 function resetWifiForm(){
   editingWifiId=null;
@@ -1162,7 +1130,7 @@ function resetWifiForm(){
   ['wf-name','wf-ssid','wf-pw'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
   const op=document.getElementById('wf-open');if(op)op.checked=false;
   const pw=document.getElementById('wf-pw');if(pw)pw.disabled=false;
-  const ft=document.getElementById('wifimgr-form-title');if(ft)ft.textContent=en?'Add network':'Adicionar rede';
+  const ft=document.getElementById('wifimgr-form-title');if(ft){ft.textContent=en?'Add network':'Adicionar rede';ft.closest('details').open=!wifiNets.length;}
   const sb=document.getElementById('wf-save-btn');if(sb)sb.textContent=en?'Save network':'Guardar rede';
 }
 function editWifiNet(id){
@@ -1175,7 +1143,7 @@ function editWifiNet(id){
   const op=document.getElementById('wf-open');
   op.checked=n.sec==='nopass';
   document.getElementById('wf-pw').disabled=op.checked;
-  document.getElementById('wifimgr-form-title').textContent=en?'Edit network':'Editar rede';
+  const ft=document.getElementById('wifimgr-form-title');ft.textContent=en?'Edit network':'Editar rede';ft.closest('details').open=true;
   document.getElementById('wf-save-btn').textContent=en?'Save changes':'Guardar alterações';
   document.getElementById('wf-ssid').focus();
 }
@@ -1235,7 +1203,7 @@ function showWifiQR(ssid,pass,label){
   ctx.fillStyle='#000';
   for(let r=0;r<m.length;r++)for(let cc=0;cc<m.length;cc++)
     if(m[r][cc])ctx.fillRect((cc+quiet)*scale,(r+quiet)*scale,scale,scale);
-  document.getElementById('qr-title').innerHTML=avWifiIcon(20)+'&nbsp;'+(currentLang==='en'?'WiFi QR Code':'QR Code do WiFi');
+  document.getElementById('qr-title').innerHTML=avWifiIcon(20)+'&nbsp;'+(currentLang==='en'?'Wi-Fi QR code':'QR Code do Wi-Fi');
   document.getElementById('qr-ssid').textContent=`${ssid}`+(label&&label!==ssid?`  ·  ${label}`:'');
   document.getElementById('qr-hint').textContent=currentLang==='en'
     ?'Point the phone camera at the code to connect automatically'
@@ -1413,6 +1381,14 @@ function avFieldErr(id,msg){
   el.addEventListener('input',()=>{e.textContent='';el.removeAttribute('aria-invalid');},{once:true});
 }
 // substitutos do confirm()/alert() do navegador, com o aspeto da app (devolvem Promise)
+// uma pergunta com resposta escrita (em vez do prompt() do navegador): o texto, ou null se se cancelar
+async function avAskText(title,o){
+  o=o||{};const en=currentLang==='en',i=document.createElement('input');i.className='av-ask-in';
+  i.type=o.type||'text';i.value=o.value||'';i.placeholder=o.ph||'';i.autocomplete='off';i.maxLength=200;i.setAttribute('aria-label',title);
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();avAskClose(true);}};
+  const p=avAsk({title:title,text:o.text||'',body:i,ok:o.ok||(en?'Save':'Guardar')});setTimeout(()=>{i.focus();i.select();},60);
+  return await p?i.value:null;
+}
 function avConfirm(text,o){o=o||{};const en=currentLang==='en';
   return avAsk({title:o.title||'',text,ok:o.ok||(en?'Continue':'Continuar'),cancel:o.cancel||(en?'Cancel':'Cancelar'),danger:!!o.danger,focusOk:!!o.focusOk});}
 function avAlert(text,o){o=o||{};return avAsk({title:o.title||'',text,ok:'OK',alert:true});}
