@@ -30,9 +30,7 @@ function avMono(name){
   let h=0;const n=String(name||'');for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;
   return '<span class="service-icon av-mono" style="background:linear-gradient(135deg,hsl('+h+',52%,46%),hsl('+((h+28)%360)+',58%,34%))" aria-hidden="true">'+esc(ini)+'</span>';
 }
-/* tema OLED: preto puro (poupa bateria nos ecrãs AMOLED), com o dourado da Aurora */
-(function(){try{if(!THEME_PRESETS.some(t=>t.id==='oled')){const i=THEME_PRESETS.findIndex(t=>!t.dark);THEME_PRESETS.splice(i<0?THEME_PRESETS.length:i,0,{id:'oled',name:'OLED',emoji:'🖤',dark:true,bg:'#000000',accent:'#c9a84c',text:'#ece8dc'});}}catch(e){}})();
-/* tema automático: alterna entre o teu tema escuro e o teu tema claro conforme o sistema */
+/* tema automático: segue o claro/escuro do sistema */
 function avThemeAuto(){try{return localStorage.getItem('av_theme_auto')==='1';}catch(e){return false;}}
 function avApplyAutoTheme(){if(!avThemeAuto()||!window.matchMedia||typeof setTheme!=='function')return;const want=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(typeof currentTheme==='undefined'||currentTheme!==want)setTheme(want);}
 function avSetThemeAuto(on){try{localStorage.setItem('av_theme_auto',on?'1':'0');}catch(e){}if(on)avApplyAutoTheme();avRenderSettings();toast(on?(avEn()?'Automatic theme on — follows your device.':'Tema automático ligado — segue o teu dispositivo.'):(avEn()?'Automatic theme off.':'Tema automático desligado.'));}

@@ -40,7 +40,7 @@ export const test = base.extend({
 
 export async function openApp(page) {
   await page.goto('/index.html');
-  await page.waitForFunction(() => typeof submitOpenVault === 'function' && typeof AuroraBG !== 'undefined');
+  await page.waitForFunction(() => typeof submitOpenVault === 'function' && typeof skArtBuild === 'function');
 }
 
 export async function createVault(page, pw = 'test-pass-1234') {

@@ -36,9 +36,8 @@ test.describe('Idioma e disposição', () => {
     expect(r.presets).not.toContain('Ginásio');
   });
 
-  test('calendário no telemóvel (Clássico): a janela não desliza para o lado', async ({ page }, testInfo) => {
+  test('calendário no telemóvel: a janela não desliza para o lado', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'desktop', 'só no telemóvel');
-    await page.addInitScript(() => localStorage.setItem('av_skin', 'classico'));
     await openApp(page);
     await createVault(page);
     await page.evaluate(() => openCalendar());

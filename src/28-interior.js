@@ -1,9 +1,9 @@
 
-/* ══ INTERIOR (v12.4) — disposição «Nova»: Início com a saudação e a Aurora (como no Clássico) e o que expira; Cofre em lista com folha de detalhes ══
-   Só nos estilos novos (Safira, Ónix, Nórdico). A disposição «Anterior» continua em Definições → Aspeto.
+/* ══ INTERIOR (v12.4) — disposição «Nova»: Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
+   A disposição «Anterior» continua em Definições → Aspeto.
    O Início não mostra contas (essas estão no Cofre). */
 const AVN={sheet:null,pwT:0,ret:null};
-function avnOn(){return document.documentElement.getAttribute('data-layout')!=='atual'&&typeof skNew==='function'&&skNew();}
+function avnOn(){return document.documentElement.getAttribute('data-layout')!=='atual';}
 function setLayout(l){
   if(l!=='nova'&&l!=='atual')return;
   skSet('av_layout',l);document.documentElement.setAttribute('data-layout',l);
@@ -11,9 +11,6 @@ function setLayout(l){
   skRenderSettings();
 }
 avAllow('setLayout','avnOpen','avnClose','avnPw','avnDo');
-// mudar de estilo com o cofre aberto (p. ex. para o Clássico) redesenha logo o Início e o Cofre na disposição certa
-avHook('setSkin','before',ctx=>{ctx.avnWas=avnOn();});
-avHook('setSkin','after',ctx=>{if(ctx.avnWas!==avnOn()){avnClose();if(typeof masterKey!=='undefined'&&masterKey)renderAll();}});
 
 // a v12.4 guardava aqui as contas usadas recentemente; já não são usadas
 try{localStorage.removeItem('av_recent');}catch(e){}
@@ -26,7 +23,7 @@ function avnIcon(e){
 }
 function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'');}catch(e){return String(u||'');}}
 
-// ── Início: a saudação e a Aurora como no Clássico (só a Aurora tem as cores) e, por baixo, o que expira ──
+// ── Início: a saudação e a Aurora (só a Aurora tem as cores) e, por baixo, o que expira ──
 function avnHome(){
   let box2=document.getElementById('avn-home2');
   const old=document.getElementById('avn-home');if(old)old.remove();

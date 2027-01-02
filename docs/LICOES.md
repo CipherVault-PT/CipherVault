@@ -49,6 +49,8 @@
 ## CI e emulador
 - **O emulador do GitHub morre ou bloqueia em ~1 de cada 4 vezes**, sem culpa da app. `tests/android/run-smoke.mjs` já arranca outro
   (até 5) e corta um teste calado 180 s. Com o emulador vivo, uma verificação falhada («✘») é a sério.
+- **É o emulador ou a versão nova?** Comparar as duas versões lado a lado, várias vezes, num ramo temporário com `workflow_dispatch`, e só concluir com a
+  ronda toda acabada (a meio pareciam iguais e não chegava para o dizer). Sem Vulkan não melhora.
 - **Teclas perdidas no emulador** («Escrita-22» ficou «E»): a lista de sugestões fecha à primeira letra e engole as seguintes do `input text`.
   → Escrever letra a letra e confirmar o campo. Repetir a mesma escrita rápida não resolveu.
 - Repetir um job falhado no máximo **uma** vez; à segunda é um erro verdadeiro.
@@ -73,3 +75,4 @@
 - **Entrada e saída do mesmo tipo:** as duas por `transition` (a entrada com `@starting-style`). Com a entrada em `@keyframes`, fechar nos primeiros 300 ms
   não fazia efeito nenhum (um teste falhava 1 em 10 vezes por isso).
 - **Antes de dizer que algo está feito, ver a fotografia:** a descarga mostrava MB e barra, mas não o número da percentagem.
+- **O emulador do CI caía sempre com o Ónix & Ouro:** não era a app nem as letras, era a forma de o emulador desenhar (`-gpu swiftshader_indirect`). Com `swangle_indirect`, a mesma app passou 3 em 3. Quando o emulador **inteiro** morre sem nenhuma verificação falhada, mudar primeiro o emulador com a app intacta, e só depois andar à procura na app.

@@ -39,7 +39,8 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Nada sobreposto, cortado ou deformado**, nem uma forma dentro de outra que não encaixa. É das primeiras coisas em que repara.
 - **O Início** é para saber como está o cofre e chegar depressa ao que se procura, não uma lista de todas as palavras-passe.
 - **O brilho RGB é só da Aurora.** O resto fica sóbrio, sem saudações gigantes.
-- **Os estilos são mesmo diferentes** (disposição, não só cores), aplicam-se logo e nunca se misturam. O Clássico mantém a organização dele.
+- **Os estilos são mesmo diferentes** (disposição, não só cores), aplicam-se logo e nunca se misturam. **São só dois (Ónix & Ouro e Nórdico) e uma entrada, a Joia:**
+  quis a app simples (jan. 2027). Não propor voltar a juntar temas, fundos ou cores personalizadas.
 - **Emojis:** fora das mensagens da app. Na conversa, um de vez em quando, a acompanhar o tom.
 
 ## Funcionamento

@@ -81,13 +81,11 @@ async function avPenHtml(){
     for(const u of fonts){const b=await avPenFetch(u);css=css.split('url('+u+')').join('url(data:font/woff2;base64,'+avB64(b)+')');}
     html=html.replace(new RegExp('<link rel="stylesheet" href="'+sheet.replace('.','\\.')+'[^"]*">'),()=>'<style>'+css.replace(/<\/style/gi,'<\\/style')+'</style>');
   }
-  const imgs={};for(const f of ['img/aurora-l.webp','img/aurora-p.webp'])imgs[f]='data:image/webp;base64,'+avB64(await avPenFetch(f));
   for(const f of ['img/av-icon-v1.svg','img/av-icon-v1-32.png']){const b=await avPenFetch(f);html=html.split('"'+f+'"').join('"data:'+(f.endsWith('.svg')?'image/svg+xml':'image/png')+';base64,'+avB64(b)+'"');}
   const hashes=[];
   for(const m of [...html.matchAll(/<script src="([\w/.-]+\.js)\?v=[^"]*"><\/script>/g)]){
     let js=(await avPenFetch(m[1],true)).replace(/<\/script/gi,'<\\/script');
     js=js.replace(/\n\/\/# sourceMappingURL=\S*\s*$/,'');
-    if(/^app(\.min)?\.js$/.test(m[1]))for(const [f,d] of Object.entries(imgs))for(const q of ["'",'"'])js=js.split(q+f+q).join(q+d+q);
     hashes.push("'sha256-"+await avSha256(js)+"'");
     html=html.replace(m[0],()=>'<script>'+js+'</script>');
   }

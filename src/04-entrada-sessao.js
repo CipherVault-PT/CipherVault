@@ -126,7 +126,6 @@ async function submitOpenVault(pwArg,qk){
   }
 }
 let _openBusy=false;
-function pickPresetColor(type,color){applyColor(type,color);const p=document.getElementById('picker-'+type);if(p)p.value=color;renderPresetHighlights();}
 function pickFlag(id){selectedFlag=id;renderFlagPicker();}
 function pickStoreColor(c){selectedStoreColor=c;renderStoreColors();}
 function pickSubColor(c){selectedSubColor=c;renderSubColors();}
@@ -300,19 +299,15 @@ function doUnlockCore(){
   const lockScreen=document.getElementById('lock-screen');
   const app=document.getElementById('app');
   const reduce=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.getAttribute('data-motion')==='desligado';
-  /* Estilos novos: abertura curta no estilo do ecrã de entrada (~0,5 s; nada com «Movimento: desligado»);
-     o Clássico mantém a porta do cofre com o escudo grande */
-  const skinNew=avSkin()!=='classico',still=reduce;
-  if(skinNew){lockScreen.classList.remove('sk-opening');if(!still){void lockScreen.offsetWidth;lockScreen.classList.add('sk-opening');}}
-  const vdEarly=document.getElementById('vault-door');
-  if(!skinNew&&vdEarly&&!reduce){vdEarly.classList.remove('show');void vdEarly.offsetWidth;vdEarly.classList.add('show');}
-  const unlockDelay=skinNew?(still?60:470):(reduce?300:1000);
-  lockScreen.style.transition=skinNew?'opacity .18s ease':'opacity .4s ease';
+  // abertura curta: a joia abre-se (~0,5 s; nada com «Movimento: desligado»)
+  lockScreen.classList.remove('sk-opening');if(!reduce){void lockScreen.offsetWidth;lockScreen.classList.add('sk-opening');}
+  const unlockDelay=reduce?60:470;
+  lockScreen.style.transition='opacity .18s ease';
   const unlockKey=masterKey;
   const stillOpen=()=>!!masterKey&&masterKey===unlockKey;
-  setTimeout(()=>{if(stillOpen())lockScreen.style.opacity='0';},skinNew?(still?0:300):(reduce?0:150));
+  setTimeout(()=>{if(stillOpen())lockScreen.style.opacity='0';},reduce?0:300);
   setTimeout(()=>{
-    if(!stillOpen()){lockScreen.style.opacity='1';lockScreen.style.transition='';lockScreen.classList.remove('sk-opening');const vd=document.getElementById('vault-door');if(vd)vd.classList.remove('show');return;}
+    if(!stillOpen()){lockScreen.style.opacity='1';lockScreen.style.transition='';lockScreen.classList.remove('sk-opening');return;}
     lockScreen.style.display='none';
     lockScreen.style.opacity='1';
     lockScreen.style.transition='';
@@ -323,10 +318,6 @@ function doUnlockCore(){
     // Force reflow
     void app.offsetHeight;
     app.classList.add('visible');
-    const vd=document.getElementById('vault-door');
-    if(vd&&!reduce&&!skinNew){setTimeout(()=>vd.classList.remove('show'),700);}
-    const fl=document.getElementById('unlock-flash');
-    if(fl&&!skinNew){fl.classList.remove('play');void fl.offsetWidth;fl.classList.add('play');}
     setTimeout(positionTabIndicator,80);
     document.getElementById('master-pw').value='';
     try{document.querySelectorAll('#app>[id^="tab-"].active').forEach(el=>{if(el.id!=='tab-dashboard')el.classList.remove('active');});document.getElementById('tab-dashboard').classList.add('active');}catch(e){}
@@ -360,15 +351,11 @@ function lockAppCore(){
   const lockScreen=document.getElementById('lock-screen');
   lockScreen.style.display='flex';
   lockScreen.style.opacity='1';
-  const icon=document.getElementById('vault-icon');
-  icon.classList.remove('unlocking');
-  icon.style.opacity='1';
-  icon.style.transform='';
   // Close any open modals
   document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
   document.getElementById('welcome-screen').classList.remove('show');
   lockReady();
-  try{lockSubText();auroraSkyStart();}catch(e){}
+  try{lockSubText();}catch(e){}
   try{avFlushNow();}catch(e){}
 }
 

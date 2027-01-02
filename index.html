@@ -16,18 +16,15 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.30">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.30' -->
-<!-- Estilo escolhido (Ónix & Ouro, Nórdico ou Clássico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.30"></script>
-<link rel="stylesheet" href="styles.css?v=13.30">
-<link rel="stylesheet" href="skin.css?v=13.30">
-<link rel="stylesheet" href="utilities.css?v=13.30">
-<!-- A foto nítida do fundo só é pedida depois da app (aparece primeiro a versão desfocada): assim a app fica pronta mais cedo -->
+<meta name="app-version" content="13.31">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.31' -->
+<!-- Estilo escolhido (Ónix & Ouro ou Nórdico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
+<script src="js/skin-boot.js?v=13.31"></script>
+<link rel="stylesheet" href="styles.css?v=13.31">
+<link rel="stylesheet" href="skin.css?v=13.31">
+<link rel="stylesheet" href="utilities.css?v=13.31">
 </head>
 <body>
-<canvas id="bg-net" aria-hidden="true"></canvas>
-<div id="unlock-flash"></div>
 <div id="drop-overlay">
   <div class="drop-box">
     <div class="u-fs-3rem u-lh-1">📥</div>
@@ -35,26 +32,6 @@
     <div class="u-fs-0736rem u-c-text-muted u-mt-6px" id="drop-sub"></div>
   </div>
 </div>
-<div id="vault-door">
-  <div class="vd-ring"></div><div class="vd-ring"></div>
-  <div class="vd-logo">
-    <svg viewBox="22 18 96 102" fill="none" width="100%" height="100%">
-      <defs>
-        <linearGradient id="vd-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e4a0"/><stop offset="0.5" stop-color="var(--accent)"/><stop offset="1" stop-color="#8a6d2a"/></linearGradient>
-        <filter id="vd-glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <ellipse cx="70" cy="66" rx="46" ry="18" fill="none" stroke="url(#vd-gold)" stroke-width="1.5" opacity="0.55" stroke-dasharray="4 6"><animateTransform attributeName="transform" type="rotate" from="0 70 66" to="360 70 66" dur="3s" repeatCount="indefinite"/></ellipse>
-      <g filter="url(#vd-glow)">
-        <path d="M70 26 L104 40 V70 C104 92 89 106 70 112 C51 106 36 92 36 70 V40 Z" fill="none" stroke="url(#vd-gold)" stroke-width="3"/>
-        <path d="M70 34 L96 45 V70 C96 88 84 100 70 105 C56 100 44 88 44 70 V45 Z" fill="url(#vd-gold)" opacity="0.12"/>
-        <path d="M52 82 L60 52 L68 82" fill="none" stroke="url(#vd-gold)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-        <path class="u-stroke-accent" d="M55.5 71 H64.5" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M72 52 L80 82 L88 52" fill="none" stroke="url(#vd-gold)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-      </g>
-    </svg>
-  </div>
-</div>
-
 <!-- DRAG VAULT OVERLAY -->
 <div id="drag-overlay"><div class="drag-overlay-text" id="drag-overlay-txt">⬡ Largar para abrir cofre</div></div>
 
@@ -63,9 +40,6 @@
   <span id="clipboard-toast-txt">Copiado — apaga em</span>
   <span class="clipboard-timer" id="clipboard-timer">30</span>s
 </div>
-
-<!-- PARTICLE CANVAS -->
-<canvas id="particles-canvas"></canvas>
 
 <!-- WELCOME SCREEN -->
 <div id="welcome-screen">
@@ -83,26 +57,8 @@
 
 <!-- LOCK SCREEN -->
 <div id="lock-screen" class="aurora">
-  <div class="asky" id="asky" aria-hidden="true">
-    <div class="asky-img" id="asky-img"></div>
-    <canvas id="aurora-gl"></canvas>
-    <div class="asky-vig"></div>
-  </div>
-
   <!-- ═══ BARRA DE TOPO ═══ -->
   <nav class="login-nav">
-    <div class="lnav-brand">
-      <svg class="lnav-shield" viewBox="22 18 96 102" fill="none">
-        <defs>
-          <linearGradient id="ln-sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e4a0"/><stop offset="0.5" stop-color="var(--accent)"/><stop offset="1" stop-color="#8a6d2a"/></linearGradient>
-        </defs>
-        <path d="M70 26 L104 40 V70 C104 92 89 106 70 112 C51 106 36 92 36 70 V40 Z" fill="none" stroke="url(#ln-sh)" stroke-width="3.5"/>
-        <path d="M52 82 L60 52 L68 82" fill="none" stroke="url(#ln-sh)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-        <path class="u-stroke-accent" d="M55.5 71 H64.5" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M72 52 L80 82 L88 52" fill="none" stroke="url(#ln-sh)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-      </svg>
-      <span class="lnav-name">AURORA VAULT</span>
-    </div>
     <div class="lnav-links">
       <button class="lnav-link active" id="lnav-home" data-act="closeLoginModal">Início</button>
       <button class="lnav-link" id="lnav-como" data-act="openLoginModal" data-arg="como">Como usar</button>
@@ -121,58 +77,13 @@
   <!-- ═══ STAGE 2 COLUNAS ═══ -->
   <div class="login-stage" role="main">
    <div class="login-card">
-    <div class="lc-bg">
-      <div class="lc-wave lcw1"></div>
-      <div class="lc-wave lcw2"></div>
-      <div class="lc-wave lcw3"></div>
-      <div class="lc-thread u-left-15p"></div>
-      <div class="lc-thread u-left-30p u-animation-delay-2s"></div>
-      <div class="lc-thread u-left-44p"></div>
-    </div>
-    <div class="lc-veil"></div>
-
     <!-- ESQUERDA -->
     <div class="lc-left">
-      <div class="lhero-content">
-        <div class="lhero-eyebrow" id="l-hero-eyebrow">◆ Encriptado · só neste dispositivo</div>
-        <div class="lhero-title" id="l-hero-title" role="heading" aria-level="1">Cofre Digital<br><span class="lhero-accent">Pessoal</span></div>
-        <div class="lhero-desc" id="l-hero-desc">Guarda palavras-passe, documentos, notas e cartões com encriptação AES-256. Tudo fica neste dispositivo; se ligares o Google Drive, só lá vai uma cópia encriptada que só tu abres.</div>
-        <div class="lhero-cats" id="l-sub2"></div>
-        <div class="lhero-stats">
-          <div><div class="lhero-stat-n">AES-256</div><div class="lhero-stat-l" id="l-hero-s1">Encriptação</div></div>
-          <div><div class="lhero-stat-n">100%</div><div class="lhero-stat-l" id="l-hero-s2">Offline</div></div>
-          <div><div class="lhero-stat-n">0</div><div class="lhero-stat-l" id="l-hero-s3">Servidores</div></div>
-        </div>
-      </div>
     </div>
 
     <!-- DIREITA -->
     <div class="lc-right">
-      <div class="vault-icon" id="vault-icon">
-        <svg viewBox="22 18 96 102" fill="none" width="100%" height="100%">
-          <defs>
-            <linearGradient id="lg-shield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e4a0"/><stop offset="0.5" stop-color="var(--accent)"/><stop offset="1" stop-color="#8a6d2a"/></linearGradient>
-            <filter id="lg-glow"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <clipPath id="lg-clip"><path d="M70 26 L104 40 V70 C104 92 89 106 70 112 C51 106 36 92 36 70 V40 Z"/></clipPath>
-          </defs>
-          <g fill="url(#lg-shield)" font-family="'JetBrains Mono',monospace" font-size="7" opacity="0.5">
-            <text x="26" y="45">1<animate attributeName="y" values="30;115" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.6;0" dur="4s" repeatCount="indefinite"/></text>
-            <text x="104" y="60">0<animate attributeName="y" values="30;115" dur="3.4s" begin="-1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.6;0" dur="3.4s" begin="-1s" repeatCount="indefinite"/></text>
-            <text x="112" y="80">1<animate attributeName="y" values="30;115" dur="3.8s" begin="-2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.6;0" dur="3.8s" begin="-2s" repeatCount="indefinite"/></text>
-            <text x="20" y="90">0<animate attributeName="y" values="30;115" dur="3.2s" begin="-1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.6;0" dur="3.2s" begin="-1.5s" repeatCount="indefinite"/></text>
-          </g>
-          <ellipse cx="70" cy="66" rx="46" ry="18" fill="none" stroke="url(#lg-shield)" stroke-width="1.5" opacity="0.55" stroke-dasharray="4 6"><animateTransform attributeName="transform" type="rotate" from="0 70 66" to="360 70 66" dur="10s" repeatCount="indefinite"/></ellipse>
-          <g filter="url(#lg-glow)">
-            <path d="M70 26 L104 40 V70 C104 92 89 106 70 112 C51 106 36 92 36 70 V40 Z" fill="none" stroke="url(#lg-shield)" stroke-width="3"/>
-            <path d="M70 34 L96 45 V70 C96 88 84 100 70 105 C56 100 44 88 44 70 V45 Z" fill="url(#lg-shield)" opacity="0.1"/>
-            <path d="M52 82 L60 52 L68 82" fill="none" stroke="url(#lg-shield)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <path class="u-stroke-accent" d="M55.5 71 H64.5" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M72 52 L80 82 L88 52" fill="none" stroke="url(#lg-shield)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-          </g>
-          <rect x="20" y="20" width="20" height="100" fill="#fff" opacity="0.25" clip-path="url(#lg-clip)"><animate attributeName="x" values="20;100;20" dur="4s" repeatCount="indefinite"/></rect>
-        </svg>
-      </div>
-      <div class="lpanel-welcome" id="l-panel-welcome">Bem-vindo<span class="lhero-accent">.</span></div>
+      <div class="lpanel-welcome" id="l-panel-welcome">Bem-vindo<span class="lp-dot">.</span></div>
       <div class="lpanel-sub" id="l-panel-sub">Escolhe como queres começar</div>
       <button id="pwa-install-btn" data-act="promptInstall">📲 <span id="pwa-install-txt">Instalar como app</span></button>
       <div class="lock-card">
@@ -381,7 +292,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.30</span>
+      <span>Aurora Vault © 2026 · v13.31</span>
     </div>
   </div>
 </div>
@@ -806,7 +717,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong class="u-c-accent-ink">Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.30</span>
+      <span>Aurora Vault © 2026 · v13.31</span>
     </div>
   </div>
   </div>
@@ -1029,54 +940,9 @@
     <div class="settings-section sk-settings" id="sk-settings"></div>
 
     <div class="settings-section">
-      <div class="settings-title" id="s-themes-title">🎨 Tema</div>
-      <div class="theme-grid sk-classic-only u-mb-14px" id="theme-grid"></div>
+      <div class="settings-title" id="s-themes-title">🎨 Outras opções</div>
       <div class="av-set-row u-mb-6px u-fwrap-wrap" id="s-sw-row"><div><b id="s-sw-lbl">Transições entre abas</b><small id="s-sw-desc">Ao deslizar o dedo para o lado, no telemóvel.</small><small id="s-sw-rm"></small></div><div class="av-seg u-fwrap-wrap"><button id="s-sw-parallax" data-act="avSetSwStyle" data-arg="parallax">Parallax</button><button id="s-sw-stack" data-act="avSetSwStyle" data-arg="stack">Cartões em pilha</button><button id="s-sw-reveal" data-act="avSetSwStyle" data-arg="reveal">Revelação Aurora</button><button id="s-sw-fade" data-act="avSetSwStyle" data-arg="fade">Deslize suave</button><button id="s-sw-off" data-act="avSetSwStyle" data-arg="off">Desligado</button></div></div>
-      <div class="av-set-row u-mb-10px" id="s-auto-row"><div><b id="s-auto-lbl">Tema automático</b><small id="s-auto-desc">Segue o modo claro/escuro do telemóvel ou computador: usa o teu tema escuro à noite e o teu tema claro de dia.</small></div><div class="av-seg"><button id="s-auto-on" data-act="avSetThemeAuto" data-args='[true]'>Ligado</button><button id="s-auto-off" data-act="avSetThemeAuto" data-args='[false]'>Desligado</button></div></div>
-    </div>
-
-    <div class="settings-section sk-classic-only">
-      <div class="settings-title" id="s-bg-title">🌌 Fundo Animado</div>
-      <div id="s-bg-desc" class="s-help mb14">Escolhe o ambiente visual da tua app. Cada um é leve e adapta-se às tuas cores.</div>
-      <div class="bg-picker" id="bg-picker"></div>
-    </div>
-
-    <div class="settings-section sk-classic-only">
-      <details class="s-adv" id="s-colors-adv"><summary class="settings-title" id="s-colors-title">🖌️ Cores personalizadas</summary>
-      <div class="color-picker-wrap">
-
-        <div class="color-row">
-          <span class="color-row-label" id="s-bg-label">Cor de Fundo</span>
-          <div class="color-input-group">
-            <input type="color" id="picker-bg" aria-label="Cor de fundo" data-input="livePreviewColor" data-change="applyColor" data-arg="bg" data-value>
-            <div class="color-presets" id="presets-bg"></div>
-          </div>
-        </div>
-
-        <div class="color-row">
-          <span class="color-row-label" id="s-accent-label">Cor de Destaque</span>
-          <div class="color-input-group">
-            <input type="color" id="picker-accent" aria-label="Cor de destaque" data-input="livePreviewColor" data-change="applyColor" data-arg="accent" data-value>
-            <div class="color-presets" id="presets-accent"></div>
-          </div>
-        </div>
-
-        <div class="color-row">
-          <span class="color-row-label" id="s-text-label">Cor do Texto</span>
-          <div class="color-input-group">
-            <input type="color" id="picker-text" aria-label="Cor do texto" data-input="livePreviewColor" data-change="applyColor" data-arg="text" data-value>
-            <div class="color-presets" id="presets-text"></div>
-          </div>
-        </div>
-
-        <!-- PREVIEW BAR -->
-        <div class="color-preview" id="color-preview-bar">
-          <span class="u-ls-105px u-fs-074rem" style="color:var(--accent-ink)">PREVIEW — Aurora Vault</span>
-        </div>
-
-        <button class="btn btn-ghost u-mt-4px" id="s-reset-btn" data-act="resetColors" style="font-size:0.73rem">↺ Repor cores padrão</button>
-      </div>
-    </details>
+      <div class="av-set-row u-mb-10px" id="s-auto-row"><div><b id="s-auto-lbl">Tema automático</b><small id="s-auto-desc">Segue o modo claro/escuro do telemóvel ou computador.</small></div><div class="av-seg"><button id="s-auto-on" data-act="avSetThemeAuto" data-args='[true]'>Ligado</button><button id="s-auto-off" data-act="avSetThemeAuto" data-args='[false]'>Desligado</button></div></div>
     </div>
 
     </div><!-- /pane aspeto -->
@@ -1979,8 +1845,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.30"></script>
-<script src="js/crypto.js?v=13.30"></script>
-<script src="app.min.js?v=13.30"></script>
+<script src="js/actions.js?v=13.31"></script>
+<script src="js/crypto.js?v=13.31"></script>
+<script src="app.min.js?v=13.31"></script>
 </body>
 </html>

@@ -22,20 +22,12 @@ test.describe('Definições organizadas', () => {
   });
 
   test('cada secção está no separador certo', async ({ page }) => {
-    const where = await page.evaluate(() => Object.fromEntries(['s-name-title', 's-use-title', 's-notif-title', 's-themes-title', 's-bg-title', 's-colors-title',
+    const where = await page.evaluate(() => Object.fromEntries(['s-name-title', 's-use-title', 's-notif-title', 's-themes-title',
       's-changepw-title', 's-quick-title', 's-timeout-title', 's-leak-title', 's-heranca-title', 's-drive-title', 's-snap-title', 's-csv-title', 's-export-title', 's-diag-title']
       .map(id => [id, document.getElementById(id).closest('.settings-pane').dataset.spane])));
-    expect(where).toEqual({ 's-name-title': 'geral', 's-use-title': 'geral', 's-notif-title': 'geral', 's-themes-title': 'aspeto', 's-bg-title': 'aspeto', 's-colors-title': 'aspeto',
+    expect(where).toEqual({ 's-name-title': 'geral', 's-use-title': 'geral', 's-notif-title': 'geral', 's-themes-title': 'aspeto',
       's-changepw-title': 'seguranca', 's-quick-title': 'seguranca', 's-timeout-title': 'seguranca', 's-leak-title': 'seguranca', 's-heranca-title': 'seguranca',
       's-drive-title': 'dados', 's-snap-title': 'dados', 's-csv-title': 'dados', 's-export-title': 'dados', 's-diag-title': 'sobre' });
-  });
-
-  test('cores personalizadas ficam recolhidas', async ({ page }) => {
-    await page.evaluate(() => { setSkin('classico'); openSettings(); switchSettingsTab('aspeto'); }); // as cores personalizadas são do estilo Clássico
-    await expect(page.locator('#s-colors-adv')).not.toHaveAttribute('open', '');
-    await expect(page.locator('#picker-bg')).toBeHidden();
-    await page.locator('#s-colors-title').click();
-    await expect(page.locator('#picker-bg')).toBeVisible();
   });
 
   test('ícone da app: sempre o oficial (a personalização antiga é ignorada)', async ({ page }) => {

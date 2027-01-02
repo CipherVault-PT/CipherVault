@@ -1,6 +1,6 @@
 import { test, expect, openApp, createVault, modalSettled, confirmIdentity } from './fixtures.mjs';
 
-// Disposição «Nova» (v12.4/v12.5): Início com a saudação e a Aurora como no Clássico e o que expira (sem contas); Cofre em lista com folha da conta; a «Anterior» continua disponível
+// Disposição «Nova» (v12.4/v12.5): Início com a saudação e a Aurora e o que expira (sem contas); Cofre em lista com folha da conta; a «Anterior» continua disponível
 const nova = page => page.addInitScript(() => { if (!sessionStorage.getItem('__nova')) { sessionStorage.setItem('__nova', '1'); localStorage.setItem('av_layout', 'nova'); } });
 
 async function seed(page) {
@@ -15,12 +15,12 @@ async function seed(page) {
 }
 
 test.describe('Disposição Nova', () => {
-  test('Início: saudação e Aurora como no Clássico, avisos ao lado e o que expira — sem cartão grande nem contas', async ({ page }) => {
+  test('Início: saudação e Aurora, avisos ao lado e o que expira — sem cartão grande nem contas', async ({ page }) => {
     await nova(page);
     await openApp(page);
     await createVault(page);
     await seed(page);
-    // sem o cartão grande de boas-vindas: a saudação é a do Clássico e só a Aurora tem as cores
+    // sem o cartão grande de boas-vindas: a saudação é simples e só a Aurora tem as cores
     await expect(page.locator('#avn-home, .avn-hero')).toHaveCount(0);
     await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
     await expect(page.locator('#avn-home2 .avn-exp')).toContainText('Cartão de Cidadão');
@@ -114,13 +114,13 @@ test.describe('Disposição Nova', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.layout)).toBe('atual');
   });
 
-  test('mudar para o Clássico com o cofre aberto não mistura as duas disposições (e voltar repõe a nova)', async ({ page }) => {
+  test('mudar de disposição com o cofre aberto não mistura as duas (e voltar repõe a nova)', async ({ page }) => {
     await nova(page);
     await openApp(page);
     await createVault(page);
     await seed(page);
     await expect(page.locator('#avn-home2 .avn-exp')).toBeVisible();
-    await page.evaluate(() => setSkin('classico'));
+    await page.evaluate(() => setLayout('atual'));
     await expect(page.locator('#avn-home2')).toBeHidden();
     await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
     await page.evaluate(() => switchTab('vault'));
@@ -128,7 +128,7 @@ test.describe('Disposição Nova', () => {
     await expect(page.locator('#card-n2 .avn-sub')).toBeHidden();
     await page.locator('#card-n2 .card-name').click();
     await expect(page.locator('#avn-sheet.open')).toHaveCount(0);
-    await page.evaluate(() => { setSkin('safira'); switchTab('dashboard'); });
+    await page.evaluate(() => { setLayout('nova'); switchTab('dashboard'); });
     await expect(page.locator('#avn-home2 .avn-exp')).toBeVisible();
     await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
   });
@@ -146,17 +146,6 @@ test.describe('Disposição Nova', () => {
     expect(r.y + r.height).toBeLessThanOrEqual(vp.height);
     expect(r.x + r.width).toBeLessThanOrEqual(vp.width);
     await expect(pop).toContainText('Abas visíveis');
-  });
-
-  test('no Clássico fica sempre a disposição de antes', async ({ page }) => {
-    await nova(page);
-    await page.addInitScript(() => localStorage.setItem('av_skin', 'classico'));
-    await openApp(page);
-    await createVault(page);
-    await seed(page);
-    await expect(page.locator('#avn-home2')).toBeHidden();
-    await page.evaluate(() => switchTab('vault'));
-    await expect(page.locator('#card-n2 .card-actions')).toBeVisible();
   });
 
   test('sem deslocamento horizontal no telemóvel', async ({ page }, testInfo) => {

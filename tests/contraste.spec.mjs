@@ -6,9 +6,8 @@ import { createRequire } from 'node:module';
 // nem branco chegam a 4,5:1) e o «Esmeralda» escuro (vermelho sobre verde-escuro)
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const COMBOS = [
-  ['classico', 'light', null], ['classico', 'light', 'ceu'], ['classico', 'dark', 'esmeralda'],
-  ['safira', 'light', null], ['nordico', 'light', null], ['onix', 'light', null],
-  ['safira', 'dark', null], ['onix', 'dark', null], ['nordico', 'dark', null], ['classico', 'dark', null],
+  ['nordico', 'light', null], ['onix', 'light', null],
+  ['onix', 'dark', null], ['nordico', 'dark', null],
 ];
 const SCREENS = ['switchTab("dashboard")', 'switchTab("vault")', 'switchTab("docs")', 'openSettings();switchSettingsTab("aspeto")',
   'openSettings();switchSettingsTab("seguranca")', 'openSubModal()', 'openWifiManager()'];
@@ -21,7 +20,6 @@ for (const [skin, theme, preset] of COMBOS) {
     await page.evaluate(AXE);
     await createVault(page);
     await page.evaluate(pr => {
-      if (pr) applyThemePreset(pr);
       const now = Date.now(), iso = d => new Date(now + d * 864e5).toISOString().slice(0, 10);
       vault.push({ id: 'a1', name: 'Gmail', cat: 'email', user: 'ana@gmail.com', pw: 'Xk9!fA2#pQ', url: 'gmail.com', fav: true },
         { id: 'a2', name: 'Revolut', cat: 'banco', user: 'a', pw: '123456' }, { id: 'a3', name: 'Trade', cat: 'banco', user: 'a', pw: '123456' });   // etiquetas «fracas/repetidas»

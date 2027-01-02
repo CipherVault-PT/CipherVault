@@ -74,7 +74,6 @@
 .u-ai-center{align-items:center}
 .u-ai-flex-start{align-items:flex-start}
 .u-ai-start{align-items:start}
-.u-animation-delay-2s{animation-delay:-2s}
 .u-ar-1{aspect-ratio:1}
 .u-bdc-red{border-color:var(--red)}
 .u-sh-0-4px-20px-black-03{box-shadow:0 4px 20px rgba(var(--black-rgb),.3)}
@@ -129,9 +128,6 @@
 .u-h-1px{height:1px}
 .u-jc-center{justify-content:center}
 .u-jc-space-between{justify-content:space-between}
-.u-left-15p{left:15%}
-.u-left-30p{left:30%}
-.u-left-44p{left:44%}
 .u-left-999px{left:-999px}
 .u-ls-08px{letter-spacing:0.8px}
 .u-ls-105px{letter-spacing:1.05px}
@@ -204,7 +200,6 @@
 .u-pos-fixed{position:fixed}
 .u-pos-relative{position:relative}
 .u-rs-vertical{resize:vertical}
-.u-stroke-accent{stroke:var(--accent)}
 .u-ta-center{text-align:center}
 .u-ta-left{text-align:left}
 .u-tov-ellipsis{text-overflow:ellipsis}

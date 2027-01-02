@@ -349,9 +349,7 @@ function lockBioStart(){
 }
 function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  const t=lockSwipeRetry?(touch?(en?'Swipe up to try again':'Desliza para cima para tentar outra vez'):(en?'Click or swipe up to try again':'Clica ou desliza para cima para tentar outra vez'))
-    :touch?(en?'Swipe up to unlock':'Desliza para cima para desbloquear'):(en?'Click or swipe up to unlock':'Clica ou desliza para cima para desbloquear');
-  const tk=avSkin()==='classico'?t:lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
+  const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
   const sw=document.getElementById('lk-swipe');if(sw)sw.setAttribute('aria-label',tk);
 }
@@ -381,15 +379,14 @@ function lockSwipeGo(){
   let y0=null,dy=0;
   // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»). Só no «click»: ao levantar o
   // dedo o botão saía do sítio e o mesmo toque acertava no link que lá aparecia («Recuperar acesso», «Outro cofre»)
-  const tapOk=e=>e.pointerType==='mouse'||avSkin()!=='classico';
   let swiped=0;   // com o rato, deslizar também acaba num «click»: conta uma vez só
-  sw.addEventListener('click',e=>{if(tapOk(e)&&Date.now()-swiped>500)lockSwipeGo();});
+  sw.addEventListener('click',e=>{if(Date.now()-swiped>500)lockSwipeGo();});
   const end=e=>{
     if(y0===null)return;
     const d=dy;y0=null;dy=0;sw.classList.remove('drag');
     if(d<-60){swiped=Date.now();return lockSwipeGo();}
     sw.style.removeProperty('--dy');
-    if(tapOk(e)&&d>-6)return;   // é um toque: trata-o o «click», a seguir
+    if(d>-6)return;   // é um toque: trata-o o «click», a seguir
     if(e.type==='pointerup'){sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
   };
   sw.addEventListener('pointerdown',e=>{if(!lockSwipeNeed)return;y0=e.clientY;dy=0;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId);}catch(_){}});
@@ -409,163 +406,6 @@ function lockBack(){
 function lockStartOpen(){startOpenVault();}
 function lockStartNew(){startNewVault();}
 
-/* ══ AURORA DO ECRÃ DE ENTRADA — fotografia (ampliada a 4K) com a aurora animada na placa gráfica (WebGL) ══
-   As imagens nítidas vão embutidas neste ficheiro (funciona em qualquer sítio, até aberto do PC); a miniatura
-   aparece logo, desfocada, e dá lugar à nítida assim que esta é descodificada. Só os píxeis da aurora ondulam e pulsam; montanhas, neve e
-   rochas ficam quietas; as estrelas cintilam. Desenha à resolução real do ecrã (até 2,5×) e baixa sozinha se o
-   aparelho for lento. Sem WebGL ou com «reduzir movimento» fica a fotografia nítida estática. */
-const AURORA_IMG={p:{src:'img/aurora-p.webp',ph:'data:image/webp;base64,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'},l:{src:'img/aurora-l.webp',ph:'data:image/webp;base64,UklGRqAIAABXRUJQVlA4WAoAAAAgAAAAnwAAWAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggsgYAAPAoAJ0BKqAAWQA+sUabSacjoiI0Vyro4BYJTUtK2DQPx/wfLf+oyWW34aYBSqMXjbfnULu84eGtq1ABwnLum7bx/xB46hNTl/0zxnuovlXMgmE9ASG6q2UZP6CxgSMykSbSMdelIwK/HaNtisuRk4NBun4F5kct0bcJpz35b+bIWsubtwyrsGjTuboxthouSTB0+yY6om5NFXX51ozlcGtYpgatyP/EZ2iqPrlYx6AjuonfrPUN2NtLyF7+H6sH+TX5W83+IpI9YFN4IGu8Z39Xk2LVKN5mWZ160L4FPQ9mnVHVljwvstCSyQIVVtZfzKLaSNS6GU2cmOFg8G9MVE8g/FawDa3ntsZEDvLfe/OUG0y7GiiDkKKAggR370kx7lsMjYHkRuKLiQhJiKB/Q2sY1yS4heiKygFNk+T/D6Uk32Bbgk1ouf+Z4i8RlPiMAAD+92S38s9d/U6o/M8JurNpfna3acJWwByoVeGENv6zjzhK7yYAM/iJkjqL+yfilpRBJXGe5IgXhSU6RQ7bOOd6xGEk3XXX/AvnStzYRiMmrudyphFNL6X2ZlXq7ccGvpna2ugpduUqx34KU9uRh0kEYrRYYca7lgBNHJciGyKgC5RX1S53yVOg6AWAWe4KV/Qt1KL6Iqrm4MMUJ6dJs+G9/GyIZAgifpx8C/d4pV4Iwhawfl/4RWxqRVzXJqZCrBpZMIuLYRAaPLL7K4pJG2EnAqlXcCGPUzzTQ2bERwmx8EPII7rzVzqzgivGpRdR5ln0YUHVqSfY29rCzVwkXqMzNQVKpKjNXpYYCn30XI/dJLKfDBcUkdjY4Zlp5CEfC4k9HzdnuPw0MmZ7VcWtEA3u+sq0K2n7HW0JxfLcXTT6zg1iIJf/hY5SzeU7CAPY4uvXpjVnbngp5jFP8S0LM3tx1KxuUiMBgqcBk1byEsZjJUwzb55Od0KNtMbKvQv4m/0hJSpmB2V5zd50Sesq99LmhD6L68THBAiwz/nNMV/4FHt5qouH97QlUlVSZ5hQk+sTARB6dR8uaCD0z32vRcHGjBct8hcsO87kh/RcYIXfeATDEnb45HUMYsQPZ+8kwWBeojyefQO6CQjTuNMW7f84+J1kYSJRDrMIDpv3HddIVkmF80UVaXyuCMsOFdWSBqQLy6aH6N+28o7f+8lvKZq75Uf2+Tplm/QdCc+g4aOH8AUGOPWZyH5MDYJrv1EiPKi5ayed2ePgzv58ghJNk6J3ByKhtRRyDcp56dAs6xiM/BXPnt2hbIai9Vf7stWO+1KIoyJXqV5dLFH1NImQ1PuCv22WSsnjc+21Ba1kKRbt44yuSc4BAPqQBUCVjxMquf8xGwwIiAp+c+4rRkYZbhHw/cVH9K/IGQ6USlWmyIjCSGbf9asgc6LzXCAKaakmMusw5zM6T2S72fmyuGtCyzG3Tfa2YBAk6zBqGdAktWoKFOeBtzfgQedgkdTXMWMis3zFvVQklvZILXYcDod6duyU5Q/2o7jP1Yz1U3qKPH2cw2nLGgpMFmk3gsu9XwrflgQIi6BKPU/+tdaULAEuiQKZ94DNpgphBB7zu8zvQ6RzNqZlLuxb1OPBCQj4qQkU1DCMjft/HkadPRXVEHWB3hhawnzQ6VBi9vxholJydODnxxW5XWbCovih1jYUucTucrTsj/ATbMg4mH9vamP0XjjFHxXhAY8WYrdLoXX4dxmk7WS9RCfYMow0Rfszv4UyvkgGSwuKFlaW5EbX+Kkmzunz2yd1zPIrSJ8p7nJNh0skPibbzgf52CEtYZuAI2AzO3EAhh0DbC2IuUYgAY0Sa/Lmru4yl/WkFBtBHr2Em9m083QK+POPXdyx/WE90exrI+4SRHca2EMz71VVo72b9Zye+/cugqtgYFyGVUUIAh5b0h1go0omz5Na8lK8rAaGGnpRKXArSYlLaMwRSo4d1SI2hIoqo41gXvh254pJaB733sfCClT8Y3lV6kDkfKfSLPC65qc4cgvAOdFKMcqxsnyU4bcJbG1Gc6M7dXIHI+bniRuvng8VsMBr3XichT+Dkh8jnTSfSOhJDRt5d+mOen1WbcX1ADT0pxy2hA23BEFr3tSOLzvNXd62QRw+ueNHeK4QT94SoThq3B+RwkxdrQy7/WQB2R1wOqtQVRL7ofaesChQWHCTdN6ZN6JESCWjJFHL6U8GXbVYDGo1dpLmd7bLq+SPiE/VcE/7jMdxD5uBqBCgy4f3o9Vipr9WyNndNBxMkfylMpU2BLEsgHouQPNkUaKjXsn+H+mu3ZZIyqPYAAA='}};
-const ASKY={run:false,raf:0,last:0,t:8,gl:null,prog:null,loc:null,tex:{},hi:{},levels:null,lv:0,slow:0,cw:0,ch:0,maxTex:4096};
-function askyPick(){return window.innerWidth/Math.max(1,window.innerHeight)<1?'p':'l';}
-// Ecrãs grandes com densidade 2× passavam de 5 milhões de píxeis por frame: aí começa em 1,5× (a foto fica igual)
-function askyScale(){if(!ASKY.levels){let d=Math.min(window.devicePixelRatio||1,2);if(d>1.5&&innerWidth*innerHeight*d*d>3.5e6)d=1.5;ASKY.levels=[...new Set([d,Math.min(d,1.5),1])];}return ASKY.levels[ASKY.lv]||1;}
-function askyHi(k){
-  if(ASKY.hi[k])return ASKY.hi[k];
-  const o={img:new Image(),ok:false};ASKY.hi[k]=o;
-  o.img.decoding='async';
-  o.img.onload=()=>{o.ok=true;const el=document.getElementById('asky-img');
-    if(el&&el.dataset.k===k){el.style.backgroundImage='url('+AURORA_IMG[k].src+')';el.classList.add('sharp');}
-    if(ASKY.gl&&!ASKY.run)askyDraw();};
-  o.img.src=AURORA_IMG[k].src;
-  return o;
-}
-function askyBg(){
-  if(avSkin()!=='classico')return; // os estilos novos não usam a fotografia (nem a descarregam)
-  const el=document.getElementById('asky-img');if(!el)return;const k=askyPick();
-  if(el.dataset.k===k)return;el.dataset.k=k;
-  const o=askyHi(k);el.classList.toggle('sharp',o.ok);
-  el.style.backgroundImage='url('+(o.ok?AURORA_IMG[k].src:AURORA_IMG[k].ph)+')';
-}
-function askySize(force){
-  const sky=document.getElementById('asky'),cv=document.getElementById('aurora-gl');if(!sky||!cv)return;
-  const w=window.innerWidth,hh=window.innerHeight;
-  if(!force&&w===ASKY.cw&&hh<=ASKY.ch)return;
-  ASKY.ch=w===ASKY.cw?Math.max(ASKY.ch,hh):hh;ASKY.cw=w;
-  sky.style.height=ASKY.ch+'px';
-  const s=askyScale();cv.width=Math.round(w*s);cv.height=Math.round(ASKY.ch*s);
-  askyBg();
-}
-const ASKY_VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-const ASKY_FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform sampler2D u_img;uniform vec2 u_res,u_isz;uniform float u_t,u_sky;varying vec2 v;
-float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1.,0.)),f.x),mix(h12(i+vec2(0.,1.)),h12(i+vec2(1.,1.)),f.x),f.y);}
-float amask(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
-  float gr=smoothstep(.03,.16,c.g-max(c.r,c.b)),mg=smoothstep(.02,.10,min(c.r,c.b)-c.g);
-  return max(gr,mg)*smoothstep(.07,.22,mx)*smoothstep(.05,.14,mx-mn);}
-void main(){
-  float A=u_res.x/u_res.y,B=u_isz.x/u_isz.y;
-  vec2 s=A>B?vec2(1.,B/A):vec2(A/B,1.);
-  vec2 uv=(v-.5)*s+.5;
-  vec3 base=texture2D(u_img,uv).rgb;float m0=amask(base);float t=u_t;
-  float n=vn(uv*vec2(3.,5.)+vec2(t*.06,-t*.04));
-  vec2 off=vec2(sin(uv.y*20.+t*.8+n*6.2832)*.0042+(vn(uv*7.+t*.12)-.5)*.005,sin(uv.x*13.-t*.55+n*4.)*.0032);
-  vec3 dsp=texture2D(u_img,uv+off).rgb;float m=min(m0,amask(dsp));
-  vec3 col=mix(base,dsp,m);
-  float ray=vn(vec2(uv.x*80.+n*4.,t*.4));
-  float pulse=.5+.5*sin(uv.x*8.+uv.y*5.-t*.7+n*5.);
-  col*=1.+m0*(.26*(ray-.5)+.2*(pulse-.5));
-  if(uv.y<u_sky){
-    vec2 ref=u_isz*(1024./max(u_isz.x,u_isz.y));vec2 px=2./ref;vec3 W=vec3(.3333);
-    float lc=dot(base,vec3(.299,.587,.114));
-    float ln=(dot(texture2D(u_img,uv+vec2(px.x,0.)).rgb,W)+dot(texture2D(u_img,uv-vec2(px.x,0.)).rgb,W)+dot(texture2D(u_img,uv+vec2(0.,px.y)).rgb,W)+dot(texture2D(u_img,uv-vec2(0.,px.y)).rgb,W))*.25;
-    float star=smoothstep(.06,.22,lc-ln)*(1.-m0)*(1.-smoothstep(.10,.18,ln));
-    float ph=h12(floor(uv*ref));
-    col*=1.+star*(.5+.5*sin(t*(1.2+ph*2.4)+ph*6.2832)-.5)*1.1;
-  }
-  gl_FragColor=vec4(col,1.);
-}`;
-function askyGL(){
-  try{
-    const cv=document.getElementById('aurora-gl');if(!cv)return false;
-    const gl=cv.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
-    if(!gl)return false;
-    const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
-    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,ASKY_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,ASKY_FS));gl.linkProgram(pr);
-    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
-    gl.useProgram(pr);
-    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-    const ap=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-    ASKY.prog=pr;ASKY.loc={res:gl.getUniformLocation(pr,'u_res'),isz:gl.getUniformLocation(pr,'u_isz'),t:gl.getUniformLocation(pr,'u_t'),sky:gl.getUniformLocation(pr,'u_sky')};
-    ASKY.maxTex=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
-    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ASKY.run=false;ASKY.gl=false;cv.classList.remove('on');},{once:true});
-    return gl;
-  }catch(e){console.warn('Aurora WebGL:',e.message);return false;}
-}
-function askyTex(k){
-  const hi=askyHi(k);if(!hi.ok)return null;
-  const gl=ASKY.gl,cv=gl.canvas,iw=hi.img.naturalWidth,ih=hi.img.naturalHeight,B=iw/ih,A=cv.width/cv.height;
-  const need=Math.ceil((A>B?cv.width:cv.height*B)*1.1);
-  let o=ASKY.tex[k];
-  if(o&&o.tw>=Math.min(need,iw))return o;
-  let tw=Math.min(iw,need,ASKY.maxTex),th=Math.round(tw/B);
-  if(th>ASKY.maxTex){th=ASKY.maxTex;tw=Math.round(th*B);}
-  let src=hi.img;
-  if(tw<iw){
-    // Reduzir uma foto 4K bloqueava o ecrã dezenas de ms: createImageBitmap faz isso fora da thread principal
-    if(window.createImageBitmap&&!hi.bmpFail){
-      if(!(hi.bmp&&hi.bmpTw===tw)){
-        if(hi.bmpReq!==tw){hi.bmpReq=tw;createImageBitmap(hi.img,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'})
-          .then(b=>{if(hi.bmp&&hi.bmp.close)hi.bmp.close();hi.bmp=b;hi.bmpTw=tw;if(ASKY.gl&&!ASKY.run)askyDraw();})
-          .catch(()=>{hi.bmpFail=true;hi.bmpReq=0;});}
-        return o||null; // até estar pronta vê-se a fotografia normal (sem animação)
-      }
-      src=hi.bmp;
-    }else{const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(hi.img,0,0,tw,th);src=c;}
-  }
-  try{
-    if(!o){o={t:gl.createTexture(),tw:0,th:0};ASKY.tex[k]=o;}
-    gl.bindTexture(gl.TEXTURE_2D,o.t);
-    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]));
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
-    o.tw=tw;o.th=th;return o;
-  }catch(e){console.warn('Aurora textura:',e.message);ASKY.gl=false;ASKY.run=false;cv.classList.remove('on');return null;}
-}
-function askyDraw(){
-  const gl=ASKY.gl;if(!gl)return false;
-  const k=askyPick(),o=askyTex(k);if(!o)return false;
-  const cv=gl.canvas,L=ASKY.loc;
-  gl.viewport(0,0,cv.width,cv.height);gl.useProgram(ASKY.prog);gl.bindTexture(gl.TEXTURE_2D,o.t);
-  gl.uniform2f(L.res,cv.width,cv.height);gl.uniform2f(L.isz,o.tw,o.th);gl.uniform1f(L.t,ASKY.t);gl.uniform1f(L.sky,k==='p'?.5:.3);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  if(!cv.classList.contains('on'))cv.classList.add('on');
-  return true;
-}
-function askyFrame(ts){
-  if(!ASKY.run)return;
-  const ls=document.getElementById('lock-screen');
-  if(!ls||ls.style.display==='none'||document.hidden){ASKY.run=false;if(ls&&ls.style.display==='none'&&ASKY.bgPaused){ASKY.bgPaused=false;try{AuroraBG.start();}catch(e){}}return;}
-  if(avIdle()){ASKY.run=false;return;} // fica o último frame; volta ao primeiro toque
-  ASKY.raf=requestAnimationFrame(askyFrame);
-  if(ASKY.last&&ts-ASKY.last<33)return;
-  const dt=ASKY.last?ts-ASKY.last:33;ASKY.last=ts;ASKY.t+=Math.min(.1,dt/1000);
-  askyDraw();
-  ASKY.slow=dt>75?ASKY.slow+1:Math.max(0,ASKY.slow-1);
-  if(ASKY.slow>30){ASKY.slow=0;if(ASKY.lv<ASKY.levels.length-1){ASKY.lv++;askySize(true);}else{ASKY.run=false;}}
-}
-function auroraSkyStart(){
-  if(typeof document==='undefined'||avSkin()!=='classico')return; // só o Clássico tem o céu animado (WebGL)
-  const ls=document.getElementById('lock-screen');if(!ls||ls.style.display==='none')return;
-  askySize(false);askyBg();
-  if(ASKY.gl===null)ASKY.gl=askyGL();
-  try{if(typeof AuroraBG!=='undefined'&&AuroraBG.stop){AuroraBG.stop();ASKY.bgPaused=true;}}catch(e){}
-  if(!ASKY.gl)return;
-  if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.getAttribute('data-motion')==='desligado'){askyDraw();return;}
-  if(ASKY.run)return;
-  ASKY.run=true;ASKY.last=0;ASKY.raf=requestAnimationFrame(askyFrame);
-}
-window.addEventListener('resize',()=>{if(avSkin()!=='classico')return;askySize(false);if(ASKY.gl&&!ASKY.run)askyDraw();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)auroraSkyStart();});
-AV_IDLE.cbs.push(()=>{try{
-  const ls=document.getElementById('lock-screen');
-  if(ls&&ls.style.display==='none'){if(ASKY.bgPaused){ASKY.bgPaused=false;AuroraBG.start();}return;}
-  auroraSkyStart();
-}catch(e){}});
-try{auroraSkyStart();}catch(e){}
 try{lockDirectInit();}catch(e){}
 try{lockMineLinks();lockLangExtras();lockSubText();}catch(e){}
 try{const lv=document.getElementById('l-version');if(lv)lv.textContent='v'+APP_VERSION;}catch(e){}

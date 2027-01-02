@@ -149,14 +149,14 @@ await sleep(600);
 const sec = await page.evaluate(() => { const b = document.getElementById('s-secure-on'); return !!b && b.offsetParent !== null && b.classList.contains('on'); });
 check('opção «Bloquear capturas» visível e ligada', sec);
 await shot('04-seguranca');
-await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); applyThemePreset('papel'); });
+await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); setSkinMode('light'); });
 await sleep(600);
 await shot('05-tema-claro');
 
 // ── v13.0 ──
 const closeAll = () => page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); });
 await closeAll();
-await page.evaluate(() => { try { applyThemePreset('aurora'); } catch (e) {} });
+await page.evaluate(() => { try { setSkinMode('dark'); } catch (e) {} });
 // alarmes marcados desta app: entradas «RTC_WAKEUP #0: Alarm{… pt.ciphervault.auroravault}» (o resto do «dumpsys alarm»
 // guarda o histórico, também o dos alarmes já cancelados, noutro formato)
 const pendingAlarms = async () => String(await device.shell('dumpsys alarm')).split('\n').filter(l => /#\d+: Alarm\{[^}]*\bpt\.ciphervault\.auroravault\}/.test(l)).map(l => l.trim());

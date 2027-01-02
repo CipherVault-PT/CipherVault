@@ -24,8 +24,7 @@ test('percorrer a app inteira sem erros', async ({ page }) => {
     await step('gerador', () => { openPwGen(); setPwGenMode('memorable'); setPwGenMode('random'); closePwGen(); });
     await step('pesquisa', () => { const si = document.getElementById('search-input'); si.value = 'gma'; onSearchInput(); closeGlobalSearch(); });
     await step('idioma', () => { setLang('en'); renderAll(); setLang('pt'); });
-    await step('tema', () => { toggleTheme(); applyThemePreset('oled'); toggleTheme(); });
-    await step('fundos', async () => { for (const m of BG_STYLES) { setBackground(m); await sleep(40); } setBackground('net'); });
+    await step('tema', () => { toggleTheme(); setSkin('nordico'); toggleTheme(); setSkin('onix'); });
     await step('exportar', () => { openSelectiveExport(); exportSelectAll(true); closeSelectiveExport(); });
     await step('wifi', () => { openWifiNetQR('w1'); closeQrModal(); });
     await step('código de barras', () => { showBarcode('sc1'); closeBarcode(); });
