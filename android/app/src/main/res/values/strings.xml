@@ -31,7 +31,7 @@
     <string name="af_all">Todas as contas</string>
     <string name="af_no_results">Nada encontrado.</string>
     <string name="af_none">Ainda não há contas para preencher. Abre o Aurora Vault e desbloqueia o cofre uma vez.</string>
-    <string name="af_not_ready">O preenchimento automático ainda não está ativo. Abre o Aurora Vault → Definições → Segurança → Preenchimento automático.</string>
+    <string name="af_not_ready">O preenchimento automático ainda não está ativo. Abre o Aurora Vault → Definições → Preenchimento automático.</string>
     <string name="af_changed">As impressões digitais do telemóvel mudaram. Por segurança, abre o Aurora Vault para voltar a ativar o preenchimento automático.</string>
     <string name="af_error">Não foi possível abrir as contas. Abre o Aurora Vault e tenta outra vez.</string>
     <string name="af_lockout">Demasiadas tentativas com a impressão digital. Tenta daqui a pouco.</string>

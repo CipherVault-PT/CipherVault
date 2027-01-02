@@ -94,7 +94,7 @@ avIcoFill();
     }
   }catch(e){}
 })();
-const APP_VERSION='13.36';
+const APP_VERSION='13.37';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -474,7 +474,7 @@ function pinDurationMs(){const d=PIN_DURATIONS[pinDurationKey()];return d===null
 function pinExpiryFromNow(){const ms=pinDurationMs();return ms===null?null:Date.now()+ms;}
 function pinDurationLabel(k){
   const en=currentLang==='en';
-  return{'1':en?'1 day':'1 dia','7':en?'7 days':'7 dias','30':en?'30 days':'30 dias','never':en?'Never expires':'Sem expirar'}[k]||k;
+  return{'1':en?'1 day':'1 dia','7':en?'7 days':'7 dias','30':en?'30 days':'30 dias','never':en?'No expiry':'Sem expirar'}[k]||k;
 }
 function bytesToArr(u8){return Array.from(u8);}
 function arrToBytes(a){return new Uint8Array(a);}
@@ -689,6 +689,7 @@ const touchPinExpiry=pinSerial(async function(){
   }catch(e){}
 });
 async function setPinDuration(v){
+  if(v===pinDurationKey())return;
   const days=k=>{const d=PIN_DURATIONS[k];return d===null?Infinity:(d||0);};
   if(days(v)>days(pinDurationKey())&&!(await avAuthMaster(currentLang==='en'?'To keep the PIN valid for longer':'Para o PIN valer durante mais tempo'))){renderQuickSettings();return;}
   try{localStorage.setItem('cv_pin_days',v);}catch(e){}
@@ -927,15 +928,11 @@ async function renderQuickSettings(){
   s('s-bio-st',off?(en?'No sensor available here':'Sem sensor disponível aqui'):en?'The sensor on this device':'O sensor deste dispositivo');
   // sem sensor fica apagado mas legível, e diz-se aos leitores de ecrã
   bioB.classList.toggle('lock',off);if(off)bioB.setAttribute('aria-disabled','true');else bioB.removeAttribute('aria-disabled');
-  const durSel=document.getElementById('pin-dur');
-  if(durSel){
-    durSel.innerHTML=Object.keys(PIN_DURATIONS).map(k=>`<option value="${k}">${pinDurationLabel(k)}</option>`).join('');
-    durSel.value=pinDurationKey();
-  }
+  Object.keys(PIN_DURATIONS).forEach(k=>{const b=document.getElementById('pd-'+k),on=pinDurationKey()===k;b.textContent=k==='never'?(en?'Never':'Nunca'):pinDurationLabel(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   const durLbl=document.getElementById('pin-dur-lbl');
-  if(durLbl)durLbl.textContent=en?'PIN validity':'Validade do PIN';
+  if(durLbl)durLbl.textContent=en?'The PIN expires':'O PIN expira';
   const durRow=document.getElementById('pin-dur-row');
-  if(durRow)durRow.style.display=pinRec?'flex':'none';
+  if(durRow)durRow.style.display=pinRec?'':'none';
   document.getElementById('quick-note').textContent=avIsApp()
     ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
         :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')
@@ -2485,7 +2482,7 @@ function applyLangStatic(){
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
     ['pgm-words-lbl','Número de palavras:','Number of words:',0],
-    ['pin-dur-lbl','Validade do PIN','PIN validity',0],
+    ['pin-dur-lbl','O PIN expira','The PIN expires',0],
     ['s-snap-title','Cópias de Segurança','Backups',0],
     ['snap-title','Cópias de Segurança','Backups',0],
     ['snap-open-txt','Ver e restaurar cópias','View and restore backups',0],
@@ -4658,7 +4655,7 @@ async function localVaultSave(json,pending){
 async function localVaultSent(json){
   const l=await localVaultGet();
   if((_avLocalJson&&_avLocalJson!==json)||(l&&l.json&&l.json!==json))return false;
-  await localVaultSave(json,false);return true;
+  await localVaultSave(json,false);clearTimeout(DRV_RT.t);DRV_RT.n=0;DRV.err=null;return true;
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
 function vaultSaltOf(json){try{const c=JSON.parse(json);return c&&c.salt?String(c.salt):'';}catch(e){return '';}}
@@ -4671,8 +4668,8 @@ function driveOtherVault(){
   const v=driveVaultSalt(),cur=curVaultSalt();
   if(!v||!cur||v===cur)return false;
   if(Date.now()-_driveOtherToast>120000){_driveOtherToast=Date.now();toast(currentLang==='en'
-    ?'This vault is not the one linked to Google Drive on this device — sync is paused for it. To use Drive with this vault, go to Settings → Google Drive.'
-    :'Este cofre não é o que está ligado ao Google Drive neste dispositivo — a sincronização fica parada para ele. Para usar o Drive com este cofre, vai a Definições → Google Drive.');}
+    ?'This vault is not the one linked to Google Drive on this device — sync is paused for it. To use Drive with this vault, go to Settings → Google Drive and backups.'
+    :'Este cofre não é o que está ligado ao Google Drive neste dispositivo — a sincronização fica parada para ele. Para usar o Drive com este cofre, vai a Definições → Google Drive e cópias.');}
   return true;
 }
 /* Proteção contra uma versão antiga reposta no Drive: se o que lá está foi gravado bem antes da última versão que este
@@ -4889,7 +4886,7 @@ async function driveAfterSave(json){
     driveBusy=false;renderDriveChip('ok');
     return j&&j.avMerged?'merged':'ok';
   }catch(e){
-    driveBusy=false;
+    driveBusy=false;driveRetry(e);
     // fica por enviar, sem mexer no conteúdo: entretanto pode já lá estar uma versão mais recente
     try{const l=await localVaultGet();if(!l||!l.json)await localVaultSave(json,true);else if(!l.pending)await localVaultSave(l.json,true);}catch(_){}
     renderDriveChip('pend');
@@ -5025,7 +5022,7 @@ async function driveCheckOnOpen(){
         driveBusy=true;renderDriveChip();
         await driveSafeUpload(loc.json,true);
         driveBusy=false;renderDriveChip('ok');
-      }catch(e){DRV.err=e;driveBusy=false;renderDriveChip('pend');const msg=syncErrMsg(e);if(msg)toast(msg);}
+      }catch(e){driveBusy=false;driveRetry(e);renderDriveChip('pend');const msg=syncErrMsg(e);if(msg)toast(msg);}
       return false;
     }
     driveBusy=true;renderDriveChip();
@@ -5076,8 +5073,18 @@ async function driveFlushPending(silent){
     await driveSafeUpload(loc.json,false);
     driveBusy=false;renderDriveChip('ok');
     if(!silent)toast(currentLang==='en'?'Pending changes sent to Drive.':'Alterações pendentes enviadas para o Drive.');
-  }catch(e){driveBusy=false;renderDriveChip('pend');const msg=syncErrMsg(e);if(msg&&!silent)toast(msg);}
+  }catch(e){driveBusy=false;driveRetry(e);renderDriveChip('pend');const msg=syncErrMsg(e);if(msg&&!silent)toast(msg);}
 }
+/* um envio que falha sem se dar por isso (rede fraca, Drive calado) ficava parado até à próxima alteração. Volta a tentar
+   sozinho, três vezes e sem abrir janelas; o que precisa da pessoa (entrar na Google, confirmar) não se repete. */
+const DRV_RT={t:0,n:0,ms:[60e3,180e3,600e3]};
+function driveRetry(e){
+  DRV.err=e;clearTimeout(DRV_RT.t);
+  if(!driveOn()||!masterKey||DRV_RT.n>=DRV_RT.ms.length||/^(sem-token|sem-id|cancelado|config|guard|remote-pw|other-vault|locked)$/.test(e&&e.message))return;
+  const go=()=>{if(!masterKey||!DRV.wait)return;if(document.hidden||driveBusy||!navigator.onLine){DRV_RT.t=setTimeout(go,DRV_RT.ms[0]);return;}DRV_RT.n++;driveFlushPending(true);};
+  DRV_RT.t=setTimeout(go,DRV_RT.ms[DRV_RT.n]);
+}
+avHook('lock','before',()=>{clearTimeout(DRV_RT.t);DRV_RT.n=0;});
 
 /* ══ JUNÇÃO DE VERSÕES (3 vias: base comum da última sincronização · este dispositivo · Drive) ══ */
 function syncStable(v){
@@ -5319,7 +5326,7 @@ async function driveSyncNow(){
 
 // ── indicador na barra de topo ──
 function renderDriveChip(state){
-  if(state)DRV.state=state;
+  if(state){DRV.state=state;if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
   avRenderSaveState();
   const el=document.getElementById('drive-chip');if(!el)return;
   const sb=document.getElementById('drive-sync-btn');if(sb)sb.style.display=driveOn()?'inline-flex':'none';
@@ -5347,6 +5354,7 @@ function renderDriveSettingsCore(){
   let s;
   if(!cid)s=en?'Not connected yet':'Ainda por ligar';
   else if(!fid)s=en?'Almost: send the vault to Drive':'Falta enviar o cofre para o Drive';
+  else if(driveOn()&&DRV.wait&&!driveBusy&&DRV.err)s=DRV.err.message==='sem-token'?(en?'Google needs you to sign in again. Tap “Sync now”.':'A Google precisa que entres outra vez. Toca em «Sincronizar agora».'):(en?'The last send didn’t get there. Tap “Sync now”.':'O último envio não chegou ao Drive. Toca em «Sincronizar agora».');
   else if(driveOn())s=dCfg('mtime')?(en?'Last sync: ':'Última sincronização: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
   else s=en?'Paused. Changes stay on this device.':'Em pausa. As alterações ficam neste dispositivo.';
   box.textContent=s;
@@ -11093,7 +11101,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')avAddClose();});
 /* ── gravação automática ── */
 let avSeq=0,avSaving=false,_avAsT=0,_avAsBusy=false;
 function autoSaveOn(){try{return localStorage.getItem('av_autosave')!=='0';}catch(e){return true;}}
-function avToggleAutosave(){try{localStorage.setItem('av_autosave',autoSaveOn()?'0':'1');}catch(e){}avRenderSettings();avRenderSaveState();if(autoSaveOn()&&hasUnsaved)avScheduleAutoSave();toast(autoSaveOn()?(avEn()?'Autosave on.':'Gravação automática ligada.'):(avEn()?'Autosave off — use “Save file now” in the ⋯ menu.':'Gravação automática desligada — usa «Guardar ficheiro agora» no menu ⋯.'));}
+function avToggleAutosave(){try{localStorage.setItem('av_autosave',autoSaveOn()?'0':'1');}catch(e){}avRenderSettings();avRenderSaveState();if(autoSaveOn()&&hasUnsaved)avScheduleAutoSave();toast(autoSaveOn()?(avEn()?'Autosave on.':'Gravação automática ligada.'):(avEn()?'Autosave off. To save, tap the dot at the top.':'Gravação automática desligada. Para gravar, toca no ponto do topo.'));}
 let avLastInput=0,avLastDriveUp=0,_avFlushT=0;
 document.addEventListener('input',()=>{avLastInput=Date.now();},true);
 document.addEventListener('keydown',()=>{avLastInput=Date.now();},true);
@@ -11162,7 +11170,6 @@ function avRenderSettingsCore(){
     s('s-bk-weekly',en?'Weekly':'Semanal');s('s-bk-daily',en?'Daily':'Diária');s('s-bk-off',en?'Off':'Desligada');
     ['weekly','daily','off'].forEach(k=>{const b=document.getElementById('s-bk-'+k);if(b)b.classList.toggle('on',avBackupFreq()===k);});}
 }
-// barra de baixo à vista (estilos novos no telemóvel): a Aurora e o arquivo já estão lá, não se repetem no menu da roda dentada
 function avBnavOn(){const n=document.getElementById('sk-bnav');return !!(n&&n.getClientRects().length&&getComputedStyle(n).display!=='none');}
 /* ── primeiros passos (cofres novos) ── */
 async function avOnbSteps(){
@@ -11790,7 +11797,7 @@ function avFileSave(){
 /* ══ v9.75 — COFRE GUARDADO NA APP (browsers sem acesso direto a ficheiros) + DIAGNÓSTICO ══
    Sem acesso direto a ficheiros (Chrome Android < 132, Samsung Internet, Firefox, iPhone…), o cofre encriptado
    vive no armazenamento da app neste dispositivo: abre direto no PIN/impressão digital e grava sem downloads.
-   Cópias em ficheiro passam a ser pedidas (Definições → Importar, exportar e partilhar) e há um lembrete se o Drive estiver desligado. */
+   Cópias em ficheiro passam a ser pedidas (Definições → Google Drive e cópias) e há um lembrete se o Drive estiver desligado. */
 async function avDevInit(migr){
   let loc=null;try{loc=await localVaultGet();}catch(e){}
   if(!loc||!loc.json||pendingVaultFile||pendingVaultText)return false;
@@ -11880,8 +11887,8 @@ async function avRenderDiag(){
   let tip='';
   if(!FSA_OK){
     if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'Update Chrome to version 132 or later so the app can use the vault file directly.':'Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
-    else if(avIsApp())tip=en?'The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (Settings → Import, export and share).':'O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (Definições → Importar, exportar e partilhar).';
-    else tip=en?'This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (Settings → Import, export and share).':'Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (Definições → Importar, exportar e partilhar).';
+    else if(avIsApp())tip=en?'The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (Settings → Google Drive and backups).':'O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (Definições → Google Drive e cópias).';
+    else tip=en?'This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (Settings → Google Drive and backups).':'Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (Definições → Google Drive e cópias).';
   }
   el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:3px 0"><span>'+r[0]+'</span><b style="color:var(--text);font-weight:500;text-align:right">'+r[1]+'</b></div>').join('')+(tip?'<div style="margin-top:8px;line-height:1.6">'+tip+'</div>':'');
 }
@@ -11902,7 +11909,7 @@ async function avRenderDiag(){
 let AV_MIGR=false;
 function avBackupFreq(){try{const v=localStorage.getItem('av_bk_freq');return v==='daily'||v==='off'?v:'weekly';}catch(e){return 'weekly';}}
 function avSetBkFreq(v){try{localStorage.setItem('av_bk_freq',v);}catch(e){}avRenderSettings();const en=avEn();
-  toast(v==='off'?(en?'Automatic copy off — remember to export a copy (Settings → Import, export and share).':'Cópia automática desligada — lembra-te de exportar (Definições → Importar, exportar e partilhar).'):(v==='daily'?(en?'Automatic copy: daily (when something changed).':'Cópia automática: diária (quando há alterações).'):(en?'Automatic copy: weekly (when something changed).':'Cópia automática: semanal (quando há alterações).')));}
+  toast(v==='off'?(en?'Automatic copy off — remember to export a copy (Settings → Google Drive and backups).':'Cópia automática desligada — lembra-te de exportar (Definições → Google Drive e cópias).'):(v==='daily'?(en?'Automatic copy: daily (when something changed).':'Cópia automática: diária (quando há alterações).'):(en?'Automatic copy: weekly (when something changed).':'Cópia automática: semanal (quando há alterações).')));}
 function avMarkChange(){try{localStorage.setItem('av_last_change',String(Date.now()));}catch(e){}}
 async function avAutoBackupMaybe(){
   if(FSA_OK||presentationMode)return false;
@@ -13864,14 +13871,14 @@ aurPre('conversa.social',200,F=>{
 /* ── «como faço…» e «é seguro?» ── */
 const AUR_HOWTO=[
   [/\b(importa|importo|importar|import|passar|trazer|migrar)\b.*\b(chrome|google|firefox|edge|safari|bitwarden|lastpass|1password|dashlane|csv|passwords?|contas)\b|\b(chrome|lastpass|bitwarden|1password)\b.*\b(importa|importar|passar)\b/,
-    ()=>aurL('Para trazer palavras-passe de outro sítio: exporta-as em <b>CSV</b> (no Chrome: Definições → Palavras-passe → Exportar) e depois abre <b>Definições → Dados → Importar</b>. Aceito Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password e Dashlane. Apaga o CSV no fim — está em claro.','To bring passwords over: export them as <b>CSV</b> (Chrome: Settings → Passwords → Export), then open <b>Settings → Data → Import</b>. I accept Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password and Dashlane. Delete the CSV afterwards — it isn’t encrypted.'),
+    ()=>aurL('Para trazer palavras-passe de outro sítio: exporta-as em <b>CSV</b> (no Chrome: Definições → Palavras-passe → Exportar) e depois abre <b>Definições → Importar e exportar</b>. Aceito Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password e Dashlane. Apaga o CSV no fim — está em claro.','To bring passwords over: export them as <b>CSV</b> (Chrome: Settings → Passwords → Export), then open <b>Settings → Import and export</b>. I accept Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password and Dashlane. Delete the CSV afterwards — it isn’t encrypted.'),
     ()=>[{label:aurL('Abrir importação','Open import'),fn:()=>aurSettings('ficheiros')}]],
   [/\b(exporta|exporto|exportar|export)\b/,()=>aurL('Posso exportar para <b>PDF</b> (para imprimir e guardar num sítio seguro) ou <b>CSV</b> (para outro gestor). Cuidado: o ficheiro fica sem encriptação.','I can export to <b>PDF</b> (to print and keep somewhere safe) or <b>CSV</b> (for another manager). Careful: the file isn’t encrypted.'),()=>[{label:aurL('Exportar','Export'),fn:()=>aurQuick(aurL('exporta as palavras-passe','export passwords'))}]],
   [/\b2fa\b/,()=>aurL('O <b>2FA</b> é um segundo código que muda a cada 30 s. Para o adicionar: no site, ativa a verificação em 2 passos e escolhe «app de autenticação»; depois toca em ＋ → 2FA e lê o QR (ou cola a chave). A partir daí peço-te só «código do …».','<b>2FA</b> is a second code that changes every 30 s. To add one: on the website turn on 2-step verification and choose “authenticator app”; then tap ＋ → 2FA and scan the QR (or paste the key). Then just ask me “code for …”.'),()=>[{label:aurL('Adicionar 2FA','Add 2FA'),fn:()=>aurQuick(aurL('adiciona um código 2fa','add a 2fa code'))}]],
   [/\b(wifi|wi fi|rede)\b/,()=>aurL('Para partilhar o Wi-Fi mostro um <b>QR</b> — a outra pessoa aponta a câmara e liga-se sem escrever a palavra-passe.','To share Wi-Fi I show a <b>QR code</b> — the other person points their camera and connects without typing.'),()=>[{label:aurL('Mostrar QR','Show QR'),fn:()=>aurQuick(aurL('partilha o wifi','share wifi'))}]],
   [/\b(backup|copia|copias|guardar o cofre|nao perder|perder os dados|recuperar o cofre)\b/,()=>aurL('O cofre grava sozinho neste dispositivo. Para não perderes nada: liga o <b>Google Drive</b> (Definições → Google Drive e cópias) ou faz <b>cópias de segurança</b> — ficam encriptadas.','The vault saves itself on this device. To never lose it: connect <b>Google Drive</b> (Settings → Google Drive and backups) or make <b>backups</b> — they stay encrypted.'),()=>[{label:aurL('Fazer cópia agora','Back up now'),fn:()=>aurQuick(aurL('faz uma cópia de segurança','back up'))},{label:aurL('Google Drive e cópias','Google Drive and backups'),fn:()=>aurSettings('copias')}]],
-  [/\b(biometria|impressao digital|pin|desbloque\w*|entrar mais rapido)\b/,()=>aurL('Em <b>Definições → Entrar e bloquear</b> ativas o PIN e a impressão digital / Face ID para abrir o cofre num toque.','In <b>Settings → Unlock and lock</b> you can turn on a PIN and fingerprint / Face ID to open the vault with one tap.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
-  [/\b(passmestra|mestra)\b/,()=>aurL('A palavra-passe mestra muda-se em <b>Definições → Palavra-passe mestra</b>. Guarda-a bem — sem ela ninguém (nem eu) consegue abrir o cofre.','Change the master password in <b>Settings → Master password</b>. Keep it safe — without it nobody (not even me) can open the vault.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
+  [/\b(biometria|impressao digital|pin|desbloque\w*|entrar mais rapido)\b/,()=>aurL('Em <b>Definições → Entrar e bloquear</b> ativas o PIN e a impressão digital / Face ID para abrir o cofre num toque.','In <b>Settings → Unlock and lock</b> you can turn on a PIN and fingerprint / Face ID to open the vault with one tap.'),()=>[{label:aurL('Entrar e bloquear','Unlock and lock'),fn:()=>aurSettings('entrar')}]],
+  [/\b(passmestra|mestra)\b/,()=>aurL('A palavra-passe mestra muda-se em <b>Definições → Palavra-passe mestra</b>. Guarda-a bem — sem ela ninguém (nem eu) consegue abrir o cofre.','Change the master password in <b>Settings → Master password</b>. Keep it safe — without it nobody (not even me) can open the vault.'),()=>[{label:aurL('Mudar a palavra-passe mestra','Change the master password'),fn:()=>{aurClose();openChangePwModal();}}]],
   [/\b(documento|documentos|digitaliza\w*|scan\w*|fotografa\w*|fatura|faturas|pdf|ficheiro)\b/,()=>aurL('Toca em ＋ → Documento, ou <b>larga/partilha o ficheiro aqui na conversa</b> — eu leio-o (PDF ou foto), guardo-o encriptado e digo-te o que encontrei (valor, datas, NIF…).','Tap ＋ → Document, or <b>drop/share the file here in the chat</b> — I read it (PDF or photo), store it encrypted and tell you what I found (amount, dates, tax no.…).'),()=>[{label:aurL('Adicionar documento','Add document'),fn:()=>aurQuick(aurL('adiciona um documento','add a document'))}]],
   [/\b(heranca)\b/,()=>aurL('A <b>herança digital</b> prepara um kit para alguém de confiança aceder ao cofre se te acontecer algo.','<b>Digital legacy</b> prepares a kit so someone you trust can access the vault if something happens to you.'),()=>[{label:aurL('Abrir herança','Open legacy'),fn:()=>aurSettings('heranca')}]],
   [/\b(tema|temas|cor|cores|aspeto|estilo)\b/,()=>aurL('Diz-me «modo escuro», «modo claro» ou o nome de um estilo: «Ónix & Ouro» ou «Nórdico».','Say “dark mode”, “light mode” or a style name: “Ónix & Ouro” or “Nordic”.')],
@@ -14962,7 +14969,7 @@ function skDashLabel(){return skEn()?'Home':'Início';}
 // o que os estilos retirados tinham guardado neste browser já não serve para nada
 try{['av_entry','cv_theme_colors','cv_bg'].forEach(k=>localStorage.removeItem(k));}catch(e){}
 
-/* ── Escolhas (Definições → Aspeto) ── */
+/* ── Escolhas (Definições → Aspeto e idioma) ── */
 function setSkin(){return avHooked('setSkin',setSkinCore,this,arguments);}   // v13.15: extensível por avHook('setSkin',…)
 function setSkinCore(s){
   if(!SK_SKINS.includes(s)||s===avSkin())return skRenderSettings();
@@ -15585,7 +15592,7 @@ aurStage('registar',25,(raw,next)=>{
    · imprimir / guardar em PDF (folhas de recuperação e herança); links abrem no browser
    · área de transferência marcada como sensível; notificações nativas; botão «voltar»; cor da barra de estado
    · Google Drive pela autorização do Android; versões novas a partir dos lançamentos no GitHub
-   · sem capturas de ecrã (opção em Definições → Segurança)
+   · sem capturas de ecrã (opção em Definições → Entrar e bloquear)
    v13.0
    · preenchimento automático noutras apps e nos browsers (índice das contas que só abre com a impressão digital)
    · avisos de validades com a app fechada (marcados no telemóvel)
@@ -16457,7 +16464,7 @@ function avAppGen(){
   if(document.body)barStyle();
 })();
 /* ═══════════ AURORA + IA DO TELEMÓVEL (Gemini Nano, corre no aparelho) ═══════════
-   Só no APK, com «Aurora com IA do telemóvel» ligado (Definições → Sobre).
+   Só no APK, com «Aurora com IA do telemóvel» ligado (Definições → Aurora).
    1. Filtro: frases com ar de segredo (password, email, número longo), pedidos que mudam dados (registar, mudar,
       apagar, exportar…) e respostas a uma pergunta da Aurora vão só para a Aurora — nunca para a IA.
    2. Nas outras, a IA lê a frase primeiro e escolhe uma ação de AUR_NANO_ACTS; a Aurora confere-a com o que ela própria
@@ -17063,7 +17070,7 @@ function fxPillKeep(box,key){
   if(FX.ro)FX.ro.observe(box);
 }
 {
-  const boxes=document.querySelectorAll('#settings-overlay .s-seg,.pwgen-mode-tabs');
+  const boxes=document.querySelectorAll('#settings-overlay .s-seg,[data-sec="idioma"] .sk-seg,.pwgen-mode-tabs');
   const mo=new MutationObserver(ms=>new Set(ms.map(m=>m.target.parentElement).filter(b=>b&&b.classList.contains('fx'))).forEach(b=>fxPill(b)));
   const ro=FX.ro=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{if(e.target.isConnected)fxPill(e.target,true);else FX.ro.unobserve(e.target);})):null;
   boxes.forEach(b=>{fxPill(b,true);[...b.children].forEach(c=>{if(c.tagName==='BUTTON')mo.observe(c,{attributes:true,attributeFilter:['class']});});if(ro){ro.observe(b);}});

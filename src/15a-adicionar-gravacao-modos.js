@@ -63,7 +63,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')avAddClose();});
 /* ── gravação automática ── */
 let avSeq=0,avSaving=false,_avAsT=0,_avAsBusy=false;
 function autoSaveOn(){try{return localStorage.getItem('av_autosave')!=='0';}catch(e){return true;}}
-function avToggleAutosave(){try{localStorage.setItem('av_autosave',autoSaveOn()?'0':'1');}catch(e){}avRenderSettings();avRenderSaveState();if(autoSaveOn()&&hasUnsaved)avScheduleAutoSave();toast(autoSaveOn()?(avEn()?'Autosave on.':'Gravação automática ligada.'):(avEn()?'Autosave off — use “Save file now” in the ⋯ menu.':'Gravação automática desligada — usa «Guardar ficheiro agora» no menu ⋯.'));}
+function avToggleAutosave(){try{localStorage.setItem('av_autosave',autoSaveOn()?'0':'1');}catch(e){}avRenderSettings();avRenderSaveState();if(autoSaveOn()&&hasUnsaved)avScheduleAutoSave();toast(autoSaveOn()?(avEn()?'Autosave on.':'Gravação automática ligada.'):(avEn()?'Autosave off. To save, tap the dot at the top.':'Gravação automática desligada. Para gravar, toca no ponto do topo.'));}
 let avLastInput=0,avLastDriveUp=0,_avFlushT=0;
 document.addEventListener('input',()=>{avLastInput=Date.now();},true);
 document.addEventListener('keydown',()=>{avLastInput=Date.now();},true);
@@ -132,7 +132,6 @@ function avRenderSettingsCore(){
     s('s-bk-weekly',en?'Weekly':'Semanal');s('s-bk-daily',en?'Daily':'Diária');s('s-bk-off',en?'Off':'Desligada');
     ['weekly','daily','off'].forEach(k=>{const b=document.getElementById('s-bk-'+k);if(b)b.classList.toggle('on',avBackupFreq()===k);});}
 }
-// barra de baixo à vista (estilos novos no telemóvel): a Aurora e o arquivo já estão lá, não se repetem no menu da roda dentada
 function avBnavOn(){const n=document.getElementById('sk-bnav');return !!(n&&n.getClientRects().length&&getComputedStyle(n).display!=='none');}
 /* ── primeiros passos (cofres novos) ── */
 async function avOnbSteps(){

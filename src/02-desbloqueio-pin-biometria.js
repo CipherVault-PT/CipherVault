@@ -123,7 +123,7 @@ function pinDurationMs(){const d=PIN_DURATIONS[pinDurationKey()];return d===null
 function pinExpiryFromNow(){const ms=pinDurationMs();return ms===null?null:Date.now()+ms;}
 function pinDurationLabel(k){
   const en=currentLang==='en';
-  return{'1':en?'1 day':'1 dia','7':en?'7 days':'7 dias','30':en?'30 days':'30 dias','never':en?'Never expires':'Sem expirar'}[k]||k;
+  return{'1':en?'1 day':'1 dia','7':en?'7 days':'7 dias','30':en?'30 days':'30 dias','never':en?'No expiry':'Sem expirar'}[k]||k;
 }
 function bytesToArr(u8){return Array.from(u8);}
 function arrToBytes(a){return new Uint8Array(a);}
@@ -338,6 +338,7 @@ const touchPinExpiry=pinSerial(async function(){
   }catch(e){}
 });
 async function setPinDuration(v){
+  if(v===pinDurationKey())return;
   const days=k=>{const d=PIN_DURATIONS[k];return d===null?Infinity:(d||0);};
   if(days(v)>days(pinDurationKey())&&!(await avAuthMaster(currentLang==='en'?'To keep the PIN valid for longer':'Para o PIN valer durante mais tempo'))){renderQuickSettings();return;}
   try{localStorage.setItem('cv_pin_days',v);}catch(e){}
@@ -576,15 +577,11 @@ async function renderQuickSettings(){
   s('s-bio-st',off?(en?'No sensor available here':'Sem sensor disponível aqui'):en?'The sensor on this device':'O sensor deste dispositivo');
   // sem sensor fica apagado mas legível, e diz-se aos leitores de ecrã
   bioB.classList.toggle('lock',off);if(off)bioB.setAttribute('aria-disabled','true');else bioB.removeAttribute('aria-disabled');
-  const durSel=document.getElementById('pin-dur');
-  if(durSel){
-    durSel.innerHTML=Object.keys(PIN_DURATIONS).map(k=>`<option value="${k}">${pinDurationLabel(k)}</option>`).join('');
-    durSel.value=pinDurationKey();
-  }
+  Object.keys(PIN_DURATIONS).forEach(k=>{const b=document.getElementById('pd-'+k),on=pinDurationKey()===k;b.textContent=k==='never'?(en?'Never':'Nunca'):pinDurationLabel(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   const durLbl=document.getElementById('pin-dur-lbl');
-  if(durLbl)durLbl.textContent=en?'PIN validity':'Validade do PIN';
+  if(durLbl)durLbl.textContent=en?'The PIN expires':'O PIN expira';
   const durRow=document.getElementById('pin-dur-row');
-  if(durRow)durRow.style.display=pinRec?'flex':'none';
+  if(durRow)durRow.style.display=pinRec?'':'none';
   document.getElementById('quick-note').textContent=avIsApp()
     ?(en?'Stored only on this phone, encrypted and sealed with a key from its security chip. The master password is always required on new devices and after the PIN expires.'
         :'Guardado só neste telemóvel, encriptado e selado com uma chave do chip de segurança. A palavra-passe mestra continua sempre a ser precisa em dispositivos novos e depois de o PIN expirar.')

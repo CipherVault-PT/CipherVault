@@ -2300,7 +2300,7 @@ html .av-set-row.av-set-row:has(>.sw){flex-flow:row nowrap;align-items:center;ju
 .fx-pill.back{transition:--a .16s ease-out,--b .34s cubic-bezier(.3,0,.2,1)}
 .fx-pill.jump{transition:none}
 .av-seg>.fx-pill{background:rgba(var(--accent-rgb),.9)}
-.sk-seg>.fx-pill{background:var(--sk-gold,var(--accent));clip-path:inset(0 var(--b) 0 var(--a))}
+.sk-seg>.fx-pill{background:var(--sk-gold,var(--accent));clip-path:inset(0 var(--b) 0 var(--a) round var(--sk-pill,4px))}   /* a mesma forma do botão parado */
 /* botão magnético */
 .fx-mag.fx-mag{transition:translate .14s ease-out,rotate .14s ease-out,scale .14s ease-out}
 .fx-in{display:inherit;align-items:inherit;justify-content:inherit;gap:inherit;flex:inherit;transition:translate .16s ease-out;pointer-events:none}
@@ -2360,7 +2360,7 @@ html.fx-wipe::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @keyframes fxDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes fxPop{45%{transform:scale(1.16)}}
 @keyframes fxHalo{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
-@keyframes fxOn{from{background:transparent}}
+@keyframes fxOn{from{color:var(--text-muted);background:transparent}}
 @keyframes fxPour{from{transform:translate(0,20px)}35%{transform:translate(9px,10px)}65%{transform:translate(-3px,2px)}85%{transform:translate(5px,-1px)}to{transform:translate(0,-6px)}}
 @keyframes fxPourB{from{transform:translate(0,19px)}35%{transform:translate(-8px,7px)}65%{transform:translate(6px,-1px)}85%{transform:translate(-4px,-4px)}to{transform:translate(0,-8px)}}
 @keyframes fxDrain{from{transform:translate(0,-2px)}to{transform:translate(8px,22px)}}

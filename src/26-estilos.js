@@ -11,7 +11,7 @@ function skDashLabel(){return skEn()?'Home':'Início';}
 // o que os estilos retirados tinham guardado neste browser já não serve para nada
 try{['av_entry','cv_theme_colors','cv_bg'].forEach(k=>localStorage.removeItem(k));}catch(e){}
 
-/* ── Escolhas (Definições → Aspeto) ── */
+/* ── Escolhas (Definições → Aspeto e idioma) ── */
 function setSkin(){return avHooked('setSkin',setSkinCore,this,arguments);}   // v13.15: extensível por avHook('setSkin',…)
 function setSkinCore(s){
   if(!SK_SKINS.includes(s)||s===avSkin())return skRenderSettings();

@@ -312,7 +312,7 @@ async function localVaultSave(json,pending){
 async function localVaultSent(json){
   const l=await localVaultGet();
   if((_avLocalJson&&_avLocalJson!==json)||(l&&l.json&&l.json!==json))return false;
-  await localVaultSave(json,false);return true;
+  await localVaultSave(json,false);clearTimeout(DRV_RT.t);DRV_RT.n=0;DRV.err=null;return true;
 }
 // a cópia interna fica associada ao ficheiro do cofre (nome + sal): só assim pode substituí-lo ao desbloquear
 function vaultSaltOf(json){try{const c=JSON.parse(json);return c&&c.salt?String(c.salt):'';}catch(e){return '';}}
@@ -325,8 +325,8 @@ function driveOtherVault(){
   const v=driveVaultSalt(),cur=curVaultSalt();
   if(!v||!cur||v===cur)return false;
   if(Date.now()-_driveOtherToast>120000){_driveOtherToast=Date.now();toast(currentLang==='en'
-    ?'This vault is not the one linked to Google Drive on this device — sync is paused for it. To use Drive with this vault, go to Settings → Google Drive.'
-    :'Este cofre não é o que está ligado ao Google Drive neste dispositivo — a sincronização fica parada para ele. Para usar o Drive com este cofre, vai a Definições → Google Drive.');}
+    ?'This vault is not the one linked to Google Drive on this device — sync is paused for it. To use Drive with this vault, go to Settings → Google Drive and backups.'
+    :'Este cofre não é o que está ligado ao Google Drive neste dispositivo — a sincronização fica parada para ele. Para usar o Drive com este cofre, vai a Definições → Google Drive e cópias.');}
   return true;
 }
 /* Proteção contra uma versão antiga reposta no Drive: se o que lá está foi gravado bem antes da última versão que este
@@ -543,7 +543,7 @@ async function driveAfterSave(json){
     driveBusy=false;renderDriveChip('ok');
     return j&&j.avMerged?'merged':'ok';
   }catch(e){
-    driveBusy=false;
+    driveBusy=false;driveRetry(e);
     // fica por enviar, sem mexer no conteúdo: entretanto pode já lá estar uma versão mais recente
     try{const l=await localVaultGet();if(!l||!l.json)await localVaultSave(json,true);else if(!l.pending)await localVaultSave(l.json,true);}catch(_){}
     renderDriveChip('pend');
@@ -679,7 +679,7 @@ async function driveCheckOnOpen(){
         driveBusy=true;renderDriveChip();
         await driveSafeUpload(loc.json,true);
         driveBusy=false;renderDriveChip('ok');
-      }catch(e){DRV.err=e;driveBusy=false;renderDriveChip('pend');const msg=syncErrMsg(e);if(msg)toast(msg);}
+      }catch(e){driveBusy=false;driveRetry(e);renderDriveChip('pend');const msg=syncErrMsg(e);if(msg)toast(msg);}
       return false;
     }
     driveBusy=true;renderDriveChip();
@@ -730,8 +730,18 @@ async function driveFlushPending(silent){
     await driveSafeUpload(loc.json,false);
     driveBusy=false;renderDriveChip('ok');
     if(!silent)toast(currentLang==='en'?'Pending changes sent to Drive.':'Alterações pendentes enviadas para o Drive.');
-  }catch(e){driveBusy=false;renderDriveChip('pend');const msg=syncErrMsg(e);if(msg&&!silent)toast(msg);}
+  }catch(e){driveBusy=false;driveRetry(e);renderDriveChip('pend');const msg=syncErrMsg(e);if(msg&&!silent)toast(msg);}
 }
+/* um envio que falha sem se dar por isso (rede fraca, Drive calado) ficava parado até à próxima alteração. Volta a tentar
+   sozinho, três vezes e sem abrir janelas; o que precisa da pessoa (entrar na Google, confirmar) não se repete. */
+const DRV_RT={t:0,n:0,ms:[60e3,180e3,600e3]};
+function driveRetry(e){
+  DRV.err=e;clearTimeout(DRV_RT.t);
+  if(!driveOn()||!masterKey||DRV_RT.n>=DRV_RT.ms.length||/^(sem-token|sem-id|cancelado|config|guard|remote-pw|other-vault|locked)$/.test(e&&e.message))return;
+  const go=()=>{if(!masterKey||!DRV.wait)return;if(document.hidden||driveBusy||!navigator.onLine){DRV_RT.t=setTimeout(go,DRV_RT.ms[0]);return;}DRV_RT.n++;driveFlushPending(true);};
+  DRV_RT.t=setTimeout(go,DRV_RT.ms[DRV_RT.n]);
+}
+avHook('lock','before',()=>{clearTimeout(DRV_RT.t);DRV_RT.n=0;});
 
 /* ══ JUNÇÃO DE VERSÕES (3 vias: base comum da última sincronização · este dispositivo · Drive) ══ */
 function syncStable(v){
@@ -973,7 +983,7 @@ async function driveSyncNow(){
 
 // ── indicador na barra de topo ──
 function renderDriveChip(state){
-  if(state)DRV.state=state;
+  if(state){DRV.state=state;if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
   avRenderSaveState();
   const el=document.getElementById('drive-chip');if(!el)return;
   const sb=document.getElementById('drive-sync-btn');if(sb)sb.style.display=driveOn()?'inline-flex':'none';
@@ -1001,6 +1011,7 @@ function renderDriveSettingsCore(){
   let s;
   if(!cid)s=en?'Not connected yet':'Ainda por ligar';
   else if(!fid)s=en?'Almost: send the vault to Drive':'Falta enviar o cofre para o Drive';
+  else if(driveOn()&&DRV.wait&&!driveBusy&&DRV.err)s=DRV.err.message==='sem-token'?(en?'Google needs you to sign in again. Tap “Sync now”.':'A Google precisa que entres outra vez. Toca em «Sincronizar agora».'):(en?'The last send didn’t get there. Tap “Sync now”.':'O último envio não chegou ao Drive. Toca em «Sincronizar agora».');
   else if(driveOn())s=dCfg('mtime')?(en?'Last sync: ':'Última sincronização: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
   else s=en?'Paused. Changes stay on this device.':'Em pausa. As alterações ficam neste dispositivo.';
   box.textContent=s;

@@ -45,6 +45,12 @@ test.describe('Efeitos', () => {
       const m = await half(page, 120, pos); expect(m.w).toBeGreaterThan(m.aw * 1.2);
       const f = await page.evaluate(pos); expect(f.dx).toBeLessThan(1); expect(Math.abs(f.w - f.aw)).toBeLessThan(1);
     }
+    // a deslizar tem a mesma forma do botão parado: antes ficava quadrada a meio
+    for (const [aba, q] of [['entrar', '#bg-15'], ['aspeto', '#s-lang-pt']]) {
+      const r = await page.evaluate(([aba, q]) => { switchSettingsTab(aba); const b = document.querySelector(q), p = b.parentElement.querySelector('.fx-pill'); return [getComputedStyle(b).borderRadius, /round ([^)]+)\)/.exec(getComputedStyle(p).clipPath)?.[1]]; }, [aba, q]);
+      expect(r[1], aba).toBe(r[0]); expect(parseFloat(r[0])).toBeGreaterThan(0);
+    }
+    await page.evaluate(() => switchSettingsTab('entrar'));
     await page.locator('#to-10').click(); await expect(page.locator('#bg-0')).toHaveClass(/active/);   // escolher um não apaga o outro
   });
 

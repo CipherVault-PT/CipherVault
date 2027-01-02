@@ -6,7 +6,7 @@
    · imprimir / guardar em PDF (folhas de recuperação e herança); links abrem no browser
    · área de transferência marcada como sensível; notificações nativas; botão «voltar»; cor da barra de estado
    · Google Drive pela autorização do Android; versões novas a partir dos lançamentos no GitHub
-   · sem capturas de ecrã (opção em Definições → Segurança)
+   · sem capturas de ecrã (opção em Definições → Entrar e bloquear)
    v13.0
    · preenchimento automático noutras apps e nos browsers (índice das contas que só abre com a impressão digital)
    · avisos de validades com a app fechada (marcados no telemóvel)
