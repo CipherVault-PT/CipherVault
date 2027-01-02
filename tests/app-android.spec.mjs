@@ -40,7 +40,14 @@ const fakeNative = () => {
     notifyPermission: async () => ({ permission: (N.notif = 'granted') }), notification: async () => ({}),
     driveToken: async o => { if (N.fail.drive) throw err(N.fail.drive); return { token: 'tok-' + N.calls.filter(c => c.m === 'driveToken').length, expiresIn: 3300 }; },
     checkUpdate: async () => ({ available: true, version: '99.0', current: '12.8', url: 'https://github.com/CipherVault-PT/CipherVault/releases/download/v99.0/AuroraVault-99.0.apk' }),
-    installUpdate: async () => ({ started: true }),
+    installUpdate: async () => {
+      if (!N.upd) return { started: true };
+      N.upd.active = true; await new Promise(r => { N.upd.go = r; }); N.upd.active = false;
+      if (N.upd.err) throw err(N.upd.err);
+      return { started: true };
+    },
+    updState: async () => ({ active: !!(N.upd && N.upd.active), done: N.upd?.done || 0, total: N.upd?.total || 0 }),
+    updCancel: async () => { N.upd.err = 'cancelled'; N.upd.go(); return {}; },
     // v13.0 — preenchimento automático, avisos com a app fechada, atalhos, partilhas, definições rápidas
     afStatus: async () => ({ supported: true, selected: !!N.afSel, key: !!N.afKey, ready: !!(N.afKey && N.afIdx), bio: N.afBio !== false, save: N.afSave !== false, names: N.afNames !== false, diag: N.diag }),
     afEnable: async () => { if (N.afBio === false) throw err('nobio'); N.afKey = true; return {}; },
@@ -780,6 +787,26 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.locator('#av-nudge button', { hasText: 'Atualizar' }).click();
     await expect.poll(async () => (await calls(page, 'installUpdate')).length).toBe(1);
     expect((await calls(page, 'installUpdate'))[0].url).toMatch(/^https:\/\/github\.com\/CipherVault-PT\/CipherVault\/releases\/download\//);
+  });
+
+  test('atualizar: MB verdadeiros, cancelar, e falha com «Tentar outra vez»', async ({ page }) => {
+    await openApp(page); await createVault(page);
+    await page.evaluate(async () => { await avAppUpdCheck(true); avNudgeClose(); window.__nat.upd = { done: 11 * 1048576, total: 22 * 1048576 }; avAppUpdInstall(); avAppUpdInstall(); });
+    const f = page.locator('.av-wait.float');
+    await expect(f).toContainText('11,0 MB de 22,0 MB');
+    await expect(f.locator('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '50');
+    expect((await calls(page, 'installUpdate')).length).toBe(1);   // um segundo toque não começa outra
+    await page.evaluate(() => lockApp()); await expect(f).toBeVisible();   // bloquear o cofre não para a descarga
+    await f.locator('button', { hasText: 'Cancelar' }).click();
+    await expect(f).toHaveCount(0);
+    expect((await calls(page, 'updCancel')).length).toBe(1);
+    await page.evaluate(() => { window.__nat.upd = { done: 0, total: 0, err: 'network' }; avAppUpdInstall(); });
+    await expect.poll(() => page.evaluate(() => !!window.__nat.upd.go)).toBe(true);
+    await page.evaluate(() => window.__nat.upd.go());
+    await expect(f).toContainText('Não foi possível descarregar');
+    await page.evaluate(() => { window.__nat.upd = null; });
+    await f.locator('button', { hasText: 'Tentar outra vez' }).click();
+    await expect.poll(async () => (await calls(page, 'installUpdate')).length).toBe(3);
   });
 
   test('barra de estado acompanha o tema (claro/escuro)', async ({ page }) => {

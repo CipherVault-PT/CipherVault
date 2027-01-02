@@ -68,19 +68,26 @@ async function avAppUpdInstall(){
   const i=AV_APPUPD.info,en=avEn();if(!i||!i.url)return;
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro
   try{avFlushNow();}catch(e){}
-  toast(en?'Downloading the update…':'A descarregar a atualização…');
+  if(AV_APPUPD.dl)return;
+  AV_APPUPD.dl=true;
   avMarkExternal(10*60e3);
+  const w=waitBar(null,{text:en?'Downloading the update…':'A descarregar a atualização…',keep:true,cancel:()=>{avNative('updCancel').catch(()=>{});}});
+  const poll=setInterval(async()=>{try{const d=await avNative('updState');if(!d||!d.active)return;
+    if(d.total&&d.done>=d.total){w.noCancel();w.say(en?'Checking the file…':'A confirmar o ficheiro…');}
+    w.set(d.done,d.total);}catch(e){}},400);
   try{
     const r=await avNative('installUpdate',{url:i.url});
+    w.end();
     if(r&&r.needsPermission){
       AV_APPUPD.retry=true;
       toast(en?'Allow «Install unknown apps» for Aurora Vault, then come back.':'Autoriza «Instalar apps desconhecidas» para o Aurora Vault e volta à app.');
     }
   }catch(e){
-    toast(e&&e.code==='invalid'
-      ?(en?'The downloaded file isn’t an official Aurora Vault — it was not installed.':'O ficheiro descarregado não é uma versão oficial do Aurora Vault — não foi instalado.')
-      :(en?'Could not download the update. Try again later.':'Não foi possível descarregar a atualização. Tenta mais tarde.'));
-  }
+    const c=e&&e.code;
+    if(w.cancelled||c==='cancelled')w.end();
+    else if(c==='invalid')w.fail(en?'The downloaded file isn’t an official Aurora Vault — it was not installed.':'O ficheiro descarregado não é uma versão oficial do Aurora Vault — não foi instalado.');
+    else w.fail(navigator.onLine?(en?'Could not download the update.':'Não foi possível descarregar a atualização.'):(en?'The download stopped: no Internet connection.':'A descarga parou: sem ligação à Internet.'),()=>avAppUpdInstall());
+  }finally{clearInterval(poll);AV_APPUPD.dl=false;}
 }
 
 // ── sem capturas de ecrã ──

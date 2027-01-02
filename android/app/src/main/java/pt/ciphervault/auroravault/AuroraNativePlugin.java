@@ -63,6 +63,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -100,6 +101,12 @@ public class AuroraNativePlugin extends Plugin {
     private static final SecureRandom RNG = new SecureRandom();
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
+    // as descargas têm fila própria: 22 MB numa rede lenta não podem prender o resto (Drive, ficheiros)
+    private final ExecutorService dl = Executors.newSingleThreadExecutor();
+    private volatile long updDone = 0;
+    private volatile long updTotal = 0;
+    private volatile boolean updCancel = false;
+    private volatile boolean updBusy = false;
     private ActivityResultLauncher<IntentSenderRequest> driveLauncher;
     private PluginCall driveCall;
     private WebView printView;
@@ -1048,13 +1055,21 @@ public class AuroraNativePlugin extends Plugin {
             call.resolve(r);
             return;
         }
-        io.execute(() -> {
+        if (updBusy) {
+            call.reject("Já está a descarregar", "busy");
+            return;
+        }
+        updBusy = true;
+        updCancel = false;
+        updDone = 0;
+        updTotal = 0;
+        dl.execute(() -> {
             try {
                 File dir = new File(getContext().getCacheDir(), "updates");
                 clearDir(dir);
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("dir");
                 File apk = new File(dir, "AuroraVault.apk");
-                download(url, apk);
+                downloadUpdate(url, apk);
                 // confirma antes de abrir o instalador: é mesmo o Aurora Vault, mais recente e assinado pela mesma chave
                 String pkg = getContext().getPackageName();
                 PackageInfo nw = pm.getPackageArchiveInfo(apk.getPath(), PackageManager.GET_SIGNING_CERTIFICATES);
@@ -1076,10 +1091,31 @@ public class AuroraNativePlugin extends Plugin {
                 call.reject("O ficheiro descarregado não é uma versão oficial do Aurora Vault", "invalid", e);
             } catch (IllegalStateException e) {
                 call.reject("Já tens esta versão", "old", e);
+            } catch (InterruptedIOException e) {
+                if (updCancel) call.reject("Cancelado", "cancelled", e);
+                else call.reject("Não foi possível descarregar a atualização", "network", e);
             } catch (Exception e) {
                 call.reject("Não foi possível descarregar a atualização", "network", e);
+            } finally {
+                updBusy = false;
             }
         });
+    }
+
+    /** Quanto já foi descarregado da atualização, em bytes (total 0: o servidor não disse o tamanho). */
+    @PluginMethod
+    public void updState(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("active", updBusy);
+        r.put("done", updDone);
+        r.put("total", updTotal);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void updCancel(PluginCall call) {
+        updCancel = true;
+        call.resolve();
     }
 
     private static boolean sameSigners(SigningInfo a, SigningInfo b) {
@@ -1094,19 +1130,22 @@ public class AuroraNativePlugin extends Plugin {
         return s;
     }
 
-    private static void download(String url, File to) throws IOException {
+    private void downloadUpdate(String url, File to) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(20000);
         c.setReadTimeout(60000);
         c.setRequestProperty("User-Agent", "AuroraVault-Android");
         try {
             if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+            updTotal = Math.max(0, c.getContentLengthLong());
             try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(to)) {
                 byte[] buf = new byte[64 * 1024];
                 long total = 0;
                 int n;
                 while ((n = in.read(buf)) > 0) {
+                    if (updCancel) throw new InterruptedIOException("cancelado");
                     total += n;
+                    updDone = total;
                     if (total > 300L * 1024 * 1024) throw new IOException("grande demais");
                     out.write(buf, 0, n);
                 }
