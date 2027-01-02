@@ -2510,6 +2510,9 @@ html[data-motion="desligado"] .av-wait-tr>i{transition:none}
 #aurora-msgs .av-wait{margin:0;padding:0;border:0;background:none}
 /* ══ Movimento (35): o que entra a deslizar sai a deslizar. «av-cut» (ao bloquear) corta tudo na hora ══ */
 html.av-cut :is(.modal-overlay,#av-ask,#av-auth,.modal-overlay>.modal,.av-auth-box,.tb-more-menu,.av-pop,.av-dim,.login-modal,.login-modal-card,.lk-opts){transition:none}
+.av-pop.sheet,.avn-sheet,.sk-more-sheet{overscroll-behavior:none}   /* puxar para baixo fecha a folha, não estica a página */
+.av-grab,.avn-grab{position:relative}
+.av-grab::after,.avn-grab::after{content:'';position:absolute;inset:-14px -60px}   /* a pega é fina: a zona de toque é maior */
 .cbx-menu.out{pointer-events:none;animation:avPopOut .15s ease forwards}
 @keyframes avPopOut{to{opacity:0;transform:scale(.94) translateY(-4px)}}
 .avn-sheet.no-in{animation:none}

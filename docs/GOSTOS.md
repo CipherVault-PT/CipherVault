@@ -33,6 +33,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Um efeito tem ida e volta:** o que entra a deslizar sai a deslizar. O que é fixo não mexe nas transições.
 - **Quer esses efeitos em toda a app, onde couberem:** janelas, listas, botões com «✓» depois de correr bem. O mesmo gesto curto em todo o lado,
   nunca a atrasar um toque, e nada a desaparecer devagar quando o cofre bloqueia.
+- **O que parece que se arrasta, arrasta-se:** uma janelinha com pega em cima fecha puxando-a para baixo, tocando fora ou recuando.
 - **Cada botão diz o que faz.** Um ícone sozinho só serve se for óbvio. Se há dois modos, têm de se notar.
 - **Nada repetido:** se já está na barra de cima, não volta a aparecer no «Mais».
 - **Nada sobreposto, cortado ou deformado**, nem uma forma dentro de outra que não encaixa. É das primeiras coisas em que repara.
