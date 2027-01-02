@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-diagnostico-2
+  group: android-diagnostico-3
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        v: [{ n: v29, sha: af1a2a59e48093dac0a654fc0c5a4c3890956220 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
+        v: [{ n: vcss, sha: 8c9783b00bd11c1cbeee98e0c28faee38be6a6f2 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [{ n: v29, sha: af1a2a59e48093dac0a654fc0c5a4c3890956220 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
+        v: [{ n: vcss, sha: 8c9783b00bd11c1cbeee98e0c28faee38be6a6f2 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
         g: [{ n: atual, o: '' }]
         r: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
