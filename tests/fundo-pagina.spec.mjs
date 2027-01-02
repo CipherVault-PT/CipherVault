@@ -49,3 +49,13 @@ test('trocar de estilo (Ónix ↔ Nórdico) alastra como o claro/escuro', async 
     await expect(page.locator(`.sk-opt[data-arg="${s}"]`)).toHaveAttribute('aria-pressed', 'true');
   }
 });
+
+test('a barra de deslizar não mexe a janela: no telemóvel não ocupa espaço, no computador tem o lugar guardado', async ({ page, browser }) => {
+  await openApp(page); await createVault(page); await page.evaluate(() => openSettings());
+  expect(await page.evaluate(() => [...new Set([document.documentElement, ...document.querySelectorAll('.modal')].map(e => getComputedStyle(e).scrollbarWidth))])).toEqual(['none']);
+  const c = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false }), pc = await c.newPage();
+  await openApp(pc); await createVault(pc); await pc.evaluate(() => openSettings()); await pc.waitForTimeout(600);
+  const larguras = new Set(); for (const a of ['geral', 'aspeto', 'seguranca', 'sobre']) larguras.add(await pc.evaluate(a => { switchSettingsTab(a); return document.querySelectorAll('.settings-nav-btn')[3].getBoundingClientRect().left; }, a));
+  expect(larguras.size).toBe(1); expect(await pc.evaluate(() => [...new Set([document.documentElement, ...document.querySelectorAll('.modal')].map(e => getComputedStyle(e).scrollbarGutter))])).toEqual(['stable']);
+  await c.close();
+});

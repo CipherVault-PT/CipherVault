@@ -96,3 +96,4 @@
 - **Uma animação em CSS pode estar desligada por outra regra e ninguém dar por isso** (`.entry-card{animation:none!important}` no telemóvel: a linha apagada da 13.33 nunca se fechou). Parar o efeito a meio e fotografá-lo; testar que o elemento tem mesmo uma animação a correr.
 - **Medir linhas acabadas de desenhar com `content-visibility:auto` dá alturas provisórias:** as contas de «de onde vem, para onde vai» saíam erradas. `avShift` liga `av-meas` durante a medição.
 - **Resposta ao toque com `opacity` mostra o que estava escondido com `opacity:0`:** os botões transparentes dos interruptores apareciam com «Ligado/Desligado» (erro da 13.33, visto num vídeo do dono). Usar `filter:opacity()`, que se soma ao que lá está.
+- **A barra de deslizar ocupa espaço no Android quando tem estilo próprio**, e os testes escondem-na: para a ver, `ignoreDefaultArgs:['--hide-scrollbars']`. Entre abas compridas e curtas a janela andava uns pontos para o lado (vídeo do dono).

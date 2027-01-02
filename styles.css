@@ -2476,3 +2476,7 @@ html.fx-wipe::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .tb-find .empty-state{padding:26px 10px 20px}
 /* escolher várias contas: a barra de baixo não pode tapar a última, seja qual for o ecrã */
 body.av-sel .content.content{padding-bottom:150px}
+/* a barra de deslizar não pode mexer a página: numa aba que cabe no ecrã ela desaparecia e tudo andava uns pontos para a direita.
+   Com o dedo não faz falta (não ocupa espaço); com rato o lugar dela fica sempre guardado */
+@media(hover:none),(pointer:coarse){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}}
+@media(hover:hover) and (pointer:fine){html,.modal{scrollbar-gutter:stable}}
