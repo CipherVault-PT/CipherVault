@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-diagnostico-7
+  group: android-diagnostico-8
   cancel-in-progress: true
 
 jobs:
@@ -22,20 +22,13 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        v: [{ n: seminter, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: sembodoni, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semliga, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: velocidade, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
+        v: [{ n: v31, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ matrix.v.sha }}
       - name: Variante
         run: |
-          case "${{ matrix.v.n }}" in
-            seminter) echo "html[data-skin=onix]{--f-body:'Manrope',sans-serif}" >> skin.css ;;
-            sembodoni) echo "html[data-skin=onix]{--f-display:'Fraunces',serif;--f-code:'JetBrains Mono',monospace}" >> skin.css ;;
-            semliga) echo "html.sk-new *{font-variant-ligatures:none;font-feature-settings:'calt' 0,'liga' 0,'kern' 0}" >> skin.css ;;
-            velocidade) echo "html.sk-new *{text-rendering:optimizeSpeed;-webkit-font-smoothing:auto}" >> skin.css ;;
-          esac
-          git diff --stat
           sed -i 's/TRIES = 5/TRIES = 2/' tests/android/run-smoke.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -82,12 +75,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [{ n: seminter, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: sembodoni, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semliga, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: velocidade, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
-        g: [{ n: atual, o: '' }]
+        v: [{ n: v31, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }]
+        g:
+          - { n: atual, gpu: swiftshader_indirect, build: '', api: 34 }
+          - { n: e32, gpu: swiftshader_indirect, build: '10696886', api: 34 }
+          - { n: e33, gpu: swiftshader_indirect, build: '11237101', api: 34 }
+          - { n: e34, gpu: swiftshader_indirect, build: '12038310', api: 34 }
+          - { n: e35, gpu: swiftshader_indirect, build: '13025442', api: 34 }
+          - { n: swangle, gpu: swangle_indirect, build: '', api: 34 }
+          - { n: api35, gpu: swiftshader_indirect, build: '', api: 35 }
         r: [1, 2, 3]
     env:
       # também usadas por run-smoke.mjs, quando o emulador morre e é preciso arrancar outro
-      EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none ${{ matrix.g.o }}
+      EMU_OPTS: -no-window -no-snapshot -gpu ${{ matrix.g.gpu }} -noaudio -no-boot-anim -camera-back none
       AV_APKS: out/AuroraVault-debug.apk out/LojaDeTeste.apk
       AV_TESTS: ./smoke.mjs
     steps:
@@ -96,13 +96,6 @@ jobs:
           ref: ${{ matrix.v.sha }}
       - name: Variante
         run: |
-          case "${{ matrix.v.n }}" in
-            seminter) echo "html[data-skin=onix]{--f-body:'Manrope',sans-serif}" >> skin.css ;;
-            sembodoni) echo "html[data-skin=onix]{--f-display:'Fraunces',serif;--f-code:'JetBrains Mono',monospace}" >> skin.css ;;
-            semliga) echo "html.sk-new *{font-variant-ligatures:none;font-feature-settings:'calt' 0,'liga' 0,'kern' 0}" >> skin.css ;;
-            velocidade) echo "html.sk-new *{text-rendering:optimizeSpeed;-webkit-font-smoothing:auto}" >> skin.css ;;
-          esac
-          git diff --stat
           sed -i 's/TRIES = 5/TRIES = 2/' tests/android/run-smoke.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -121,7 +114,8 @@ jobs:
       - name: Emulador (Android 14) + teste
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.g.api }}
+          emulator-build: ${{ matrix.g.build }}
           target: google_apis
           arch: x86_64
           cores: 3
