@@ -8,6 +8,7 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 
 ## Novo na 13.38 (falta o dono confirmar no telemóvel)
 - Corrigido: a app podia deixar de responder aos toques (mudar de tema, deslizar entre separadores, voltar a mudar de tema). Nenhuma transição de ecrã dura mais do que o prazo (`avVTGuard`).
+- No Android, puxar uma página que já chegou ao fim não estica o ecrã; deslizar a seguir já não fica desnivelado (`MainActivity`).
 - Drive: «Em dia · confirmado às …», em vez da hora da última alteração.
 
 ## Novo na 13.37 (falta o dono confirmar no telemóvel)

@@ -15,6 +15,7 @@
 - **Uma função que engole os erros** (`driveCheckOnOpen`) fez dizer «Já estava atualizado ✓» sem ter chegado ao Drive. → Ver `DRV.state`.
 
 ## Android
+- **O ecrã esticava todo ao puxar para baixo** (13.37): é do Android 12+, e `overscroll-behavior` não chega no WebView. → `setOverScrollMode(OVER_SCROLL_NEVER)`. Nem o browser nem o emulador antigo do CI o mostram.
 - **Copiar/colar desaparecia:** em segundo plano o Android 10+ responde «nulo» sobre a área de transferência; isso foi lido como «é nosso» e apagado.
   → «Não sei» não é «sim»: `Clip` espera que a app volte.
 - **Palavra-passe forte perdida ao redefinir:** o Android não pergunta se guarda quando os campos têm exatamente o que ele preencheu.

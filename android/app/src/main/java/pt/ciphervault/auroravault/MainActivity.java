@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentSender;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
@@ -36,6 +37,11 @@ public class MainActivity extends BridgeActivity {
 
         // Sem capturas de ecrã e conteúdo escondido na lista de apps recentes (desligável em Definições → Entrar e bloquear)
         applySecure(this, getSharedPreferences(AuroraNativePlugin.PREFS, MODE_PRIVATE).getBoolean("secure", true));
+
+        // O Android 12+ estica o ecrã inteiro (barras incluídas) ao puxar uma página que já chegou ao fim, e o CSS não o trava
+        // no WebView. Deslizar para outro separador com a página esticada deixava tudo desnivelado
+        WebView page = webView();
+        if (page != null) page.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         // «Voltar» do Android: a app decide (fecha a janela aberta, volta ao separador anterior, pede 2.º toque para sair…)
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
