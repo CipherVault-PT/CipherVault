@@ -150,3 +150,10 @@ test('em inglês, o campo do cartão de loja também está em inglês', async ({
   await openApp(page); await page.evaluate(() => setLang('en'));
   await expect(page.locator('#sc-number')).toHaveAttribute('placeholder', 'The number under the barcode');
 });
+
+for (const lang of ['pt', 'en']) for (const width of [320, 384]) test(`nota aberta (${lang}, ${width}px): os botões cabem com o texto todo`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 780 }); await abrir(page);
+  await page.evaluate(l => { setLang(l); notes.push({ id: 'n', title: 'Nota', body: 'x' }); switchTab('notes'); selectNote('n'); }, lang);
+  await expect(page.locator('#ne-save-btn')).toBeVisible();
+  expect(await page.evaluate(() => [...document.querySelectorAll('#ne-actions .btn')].filter(b => b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > innerWidth).map(b => b.textContent))).toEqual([]);
+});

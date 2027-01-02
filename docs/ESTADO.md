@@ -1,6 +1,6 @@
 # Ponto de situação
 
-**Última versão publicada: 13.32** (2 de janeiro de 2027). 529 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.32** (2 de janeiro de 2027). 533 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
@@ -13,6 +13,7 @@ Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
 - Cartões, documentos, subscrições, bens, 2FA, cartões de loja e dados pessoais: fechar com algo escrito pergunta antes (`formOpen`/`formHold`).
 - Datas: «hoje» no próprio dia no verão, sem dia a mais na mudança da hora, certas nos Açores (`avDay`, `avIsoDay`).
 - Calendário sem eventos repetidos; cartões com o nome do banco nas Renovações; tocar numa renovação ou aviso abre o documento na pasta dele.
+- Nota aberta no telemóvel: «Guardar nota» numa linha só dela (os botões estavam cortados).
 - Mudar de separador fecha a pesquisa. Validade 13/30, cobrança no dia 45 e anual sem data já não se guardam.
 
 ## Novo na 13.31 (falta o dono confirmar no telemóvel)
