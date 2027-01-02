@@ -28,9 +28,11 @@ test.describe('Estilos', () => {
     await expect(page.locator('#sk-settings [data-act="setSkin"][data-arg="onix"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-spane="aspeto"]')).not.toContainText(/Safira|Clássico|Lanterna|Constelação|Voz da Aurora|Surpreende|Fundo Animado|Cores personalizadas|Ecrã de entrada/i);
     await page.locator('#sk-settings [data-act="setSkin"][data-arg="nordico"]').click();
-    await page.locator('#sk-settings [data-act="setMotion"][data-arg="desligado"]').click();
-    const r = await page.evaluate(() => ({ skin: localStorage.getItem('av_skin'), motion: localStorage.getItem('av_motion'), attr: document.documentElement.dataset.skin, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() }));
-    expect(r).toEqual({ skin: 'nordico', motion: 'desligado', attr: 'nordico', bg: '#0e1a17' });
+    // só estilo e modo, sem imagens nem descrições; o movimento deixou de ser uma opção
+    await expect(page.locator('#sk-settings button')).toHaveText(['Ónix & Ouro', 'Nórdico', 'Escuro', 'Claro']);
+    expect((await page.locator('#sk-settings .sk-opt').first().boundingBox()).height).toBeLessThan(52);
+    const r = await page.evaluate(() => ({ skin: localStorage.getItem('av_skin'), motion: document.documentElement.dataset.motion, attr: document.documentElement.dataset.skin, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() }));
+    expect(r).toEqual({ skin: 'nordico', motion: 'completo', attr: 'nordico', bg: '#0e1a17' });
   });
 
   for (const [antes, extra] of [['classico', {}], ['safira', {}], [null, { av_skin_intro: '2' }]]) test('quem tinha ' + (antes || 'o estilo de origem') + ' passa para o Ónix & Ouro com a Joia, com um aviso só uma vez', async ({ page }) => {
@@ -65,8 +67,7 @@ test.describe('Estilos', () => {
 
   test('abertura curta: o cofre aparece em menos de 1 s (e logo, com movimento desligado)', async ({ page }) => {
     await openApp(page);
-    const unlockMs = motion => page.evaluate(async motion => {
-      setMotion(motion);
+    const unlockMs = () => page.evaluate(async () => {
       const du = doUnlock; let t0 = 0, opening = null;
       doUnlock = function () { t0 = performance.now(); const r = du.apply(this, arguments); opening = document.getElementById('lock-screen').classList.contains('sk-opening'); return r; };
       try {
@@ -76,17 +77,19 @@ test.describe('Estilos', () => {
         await new Promise(r => { const iv = setInterval(() => { if (getComputedStyle(document.getElementById('app')).display !== 'none') { clearInterval(iv); r(); } }, 5); });
         return { ms: performance.now() - t0, opening };
       } finally { doUnlock = du; }
-    }, motion);
-    const soft = await unlockMs('suave');
+    });
+    const soft = await unlockMs();
     expect(soft.opening).toBe(true);
     expect(soft.ms).toBeLessThan(900);
-    const off = await unlockMs('desligado');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const off = await unlockMs();
     expect(off.opening).toBe(false);
     expect(off.ms).toBeLessThan(400);
   });
 
   test('movimento desligado: nada a animar no ecrã de entrada', async ({ page }) => {
-    await skin(page, 'onix', { av_motion: 'desligado' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await skin(page, 'onix');
     await openApp(page);
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
@@ -172,7 +175,7 @@ test.describe('Joia', () => {
     await skin(page, 'onix', { av_sig: SIG });
     await openApp(page);
     await expect(page.locator('#sk-art .sk-serial')).toHaveCount(0);
-    await expect(page.locator('#sk-hint')).toContainText(/joia do teu cofre|vault’s jewel/);
+    await expect(page.locator('#sk-hint')).toContainText(/não reconheceres a joia|recognise the jewel/);
     const a = await cut(page);
     await page.evaluate(() => { localStorage.setItem('av_sig', 'f0e1d2c3b4a5968778695a4b3c2d1e0f'); skArtBuild(); });
     const b = await cut(page);
@@ -197,7 +200,8 @@ test.describe('Joia', () => {
   });
 
   test('Joia com «Movimento: desligado»: fica parada e sem animações', async ({ page }) => {
-    await skin(page, 'onix', { av_motion: 'desligado' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await skin(page, 'onix');
     await openApp(page);
     const a = await fills(page);
     await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointermove', { clientX: 5, clientY: 5, bubbles: true })));
@@ -263,16 +267,15 @@ test('tocar no selo pede a impressão digital e entra', async ({ page, context, 
 
 // v11.1 — fluidez: estas garantias impedem que o gasto escondido volte
 test.describe('Fluidez', () => {
-  test('parado: o anel da Aurora fica quieto no «Suave» e flui no «Completo»', async ({ page }, testInfo) => {
+  test('parado: o anel da Aurora flui; com menos animações pedidas ao aparelho, fica quieto', async ({ page }, testInfo) => {
     await openApp(page);
     await createVault(page);
     // no telemóvel o Início não tem o botão da Aurora: o anel que se vê é o da janela dela
     if (testInfo.project.name !== 'desktop') { await page.evaluate(() => auroraOpen()); await expect(page.locator('#aurora-panel .aur-ring')).toBeVisible(); }
     const ring = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.classList && a.effect.target.classList.contains('aur-ring')).length);
-    await page.waitForTimeout(300);
-    expect(await ring()).toBe(0);
-    await page.evaluate(() => setMotion('completo'));
     await expect.poll(ring).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(ring).toBe(0);
   });
 
   test('mudanças de texto não fazem rever a página inteira (só quando entram cartões)', async ({ page }) => {
@@ -305,7 +308,7 @@ test.describe('Fluidez', () => {
     expect(await page.evaluate(() => /secreta/.test(document.getElementById('app').textContent))).toBe(false);
   });
 
-  test('parado em qualquer aba no «Suave»: nenhuma animação a correr sem fim', async ({ page }) => {
+  test('parado em qualquer aba: só a Aurora se mexe; nada mais corre sem fim', async ({ page }) => {
     await openApp(page);
     await createVault(page);
     await page.evaluate(() => {
@@ -316,7 +319,7 @@ test.describe('Fluidez', () => {
     for (const tab of ['dashboard', 'vault', 'totp', 'notes', 'cards', 'docs', 'archive']) {
       await page.evaluate(t => switchTab(t), tab);
       await page.waitForTimeout(250);
-      const endless = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map(a => a.animationName || '?'));
+      const endless = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity && !a.effect.target.closest('.aur-launch, #aurora-fab, #aurora-panel, .sk-bn-aur, [data-k="aurora"]')).map(a => a.animationName || '?'));
       expect(endless, 'animações sem fim na aba ' + tab).toEqual([]);
     }
   });

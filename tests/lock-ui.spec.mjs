@@ -120,6 +120,42 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await page.waitForFunction(() => !!masterKey);
   });
 
+  for (const [w, h] of [[360, 780], [412, 915], [320, 568], [360, 640]]) test(`impressão digital no telemóvel (${w}×${h}): um círculo em baixo, ao centro, com as outras formas por cima`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await remembered(page, `await savePinUnlock('482915');`);
+    await page.evaluate(async () => {
+      window.__bio = 0; bioSupported = async () => true; doBioUnlock = async () => { window.__bio++; return 'cancelled'; };
+      await idbSet('qu_bio', { credId: new Uint8Array(8), salt: new Uint8Array(16), iv: new Uint8Array(12), wrapped: new Uint8Array(32) });
+      await refreshQuickUnlock(true);
+    });
+    const c = page.locator('#lk-swipe'), more = page.locator('#lk-more');
+    await expect(c).toHaveAttribute('aria-label', /^Entrar com a /);
+    await expect(page.locator('#sk-hint')).toBeHidden();
+    await page.waitForTimeout(600);
+    const b = await c.boundingBox(), m = await more.boundingBox();
+    expect(Math.abs(b.width - b.height)).toBeLessThan(1); expect(b.width).toBeLessThan(90);
+    expect(Math.abs(b.x + b.width / 2 - w / 2)).toBeLessThan(2);
+    expect((b.y + b.height / 2) / h).toBeGreaterThan(.7); expect(b.y + b.height).toBeLessThan(h);
+    expect(m.y + m.height).toBeLessThanOrEqual(b.y);
+    // tudo ao centro, sem nada em cima de nada e sem ter de deslizar
+    const q = await page.evaluate(() => { const r = s => { const x = document.querySelector(s).getBoundingClientRect(); return { t: x.top, b: x.bottom, c: x.left + x.width / 2 }; }, l = document.getElementById('lock-screen'); return { nav: r('.lnav-links'), joia: r('.sk-joia'), nome: r('.sk-brand'), mais: r('#lk-more'), pe: r('.lock-footer>div:last-child'), cabe: l.scrollHeight <= innerHeight }; });
+    expect(q.cabe).toBe(true);
+    for (const k of ['joia', 'nome', 'mais', 'pe']) expect(Math.abs(q[k].c - w / 2), k + ' ao centro').toBeLessThan(2);
+    expect(q.joia.t).toBeGreaterThanOrEqual(q.nav.b); expect(q.nome.t).toBeGreaterThanOrEqual(q.joia.b); expect(q.mais.t).toBeGreaterThanOrEqual(q.nome.b); expect(q.pe.t).toBeGreaterThan(b.y + b.height);
+    // na app não há «Instalar como app» (só no browser): aí a joia fica a meio do espaço livre
+    if (await page.locator('#pwa-install-btn').isVisible()) await page.evaluate(() => { document.getElementById('pwa-install-btn').style.display = 'none'; });
+    Object.assign(q, await page.evaluate(() => { const r = s => { const x = document.querySelector(s).getBoundingClientRect(); return { t: x.top, b: x.bottom }; }; return { joia: r('.sk-joia'), nome: r('.sk-brand'), mais: r('#lk-more') }; }));
+    const acima = q.joia.t - q.nav.b, abaixo = q.mais.t - q.nome.b; expect(Math.abs(acima - abaixo), 'joia a meio do espaço livre').toBeLessThan(12);
+    // a lista aberta fica no lugar do círculo, sem nada por cima; ao fechar, ele volta
+    await more.click(); await expect(c).toBeHidden();
+    await expect(page.locator('#lk-opts')).toBeVisible();
+    await more.click(); await expect(c).toBeVisible();
+    await c.click(); await expect.poll(() => page.evaluate(() => window.__bio)).toBe(1);
+    await expect(page.locator('#lk-swipe-txt')).toHaveText('Tentar outra vez');
+    expect(await page.evaluate(() => getComputedStyle(document.getElementById('lk-swipe-txt')).opacity)).toBe('1');
+    expect(Math.abs((await c.boundingBox()).y - b.y)).toBeLessThan(3);
+  });
+
   test('com impressão digital: só a pede depois de deslizar; ao bloquear volta a pedir para deslizar', async ({ page }) => {
     await remembered(page, `await savePinUnlock('482915');`);
     await page.evaluate(async () => {

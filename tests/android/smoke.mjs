@@ -82,7 +82,7 @@ console.log(`página pronta em ${((Date.now() - t0) / 1000).toFixed(1)} s · ${h
 await page.evaluate(() => {
   try { localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); localStorage.setItem('av_notif_ask', JSON.stringify({ n: 3, at: Date.now() })); } catch (e) {}
   try { skipWelcome(); } catch (e) {}
-  try { setMotion('desligado'); } catch (e) {}
+  try { document.documentElement.dataset.motion = 'desligado'; } catch (e) {}
 });
 await sleep(1500);
 

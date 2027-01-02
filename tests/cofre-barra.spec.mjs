@@ -4,9 +4,10 @@ import { test, expect, openApp, createVault } from './fixtures.mjs';
 const start = async (page, width = 384) => {
   await page.setViewportSize({ width, height: 780 });
   await page.addInitScript(() => { try { localStorage.setItem('av_layout', 'nova'); } catch (e) {} });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openApp(page);
   await createVault(page);
-  await page.evaluate(() => { ['Google', 'SeguroTeste', 'Netflix', 'EDP'].forEach((n, i) => vault.push({ id: 'v' + i, name: n, user: 'ana@exemplo.pt', pw: 'x' + i, url: '', tags: [], fields: [] })); setMotion('desligado'); renderAll(); switchTab('vault'); });
+  await page.evaluate(() => { ['Google', 'SeguroTeste', 'Netflix', 'EDP'].forEach((n, i) => vault.push({ id: 'v' + i, name: n, user: 'ana@exemplo.pt', pw: 'x' + i, url: '', tags: [], fields: [] })); renderAll(); switchTab('vault'); });
   await expect(page.locator('#card-v0')).toBeVisible();
 };
 

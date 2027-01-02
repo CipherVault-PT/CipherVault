@@ -59,9 +59,9 @@ test('apagar uma conta: as outras deslizam para o sítio e «Desfazer» fá-la e
   await expect(page.locator('#cards-grid .entry-card')).toHaveCount(3);
 });
 
-for (const modo of ['sistema', 'app']) test('com menos movimento (' + modo + ') nada desliza e tudo funciona', async ({ page }) => {
-  if (modo === 'sistema') await page.emulateMedia({ reducedMotion: 'reduce' });
-  await comCofre(page); if (modo === 'app') await page.evaluate(() => setMotion('desligado'));
+for (const modo of ['antes de abrir', 'com a app aberta']) test('com menos movimento pedido ao aparelho (' + modo + ') nada desliza e tudo funciona', async ({ page }) => {
+  if (modo === 'antes de abrir') await page.emulateMedia({ reducedMotion: 'reduce' });
+  await comCofre(page); if (modo === 'com a app aberta') await page.emulateMedia({ reducedMotion: 'reduce' });
   const r = await page.evaluate(() => {
     openModal(); closeModal(true); const d = getComputedStyle(document.getElementById('modal-overlay')).display;
     avConfirm('Sim?'); avAskClose(false); const q = document.getElementById('av-ask').innerHTML;

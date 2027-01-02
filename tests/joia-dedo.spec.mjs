@@ -3,7 +3,7 @@ import { test, expect, openApp } from './fixtures.mjs';
 // toques verdadeiros (pelo protocolo do Chrome): o browser decide sozinho quando um arrastar passa a deslizar o ecrã
 test('o dedo só mexe na luz da joia quando começa em cima dela, e aí a luz acompanha-o', async ({ page }, testInfo) => {
   await openApp(page);
-  await page.evaluate(() => { setMotion('suave'); });
+  await page.evaluate(() => cancelAnimationFrame(SKG.amb));   // sem o passeio da luz: só conta o dedo
   const cdp = await page.context().newCDPSession(page);
   if (testInfo.project.name === 'desktop') await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });

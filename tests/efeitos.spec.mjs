@@ -9,9 +9,9 @@ const half = (page, ms, fn, arg) => page.evaluate(([ms, src, arg]) => {
   return r;
 }, [ms, fn.toString(), arg]);
 const ACC = { id: 'f1', name: 'Conta de teste', user: 'ana', pw: 'Abc#12345xyz', cat: 'email', created: 1 };
-async function open(page, motion = 'suave') {
+async function open(page) {
   await openApp(page); await createVault(page);
-  await page.evaluate(([m, a]) => { setMotion(m); vault.push(a); renderAll(); }, [motion, ACC]);
+  await page.evaluate(a => { vault.push(a); renderAll(); }, ACC);
 }
 
 test.describe('Efeitos', () => {
@@ -47,12 +47,12 @@ test.describe('Efeitos', () => {
     }
   });
 
-  test('Aspeto: a marca do Movimento parte de onde estava, mesmo com o painel redesenhado', async ({ page }) => {
+  test('Aspeto: a marca do modo parte de onde estava, mesmo com o painel redesenhado', async ({ page }) => {
     await open(page);
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
-    const pos = () => { const s = [...document.querySelectorAll('.sk-seg')].pop(), c = getComputedStyle(s.querySelector('.fx-pill')), a = s.querySelector('.on'); return { w: s.clientWidth - parseFloat(c.getPropertyValue('--a')) - parseFloat(c.getPropertyValue('--b')), aw: a.offsetWidth, dx: Math.abs(parseFloat(c.getPropertyValue('--a')) - a.offsetLeft) }; };
+    const pos = () => { const s = document.querySelector('.sk-seg'), c = getComputedStyle(s.querySelector('.fx-pill')), a = s.querySelector('.on'); return { w: s.clientWidth - parseFloat(c.getPropertyValue('--a')) - parseFloat(c.getPropertyValue('--b')), aw: a.offsetWidth, dx: Math.abs(parseFloat(c.getPropertyValue('--a')) - a.offsetLeft) }; };
     await expect.poll(async () => (await page.evaluate(pos)).dx).toBeLessThan(1);
-    await page.locator('.sk-seg [data-arg="completo"]').click();
+    await page.locator('.sk-seg [data-arg="light"]').click();
     const m = await half(page, 120, pos); expect(m.w).toBeGreaterThan(m.aw * 1.2);
     expect((await page.evaluate(pos)).dx).toBeLessThan(1);
   });
@@ -144,8 +144,9 @@ test.describe('Efeitos', () => {
     await expect(page.locator('#search-input')).toBeHidden();
   });
 
-  test('movimento desligado: tudo funciona e nada se mexe', async ({ page }) => {
-    await open(page, 'desligado');
+  test('menos animações pedidas ao aparelho: tudo funciona e nada se mexe', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
     await page.evaluate(() => { openPwGen(); const s = document.getElementById('pwgen-len'); s.value = 40; s.dispatchEvent(new Event('input', { bubbles: true })); });
     const b = page.locator('#pwgen-overlay .btn-gold'), r = await b.boundingBox();
     await page.mouse.move(r.x + r.width - 6, r.y + r.height / 2);

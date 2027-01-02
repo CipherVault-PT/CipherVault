@@ -2,12 +2,11 @@
 /* ══ ESTILOS — Ónix & Ouro e Nórdico (v13.31: saíram a Safira & Platina, o Clássico e as outras entradas) ══
    O estilo e o movimento ficam neste browser (js/skin-boot.js aplica-os antes de a página se desenhar).
    Ecrã de entrada: a Joia, uma pedra lapidada só deste cofre, que apanha a luz. Tocar-lhe pede a impressão digital. */
-const SK_SKINS=['onix','nordico'],SK_MOTIONS=['completo','suave','desligado'];
+const SK_SKINS=['onix','nordico'];
 function skGet(k,d){try{return localStorage.getItem(k)||d;}catch(e){return d;}}
 function skSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function skEn(){return typeof currentLang!=='undefined'&&currentLang==='en';}
-function skMotion(){const m=document.documentElement.getAttribute('data-motion');return SK_MOTIONS.includes(m)?m:'suave';}
-function skStill(){return skMotion()==='desligado'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
+function skStill(){return document.documentElement.getAttribute('data-motion')==='desligado'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}   // o aparelho pede menos animações (skin-boot)
 function skDashLabel(){return skEn()?'Home':'Início';}
 // o que os estilos retirados tinham guardado neste browser já não serve para nada
 try{['av_entry','cv_theme_colors','cv_bg'].forEach(k=>localStorage.removeItem(k));}catch(e){}
@@ -24,32 +23,18 @@ function setSkinCore(s){
   const n={onix:'Ónix & Ouro',nordico:skEn()?'Nordic':'Nórdico'}[s];
   toast((skEn()?'Style: ':'Estilo: ')+n);
 }
-function setMotion(m){
-  if(!SK_MOTIONS.includes(m))return;
-  skSet('av_motion',m);
-  document.documentElement.setAttribute('data-motion',m);
-  skArtBuild();skRenderSettings();
-}
-// escolher à mão desliga o «Tema automático» (como no botão do tema)
 function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
-avAllow('setSkin','setMotion','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
+avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
 
 function skRenderSettings(){
   const box=document.getElementById('sk-settings');if(!box)return;
-  const en=skEn(),s=avSkin(),m=skMotion(),dark=currentTheme!=='light';
-  const opt=(act,arg,on,cls,name,sub)=>`<button type="button" class="sk-opt${on?' on':''}" data-act="${act}" data-arg="${arg}" aria-pressed="${on}"><span class="sk-thumb ${cls}" aria-hidden="true"></span><b>${name}</b><small>${sub}</small></button>`;
+  const en=skEn(),s=avSkin(),dark=currentTheme!=='light';
+  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="setSkin" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
   const seg=(act,items,cur)=>`<div class="sk-seg" role="group">${items.map(([v,l])=>`<button type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
-  box.innerHTML=`<div class="settings-title">✨ ${en?'Style':'Estilo'}</div>
-  <div class="sk-opts sk-4">
-    ${opt('setSkin','onix',s==='onix','sk-th-onix','Ónix &amp; Ouro',en?'Black and gold, elegant':'Preto e dourado, elegante')}
-    ${opt('setSkin','nordico',s==='nordico','sk-th-nordico',en?'Nordic':'Nórdico',en?'Pine green and amber, cosy':'Verde-pinho e âmbar, acolhedor')}
-  </div>
+  box.innerHTML=`<div class="sk-lbl">${en?'Style':'Estilo'}</div>
+  <div class="sk-opts">${opt('onix','Ónix &amp; Ouro')}${opt('nordico',en?'Nordic':'Nórdico')}</div>
   <div class="sk-lbl">${en?'Mode':'Modo'}</div>
-  ${seg('setSkinMode',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}
-  <div class="sk-lbl">${en?'Motion':'Movimento'}</div>
-  ${seg('setMotion',[['completo',en?'Full':'Completo'],['suave',en?'Gentle':'Suave'],['desligado',en?'Off':'Desligado']],m)}
-  <small class="sk-note">${m==='desligado'?(en?'No animations — the lightest on the battery.':'Sem animações — o mais leve para a bateria.')
-    :m==='completo'?(en?'Gentle ambient movement, even when you are not touching.':'Movimento ambiente suave, mesmo sem tocares.'):(en?'Discreet: it reacts when you touch or type.':'Discreto: reage quando tocas ou escreves.')}</small>`;
+  ${seg('setSkinMode',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}`;
   box.querySelectorAll('.sk-seg').forEach(b=>fxPillKeep(b,b.firstElementChild.dataset.act));
 }
 avHook('openSettings','after',()=>skRenderSettings());
@@ -123,7 +108,7 @@ function skGemPaint(){
   skGemLight(svg,SKG.lx,SKG.ly,SKG.open?n:Math.round(Math.min(1,skTyped/8)*n));
 }
 function skGemQueue(){if(!SKG.raf)SKG.raf=requestAnimationFrame(()=>{SKG.raf=0;skGemPaint();});}
-function skGemLive(){const art=document.getElementById('sk-art'),ls=document.getElementById('lock-screen');return !!art&&!SKG.open&&!!ls&&ls.style.display!=='none'&&skMotion()!=='desligado';}
+function skGemLive(){const art=document.getElementById('sk-art'),ls=document.getElementById('lock-screen');return !!art&&!SKG.open&&!!ls&&ls.style.display!=='none'&&!skStill();}
 // a luz segue o rato em todo o ecrã; o dedo só quando começa em cima da pedra (fora dela, arrastar é para deslizar o ecrã)
 function skGemTouch(e){
   if(e.type==='pointerdown'){
@@ -150,10 +135,10 @@ function skGemSensors(on){
   if(ok===SKG.tilt)return;SKG.tilt=ok;
   window[ok?'addEventListener':'removeEventListener']('deviceorientation',skGemTilt);
 }
-// «Completo»: a luz passeia devagar pela pedra quando ninguém lhe mexe (~24 fps, só com a joia à vista)
+// a luz passeia devagar pela pedra quando ninguém lhe mexe (~24 fps, só com a joia à vista)
 function skGemAmbient(){
   cancelAnimationFrame(SKG.amb);SKG.amb=0;
-  if(skMotion()!=='completo'||skStill())return;
+  if(skStill())return;
   let last=0;
   const tick=ts=>{
     SKG.amb=0;if(!skGemLive()&&!SKG.open)return;
@@ -184,9 +169,11 @@ function skArtBuild(){
 }
 function skHint(bio){
   const en=skEn(),touch=(typeof avIsApp==='function'&&avIsApp())||!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return bio?(en?'This is your vault’s jewel.<br>Tap it to unlock.':'Esta é a joia do teu cofre.<br>Toca-lhe para entrar.'):(en?'This is your vault’s jewel.<br>If you don’t recognise it, don’t type anything.':'Esta é a joia do teu cofre.<br>Se não a reconheceres, não escrevas nada.');
-  return bio?(en?'Tap the jewel to unlock.':'Toca na joia para entrar.'):touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')
-    :touch||skMotion()==='desligado'?(en?'The jewel lights up as you type.':'A joia ganha luz enquanto escreves.'):(en?'Move the mouse: the jewel catches the light.':'Mexe o rato: a joia apanha a luz.');
+  if(bio)return'';   // o círculo da impressão digital fala por si
+  // onde se escreve um segredo fica o aviso contra páginas falsas: a joia só existe neste aparelho
+  if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return en?'If you don’t recognise the jewel, don’t type anything.':'Se não reconheceres a joia, não escrevas nada.';
+  return touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')
+    :touch||skStill()?(en?'The jewel lights up as you type.':'A joia ganha luz enquanto escreves.'):(en?'Move the mouse: the jewel catches the light.':'Mexe o rato: a joia apanha a luz.');
 }
 // O selo: com impressão digital disponível pede-a já (é o toque que o browser exige); senão leva ao campo certo
 function skSealState(){

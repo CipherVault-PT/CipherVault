@@ -56,6 +56,8 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Arquivar é dar por tratado:** o que está arquivado não conta nem avisa em lado nenhum; só volta se for restaurado.
 - **Não andar a instalar versões.** As mudanças juntam-se numa só; o APK sai quando ele disser.
 - **Opções só quando fazem falta.** Escolhas que nenhuma app dá (efeito das transições, tema automático) não entram: escolhe-se bem uma vez.
+- **Bonito, simples e minimalista:** nada de imagens grandes a ilustrar uma opção, nem frases a explicar o que já se percebe. Uma cor e um nome chegam.
+- **Um sinal de estado diz a verdade toda:** verde é mesmo tudo feito, incluindo o envio; enquanto falta alguma coisa, amarelo.
 - **Discreto.** Ações de vez em quando são linhas de menu, não botões grandes a brilhar.
 - **A lista primeiro.** Filtros, estatísticas e botões não empurram o conteúdo para fora do ecrã: uma linha curta, e o resto numa folha que sobe de baixo.
 - **Informação verdadeira, mas curta.** Um número e uma linha; o pormenor fica a um toque. Nada se diz duas vezes no mesmo ecrã.

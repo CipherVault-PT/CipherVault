@@ -139,6 +139,7 @@ html.sk-new .sk-art{display:flex;flex-direction:column;align-items:center;gap:18
 .sk-brand i:last-child{background:linear-gradient(90deg,var(--accent),transparent)}
 .sk-brand span{font-family:var(--f-display);font-weight:500;font-size:1.45rem;letter-spacing:8px;background:var(--sk-foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 
+.sk-hint:empty{display:none}
 .sk-hint{margin:0;font-family:var(--f-display);font-style:italic;font-size:1.02rem;line-height:1.5;color:var(--text-muted)}
 html[data-skin="nordico"] .sk-hint{font-style:normal;font-family:var(--f-body);font-size:.92rem}
 html[data-skin="nordico"] .sk-brand span{letter-spacing:3px;font-weight:600}
@@ -301,17 +302,10 @@ html.sk-new .aur-ring::before{inset:-2px 22px;filter:blur(16px)}
 html.sk-new .aur-launch-txt b{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:1.05rem;letter-spacing:0}
 html[data-skin="nordico"] .aur-launch-txt b{font-style:normal;font-family:var(--f-body);font-weight:700}
 
-/* «Suave»: a Aurora mantém o anel RGB, parado; a fluir, com brilho e reflexos, só no «Completo» (poupa bateria) */
 html.sk-new .topbar-logo{animation:none!important}
-html.sk-new[data-motion="suave"] .aur-ring::before,html.sk-new[data-motion="suave"] .aur-launch-in::before,html.sk-new[data-motion="suave"] .aur-launch-ico svg,html.sk-new[data-motion="suave"] #aurora-fab svg,html.sk-new[data-motion="suave"] .aur-caret{animation:none!important}
-html.sk-new[data-motion="suave"] .aur-ring,html.sk-new[data-motion="suave"] #aurora-fab{animation:none!important;background-size:100% 100%}
-html.sk-new[data-motion="suave"] .aur-caret{opacity:0}
 
 /* troca de aba imediata, como numa app nativa */
 html.sk-new #app>[id^="tab-"].active{animation:none!important}
-html.sk-new[data-motion="suave"] #aurora-panel::before,html.sk-new[data-motion="suave"] .a-logo svg{animation:none!important}
-html.sk-new[data-motion="suave"] #aurora-panel::before{background-size:100% 100%}
-html.sk-new[data-motion="suave"] .empty-state svg{animation:none!important} /* a ilustração dos ecrãs vazios não fica a flutuar sem parar */
 
 /* avisos curtos: não tapam toques */
 html.sk-new .toast{pointer-events:none;font-size:0.74rem;letter-spacing:.3px;line-height:1.5;border-radius:var(--sk-r);max-width:min(520px,calc(100vw - 20px))}
@@ -361,27 +355,18 @@ html[data-skin="nordico"] #t2-links .unlock-link{font-style:normal;font-family:v
 
 
 /* Definições → Aspeto */
-.sk-opts{display:grid;gap:8px;margin-bottom:12px}
-.sk-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.sk-4{grid-template-columns:repeat(2,minmax(0,1fr))}
-
-.sk-opt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 8px 10px;border-radius:var(--sk-r,6px);border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;min-width:0;transition:border-color .2s}
+.sk-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:420px}
+.sk-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:var(--sk-pill,10px);border:1px solid var(--border);background:transparent;color:var(--text-muted);font:500 .8rem var(--f-body);text-align:left;cursor:pointer;transition:border-color .2s ease,color .2s ease}
 .sk-opt:hover{border-color:var(--accent-dim)}
-.sk-opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.sk-opt b{font-size:.78rem;font-weight:600;letter-spacing:.3px}
-.sk-opt small{font-size:0.728rem;line-height:1.35;color:var(--text-muted)}
-.sk-thumb{display:block;width:100%;height:58px;border-radius:calc(var(--sk-r,6px) - 2px);position:relative;overflow:hidden}
-
-.sk-th-onix{background:radial-gradient(circle at 50% 50%,transparent 15px,rgba(var(--gold-500-rgb),.5) 16px,transparent 17px),repeating-radial-gradient(ellipse at 50% 50%,rgba(var(--gold-500-rgb),.28) 0 1px,transparent 1px 6px),var(--gray-05)}
-.sk-th-nordico{background:radial-gradient(ellipse 60% 70% at 30% 0%,rgba(var(--teal-64-rgb),.5),transparent 70%),radial-gradient(ellipse 50% 60% at 80% 0%,rgba(var(--indigo-74-2-rgb),.4),transparent 70%),var(--slate-08-2)}
-
+.sk-opt.on{border-color:var(--accent);color:var(--text)}
+.sk-dot{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px var(--border)}
+.sk-dot-onix{background:linear-gradient(135deg,var(--gray-05) 50%,rgb(var(--gold-500-rgb)) 50%)}
+.sk-dot-nordico{background:linear-gradient(135deg,rgb(var(--teal-64-rgb)) 50%,rgb(var(--orange-76-rgb,var(--gold-500-rgb))) 50%)}
 .sk-lbl{font-size:0.724rem;letter-spacing:0.84px;text-transform:uppercase;color:var(--text-muted);margin:14px 0 8px;font-weight:600}
 .sk-seg{display:flex;border:1px solid var(--border);border-radius:var(--sk-pill,4px);overflow:hidden;max-width:420px}
 .sk-seg button{flex:1;min-height:42px;border:0;background:transparent;color:var(--text-muted);font:500 0.748rem var(--f-body);letter-spacing:.5px;cursor:pointer}
 .sk-seg button+button{border-left:1px solid var(--border)}
 .sk-seg button.on{background:var(--sk-gold,var(--accent-solid,var(--accent)));color:var(--sk-on-gold,var(--on-accent,var(--on-accent)));font-weight:600}
-.sk-note{display:block;font-size:0.732rem;color:var(--text-muted);margin-top:8px;line-height:1.5}
-@media(max-width:560px){.sk-3{grid-template-columns:1fr}.sk-3 .sk-opt{flex-direction:row;align-items:center;flex-wrap:wrap}.sk-3 .sk-thumb{width:64px;height:44px;flex:none}.sk-3 .sk-opt small{flex-basis:100%}}
 
 /* ══ MOVIMENTO ══ */
 html[data-motion="desligado"] *,html[data-motion="desligado"] *::before,html[data-motion="desligado"] *::after{animation:none!important;transition:none!important}
@@ -612,3 +597,24 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
 .hm-fav>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-e{margin:22px 2px 0;color:var(--text-muted);font-size:.84rem;line-height:1.5}
 .cal-up-item[data-act]{cursor:pointer}
+/* ── Entrada com impressão digital no telemóvel: um círculo em baixo, ao centro, como no ecrã de bloqueio; as outras formas ficam por cima ── */
+@media(max-width:768px){
+  /* a joia fica ao centro do espaço livre; as outras formas, o círculo e o rodapé assentam em baixo */
+  html.sk-new #lock-screen.sk-bio .login-stage{flex:1 0 auto;align-items:stretch;padding-top:14px;padding-bottom:0}
+  html.sk-new #lock-screen.sk-bio .login-card{grid-template-rows:1fr auto}
+  html.sk-new #lock-screen.sk-bio .lc-left{padding:0 8px;justify-content:center}
+  html.sk-new #lock-screen.sk-bio .sk-art{gap:clamp(14px,3.4vh,30px)}
+  html.sk-new #lock-screen.sk-bio .lc-right{justify-content:flex-end;padding:0 6px 8px}
+  html.sk-new #lock-screen.sk-bio .lc-right:not(:has(.lk-opts:not([hidden]))){padding-bottom:clamp(112px,17vh,150px)}
+  html.sk-new #lock-screen.sk-bio .lc-right::before,#lock-screen.sk-bio #l-file-name{display:none}   /* «só neste dispositivo» já está em cima */
+  #lock-screen.sk-bio .lc-right:has(.lk-opts:not([hidden])) .lk-swipe{opacity:0;visibility:hidden}   /* a escolher outra forma: o círculo dá lugar à lista */
+  html.sk-new #lock-screen.sk-bio .lock-footer{margin-top:0}
+  html.sk-new #lock-screen.sk-bio .lock-footer>div:first-child{display:none!important}
+  html.sk-new #lock-screen.sk-bio .lock-footer>div{font-size:.7rem;letter-spacing:0;white-space:nowrap;gap:7px!important}
+  html.sk-new #lock-screen.sk-bio .lk-swipe{position:absolute;left:50%;bottom:clamp(30px,4.6vh,44px);width:76px;height:76px;margin:0 0 0 -38px;padding:0;gap:0;border-radius:50%;overflow:visible;transition:scale .18s ease,background-color .18s ease,opacity .18s ease}
+  html.sk-new #lock-screen.sk-bio .lk-swipe:active{scale:.92;background:rgba(var(--accent-rgb),.16)}
+  html.sk-new #lock-screen.sk-bio .lk-swipe::before{width:38px;height:38px}
+  #lock-screen.sk-bio .lk-swipe-txt{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;white-space:nowrap;opacity:0}   /* o nome fica para os leitores de ecrã; só se lê «Tentar outra vez» */
+  #lock-screen.sk-bio .lk-swipe.again .lk-swipe-txt{opacity:1}
+  html.sk-new #lock-screen.sk-bio #unlock-links{margin-top:0}
+}

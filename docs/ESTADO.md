@@ -20,6 +20,11 @@ Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
 - «Disposição» saiu (fica a lista); os cartões antigos e os botões escondidos deles também. O «Ver» passou a ter anexos, palavras-passe anteriores, copiar campos e «Marcar como revista».
 - «Apagar» na folha da conta: manter premido até a barra encher (`37-manter-premido`, atributo `data-hold`).
 - Dez efeitos de um vídeo que o dono mandou (`38-efeitos`): interruptores elásticos, marca que desliza, botão magnético, botão que vira barra, menu e pesquisa que nascem do botão, número que balança, estrela que enche. Um par novo Ligado/Desligado leva a classe `sw`.
+- Entrada com impressão digital no telemóvel: círculo em baixo, ao centro; «Outras formas de entrar» por cima; sem a frase da joia (fica só o aviso contra páginas falsas onde se escreve PIN ou palavra-passe). No PC ficou igual.
+- «Movimento» deixou de ser opção: sempre completo (`data-motion`, posto pelo `skin-boot`); só para se o aparelho pedir menos animações.
+- Aspeto: dois botões baixos com uma bolinha de cor, e Escuro/Claro. Sem imagens.
+- Ponto do topo: amarelo enquanto grava, espera ou envia, e enquanto o Drive não confirmar (`DRV.wait`); verde só com tudo feito.
+- A luz da joia só segue o dedo que começa em cima dela.
 - Menu «⋯» dos documentos: fechava-se só ao tocar fora; agora fecha ao escolher.
 - Início novo (`33-inicio`): quatro quadrados (segurança, a seguir, subscrições, cópia) e as favoritas, que copiam num toque. Avisos só para o que já
   expirou, cópias e fugas. Subscrições em «Mais», datas no calendário (tocar num evento abre-o), atividade em Definições → Dados.

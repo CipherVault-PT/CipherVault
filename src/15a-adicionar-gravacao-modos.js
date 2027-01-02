@@ -90,6 +90,9 @@ function avRenderSaveState(){
   const en=avEn();let cls='',txt,tip;
   if(avSaving){cls='saving';txt=en?'Saving…':'A gravar…';tip=txt;}
   else if(hasUnsaved){cls='dirty';txt=autoSaveOn()?(en?'Saving soon':'Por gravar'):(en?'Not saved':'Por gravar');tip=en?'Unsaved changes — tap to save now':'Alterações por gravar — toca para gravar já';}
+  else if(driveBusy&&DRV.wait){cls='saving';txt=en?'Sending…':'A enviar…';tip=en?'Sending to Google Drive — do not close the app yet':'A enviar para o Google Drive — não feches já a app';}
+  else if(driveBusy){cls='saving';txt=en?'Syncing…':'A sincronizar…';tip=txt;}
+  else if(DRV.wait&&driveOn()&&!(driveVaultSalt()&&curVaultSalt()&&driveVaultSalt()!==curVaultSalt())){cls='wait';txt=en?'Not on Drive yet':'Falta o Drive';tip=en?'Saved on this device, not on Google Drive yet — tap to send now':'Guardado neste dispositivo, falta enviar para o Google Drive — toca para enviar já';}
   else{txt=en?'Saved':'Guardado';tip=autoSaveOn()?(en?'Saved automatically — tap to save the file now':'Gravado automaticamente — toca para gravar o ficheiro já'):(en?'Saved':'Gravado');}
   b.className='tb-saved'+(cls?' '+cls:'');tx.textContent=txt;b.title=tip;b.setAttribute('aria-label',tip);
 }

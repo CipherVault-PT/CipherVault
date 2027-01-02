@@ -126,7 +126,7 @@ test.describe('v13.15 — estrutura interna', () => {
 
   test('menos !important: só ficam os que fazem diferença ou protegem estados que o JavaScript controla', () => {
     const n = SHEETS.reduce((s, f) => s + (noComments(read(f)).match(/!\s*important/g) || []).length, 0);
-    expect(n).toBeLessThanOrEqual(221);
+    expect(n).toBeLessThanOrEqual(209);
   });
 
   test('envios para o Drive fazem fila: um de cada vez, pela ordem', async ({ page }) => {

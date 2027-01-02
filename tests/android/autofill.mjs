@@ -64,7 +64,7 @@ await page.waitForFunction(() => typeof submitOpenVault === 'function', null, { 
 console.log('página pronta, a criar o cofre');
 await page.evaluate(async () => {
   try { localStorage.setItem('av_tour_offered', '1'); localStorage.setItem('av_onb_hide', '1'); localStorage.setItem('av_notif_ask', JSON.stringify({ n: 3, at: Date.now() })); } catch (e) {}
-  try { skipWelcome(); } catch (e) {} try { setMotion('desligado'); } catch (e) {}
+  try { skipWelcome(); } catch (e) {} try { document.documentElement.dataset.motion = 'desligado'; } catch (e) {}
   window.avConfirm = async () => true;
   startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'emulador-pass-1'; await submitNewVault();
   await avSetBgLock(-1);   // o cofre fica aberto enquanto o teste anda pelas outras apps

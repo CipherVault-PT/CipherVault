@@ -307,6 +307,7 @@ let _avLocalJson='',_avLocalCnt=-1;   // última versão gravada nesta sessão e
 async function localVaultSave(json,pending){
   if(json!==_avLocalJson){_avLocalJson=json;_avLocalCnt=masterKey?syncCount(vaultPayload()):-1;}
   try{await idbSet('av_local',{json,at:Date.now(),pending:!!pending});}catch(e){}
+  DRV.wait=!!pending;try{avRenderSaveState();}catch(e){}   // o ponto só fica verde quando o Drive confirmar
   try{avBkPend(driveOn()&&!!pending);}catch(e){}   // v13.17: desde quando há alterações por enviar ao Drive
   try{await localVaultLink(json);}catch(e){}
 }
@@ -397,7 +398,7 @@ function driveAuth(interactive,stale){
 /* Todos os pedidos têm limite de tempo: sem ele, um Drive calado deixava a app «A carregar…» para sempre e prendia a fila
    dos envios. Pedidos pequenos: um prazo para a resposta inteira. Ficheiros: só desiste se deixarem de chegar (ou sair)
    dados, para uma ligação lenta poder acabar. */
-const DRV={ms:25000,stall:45000,auth:60000,hist:null,state:'',seen:0};
+const DRV={ms:25000,stall:45000,auth:60000,hist:null,state:'',seen:0,wait:false};
 async function dFetch(url,opts){
   const c=new AbortController();let late=false;const t=setTimeout(()=>{late=true;c.abort();},DRV.ms);
   try{
@@ -676,7 +677,7 @@ async function driveCheckOnOpen(){
   if(driveOtherVault())return false;
   const en=currentLang==='en';
   try{
-    const loc=await localVaultGet();
+    const loc=await localVaultGet();DRV.wait=!!(loc&&loc.pending);
     if(loc&&loc.pending){ // alterações locais por enviar → enviar em segurança (junta se o Drive mudou)
       try{
         driveBusy=true;renderDriveChip();
@@ -977,6 +978,7 @@ async function driveSyncNow(){
 // ── indicador na barra de topo ──
 function renderDriveChip(state){
   if(state)DRV.state=state;
+  avRenderSaveState();
   const el=document.getElementById('drive-chip');if(!el)return;
   const sb=document.getElementById('drive-sync-btn');if(sb)sb.style.display=driveOn()?'inline-flex':'none';
   if(!driveOn()){el.style.display='none';return;}

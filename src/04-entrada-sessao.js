@@ -300,7 +300,7 @@ function doUnlock(){return avHooked('unlock',doUnlockCore,this,arguments);}
 function doUnlockCore(){
   const lockScreen=document.getElementById('lock-screen');
   const app=document.getElementById('app');
-  const reduce=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.getAttribute('data-motion')==='desligado';
+  const reduce=skStill();
   // abertura curta: a joia abre-se (~0,5 s; nada com «Movimento: desligado»)
   lockScreen.classList.remove('sk-opening');if(!reduce){void lockScreen.offsetWidth;lockScreen.classList.add('sk-opening');}
   const unlockDelay=reduce?60:470;
