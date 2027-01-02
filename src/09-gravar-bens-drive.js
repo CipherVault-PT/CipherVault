@@ -983,7 +983,7 @@ async function driveSyncNow(){
 
 // ── indicador na barra de topo ──
 function renderDriveChip(state){
-  if(state){DRV.state=state;if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
+  if(state){DRV.state=state;if(state==='ok')DRV.okAt=Date.now();if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
   avRenderSaveState();
   const el=document.getElementById('drive-chip');if(!el)return;
   const sb=document.getElementById('drive-sync-btn');if(sb)sb.style.display=driveOn()?'inline-flex':'none';
@@ -1012,7 +1012,8 @@ function renderDriveSettingsCore(){
   if(!cid)s=en?'Not connected yet':'Ainda por ligar';
   else if(!fid)s=en?'Almost: send the vault to Drive':'Falta enviar o cofre para o Drive';
   else if(driveOn()&&DRV.wait&&!driveBusy&&DRV.err)s=DRV.err.message==='sem-token'?(en?'Google needs you to sign in again. Tap “Sync now”.':'A Google precisa que entres outra vez. Toca em «Sincronizar agora».'):(en?'The last send didn’t get there. Tap “Sync now”.':'O último envio não chegou ao Drive. Toca em «Sincronizar agora».');
-  else if(driveOn())s=dCfg('mtime')?(en?'Last sync: ':'Última sincronização: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
+  else if(driveOn()&&!DRV.wait&&DRV.okAt)s=(en?'Up to date · checked at ':'Em dia · confirmado às ')+new Date(DRV.okAt).toLocaleTimeString(en?'en-GB':'pt-PT',{hour:'2-digit',minute:'2-digit'});
+  else if(driveOn())s=dCfg('mtime')?(en?'Last change sent: ':'Última alteração enviada: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
   else s=en?'Paused. Changes stay on this device.':'Em pausa. As alterações ficam neste dispositivo.';
   box.textContent=s;
   const b=document.getElementById('drive-toggle-btn');

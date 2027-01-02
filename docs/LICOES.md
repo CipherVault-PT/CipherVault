@@ -24,6 +24,8 @@
 - **ML Kit** traz envio de estatísticas para a Google. Está cortado no manifesto e o CI falha se voltar.
 
 ## Ecrã e toque
+- **A app deixou de responder depois de mudar de tema** (13.37): a tinta ficava presa à página (`fill:'both'`), o deslizar entre separadores punha-a em pausa (`getAnimations` apanha tudo) e a transição seguinte nunca acabava, com a fotografia do ecrã por cima dos botões.
+  → Uma animação feita em JS num `::view-transition-*` cancela-se no fim, e toda a transição leva `avVTGuard` (prazo). Testar efeitos **uns a seguir aos outros**, com o dedo, não só um de cada vez.
 - **Uma animação fotografa-se a meio, não só no princípio e no fim** (13.37): a marca das escolhas era redonda parada e quadrada a deslizar; as fotografias e o teste só viam as pontas.
 - **Ao tirar um menu, procurar as mensagens que mandam lá** (13.37): «usa … no menu ⋯» ficou na gravação automática depois de o menu sair.
 - **Anexo perdido:** a leitura do ficheiro acaba depois de se tocar em «Guardar», ou já com outra conta aberta. → `ATT`: guardar espera, e cada

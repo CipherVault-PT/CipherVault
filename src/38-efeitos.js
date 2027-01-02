@@ -182,13 +182,15 @@ function fxTheme(run){
   const b=AVM.tap;
   if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
   const r=b.getBoundingClientRect(),h=document.documentElement;
-  h.classList.add('fx-wipe');
+  let ink=null;h.classList.add('fx-wipe');
   const t=FX.vt=document.startViewTransition(async()=>{
     run();void document.body.offsetWidth;   // cada estilo tem as suas letras: espera por elas, senão a tinta mostrava umas e trocava a seguir
     if(document.fonts&&document.fonts.status==='loading')await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,300))]);
   });
-  t.ready.then(()=>h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
+  avVTGuard(t,2600);
+  t.ready.then(()=>{ink=h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'});}).catch(()=>{});
+  // a tinta apaga-se no fim: com «fill» ficava presa à página e voltava a aparecer na transição seguinte
+  t.finished.catch(()=>{}).then(()=>{if(ink)ink.cancel();if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
 }
 // mancha de tinta: uma nódoa de bordo irregular que cresce, com salpicos que saem à frente e são engolidos por ela.
 // Todas as imagens têm os mesmos pontos pela mesma ordem, para o browser poder ligar umas às outras

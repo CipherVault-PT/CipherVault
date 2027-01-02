@@ -94,7 +94,7 @@ avIcoFill();
     }
   }catch(e){}
 })();
-const APP_VERSION='13.37';
+const APP_VERSION='13.38';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -5326,7 +5326,7 @@ async function driveSyncNow(){
 
 // ── indicador na barra de topo ──
 function renderDriveChip(state){
-  if(state){DRV.state=state;if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
+  if(state){DRV.state=state;if(state==='ok')DRV.okAt=Date.now();if(document.querySelector('#settings-overlay.open [data-sec="drive"].on'))renderDriveSettings();}
   avRenderSaveState();
   const el=document.getElementById('drive-chip');if(!el)return;
   const sb=document.getElementById('drive-sync-btn');if(sb)sb.style.display=driveOn()?'inline-flex':'none';
@@ -5355,7 +5355,8 @@ function renderDriveSettingsCore(){
   if(!cid)s=en?'Not connected yet':'Ainda por ligar';
   else if(!fid)s=en?'Almost: send the vault to Drive':'Falta enviar o cofre para o Drive';
   else if(driveOn()&&DRV.wait&&!driveBusy&&DRV.err)s=DRV.err.message==='sem-token'?(en?'Google needs you to sign in again. Tap “Sync now”.':'A Google precisa que entres outra vez. Toca em «Sincronizar agora».'):(en?'The last send didn’t get there. Tap “Sync now”.':'O último envio não chegou ao Drive. Toca em «Sincronizar agora».');
-  else if(driveOn())s=dCfg('mtime')?(en?'Last sync: ':'Última sincronização: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
+  else if(driveOn()&&!DRV.wait&&DRV.okAt)s=(en?'Up to date · checked at ':'Em dia · confirmado às ')+new Date(DRV.okAt).toLocaleTimeString(en?'en-GB':'pt-PT',{hour:'2-digit',minute:'2-digit'});
+  else if(driveOn())s=dCfg('mtime')?(en?'Last change sent: ':'Última alteração enviada: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
   else s=en?'Paused. Changes stay on this device.':'Em pausa. As alterações ficam neste dispositivo.';
   box.textContent=s;
   const b=document.getElementById('drive-toggle-btn');
@@ -12849,6 +12850,9 @@ function avGestPeek(){AV_G.raf=0;if(!AV_G.els||!AV_G.els.length)return;const W=i
   AV_G.els.forEach(el=>el.style.transform='translateX('+x.toFixed(1)+'px)');}
 function avGestReset(anim){const els=AV_G.els||[];els.forEach(el=>{if(anim){el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.style.transition='';el.style.willChange='';},220);}else{el.style.transition='';el.style.transform='';el.style.willChange='';}});AV_G.els=[];AV_G.el=null;}
 function avVTok(){return !!document.startViewTransition&&!skStill();}
+/* Enquanto dura uma transição, há uma fotografia do ecrã por cima de tudo e os toques não passam. Ela só sai quando todas as
+   animações acabam: uma que fique para trás em pausa prendia a app para sempre (13.37). Passado o prazo, sai à força. */
+function avVTGuard(vt,ms){const t=setTimeout(()=>{try{vt.skipTransition();}catch(e){}},ms);vt.finished.catch(()=>{}).then(()=>clearTimeout(t));return vt;}
 function avVTRun(run,dir,tap){
   const root=document.documentElement;
   if(!avVTok()){run();return;}
@@ -12858,7 +12862,7 @@ function avVTRun(run,dir,tap){
   const vt=document.startViewTransition(()=>{run();
     try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}
     {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */});
-  AV_G.vt=vt;
+  AV_G.vt=avVTGuard(vt,1500);
   const done=()=>{if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
 }
@@ -12903,7 +12907,7 @@ function avScrubStart(dir){
 function avScrubRelease(commit){
   if(!AV_S.on)return;AV_S.intent=commit;
   if(!AV_S.anims){AV_S.want=commit;return;}          // ainda a preparar as fotografias: decide assim que estiverem prontas
-  AV_S.want=null;cancelAnimationFrame(AV_S.tw);
+  AV_S.want=null;cancelAnimationFrame(AV_S.tw);avVTGuard(AV_S.vt,1500);
   const from=AV_S.p,to=commit?1:0,t0=performance.now(),dur=Math.max(110,300*Math.abs(to-from)),tok=AV_S.tok;
   const step=t=>{if(AV_S.tok!==tok)return;let k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,3);avScrubSet(from+(to-from)*k);if(k<1)AV_S.tw=requestAnimationFrame(step);else avScrubFinish(commit);};
   AV_S.tw=requestAnimationFrame(step);
@@ -12920,7 +12924,7 @@ function avScrubFinish(commit){
   }
   try{AV_S.vt.skipTransition();}catch(e){}
 }
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1){AV_G.cand=false;return;}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(AV_G.cand&&AV_G.mode==='scrub'&&AV_S.on)avScrubRelease(false);AV_G.cand=false;return;}   // segundo dedo a meio: a página volta ao sítio
   if(AV_S.on){const c=AV_S.intent!=null?AV_S.intent:AV_S.p>=0.5;avScrubSet(c?1:0);avScrubFinish(c);}      // gesto novo a meio: termina o anterior já
   else if(AV_G.busy&&AV_G.vt){try{AV_G.vt.skipTransition();}catch(err){}AV_G.busy=false;}
   const t=e.touches[0];AV_G.cand=!avSwBlocked(e.target);AV_G.lock=null;AV_G.mode=null;AV_G.sx=t.clientX;AV_G.sy=t.clientY;AV_G.t0=performance.now();AV_G.dx=0;AV_G.p=0;AV_G.fx=t.clientX;AV_G.fy=t.clientY;
@@ -17220,13 +17224,15 @@ function fxTheme(run){
   const b=AVM.tap;
   if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
   const r=b.getBoundingClientRect(),h=document.documentElement;
-  h.classList.add('fx-wipe');
+  let ink=null;h.classList.add('fx-wipe');
   const t=FX.vt=document.startViewTransition(async()=>{
     run();void document.body.offsetWidth;   // cada estilo tem as suas letras: espera por elas, senão a tinta mostrava umas e trocava a seguir
     if(document.fonts&&document.fonts.status==='loading')await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,300))]);
   });
-  t.ready.then(()=>h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
+  avVTGuard(t,2600);
+  t.ready.then(()=>{ink=h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'});}).catch(()=>{});
+  // a tinta apaga-se no fim: com «fill» ficava presa à página e voltava a aparecer na transição seguinte
+  t.finished.catch(()=>{}).then(()=>{if(ink)ink.cancel();if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
 }
 // mancha de tinta: uma nódoa de bordo irregular que cresce, com salpicos que saem à frente e são engolidos por ela.
 // Todas as imagens têm os mesmos pontos pela mesma ordem, para o browser poder ligar umas às outras

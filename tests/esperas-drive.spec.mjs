@@ -174,7 +174,7 @@ test('um envio que falhou volta a tentar sozinho, sem janelas; e as Definições
   const D = await ligado(page); D.modo = 'sem-rede';
   await page.evaluate(async () => { DRV_RT.ms = [900, 900, 900]; vault.push({ id: 'n', name: 'Nova', pw: 'x', cat: 'outro', tags: [] }); await saveFile({ auto: true }); openSettings(); switchSettingsTab('copias'); });
   await expect(page.locator('#drive-state')).toContainText('não chegou ao Drive'); D.modo = 'bom';
-  await expect.poll(() => page.evaluate(() => DRV.wait)).toBe(false); await expect(page.locator('#drive-state')).not.toContainText('não chegou');
+  await expect.poll(() => page.evaluate(() => DRV.wait)).toBe(false); await expect(page.locator('#drive-state')).toContainText(/Em dia · confirmado às \d\d:\d\d/);
   // sem sessão na Google não insiste: só a pessoa pode entrar
   const n = await page.evaluate(async () => { const o = driveFlushPending; let n = 0; driveFlushPending = () => { n++; }; DRV.wait = true; driveRetry(new Error('sem-token')); await new Promise(r => setTimeout(r, 1300)); driveFlushPending = o; return n; });
   expect(n).toBe(0);

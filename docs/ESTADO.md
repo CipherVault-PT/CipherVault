@@ -1,10 +1,14 @@
 # Ponto de situação
 
-**Última versão publicada: 13.37** (2 de janeiro de 2027).
+**Última versão publicada: 13.38** (2 de janeiro de 2027).
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.38 (falta o dono confirmar no telemóvel)
+- Corrigido: a app podia deixar de responder aos toques (mudar de tema, deslizar entre separadores, voltar a mudar de tema). Nenhuma transição de ecrã dura mais do que o prazo (`avVTGuard`).
+- Drive: «Em dia · confirmado às …», em vez da hora da última alteração.
 
 ## Novo na 13.37 (falta o dono confirmar no telemóvel)
 - A marca que desliza nas escolhas (tempos, modo, idioma) fica redonda do princípio ao fim. A validade do PIN escolhe-se na mesma barra, sem a lista cinzenta do Android.
