@@ -41,16 +41,14 @@ test.describe('Janelas, definições e menus', () => {
     expect(found).toEqual([]);
   });
 
-  test('definições: separadores, tema, fundo e cor com cliques; fundo escuro fecha', async ({ page }) => {
-    await page.evaluate(() => { setSkin('classico'); openSettings(); }); // temas de cores e fundos animados são do estilo Clássico
+  test('definições: separadores, estilo e modo com cliques; fundo escuro fecha', async ({ page }) => {
+    await page.evaluate(() => { openSettings(); });
     await page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="seguranca"]').click();
     await expect(page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="seguranca"]')).toHaveClass(/active/);
     await page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="aspeto"]').click();
-    await page.locator('#settings-overlay [data-act="applyThemePreset"]').nth(1).click();
-    await page.locator('#settings-overlay [data-act="setBackground"][data-arg="stars"]').click();
-    expect(await page.evaluate(() => currentBg)).toBe('stars');
-    await page.locator('#s-colors-title').click();   // cores personalizadas estão recolhidas
-    await page.locator('#settings-overlay [data-act="pickPresetColor"]').first().click();
+    await page.locator('#settings-overlay [data-act="setSkin"][data-arg="nordico"]').click();
+    await page.locator('#settings-overlay [data-act="setSkinMode"][data-arg="light"]').click();
+    expect(await page.evaluate(() => [avSkin(), currentTheme])).toEqual(['nordico', 'light']);
     await page.locator('#settings-overlay').click({ position: { x: 5, y: 5 } });
     await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
   });

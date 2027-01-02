@@ -2,7 +2,7 @@
 //   npm run capturas -- inicio cofre entrada          telemóvel (384 px), escuro
 //   npm run capturas -- cofre --claro --pc            tema claro, no PC
 // Ecrãs: ver SEPARADORES e JANELAS, mais «entrada».
-// Opções: --claro  --pc  --en  --apk (como na app Android)  --estilo=safira|onix|nordico|classico
+// Opções: --claro  --pc  --en  --apk (como na app Android)  --estilo=onix|nordico
 // Ficam em test-results/capturas/ (uma imagem por ecrã e todas.png com tudo lado a lado).
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
@@ -39,7 +39,7 @@ try {
     if (estilo) localStorage.setItem('av_skin', estilo);
   }, estilo);
   await page.goto(`http://localhost:${porta}/index.html`);
-  await page.waitForFunction(() => typeof submitOpenVault === 'function' && typeof AuroraBG !== 'undefined');
+  await page.waitForFunction(() => typeof submitOpenVault === 'function' && typeof skArtBuild === 'function');
   await page.evaluate(async ({ claro, en }) => {
     startNewVault();
     document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'exemplo-de-cofre-1234';

@@ -1,10 +1,14 @@
 # Ponto de situação
 
-**Última versão publicada: 13.30** (2 de janeiro de 2027). 518 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.31** (2 de janeiro de 2027). 518 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.31 (falta o dono confirmar no telemóvel)
+- Saíram a Safira & Platina, o Clássico, as entradas Lanterna, Constelação, Voz da Aurora e Surpreende-me, os fundos animados, os temas de cores e as cores
+  personalizadas. Quem tinha um deles passa para o Ónix & Ouro com um aviso. Menos ~375 KB de fotografias e fontes.
 
 ## Novo na 13.30 (falta o dono confirmar no telemóvel)
 - Ecrã de entrada: «Como usar», «Segurança» e «Sobre» saem como entraram; «Outras formas de entrar» abre e fecha suavemente.
@@ -55,7 +59,7 @@ Nada em aberto.
 | Guardar | dentro da app (IndexedDB) e no Google Drive, com junção das alterações de dois aparelhos; no Edge/Chrome do PC, também num ficheiro `.vault` |
 | Android | preenchimento automático com nomes das contas, palavra-passe forte, guardar contas novas, avisos com a app fechada, atalhos, partilhar para a app, botão «Bloquear», atualizar com um toque |
 | Aurora | assistente local por regras; IA do telemóvel (Gemini Nano) opcional e desligada de início |
-| Aspeto | quatro estilos (Safira & Platina, Ónix & Ouro, Nórdico, Clássico), claro e escuro; disposição «Nova» |
+| Aspeto | dois estilos (Ónix & Ouro, de origem, e Nórdico), claro e escuro; entrada com a Joia; disposição «Nova» |
 
 ## Limites conhecidos (não são erros)
 - **Samsung Internet:** só aceita gestores aprovados pela Samsung; o preenchimento automático não aparece lá.

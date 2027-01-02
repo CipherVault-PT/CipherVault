@@ -29,10 +29,9 @@ test('o leitor de QR só é descarregado quando é preciso', async ({ page }) =>
 });
 
 test('o service worker guarda os ficheiros com a versão que a página usa (sem descarregar tudo 2 vezes)', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('av_skin', 'classico')); // a fotografia do fundo é do estilo Clássico
   await openApp(page);
   await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20_000 });
-  await page.waitForFunction(async () => (await caches.keys()).includes('av-img-v2') && (await (await caches.open('av-img-v2')).keys()).length > 0, null, { timeout: 20_000 });
+  await page.waitForFunction(async () => (await caches.keys()).includes('av-app-v2') && (await (await caches.open('av-app-v2')).keys()).length > 2, null, { timeout: 20_000 });
   const r = await page.evaluate(async () => {
     const keys = async n => (await (await caches.open(n)).keys()).map(k => new URL(k.url).pathname + new URL(k.url).search);
     const used = [...document.querySelectorAll('link[rel=stylesheet][href^="styles"],link[rel=stylesheet][href^="skin"],script[src^="js/skin-boot.js"],script[src^="app"]')].map(e => '/' + e.getAttribute(e.src ? 'src' : 'href'));
@@ -40,7 +39,7 @@ test('o service worker guarda os ficheiros com a versão que a página usa (sem 
   });
   for (const u of r.used) expect(r.app).toContain(u);
   expect(r.app).not.toContain('/app.js');
-  expect(r.img.length).toBe(1); // só a foto que este ecrã usa
+  expect(r.img.filter(u => /webp/.test(u))).toEqual([]);   // já não há fotografias para guardar
 });
 
 test('ícone da app: escudo AV em PNG no manifesto, favicon e ícone Apple', async ({ page }) => {

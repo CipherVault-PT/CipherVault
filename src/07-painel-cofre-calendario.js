@@ -286,7 +286,7 @@ function renderDashboardCore(){
   setT('cal-leg-card','Validade cartão','Card expiry');
   setT('cal-leg-holiday','Feriado','Holiday');
   setT('cal-ics-txt','Adicionar ao calendário do telemóvel','Add to phone calendar');
-  setT('s-themes-title','🎨 Tema','🎨 Theme');
+  setT('s-themes-title','🎨 Outras opções','🎨 Other options');
   setT('dcard-favs-title','Favoritos','Favourites');
   setT('dcard-cats-title','Entradas por categoria','Entries by category');
   setT('dcard-oldest-title','Palavras-passe mais antigas','Oldest passwords');

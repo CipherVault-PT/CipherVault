@@ -52,12 +52,10 @@ test.describe('qualidade técnica', () => {
     expect(html).toMatch(/<link rel="stylesheet" href="utilities\.css\?v=[\d.]+">/);
   });
 
-  test('o browser carrega o código minificado e as fotos do fundo estão comprimidas', async ({ page }) => {
+  test('o browser carrega o código minificado', async ({ page }) => {
     await openApp(page);
     expect(await page.evaluate(() => [...document.scripts].map(s => s.getAttribute('src')).filter(Boolean).some(s => s.startsWith('app.min.js?v=')))).toBe(true);
     expect(statSync(new URL('../app.min.js', import.meta.url)).size).toBeLessThan(statSync(new URL('../app.js', import.meta.url)).size * 0.9);
-    expect(statSync(new URL('../img/aurora-l.webp', import.meta.url)).size).toBeLessThan(160 * 1024);
-    expect(statSync(new URL('../img/aurora-p.webp', import.meta.url)).size).toBeLessThan(130 * 1024);
   });
 });
 
@@ -99,13 +97,13 @@ test.describe('comportamento depois da troca para transform/clip-path', () => {
 
 test('a novidade do aspeto não tapa uma mensagem que já está à vista (fica para a próxima vez)', async ({ page }) => {
   await openApp(page);
-  await page.evaluate(() => { localStorage.setItem('av_skin', 'safira'); localStorage.removeItem('av_skin_intro'); toast('Partilha recusada: nada foi guardado'); skIntro(); });
+  await page.evaluate(() => { localStorage.setItem('av_skin_moved', '1'); toast('Partilha recusada: nada foi guardado'); skIntro(); });
   await page.waitForTimeout(2000);
   await expect(page.locator('#toast')).toHaveText('Partilha recusada: nada foi guardado');
-  expect(await page.evaluate(() => localStorage.getItem('av_skin_intro'))).toBe('');
+  expect(await page.evaluate(() => localStorage.getItem('av_skin_moved'))).toBe('1');
   // sem nada à vista, aparece como antes
   await page.evaluate(() => { document.getElementById('toast').classList.remove('show'); skIntro(); });
-  await expect(page.locator('#toast')).toContainText('Safira & Platina');
+  await expect(page.locator('#toast')).toContainText('Ónix & Ouro e Nórdico');
 });
 
 test.describe('v13.15 — estrutura interna', () => {

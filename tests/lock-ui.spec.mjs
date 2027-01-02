@@ -45,17 +45,6 @@ test.describe('Ecrã de entrada', () => {
     await page.waitForFunction(() => !!masterKey && vault.length === 1);
   });
 
-  test('em português a entrada diz «Palavras-passe», não «Passwords», e cabe no telemóvel', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 780 });
-    await page.addInitScript(() => localStorage.setItem('av_skin', 'classico'));
-    await openApp(page);
-    await expect(page.locator('#l-sub2')).toContainText('Palavras-passe');
-    expect(await page.locator('#lock-screen').innerText()).not.toMatch(/passwords/i);
-    expect(await page.evaluate(() => { const e = document.getElementById('l-sub2'); return e.scrollWidth <= e.clientWidth + 1; })).toBe(true);
-    await page.locator('[data-act="setLang"][data-arg="en"]').first().click();
-    await expect(page.locator('#l-sub2')).toContainText('Passwords');
-  });
-
   test('idioma, janelas de informação e o olho da palavra-passe', async ({ page }) => {
     await openApp(page);
     await page.locator('[data-act="setLang"][data-arg="en"]').first().click();

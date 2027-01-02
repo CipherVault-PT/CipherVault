@@ -814,7 +814,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await openApp(page);
     await createVault(page);
     await expect.poll(async () => (await page.evaluate(() => window.__nat.calls.filter(c => c.plugin === 'SystemBars').map(c => c.o.style))).at(-1)).toBe('DARK');
-    await page.evaluate(() => applyThemePreset('papel'));
+    await page.evaluate(() => setSkinMode('light'));
     await expect.poll(async () => (await page.evaluate(() => window.__nat.calls.filter(c => c.plugin === 'SystemBars').map(c => c.o.style))).at(-1)).toBe('LIGHT');
   });
 });

@@ -21,8 +21,8 @@ App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.g
 | Ficheiro | O que é |
 | --- | --- |
 | `index.html` | Estrutura da página |
-| `styles.css` | Aparência (base e estilo Clássico) |
-| `skin.css` | Estilos Safira & Platina, Ónix & Ouro e Nórdico: ecrã de entrada (Joia, Lanterna, Constelação, Voz da Aurora), menu lateral no PC, barra de baixo no telemóvel |
+| `styles.css` | Aparência (base comum) |
+| `skin.css` | Estilos Ónix & Ouro e Nórdico: ecrã de entrada (a Joia), menu lateral no PC, barra de baixo no telemóvel |
 | `js/skin-boot.js` | Aplica o estilo, o ecrã de entrada e o movimento escolhidos antes de a página se desenhar |
 | `js/crypto.js` | Encriptação do cofre (AES-256-GCM, PBKDF2, formato do ficheiro) — testada à parte |
 | `js/actions.js` | Botões e campos sem código dentro do HTML (`data-act`, `data-input`…) |
@@ -31,11 +31,11 @@ App web instalável (PWA), publicada com GitHub Pages: <https://ciphervault-pt.g
 | `privacidade.html` | Política de privacidade (PT e EN), sem código; não vai no APK, que abre a do site |
 | `LICENSE` | Aviso de direitos: o código é público para consulta, sem licença de reutilização |
 | `sw.js` | Service worker: abre sem internet e guarda cada versão uma só vez |
-| `img/` | Fotografias do ecrã de entrada (só o estilo Clássico as usa) |
+| `img/` | Ícones da app |
 | `vendor/jsqr.js` | Leitor de QR (só é descarregado quando se usa a câmara num browser sem leitor próprio) |
 | `vendor/tesseract-5.1.1/` | OCR (ler validades e documentos em fotos), com os dicionários PT e EN — só descarregado quando se usa |
 | `vendor/pdfjs-3.11.174/` | Leitura de PDFs anexados — só descarregado quando se usa |
-| `vendor/fonts/` | Fontes Playfair Display, JetBrains Mono, Marcellus, Jost, Bodoni Moda, Inter, Fraunces e Manrope (licença OFL) — cada estilo só descarrega as suas |
+| `vendor/fonts/` | Fontes JetBrains Mono, Bodoni Moda, Inter, Fraunces e Manrope (licença OFL) — cada estilo só descarrega as suas |
 | `tests/` | Testes automáticos (Playwright); `tests/android/smoke.mjs` e `autofill.mjs` correm no emulador Android do GitHub (o segundo com a app de teste `android/logintest`, que nunca é publicada) |
 | `android/` | App Android (Capacitor): `MainActivity` (sem capturas, botão «voltar») e `AuroraNativePlugin` (impressão digital e PIN com chaves no chip do telemóvel, ficheiros, notificações, Google Drive, atualizações) |
 | `src/30-app-android.js` | Liga a app web ao Android — só corre dentro do APK (`avIsApp()`) |
@@ -89,7 +89,7 @@ as versões novas e atualiza com um toque (o Android confirma que a assinatura �
 - **Compilar no computador:** `node scripts/build-android-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug`
   (precisa do Android SDK e do Java 21).
 
-O que o APK faz a mais do que a versão web (v13.0–13.30):
+O que o APK faz a mais do que a versão web (v13.0–13.31):
 
 | | Como funciona | Código |
 |---|---|---|

@@ -114,7 +114,6 @@ function applyLangStatic(){
   const s=(id,key)=>{const el=document.getElementById(id);if(el)el.textContent=t(key);};
   const h=(id,key)=>{const el=document.getElementById(id);if(el)el.innerHTML=t(key);};
   s('l-sub','sub');
-  renderSub2();
   const b2fa=document.getElementById('l-badge-2fa');if(b2fa)b2fa.textContent=currentLang==='en'?'Built-in 2FA':'2FA Integrado';
   const pit=document.getElementById('pwa-install-txt');if(pit)pit.textContent=currentLang==='en'?'Install as app':'Instalar como app';
   const lct=document.getElementById('l-continue-title');if(lct)lct.textContent=currentLang==='en'?'Continue':'Continuar';
@@ -126,14 +125,10 @@ function applyLangStatic(){
    t2('lnav-como',en3?'How to use':'Como usar');
    t2('lnav-seg',en3?'Security':'Segurança');
    t2('lnav-sobre',en3?'About':'Sobre');
-   {const sl=avSeal();t2('lnav-offline',sl.badge);t2('l-hero-eyebrow',sl.eyebrow);t2('l-hero-desc',sl.desc);}
-   t2('l-hero-s1',en3?'Encryption':'Encriptação');
-   t2('l-hero-s2',en3?'Offline':'Offline');
-   t2('l-hero-s3',en3?'Servers':'Servidores');
+   {const sl=avSeal();t2('lnav-offline',sl.badge);}
    try{lockSubText();lockLangExtras();}catch(e){}
    t2('l-sobre-title',en3?'About Aurora Vault':'Sobre o Aurora Vault');
-   const pw=document.getElementById('l-panel-welcome');if(pw)pw.innerHTML=(en3?'Welcome':'Bem-vindo')+'<span class="lhero-accent">.</span>';
-   const ht=document.getElementById('l-hero-title');if(ht)ht.innerHTML=en3?'Personal Digital<br><span class="lhero-accent">Vault</span>':'Cofre Digital<br><span class="lhero-accent">Pessoal</span>';
+   const pw=document.getElementById('l-panel-welcome');if(pw)pw.innerHTML=(en3?'Welcome':'Bem-vindo')+'<span class="lp-dot">.</span>';
    const sp1=document.getElementById('l-sobre-p1');if(sp1)sp1.innerHTML=en3?'<strong>Aurora Vault</strong> is a personal digital vault to keep everything that matters — passwords, documents, notes, cards and more — encrypted and fully under your control.':'O <strong>Aurora Vault</strong> é um cofre digital pessoal para guardares tudo o que é importante — palavras-passe, documentos, notas, cartões e muito mais — encriptado e totalmente sob o teu controlo.';
    const sp2=document.getElementById('l-sobre-p2');if(sp2)sp2.innerHTML=en3?'It works <strong>without internet</strong>, without relying on any company or server. Your data is yours, stays with you, and no one else can touch it.':'Funciona <strong>sem internet</strong>, sem depender de nenhuma empresa ou servidor. Os teus dados são teus, ficam contigo, e ninguém mais lhes toca.';
   }
@@ -377,6 +372,6 @@ function avSeal(){
 }
 function avSealRefresh(){
   const sl=avSeal();
-  [['lnav-offline','badge'],['l-hero-eyebrow','eyebrow'],['l-hero-desc','desc'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
+  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
     .forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.textContent=sl[k];});
 }

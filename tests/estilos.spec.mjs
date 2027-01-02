@@ -1,6 +1,6 @@
 import { test, expect, openApp, createVault } from './fixtures.mjs';
 
-// Estilos (v11, v12): Safira & Platina (por omissão), Ónix & Ouro, Nórdico e Clássico — ecrã de entrada, selo, barra de baixo, movimento
+// Estilos: Ónix & Ouro (por omissão) e Nórdico, com a Joia — ecrã de entrada, selo, barra de baixo, movimento
 const skin = (page, s, extra = {}) => page.addInitScript(([s, extra]) => {
   localStorage.setItem('av_skin', s);
   for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
@@ -8,87 +8,59 @@ const skin = (page, s, extra = {}) => page.addInitScript(([s, extra]) => {
 const isMobile = testInfo => testInfo.project.name !== 'desktop';
 
 test.describe('Estilos', () => {
-  test('por omissão: Safira & Platina com a Joia, sem fotografia nem céu WebGL nem fundo animado', async ({ page }) => {
-    const imgs = [];
-    page.on('request', r => { if (/aurora-[lp]\.webp/.test(r.url())) imgs.push(r.url()); });
+  test('por omissão: Ónix & Ouro com a Joia, com as fontes dele', async ({ page }) => {
     await openApp(page);
     const r = await page.evaluate(async () => {
       await document.fonts.ready;
-      const fonts = [...new Set([...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '')))];
-      return {
-        skin: document.documentElement.dataset.skin, cls: document.documentElement.classList.contains('sk-new'),
-        gl: ASKY.gl, run: ASKY.run, art: document.getElementById('sk-art')?.dataset.kind, fonts,
-        bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
-      };
+      return { skin: document.documentElement.dataset.skin, joia: !!document.querySelector('#sk-art .sk-gem'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+        fonts: [...new Set([...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '')))], moved: localStorage.getItem('av_skin_moved') };
     });
-    expect(r).toMatchObject({ skin: 'safira', cls: true, gl: null, run: false, art: 'joia', bg: '#070a13' });
-    expect(r.fonts).toEqual(expect.arrayContaining(['Jost', 'Marcellus']));
-    await createVault(page);
-    await page.waitForTimeout(600);
-    expect(await page.evaluate(() => AuroraBG.isRunning())).toBe(false);
-    expect(imgs).toEqual([]);
+    expect(r).toMatchObject({ skin: 'onix', joia: true, bg: '#0b0b0c', moved: null });   // instalação nova: sem aviso de mudança
+    expect(r.fonts).toEqual(expect.arrayContaining(['Inter', 'Bodoni Moda']));
+    expect(await page.locator('#lock-screen').innerText()).not.toMatch(/passwords/i);
   });
 
-  test('o Clássico continua igual: céu, fotografia e fundo animado', async ({ page }) => {
-    await skin(page, 'classico');
-    await openApp(page);
-    expect(await page.evaluate(() => ({ s: document.documentElement.dataset.skin, art: !!document.getElementById('sk-art'), img: !!document.getElementById('asky-img').style.backgroundImage })))
-      .toEqual({ s: 'classico', art: false, img: true });
-    await createVault(page);
-    await expect.poll(() => page.evaluate(() => AuroraBG.isRunning())).toBe(true);
-  });
-
-  test('Definições → Aspeto: muda o estilo, o ecrã de entrada e o movimento, e fica guardado', async ({ page }) => {
+  test('Definições → Aspeto: só Ónix & Ouro e Nórdico; muda, fica guardado e não há resto dos antigos', async ({ page }) => {
     await openApp(page);
     await createVault(page);
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
-    await expect(page.locator('#sk-settings [data-act="setSkin"]')).toHaveCount(4);
-    await expect(page.locator('#sk-settings [data-act="setSkin"][data-arg="safira"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#sk-settings [data-act="setEntryStyle"][data-arg="joia"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#theme-grid')).toBeHidden();
+    expect(await page.locator('#sk-settings [data-act="setSkin"]').evaluateAll(b => b.map(x => x.dataset.arg))).toEqual(['onix', 'nordico']);
+    await expect(page.locator('#sk-settings [data-act="setSkin"][data-arg="onix"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-spane="aspeto"]')).not.toContainText(/Safira|Clássico|Lanterna|Constelação|Voz da Aurora|Surpreende|Fundo Animado|Cores personalizadas|Ecrã de entrada/i);
     await page.locator('#sk-settings [data-act="setSkin"][data-arg="nordico"]').click();
-    await page.locator('#sk-settings [data-act="setEntryStyle"][data-arg="constelacao"]').click();
     await page.locator('#sk-settings [data-act="setMotion"][data-arg="desligado"]').click();
-    const r = await page.evaluate(() => ({
-      skin: localStorage.getItem('av_skin'), entry: localStorage.getItem('av_entry'), motion: localStorage.getItem('av_motion'),
-      attr: [document.documentElement.dataset.skin, document.documentElement.dataset.entry, document.documentElement.dataset.motion].join(),
-      bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
-    }));
-    expect(r).toEqual({ skin: 'nordico', entry: 'constelacao', motion: 'desligado', attr: 'nordico,constelacao,desligado', bg: '#0e1a17' });
-    await page.locator('#sk-settings [data-act="setSkin"][data-arg="classico"]').click();
-    await expect(page.locator('#sk-settings [data-act="setEntryStyle"]')).toHaveCount(0);
-    await expect(page.locator('#theme-grid')).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#0a0e1a');
+    const r = await page.evaluate(() => ({ skin: localStorage.getItem('av_skin'), motion: localStorage.getItem('av_motion'), attr: document.documentElement.dataset.skin, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() }));
+    expect(r).toEqual({ skin: 'nordico', motion: 'desligado', attr: 'nordico', bg: '#0e1a17' });
   });
 
-  test('«Surpreende-me» escolhe um ecrã de entrada do dia', async ({ page }) => {
-    await skin(page, 'onix', { av_entry: 'surpresa' });
+  for (const [antes, extra] of [['classico', {}], ['safira', {}], [null, { av_skin_intro: '2' }]]) test('quem tinha ' + (antes || 'o estilo de origem') + ' passa para o Ónix & Ouro com a Joia, com um aviso só uma vez', async ({ page }) => {
+    await page.addInitScript(([s, extra]) => { if (localStorage.getItem('t_ini')) return; const p = { t_ini: '1', av_entry: 'constelacao', cv_bg: 'matrix', cv_theme_colors: '{"dark":{"bg":"#ff0000","accent":"#00ff00","text":"#0000ff"},"light":{}}', cv_theme_mode: 'light', ...extra }; if (s) p.av_skin = s; for (const k in p) localStorage.setItem(k, p[k]); }, [antes, extra]);
     await openApp(page);
-    const r = await page.evaluate(() => [document.documentElement.dataset.entry, document.getElementById('sk-art').dataset.kind]);
-    expect(['joia', 'lanterna', 'constelacao', 'aurora']).toContain(r[0]);
-    expect(r[1]).toBe(r[0]);
+    const r = await page.evaluate(() => ({ s: document.documentElement.dataset.skin, t: document.documentElement.dataset.theme, g: localStorage.getItem('av_skin'), joia: !!document.querySelector('#sk-art .sk-gem'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), resto: ['av_entry', 'cv_bg', 'cv_theme_colors'].map(k => localStorage.getItem(k)) }));
+    expect(r).toEqual({ s: 'onix', t: 'light', g: 'onix', joia: true, bg: '#f5f1e9', resto: [null, null, null] });   // o modo claro escolhido mantém-se
+    await createVault(page);
+    await expect(page.locator('#toast.show')).toContainText('Ónix & Ouro e Nórdico', { timeout: 6000 });
+    expect(await page.evaluate(() => localStorage.getItem('av_skin_moved'))).toBe('0');
+    await page.reload(); await page.waitForFunction(() => typeof skIntro === 'function');
+    expect(await page.evaluate(() => [localStorage.getItem('av_skin_moved'), document.documentElement.dataset.skin])).toEqual(['0', 'onix']);
   });
 
-  test('Constelação: as estrelas acendem-se ao escrever e a assinatura vem do cofre (não da palavra-passe)', async ({ page }) => {
-    await skin(page, 'onix', { av_entry: 'constelacao' });
+  test('quem já tinha o Nórdico fica com ele, sem aviso', async ({ page }) => {
+    await skin(page, 'nordico', { av_skin_intro: '2', av_entry: 'aurora' });
     await openApp(page);
-    await page.locator('[data-act="lockStartNew"]').click();
-    await page.locator('#new-pw1').fill('abc');
-    expect(await page.locator('#sk-art .sk-st.lit').count()).toBe(3);
-    await page.locator('#new-pw1').fill('');
-    expect(await page.locator('#sk-art .sk-st.lit').count()).toBe(0);
-    await createVault(page, 'sig-pass-1234');
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('av_sig') || '')).toMatch(/^[0-9a-f]{32}$/);
-    const sig = await page.evaluate(() => localStorage.getItem('av_sig'));
-    expect(JSON.stringify(await page.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k))))).not.toContain('sig-pass-1234');
-    await page.evaluate(() => lockApp());
-    await expect(page.locator('#sk-hint')).toContainText(/estrelas do teu cofre|your vault/);
-    // a mesma assinatura dá sempre as mesmas estrelas
-    const a = await page.evaluate(() => [...document.querySelectorAll('#sk-art .sk-st')].map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')).join(' '));
-    await page.evaluate(() => skArtBuild());
-    const b = await page.evaluate(() => [...document.querySelectorAll('#sk-art .sk-st')].map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')).join(' '));
-    expect(b).toBe(a);
-    expect(sig).toMatch(/^[0-9a-f]{32}$/);
+    expect(await page.evaluate(() => [document.documentElement.dataset.skin, !!document.querySelector('#sk-art .sk-gem'), localStorage.getItem('av_skin_moved')])).toEqual(['nordico', true, null]);
+  });
+
+  test('a Aurora muda o estilo e o modo, e já não oferece os temas antigos', async ({ page }) => {
+    await openApp(page);
+    await createVault(page);
+    const r = await page.evaluate(async () => {
+      auroraOpen(); const d = document.documentElement.dataset, o = [], z = () => new Promise(r => setTimeout(r, 400));
+      aurCore('aplica o tema nórdico'); await z(); o.push(d.skin); aurCore('modo claro'); await z(); o.push(d.theme); aurCore('modo escuro'); await z(); o.push(d.theme); aurCore('temas'); await z();
+      return [o, document.getElementById('aurora-msgs').textContent];
+    });
+    expect(r[0]).toEqual(['nordico', 'light', 'dark']);
+    expect(r[1]).not.toMatch(/Oceano|Floresta|Rubi|OLED|Personalizar cores/);
   });
 
   test('abertura curta: o cofre aparece em menos de 1 s (e logo, com movimento desligado)', async ({ page }) => {
@@ -114,7 +86,7 @@ test.describe('Estilos', () => {
   });
 
   test('movimento desligado: nada a animar no ecrã de entrada', async ({ page }) => {
-    await skin(page, 'onix', { av_motion: 'desligado', av_entry: 'aurora' });
+    await skin(page, 'onix', { av_motion: 'desligado' });
     await openApp(page);
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
@@ -159,12 +131,13 @@ test.describe('Estilos', () => {
     expect(html).toContain('html.sk-new');
     expect(html).not.toContain('url(vendor/fonts/');
     expect(html).toContain("font-family:'Bodoni Moda'");
-    expect(html).toContain("font-family:'Marcellus'");
+    expect(html).toContain("font-family:'Fraunces'");
+    expect(html).not.toMatch(/Marcellus|Playfair|aurora-[lp]\.webp/);
   });
 });
 
-// v12 — Safira & Platina e a Joia: uma pedra lapidada só deste cofre, que apanha a luz
-test.describe('Safira & Platina', () => {
+// v12 — a Joia: uma pedra lapidada só deste cofre, que apanha a luz
+test.describe('Joia', () => {
   const SIG = '2b91c4e07a5d3f1866aa09bc4de1f273';
   const fills = page => page.evaluate(() => [...document.querySelectorAll('#sk-art .sk-gem-l polygon[data-a]')].map(p => p.getAttribute('fill')).join('|'));
   const cut = page => page.evaluate(() => [...document.querySelectorAll('#sk-art .sk-gem-l polygon[data-a]')].map(p => p.getAttribute('points')).join('|'));
@@ -196,7 +169,7 @@ test.describe('Safira & Platina', () => {
   });
 
   test('Joia: o corte vem da assinatura do cofre — cofres diferentes, joias diferentes', async ({ page }) => {
-    await skin(page, 'safira', { av_sig: SIG });
+    await skin(page, 'onix', { av_sig: SIG });
     await openApp(page);
     await expect(page.locator('#sk-art .sk-serial')).toHaveCount(0);
     await expect(page.locator('#sk-hint')).toContainText(/joia do teu cofre|vault’s jewel/);
@@ -224,7 +197,7 @@ test.describe('Safira & Platina', () => {
   });
 
   test('Joia com «Movimento: desligado»: fica parada e sem animações', async ({ page }) => {
-    await skin(page, 'safira', { av_motion: 'desligado' });
+    await skin(page, 'onix', { av_motion: 'desligado' });
     await openApp(page);
     const a = await fills(page);
     await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointermove', { clientX: 5, clientY: 5, bubbles: true })));
@@ -233,7 +206,8 @@ test.describe('Safira & Platina', () => {
     expect(await page.evaluate(() => ({ run: document.getAnimations().filter(x => x.playState === 'running').length, tilt: SKG.tilt, amb: SKG.amb }))).toEqual({ run: 0, tilt: false, amb: 0 });
   });
 
-  test('telemóvel baixo: o ecrã de entrada do cofre memorizado cabe todo, sem deslizar', async ({ page }) => {
+  for (const estilo of ['onix', 'nordico']) test('telemóvel baixo (' + estilo + '): o ecrã de entrada do cofre memorizado cabe todo, sem deslizar', async ({ page }) => {
+    await skin(page, estilo);
     await page.addInitScript(() => { delete window.showOpenFilePicker; localStorage.setItem('av_bk_freq', 'off'); });
     await page.setViewportSize({ width: 390, height: 664 });
     await openApp(page);
@@ -259,30 +233,10 @@ test.describe('Safira & Platina', () => {
         bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
         font: getComputedStyle(document.body).fontFamily, over: document.documentElement.scrollWidth - innerWidth,
       }));
-      expect(r.bg).toBe(mode === 'light' ? '#f3f5fa' : '#070a13');
-      expect(r.font).toContain('Jost');
+      expect(r.bg).toBe(mode === 'light' ? '#f5f1e9' : '#0b0b0c');
+      expect(r.font).toContain('Inter');
       expect(r.over).toBeLessThanOrEqual(0);
     }
-  });
-
-  test('quem já tinha escolhido outro estilo fica com ele e recebe só o convite para experimentar', async ({ page }) => {
-    await skin(page, 'onix');
-    await openApp(page);
-    await createVault(page);
-    expect(await page.evaluate(() => [document.documentElement.dataset.skin, document.documentElement.dataset.entry])).toEqual(['onix', 'lanterna']);
-    await page.evaluate(() => { vault.push({ id: 'w1', name: 'Conta', user: 'u', pw: 'Xk9!fA2#pQ7', cat: 'email', created: Date.now() }); });
-    // o convite não atropela o resumo da semana (que aparece aos 5 s): espera que ele feche
-    await expect(page.locator('#av-nudge.show')).toContainText(/resumo da semana|weekly summary/, { timeout: 9000 });
-    await page.waitForTimeout(2600);
-    await expect(page.locator('#av-nudge.show')).toContainText(/resumo da semana|weekly summary/);
-    await page.locator('#av-nudge .av-nudge-x').click();
-    await expect(page.locator('#av-nudge.show')).toContainText(/Safira|Sapphire/, { timeout: 9000 });
-    expect(await page.evaluate(() => localStorage.getItem('av_skin_intro'))).toBe('2');
-    await page.locator('#av-nudge .av-nudge-b').first().click();
-    expect(await page.evaluate(() => [document.documentElement.dataset.skin, document.documentElement.dataset.entry, localStorage.getItem('av_skin'), localStorage.getItem('av_entry')]))
-      .toEqual(['safira', 'joia', 'safira', 'joia']);
-    // só uma vez
-    expect(await page.evaluate(() => localStorage.getItem('av_skin_intro'))).toBe('2');
   });
 });
 

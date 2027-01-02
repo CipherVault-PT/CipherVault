@@ -10,7 +10,7 @@ const caixas = page => page.evaluate(() => {
 const tocam = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
 test('tema claro: «×» e botões do aviso leem-se bem', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('av_skin', 'safira'));
+  await page.addInitScript(() => localStorage.setItem('av_skin', 'onix'));
   await openApp(page); await createVault(page);
   const r = await page.evaluate(() => {
     setTheme('light'); avNudge('Queres avisos?', [{ label: 'Ativar', fn() {} }, { label: 'Agora não', fn() {} }], 60000);
@@ -23,7 +23,7 @@ test('tema claro: «×» e botões do aviso leem-se bem', async ({ page }) => {
   for (const c of r) expect(c).toBeGreaterThan(4.5);
 });
 
-for (const estilo of ['safira', 'classico']) for (const largura of [360, 384]) {
+for (const estilo of ['onix', 'nordico']) for (const largura of [360, 384]) {
   test(`aviso no telemóvel (${estilo}, ${largura} px): «×» no canto de cima e botão «+» livre`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: 780 });
     await page.addInitScript(e => localStorage.setItem('av_skin', e), estilo);

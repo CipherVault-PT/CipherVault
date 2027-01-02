@@ -193,7 +193,8 @@ const AUR_FIELDS=[
  {k:'nasc',label:'Data de nascimento',labelEn:'Date of birth',q:/\bnascimento\b|\bdob\b/,l:/nascimento|birth/,rk:/(?:data de nascimento|nascimento|date of birth|birth ?date)/i},
 ];
 const AUR_ALIAS={'cartao cidadao':['cc','bi'],'carta conducao':['carta']};
-const AUR_THEME_EN={aurora:['aurora'],meianoite:['midnight'],floresta:['forest'],oceano:['ocean'],porsol:['sunset'],rubi:['ruby'],ametista:['amethyst'],esmeralda:['emerald'],classico:['classic'],papel:['paper'],menta:['mint'],ceu:['sky']};
+// o que a Aurora sabe mudar no aspeto
+const AUR_THEMES=[{id:'onix',name:'Ónix & Ouro',en:['onyx','gold']},{id:'nordico',name:'Nórdico',en:['nordic']}];
 
 /* ── rótulos (na língua da conversa) ── */
 const AUR_TYPE_MAP={vault:['acesso','account'],doc:['documento','document'],bank:['cartão bancário','bank card'],store:['cartão de loja','store card'],totp:['código 2FA','2FA code'],wifi:['Wi-Fi','Wi-Fi'],note:['nota','note'],asset:['bem','asset'],sub:['subscrição','subscription'],person:['pessoa','person'],theme:['tema','theme']};
@@ -317,7 +318,7 @@ function aurIndexBuild(errs){
   L('assets',a=>add('asset',a,a.name,a.plate));
   L('subscriptions',s=>add('sub',s,s.name));
   try{aurA(typeof personalInfo!=='undefined'?personalInfo:[]).forEach(p=>{if(p&&Array.isArray(p.fields))add('person',p,p.name);});}catch(e){if(errs)errs.push('personalInfo: '+(e&&e.message||e));}
-  try{aurA(typeof THEME_PRESETS!=='undefined'?THEME_PRESETS:[]).forEach(t=>add('theme',t,t.name,'',AUR_THEME_EN[t.id]||[]));}catch(e){if(errs)errs.push('themes: '+(e&&e.message||e));}
+  try{AUR_THEMES.forEach(t=>add('theme',t,t.name,'',t.en));}catch(e){if(errs)errs.push('themes: '+(e&&e.message||e));}
   return E;
 }
 function aurIndexAdd(E,type,obj,name,extra,more){if(!name)return;const nn=aurCanon(name);const toks=aurSig(nn);if(!toks.length)return;let alias=[];Object.keys(AUR_ALIAS).forEach(k=>{if(nn.indexOf(k)>=0)alias=alias.concat(AUR_ALIAS[k]);});if(more)alias=alias.concat(more);E.push({type,obj,name:String(name).trim(),norm:nn,toks,alias,extra:aurNorm(extra||''),archived:!!(obj&&obj.archived)});}
@@ -1047,13 +1048,13 @@ function aurCopyEnt(e,F){
 }
 
 /* ── temas, privacidade, idioma, definições, exportar ── */
-function aurApplyTheme(t){if(typeof applyThemePreset==='function'){applyThemePreset(t.id);return aurSay(aurL('🎨 Tema <b>','🎨 <b>')+(t.emoji?t.emoji+' ':'')+aurEsc(t.name)+aurL('</b> aplicado.','</b> theme applied.'));}return aurSay(aurL('Não consegui aplicar o tema.','I couldn’t apply the theme.'));}
+function aurApplyTheme(t){setSkin(t.id);return aurSay(aurL('🎨 Estilo <b>','🎨 <b>')+aurEsc(t.name)+aurL('</b> aplicado.','</b> style applied.'));}
+function aurMode(dark){setSkinMode(dark?'dark':'light');return aurSay(dark?aurL('🌙 Modo escuro ligado.','🌙 Dark mode on.'):aurL('☀️ Modo claro ligado.','☀️ Light mode on.'));}
 function aurTheme(F){
-  const TH=aurA(typeof THEME_PRESETS!=='undefined'?THEME_PRESETS:[]);
   const te=F.cands.find(e=>e.type==='theme'&&e.score>=0.5);if(te)return aurApplyTheme(te.obj);
-  if(F.c.has('MOD_LIGHT')||F.c.has('MOD_DARK')){const dark=F.c.has('MOD_DARK');return aurSay(aurL('Temas '+(dark?'escuros':'claros')+' — toca para aplicar:',(dark?'Dark':'Light')+' themes — tap to apply:'),TH.filter(t=>!!t.dark===dark).map(t=>({label:(t.emoji||'')+' '+t.name,fn:()=>aurApplyTheme(t)})));}
+  if(F.c.has('MOD_LIGHT')||F.c.has('MOD_DARK'))return aurMode(F.c.has('MOD_DARK'));
   if(F.c.has('OPEN')&&!F.terms.length)return aurSettings('aspeto');
-  return aurSay(aurL('🎨 Escolhe um tema:','🎨 Pick a theme:'),TH.map(t=>({label:(t.emoji||'')+' '+t.name,fn:()=>aurApplyTheme(t)})).concat([{label:aurL('Personalizar cores','Customise colours'),fn:()=>aurSettings('aspeto')}]));
+  return aurSay(aurL('🎨 Escolhe o estilo ou o modo:','🎨 Pick a style or mode:'),AUR_THEMES.map(t=>({label:t.name,fn:()=>aurApplyTheme(t)})).concat([{label:aurL('Escuro','Dark'),fn:()=>aurMode(true)},{label:aurL('Claro','Light'),fn:()=>aurMode(false)}]));
 }
 function aurPriv(F){
   if(typeof togglePrivacy!=='function')return aurSay(aurL('O modo de privacidade não está disponível.','Privacy mode isn’t available.'));

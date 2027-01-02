@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.30';
+const APP_VERSION='13.31';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -1588,7 +1588,6 @@ async function submitOpenVault(pwArg,qk){
   }
 }
 let _openBusy=false;
-function pickPresetColor(type,color){applyColor(type,color);const p=document.getElementById('picker-'+type);if(p)p.value=color;renderPresetHighlights();}
 function pickFlag(id){selectedFlag=id;renderFlagPicker();}
 function pickStoreColor(c){selectedStoreColor=c;renderStoreColors();}
 function pickSubColor(c){selectedSubColor=c;renderSubColors();}
@@ -1762,19 +1761,15 @@ function doUnlockCore(){
   const lockScreen=document.getElementById('lock-screen');
   const app=document.getElementById('app');
   const reduce=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.getAttribute('data-motion')==='desligado';
-  /* Estilos novos: abertura curta no estilo do ecrã de entrada (~0,5 s; nada com «Movimento: desligado»);
-     o Clássico mantém a porta do cofre com o escudo grande */
-  const skinNew=avSkin()!=='classico',still=reduce;
-  if(skinNew){lockScreen.classList.remove('sk-opening');if(!still){void lockScreen.offsetWidth;lockScreen.classList.add('sk-opening');}}
-  const vdEarly=document.getElementById('vault-door');
-  if(!skinNew&&vdEarly&&!reduce){vdEarly.classList.remove('show');void vdEarly.offsetWidth;vdEarly.classList.add('show');}
-  const unlockDelay=skinNew?(still?60:470):(reduce?300:1000);
-  lockScreen.style.transition=skinNew?'opacity .18s ease':'opacity .4s ease';
+  // abertura curta: a joia abre-se (~0,5 s; nada com «Movimento: desligado»)
+  lockScreen.classList.remove('sk-opening');if(!reduce){void lockScreen.offsetWidth;lockScreen.classList.add('sk-opening');}
+  const unlockDelay=reduce?60:470;
+  lockScreen.style.transition='opacity .18s ease';
   const unlockKey=masterKey;
   const stillOpen=()=>!!masterKey&&masterKey===unlockKey;
-  setTimeout(()=>{if(stillOpen())lockScreen.style.opacity='0';},skinNew?(still?0:300):(reduce?0:150));
+  setTimeout(()=>{if(stillOpen())lockScreen.style.opacity='0';},reduce?0:300);
   setTimeout(()=>{
-    if(!stillOpen()){lockScreen.style.opacity='1';lockScreen.style.transition='';lockScreen.classList.remove('sk-opening');const vd=document.getElementById('vault-door');if(vd)vd.classList.remove('show');return;}
+    if(!stillOpen()){lockScreen.style.opacity='1';lockScreen.style.transition='';lockScreen.classList.remove('sk-opening');return;}
     lockScreen.style.display='none';
     lockScreen.style.opacity='1';
     lockScreen.style.transition='';
@@ -1785,10 +1780,6 @@ function doUnlockCore(){
     // Force reflow
     void app.offsetHeight;
     app.classList.add('visible');
-    const vd=document.getElementById('vault-door');
-    if(vd&&!reduce&&!skinNew){setTimeout(()=>vd.classList.remove('show'),700);}
-    const fl=document.getElementById('unlock-flash');
-    if(fl&&!skinNew){fl.classList.remove('play');void fl.offsetWidth;fl.classList.add('play');}
     setTimeout(positionTabIndicator,80);
     document.getElementById('master-pw').value='';
     try{document.querySelectorAll('#app>[id^="tab-"].active').forEach(el=>{if(el.id!=='tab-dashboard')el.classList.remove('active');});document.getElementById('tab-dashboard').classList.add('active');}catch(e){}
@@ -1822,15 +1813,11 @@ function lockAppCore(){
   const lockScreen=document.getElementById('lock-screen');
   lockScreen.style.display='flex';
   lockScreen.style.opacity='1';
-  const icon=document.getElementById('vault-icon');
-  icon.classList.remove('unlocking');
-  icon.style.opacity='1';
-  icon.style.transform='';
   // Close any open modals
   document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
   document.getElementById('welcome-screen').classList.remove('show');
   lockReady();
-  try{lockSubText();auroraSkyStart();}catch(e){}
+  try{lockSubText();}catch(e){}
   try{avFlushNow();}catch(e){}
 }
 
@@ -1881,35 +1868,11 @@ function setTimeout2(mins){
   if(autoLockCountdown)startAutoLock();
 }
 
-// ══ THEME / ACCENT ══
-// ══ THEME & COLOR SYSTEM ══
-// Each theme stores its own bg, accent, text colors
-const DEFAULT_COLORS = {
-  dark:  { bg:'#0a0e1a', accent:'#c9a84c', text:'#e8e4d8' },
-  light: { bg:'#f0ede8', accent:'#c9a84c', text:'#1e1c1a' }
-};
-let themeColors = {
-  dark:  {...DEFAULT_COLORS.dark},
-  light: {...DEFAULT_COLORS.light}
-};
-// Load saved colors from localStorage
-try{
-  const saved=localStorage.getItem('cv_theme_colors');
-  if(saved){const parsed=JSON.parse(saved);if(parsed.dark&&parsed.light)themeColors=parsed;}
-  const savedTheme=localStorage.getItem('cv_theme_mode');
-  if(savedTheme)currentTheme=savedTheme;
-}catch(e){}
-let settingsActiveTheme = 'dark'; // which theme tab is showing in settings
+// ══ CLARO / ESCURO ══
+try{const m=localStorage.getItem('cv_theme_mode');if(m)currentTheme=m;}catch(e){}
 
 // a página vive no site: abre no browser também a partir do APK, sem fechar o cofre
 function openPrivacy(){window.open('https://ciphervault-pt.github.io/CipherVault/privacidade.html'+(currentLang==='en'?'#en':''),'_blank','noopener');}
-// Preset palette for pickers
-const BG_PRESETS_DARK  = ['#0a0e1a','#080808','#0d0f14','#0a1410','#160a0e','#0e1118','#1a1510','#1a0e0a'];
-const BG_PRESETS_LIGHT = ['#f0ede8','#ffffff','#f5f0e8','#e8f0e8','#f0e8e8','#e8eaf0','#fafafa','#f8f4e8'];
-const ACCENT_PRESETS   = ['#c9a84c','#4c8caf','#4caf82','#e05252','#9b6ec7','#e08840','#e0c850','#50c8c8'];
-const TEXT_PRESETS_DARK  = ['#e8e4d8','#ffffff','#d4d0c8','#c8d4e0','#d0e0c8','#e0c8c8','#c8c8e0','#b0b0b0'];
-const TEXT_PRESETS_LIGHT = ['#1e1c1a','#000000','#2a2824','#1a2030','#1a3020','#301a1a','#1a1a30','#3a3630'];
-
 function hexToRgb(hex){
   const r=parseInt(hex.slice(1,3),16);
   const g=parseInt(hex.slice(3,5),16);
@@ -1922,38 +1885,22 @@ function darkenHex(hex, factor=0.6){
   const b=Math.round(parseInt(hex.slice(5,7),16)*factor);
   return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
 }
-function saveThemeColors(){
-  try{localStorage.setItem('cv_theme_colors',JSON.stringify(themeColors));}catch(e){}
-}
-// Texto na cor de destaque com contraste legível (WCAG AA, 4,5:1) sobre fundo, painéis e cartões:
-// o dourado por omissão sobre o tema claro ficava a ~2:1. No tema escuro fica praticamente sempre igual à cor escolhida.
+// contraste (WCAG)
 function relLum(rgb){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(rgb[0])+.7152*f(rgb[1])+.0722*f(rgb[2]);}
 function contrastRatio(a,b){const x=relLum(a),y=relLum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
-function accentInk(accent,bgs){
-  const[h,s,l]=hexToHslArr(accent),dark=relLum(bgs[0])<.4;
-  for(let i=0;i<=34;i++){
-    const rgb=hslToRgbArr(h,s,dark?Math.min(1,l+i*.02):Math.max(0,l-i*.02));
-    if(bgs.every(b=>contrastRatio(rgb,b)>=4.8))return`rgb(${rgb.join(',')})`;   // folga para fundos com um toque de cor
-  }
-  return dark?'#ffffff':'#000000';
-}
 function hexToHslArr(hex){const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h=0,s=0;const l=(max+min)/2;if(max!==min){const d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h/=6;}return[h*360,s,l];}
 function hslToRgbArr(h,s,l){h=(((h%360)+360)%360)/360;const f=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};let r,g,b;if(s===0){r=g=b=l;}else{const q=l<0.5?l*(1+s):l+s-l*s;const p=2*l-q;r=f(p,q,h+1/3);g=f(p,q,h);b=f(p,q,h-1/3);}return[Math.round(r*255),Math.round(g*255),Math.round(b*255)];}
-/* ══ ESTILOS ══ Safira & Platina, Ónix & Ouro e Nórdico têm paleta própria (escura e clara); o Clássico usa as cores escolhidas acima.
+/* ══ ESTILOS ══ cada um tem paleta própria, escura e clara
    (função e não constante: é chamada logo no arranque, antes de o resto do ficheiro estar carregado) */
-function avSkin(){const s=document.documentElement.getAttribute('data-skin');return s==='safira'||s==='onix'||s==='nordico'?s:'classico';}
+function avSkin(){return document.documentElement.getAttribute('data-skin')==='nordico'?'nordico':'onix';}
 function avSkinPal(theme){
   const s=avSkin(),dk=theme!=='light';
-  if(s==='safira')return dk
-    ?{bg:'#070a13',panel:'#0c1120',card:'#101728',border:'#1f2942',text:'#eef2fb',muted:'#9aa6c0',accent:'#c9d3e8',ink:'#dbe4f7',red:'#f29088',green:'#7fe0b8',shadow:'rgba(0,0,0,.55)'}
-    :{bg:'#f3f5fa',panel:'#fafbfe',card:'#ffffff',border:'#dde2ee',text:'#131a2b',muted:'#56617a',accent:'#3f5bd8',ink:'#2c43b0',red:'#b23a2c',green:'#1f7a52',shadow:'rgba(20,30,70,.13)'};
   if(s==='onix')return dk
     ?{bg:'#0b0b0c',panel:'#121214',card:'#161618',border:'#2b2825',text:'#f2eee6',muted:'#a8a296',accent:'#c9a84c',ink:'#e6cb7e',red:'#ec8b7f',green:'#7fd1a8',shadow:'rgba(0,0,0,.55)'}
     :{bg:'#f5f1e9',panel:'#fbf8f2',card:'#ffffff',border:'#e3dac8',text:'#1d1a16',muted:'#665f52',accent:'#b08d3a',ink:'#765a15',red:'#b23a2c',green:'#2a7a50',shadow:'rgba(40,30,10,.14)'};
-  if(s==='nordico')return dk
+  return dk
     ?{bg:'#0e1a17',panel:'#13231f',card:'#172925',border:'#24403a',text:'#eef3ee',muted:'#9fb3ab',accent:'#f2c27a',ink:'#f5cf92',red:'#ef8a7a',green:'#5ee6a8',shadow:'rgba(0,0,0,.5)'}
     :{bg:'#f3f1ea',panel:'#fbfaf6',card:'#ffffff',border:'#dbe2da',text:'#1b2a26',muted:'#52665f',accent:'#b8792c',ink:'#80521a',red:'#b0402e',green:'#1f7a52',shadow:'rgba(20,40,30,.12)'};
-  return null;
 }
 // texto sobre a cor de destaque (botões ativos, botão dourado…): preto ou branco, o que tiver mais contraste com ela
 // (o preto fixo ficava em 4,4:1 sobre o azul do tema «Céu»)
@@ -1979,59 +1926,7 @@ function applySkinColors(sp){
   try{const[h2,s2,l2]=hexToHslArr(sp.accent);const[r2,g2,b2]=hslToRgbArr(h2+42,s2,l2);set('--accent2-rgb',`${r2},${g2},${b2}`);}catch(e){}
   set('--red',sp.red);set('--green',sp.green);set('--shadow',sp.shadow);avSetAccentText(set,sp.accent);
 }
-function applyThemeColors(theme){
-  {const sp=avSkinPal(theme);if(sp){applySkinColors(sp);return;}}
-  const c=themeColors[theme];
-  const root=document.documentElement;
-  // Apply bg variants
-  const bgR=parseInt(c.bg.slice(1,3),16);
-  const bgG=parseInt(c.bg.slice(3,5),16);
-  const bgB=parseInt(c.bg.slice(5,7),16);
-  const isDark=theme==='dark';
-  const panelFactor=isDark?1.3:0.95;
-  const borderFactor=isDark?1.8:0.92;
-  const cardFactor=isDark?1.15:0.97;
-  const panelR=Math.min(255,Math.round(bgR*panelFactor));
-  const panelG=Math.min(255,Math.round(bgG*panelFactor));
-  const panelB=Math.min(255,Math.round(bgB*panelFactor));
-  const borderR=Math.min(255,Math.round(bgR*borderFactor));
-  const borderG=Math.min(255,Math.round(bgG*borderFactor));
-  const borderB=Math.min(255,Math.round(bgB*borderFactor));
-  const cardR=Math.min(255,Math.round(bgR*cardFactor));
-  const cardG=Math.min(255,Math.round(bgG*cardFactor));
-  const cardB=Math.min(255,Math.round(bgB*cardFactor));
-  root.style.setProperty('--bg',c.bg);
-  root.style.setProperty('--panel',`rgb(${panelR},${panelG},${panelB})`);
-  root.style.setProperty('--border',`rgb(${borderR},${borderG},${borderB})`);
-  root.style.setProperty('--card',`rgb(${cardR},${cardG},${cardB})`);
-  root.style.setProperty('--panel-glass',`rgba(${panelR},${panelG},${panelB},.9)`);
-  root.style.setProperty('--card-glass',`rgba(${cardR},${cardG},${cardB},.85)`);
-  root.style.setProperty('--text',c.text);
-  // text-muted = 60% do caminho entre o fundo e o texto (a 50% ficava abaixo do contraste mínimo legível, 4,5:1)
-  const textR=parseInt(c.text.slice(1,3),16);
-  const textG=parseInt(c.text.slice(3,5),16);
-  const textB=parseInt(c.text.slice(5,7),16);
-  // e, se ainda assim não chegar a 4,6:1 contra o fundo, os cartões, os painéis e um painel um pouco mais escuro
-  // (no Clássico claro ficava em 3,8:1 nos painéis), aproxima-se mais do texto até chegar
-  // (inclui um painel um pouco mais escuro e um um pouco mais claro: balões da Aurora, filtros, cartões realçados)
-  const surfaces=[[bgR,bgG,bgB],[cardR,cardG,cardB],[panelR,panelG,panelB],[panelR*.96,panelG*.96,panelB*.96].map(Math.round),[panelR*1.4,panelG*1.4,panelB*1.4].map(v=>Math.min(255,Math.round(v)))];
-  let f=0.6,mutedR,mutedG,mutedB;
-  do{const mix=(t,b)=>Math.round(b+(t-b)*f);mutedR=mix(textR,bgR);mutedG=mix(textG,bgG);mutedB=mix(textB,bgB);f+=0.03;}
-  while(f<0.95&&!surfaces.every(s=>contrastRatio([mutedR,mutedG,mutedB],s)>=4.6));
-  root.style.setProperty('--text-muted',`rgb(${mutedR},${mutedG},${mutedB})`);
-  // Accent
-  root.style.setProperty('--accent',c.accent);
-  root.style.setProperty('--accent-dim',darkenHex(c.accent,0.65));
-  root.style.setProperty('--accent-rgb',hexToRgb(c.accent));
-  avSetAccentText((k,v)=>root.style.setProperty(k,v),c.accent);
-  try{const[h2,s2,l2]=hexToHslArr(c.accent);const[r2,g2,b2]=hslToRgbArr(h2+42,s2,l2);root.style.setProperty('--accent2-rgb',`${r2},${g2},${b2}`);}catch(e){}
-  try{root.style.setProperty('--accent-ink',accentInk(c.accent,[[bgR,bgG,bgB],[cardR,cardG,cardB],[panelR,panelG,panelB]]));}catch(e){}
-  // Fixed vars
-  const isDarkTheme=theme==='dark';
-  root.style.setProperty('--red',isDarkTheme?'#ea6a6a':'#b03020');   // escuro: um pouco mais claro (4,5:1 também sobre os verdes e vermelhos escuros)
-  root.style.setProperty('--green',isDarkTheme?'#4caf82':'#1d6a3d');
-  root.style.setProperty('--shadow',isDarkTheme?'rgba(0,0,0,.5)':'rgba(0,0,0,.15)');
-}
+function applyThemeColors(theme){applySkinColors(avSkinPal(theme));}
 
 function toggleTheme(){return avHooked('toggleTheme',toggleThemeCore,this,arguments);}   // v13.15: extensível por avHook('toggleTheme',…)
 
@@ -2042,127 +1937,7 @@ function setTheme(t2){
   {const tb=document.getElementById('theme-btn');if(tb)tb.textContent=t2==='dark'?'🌙':'☀️';}
   applyThemeColors(t2);
   try{localStorage.setItem('cv_theme_mode',t2);}catch(e){}
-  // Update settings tab if open
-  const tabD=document.getElementById('s-tab-dark');
-  const tabL=document.getElementById('s-tab-light');
-  if(tabD)tabD.classList.toggle('active',t2==='dark');
-  if(tabL)tabL.classList.toggle('active',t2==='light');
-  settingsActiveTheme=t2;
 }
-
-// ══ SETTINGS COLOR PICKER ══
-
-function livePreviewColor(type, value){
-  // Just update the preview bar live
-  updatePreviewBar();
-}
-
-function applyColor(type, value){
-  themeColors[settingsActiveTheme][type]=value;
-  applyThemeColors(settingsActiveTheme);
-  updatePreviewBar();
-  renderPresetHighlights();
-  saveThemeColors();
-  buildManifest();
-}
-
-function updatePreviewBar(){
-  const bar=document.getElementById('color-preview-bar');
-  if(!bar)return;
-  const c=themeColors[settingsActiveTheme];
-  bar.style.background=c.bg;
-  bar.style.borderColor=c.accent;
-  bar.querySelector('span').style.color=c.accent;
-}
-
-const THEME_PRESETS=[
-  {id:'aurora',name:'Aurora',emoji:'🌠',dark:true,bg:'#0a0e1a',accent:'#c9a84c',text:'#e8e4d8'},
-  {id:'meianoite',name:'Meia-noite',en:'Midnight',emoji:'🌙',dark:true,bg:'#080810',accent:'#4c8caf',text:'#c8d4e0'},
-  {id:'floresta',name:'Floresta',en:'Forest',emoji:'🌲',dark:true,bg:'#0a1410',accent:'#4caf82',text:'#d0e0c8'},
-  {id:'oceano',name:'Oceano',en:'Ocean',emoji:'🌊',dark:true,bg:'#0a1018',accent:'#3a9bc7',text:'#c8dae0'},
-  {id:'porsol',name:'Pôr do sol',en:'Sunset',emoji:'🌅',dark:true,bg:'#160a0e',accent:'#e08840',text:'#e0d0c8'},
-  {id:'rubi',name:'Rubi',en:'Ruby',emoji:'💎',dark:true,bg:'#140a0e',accent:'#e05270',text:'#e0c8d0'},
-  {id:'ametista',name:'Ametista',en:'Amethyst',emoji:'🔮',dark:true,bg:'#100a16',accent:'#9b6ec7',text:'#d4c8e0'},
-  {id:'esmeralda',name:'Esmeralda',en:'Emerald',emoji:'✨',dark:true,bg:'#081410',accent:'#2ec98a',text:'#c8e0d4'},
-  {id:'classico',name:'Clássico Claro',en:'Classic Light',emoji:'☀️',dark:false,bg:'#f0ede8',accent:'#c9a84c',text:'#1e1c1a'},
-  {id:'papel',name:'Papel',en:'Paper',emoji:'📄',dark:false,bg:'#faf8f2',accent:'#a0864c',text:'#2a2824'},
-  {id:'menta',name:'Menta',en:'Mint',emoji:'🍃',dark:false,bg:'#eef5f0',accent:'#3a9b6e',text:'#1a3020'},
-  {id:'ceu',name:'Céu',en:'Sky',emoji:'☁️',dark:false,bg:'#eef2f8',accent:'#4c7caf',text:'#1a2030'},
-];
-function themeName(th){return currentLang==='en'&&th.en?th.en:th.name;}
-function applyThemePreset(id){
-  const th=THEME_PRESETS.find(t=>t.id===id);
-  if(!th)return;
-  const mode=th.dark?'dark':'light';
-  // Guardar as cores no modo do tema
-  themeColors[mode]={bg:th.bg,accent:th.accent,text:th.text};
-  // Trocar para esse modo e aplicar
-  currentTheme=mode;
-  settingsActiveTheme=mode;
-  document.documentElement.setAttribute('data-theme',mode);
-  const tb=document.getElementById('theme-btn');if(tb)tb.textContent=mode==='dark'?'🌙':'☀️';
-  try{localStorage.setItem('cv_theme_mode',mode);}catch(e){}
-  applyThemeColors(mode);
-  saveThemeColors();
-  refreshColorPickers();
-  buildManifest();
-  renderThemeGrid();
-  toast((currentLang==='en'?'Theme applied: ':'Tema aplicado: ')+th.emoji+' '+themeName(th));
-}
-function renderThemeGrid(){
-  const grid=document.getElementById('theme-grid');
-  if(!grid)return;
-  const curBg=(getComputedStyle(document.documentElement).getPropertyValue('--bg')||'').trim().toLowerCase();
-  grid.innerHTML=THEME_PRESETS.map(th=>{
-    const active=curBg===th.bg.toLowerCase();
-    return `<button class="theme-chip${active?' active':''}" data-act="applyThemePreset" data-arg="${esc(th.id)}" style="--tc-bg:${th.bg};--tc-accent:${th.accent}">
-      <span class="theme-chip-preview"><span class="theme-chip-dot" style="background:${th.accent}"></span></span>
-      <span class="theme-chip-name">${th.emoji} ${esc(themeName(th))}</span>
-    </button>`;
-  }).join('');
-}
-function buildPresets(containerId, presets, type){
-  const el=document.getElementById(containerId);if(!el)return;
-  el.innerHTML=presets.map(color=>`
-    <div class="color-preset" style="background:${color}" title="${color}"
-      data-act="pickPresetColor" data-arg="${esc(type)}" data-arg2="${esc(color)}">
-    </div>`).join('');
-}
-
-function renderPresetHighlights(){
-  const c=themeColors[settingsActiveTheme];
-  ['bg','accent','text'].forEach(type=>{
-    const val=c[type];
-    document.querySelectorAll(`#presets-${type} .color-preset`).forEach(el=>{
-      el.classList.toggle('active',el.style.background===val||el.getAttribute('title')===val);
-    });
-  });
-}
-
-function refreshColorPickers(){
-  const c=themeColors[settingsActiveTheme];
-  const pb=document.getElementById('picker-bg');if(pb)pb.value=c.bg;
-  const pa=document.getElementById('picker-accent');if(pa)pa.value=c.accent;
-  const pt=document.getElementById('picker-text');if(pt)pt.value=c.text;
-  // Rebuild presets for active theme
-  const isDark=settingsActiveTheme==='dark';
-  buildPresets('presets-bg', isDark?BG_PRESETS_DARK:BG_PRESETS_LIGHT, 'bg');
-  buildPresets('presets-accent', ACCENT_PRESETS, 'accent');
-  buildPresets('presets-text', isDark?TEXT_PRESETS_DARK:TEXT_PRESETS_LIGHT, 'text');
-  renderThemeGrid();
-  renderPresetHighlights();
-  updatePreviewBar();
-}
-
-function resetColors(){
-  themeColors[settingsActiveTheme]={...DEFAULT_COLORS[settingsActiveTheme]};
-  applyThemeColors(settingsActiveTheme);
-  refreshColorPickers();
-  saveThemeColors();
-}
-
-// Keep old setAccent as no-op for compatibility
-function setAccent(){}
 
 // ══ PROFILE EMOJI ══
 let profileEmoji='😊';
@@ -2237,12 +2012,9 @@ function openSettingsCore(){
   try{setTimeout(()=>renderDriveSettings(),60);}catch(e){}
   applySettingsLang();
   switchSettingsTab('geral');
-  renderBgPicker();
   const ni=document.getElementById('s-name-input');if(ni)ni.value=vaultName||'';
-  settingsActiveTheme=currentTheme;
   document.getElementById('s-tab-dark')?.classList.toggle('active',currentTheme==='dark');
   document.getElementById('s-tab-light')?.classList.toggle('active',currentTheme==='light');
-  refreshColorPickers();
   renderQuickSettings();
   renderSnapshotSettings();
   renderExportSettings();
@@ -2255,13 +2027,8 @@ function closeSettings(){document.getElementById('settings-overlay').classList.r
 function applySettingsLang(){
   const s=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
   s('settings-title',t('settingsTitle'));
-  s('s-colors-title',currentLang==='en'?'🖌️ Custom colours':'🖌️ Cores personalizadas');
-  s('s-bg-label',currentLang==='en'?'Background':'Cor de Fundo');
-  s('s-accent-label',currentLang==='en'?'Highlight Color':'Cor de Destaque');
-  s('s-text-label',currentLang==='en'?'Text Color':'Cor do Texto');
   s('s-dark-label',currentLang==='en'?'Dark':'Escuro');
   s('s-light-label',currentLang==='en'?'Light':'Claro');
-  s('s-reset-btn',currentLang==='en'?'↺ Reset to defaults':'↺ Repor cores padrão');
   s('s-vaultinfo-title',currentLang==='en'?'📊 Vault Info':'📊 Info do Cofre');
   s('s-lockhide-lbl',currentLang==='en'?'Lock when minimised / switching apps':'Bloquear ao minimizar / mudar de app');
   const en_s=currentLang==='en';
@@ -2287,8 +2054,6 @@ function applySettingsLang(){
   s('s-heranca-btn-txt',en_s?'📜 Open Digital Legacy':'📜 Abrir Herança Digital');
   s('s-pen-btn-txt',en_s?'Download the app for a USB stick':'Descarregar a app para uma pen');
   s('s-pen-desc',en_s?'To keep with the papers: a folder with the app and an encrypted copy of the vault, which opens on a computer with no internet.':'Para guardar com os papéis: uma pasta com a app e uma cópia encriptada do cofre, que abre num computador sem internet.');
-  s('s-bg-title',en_s?'🌌 Animated Background':'🌌 Fundo Animado');
-  const bgd=document.getElementById('s-bg-desc');if(bgd)bgd.textContent=en_s?"Choose your app's visual ambiance. Each one is lightweight and adapts to your colours.":'Escolhe o ambiente visual da tua app. Cada um é leve e adapta-se às tuas cores.';
   const pgd=document.getElementById('pgm-desc');if(pgd)pgd.textContent=en_s?'Easy-to-remember words, separated with a number. Strong and memorable.':'Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.';
   s('pgm-random-lbl',en_s?'Random':'Aleatória');
   s('pgm-memorable-lbl',en_s?'Memorable':'Memorável');
@@ -2298,7 +2063,6 @@ function applySettingsLang(){
   s('hc-btn-txt',en_s?'Health check':'Auditoria');
   s('s-name-title',en_s?'👤 Your name':'👤 O teu nome');
   const nmd=document.getElementById('s-name-desc');if(nmd)nmd.textContent=en_s?'Used to greet you on the home screen. Stored only in your vault.':'Usado para te saudar no ecrã inicial. Guardado só no teu cofre.';
-  renderBgPicker();
   // ── Documentos: cabeçalho, filtros, modal ──
   const en2=currentLang==='en';
   const setTxt=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
@@ -2386,7 +2150,7 @@ function applySettingsLang(){
 // ══ INDICADOR DE TABS ══
 function positionTabIndicator(){
   const ind=document.getElementById('tab-indicator');if(!ind)return;
-  if(avSkin()!=='classico'&&!(window.matchMedia&&matchMedia('(min-width:769px) and (max-width:1023px)').matches))return; // menu lateral / barra de baixo: não há o que medir
+  if(!(window.matchMedia&&matchMedia('(min-width:769px) and (max-width:1023px)').matches))return; // menu lateral / barra de baixo: não há o que medir
   const act=document.querySelector('.tab-btn.active');
   if(!act||!act.offsetWidth){ind.style.opacity='0';return;}
   ind.style.opacity='1';
@@ -2532,7 +2296,6 @@ function applyLangStatic(){
   const s=(id,key)=>{const el=document.getElementById(id);if(el)el.textContent=t(key);};
   const h=(id,key)=>{const el=document.getElementById(id);if(el)el.innerHTML=t(key);};
   s('l-sub','sub');
-  renderSub2();
   const b2fa=document.getElementById('l-badge-2fa');if(b2fa)b2fa.textContent=currentLang==='en'?'Built-in 2FA':'2FA Integrado';
   const pit=document.getElementById('pwa-install-txt');if(pit)pit.textContent=currentLang==='en'?'Install as app':'Instalar como app';
   const lct=document.getElementById('l-continue-title');if(lct)lct.textContent=currentLang==='en'?'Continue':'Continuar';
@@ -2544,14 +2307,10 @@ function applyLangStatic(){
    t2('lnav-como',en3?'How to use':'Como usar');
    t2('lnav-seg',en3?'Security':'Segurança');
    t2('lnav-sobre',en3?'About':'Sobre');
-   {const sl=avSeal();t2('lnav-offline',sl.badge);t2('l-hero-eyebrow',sl.eyebrow);t2('l-hero-desc',sl.desc);}
-   t2('l-hero-s1',en3?'Encryption':'Encriptação');
-   t2('l-hero-s2',en3?'Offline':'Offline');
-   t2('l-hero-s3',en3?'Servers':'Servidores');
+   {const sl=avSeal();t2('lnav-offline',sl.badge);}
    try{lockSubText();lockLangExtras();}catch(e){}
    t2('l-sobre-title',en3?'About Aurora Vault':'Sobre o Aurora Vault');
-   const pw=document.getElementById('l-panel-welcome');if(pw)pw.innerHTML=(en3?'Welcome':'Bem-vindo')+'<span class="lhero-accent">.</span>';
-   const ht=document.getElementById('l-hero-title');if(ht)ht.innerHTML=en3?'Personal Digital<br><span class="lhero-accent">Vault</span>':'Cofre Digital<br><span class="lhero-accent">Pessoal</span>';
+   const pw=document.getElementById('l-panel-welcome');if(pw)pw.innerHTML=(en3?'Welcome':'Bem-vindo')+'<span class="lp-dot">.</span>';
    const sp1=document.getElementById('l-sobre-p1');if(sp1)sp1.innerHTML=en3?'<strong>Aurora Vault</strong> is a personal digital vault to keep everything that matters — passwords, documents, notes, cards and more — encrypted and fully under your control.':'O <strong>Aurora Vault</strong> é um cofre digital pessoal para guardares tudo o que é importante — palavras-passe, documentos, notas, cartões e muito mais — encriptado e totalmente sob o teu controlo.';
    const sp2=document.getElementById('l-sobre-p2');if(sp2)sp2.innerHTML=en3?'It works <strong>without internet</strong>, without relying on any company or server. Your data is yours, stays with you, and no one else can touch it.':'Funciona <strong>sem internet</strong>, sem depender de nenhuma empresa ou servidor. Os teus dados são teus, ficam contigo, e ninguém mais lhes toca.';
   }
@@ -2795,7 +2554,7 @@ function avSeal(){
 }
 function avSealRefresh(){
   const sl=avSeal();
-  [['lnav-offline','badge'],['l-hero-eyebrow','eyebrow'],['l-hero-desc','desc'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
+  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
     .forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.textContent=sl[k];});
 }
 // ══ DASHBOARD ══
@@ -3086,7 +2845,7 @@ function renderDashboardCore(){
   setT('cal-leg-card','Validade cartão','Card expiry');
   setT('cal-leg-holiday','Feriado','Holiday');
   setT('cal-ics-txt','Adicionar ao calendário do telemóvel','Add to phone calendar');
-  setT('s-themes-title','🎨 Tema','🎨 Theme');
+  setT('s-themes-title','🎨 Outras opções','🎨 Other options');
   setT('dcard-favs-title','Favoritos','Favourites');
   setT('dcard-cats-title','Entradas por categoria','Entries by category');
   setT('dcard-oldest-title','Palavras-passe mais antigas','Oldest passwords');
@@ -6143,14 +5902,14 @@ async function exportPDF(){
   body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:#222;padding:0;}
   .page{max-width:900px;margin:0 auto;padding:40px;}
   .header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;padding-bottom:20px;border-bottom:3px solid #c9a84c;}
-  .header-left h1{font-family:'Playfair Display',serif;font-size:32px;color:#8a6520;letter-spacing:3px;margin-bottom:4px;}
+  .header-left h1{font-family:Georgia,serif;font-size:32px;color:#8a6520;letter-spacing:3px;margin-bottom:4px;}
   .header-left p{color:#999;font-size:12px;letter-spacing:2px;text-transform:uppercase;}
   .header-right{text-align:right;font-size:12px;color:#999;}
   .header-right strong{color:#222;display:block;font-size:15px;margin-bottom:2px;}
   .warn{background:#fffbf0;border-left:4px solid #c9a84c;padding:12px 16px;margin-bottom:28px;font-size:12px;color:#7a5a10;border-radius:0 4px 4px 0;}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
   .stat{background:#f8f5f0;border-radius:6px;padding:14px;text-align:center;}
-  .stat-num{font-family:'Playfair Display',serif;font-size:28px;color:#c9a84c;}
+  .stat-num{font-family:Georgia,serif;font-size:28px;color:#c9a84c;}
   .stat-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#999;margin-top:3px;}
   .section{margin-bottom:28px;page-break-inside:avoid;}
   table{width:100%;border-collapse:collapse;font-size:12px;}
@@ -7504,330 +7263,18 @@ document.addEventListener('pointerdown',e=>{
   b.style.setProperty('--ry',((e.clientY-r.top)/r.height*100)+'%');
 },{passive:true});
 
-// ══ MOTOR DE FUNDOS ANIMADOS (vários estilos escolhíveis) ══
-const BG_STYLES=['net','aurora','stars','nebula','gradient','matrix','rain','bubbles','none'];
-let currentBg='net';
-try{currentBg=localStorage.getItem('cv_bg')||'net';}catch(e){}
-if(!BG_STYLES.includes(currentBg))currentBg='net';
-
 /* Atividade: as animações de fundo param ao fim de 1 min sem mexer (poupa bateria) e voltam ao primeiro toque */
 const AV_IDLE={last:performance.now(),ms:60000,cbs:[]};
 function avIdle(){return performance.now()-AV_IDLE.last>AV_IDLE.ms;}
 (function(){
-  // Animações SVG (escudo do ecrã de entrada): não obedecem ao CSS, param-se à mão (e sempre com «reduzir movimento»)
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Animações SVG só correm se estiverem à vista (as do ecrã de entrada continuavam a correr por trás da app: ~300 recálculos de estilo por segundo)
-  // (procura pelas etiquetas <animate>: o seletor :has() em svg custava ~120 ms por chamada com um cofre grande num telemóvel lento)
-  // (a lista dos SVG animados faz-se uma vez: estão todos no index.html. Antes procurava-se na página inteira a cada troca de aba e a cada 5 s)
-  let roots=null,parked=false;
-  const smil=on=>{
-    if(!roots){roots=new Set();document.querySelectorAll('animate,animateTransform').forEach(a=>{const v=a.ownerSVGElement;if(v)roots.add(v.ownerSVGElement||v);});}
-    const still=avSkin()!=='classico'||document.documentElement.getAttribute('data-motion')==='desligado'; // estilos novos: estes SVG nem se veem
-    if(still){if(!parked){parked=true;roots.forEach(v=>{try{v.pauseAnimations();}catch(e){}});}return;}
-    parked=false;
-    roots.forEach(v=>{try{on&&!reduce&&v.getClientRects().length?v.unpauseAnimations():v.pauseAnimations();}catch(e){}});};
   // Sem atividade: as animações decorativas em ciclo (brilhos, manchas do fundo, ícones a flutuar) param até ao próximo toque
   const still=on=>document.documentElement.classList.toggle('av-still',on);
-  window.avSmilSync=()=>smil(!AV_IDLE.asleep);
-  if(reduce)document.addEventListener('DOMContentLoaded',()=>smil(false));
-  setInterval(()=>{if(!AV_IDLE.asleep&&avIdle()){AV_IDLE.asleep=true;smil(false);still(true);}else if(!AV_IDLE.asleep)smil(true);},5000);
-  AV_IDLE.cbs.push(()=>{if(AV_IDLE.asleep){AV_IDLE.asleep=false;smil(true);still(false);}});
-  ['lockApp','doUnlock','switchTab'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);setTimeout(avSmilSync,60);return r;};});
-  addEventListener('load',()=>setTimeout(avSmilSync,300));
+  setInterval(()=>{if(!AV_IDLE.asleep&&avIdle()){AV_IDLE.asleep=true;still(true);}},5000);
+  AV_IDLE.cbs.push(()=>{if(AV_IDLE.asleep){AV_IDLE.asleep=false;still(false);}});
   const poke=()=>{const n=performance.now(),was=n-AV_IDLE.last>AV_IDLE.ms;AV_IDLE.last=n;if(was)AV_IDLE.cbs.forEach(f=>{try{f();}catch(e){}});};
   ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(ev=>addEventListener(ev,poke,{passive:true,capture:true}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poke();});
 })();
-const AuroraBG=(function(){
-  const cv=document.getElementById('bg-net');
-  if(!cv)return null;
-  const ctx=cv.getContext('2d');
-  let W=0,H=0,raf=null,running=false,t=0,k=1,dpr=(window.matchMedia&&matchMedia('(max-width:768px)').matches)?1:Math.min(window.devicePixelRatio||1,2);
-  let mode='net',pts=[],stars=[],blobs=[],drops=[],bubbles=[];
-  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-  // getComputedStyle a cada frame obrigava a recalcular estilos 60×/s: lê a cor no máximo 1×/s
-  let _acc='',_accT=0;
-  function accent(){const n=performance.now();if(!_acc||n-_accT>1000){_acc=getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim()||'201,168,76';_accT=n;}return _acc;}
-  function isLight(){return document.documentElement.getAttribute('data-theme')==='light';}
-
-  // Manchas suaves (aurora, nebulosa, gradiente) desenhadas a meia resolução: igual à vista e ~4× mais leve
-  const SOFT={aurora:1,nebula:1,gradient:1};
-  let sc=1;
-  function resize(){
-    W=cv.clientWidth;H=cv.clientHeight;sc=SOFT[mode]?.5:dpr;
-    cv.width=Math.max(1,Math.round(W*sc));cv.height=Math.max(1,Math.round(H*sc));
-    ctx.setTransform(sc,0,0,sc,0,0);
-    seed();
-  }
-  let _glow=null;
-  function glow(){
-    if(_glow)return _glow;
-    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
-    const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=r;g.fillRect(0,0,64,64);return _glow=c;
-  }
-  function seed(){
-    // Rede de pontos
-    const target=Math.min(70,Math.round(W*H/22000));
-    pts=[];for(let i=0;i<target;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.6+.6});
-    // Estrelas
-    const sc=Math.min(160,Math.round(W*H/9000));
-    stars=[];for(let i=0;i<sc;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,ph:Math.random()*6.283,sp:Math.random()*.8+.2});
-    // Nebulosa (manchas)
-    blobs=[];for(let i=0;i<5;i++)blobs.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*200+180,dx:(Math.random()-.5)*.15,dy:(Math.random()-.5)*.15,h:Math.random()*360});
-    // Chuva (matrix e rain)
-    const dc=Math.min(90,Math.round(W/14));
-    drops=[];for(let i=0;i<dc;i++)drops.push({x:Math.random()*W,y:Math.random()*H,sp:Math.random()*4+2,len:Math.random()*14+6});
-    // Bolhas
-    const bc=Math.min(40,Math.round(W*H/26000));
-    bubbles=[];for(let i=0;i<bc;i++)bubbles.push({x:Math.random()*W,y:H+Math.random()*H,r:Math.random()*26+6,sp:Math.random()*.5+.2,drift:(Math.random()-.5)*.3});
-  }
-
-  function drawNet(){
-    const col=accent();ctx.clearRect(0,0,W,H);
-    for(let i=0;i<pts.length;i++){
-      const p=pts[i];p.x+=p.vx*k;p.y+=p.vy*k;
-      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
-      for(let j=i+1;j<pts.length;j++){
-        const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;
-        if(d<15000){const a=(1-d/15000)*.32;ctx.strokeStyle=`rgba(${col},${a})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
-      }
-    }
-    for(const p of pts){ctx.fillStyle=`rgba(${col},.7)`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
-  }
-
-  function drawAurora(){
-    ctx.clearRect(0,0,W,H);
-    // Faixas de aurora onduladas — verde/roxo/azul
-    const bands=[[46,204,113],[155,89,182],[52,152,219],[26,188,156]];
-    for(let b=0;b<bands.length;b++){
-      const [r,g,bl]=bands[b];
-      const yBase=H*(0.18+b*0.13);
-      const amp=H*0.12, speed=t*0.0006*(1+b*0.25), fx=b*1.3;
-      ctx.beginPath();
-      ctx.moveTo(0,H);
-      for(let x=0;x<=W;x+=14){
-        const y=yBase+Math.sin(x*0.006+speed+fx)*amp+Math.sin(x*0.013+speed*1.4)*amp*0.4;
-        ctx.lineTo(x,y);
-      }
-      ctx.lineTo(W,H);ctx.closePath();
-      const grad=ctx.createLinearGradient(0,yBase-amp,0,H);
-      grad.addColorStop(0,`rgba(${r},${g},${bl},${isLight()?0.10:0.16})`);
-      grad.addColorStop(0.5,`rgba(${r},${g},${bl},${isLight()?0.04:0.06})`);
-      grad.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=grad;ctx.fill();
-    }
-    // brilho de estrelas ténue por cima
-    for(const s of stars){const tw=(Math.sin(t*0.002*s.sp+s.ph)+1)*0.5;ctx.fillStyle=`rgba(255,255,255,${tw*0.35})`;ctx.beginPath();ctx.arc(s.x,s.y*0.5,s.r*0.7,0,6.283);ctx.fill();}
-  }
-
-  function drawStars(){
-    ctx.clearRect(0,0,W,H);
-    const col=accent();
-    for(const s of stars){
-      const tw=(Math.sin(t*0.05*s.sp+s.ph)+1)*0.5;
-      s.y+=0.18*s.sp*k; if(s.y>H+2){s.y=-2;s.x=Math.random()*W;}
-      const a=0.25+tw*0.75, rr=s.r*(0.7+tw*0.9);
-      // brilho (imagem pré-desenhada: criar um gradiente por estrela a cada frame era o mais pesado)
-      ctx.globalAlpha=a*0.5;ctx.drawImage(glow(),s.x-rr*4,s.y-rr*4,rr*8,rr*8);ctx.globalAlpha=1;
-      ctx.fillStyle=`rgba(255,255,255,${a})`;
-      ctx.beginPath();ctx.arc(s.x,s.y,rr,0,6.283);ctx.fill();
-    }
-    // estrelas douradas com cintilação forte
-    for(let i=0;i<stars.length;i+=5){
-      const s=stars[i],p=(Math.sin(t*0.06+s.ph)+1)*0.5;
-      ctx.fillStyle=`rgba(${col},${0.35+p*0.6})`;
-      ctx.beginPath();ctx.arc(s.x,s.y,s.r*(1+p),0,6.283);ctx.fill();
-      // cruz de brilho nas mais fortes
-      if(p>0.85){ctx.strokeStyle=`rgba(${col},${(p-0.85)*3})`;ctx.lineWidth=1;
-        const L=s.r*7;ctx.beginPath();ctx.moveTo(s.x-L,s.y);ctx.lineTo(s.x+L,s.y);ctx.moveTo(s.x,s.y-L);ctx.lineTo(s.x,s.y+L);ctx.stroke();}
-    }
-    // estrela cadente ocasional
-    if(!drawStars.sh&&Math.random()<0.008*k)drawStars.sh={x:Math.random()*W*0.7,y:Math.random()*H*0.4,life:0};
-    const sh=drawStars.sh;
-    if(sh){
-      sh.life+=k;const L=90,prog=sh.life/38;
-      const x=sh.x+prog*L*3.2,y=sh.y+prog*L*1.5;
-      const gr=ctx.createLinearGradient(x-L,y-L*0.47,x,y);
-      gr.addColorStop(0,'rgba(255,255,255,0)');
-      gr.addColorStop(1,`rgba(255,255,255,${Math.max(0,1-prog)*0.9})`);
-      ctx.strokeStyle=gr;ctx.lineWidth=2;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(x-L,y-L*0.47);ctx.lineTo(x,y);ctx.stroke();
-      if(sh.life>38)drawStars.sh=null;
-    }
-  }
-
-  function drawNebula(){
-    ctx.clearRect(0,0,W,H);
-    ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<blobs.length;i++){
-      const bb=blobs[i];
-      bb.x+=bb.dx*4*k;bb.y+=bb.dy*4*k;
-      if(bb.x<-bb.r)bb.x=W+bb.r;if(bb.x>W+bb.r)bb.x=-bb.r;
-      if(bb.y<-bb.r)bb.y=H+bb.r;if(bb.y>H+bb.r)bb.y=-bb.r;
-      // respiração: o tamanho pulsa
-      const pulse=1+Math.sin(t*0.012+i*1.7)*0.25;
-      const R=bb.r*pulse;
-      const hue=(bb.h+t*0.15)%360;
-      const al=isLight()?0.16:0.30;
-      const g=ctx.createRadialGradient(bb.x,bb.y,0,bb.x,bb.y,R);
-      g.addColorStop(0,`hsla(${hue},80%,62%,${al})`);
-      g.addColorStop(0.45,`hsla(${(hue+40)%360},75%,55%,${al*0.45})`);
-      g.addColorStop(1,'hsla(0,0%,0%,0)');
-      ctx.fillStyle=g;ctx.beginPath();ctx.arc(bb.x,bb.y,R,0,6.283);ctx.fill();
-    }
-    ctx.globalCompositeOperation='source-over';
-  }
-
-  function drawGradient(){
-    // Malha de cor viva — manchas que se movem e misturam
-    ctx.clearRect(0,0,W,H);
-    const al=isLight()?0.18:0.30;
-    ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<4;i++){
-      const sp=t*0.006+i*1.6;
-      const x=W*(0.5+Math.cos(sp*0.9+i)*0.42);
-      const y=H*(0.5+Math.sin(sp*1.15+i*2)*0.42);
-      const R=Math.max(W,H)*(0.42+Math.sin(sp*0.7+i)*0.10);
-      const hue=(t*0.25+i*90)%360;
-      const g=ctx.createRadialGradient(x,y,0,x,y,R);
-      g.addColorStop(0,`hsla(${hue},72%,55%,${al})`);
-      g.addColorStop(1,'hsla(0,0%,0%,0)');
-      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,6.283);ctx.fill();
-    }
-    ctx.globalCompositeOperation='source-over';
-  }
-
-  function drawMatrix(){
-    // Rasto tipo matrix (com a cor de destaque)
-    const col=accent();
-    ctx.fillStyle=isLight()?`rgba(255,255,255,${(1-Math.pow(.92,k)).toFixed(3)})`:`rgba(10,14,26,${(1-Math.pow(.9,k)).toFixed(3)})`;
-    ctx.fillRect(0,0,W,H);
-    ctx.font='12px JetBrains Mono, monospace';
-    for(const d of drops){
-      d.y+=d.sp*k;if(d.y>H+d.len*12){d.y=-Math.random()*100;d.x=Math.random()*W;}
-      for(let k=0;k<d.len;k++){
-        const ch=String.fromCharCode(0x30A0+Math.floor(Math.random()*40));
-        const a=(1-k/d.len)*0.5;
-        ctx.fillStyle=`rgba(${col},${a})`;
-        ctx.fillText(ch,d.x,d.y-k*12);
-      }
-    }
-  }
-
-  function drawRain(){
-    ctx.clearRect(0,0,W,H);
-    const col=accent();
-    if(!drawRain.sp)drawRain.sp=[];
-    ctx.lineCap='round';
-    for(const d of drops){
-      const depth=d.sp/6;                 // profundidade: mais rápido = mais perto
-      d.y+=d.sp*4.2*k;d.x+=0.9*k;         // cai na diagonal
-      if(d.y>H){
-        drawRain.sp.push({x:d.x,y:H,r:1,a:1});
-        d.y=-d.len;d.x=Math.random()*W;
-      }
-      if(d.x>W)d.x=0;
-      const len=d.len*(1+depth*1.6);
-      const g=ctx.createLinearGradient(d.x,d.y,d.x+2,d.y+len);
-      g.addColorStop(0,`rgba(${col},0)`);
-      g.addColorStop(1,`rgba(${col},${0.25+depth*0.5})`);
-      ctx.strokeStyle=g;ctx.lineWidth=0.7+depth*1.3;
-      ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+2,d.y+len);ctx.stroke();
-    }
-    // salpicos ao bater no fundo
-    for(let i=drawRain.sp.length-1;i>=0;i--){
-      const s=drawRain.sp[i];s.r+=0.9*k;s.a-=0.05*k;
-      if(s.a<=0){drawRain.sp.splice(i,1);continue;}
-      ctx.strokeStyle=`rgba(${col},${s.a*0.5})`;ctx.lineWidth=1;
-      ctx.beginPath();ctx.arc(s.x,s.y,s.r,Math.PI,0);ctx.stroke();
-    }
-  }
-
-  function drawBubbles(){
-    ctx.clearRect(0,0,W,H);
-    const col=accent();
-    for(let i=0;i<bubbles.length;i++){
-      const b=bubbles[i];
-      b.y-=b.sp*2.6*k;
-      b.x+=(b.drift*2+Math.sin(t*0.03+i)*0.7)*k;   // sobe a serpentear
-      if(b.y<-b.r){b.y=H+b.r;b.x=Math.random()*W;}
-      const wob=1+Math.sin(t*0.05+i*2)*0.12;    // deforma como bolha real
-      ctx.save();ctx.translate(b.x,b.y);ctx.scale(wob,1/wob);
-      // corpo
-      const g=ctx.createRadialGradient(-b.r*0.3,-b.r*0.3,0,0,0,b.r);
-      g.addColorStop(0,`rgba(${col},0.22)`);
-      g.addColorStop(0.7,`rgba(${col},0.06)`);
-      g.addColorStop(1,`rgba(${col},0.14)`);
-      ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,b.r,0,6.283);ctx.fill();
-      // contorno
-      ctx.strokeStyle=`rgba(${col},0.42)`;ctx.lineWidth=1.2;
-      ctx.beginPath();ctx.arc(0,0,b.r,0,6.283);ctx.stroke();
-      // reflexo
-      ctx.fillStyle='rgba(255,255,255,0.35)';
-      ctx.beginPath();ctx.arc(-b.r*0.35,-b.r*0.35,b.r*0.17,0,6.283);ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  let _last=0,_draws=0,_mchk=0,_modal=false,_mt=0;
-  function draw(){
-    switch(mode){
-      case 'aurora':drawAurora();break;
-      case 'stars':drawStars();break;
-      case 'nebula':drawNebula();break;
-      case 'gradient':drawGradient();break;
-      case 'matrix':drawMatrix();break;
-      case 'rain':drawRain();break;
-      case 'bubbles':drawBubbles();break;
-      default:drawNet();
-    }
-  }
-  /* 30 fps chega para tudo o que se move devagar (só a chuva fica a 60); o passo «k» mantém a velocidade.
-     Pausa com uma janela aberta por cima, com o separador escondido e ao fim de 1 min sem atividade. */
-  function frame(now){
-    raf=null;
-    if(!running||document.hidden||avIdle())return;
-    if(now-_mchk>500){_mchk=now;_modal=!!document.querySelector('.modal-overlay.open');}
-    if(_modal){_last=0;_mt=setTimeout(()=>{_mt=0;_mchk=0;kick();},500);return;}
-    if(_last&&now-_last<(mode==='rain'?12:28)){raf=requestAnimationFrame(frame);return;}
-    k=_last?Math.min(4,(now-_last)/16.667):1;_last=now;_draws++;
-    t+=k;
-    draw();
-    raf=requestAnimationFrame(frame);
-  }
-  function kick(){if(running&&!raf&&!_mt)raf=requestAnimationFrame(frame);}
-  function start(){if(mode==='none'||reduce||avSkin()!=='classico'||document.documentElement.getAttribute('data-motion')==='desligado')return;running=true;kick();} // fundo animado: só no Clássico (e com movimento)
-  function stop(){running=false;_last=0;if(raf){cancelAnimationFrame(raf);raf=null;}if(_mt){clearTimeout(_mt);_mt=0;}}
-  function setMode(m){
-    const soft=!!SOFT[mode]!==!!SOFT[m];
-    mode=m;
-    stop();
-    if(m==='none'){ctx.clearRect(0,0,W,H);cv.style.display='none';return;}
-    cv.style.display='';
-    if(soft)resize();
-    k=1;t++;draw(); // primeiro frame já, mesmo com «reduzir movimento» (fica estático)
-    if(!reduce)start();
-  }
-  AV_IDLE.cbs.push(()=>{_last=0;kick();});
-  document.addEventListener('visibilitychange',()=>{_last=0;if(!document.hidden)kick();});
-  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{resize();if(mode!=='none'&&(!running||reduce)){k=1;draw();}},200);});
-  resize();
-  return {setMode,resize,start,stop,isRunning:()=>running,draws:()=>_draws};
-})();
-
-const BG_META={
-  net:{pt:'Rede',en:'Network',ico:'🕸️',grad:'linear-gradient(135deg,#0a0e1a,#1a2035)'},
-  aurora:{pt:'Aurora Boreal',en:'Aurora',ico:'🌌',grad:'linear-gradient(135deg,#0a0e1a 40%,#2ecc71 70%,#9b59b6 100%)'},
-  stars:{pt:'Estrelas',en:'Stars',ico:'✨',grad:'radial-gradient(circle at 30% 30%,#1a2035,#0a0e1a)'},
-  nebula:{pt:'Nebulosa',en:'Nebula',ico:'🌫️',grad:'radial-gradient(circle at 60% 40%,#9b59b6,#2c3e50,#0a0e1a)'},
-  gradient:{pt:'Gradiente Vivo',en:'Living Gradient',ico:'🎨',grad:'linear-gradient(135deg,#e74c3c,#9b59b6,#3498db)'},
-  matrix:{pt:'Matrix',en:'Matrix',ico:'💻',grad:'linear-gradient(180deg,#0a0e1a,#0d2818)'},
-  rain:{pt:'Chuva',en:'Rain',ico:'🌧️',grad:'linear-gradient(180deg,#1a2035,#0a0e1a)'},
-  bubbles:{pt:'Bolhas',en:'Bubbles',ico:'🫧',grad:'radial-gradient(circle at 50% 70%,#1a2c3a,#0a0e1a)'},
-  none:{pt:'Nenhum',en:'None',ico:'⬛',grad:'#0a0e1a'}
-};
 
 // ══ ÍCONES DE MARCAS (SVG offline) — deteta pela marca no nome/URL ══
 const BRAND_ICONS=[
@@ -7968,28 +7415,6 @@ function saveVaultName(){
   renderGreeting();
   toast(currentLang==='en'?'Name saved!':'Nome guardado!');
 }
-function renderBgPicker(){
-  const box=document.getElementById('bg-picker');
-  if(!box)return;
-  const en=currentLang==='en';
-  box.innerHTML=BG_STYLES.map(st=>{
-    const m=BG_META[st];
-    return `<button class="bg-opt${st===currentBg?' active':''}" data-act="setBackground" data-arg="${esc(st)}">
-      <span class="bg-opt-preview" style="background:${m.grad}">${st===currentBg?'<span class=\'bg-opt-check\'>✓</span>':''}</span>
-      <span class="bg-opt-name">${m.ico} ${en?m.en:m.pt}</span>
-    </button>`;
-  }).join('');
-}
-function setBackground(style){
-  if(!BG_STYLES.includes(style))style='net';
-  currentBg=style;
-  try{localStorage.setItem('cv_bg',style);}catch(e){}
-  if(AuroraBG)AuroraBG.setMode(style);
-  renderBgPicker();
-}
-if(AuroraBG)AuroraBG.setMode(currentBg);
-window._bgNetResize=()=>{if(AuroraBG)AuroraBG.resize();};
-
 // ══ FORÇA DA PALAVRA-PASSE MESTRA ══
 function assessMasterPw(pw){
   // Devolve {score:0-4, label, cls, tip, entropyBits}
@@ -8388,21 +7813,7 @@ function renderVaultInfo(){
 // ══ ORDENAR DOCUMENTOS ══
 function setDocSort(v){currentDocSort=v;renderDocs();}
 
-// ══ SUB2 CÍCLICO + INSTALAR PWA ══
-const SUB2_ITEMS={pt:['Palavras-passe','Documentos','Notas','Cartões','2FA'],en:['Passwords','Documents','Notes','Cards','2FA']};
-let sub2Idx=0;
-function renderSub2(){
-  const el=document.getElementById('l-sub2');if(!el)return;
-  const items=SUB2_ITEMS[currentLang]||SUB2_ITEMS.pt;
-  el.innerHTML=items.map((w,i)=>`<span class="sub2-word${i===(sub2Idx%items.length)?' active':''}">${w}</span>`).join('<span class="sub2-sep">·</span>');
-}
-setInterval(()=>{
-  if(document.hidden||(typeof masterKey!=='undefined'&&masterKey)||avSkin()!=='classico')return; // só no ecrã de entrada do Clássico
-  const el=document.getElementById('l-sub2');
-  if(!el||!el.offsetParent)return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  sub2Idx++;renderSub2();
-},1900);
+// ══ INSTALAR PWA ══
 let deferredInstall=null;
 function isStandaloneMode(){
   return avIsApp()||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
@@ -8505,7 +7916,7 @@ function getPwaPrefs(){
 }
 function buildManifest(){
   const prefs=getPwaPrefs();
-  const tc=(typeof avSkinPal==='function'&&avSkinPal(currentTheme))||themeColors[currentTheme]||themeColors.dark;
+  const tc=avSkinPal(currentTheme);
   const bg=tc.bg||'#0d0f14';
   const encBg=encodeURIComponent(bg);
   const inner=`%3Ctext x='256' y='330' font-size='300' text-anchor='middle'%3E${encodeURIComponent(prefs.emoji||'')}%3C/text%3E`;
@@ -10269,9 +9680,7 @@ function lockBioStart(){
 }
 function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  const t=lockSwipeRetry?(touch?(en?'Swipe up to try again':'Desliza para cima para tentar outra vez'):(en?'Click or swipe up to try again':'Clica ou desliza para cima para tentar outra vez'))
-    :touch?(en?'Swipe up to unlock':'Desliza para cima para desbloquear'):(en?'Click or swipe up to unlock':'Clica ou desliza para cima para desbloquear');
-  const tk=avSkin()==='classico'?t:lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
+  const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
   const sw=document.getElementById('lk-swipe');if(sw)sw.setAttribute('aria-label',tk);
 }
@@ -10301,15 +9710,14 @@ function lockSwipeGo(){
   let y0=null,dy=0;
   // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»). Só no «click»: ao levantar o
   // dedo o botão saía do sítio e o mesmo toque acertava no link que lá aparecia («Recuperar acesso», «Outro cofre»)
-  const tapOk=e=>e.pointerType==='mouse'||avSkin()!=='classico';
   let swiped=0;   // com o rato, deslizar também acaba num «click»: conta uma vez só
-  sw.addEventListener('click',e=>{if(tapOk(e)&&Date.now()-swiped>500)lockSwipeGo();});
+  sw.addEventListener('click',e=>{if(Date.now()-swiped>500)lockSwipeGo();});
   const end=e=>{
     if(y0===null)return;
     const d=dy;y0=null;dy=0;sw.classList.remove('drag');
     if(d<-60){swiped=Date.now();return lockSwipeGo();}
     sw.style.removeProperty('--dy');
-    if(tapOk(e)&&d>-6)return;   // é um toque: trata-o o «click», a seguir
+    if(d>-6)return;   // é um toque: trata-o o «click», a seguir
     if(e.type==='pointerup'){sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
   };
   sw.addEventListener('pointerdown',e=>{if(!lockSwipeNeed)return;y0=e.clientY;dy=0;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId);}catch(_){}});
@@ -10329,163 +9737,6 @@ function lockBack(){
 function lockStartOpen(){startOpenVault();}
 function lockStartNew(){startNewVault();}
 
-/* ══ AURORA DO ECRÃ DE ENTRADA — fotografia (ampliada a 4K) com a aurora animada na placa gráfica (WebGL) ══
-   As imagens nítidas vão embutidas neste ficheiro (funciona em qualquer sítio, até aberto do PC); a miniatura
-   aparece logo, desfocada, e dá lugar à nítida assim que esta é descodificada. Só os píxeis da aurora ondulam e pulsam; montanhas, neve e
-   rochas ficam quietas; as estrelas cintilam. Desenha à resolução real do ecrã (até 2,5×) e baixa sozinha se o
-   aparelho for lento. Sem WebGL ou com «reduzir movimento» fica a fotografia nítida estática. */
-const AURORA_IMG={p:{src:'img/aurora-p.webp',ph:'data:image/webp;base64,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'},l:{src:'img/aurora-l.webp',ph:'data:image/webp;base64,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'}};
-const ASKY={run:false,raf:0,last:0,t:8,gl:null,prog:null,loc:null,tex:{},hi:{},levels:null,lv:0,slow:0,cw:0,ch:0,maxTex:4096};
-function askyPick(){return window.innerWidth/Math.max(1,window.innerHeight)<1?'p':'l';}
-// Ecrãs grandes com densidade 2× passavam de 5 milhões de píxeis por frame: aí começa em 1,5× (a foto fica igual)
-function askyScale(){if(!ASKY.levels){let d=Math.min(window.devicePixelRatio||1,2);if(d>1.5&&innerWidth*innerHeight*d*d>3.5e6)d=1.5;ASKY.levels=[...new Set([d,Math.min(d,1.5),1])];}return ASKY.levels[ASKY.lv]||1;}
-function askyHi(k){
-  if(ASKY.hi[k])return ASKY.hi[k];
-  const o={img:new Image(),ok:false};ASKY.hi[k]=o;
-  o.img.decoding='async';
-  o.img.onload=()=>{o.ok=true;const el=document.getElementById('asky-img');
-    if(el&&el.dataset.k===k){el.style.backgroundImage='url('+AURORA_IMG[k].src+')';el.classList.add('sharp');}
-    if(ASKY.gl&&!ASKY.run)askyDraw();};
-  o.img.src=AURORA_IMG[k].src;
-  return o;
-}
-function askyBg(){
-  if(avSkin()!=='classico')return; // os estilos novos não usam a fotografia (nem a descarregam)
-  const el=document.getElementById('asky-img');if(!el)return;const k=askyPick();
-  if(el.dataset.k===k)return;el.dataset.k=k;
-  const o=askyHi(k);el.classList.toggle('sharp',o.ok);
-  el.style.backgroundImage='url('+(o.ok?AURORA_IMG[k].src:AURORA_IMG[k].ph)+')';
-}
-function askySize(force){
-  const sky=document.getElementById('asky'),cv=document.getElementById('aurora-gl');if(!sky||!cv)return;
-  const w=window.innerWidth,hh=window.innerHeight;
-  if(!force&&w===ASKY.cw&&hh<=ASKY.ch)return;
-  ASKY.ch=w===ASKY.cw?Math.max(ASKY.ch,hh):hh;ASKY.cw=w;
-  sky.style.height=ASKY.ch+'px';
-  const s=askyScale();cv.width=Math.round(w*s);cv.height=Math.round(ASKY.ch*s);
-  askyBg();
-}
-const ASKY_VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-const ASKY_FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform sampler2D u_img;uniform vec2 u_res,u_isz;uniform float u_t,u_sky;varying vec2 v;
-float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1.,0.)),f.x),mix(h12(i+vec2(0.,1.)),h12(i+vec2(1.,1.)),f.x),f.y);}
-float amask(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
-  float gr=smoothstep(.03,.16,c.g-max(c.r,c.b)),mg=smoothstep(.02,.10,min(c.r,c.b)-c.g);
-  return max(gr,mg)*smoothstep(.07,.22,mx)*smoothstep(.05,.14,mx-mn);}
-void main(){
-  float A=u_res.x/u_res.y,B=u_isz.x/u_isz.y;
-  vec2 s=A>B?vec2(1.,B/A):vec2(A/B,1.);
-  vec2 uv=(v-.5)*s+.5;
-  vec3 base=texture2D(u_img,uv).rgb;float m0=amask(base);float t=u_t;
-  float n=vn(uv*vec2(3.,5.)+vec2(t*.06,-t*.04));
-  vec2 off=vec2(sin(uv.y*20.+t*.8+n*6.2832)*.0042+(vn(uv*7.+t*.12)-.5)*.005,sin(uv.x*13.-t*.55+n*4.)*.0032);
-  vec3 dsp=texture2D(u_img,uv+off).rgb;float m=min(m0,amask(dsp));
-  vec3 col=mix(base,dsp,m);
-  float ray=vn(vec2(uv.x*80.+n*4.,t*.4));
-  float pulse=.5+.5*sin(uv.x*8.+uv.y*5.-t*.7+n*5.);
-  col*=1.+m0*(.26*(ray-.5)+.2*(pulse-.5));
-  if(uv.y<u_sky){
-    vec2 ref=u_isz*(1024./max(u_isz.x,u_isz.y));vec2 px=2./ref;vec3 W=vec3(.3333);
-    float lc=dot(base,vec3(.299,.587,.114));
-    float ln=(dot(texture2D(u_img,uv+vec2(px.x,0.)).rgb,W)+dot(texture2D(u_img,uv-vec2(px.x,0.)).rgb,W)+dot(texture2D(u_img,uv+vec2(0.,px.y)).rgb,W)+dot(texture2D(u_img,uv-vec2(0.,px.y)).rgb,W))*.25;
-    float star=smoothstep(.06,.22,lc-ln)*(1.-m0)*(1.-smoothstep(.10,.18,ln));
-    float ph=h12(floor(uv*ref));
-    col*=1.+star*(.5+.5*sin(t*(1.2+ph*2.4)+ph*6.2832)-.5)*1.1;
-  }
-  gl_FragColor=vec4(col,1.);
-}`;
-function askyGL(){
-  try{
-    const cv=document.getElementById('aurora-gl');if(!cv)return false;
-    const gl=cv.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
-    if(!gl)return false;
-    const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
-    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,ASKY_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,ASKY_FS));gl.linkProgram(pr);
-    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
-    gl.useProgram(pr);
-    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-    const ap=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-    ASKY.prog=pr;ASKY.loc={res:gl.getUniformLocation(pr,'u_res'),isz:gl.getUniformLocation(pr,'u_isz'),t:gl.getUniformLocation(pr,'u_t'),sky:gl.getUniformLocation(pr,'u_sky')};
-    ASKY.maxTex=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
-    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ASKY.run=false;ASKY.gl=false;cv.classList.remove('on');},{once:true});
-    return gl;
-  }catch(e){console.warn('Aurora WebGL:',e.message);return false;}
-}
-function askyTex(k){
-  const hi=askyHi(k);if(!hi.ok)return null;
-  const gl=ASKY.gl,cv=gl.canvas,iw=hi.img.naturalWidth,ih=hi.img.naturalHeight,B=iw/ih,A=cv.width/cv.height;
-  const need=Math.ceil((A>B?cv.width:cv.height*B)*1.1);
-  let o=ASKY.tex[k];
-  if(o&&o.tw>=Math.min(need,iw))return o;
-  let tw=Math.min(iw,need,ASKY.maxTex),th=Math.round(tw/B);
-  if(th>ASKY.maxTex){th=ASKY.maxTex;tw=Math.round(th*B);}
-  let src=hi.img;
-  if(tw<iw){
-    // Reduzir uma foto 4K bloqueava o ecrã dezenas de ms: createImageBitmap faz isso fora da thread principal
-    if(window.createImageBitmap&&!hi.bmpFail){
-      if(!(hi.bmp&&hi.bmpTw===tw)){
-        if(hi.bmpReq!==tw){hi.bmpReq=tw;createImageBitmap(hi.img,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'})
-          .then(b=>{if(hi.bmp&&hi.bmp.close)hi.bmp.close();hi.bmp=b;hi.bmpTw=tw;if(ASKY.gl&&!ASKY.run)askyDraw();})
-          .catch(()=>{hi.bmpFail=true;hi.bmpReq=0;});}
-        return o||null; // até estar pronta vê-se a fotografia normal (sem animação)
-      }
-      src=hi.bmp;
-    }else{const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(hi.img,0,0,tw,th);src=c;}
-  }
-  try{
-    if(!o){o={t:gl.createTexture(),tw:0,th:0};ASKY.tex[k]=o;}
-    gl.bindTexture(gl.TEXTURE_2D,o.t);
-    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]));
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
-    o.tw=tw;o.th=th;return o;
-  }catch(e){console.warn('Aurora textura:',e.message);ASKY.gl=false;ASKY.run=false;cv.classList.remove('on');return null;}
-}
-function askyDraw(){
-  const gl=ASKY.gl;if(!gl)return false;
-  const k=askyPick(),o=askyTex(k);if(!o)return false;
-  const cv=gl.canvas,L=ASKY.loc;
-  gl.viewport(0,0,cv.width,cv.height);gl.useProgram(ASKY.prog);gl.bindTexture(gl.TEXTURE_2D,o.t);
-  gl.uniform2f(L.res,cv.width,cv.height);gl.uniform2f(L.isz,o.tw,o.th);gl.uniform1f(L.t,ASKY.t);gl.uniform1f(L.sky,k==='p'?.5:.3);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  if(!cv.classList.contains('on'))cv.classList.add('on');
-  return true;
-}
-function askyFrame(ts){
-  if(!ASKY.run)return;
-  const ls=document.getElementById('lock-screen');
-  if(!ls||ls.style.display==='none'||document.hidden){ASKY.run=false;if(ls&&ls.style.display==='none'&&ASKY.bgPaused){ASKY.bgPaused=false;try{AuroraBG.start();}catch(e){}}return;}
-  if(avIdle()){ASKY.run=false;return;} // fica o último frame; volta ao primeiro toque
-  ASKY.raf=requestAnimationFrame(askyFrame);
-  if(ASKY.last&&ts-ASKY.last<33)return;
-  const dt=ASKY.last?ts-ASKY.last:33;ASKY.last=ts;ASKY.t+=Math.min(.1,dt/1000);
-  askyDraw();
-  ASKY.slow=dt>75?ASKY.slow+1:Math.max(0,ASKY.slow-1);
-  if(ASKY.slow>30){ASKY.slow=0;if(ASKY.lv<ASKY.levels.length-1){ASKY.lv++;askySize(true);}else{ASKY.run=false;}}
-}
-function auroraSkyStart(){
-  if(typeof document==='undefined'||avSkin()!=='classico')return; // só o Clássico tem o céu animado (WebGL)
-  const ls=document.getElementById('lock-screen');if(!ls||ls.style.display==='none')return;
-  askySize(false);askyBg();
-  if(ASKY.gl===null)ASKY.gl=askyGL();
-  try{if(typeof AuroraBG!=='undefined'&&AuroraBG.stop){AuroraBG.stop();ASKY.bgPaused=true;}}catch(e){}
-  if(!ASKY.gl)return;
-  if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.getAttribute('data-motion')==='desligado'){askyDraw();return;}
-  if(ASKY.run)return;
-  ASKY.run=true;ASKY.last=0;ASKY.raf=requestAnimationFrame(askyFrame);
-}
-window.addEventListener('resize',()=>{if(avSkin()!=='classico')return;askySize(false);if(ASKY.gl&&!ASKY.run)askyDraw();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)auroraSkyStart();});
-AV_IDLE.cbs.push(()=>{try{
-  const ls=document.getElementById('lock-screen');
-  if(ls&&ls.style.display==='none'){if(ASKY.bgPaused){ASKY.bgPaused=false;AuroraBG.start();}return;}
-  auroraSkyStart();
-}catch(e){}});
-try{auroraSkyStart();}catch(e){}
 try{lockDirectInit();}catch(e){}
 try{lockMineLinks();lockLangExtras();lockSubText();}catch(e){}
 try{const lv=document.getElementById('l-version');if(lv)lv.textContent='v'+APP_VERSION;}catch(e){}
@@ -10713,7 +9964,8 @@ const AUR_FIELDS=[
  {k:'nasc',label:'Data de nascimento',labelEn:'Date of birth',q:/\bnascimento\b|\bdob\b/,l:/nascimento|birth/,rk:/(?:data de nascimento|nascimento|date of birth|birth ?date)/i},
 ];
 const AUR_ALIAS={'cartao cidadao':['cc','bi'],'carta conducao':['carta']};
-const AUR_THEME_EN={aurora:['aurora'],meianoite:['midnight'],floresta:['forest'],oceano:['ocean'],porsol:['sunset'],rubi:['ruby'],ametista:['amethyst'],esmeralda:['emerald'],classico:['classic'],papel:['paper'],menta:['mint'],ceu:['sky']};
+// o que a Aurora sabe mudar no aspeto
+const AUR_THEMES=[{id:'onix',name:'Ónix & Ouro',en:['onyx','gold']},{id:'nordico',name:'Nórdico',en:['nordic']}];
 
 /* ── rótulos (na língua da conversa) ── */
 const AUR_TYPE_MAP={vault:['acesso','account'],doc:['documento','document'],bank:['cartão bancário','bank card'],store:['cartão de loja','store card'],totp:['código 2FA','2FA code'],wifi:['Wi-Fi','Wi-Fi'],note:['nota','note'],asset:['bem','asset'],sub:['subscrição','subscription'],person:['pessoa','person'],theme:['tema','theme']};
@@ -10837,7 +10089,7 @@ function aurIndexBuild(errs){
   L('assets',a=>add('asset',a,a.name,a.plate));
   L('subscriptions',s=>add('sub',s,s.name));
   try{aurA(typeof personalInfo!=='undefined'?personalInfo:[]).forEach(p=>{if(p&&Array.isArray(p.fields))add('person',p,p.name);});}catch(e){if(errs)errs.push('personalInfo: '+(e&&e.message||e));}
-  try{aurA(typeof THEME_PRESETS!=='undefined'?THEME_PRESETS:[]).forEach(t=>add('theme',t,t.name,'',AUR_THEME_EN[t.id]||[]));}catch(e){if(errs)errs.push('themes: '+(e&&e.message||e));}
+  try{AUR_THEMES.forEach(t=>add('theme',t,t.name,'',t.en));}catch(e){if(errs)errs.push('themes: '+(e&&e.message||e));}
   return E;
 }
 function aurIndexAdd(E,type,obj,name,extra,more){if(!name)return;const nn=aurCanon(name);const toks=aurSig(nn);if(!toks.length)return;let alias=[];Object.keys(AUR_ALIAS).forEach(k=>{if(nn.indexOf(k)>=0)alias=alias.concat(AUR_ALIAS[k]);});if(more)alias=alias.concat(more);E.push({type,obj,name:String(name).trim(),norm:nn,toks,alias,extra:aurNorm(extra||''),archived:!!(obj&&obj.archived)});}
@@ -11567,13 +10819,13 @@ function aurCopyEnt(e,F){
 }
 
 /* ── temas, privacidade, idioma, definições, exportar ── */
-function aurApplyTheme(t){if(typeof applyThemePreset==='function'){applyThemePreset(t.id);return aurSay(aurL('🎨 Tema <b>','🎨 <b>')+(t.emoji?t.emoji+' ':'')+aurEsc(t.name)+aurL('</b> aplicado.','</b> theme applied.'));}return aurSay(aurL('Não consegui aplicar o tema.','I couldn’t apply the theme.'));}
+function aurApplyTheme(t){setSkin(t.id);return aurSay(aurL('🎨 Estilo <b>','🎨 <b>')+aurEsc(t.name)+aurL('</b> aplicado.','</b> style applied.'));}
+function aurMode(dark){setSkinMode(dark?'dark':'light');return aurSay(dark?aurL('🌙 Modo escuro ligado.','🌙 Dark mode on.'):aurL('☀️ Modo claro ligado.','☀️ Light mode on.'));}
 function aurTheme(F){
-  const TH=aurA(typeof THEME_PRESETS!=='undefined'?THEME_PRESETS:[]);
   const te=F.cands.find(e=>e.type==='theme'&&e.score>=0.5);if(te)return aurApplyTheme(te.obj);
-  if(F.c.has('MOD_LIGHT')||F.c.has('MOD_DARK')){const dark=F.c.has('MOD_DARK');return aurSay(aurL('Temas '+(dark?'escuros':'claros')+' — toca para aplicar:',(dark?'Dark':'Light')+' themes — tap to apply:'),TH.filter(t=>!!t.dark===dark).map(t=>({label:(t.emoji||'')+' '+t.name,fn:()=>aurApplyTheme(t)})));}
+  if(F.c.has('MOD_LIGHT')||F.c.has('MOD_DARK'))return aurMode(F.c.has('MOD_DARK'));
   if(F.c.has('OPEN')&&!F.terms.length)return aurSettings('aspeto');
-  return aurSay(aurL('🎨 Escolhe um tema:','🎨 Pick a theme:'),TH.map(t=>({label:(t.emoji||'')+' '+t.name,fn:()=>aurApplyTheme(t)})).concat([{label:aurL('Personalizar cores','Customise colours'),fn:()=>aurSettings('aspeto')}]));
+  return aurSay(aurL('🎨 Escolhe o estilo ou o modo:','🎨 Pick a style or mode:'),AUR_THEMES.map(t=>({label:t.name,fn:()=>aurApplyTheme(t)})).concat([{label:aurL('Escuro','Dark'),fn:()=>aurMode(true)},{label:aurL('Claro','Light'),fn:()=>aurMode(false)}]));
 }
 function aurPriv(F){
   if(typeof togglePrivacy!=='function')return aurSay(aurL('O modo de privacidade não está disponível.','Privacy mode isn’t available.'));
@@ -12226,7 +11478,7 @@ function avRenderSettingsCore(){
   s('s-sw-parallax','Parallax');s('s-sw-stack',en?'Stacked cards':'Cartões em pilha');s('s-sw-reveal',en?'Aurora reveal':'Revelação Aurora');s('s-sw-fade',en?'Soft slide':'Deslize suave');s('s-sw-off',en?'Off':'Desligado');
   ['parallax','stack','reveal','fade','off'].forEach(k=>{const b=document.getElementById('s-sw-'+k);if(b)b.classList.toggle('on',avSwStyle()===k);});
   {const rm=document.getElementById('s-sw-rm'),red=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(rm){rm.style.display=red?'block':'none';rm.textContent=en?'⚠ Your phone has «Remove animations» turned on — transitions stay off (Accessibility settings).':'⚠ O teu telemóvel tem «Remover animações» ligado — as transições ficam desligadas (Definições do telemóvel → Acessibilidade).';}}
-  s('s-auto-lbl',en?'Automatic theme':'Tema automático');s('s-auto-desc',en?'Follows your phone or computer light/dark mode: your dark theme at night, your light theme by day.':'Segue o modo claro/escuro do telemóvel ou computador: usa o teu tema escuro à noite e o teu tema claro de dia.');
+  s('s-auto-lbl',en?'Automatic theme':'Tema automático');s('s-auto-desc',en?'Follows your phone or computer light/dark mode.':'Segue o modo claro/escuro do telemóvel ou computador.');
   s('s-auto-on',en?'On':'Ligado');s('s-auto-off',en?'Off':'Desligado');
   {const a=document.getElementById('s-auto-on'),b=document.getElementById('s-auto-off');if(a)a.classList.toggle('on',avThemeAuto());if(b)b.classList.toggle('on',!avThemeAuto());}
   const bkr=document.getElementById('s-bk-row');if(bkr){bkr.style.display=FSA_OK?'none':'';
@@ -13060,9 +12312,7 @@ function avMono(name){
   let h=0;const n=String(name||'');for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;
   return '<span class="service-icon av-mono" style="background:linear-gradient(135deg,hsl('+h+',52%,46%),hsl('+((h+28)%360)+',58%,34%))" aria-hidden="true">'+esc(ini)+'</span>';
 }
-/* tema OLED: preto puro (poupa bateria nos ecrãs AMOLED), com o dourado da Aurora */
-(function(){try{if(!THEME_PRESETS.some(t=>t.id==='oled')){const i=THEME_PRESETS.findIndex(t=>!t.dark);THEME_PRESETS.splice(i<0?THEME_PRESETS.length:i,0,{id:'oled',name:'OLED',emoji:'🖤',dark:true,bg:'#000000',accent:'#c9a84c',text:'#ece8dc'});}}catch(e){}})();
-/* tema automático: alterna entre o teu tema escuro e o teu tema claro conforme o sistema */
+/* tema automático: segue o claro/escuro do sistema */
 function avThemeAuto(){try{return localStorage.getItem('av_theme_auto')==='1';}catch(e){return false;}}
 function avApplyAutoTheme(){if(!avThemeAuto()||!window.matchMedia||typeof setTheme!=='function')return;const want=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(typeof currentTheme==='undefined'||currentTheme!==want)setTheme(want);}
 function avSetThemeAuto(on){try{localStorage.setItem('av_theme_auto',on?'1':'0');}catch(e){}if(on)avApplyAutoTheme();avRenderSettings();toast(on?(avEn()?'Automatic theme on — follows your device.':'Tema automático ligado — segue o teu dispositivo.'):(avEn()?'Automatic theme off.':'Tema automático desligado.'));}
@@ -13873,7 +13123,6 @@ function avSwCleanup(done){
   if(inn&&!done){inn.classList.remove('av-sw-still');if(inn!==out)inn.classList.remove('active');}
   (AV_SW.clones||[]).forEach(c=>c.remove());AV_SW.clones=[];
   const ring=document.getElementById('av-sw-ring');if(ring)ring.style.opacity=0;const dim=document.getElementById('av-sw-dim');if(dim)dim.style.display='none';
-  try{if(AV_SW.bgRun){AV_SW.bgRun=false;AuroraBG.start();}}catch(e){}
 }
 /* ── deslizar (v9.89): a página acompanha um pouco o dedo; ao largar, o browser anima fotografias exatas das duas páginas ── */
 const AV_G={cand:false,lock:null,sx:0,sy:0,t0:0,dx:0,dir:0,el:null,raf:0,busy:false};
@@ -13881,19 +13130,12 @@ function avGestTarget(dir){const gs=avSwGroups(),i=gs.indexOf(currentGroup),j=i+
 function avGestPeek(){AV_G.raf=0;if(!AV_G.els||!AV_G.els.length)return;const W=innerWidth,d=AV_G.dx,has=!!avGestTarget(d<0?1:-1);let x;
   if(has){const lim=W*0.42;x=d*0.6;if(Math.abs(x)>lim)x=Math.sign(x)*(lim+(Math.abs(x)-lim)*0.15);}else x=Math.sign(d)*Math.min(48,Math.abs(d)*0.12);
   AV_G.els.forEach(el=>el.style.transform='translateX('+x.toFixed(1)+'px)');}
-// Scroll: o fundo animado para enquanto a página se mexe (é o que mais pesa num telemóvel lento) e retoma logo a seguir
-{let held=false,t=0;
-  addEventListener('scroll',()=>{
-    if(!held&&typeof AuroraBG!=='undefined'&&AuroraBG.isRunning()&&!AV_G.bgHeld){AuroraBG.stop();held=true;}
-    clearTimeout(t);t=setTimeout(()=>{if(held){held=false;if(!AV_G.bgHeld&&!document.hidden)AuroraBG.start();}},180);
-  },{passive:true,capture:true});}
-function avBgHold(on){try{if(typeof AuroraBG==='undefined')return;if(on){if(!AV_G.bgHeld&&AuroraBG.isRunning()){AuroraBG.stop();AV_G.bgHeld=true;}}else if(AV_G.bgHeld){AV_G.bgHeld=false;AuroraBG.start();}}catch(e){}}
-function avGestReset(anim){if(anim)setTimeout(()=>{if(!AV_G.busy)avBgHold(false);},230);const els=AV_G.els||[];els.forEach(el=>{if(anim){el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.style.transition='';el.style.willChange='';},220);}else{el.style.transition='';el.style.transform='';el.style.willChange='';}});AV_G.els=[];AV_G.el=null;}
+function avGestReset(anim){const els=AV_G.els||[];els.forEach(el=>{if(anim){el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.style.transition='';el.style.willChange='';},220);}else{el.style.transition='';el.style.transform='';el.style.willChange='';}});AV_G.els=[];AV_G.el=null;}
 function avVTok(){return !!document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&avSwStyle()!=='off';}
 function avVTRun(run,dir,kind,fx,fy){
   const root=document.documentElement,st=kind==='tap'?'tap':avSwStyle();
-  if(!avVTok()){run();avBgHold(false);return;}
-  const tok=(AV_G.tok=(AV_G.tok||0)+1);AV_G.busy=true;avBgHold(true);
+  if(!avVTok()){run();return;}
+  const tok=(AV_G.tok=(AV_G.tok||0)+1);AV_G.busy=true;
   root.style.setProperty('--avd',String(dir));
   fx=fx||innerWidth*(dir>0?0.8:0.2);fy=fy||innerHeight*0.6;
   root.style.setProperty('--avx',Math.round(fx)+'px');root.style.setProperty('--avy',Math.round(fy)+'px');
@@ -13905,7 +13147,7 @@ function avVTRun(run,dir,kind,fx,fy){
     {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */
     if(st==='reveal'){const R=parseFloat(root.style.getPropertyValue('--avr'))||600;ring=document.createElement('div');ring.className='av-vt-ring';Object.assign(ring.style,{left:(fx-R)+'px',top:(fy-R)+'px',width:(2*R)+'px',height:(2*R)+'px'});document.body.appendChild(ring);}});
   AV_G.vt=vt;
-  const done=()=>{if(ring)ring.remove();if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;avBgHold(false);try{aurFab();}catch(e){}};
+  const done=()=>{if(ring)ring.remove();if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
 }
 function avGestGo(dir){
@@ -13931,7 +13173,7 @@ function avScrubStart(dir){
   const tg=avGestTarget(dir);if(!tg||!avVTok())return false;
   const st=avSwStyle(),root=document.documentElement,fx=AV_G.sx,fy=AV_G.sy;
   const tok=++AV_S.tok;Object.assign(AV_S,{on:true,vt:null,anims:null,ring:null,p:0,want:null,intent:null,from:{g:currentGroup,t:avCurTab},sy:window.scrollY||0,tg,dir});
-  AV_G.busy=true;avBgHold(true);
+  AV_G.busy=true;
   root.style.setProperty('--avd',String(dir));root.style.setProperty('--avx',Math.round(fx)+'px');root.style.setProperty('--avy',Math.round(fy)+'px');
   root.style.setProperty('--avr',Math.ceil(Math.hypot(Math.max(fx,innerWidth-fx),Math.max(fy,innerHeight-fy))*1.05)+'px');
   root.classList.remove('av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');root.classList.add('av-vt','av-vt-'+st,'av-vt-scrub');
@@ -13945,7 +13187,7 @@ function avScrubStart(dir){
     AV_S.anims.forEach(a=>a.pause());avScrubSet(AV_S.p);if(AV_S.want!==null)avScrubRelease(AV_S.want);}).catch(()=>{});
   const done=()=>{if(AV_S.ring&&AV_S.tok===tok){AV_S.ring.remove();AV_S.ring=null;}if(AV_S.tok!==tok)return;
     root.classList.remove('av-vt','av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap','av-vt-scrub');
-    AV_S.on=false;AV_S.vt=null;AV_S.anims=null;AV_G.busy=false;AV_G.lock=null;avBgHold(false);try{aurFab();}catch(e){}};
+    AV_S.on=false;AV_S.vt=null;AV_S.anims=null;AV_G.busy=false;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
   return true;
 }
@@ -13979,7 +13221,7 @@ document.addEventListener('touchmove',e=>{
   if(AV_G.lock===null){if(Math.abs(dx)<16&&Math.abs(dy)<16)return;AV_G.lock=Math.abs(dx)>Math.abs(dy)*2;if(!AV_G.lock){AV_G.cand=false;return;}
     const dir=dx<0?1:-1;
     if(avScrubStart(dir)){AV_G.mode='scrub';AV_G.dir=dir;}
-    else{AV_G.mode='peek';avBgHold(true);AV_G.el=document.getElementById('tab-'+avCurTab);const sbx=document.getElementById('subtabs');AV_G.els=[AV_G.el,sbx&&getComputedStyle(sbx).display!=='none'?sbx:null].filter(Boolean);AV_G.els.forEach(x=>x.style.willChange='transform');}
+    else{AV_G.mode='peek';AV_G.el=document.getElementById('tab-'+avCurTab);const sbx=document.getElementById('subtabs');AV_G.els=[AV_G.el,sbx&&getComputedStyle(sbx).display!=='none'?sbx:null].filter(Boolean);AV_G.els.forEach(x=>x.style.willChange='transform');}
   }
   AV_G.dx=dx;AV_G.fx=t.clientX;AV_G.fy=t.clientY;
   if(AV_G.mode==='scrub'){AV_G.p=Math.max(0,Math.min(1,(AV_G.dir>0?-dx:dx)/(innerWidth*AV_SCR_W)));if(!AV_G.raf)AV_G.raf=requestAnimationFrame(()=>{AV_G.raf=0;if(AV_S.on&&AV_S.intent==null)avScrubSet(AV_G.p);});}
@@ -14950,7 +14192,7 @@ const AUR_HOWTO=[
   [/\b(passmestra|mestra)\b/,()=>aurL('🔑 A palavra-passe mestra muda-se em <b>Definições → Segurança</b>. Guarda-a bem — sem ela ninguém (nem eu) consegue abrir o cofre.','🔑 Change the master password in <b>Settings → Security</b>. Keep it safe — without it nobody (not even me) can open the vault.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
   [/\b(documento|documentos|digitaliza\w*|scan\w*|fotografa\w*|fatura|faturas|pdf|ficheiro)\b/,()=>aurL('📄 Toca em ＋ → Documento, ou <b>larga/partilha o ficheiro aqui na conversa</b> — eu leio-o (PDF ou foto), guardo-o encriptado e digo-te o que encontrei (valor, datas, NIF…).','📄 Tap ＋ → Document, or <b>drop/share the file here in the chat</b> — I read it (PDF or photo), store it encrypted and tell you what I found (amount, dates, tax no.…).'),()=>[{label:aurL('Adicionar documento','Add document'),fn:()=>aurQuick(aurL('adiciona um documento','add a document'))}]],
   [/\b(heranca)\b/,()=>aurL('🕊️ A <b>herança digital</b> prepara um kit para alguém de confiança aceder ao cofre se te acontecer algo.','🕊️ <b>Digital legacy</b> prepares a kit so someone you trust can access the vault if something happens to you.'),()=>[{label:aurL('Abrir herança','Open legacy'),fn:()=>aurSettings('heranca')}]],
-  [/\b(tema|temas|cor|cores|aspeto)\b/,()=>aurL('🎨 Diz-me «temas escuros», «temas claros» ou o nome de um tema («aplica o oceano»).','🎨 Say “dark themes”, “light themes” or a theme name (“apply ocean”).'),()=>[{label:aurL('Ver temas','See themes'),fn:()=>aurQuick(aurL('temas','themes'))}]],
+  [/\b(tema|temas|cor|cores|aspeto|estilo)\b/,()=>aurL('🎨 Diz-me «modo escuro», «modo claro» ou o nome de um estilo: «Ónix & Ouro» ou «Nórdico».','🎨 Say “dark mode”, “light mode” or a style name: “Ónix & Ouro” or “Nordic”.')],
   [/\b(apag\w*|recuper\w*|reciclagem|lixo|arquiv\w*)\b/,()=>aurL('🗑️ O que apagas vai para a <b>Reciclagem</b> — dá para recuperar («recupera o gmail»). O <b>Arquivo</b> guarda o que já não usas sem apagar.','🗑️ What you delete goes to the <b>Trash</b> — you can restore it (“restore gmail”). The <b>Archive</b> keeps what you no longer use without deleting it.'),()=>[{label:aurL('Abrir Reciclagem','Open Trash'),fn:()=>aurGoTab('trash')}]],
   [/\b(password|passwords|conta|contas|acesso|acessos|entrada)\b/,()=>aurL('🔑 Toca em ＋ (canto superior) → Palavra-passe, ou diz-me, por exemplo: «adiciona a netflix com user eu@mail.pt e palavra-passe …» — se não disseres a palavra-passe, gero uma forte.','🔑 Tap ＋ (top corner) → Password, or tell me e.g. “add netflix with user me@mail.com and password …” — if you don’t give one, I generate a strong password.'),()=>[{label:aurL('Adicionar agora','Add now'),fn:()=>{if(typeof openModal==='function'){aurClose();openModal();}}}]],
 ];
@@ -16032,13 +15274,11 @@ async function avPenHtml(){
     for(const u of fonts){const b=await avPenFetch(u);css=css.split('url('+u+')').join('url(data:font/woff2;base64,'+avB64(b)+')');}
     html=html.replace(new RegExp('<link rel="stylesheet" href="'+sheet.replace('.','\\.')+'[^"]*">'),()=>'<style>'+css.replace(/<\/style/gi,'<\\/style')+'</style>');
   }
-  const imgs={};for(const f of ['img/aurora-l.webp','img/aurora-p.webp'])imgs[f]='data:image/webp;base64,'+avB64(await avPenFetch(f));
   for(const f of ['img/av-icon-v1.svg','img/av-icon-v1-32.png']){const b=await avPenFetch(f);html=html.split('"'+f+'"').join('"data:'+(f.endsWith('.svg')?'image/svg+xml':'image/png')+';base64,'+avB64(b)+'"');}
   const hashes=[];
   for(const m of [...html.matchAll(/<script src="([\w/.-]+\.js)\?v=[^"]*"><\/script>/g)]){
     let js=(await avPenFetch(m[1],true)).replace(/<\/script/gi,'<\\/script');
     js=js.replace(/\n\/\/# sourceMappingURL=\S*\s*$/,'');
-    if(/^app(\.min)?\.js$/.test(m[1]))for(const [f,d] of Object.entries(imgs))for(const q of ["'",'"'])js=js.split(q+f+q).join(q+d+q);
     hashes.push("'sha256-"+await avSha256(js)+"'");
     html=html.replace(m[0],()=>'<script>'+js+'</script>');
   }
@@ -16075,25 +15315,18 @@ async function avPenRun(){
   }catch(e){toast(en?'Could not make the kit — check the connection and try again.':'Não foi possível fazer o kit — verifica a ligação e tenta outra vez.');}
 }
 
-/* ══ ESTILOS (v11, v12) — Safira & Platina, Ónix & Ouro, Nórdico e Clássico ══
-   O estilo, o ecrã de entrada e o movimento ficam neste browser (js/skin-boot.js aplica-os antes de a página se desenhar).
-   Estilos novos: sem fotografia nem céu WebGL no ecrã de entrada e sem fundo animado na app — muito mais leves.
-   Ecrãs de entrada: Joia (uma pedra lapidada só deste cofre, que apanha a luz), Lanterna (gravura que se acende onde
-   passa o dedo), Constelação (a assinatura do cofre em estrelas) e Voz da Aurora. Tocar no selo pede a impressão digital. */
-const SK_SKINS=['safira','onix','nordico','classico'],SK_ENTRIES=['joia','lanterna','constelacao','aurora'],SK_MOTIONS=['completo','suave','desligado'];
+/* ══ ESTILOS — Ónix & Ouro e Nórdico (v13.31: saíram a Safira & Platina, o Clássico e as outras entradas) ══
+   O estilo e o movimento ficam neste browser (js/skin-boot.js aplica-os antes de a página se desenhar).
+   Ecrã de entrada: a Joia, uma pedra lapidada só deste cofre, que apanha a luz. Tocar-lhe pede a impressão digital. */
+const SK_SKINS=['onix','nordico'],SK_MOTIONS=['completo','suave','desligado'];
 function skGet(k,d){try{return localStorage.getItem(k)||d;}catch(e){return d;}}
 function skSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function skEn(){return typeof currentLang!=='undefined'&&currentLang==='en';}
-function skNew(){return avSkin()!=='classico';}
-function skEntryDef(){return avSkin()==='safira'?'joia':'lanterna';}
-function skEntry(){const e=document.documentElement.getAttribute('data-entry');return SK_ENTRIES.includes(e)?e:skEntryDef();}
 function skMotion(){const m=document.documentElement.getAttribute('data-motion');return SK_MOTIONS.includes(m)?m:'suave';}
 function skStill(){return skMotion()==='desligado'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
-function skDashLabel(){return skNew()?(skEn()?'Home':'Início'):t('tabDash').replace(/^📊\s*/,'');}
-function skEntryFor(choice){
-  if(choice!=='surpresa')return SK_ENTRIES.includes(choice)?choice:skEntryDef();
-  const n=new Date(),day=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5);return SK_ENTRIES[day%SK_ENTRIES.length];
-}
+function skDashLabel(){return skEn()?'Home':'Início';}
+// o que os estilos retirados tinham guardado neste browser já não serve para nada
+try{['av_entry','cv_theme_colors','cv_bg'].forEach(k=>localStorage.removeItem(k));}catch(e){}
 
 /* ── Escolhas (Definições → Aspeto) ── */
 function setSkin(){return avHooked('setSkin',setSkinCore,this,arguments);}   // v13.15: extensível por avHook('setSkin',…)
@@ -16101,98 +15334,60 @@ function setSkinCore(s){
   if(!SK_SKINS.includes(s)||s===avSkin())return skRenderSettings();
   skSet('av_skin',s);
   document.documentElement.setAttribute('data-skin',s);
-  document.documentElement.classList.toggle('sk-new',s!=='classico');
-  document.documentElement.setAttribute('data-entry',skEntryFor(skGet('av_entry',skEntryDef())));
   try{applyThemeColors(currentTheme);buildManifest();}catch(e){}
-  try{if(s==='classico'){if(!skStill()&&AuroraBG)AuroraBG.setMode(currentBg);}else if(AuroraBG)AuroraBG.stop();}catch(e){}
-  try{renderThemeGrid();refreshColorPickers();}catch(e){}
   skDecorate();skArtBuild();skRenderSettings();
   try{positionTabIndicator();}catch(e){}
-  const n={safira:skEn()?'Sapphire & Platinum':'Safira & Platina',onix:'Ónix & Ouro',nordico:skEn()?'Nordic':'Nórdico',classico:skEn()?'Classic':'Clássico'}[s];
+  const n={onix:'Ónix & Ouro',nordico:skEn()?'Nordic':'Nórdico'}[s];
   toast((skEn()?'Style: ':'Estilo: ')+n);
-}
-function setEntryStyle(c){
-  if(c!=='surpresa'&&!SK_ENTRIES.includes(c))return;
-  skSet('av_entry',c);
-  document.documentElement.setAttribute('data-entry',skEntryFor(c));
-  skArtBuild();skRenderSettings();
 }
 function setMotion(m){
   if(!SK_MOTIONS.includes(m))return;
   skSet('av_motion',m);
   document.documentElement.setAttribute('data-motion',m);
-  try{if(m==='desligado'){if(AuroraBG)AuroraBG.stop();if(typeof ASKY!=='undefined')ASKY.run=false;}else if(!skNew()&&AuroraBG&&!AuroraBG.isRunning())AuroraBG.setMode(currentBg);}catch(e){}
   skArtBuild();skRenderSettings();
 }
 // escolher à mão desliga o «Tema automático» (como no botão do tema)
 function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;try{if(typeof avThemeAuto==='function'&&avThemeAuto()){localStorage.setItem('av_theme_auto','0');if(typeof avRenderSettings==='function')avRenderSettings();}}catch(e){}setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
-avAllow('setSkin','setEntryStyle','setMotion','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
+avAllow('setSkin','setMotion','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
 
 function skRenderSettings(){
   const box=document.getElementById('sk-settings');if(!box)return;
-  const en=skEn(),s=avSkin(),c=skGet('av_entry',skEntryDef()),m=skMotion(),dark=currentTheme!=='light';
+  const en=skEn(),s=avSkin(),m=skMotion(),dark=currentTheme!=='light';
   const opt=(act,arg,on,cls,name,sub)=>`<button type="button" class="sk-opt${on?' on':''}" data-act="${act}" data-arg="${arg}" aria-pressed="${on}"><span class="sk-thumb ${cls}" aria-hidden="true"></span><b>${name}</b><small>${sub}</small></button>`;
   const seg=(act,items,cur)=>`<div class="sk-seg" role="group">${items.map(([v,l])=>`<button type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
   box.innerHTML=`<div class="settings-title">✨ ${en?'Style':'Estilo'}</div>
   <div class="sk-opts sk-4">
-    ${opt('setSkin','safira',s==='safira','sk-th-safira',en?'Sapphire &amp; Platinum':'Safira &amp; Platina',en?'Deep blue and platinum, Art Deco':'Azul profundo e platina, Art Déco')}
     ${opt('setSkin','onix',s==='onix','sk-th-onix','Ónix &amp; Ouro',en?'Black and gold, elegant':'Preto e dourado, elegante')}
     ${opt('setSkin','nordico',s==='nordico','sk-th-nordico',en?'Nordic':'Nórdico',en?'Pine green and amber, cosy':'Verde-pinho e âmbar, acolhedor')}
-    ${opt('setSkin','classico',s==='classico','sk-th-classico',en?'Classic':'Clássico',en?'The original look, animated aurora':'O aspeto de sempre, com a aurora animada')}
-  </div>
-  ${s!=='classico'?`<div class="sk-lbl">${en?'Entry screen':'Ecrã de entrada'}</div>
-  <div class="sk-opts sk-5">
-    ${opt('setEntryStyle','joia',c==='joia','sk-th-joia',en?'Jewel':'Joia',en?'Your vault’s own gem':'A pedra só do teu cofre')}
-    ${opt('setEntryStyle','lanterna',c==='lanterna','sk-th-lanterna',en?'Lantern':'Lanterna',en?'An engraving that lights up':'Gravura que se acende')}
-    ${opt('setEntryStyle','constelacao',c==='constelacao','sk-th-constelacao',en?'Constellation':'Constelação',en?'Your vault’s signature':'A assinatura do cofre')}
-    ${opt('setEntryStyle','aurora',c==='aurora','sk-th-aurora',en?'Aurora’s voice':'Voz da Aurora',en?'Aurora greets you':'A Aurora recebe-te')}
-    ${opt('setEntryStyle','surpresa',c==='surpresa','sk-th-surpresa',en?'Surprise me':'Surpreende-me',en?'A different one each day':'Um diferente cada dia')}
   </div>
   <div class="sk-lbl">${en?'Mode':'Modo'}</div>
   ${seg('setSkinMode',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}
   <div class="sk-lbl">${en?'Layout':'Disposição'}</div>
   ${seg('setLayout',[['nova',en?'New':'Nova'],['atual',en?'Previous':'Anterior']],document.documentElement.getAttribute('data-layout')==='atual'?'atual':'nova')}
-  <small class="sk-note">${en?'New: the vault as a list (tap an account to see it) and what is expiring on the home screen. Previous: the cards from before.':'Nova: Cofre em lista (toca numa conta para a ver) e o que está a expirar no Início. Anterior: os cartões de antes.'}</small>`:''}
+  <small class="sk-note">${en?'New: the vault as a list (tap an account to see it) and what is expiring on the home screen. Previous: the cards from before.':'Nova: Cofre em lista (toca numa conta para a ver) e o que está a expirar no Início. Anterior: os cartões de antes.'}</small>
   <div class="sk-lbl">${en?'Motion':'Movimento'}</div>
   ${seg('setMotion',[['completo',en?'Full':'Completo'],['suave',en?'Gentle':'Suave'],['desligado',en?'Off':'Desligado']],m)}
   <small class="sk-note">${m==='desligado'?(en?'No animations — the lightest on the battery.':'Sem animações — o mais leve para a bateria.')
-    :s==='classico'?(en?'The Classic keeps its animated aurora and background; «Off» stops everything.':'O Clássico mantém a aurora e o fundo animados; «Desligado» para tudo.')
-    :m==='completo'?(en?'Gentle ambient movement, even when you are not touching.':'Movimento ambiente suave, mesmo sem tocares.'):(en?'Discreet: it reacts when you touch or type.':'Discreto: reage quando tocas ou escreves.')}</small>
-  ${s!=='classico'?`<small class="sk-note">${en?'Custom colours and animated backgrounds belong to the Classic style.':'As cores personalizadas e os fundos animados são do estilo Clássico.'}</small>`:''}`;
+    :m==='completo'?(en?'Gentle ambient movement, even when you are not touching.':'Movimento ambiente suave, mesmo sem tocares.'):(en?'Discreet: it reacts when you touch or type.':'Discreto: reage quando tocas ou escreves.')}</small>`;
 }
 avHook('openSettings','after',()=>skRenderSettings());
 
-/* ── Assinatura do cofre (Constelação): vem do salt do cofre aberto (público, está no ficheiro) e fica neste browser.
-   Uma página falsa noutro endereço não consegue ler isto — por isso não sabe desenhar as tuas estrelas. ── */
+/* ── Assinatura do cofre: vem do salt do cofre aberto (público, está no ficheiro) e fica neste browser.
+   Uma página falsa noutro endereço não consegue ler isto — por isso não sabe desenhar a tua joia. ── */
 async function skSaveSig(){
   try{
     if(typeof presentationMode!=='undefined'&&presentationMode)return;
     const s=window._salt;if(!s||!s.length)return;
     const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(s)));
     const hex=[...h.slice(0,16)].map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(skGet('av_sig','')!==hex){skSet('av_sig',hex);if(skEntry()==='constelacao')skArtBuild();}
+    if(skGet('av_sig','')!==hex)skSet('av_sig',hex);
   }catch(e){}
 }
-// 4 formas-base (como constelações a sério), escolhidas, espelhadas e ligeiramente deslocadas pela assinatura do cofre
-const SK_SHAPES=[
-  {p:[[40,210],[92,150],[150,176],[182,96],[236,128],[270,60],[300,170],[214,236]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[6,7],[7,2]]},
-  {p:[[36,96],[96,196],[156,118],[214,206],[282,92],[312,180],[250,262],[120,262]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[3,6],[1,7]]},
-  {p:[[36,78],[96,104],[150,136],[200,170],[210,244],[300,252],[312,180],[110,232]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3],[2,7]]},
-  {p:[[170,40],[170,140],[170,262],[78,152],[264,126],[112,90],[236,214],[304,62]],e:[[0,1],[1,2],[3,1],[1,4],[5,0],[2,6],[4,7]]}
-];
-function skSigStars(){
-  const hex=skGet('av_sig','');
-  if(!/^[0-9a-f]{32}$/.test(hex)){const s=SK_SHAPES[0];return{known:false,pts:s.p,edges:s.e};}
-  const b=hex.match(/../g).map(x=>parseInt(x,16)),s=SK_SHAPES[b[0]%SK_SHAPES.length],flip=b[1]&1;
-  const pts=s.p.map(([x,y],i)=>[Math.round((flip?340-x:x)+(b[2+i]%25)-12),Math.round(y+(b[(10+i)%16]%25)-12)]);
-  return{known:true,pts,edges:s.e};
-}
-
 /* ── Joia (v12): uma pedra lapidada, desenhada em vetor. O corte (número de faces, proporções, rotação e a cor do «fogo»)
    vem da assinatura do cofre: cada cofre tem a sua. A luz segue o rato, o dedo ou a inclinação do telemóvel; só se
    redesenha quando a luz muda (parada não gasta nada). ── */
 const SK_GEM_PAL=[[0,230,168],[31,182,255],[123,92,255],[255,95,184],[255,207,90]];
-const SK_GEM_TONE={safira:{d:[[7,11,26],[30,58,160]],l:[[238,242,251],[120,150,235]]},onix:{d:[[12,11,10],[126,90,26]],l:[[247,243,234],[212,176,98]]},nordico:{d:[[10,22,19],[14,100,76]],l:[[244,243,236],[100,186,154]]}};
+const SK_GEM_TONE={onix:{d:[[12,11,10],[126,90,26]],l:[[247,243,234],[212,176,98]]},nordico:{d:[[10,22,19],[14,100,76]],l:[[244,243,236],[100,186,154]]}};
 const SKG={lx:-.35,ly:-.45,px:0,py:0,ptr:false,raf:0,amb:0,hand:0,tl:0,tilt:false,open:false,
   can:!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission!=='function'&&window.isSecureContext)};
 function skGemHue(t){t=((t%1)+1)%1;const n=SK_GEM_PAL.length,x=t*n,i=Math.floor(x),f=x-i,a=SK_GEM_PAL[i%n],b=SK_GEM_PAL[(i+1)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];}
@@ -16227,7 +15422,7 @@ function skGemBuild(sig){
 // Luz: cada face tem uma direção; a cor mistura o corpo da pedra com o «fogo» da aurora onde a luz bate
 function skGemLight(svg,lx,ly,lit){
   const F=svg._f||(svg._f=[...svg.querySelectorAll('polygon[data-a]')].map(p=>{const a=+p.dataset.a,t=+p.dataset.t,s=Math.sin(t);return{p,a,inn:+p.dataset.r<2,n:[Math.cos(a)*s,Math.sin(a)*s,Math.cos(t)],c:''};}));
-  const light=document.documentElement.getAttribute('data-theme')==='light',tn=(SK_GEM_TONE[avSkin()]||SK_GEM_TONE.safira)[light?'l':'d'],base=tn[0],body=tn[1];
+  const light=document.documentElement.getAttribute('data-theme')==='light',tn=SK_GEM_TONE[avSkin()][light?'l':'d'],base=tn[0],body=tn[1];
   const hue=+svg.dataset.hue||0,m=Math.hypot(lx,ly,.85),L=[lx/m,ly/m,.85/m],hm=Math.hypot(L[0],L[1],L[2]+1),H=[L[0]/hm,L[1]/hm,(L[2]+1)/hm];
   for(let i=0;i<F.length;i++){
     const fc=F[i],N=fc.n,inn=fc.inn,on=lit>i?1:0;
@@ -16246,7 +15441,7 @@ function skGemPaint(){
   skGemLight(svg,SKG.lx,SKG.ly,SKG.open?n:Math.round(Math.min(1,skTyped/8)*n));
 }
 function skGemQueue(){if(!SKG.raf)SKG.raf=requestAnimationFrame(()=>{SKG.raf=0;skGemPaint();});}
-function skGemLive(){const art=document.getElementById('sk-art'),ls=document.getElementById('lock-screen');return !!art&&art.dataset.kind==='joia'&&!SKG.open&&!!ls&&ls.style.display!=='none'&&skMotion()!=='desligado';}
+function skGemLive(){const art=document.getElementById('sk-art'),ls=document.getElementById('lock-screen');return !!art&&!SKG.open&&!!ls&&ls.style.display!=='none'&&skMotion()!=='desligado';}
 // a luz segue o rato e o dedo (ao tocar e ao arrastar: a joia não deixa o browser usar o arrastar para deslizar o ecrã)
 function skGemPointer(e){if(!skGemLive())return;SKG.px=e.clientX;SKG.py=e.clientY;SKG.ptr=true;SKG.hand=performance.now()+4000;skGemQueue();}
 document.addEventListener('pointermove',skGemPointer,{passive:true});
@@ -16286,47 +15481,18 @@ function skGemOpen(){
 
 /* ── Arte do ecrã de entrada ── */
 let skTyped=0;
-function skRosette(id,stroke,extra){
-  let e='';for(let i=0;i<24;i++)e+=`<ellipse cx="200" cy="200" rx="150" ry="58" transform="rotate(${i*7.5} 200 200)"/>`;
-  return `<svg class="sk-ros ${extra||''}" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bdf5e2"/><stop offset=".25" stop-color="#bfe3ff"/><stop offset=".5" stop-color="#d9ccff"/><stop offset=".75" stop-color="#ffd3e8"/><stop offset="1" stop-color="#f3dfa2"/></linearGradient></defs><g fill="none" stroke="${stroke==='opal'?`url(#${id}g)`:'currentColor'}">${e}<circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="166"/><circle cx="200" cy="200" r="172"/></g></svg>`;
-}
-function skSealHtml(){return `<button type="button" class="sk-seal" id="sk-seal" data-act="skSealTap"><span aria-hidden="true">AV</span></button>`;}
 function skArtBuild(){
   const host=document.querySelector('#lock-screen .lc-left');if(!host)return;
   let art=document.getElementById('sk-art');
-  if(!skNew()){if(art)art.remove();return;}
-  const en=skEn(),kind=skEntry(),touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   if(!art){art=document.createElement('div');art.id='sk-art';art.className='sk-art';host.prepend(art);}
-  art.dataset.kind=kind;
-  let h='';
-  if(kind==='lanterna'){
-    h=`<div class="sk-stage sk-lan">${skRosette('skr1','gold','sk-ros-base')}<div class="sk-lit">${skRosette('skr2','opal')}</div><div class="sk-full">${skRosette('skr3','opal')}</div>${skSealHtml()}</div>
-      <div class="sk-txt"><div class="sk-brand"><i aria-hidden="true"></i><span>AURORA VAULT</span><i aria-hidden="true"></i></div><p class="sk-hint" id="sk-hint">${touch?(en?'Run your finger over the engraving.':'Passa o dedo pela gravura.'):(en?'Move the mouse over the engraving.':'Passa o rato pela gravura.')}</p></div>`;
-  }else if(kind==='constelacao'){
-    const st=skSigStars(),P=st.pts,L=st.edges;
-    const lines=L.map(([a,b],k)=>`<line class="sk-ln" data-a="${a}" data-b="${b}" style="--i:${Math.max(a,b)}" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('');
-    const stars=P.map((p,i)=>`<circle class="sk-halo" style="--i:${i}" cx="${p[0]}" cy="${p[1]}" r="14"/><circle class="sk-st" style="--i:${i}" cx="${p[0]}" cy="${p[1]}" r="2.6"/>`).join('');
-    h=`<div class="sk-stage sk-con"><div class="sk-cap">${en?'VAULT SIGNATURE':'ASSINATURA DO COFRE'}</div><svg class="sk-sky" viewBox="0 0 340 300" role="img" aria-label="${en?'Vault signature: a golden constellation of eight stars':'Assinatura do cofre: constelação dourada de oito estrelas'}">${lines}${stars}</svg>${skSealHtml()}</div>
-      <div class="sk-txt"><div class="sk-brand"><i aria-hidden="true"></i><span>AURORA VAULT</span><i aria-hidden="true"></i></div><p class="sk-hint" id="sk-hint">${st.known?(en?'These are your vault’s stars.<br>If you don’t recognise them, don’t type anything.':'Estas são as estrelas do teu cofre.<br>Se não as reconheceres, não escrevas nada.'):(en?'The stars light up as you type.':'As estrelas acendem-se enquanto escreves.')}</p></div>`;
-  }else if(kind==='joia'){
-    const sig=skGet('av_sig','');
-    h=`<div class="sk-stage sk-joia"><button type="button" class="sk-gem-btn" id="sk-seal" data-act="skSealTap">${skGemBuild(sig)}</button></div>
+  art.innerHTML=`<div class="sk-stage sk-joia"><button type="button" class="sk-gem-btn" id="sk-seal" data-act="skSealTap">${skGemBuild(skGet('av_sig',''))}</button></div>
       <div class="sk-txt"><div class="sk-brand"><i aria-hidden="true"></i><span>AURORA VAULT</span><i aria-hidden="true"></i></div><p class="sk-hint" id="sk-hint"></p></div>`;
-  }else{
-    const m=avSkin()==='safira'?['#5f6c8c','#97a4c4','#e3e9f8']:['#8a6e2f','#c9a84c','#f3dfa2'];
-    let bars='';for(let i=0;i<28;i++)bars+=`<i style="--h:${Math.round(4+3*Math.sin(Math.PI*(i+.5)/28))}px;--c:${[m[0],m[1],m[2],'#d9ccff','#bfe3ff','#bdf5e2','#d9ccff',m[2],m[1],m[0]][Math.floor(i/28*10)]}"></i>`;
-    const known=!!(skGet('av_sig',''));
-    h=`<div class="sk-stage sk-aur"><button type="button" class="sk-orb" id="sk-seal" data-act="skSealTap"><span class="sk-orb-glow" aria-hidden="true"></span><span class="sk-orb-core" aria-hidden="true"><span class="sk-orb-flow"></span><span class="sk-orb-shine"></span></span></button></div>
-      <div class="sk-txt"><div class="sk-hello">${known?(en?'Hello again.':'Olá de novo.'):(en?'Hello.':'Olá.')}</div><p class="sk-hint" id="sk-hint">${en?'I’m Aurora. Tell me the password<br>and I’ll open your vault.':'Sou a Aurora. Diz-me a palavra-passe<br>e eu abro o teu cofre.'}</p><div class="sk-bars" id="sk-bars" aria-hidden="true">${bars}</div></div>`;
-  }
-  art.innerHTML=h;
   skTyped=0;skSealState();skTypeFx();
-  const ls=document.getElementById('lock-screen'),live=kind==='joia'&&ls&&ls.style.display!=='none';
+  const ls=document.getElementById('lock-screen'),live=ls&&ls.style.display!=='none';
   skGemSensors(live);if(live)skGemAmbient();
 }
-function skHint(kind,bio){
+function skHint(bio){
   const en=skEn(),touch=(typeof avIsApp==='function'&&avIsApp())||!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  if(kind==='lanterna')return bio?(en?'Tap the seal to unlock.':'Toca no selo para entrar.'):touch?(en?'Run your finger over the engraving.':'Passa o dedo pela gravura.'):(en?'Move the mouse over the engraving.':'Passa o rato pela gravura.');
   if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return bio?(en?'This is your vault’s jewel.<br>Tap it to unlock.':'Esta é a joia do teu cofre.<br>Toca-lhe para entrar.'):(en?'This is your vault’s jewel.<br>If you don’t recognise it, don’t type anything.':'Esta é a joia do teu cofre.<br>Se não a reconheceres, não escrevas nada.');
   return bio?(en?'Tap the jewel to unlock.':'Toca na joia para entrar.'):touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')
     :touch||skMotion()==='desligado'?(en?'The jewel lights up as you type.':'A joia ganha luz enquanto escreves.'):(en?'Move the mouse: the jewel catches the light.':'Mexe o rato: a joia apanha a luz.');
@@ -16338,8 +15504,8 @@ function skSealState(){
   b.setAttribute('aria-label',bio?(en?'Unlock with fingerprint':'Entrar com a impressão digital'):(en?'Type the master password':'Escrever a palavra-passe mestra'));
   b.classList.toggle('bio',!!bio);
   const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',!!bio);
-  const h=document.getElementById('sk-hint'),art=document.getElementById('sk-art');
-  if(h&&art&&(art.dataset.kind==='lanterna'||art.dataset.kind==='joia'))h.innerHTML=skHint(art.dataset.kind,bio);
+  const h=document.getElementById('sk-hint');
+  if(h)h.innerHTML=skHint(bio);
 }
 function skSealTap(){
   if(typeof lockedOut!=='undefined'&&lockedOut)return;
@@ -16351,74 +15517,32 @@ function skSealTap(){
   if(nw&&nw.style.display!=='none')document.getElementById('new-pw1').focus();
 }
 // Reage ao que se escreve (só o número de caracteres — nunca o conteúdo)
-function skTypeFx(){
-  const art=document.getElementById('sk-art');if(!art)return;
-  const n=skTyped;
-  if(art.dataset.kind==='constelacao'){
-    art.querySelectorAll('.sk-st').forEach((c,i)=>c.classList.toggle('lit',n>i));
-    art.querySelectorAll('.sk-halo').forEach((c,i)=>c.classList.toggle('lit',n>i));
-    art.querySelectorAll('.sk-ln').forEach(l=>l.classList.toggle('lit',n>+l.dataset.a&&n>+l.dataset.b));
-  }else if(art.dataset.kind==='aurora'){
-    art.classList.toggle('typing',n>0);
-    const bars=art.querySelectorAll('.sk-bars i'),N=bars.length,seed=(n*7919)%97;
-    bars.forEach((b,i)=>{const env=Math.sin(Math.PI*(i+.5)/N);b.style.setProperty('--h',Math.round(n?6+env*(12+((seed*(i+7)+n*13)%34)):4+3*env)+'px');});
-  }else if(art.dataset.kind==='joia')skGemPaint();
-}
+function skTypeFx(){skGemPaint();}
 document.addEventListener('input',e=>{
   const id=e.target&&e.target.id;
-  if(!skNew()||!['master-pw','pin-input','new-pw1'].includes(id))return;
+  if(!['master-pw','pin-input','new-pw1'].includes(id))return;
   skTyped=Math.min(40,(e.target.value||'').length);skTypeFx();
 },true);
-// Lanterna: a luz segue o dedo / o rato (no máximo 1× por fotograma)
-(function(){
-  let raf=0,px=0,py=0;
-  const move=e=>{
-    const art=document.getElementById('sk-art');if(!art||art.dataset.kind!=='lanterna'||skMotion()==='desligado')return;
-    const st=art.querySelector('.sk-lan');if(!st)return;
-    const r=st.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;
-    if(raf)return;raf=requestAnimationFrame(()=>{raf=0;st.style.setProperty('--mx',px+'px');st.style.setProperty('--my',py+'px');st.classList.add('hand');});
-  };
-  document.addEventListener('pointermove',e=>{const ls=document.getElementById('lock-screen');if(ls&&ls.style.display!=='none'&&skNew())move(e);},{passive:true});
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')move(e);},{passive:true});
-})();
 // Atualiza o selo quando o modo de desbloqueio muda
 avHook('applyUnlockMode','after',()=>{skTyped=0;skTypeFx();skSealState();});
 avHook('lockShowPwStep','after',()=>{skTyped=0;skTypeFx();skSealState();});
 avHook('lock','after',()=>{if(typeof avNudgeClose==='function')avNudgeClose();skTyped=0;skArtBuild();}); // a sugestão aberta não fica por cima do ecrã de entrada
-// Uma vez por dispositivo, depois da atualização: onde se escolhe o aspeto (o Clássico continua lá)
+// Uma vez, a quem tinha um dos estilos retirados: diz o que mudou
 function skIntro(){
-  if(skGet('av_skin_intro','')==='2'||(typeof presentationMode!=='undefined'&&presentationMode))return;
-  const en=skEn(),mine=avSkin()==='safira';
-  // quem já tinha escolhido outro estilo fica com ele: só recebe o convite para experimentar
-  if(!mine&&typeof avNudge==='function'&&avNudgesOn()){if(!SKG.inv){SKG.inv=true;setTimeout(()=>skInvite(0),6500);}return;}
-  skSet('av_skin_intro','2');
+  if(skGet('av_skin_moved','')!=='1'||(typeof presentationMode!=='undefined'&&presentationMode))return;
   setTimeout(()=>{try{
-    if(typeof avBootSlot==='function'&&!avBootSlot()){skSet('av_skin_intro','');return;}   // já houve outra mensagem: fica para a próxima
-    const t2=document.getElementById('toast');if(!t2)return;
-    if(t2.classList.contains('show')){skSet('av_skin_intro','');return;}   // há outra mensagem à vista (ex.: «nada foi guardado»): não a tapa, fica para a próxima
-    t2.textContent=mine?(en?'✨ New look: Sapphire & Platinum. The other styles are still in Settings → Appearance.':'✨ Aspeto novo: Safira & Platina. Os outros estilos continuam em Definições → Aspeto.')
-      :(en?'✨ New style, Sapphire & Platinum, in Settings → Appearance.':'✨ Estilo novo, Safira & Platina, em Definições → Aspeto.');
+    if(typeof avBootSlot==='function'&&!avBootSlot())return;   // já houve outra mensagem: fica para a próxima
+    const en=skEn(),t2=document.getElementById('toast');if(!t2||t2.classList.contains('show'))return;
+    skSet('av_skin_moved','0');
+    t2.textContent=en?'The app now has two styles: Ónix & Ouro and Nordic. Choose in Settings → Appearance.':'A app tem agora dois estilos: Ónix & Ouro e Nórdico. Escolhe em Definições → Aspeto.';
     t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),7000);}catch(e){}},1800);
-}
-// o convite espera a vez: não atropela outro aviso (o resumo da semana aparece aos 5 s) nem a apresentação
-function skInvite(tries){
-  try{
-    SKG.inv=false;
-    if(!masterKey||avSkin()==='safira'||skGet('av_skin_intro','')==='2')return;
-    const n=document.getElementById('av-nudge');
-    if(((n&&n.classList.contains('show'))||(typeof AVT!=='undefined'&&AVT.on))&&tries<30){SKG.inv=true;setTimeout(()=>skInvite(tries+1),2500);return;}
-    skSet('av_skin_intro','2');
-    const en=skEn();
-    avNudge(en?'New style: <b>Sapphire &amp; Platinum</b>, with a jewel that belongs to your vault alone.':'Estilo novo: <b>Safira &amp; Platina</b>, com uma joia que é só do teu cofre.',
-      [{label:en?'Try it':'Experimentar',fn:()=>{setEntryStyle('joia');setSkin('safira');}}],16000);
-  }catch(e){}
 }
 avHook('unlock','before',()=>{skSaveSig();skIntro();skGemOpen();});
 
 /* ── Interior: menu lateral no PC, barra de baixo no telemóvel (com a Aurora ao centro) ── */
 function skDecorate(){
   const d=document.getElementById('grp-dash-txt');if(d)d.textContent=skDashLabel();
-  const lg=document.querySelector('.topbar-logo');if(lg)lg.textContent=skNew()?'AURORA VAULT':'⬡ AURORA VAULT';
+  const lg=document.querySelector('.topbar-logo');if(lg)lg.textContent='AURORA VAULT';
   skNavBuild();skNavSync();
 }
 const SK_NAV=[['dashboard','home'],['cofre','vault'],['aurora','aur'],['totp','totp'],['more','more']];
@@ -16433,7 +15557,6 @@ const SK_ICO={
 const SK_NAV_GO={dashboard:'data-act="switchGroup" data-arg="dashboard"',cofre:'data-act="switchTab" data-arg="vault"',totp:'data-act="switchTab" data-arg="totp"',more:'data-act="skMoreOpen"'};
 function skNavBuild(){
   let nav=document.getElementById('sk-bnav');
-  if(!skNew()){if(nav)nav.remove();return;}
   if(nav)return skNavLabels();
   const app=document.getElementById('app');if(!app)return;
   nav=document.createElement('nav');nav.id='sk-bnav';nav.className='sk-bnav';
@@ -16499,11 +15622,11 @@ function avTabsClear(){
 avHook('lock','before',ctx=>{ctx.demo=typeof presentationMode!=='undefined'&&presentationMode;});
 avHook('lock','after',ctx=>{if(!ctx.demo)avTabsClear();});
 
-/* ══ INTERIOR (v12.4) — disposição «Nova»: Início com a saudação e a Aurora (como no Clássico) e o que expira; Cofre em lista com folha de detalhes ══
-   Só nos estilos novos (Safira, Ónix, Nórdico). A disposição «Anterior» continua em Definições → Aspeto.
+/* ══ INTERIOR (v12.4) — disposição «Nova»: Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
+   A disposição «Anterior» continua em Definições → Aspeto.
    O Início não mostra contas (essas estão no Cofre). */
 const AVN={sheet:null,pwT:0,ret:null};
-function avnOn(){return document.documentElement.getAttribute('data-layout')!=='atual'&&typeof skNew==='function'&&skNew();}
+function avnOn(){return document.documentElement.getAttribute('data-layout')!=='atual';}
 function setLayout(l){
   if(l!=='nova'&&l!=='atual')return;
   skSet('av_layout',l);document.documentElement.setAttribute('data-layout',l);
@@ -16511,9 +15634,6 @@ function setLayout(l){
   skRenderSettings();
 }
 avAllow('setLayout','avnOpen','avnClose','avnPw','avnDo');
-// mudar de estilo com o cofre aberto (p. ex. para o Clássico) redesenha logo o Início e o Cofre na disposição certa
-avHook('setSkin','before',ctx=>{ctx.avnWas=avnOn();});
-avHook('setSkin','after',ctx=>{if(ctx.avnWas!==avnOn()){avnClose();if(typeof masterKey!=='undefined'&&masterKey)renderAll();}});
 
 // a v12.4 guardava aqui as contas usadas recentemente; já não são usadas
 try{localStorage.removeItem('av_recent');}catch(e){}
@@ -16526,7 +15646,7 @@ function avnIcon(e){
 }
 function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'');}catch(e){return String(u||'');}}
 
-// ── Início: a saudação e a Aurora como no Clássico (só a Aurora tem as cores) e, por baixo, o que expira ──
+// ── Início: a saudação e a Aurora (só a Aurora tem as cores) e, por baixo, o que expira ──
 function avnHome(){
   let box2=document.getElementById('avn-home2');
   const old=document.getElementById('avn-home');if(old)old.remove();

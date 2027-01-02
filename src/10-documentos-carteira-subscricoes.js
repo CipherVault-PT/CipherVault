@@ -132,14 +132,14 @@ async function exportPDF(){
   body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:#222;padding:0;}
   .page{max-width:900px;margin:0 auto;padding:40px;}
   .header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;padding-bottom:20px;border-bottom:3px solid #c9a84c;}
-  .header-left h1{font-family:'Playfair Display',serif;font-size:32px;color:#8a6520;letter-spacing:3px;margin-bottom:4px;}
+  .header-left h1{font-family:Georgia,serif;font-size:32px;color:#8a6520;letter-spacing:3px;margin-bottom:4px;}
   .header-left p{color:#999;font-size:12px;letter-spacing:2px;text-transform:uppercase;}
   .header-right{text-align:right;font-size:12px;color:#999;}
   .header-right strong{color:#222;display:block;font-size:15px;margin-bottom:2px;}
   .warn{background:#fffbf0;border-left:4px solid #c9a84c;padding:12px 16px;margin-bottom:28px;font-size:12px;color:#7a5a10;border-radius:0 4px 4px 0;}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
   .stat{background:#f8f5f0;border-radius:6px;padding:14px;text-align:center;}
-  .stat-num{font-family:'Playfair Display',serif;font-size:28px;color:#c9a84c;}
+  .stat-num{font-family:Georgia,serif;font-size:28px;color:#c9a84c;}
   .stat-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#999;margin-top:3px;}
   .section{margin-bottom:28px;page-break-inside:avoid;}
   table{width:100%;border-collapse:collapse;font-size:12px;}
