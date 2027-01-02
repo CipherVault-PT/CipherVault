@@ -80,13 +80,14 @@ function renderAssets(kind){
     if(!x)return 1;if(!y)return -1;return x.date-y.date;
   });
   box.innerHTML='<div class="asset-grid">'+sorted.map(a=>{
-    const nx=assetNextDate(a);
+    // o que já passou aparece sempre: um seguro expirado ficava escondido atrás da próxima inspeção
+    const passou=assetDates(a).filter(x=>calDaysUntil(x.date)<0).sort((x,y)=>x.date-y.date),prox=assetNextDate(a);
     let badge='';
-    if(nx){
+    for(const nx of prox&&calDaysUntil(prox.date)>=0?[...passou,prox]:passou){
       const n=calDaysUntil(nx.date);
-      const col=n<0?'var(--red)':n<=30?'var(--accent)':'var(--text-muted)';
+      const col=n<0?'var(--red)':n<=30?'var(--accent-ink)':'var(--text-muted)';
       const txt=(nx.sub?esc(nx.sub)+' · ':'')+calWhenLabel(n);
-      badge='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
+      badge+='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
     }
     let meta=[];
     if(a.kind==='warranty'){if(a.store)meta.push(esc(a.store));if(a.price)meta.push(fmtMoney(parseFloat(a.price)||0));}
@@ -148,7 +149,7 @@ function openAssetModal(kind,id){
     return '<div class="form-group"><label>'+lbl+'</label><input '+(f.t==='money'?'type="text" inputmode="decimal" autocomplete="off"':'type="'+f.t+'"')+' id="as-'+f.k+'" value="'+escVal(f.t==='money'?avNumShow(v):v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
-    '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+
+    '<label class="btn btn-ghost file-btn"><span>'+(en?'Choose files':'Escolher ficheiros')+'</span><input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset"></label>'+
     '<div id="asset-attach-list" class="att-list"></div></div>';
   renderAttachList('asset');
   document.getElementById('asset-cancel-btn').textContent=en?'Cancel':'Cancelar';
@@ -167,7 +168,7 @@ function saveAsset(){
   for(const f of sch.fields){
     const el=document.getElementById('as-'+f.k);if(!el)continue;
     let val=f.t==='check'?el.checked:el.value.trim();
-    if(f.t==='money'&&val){const n=avNum(val);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
+    if(f.t==='money'&&val){const n=avNum(val,true);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
     if(f.req&&!val){toast(en?('Fill in: '+f.l[1]):('Preenche: '+f.l[0]));el.focus();return;}
     obj[f.k]=val;
   }
@@ -241,7 +242,7 @@ function renderFuel(){
     sBox.innerHTML='<div class="fuel-hint">'+(en?'Add at least two refuels (with odometer) to see real consumption.':'Regista pelo menos dois abastecimentos (com os quilómetros) para veres o consumo real.')+'</div>';
   }else{
     sBox.innerHTML='<div class="fuel-stats">'+
-      '<div class="fuel-stat"><span class="fuel-v">'+(st.avg?st.avg.toFixed(1):'—')+'</span><span class="fuel-l">'+(en?'L/100km':'L/100km')+'</span></div>'+
+      '<div class="fuel-stat"><span class="fuel-v">'+(st.avg?avNumShow(st.avg.toFixed(1)):'—')+'</span><span class="fuel-l">'+(en?'L/100km':'L/100km')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+(st.eurPer100?fmtMoney(st.eurPer100):'—')+'</span><span class="fuel-l">'+(en?'per 100km':'por 100km')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+(st.perMonth?fmtMoney(st.perMonth):'—')+'</span><span class="fuel-l">'+(en?'per month':'por mês')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+fmtMoney(st.eurTotal)+'</span><span class="fuel-l">'+(en?'total':'total')+'</span></div>'+
@@ -256,23 +257,26 @@ function renderFuel(){
     const c=consOf[f.id];
     return '<div class="fuel-row">'+
       '<span class="fuel-date">'+ds+'</span>'+
-      '<span class="fuel-main">'+(parseFloat(f.liters)||0).toFixed(1)+' L · '+fmtMoney(parseFloat(f.euros)||0)+(f.km?' · '+f.km+' km':'')+'</span>'+
-      (c?'<span class="fuel-cons">'+c.toFixed(1)+'</span>':'')+
+      '<span class="fuel-main">'+avNumShow((parseFloat(f.liters)||0).toFixed(1))+' L · '+fmtMoney(parseFloat(f.euros)||0)+(f.km?' · '+avKm(f.km)+' km':'')+'</span>'+
+      (c?'<span class="fuel-cons">'+avNumShow(c.toFixed(1))+'</span>':'')+
       '<button class="att-btn danger" data-hold data-act="deleteFuel" data-arg="'+esc(f.id)+'">✕</button>'+
     '</div>';
   }).join('');
 }
 
+// «145.300» é cento e quarenta e cinco mil: lido como número, ficava 145
+function avKmRead(v){const s=String(v||'').trim();return parseInt(/^\d{1,3}([ .,]\d{3})+$/.test(s)?s.replace(/[ .,]/g,''):s,10)||null;}
+function avKm(n){return String(n).replace(/\B(?=(\d{3})+$)/g,currentLang==='en'?',':' ');}
 function addFuel(){
   const en=currentLang==='en';
   const v=(assets||[]).find(x=>x.id===fuelVehicleId);if(!v)return;
   const date=document.getElementById('fuel-date').value;
-  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v));},liters=q('fuel-liters'),euros=q('fuel-euros');
+  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v,id==='fuel-euros'));},liters=q('fuel-liters'),euros=q('fuel-euros');
   const km=document.getElementById('fuel-km').value.trim();
   if(!date||!liters||!euros){toast(en?'Date, litres and amount are required.':'Data, litros e valor são obrigatórios.');return;}
   for(const [id,v] of [['fuel-liters',liters],['fuel-euros',euros]])if(!(v>0)){avFieldErr(id,en?'Enter a number, for example 45.2.':'Escreve um número, por exemplo 45,2.');return;}
   if(!v.fuel)v.fuel=[];
-  v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:km?parseInt(km):null});
+  v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:avKmRead(km)});
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   renderFuel();renderAssets('vehicle');markUnsaved();
   toast(en?'Added.':'Adicionado.');

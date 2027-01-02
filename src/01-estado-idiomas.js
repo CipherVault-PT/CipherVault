@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.34';
+const APP_VERSION='13.35';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -55,13 +55,20 @@ function avNextYearly(d){
   const n=at(t.getFullYear());return n<t?at(t.getFullYear()+1):n;
 }
 // «12,99», «12.99» e «1.299,50» são números; o que não for devolve NaN. A vírgula não pode depender do idioma do telemóvel
-function avNum(v){
+// num valor em euros, «1.299» são mil duzentos e noventa e nove (ninguém escreve milésimas de euro); em litros não, «45,235» é normal
+function avNum(v,euros){
   let s=String(v==null?'':v).replace(/[\s€]/g,'');
+  if(euros&&/^\d{1,3}([.,]\d{3})+$/.test(s)&&!/^0/.test(s))return parseFloat(s.replace(/[.,]/g,''));
   const c=s.lastIndexOf(','),p=s.lastIndexOf('.');
   if(c>=0&&p>=0)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');
   return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?parseFloat(s):NaN;
 }
 function avNumShow(v){const n=String(v==null?'':v);return currentLang==='en'?n:n.replace('.',',');}
+// ícones de linha partilhados (renomear e apagar pastas usavam emojis, diferentes em cada telemóvel)
+const AV_IC_EDIT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+const AV_IC_DEL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/></svg>';
+// «2027-07-10» como se escreve: 10/07/2027
+function avDateTxt(v){const d=avDay(v);return isNaN(d)?String(v||''):d.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'});}
 function avIsoDay(d){const x=d?new Date(d):new Date(),z=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
@@ -146,7 +153,7 @@ const T={
     lockErr:'Palavra-passe errada.',lockErrFile:'Este ficheiro não é um cofre do Aurora Vault (.vault).',lockErrTooMany:'Palavra-passe errada.',
     
     lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 12 caracteres (uma frase curta tua é o mais fácil de lembrar).',mpwWeak:'Essa palavra-passe é fácil de adivinhar (palavra comum, repetição ou sequência do teclado). Usa uma frase curta tua, por exemplo «gato-azul-come-pão».',lockFirstRequired:'Insere a palavra-passe primeiro!',
-    sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
+    sbCats:'Categorias',sbTags:'Etiquetas',tagAll:'Todas as etiquetas',
     userCopied:'Utilizador copiado!',pwCopied:'Palavra-passe copiada!',
     pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
     toNever:'∞ Nunca',
@@ -154,7 +161,7 @@ const T={
     tabCards:'Cartões',cardsTitle:'Cartões Bancários',cardsAdd:'Adicionar cartão',
     cardModalNew:'💳 Novo Cartão',cardModalEdit:'💳 Editar Cartão',
     cardBank:'Banco / Emissor',cardBankPh:'ex: Santander, CGD, Visa...',
-    cardHolder:'Nome no cartão',cardHolderPh:'ex: CARLOS SILVA',
+    cardHolder:'Nome no cartão',cardHolderPh:'ex: ANA SILVA',
     cardNumber:'Número do cartão',cardNumberPh:'**** **** **** 1234',
     cardExpiry:'Validade',cardType:'Tipo',
     cardTypeDebito:'💳 Débito',cardTypeCredito:'💰 Crédito',cardTypePrepago:'🎫 Pré-pago',cardTypeOutro:'📋 Outro',
@@ -239,7 +246,7 @@ const T={
     tabCards:'Cards',cardsTitle:'Bank Cards',cardsAdd:'Add card',
     cardModalNew:'💳 New Card',cardModalEdit:'💳 Edit Card',
     cardBank:'Bank / Issuer',cardBankPh:'e.g. Barclays, Visa...',
-    cardHolder:'Name on card',cardHolderPh:'e.g. CARLOS SILVA',
+    cardHolder:'Name on card',cardHolderPh:'e.g. ANA SILVA',
     cardNumber:'Card number',cardNumberPh:'**** **** **** 1234',
     cardExpiry:'Expiry',cardType:'Type',
     cardTypeDebito:'💳 Debit',cardTypeCredito:'💰 Credit',cardTypePrepago:'🎫 Prepaid',cardTypeOutro:'📋 Other',

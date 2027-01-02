@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.34';
+const APP_VERSION='13.35';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -55,13 +55,20 @@ function avNextYearly(d){
   const n=at(t.getFullYear());return n<t?at(t.getFullYear()+1):n;
 }
 // «12,99», «12.99» e «1.299,50» são números; o que não for devolve NaN. A vírgula não pode depender do idioma do telemóvel
-function avNum(v){
+// num valor em euros, «1.299» são mil duzentos e noventa e nove (ninguém escreve milésimas de euro); em litros não, «45,235» é normal
+function avNum(v,euros){
   let s=String(v==null?'':v).replace(/[\s€]/g,'');
+  if(euros&&/^\d{1,3}([.,]\d{3})+$/.test(s)&&!/^0/.test(s))return parseFloat(s.replace(/[.,]/g,''));
   const c=s.lastIndexOf(','),p=s.lastIndexOf('.');
   if(c>=0&&p>=0)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');
   return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?parseFloat(s):NaN;
 }
 function avNumShow(v){const n=String(v==null?'':v);return currentLang==='en'?n:n.replace('.',',');}
+// ícones de linha partilhados (renomear e apagar pastas usavam emojis, diferentes em cada telemóvel)
+const AV_IC_EDIT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+const AV_IC_DEL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/></svg>';
+// «2027-07-10» como se escreve: 10/07/2027
+function avDateTxt(v){const d=avDay(v);return isNaN(d)?String(v||''):d.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'});}
 function avIsoDay(d){const x=d?new Date(d):new Date(),z=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
@@ -146,7 +153,7 @@ const T={
     lockErr:'Palavra-passe errada.',lockErrFile:'Este ficheiro não é um cofre do Aurora Vault (.vault).',lockErrTooMany:'Palavra-passe errada.',
     
     lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 12 caracteres (uma frase curta tua é o mais fácil de lembrar).',mpwWeak:'Essa palavra-passe é fácil de adivinhar (palavra comum, repetição ou sequência do teclado). Usa uma frase curta tua, por exemplo «gato-azul-come-pão».',lockFirstRequired:'Insere a palavra-passe primeiro!',
-    sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
+    sbCats:'Categorias',sbTags:'Etiquetas',tagAll:'Todas as etiquetas',
     userCopied:'Utilizador copiado!',pwCopied:'Palavra-passe copiada!',
     pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
     toNever:'∞ Nunca',
@@ -154,7 +161,7 @@ const T={
     tabCards:'Cartões',cardsTitle:'Cartões Bancários',cardsAdd:'Adicionar cartão',
     cardModalNew:'💳 Novo Cartão',cardModalEdit:'💳 Editar Cartão',
     cardBank:'Banco / Emissor',cardBankPh:'ex: Santander, CGD, Visa...',
-    cardHolder:'Nome no cartão',cardHolderPh:'ex: CARLOS SILVA',
+    cardHolder:'Nome no cartão',cardHolderPh:'ex: ANA SILVA',
     cardNumber:'Número do cartão',cardNumberPh:'**** **** **** 1234',
     cardExpiry:'Validade',cardType:'Tipo',
     cardTypeDebito:'💳 Débito',cardTypeCredito:'💰 Crédito',cardTypePrepago:'🎫 Pré-pago',cardTypeOutro:'📋 Outro',
@@ -239,7 +246,7 @@ const T={
     tabCards:'Cards',cardsTitle:'Bank Cards',cardsAdd:'Add card',
     cardModalNew:'💳 New Card',cardModalEdit:'💳 Edit Card',
     cardBank:'Bank / Issuer',cardBankPh:'e.g. Barclays, Visa...',
-    cardHolder:'Name on card',cardHolderPh:'e.g. CARLOS SILVA',
+    cardHolder:'Name on card',cardHolderPh:'e.g. ANA SILVA',
     cardNumber:'Card number',cardNumberPh:'**** **** **** 1234',
     cardExpiry:'Expiry',cardType:'Type',
     cardTypeDebito:'💳 Debit',cardTypeCredito:'💰 Credit',cardTypePrepago:'🎫 Prepaid',cardTypeOutro:'📋 Other',
@@ -2007,11 +2014,12 @@ async function exportCSV(){
   const pwFx=active.filter(e=>fx(e.pw||'')).length;
   const rows=active.map(e=>[
     noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),noFx(e.pw||''),noFx(e.url||''),
-    noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
+    noFx(e.notes||''),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
-  toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
+  const arq=vault.length-active.length;
+  toast((currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓')+(arq?(currentLang==='en'?` Archived accounts are not included (${arq}).`:` As contas arquivadas não vão (${arq}).`):''));
   if(pwFx)setTimeout(()=>avAlert(currentLang==='en'
     ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
     :`${pwFx} palavra-passe(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de palavras-passe, tira esse ' dessas palavras-passe.`),400);
@@ -2503,7 +2511,7 @@ function applyLangStatic(){
     ['license-add-txt','Adicionar licença','Add license',0],
     ['vehicle-add-txt','Adicionar veículo','Add vehicle',0],
     ['dates-add-txt','Adicionar data','Add date',0],
-    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],
+    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],['f-attach-btn','Escolher ficheiros','Choose files',0],
     ['warranty-intro','Guarda as tuas compras com garantia. A app avisa-te antes de expirar.','Keep track of your purchases under warranty. The app warns you before it expires.',0],
     ['license-intro','Chaves do Windows, Office, jogos e apps que compraste.','Keys for Windows, Office, games and apps you bought.',0],
     ['vehicle-intro','Seguro, inspeção e revisão — as datas entram no calendário.','Insurance, inspection and service — dates go into the calendar.',0],
@@ -2692,10 +2700,11 @@ function openHealthCheck(){
       </div>`).join('');
   }
   document.getElementById('hc-score-num').textContent=r.score;
-  document.getElementById('hc-score-num').style.color=scoreColor;
+  const scoreInk=r.score>=80?'var(--green)':r.score>=50?'var(--accent-ink)':'var(--red)';   // letras: a cor do anel é clara demais no modo claro
+  document.getElementById('hc-score-num').style.color=scoreInk;
   document.getElementById('hc-score-ring').style.background=`conic-gradient(${scoreColor} ${r.score*3.6}deg, var(--border) 0deg)`;
   document.getElementById('hc-score-lbl').textContent=scoreLbl;
-  document.getElementById('hc-score-lbl').style.color=scoreColor;
+  document.getElementById('hc-score-lbl').style.color=scoreInk;
   // Barra de progresso de revisão (bem-estar)
   const revPct=r.total?Math.round(r.reviewed.length/r.total*100):0;
   const wellBar=r.total?`
@@ -2901,8 +2910,8 @@ function renderCardsCore(){
       <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info"><div class="folder-name">${esc(f.name)}</div><div class="folder-count">${parts.join(' · ')}</div></div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}" aria-label="${enV?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}" aria-label="${enV?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -2922,7 +2931,7 @@ function renderCardsCore(){
     const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:getServiceIcon(entry.name));
     const ci=vaultCatInfo(entry.cat);
     return `<div class="entry-card cat-${esc(entry.cat)}${entry.fav?' is-fav':''}" id="card-${esc(entry.id)}"${ci.custom?` style="border-left:3px solid ${esc(ci.color)}"`:''}${__first?` data-l="${esc(__L)}"`:''} draggable="true" data-dnd="vault" data-arg="${esc(entry.id)}">
-      <div class="avn-sub">${esc(entry.user||'')}${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
+      <div class="avn-sub"><span class="avn-u">${esc(entry.user||'')}</span>${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
       ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}" aria-label="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
       <div class="card-top"><div class="card-badge-row">${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}</div></div>
       <div class="card-name">${entry.flag?`<span class="entry-flag-dot" style="background:${(ENTRY_FLAGS.find(f=>f.id===entry.flag)||{}).color||'transparent'}"></span>`:''}${esc(entry.name)}</div>
@@ -3067,7 +3076,7 @@ function gsDraw(){
   }
   if(docMatches.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
-    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
+    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(avDateTxt(d.expiry)):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
   if(more.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin:${docMatches.length?'18px':'0'} 0 8px">${en0?'Everything else':'O resto do cofre'} (${more.length})</div>`;
@@ -3147,10 +3156,24 @@ function calCollectEvents(){
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
     const kindColor={warranty:'#6fae7a',license:'#c98fd0',vehicle:'#5aa9c9',dates:'#e0a052'}[as.kind];
     assetDates(as).forEach(d=>{
-      events.push({date:d.date,type:kindType,go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
+      events.push({date:d.date,type:kindType,yearly:as.kind==='dates'&&as.yearly?as.date:'',go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
     });
   });
   return events;
+}
+// O mês que se está a ver: o que se repete (cobranças, aniversários) aparece em todos os meses a partir do atual,
+// e não só na próxima vez — em fevereiro, uma subscrição mensal desaparecia do calendário
+function calMonthEvents(y,m){
+  const now=new Date(),futuro=y*12+m>=now.getFullYear()*12+now.getMonth(),last=new Date(y,m+1,0).getDate();
+  const no=e=>e.date.getFullYear()===y&&e.date.getMonth()===m,ev=calAllEvents(y);
+  if(!futuro)return ev.filter(no);
+  const out=ev.filter(e=>e.type!=='renew'&&!e.yearly).filter(no),em=(d,e)=>out.push({...e,date:new Date(y,m,Math.min(d,last))});
+  ev.filter(e=>e.type==='renew'||e.yearly).forEach(e=>{
+    const s=e.type==='renew'?(subscriptions||[]).find(x=>x.id===e.go[1]):null;
+    if(s&&s.cycle!=='yearly')em(parseInt(s.renewDay,10),e);
+    else{const d=avDay(s?s.renewDate:e.yearly);if(d.getMonth()===m&&d.getFullYear()<=y)em(d.getDate(),e);}
+  });
+  return out;
 }
 // Todos os eventos de um ano (utilizador + feriados)
 function calAllEvents(y){
@@ -3169,6 +3192,7 @@ function calWhenLabel(n){
   const en=currentLang==='en';
   if(n===0)return en?'today':'hoje';
   if(n===1)return en?'tomorrow':'amanhã';
+  if(n<=-730){const a=Math.floor(-n/365.25);return en?a+' years ago':'há '+a+' anos';}   // «há 24433 dias» não diz nada a ninguém
   if(n>1)return en?('in '+n+' days'):('em '+n+' dias');
   if(n===-1)return en?'yesterday':'ontem';
   return en?(-n+' days ago'):('há '+(-n)+' dias');
@@ -3202,7 +3226,7 @@ function renderCalendar(){
   const weekDays=en?['S','M','T','W','T','F','S']:['D','S','T','Q','Q','S','S'];
   document.getElementById('cal-month-label').textContent=monthNames[calMonth]+' '+calYear;
   document.getElementById('cal-weekdays').innerHTML=weekDays.map(d=>'<span class="cal-wd">'+d+'</span>').join('');
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth);
+  const events=calMonthEvents(calYear,calMonth);
   const byDay={};events.forEach(e=>{const day=e.date.getDate();(byDay[day]=byDay[day]||[]).push(e);});
   const firstDay=new Date(calYear,calMonth,1).getDay();
   const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
@@ -3224,7 +3248,7 @@ function renderCalendar(){
   document.getElementById('cal-grid').innerHTML=html;
 }
 function calShowDay(day){
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth&&e.date.getDate()===day).sort((a,b)=>a.date-b.date);
+  const events=calMonthEvents(calYear,calMonth).filter(e=>e.date.getDate()===day);
   const box=document.getElementById('cal-day-detail');
   if(!events.length){box.innerHTML='';return;}
   const en=currentLang==='en';
@@ -3277,7 +3301,7 @@ function exportCalendarIcs(){
   const a=document.createElement('a');a.href=url;a.download='aurora-vault-'+fmtD(today)+'.ics';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1500);
-  toast(en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
+  toast(all.length===1?(en?'1 event exported.':'1 evento exportado.'):en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
 }
 // ══ NOTIFICAÇÕES DE VALIDADES/RENOVAÇÕES ══
 let notifsOn=false;try{notifsOn=localStorage.getItem('av_notifs')==='1';}catch(e){}   // sem try, armazenamento bloqueado parava o script todo
@@ -3564,7 +3588,7 @@ function renderArchive(){
     const cards=aDocs.map(d=>`
       <div class="entry-card" style="opacity:.85">
         <div class="card-name">${avSafeIcon(d.icon||'📄')} ${esc(d.title||'')}</div>
-        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(d.expiry)}</span></div></div>`:''}
+        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(avDateTxt(d.expiry))}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
           <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
@@ -3979,8 +4003,7 @@ function renderExportList(){
     return `<label class="export-row ${on?'on':''}">
       <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
       <span style="flex-shrink:0">${ci.icon}</span>
-      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name||'')}</span>
-      <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap">${esc(e.user||'')}</span>
+      <span class="export-who"><span>${esc(e.name||'')}</span>${e.user?`<small>${esc(e.user)}</small>`:''}</span>
     </label>`;
   }).join('');
 }
@@ -4019,7 +4042,7 @@ async function doSelectiveExportRun(){
     const d=new Date();const pad=n=>String(n).padStart(2,'0');
     const stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
     downloadVault(container,`ciphervault_partilha_${stamp}.vault`);
-    toast(en?`Exported ${chosen.length} entries ✓`:`Exportadas ${chosen.length} entradas ✓`);
+    toast(chosen.length===1?(en?'Exported 1 account ✓':'1 conta exportada ✓'):en?`Exported ${chosen.length} accounts ✓`:`${chosen.length} contas exportadas ✓`);
     closeSelectiveExport();
   }catch(e){
     err.textContent=en?'Export failed. Try again.':'A exportação falhou. Tenta de novo.';
@@ -4131,10 +4154,10 @@ function updatePwGen(){
   // Força: para frases longas, o comprimento garante força
   let score=getPwScore(pw);
   if(PGMODE.m==='memorable'&&pw.length>=18)score=Math.max(score,4);
-  const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak'},{w:'30%',c:'#e08852',k:'pwWeak'},{w:'55%',c:'#e0c852',k:'pwMedium'},{w:'80%',c:'#82c852',k:'pwGood'},{w:'100%',c:'#4caf82',k:'pwStrong'}];
+  const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak',t:'var(--red)'},{w:'30%',c:'#e08852',k:'pwWeak',t:'var(--red)'},{w:'55%',c:'#e0c852',k:'pwMedium',t:'var(--accent-ink)'},{w:'80%',c:'#82c852',k:'pwGood',t:'var(--green)'},{w:'100%',c:'#4caf82',k:'pwStrong',t:'var(--green)'}];
   const lvl=lvls[Math.min(score,4)];
   const bar=document.getElementById('pwgen-bar'),lbl=document.getElementById('pwgen-label');
-  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
+  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.t;
 }
 function usePwGen(){return avHooked('usePwGen',usePwGenCore,this,arguments);}   // v13.15: extensível por avHook('usePwGen',…)
 function usePwGenCore(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
@@ -4244,14 +4267,14 @@ async function openCardModalCore(id=null){
     ['card-bank','card-holder','card-number','card-expiry','card-pin','card-cvv','card-notes'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
     document.getElementById('card-type').value='debito';
   }
-  document.querySelectorAll('.card-color-swatch').forEach(s=>{s.classList.toggle('active',s.dataset.color===selectedCardColor);});
+  cardColorMark();
   document.getElementById('card-overlay').classList.add('open');formOpen('card-overlay');
   avFocusSoon('card-bank',100);
 }
 function closeCardModal(force){if(force!==true&&formHold('card-overlay',closeCardModal))return false;document.getElementById('card-overlay').classList.remove('open');editingCardId=null;}
 function selectCardColor(color){
   selectedCardColor=color;
-  document.querySelectorAll('.card-color-swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===color));
+  cardColorMark();
 }
 function formatCardNumber(el){
   const v=el.value.replace(/\D/g,'').slice(0,19);   // há cartões com 19 números; os American Express agrupam-se 4-6-5
@@ -4262,6 +4285,8 @@ function formatExpiry(el){
   if(v.length>=2)v=v.slice(0,2)+'/'+v.slice(2);
   el.value=v;
 }
+const CARD_COLORS={'#1a237e':['Azul','Blue'],'#1b5e20':['Verde','Green'],'#880e4f':['Bordô','Burgundy'],'#4a148c':['Roxo','Purple'],'#bf360c':['Laranja','Orange'],'#37474f':['Cinzento','Grey'],'#4e342e':['Castanho','Brown'],'#0d1821':['Preto','Black']};
+function cardColorMark(){const en=currentLang==='en';document.querySelectorAll('.card-color-swatch').forEach(s=>{const on=s.dataset.color===selectedCardColor;s.classList.toggle('active',on);s.setAttribute('aria-pressed',on);s.setAttribute('aria-label',(CARD_COLORS[s.dataset.color]||['Cor','Colour'])[en?1:0]);});}
 function saveCard(){
   const bank=document.getElementById('card-bank').value.trim();
   if(!bank){avFieldErr('card-bank',t('cardRequired'));return;}
@@ -4409,13 +4434,14 @@ function renderAssets(kind){
     if(!x)return 1;if(!y)return -1;return x.date-y.date;
   });
   box.innerHTML='<div class="asset-grid">'+sorted.map(a=>{
-    const nx=assetNextDate(a);
+    // o que já passou aparece sempre: um seguro expirado ficava escondido atrás da próxima inspeção
+    const passou=assetDates(a).filter(x=>calDaysUntil(x.date)<0).sort((x,y)=>x.date-y.date),prox=assetNextDate(a);
     let badge='';
-    if(nx){
+    for(const nx of prox&&calDaysUntil(prox.date)>=0?[...passou,prox]:passou){
       const n=calDaysUntil(nx.date);
-      const col=n<0?'var(--red)':n<=30?'var(--accent)':'var(--text-muted)';
+      const col=n<0?'var(--red)':n<=30?'var(--accent-ink)':'var(--text-muted)';
       const txt=(nx.sub?esc(nx.sub)+' · ':'')+calWhenLabel(n);
-      badge='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
+      badge+='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
     }
     let meta=[];
     if(a.kind==='warranty'){if(a.store)meta.push(esc(a.store));if(a.price)meta.push(fmtMoney(parseFloat(a.price)||0));}
@@ -4477,7 +4503,7 @@ function openAssetModal(kind,id){
     return '<div class="form-group"><label>'+lbl+'</label><input '+(f.t==='money'?'type="text" inputmode="decimal" autocomplete="off"':'type="'+f.t+'"')+' id="as-'+f.k+'" value="'+escVal(f.t==='money'?avNumShow(v):v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
-    '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+
+    '<label class="btn btn-ghost file-btn"><span>'+(en?'Choose files':'Escolher ficheiros')+'</span><input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset"></label>'+
     '<div id="asset-attach-list" class="att-list"></div></div>';
   renderAttachList('asset');
   document.getElementById('asset-cancel-btn').textContent=en?'Cancel':'Cancelar';
@@ -4496,7 +4522,7 @@ function saveAsset(){
   for(const f of sch.fields){
     const el=document.getElementById('as-'+f.k);if(!el)continue;
     let val=f.t==='check'?el.checked:el.value.trim();
-    if(f.t==='money'&&val){const n=avNum(val);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
+    if(f.t==='money'&&val){const n=avNum(val,true);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
     if(f.req&&!val){toast(en?('Fill in: '+f.l[1]):('Preenche: '+f.l[0]));el.focus();return;}
     obj[f.k]=val;
   }
@@ -4570,7 +4596,7 @@ function renderFuel(){
     sBox.innerHTML='<div class="fuel-hint">'+(en?'Add at least two refuels (with odometer) to see real consumption.':'Regista pelo menos dois abastecimentos (com os quilómetros) para veres o consumo real.')+'</div>';
   }else{
     sBox.innerHTML='<div class="fuel-stats">'+
-      '<div class="fuel-stat"><span class="fuel-v">'+(st.avg?st.avg.toFixed(1):'—')+'</span><span class="fuel-l">'+(en?'L/100km':'L/100km')+'</span></div>'+
+      '<div class="fuel-stat"><span class="fuel-v">'+(st.avg?avNumShow(st.avg.toFixed(1)):'—')+'</span><span class="fuel-l">'+(en?'L/100km':'L/100km')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+(st.eurPer100?fmtMoney(st.eurPer100):'—')+'</span><span class="fuel-l">'+(en?'per 100km':'por 100km')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+(st.perMonth?fmtMoney(st.perMonth):'—')+'</span><span class="fuel-l">'+(en?'per month':'por mês')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+fmtMoney(st.eurTotal)+'</span><span class="fuel-l">'+(en?'total':'total')+'</span></div>'+
@@ -4585,23 +4611,26 @@ function renderFuel(){
     const c=consOf[f.id];
     return '<div class="fuel-row">'+
       '<span class="fuel-date">'+ds+'</span>'+
-      '<span class="fuel-main">'+(parseFloat(f.liters)||0).toFixed(1)+' L · '+fmtMoney(parseFloat(f.euros)||0)+(f.km?' · '+f.km+' km':'')+'</span>'+
-      (c?'<span class="fuel-cons">'+c.toFixed(1)+'</span>':'')+
+      '<span class="fuel-main">'+avNumShow((parseFloat(f.liters)||0).toFixed(1))+' L · '+fmtMoney(parseFloat(f.euros)||0)+(f.km?' · '+avKm(f.km)+' km':'')+'</span>'+
+      (c?'<span class="fuel-cons">'+avNumShow(c.toFixed(1))+'</span>':'')+
       '<button class="att-btn danger" data-hold data-act="deleteFuel" data-arg="'+esc(f.id)+'">✕</button>'+
     '</div>';
   }).join('');
 }
 
+// «145.300» é cento e quarenta e cinco mil: lido como número, ficava 145
+function avKmRead(v){const s=String(v||'').trim();return parseInt(/^\d{1,3}([ .,]\d{3})+$/.test(s)?s.replace(/[ .,]/g,''):s,10)||null;}
+function avKm(n){return String(n).replace(/\B(?=(\d{3})+$)/g,currentLang==='en'?',':' ');}
 function addFuel(){
   const en=currentLang==='en';
   const v=(assets||[]).find(x=>x.id===fuelVehicleId);if(!v)return;
   const date=document.getElementById('fuel-date').value;
-  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v));},liters=q('fuel-liters'),euros=q('fuel-euros');
+  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v,id==='fuel-euros'));},liters=q('fuel-liters'),euros=q('fuel-euros');
   const km=document.getElementById('fuel-km').value.trim();
   if(!date||!liters||!euros){toast(en?'Date, litres and amount are required.':'Data, litros e valor são obrigatórios.');return;}
   for(const [id,v] of [['fuel-liters',liters],['fuel-euros',euros]])if(!(v>0)){avFieldErr(id,en?'Enter a number, for example 45.2.':'Escreve um número, por exemplo 45,2.');return;}
   if(!v.fuel)v.fuel=[];
-  v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:km?parseInt(km):null});
+  v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:avKmRead(km)});
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   renderFuel();renderAssets('vehicle');markUnsaved();
   toast(en?'Added.':'Adicionado.');
@@ -5676,7 +5705,9 @@ function importCSVCore(e){
     if(!rows.length){toast(currentLang==='en'?'Empty CSV!':'CSV vazio!');return;}
     pendingImportData=[];const skip={otp:0,other:0};
     const {c,header}=csvColumns(rows[0]);
-    const cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
+    // o nosso próprio CSV: tira o ' que a exportação pôs antes de = + - @ (ficava na palavra-passe) e traz categoria e etiquetas
+    const nosso=/^name,category,username,password,url,notes,tags$/.test(rows[0].map(h=>h.trim().toLowerCase().replace(/^\uFEFF/,'')).join(','));
+    const cell=(r,i)=>i>=0&&i<r.length?(nosso?r[i].replace(/^'(?=[=+\-@\t\r])/,''):r[i]):'';
     rows.slice(header?1:0).forEach(r=>{
       const pw=cell(r,c.pw),url=cell(r,c.url).trim(),user=cell(r,c.user).trim(),name=cell(r,c.name).trim(),notes=cell(r,c.note).trim(),type=cell(r,c.type).trim().toLowerCase();   // a palavra-passe não é aparada: espaços podem fazer parte dela
       if(/^(note|secure ?note|nota)$/.test(type)){if(name||notes)pendingImportData.push({kind:'note',name:name||(currentLang==='en'?'Note':'Nota'),notes});return;}
@@ -5685,6 +5716,10 @@ function importCSVCore(e){
       if(raw){
         const p=parseOtpauth(raw)||(b32decode(raw)?{secret:raw,type:'totp',algorithm:'SHA1',digits:6,period:30,counter:null}:null);
         if(p&&b32decode(p.secret)&&otpAlgo(p.algorithm)&&!(totpRecWrap&&!totpUnlocked))e.otp=p;else skip.otp++;
+      }
+      if(nosso){
+        const ct=cell(r,1).trim().toLowerCase();e.cat=(allEntryCats().find(k=>k.key===ct||String(k.label).toLowerCase()===ct)||{}).key;
+        e.tags=cell(r,6).split(';').map(x=>x.trim()).filter(Boolean);
       }
       pendingImportData.push(e);
     });
@@ -5716,14 +5751,14 @@ function confirmImport(){
   const now=Date.now();
   pendingImportData.forEach(e=>{
     if(e.kind==='note'){notes.push({id:avUid(),title:e.name,body:e.notes,createdAt:now});return;}
-    vault.push({id:avUid(),name:e.name,cat:'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
+    vault.push({id:avUid(),name:e.name,cat:e.cat||'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:e.tags||[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
     if(e.otp)totp.push({id:avUid(),name:e.name,account:e.user,secret:e.otp.secret.toUpperCase().replace(/[\s\-]/g,''),type:e.otp.type,algorithm:e.otp.algorithm,digits:e.otp.digits,period:e.otp.period,counter:e.otp.counter,recovery:'',createdAt:now});
   });
   const count=pendingImportData.length;pendingImportData=[];closeImport();
   if(count)logActivity('add',(currentLang==='en'?`CSV import (${count})`:`Importação CSV (${count})`),'📥');
   renderAll();
   if(count)markUnsaved();   // antes não marcava: a importação podia perder-se ao fechar a app (sem aviso nem gravação automática)
-  toast(currentLang==='en'?`${count} entries imported! ✓`:`${count} entradas importadas! ✓`);
+  toast(count===1?(currentLang==='en'?'1 item imported! ✓':'1 item importado! ✓'):currentLang==='en'?`${count} items imported! ✓`:`${count} itens importados! ✓`);
 }
 function closeImport(){document.getElementById('import-overlay').classList.remove('open');pendingImportData=[];}
 
@@ -6093,6 +6128,8 @@ function getExpiryStatus(expiry){
 function renderDocs(){
   // Filter buttons
   const filterRow=document.getElementById('docs-filter-row');
+  const semDocs=!documents.some(d=>!d.archived);   // sem documentos não há nada para filtrar
+  for(const id of ['docs-filter-row','docs-validity-row'])document.getElementById(id).style.display=semDocs?'none':'flex';
   const allCats=['all',...Object.keys(DOC_CATS)];
   const scope=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
   const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
@@ -6117,8 +6154,8 @@ function renderDocs(){
     if(currentFolderId){
       const cf=folderById(currentFolderId);
       html+=`<span style="margin-left:auto;display:flex;gap:5px">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
       </span>`;
     }
     bc.innerHTML=html;
@@ -6176,8 +6213,8 @@ function renderDocs(){
         <div class="folder-count">${parts.join(' · ')}</div>
       </div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -6206,7 +6243,7 @@ function renderDocs(){
         </div>
       </div>
       <div class="doc-card-meta">
-        ${doc.date?`<span>📅 ${esc(doc.date)}</span>`:''}
+        ${doc.date?`<span>📅 ${esc(avDateTxt(doc.date))}</span>`:''}
         ${doc.file?`<span>📎 ${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
         ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">⏰ ${expStatus.label}</span>`:''}
       </div>
@@ -6550,7 +6587,7 @@ function renderSubColors(){
 function saveSub(){
   const en=currentLang==='en';
   const name=document.getElementById('sub-name').value.trim();
-  const amount=avNum(document.getElementById('sub-amount').value);
+  const amount=avNum(document.getElementById('sub-amount').value,true);
   if(!name){toast(en?'Name it!':'Dá-lhe um nome!');return;}
   if(isNaN(amount)||amount<0){avFieldErr('sub-amount',en?'Enter an amount, for example 9.99.':'Escreve um valor, por exemplo 9,99.');return;}
   const cycle=document.getElementById('sub-cycle').value,day=Number(document.getElementById('sub-renew-day').value);
@@ -7274,6 +7311,7 @@ async function renderSnapshotList(){
   const en=currentLang==='en';
   const list=await getSnapshots();
   const el=document.getElementById('snap-list');
+  document.getElementById('snap-clear-btn').style.display=list.length?'':'none';   // sem cópias não há nada para apagar
   if(!list.length){
     el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No snapshots yet. They are created each time you save.':'Ainda sem cópias. São criadas sempre que gravas.'}</div>`;
     return;
@@ -7528,7 +7566,7 @@ window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredInstall=e;showInstallBtn();
 });
 // Fallback: mesmo sem o evento (ex.: cooldown do Chrome após desinstalar), o botão aparece no browser
-setTimeout(showInstallBtn,2500);
+setTimeout(showInstallBtn,0);   // logo com o resto: 2,5 s depois empurrava a joia, já com a pessoa a olhar ou a deslizar
 async function promptInstall(){
   if(deferredInstall){
     deferredInstall.prompt();
@@ -8508,8 +8546,8 @@ function renderVaultBreadcrumb(filterActive){
   });
   if(currentVaultFolderId){
     html+=`<span style="margin-left:auto;display:flex;gap:5px">
-      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}">✏️</button>
-      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
     </span>`;
   }
   bc.innerHTML=html;
@@ -8757,8 +8795,8 @@ function renderWifiList(){
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
     <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
-    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
-    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
+    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}" aria-label="${en?'Edit':'Editar'}">${AV_IC_EDIT}</button>
+    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
   </div>`).join('');
 }
 function resetWifiForm(){
@@ -8876,8 +8914,8 @@ const DEMO_DATA={
     {id:'n2',title:'WiFi Casa',body:'Nome: CasaSilva_5G\nPassword: MinhaWifi2026!',createdAt:Date.now()-86400000*100},
   ],
   bankCards:[
-    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'CARLOS SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
-    {id:'c2',bank:'Santander',holder:'CARLOS SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
+    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'ANA SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
+    {id:'c2',bank:'Santander',holder:'ANA SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
   ],
   documents:[
     {id:'doc1',title:'Cartão de Cidadão',cat:'pessoal',date:'2020-01-15',expiry:'2030-01-14',desc:'Número: 12345678 9ZZ4',file:null,createdAt:Date.now()-86400000*365},
@@ -9130,9 +9168,9 @@ function openReadMode(id){
     <div class="read-card-title">${esc(entry.name)}</div>`;
   if(entry.user)html+=`<div class="read-field"><span class="read-field-label">${t('cardUser')}</span><div class="read-field-value">${esc(entry.user)}</div></div>`;
   if(entry.pw)html+=`<div class="read-field"><span class="read-field-label">${t('cardPw')}</span><div class="read-field-value masked" id="read-pw">••••••••••••</div></div>`;
-  if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-dim)">${esc(entry.url)}</div></div>`;
+  if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-ink)">${esc(entry.url)}</div></div>`;
   if(entry.notes)html+=`<div class="read-field"><span class="read-field-label">${t('cardNotes')}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted)">${esc(entry.notes)}</div></div>`;
-  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">Tags</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
+  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Tags':'Etiquetas'}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
   (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-old"><span class="read-field-value">${esc(f.v)}</span>${f.v?`<button class="card-btn" data-act="copyText" data-arg="${esc(f.v)}" data-arg2="${currentLang==='en'?'Copied!':'Copiado!'}">${currentLang==='en'?'Copy':'Copiar'}</button>`:''}</div></div>`;});
   // anexos e palavras-passe anteriores: só apareciam nos cartões da disposição antiga
   const en=currentLang==='en',ats=normalizeAttachments(entry),old=entry.pwHistory||[];
@@ -9164,10 +9202,10 @@ function openDocPreview(id){
     <div class="read-card-title">${autoIcon} ${esc(doc.title)}</div>`;
   html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Location':'Localização'}</span><div class="read-field-value" style="font-size:.85rem">📍 ${esc(folderPathLabel(doc.folderId||null))}</div></div>`;
   if(doc.desc)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Description':'Descrição'}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted);line-height:1.6">${esc(doc.desc)}</div></div>`;
-  if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(doc.date)}</div></div>`;
+  if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(avDateTxt(doc.date))}</div></div>`;
   if(doc.expiry){
     const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:0.744rem;padding:4px 10px;margin-left:10px">⏰ ${expStatus.label}</span>`:'';
-    html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(doc.expiry)}${badge}</div></div>`;
+    html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(avDateTxt(doc.expiry))}${badge}</div></div>`;
   }
   if(doc.file)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'File':'Ficheiro'}</span><div class="read-field-value" style="font-size:.85rem">${fileIcon} ${esc(doc.file.name)} <span style="color:var(--text-muted);font-size:.75rem">(${formatFileSize(docFileBytes(doc.file))})</span></div></div>`;
   else html+=`<div class="read-field"><div style="font-size:.78rem;color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file attached':'Sem ficheiro anexado'}</div></div>`;
@@ -9438,7 +9476,7 @@ function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
-  const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);}
+  const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);sw.dataset.modo=unlockMode;}
   const h=document.getElementById('lk-swipe-hint');if(h)h.textContent=lockSwipeRetry?(en?'Swipe up to try again':'Desliza para tentar outra vez'):(en?'Swipe up to unlock':'Desliza para cima para entrar');
 }
 // no telemóvel, enquanto se espera pelo gesto (seja qual for a forma de entrar), o ecrã é só a joia e o convite a deslizar
@@ -12080,8 +12118,8 @@ async function avExportICS(onlyLabel){
 (function(){
   avHook('openCalendar','after',()=>{setTimeout(()=>{try{
     const ov=[...document.querySelectorAll('[id$="-overlay"].open,.modal-overlay.open')].find(o=>/cal/i.test(o.id))||[...document.querySelectorAll('[id$="-overlay"].open')].pop();
-    const t=ov&&ov.querySelector('.modal-title');if(!t)return;let b=t.querySelector('.av-cal-exp');
-    if(!b){b=document.createElement('button');b.className='av-cal-exp';b.type='button';b.onclick=e=>{e.stopPropagation();avExportICS();};t.style.display='flex';t.style.alignItems='center';t.style.gap='10px';t.appendChild(b);}
+    const t=ov&&ov.querySelector('#cal-sub');if(!t)return;let b=ov.querySelector('.av-cal-exp');
+    if(!b){b=document.createElement('button');b.className='av-cal-exp';b.type='button';b.onclick=e=>{e.stopPropagation();avExportICS();};t.after(b);}
     b.textContent=avEn()?'📲 Send to phone calendar':'📲 Enviar para o calendário do telemóvel';
   }catch(e){}},60);});
 })();

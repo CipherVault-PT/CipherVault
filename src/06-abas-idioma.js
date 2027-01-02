@@ -300,7 +300,7 @@ function applyLangStatic(){
     ['license-add-txt','Adicionar licença','Add license',0],
     ['vehicle-add-txt','Adicionar veículo','Add vehicle',0],
     ['dates-add-txt','Adicionar data','Add date',0],
-    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],
+    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],['f-attach-btn','Escolher ficheiros','Choose files',0],
     ['warranty-intro','Guarda as tuas compras com garantia. A app avisa-te antes de expirar.','Keep track of your purchases under warranty. The app warns you before it expires.',0],
     ['license-intro','Chaves do Windows, Office, jogos e apps que compraste.','Keys for Windows, Office, games and apps you bought.',0],
     ['vehicle-intro','Seguro, inspeção e revisão — as datas entram no calendário.','Insurance, inspection and service — dates go into the calendar.',0],

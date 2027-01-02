@@ -6,6 +6,13 @@
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
 
+## Em curso: 13.35 — vistoria à app toda (NÃO publicar sem o dono dizer)
+Ramo `claude/vistoria-13-35`. 67 ecrãs fotografados em 8 configurações, mais a entrada e o telemóvel deitado; cada erro corrigido tem teste em
+`tests/vistoria-1335.spec.mjs`. Corrigido: o que se repete aparece no calendário em todos os meses; datas já passadas dos veículos à vista;
+«145.300» km e «1.299» € bem lidos; CSV da Aurora volta a entrar sem mexer na palavra-passe; cortes, larguras das janelas, cantos, botões
+pequenos, contraste; topo numa linha com o telemóvel deitado; cadeado em vez de impressão digital no computador.
+**Por decidir com o dono (gosto):** emojis nos títulos, «Entrada» ou «conta», semana a começar à segunda, filtros de documentos sempre à vista.
+
 ## Novo na 13.34 (falta o dono confirmar no telemóvel)
 - Pesquisa do topo em balão, no telemóvel: igual ao «Search expand» do vídeo do dono: a lupa vira bola, a cápsula estende-se com ela parada, e só depois ela desliza para a esquerda e o texto aparece. Os resultados ficam lá dentro e a página não se mexe (`findOpen`/`findClose`/`findEnd` em `38-efeitos`). No computador ficou igual.
 - Animações dos dois vídeos revistas imagem a imagem (`38-efeitos`): tinta com salpicos no claro/escuro (`fxInk`), números tipo conta-quilómetros (`fxNum`), palavra-passe que se decifra (`fxDecode`), linha que se dobra (`fxGone`), visto com círculo e anel (`fxCheck`), menus que nascem do botão, «premir para apagar» que acende no fim, texto do botão que segue o dedo, uma só luz nas linhas de espera.

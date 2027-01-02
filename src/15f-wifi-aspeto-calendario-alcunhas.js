@@ -43,8 +43,8 @@ async function avExportICS(onlyLabel){
 (function(){
   avHook('openCalendar','after',()=>{setTimeout(()=>{try{
     const ov=[...document.querySelectorAll('[id$="-overlay"].open,.modal-overlay.open')].find(o=>/cal/i.test(o.id))||[...document.querySelectorAll('[id$="-overlay"].open')].pop();
-    const t=ov&&ov.querySelector('.modal-title');if(!t)return;let b=t.querySelector('.av-cal-exp');
-    if(!b){b=document.createElement('button');b.className='av-cal-exp';b.type='button';b.onclick=e=>{e.stopPropagation();avExportICS();};t.style.display='flex';t.style.alignItems='center';t.style.gap='10px';t.appendChild(b);}
+    const t=ov&&ov.querySelector('#cal-sub');if(!t)return;let b=ov.querySelector('.av-cal-exp');
+    if(!b){b=document.createElement('button');b.className='av-cal-exp';b.type='button';b.onclick=e=>{e.stopPropagation();avExportICS();};t.after(b);}
     b.textContent=avEn()?'📲 Send to phone calendar':'📲 Enviar para o calendário do telemóvel';
   }catch(e){}},60);});
 })();

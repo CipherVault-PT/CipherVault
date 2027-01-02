@@ -35,7 +35,7 @@ function renderArchive(){
     const cards=aDocs.map(d=>`
       <div class="entry-card" style="opacity:.85">
         <div class="card-name">${avSafeIcon(d.icon||'📄')} ${esc(d.title||'')}</div>
-        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(d.expiry)}</span></div></div>`:''}
+        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(avDateTxt(d.expiry))}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
           <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
@@ -450,8 +450,7 @@ function renderExportList(){
     return `<label class="export-row ${on?'on':''}">
       <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
       <span style="flex-shrink:0">${ci.icon}</span>
-      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name||'')}</span>
-      <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap">${esc(e.user||'')}</span>
+      <span class="export-who"><span>${esc(e.name||'')}</span>${e.user?`<small>${esc(e.user)}</small>`:''}</span>
     </label>`;
   }).join('');
 }
@@ -490,7 +489,7 @@ async function doSelectiveExportRun(){
     const d=new Date();const pad=n=>String(n).padStart(2,'0');
     const stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
     downloadVault(container,`ciphervault_partilha_${stamp}.vault`);
-    toast(en?`Exported ${chosen.length} entries ✓`:`Exportadas ${chosen.length} entradas ✓`);
+    toast(chosen.length===1?(en?'Exported 1 account ✓':'1 conta exportada ✓'):en?`Exported ${chosen.length} accounts ✓`:`${chosen.length} contas exportadas ✓`);
     closeSelectiveExport();
   }catch(e){
     err.textContent=en?'Export failed. Try again.':'A exportação falhou. Tenta de novo.';
@@ -602,10 +601,10 @@ function updatePwGen(){
   // Força: para frases longas, o comprimento garante força
   let score=getPwScore(pw);
   if(PGMODE.m==='memorable'&&pw.length>=18)score=Math.max(score,4);
-  const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak'},{w:'30%',c:'#e08852',k:'pwWeak'},{w:'55%',c:'#e0c852',k:'pwMedium'},{w:'80%',c:'#82c852',k:'pwGood'},{w:'100%',c:'#4caf82',k:'pwStrong'}];
+  const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak',t:'var(--red)'},{w:'30%',c:'#e08852',k:'pwWeak',t:'var(--red)'},{w:'55%',c:'#e0c852',k:'pwMedium',t:'var(--accent-ink)'},{w:'80%',c:'#82c852',k:'pwGood',t:'var(--green)'},{w:'100%',c:'#4caf82',k:'pwStrong',t:'var(--green)'}];
   const lvl=lvls[Math.min(score,4)];
   const bar=document.getElementById('pwgen-bar'),lbl=document.getElementById('pwgen-label');
-  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
+  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.t;
 }
 function usePwGen(){return avHooked('usePwGen',usePwGenCore,this,arguments);}   // v13.15: extensível por avHook('usePwGen',…)
 function usePwGenCore(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
@@ -715,14 +714,14 @@ async function openCardModalCore(id=null){
     ['card-bank','card-holder','card-number','card-expiry','card-pin','card-cvv','card-notes'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
     document.getElementById('card-type').value='debito';
   }
-  document.querySelectorAll('.card-color-swatch').forEach(s=>{s.classList.toggle('active',s.dataset.color===selectedCardColor);});
+  cardColorMark();
   document.getElementById('card-overlay').classList.add('open');formOpen('card-overlay');
   avFocusSoon('card-bank',100);
 }
 function closeCardModal(force){if(force!==true&&formHold('card-overlay',closeCardModal))return false;document.getElementById('card-overlay').classList.remove('open');editingCardId=null;}
 function selectCardColor(color){
   selectedCardColor=color;
-  document.querySelectorAll('.card-color-swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===color));
+  cardColorMark();
 }
 function formatCardNumber(el){
   const v=el.value.replace(/\D/g,'').slice(0,19);   // há cartões com 19 números; os American Express agrupam-se 4-6-5
@@ -733,6 +732,8 @@ function formatExpiry(el){
   if(v.length>=2)v=v.slice(0,2)+'/'+v.slice(2);
   el.value=v;
 }
+const CARD_COLORS={'#1a237e':['Azul','Blue'],'#1b5e20':['Verde','Green'],'#880e4f':['Bordô','Burgundy'],'#4a148c':['Roxo','Purple'],'#bf360c':['Laranja','Orange'],'#37474f':['Cinzento','Grey'],'#4e342e':['Castanho','Brown'],'#0d1821':['Preto','Black']};
+function cardColorMark(){const en=currentLang==='en';document.querySelectorAll('.card-color-swatch').forEach(s=>{const on=s.dataset.color===selectedCardColor;s.classList.toggle('active',on);s.setAttribute('aria-pressed',on);s.setAttribute('aria-label',(CARD_COLORS[s.dataset.color]||['Cor','Colour'])[en?1:0]);});}
 function saveCard(){
   const bank=document.getElementById('card-bank').value.trim();
   if(!bank){avFieldErr('card-bank',t('cardRequired'));return;}

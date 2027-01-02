@@ -544,6 +544,7 @@ async function renderSnapshotList(){
   const en=currentLang==='en';
   const list=await getSnapshots();
   const el=document.getElementById('snap-list');
+  document.getElementById('snap-clear-btn').style.display=list.length?'':'none';   // sem cópias não há nada para apagar
   if(!list.length){
     el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No snapshots yet. They are created each time you save.':'Ainda sem cópias. São criadas sempre que gravas.'}</div>`;
     return;
@@ -798,7 +799,7 @@ window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredInstall=e;showInstallBtn();
 });
 // Fallback: mesmo sem o evento (ex.: cooldown do Chrome após desinstalar), o botão aparece no browser
-setTimeout(showInstallBtn,2500);
+setTimeout(showInstallBtn,0);   // logo com o resto: 2,5 s depois empurrava a joia, já com a pessoa a olhar ou a deslizar
 async function promptInstall(){
   if(deferredInstall){
     deferredInstall.prompt();

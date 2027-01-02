@@ -896,8 +896,8 @@ function renderVaultBreadcrumb(filterActive){
   });
   if(currentVaultFolderId){
     html+=`<span style="margin-left:auto;display:flex;gap:5px">
-      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}">✏️</button>
-      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
     </span>`;
   }
   bc.innerHTML=html;
@@ -1145,8 +1145,8 @@ function renderWifiList(){
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
     <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
-    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
-    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
+    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}" aria-label="${en?'Edit':'Editar'}">${AV_IC_EDIT}</button>
+    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
   </div>`).join('');
 }
 function resetWifiForm(){
@@ -1264,8 +1264,8 @@ const DEMO_DATA={
     {id:'n2',title:'WiFi Casa',body:'Nome: CasaSilva_5G\nPassword: MinhaWifi2026!',createdAt:Date.now()-86400000*100},
   ],
   bankCards:[
-    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'CARLOS SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
-    {id:'c2',bank:'Santander',holder:'CARLOS SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
+    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'ANA SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
+    {id:'c2',bank:'Santander',holder:'ANA SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
   ],
   documents:[
     {id:'doc1',title:'Cartão de Cidadão',cat:'pessoal',date:'2020-01-15',expiry:'2030-01-14',desc:'Número: 12345678 9ZZ4',file:null,createdAt:Date.now()-86400000*365},

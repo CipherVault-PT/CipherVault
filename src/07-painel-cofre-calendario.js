@@ -111,10 +111,11 @@ function openHealthCheck(){
       </div>`).join('');
   }
   document.getElementById('hc-score-num').textContent=r.score;
-  document.getElementById('hc-score-num').style.color=scoreColor;
+  const scoreInk=r.score>=80?'var(--green)':r.score>=50?'var(--accent-ink)':'var(--red)';   // letras: a cor do anel é clara demais no modo claro
+  document.getElementById('hc-score-num').style.color=scoreInk;
   document.getElementById('hc-score-ring').style.background=`conic-gradient(${scoreColor} ${r.score*3.6}deg, var(--border) 0deg)`;
   document.getElementById('hc-score-lbl').textContent=scoreLbl;
-  document.getElementById('hc-score-lbl').style.color=scoreColor;
+  document.getElementById('hc-score-lbl').style.color=scoreInk;
   // Barra de progresso de revisão (bem-estar)
   const revPct=r.total?Math.round(r.reviewed.length/r.total*100):0;
   const wellBar=r.total?`
@@ -320,8 +321,8 @@ function renderCardsCore(){
       <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info"><div class="folder-name">${esc(f.name)}</div><div class="folder-count">${parts.join(' · ')}</div></div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}" aria-label="${enV?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}" aria-label="${enV?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -341,7 +342,7 @@ function renderCardsCore(){
     const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:getServiceIcon(entry.name));
     const ci=vaultCatInfo(entry.cat);
     return `<div class="entry-card cat-${esc(entry.cat)}${entry.fav?' is-fav':''}" id="card-${esc(entry.id)}"${ci.custom?` style="border-left:3px solid ${esc(ci.color)}"`:''}${__first?` data-l="${esc(__L)}"`:''} draggable="true" data-dnd="vault" data-arg="${esc(entry.id)}">
-      <div class="avn-sub">${esc(entry.user||'')}${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
+      <div class="avn-sub"><span class="avn-u">${esc(entry.user||'')}</span>${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
       ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}" aria-label="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
       <div class="card-top"><div class="card-badge-row">${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}</div></div>
       <div class="card-name">${entry.flag?`<span class="entry-flag-dot" style="background:${(ENTRY_FLAGS.find(f=>f.id===entry.flag)||{}).color||'transparent'}"></span>`:''}${esc(entry.name)}</div>
@@ -486,7 +487,7 @@ function gsDraw(){
   }
   if(docMatches.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
-    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
+    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(avDateTxt(d.expiry)):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
   if(more.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin:${docMatches.length?'18px':'0'} 0 8px">${en0?'Everything else':'O resto do cofre'} (${more.length})</div>`;
@@ -566,10 +567,24 @@ function calCollectEvents(){
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
     const kindColor={warranty:'#6fae7a',license:'#c98fd0',vehicle:'#5aa9c9',dates:'#e0a052'}[as.kind];
     assetDates(as).forEach(d=>{
-      events.push({date:d.date,type:kindType,go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
+      events.push({date:d.date,type:kindType,yearly:as.kind==='dates'&&as.yearly?as.date:'',go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
     });
   });
   return events;
+}
+// O mês que se está a ver: o que se repete (cobranças, aniversários) aparece em todos os meses a partir do atual,
+// e não só na próxima vez — em fevereiro, uma subscrição mensal desaparecia do calendário
+function calMonthEvents(y,m){
+  const now=new Date(),futuro=y*12+m>=now.getFullYear()*12+now.getMonth(),last=new Date(y,m+1,0).getDate();
+  const no=e=>e.date.getFullYear()===y&&e.date.getMonth()===m,ev=calAllEvents(y);
+  if(!futuro)return ev.filter(no);
+  const out=ev.filter(e=>e.type!=='renew'&&!e.yearly).filter(no),em=(d,e)=>out.push({...e,date:new Date(y,m,Math.min(d,last))});
+  ev.filter(e=>e.type==='renew'||e.yearly).forEach(e=>{
+    const s=e.type==='renew'?(subscriptions||[]).find(x=>x.id===e.go[1]):null;
+    if(s&&s.cycle!=='yearly')em(parseInt(s.renewDay,10),e);
+    else{const d=avDay(s?s.renewDate:e.yearly);if(d.getMonth()===m&&d.getFullYear()<=y)em(d.getDate(),e);}
+  });
+  return out;
 }
 // Todos os eventos de um ano (utilizador + feriados)
 function calAllEvents(y){
@@ -588,6 +603,7 @@ function calWhenLabel(n){
   const en=currentLang==='en';
   if(n===0)return en?'today':'hoje';
   if(n===1)return en?'tomorrow':'amanhã';
+  if(n<=-730){const a=Math.floor(-n/365.25);return en?a+' years ago':'há '+a+' anos';}   // «há 24433 dias» não diz nada a ninguém
   if(n>1)return en?('in '+n+' days'):('em '+n+' dias');
   if(n===-1)return en?'yesterday':'ontem';
   return en?(-n+' days ago'):('há '+(-n)+' dias');
@@ -621,7 +637,7 @@ function renderCalendar(){
   const weekDays=en?['S','M','T','W','T','F','S']:['D','S','T','Q','Q','S','S'];
   document.getElementById('cal-month-label').textContent=monthNames[calMonth]+' '+calYear;
   document.getElementById('cal-weekdays').innerHTML=weekDays.map(d=>'<span class="cal-wd">'+d+'</span>').join('');
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth);
+  const events=calMonthEvents(calYear,calMonth);
   const byDay={};events.forEach(e=>{const day=e.date.getDate();(byDay[day]=byDay[day]||[]).push(e);});
   const firstDay=new Date(calYear,calMonth,1).getDay();
   const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
@@ -643,7 +659,7 @@ function renderCalendar(){
   document.getElementById('cal-grid').innerHTML=html;
 }
 function calShowDay(day){
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth&&e.date.getDate()===day).sort((a,b)=>a.date-b.date);
+  const events=calMonthEvents(calYear,calMonth).filter(e=>e.date.getDate()===day);
   const box=document.getElementById('cal-day-detail');
   if(!events.length){box.innerHTML='';return;}
   const en=currentLang==='en';
@@ -696,7 +712,7 @@ function exportCalendarIcs(){
   const a=document.createElement('a');a.href=url;a.download='aurora-vault-'+fmtD(today)+'.ics';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1500);
-  toast(en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
+  toast(all.length===1?(en?'1 event exported.':'1 evento exportado.'):en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
 }
 // ══ NOTIFICAÇÕES DE VALIDADES/RENOVAÇÕES ══
 let notifsOn=false;try{notifsOn=localStorage.getItem('av_notifs')==='1';}catch(e){}   // sem try, armazenamento bloqueado parava o script todo

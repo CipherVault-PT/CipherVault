@@ -115,11 +115,12 @@ async function exportCSV(){
   const pwFx=active.filter(e=>fx(e.pw||'')).length;
   const rows=active.map(e=>[
     noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),noFx(e.pw||''),noFx(e.url||''),
-    noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
+    noFx(e.notes||''),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
-  toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
+  const arq=vault.length-active.length;
+  toast((currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓')+(arq?(currentLang==='en'?` Archived accounts are not included (${arq}).`:` As contas arquivadas não vão (${arq}).`):''));
   if(pwFx)setTimeout(()=>avAlert(currentLang==='en'
     ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
     :`${pwFx} palavra-passe(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de palavras-passe, tira esse ' dessas palavras-passe.`),400);

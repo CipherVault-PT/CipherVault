@@ -51,7 +51,9 @@ function importCSVCore(e){
     if(!rows.length){toast(currentLang==='en'?'Empty CSV!':'CSV vazio!');return;}
     pendingImportData=[];const skip={otp:0,other:0};
     const {c,header}=csvColumns(rows[0]);
-    const cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
+    // o nosso próprio CSV: tira o ' que a exportação pôs antes de = + - @ (ficava na palavra-passe) e traz categoria e etiquetas
+    const nosso=/^name,category,username,password,url,notes,tags$/.test(rows[0].map(h=>h.trim().toLowerCase().replace(/^\uFEFF/,'')).join(','));
+    const cell=(r,i)=>i>=0&&i<r.length?(nosso?r[i].replace(/^'(?=[=+\-@\t\r])/,''):r[i]):'';
     rows.slice(header?1:0).forEach(r=>{
       const pw=cell(r,c.pw),url=cell(r,c.url).trim(),user=cell(r,c.user).trim(),name=cell(r,c.name).trim(),notes=cell(r,c.note).trim(),type=cell(r,c.type).trim().toLowerCase();   // a palavra-passe não é aparada: espaços podem fazer parte dela
       if(/^(note|secure ?note|nota)$/.test(type)){if(name||notes)pendingImportData.push({kind:'note',name:name||(currentLang==='en'?'Note':'Nota'),notes});return;}
@@ -60,6 +62,10 @@ function importCSVCore(e){
       if(raw){
         const p=parseOtpauth(raw)||(b32decode(raw)?{secret:raw,type:'totp',algorithm:'SHA1',digits:6,period:30,counter:null}:null);
         if(p&&b32decode(p.secret)&&otpAlgo(p.algorithm)&&!(totpRecWrap&&!totpUnlocked))e.otp=p;else skip.otp++;
+      }
+      if(nosso){
+        const ct=cell(r,1).trim().toLowerCase();e.cat=(allEntryCats().find(k=>k.key===ct||String(k.label).toLowerCase()===ct)||{}).key;
+        e.tags=cell(r,6).split(';').map(x=>x.trim()).filter(Boolean);
       }
       pendingImportData.push(e);
     });
@@ -91,14 +97,14 @@ function confirmImport(){
   const now=Date.now();
   pendingImportData.forEach(e=>{
     if(e.kind==='note'){notes.push({id:avUid(),title:e.name,body:e.notes,createdAt:now});return;}
-    vault.push({id:avUid(),name:e.name,cat:'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
+    vault.push({id:avUid(),name:e.name,cat:e.cat||'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:e.tags||[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
     if(e.otp)totp.push({id:avUid(),name:e.name,account:e.user,secret:e.otp.secret.toUpperCase().replace(/[\s\-]/g,''),type:e.otp.type,algorithm:e.otp.algorithm,digits:e.otp.digits,period:e.otp.period,counter:e.otp.counter,recovery:'',createdAt:now});
   });
   const count=pendingImportData.length;pendingImportData=[];closeImport();
   if(count)logActivity('add',(currentLang==='en'?`CSV import (${count})`:`Importação CSV (${count})`),'📥');
   renderAll();
   if(count)markUnsaved();   // antes não marcava: a importação podia perder-se ao fechar a app (sem aviso nem gravação automática)
-  toast(currentLang==='en'?`${count} entries imported! ✓`:`${count} entradas importadas! ✓`);
+  toast(count===1?(currentLang==='en'?'1 item imported! ✓':'1 item importado! ✓'):currentLang==='en'?`${count} items imported! ✓`:`${count} itens importados! ✓`);
 }
 function closeImport(){document.getElementById('import-overlay').classList.remove('open');pendingImportData=[];}
 
@@ -468,6 +474,8 @@ function getExpiryStatus(expiry){
 function renderDocs(){
   // Filter buttons
   const filterRow=document.getElementById('docs-filter-row');
+  const semDocs=!documents.some(d=>!d.archived);   // sem documentos não há nada para filtrar
+  for(const id of ['docs-filter-row','docs-validity-row'])document.getElementById(id).style.display=semDocs?'none':'flex';
   const allCats=['all',...Object.keys(DOC_CATS)];
   const scope=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
   const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
@@ -492,8 +500,8 @@ function renderDocs(){
     if(currentFolderId){
       const cf=folderById(currentFolderId);
       html+=`<span style="margin-left:auto;display:flex;gap:5px">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
       </span>`;
     }
     bc.innerHTML=html;
@@ -551,8 +559,8 @@ function renderDocs(){
         <div class="folder-count">${parts.join(' · ')}</div>
       </div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -581,7 +589,7 @@ function renderDocs(){
         </div>
       </div>
       <div class="doc-card-meta">
-        ${doc.date?`<span>📅 ${esc(doc.date)}</span>`:''}
+        ${doc.date?`<span>📅 ${esc(avDateTxt(doc.date))}</span>`:''}
         ${doc.file?`<span>📎 ${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
         ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">⏰ ${expStatus.label}</span>`:''}
       </div>
@@ -925,7 +933,7 @@ function renderSubColors(){
 function saveSub(){
   const en=currentLang==='en';
   const name=document.getElementById('sub-name').value.trim();
-  const amount=avNum(document.getElementById('sub-amount').value);
+  const amount=avNum(document.getElementById('sub-amount').value,true);
   if(!name){toast(en?'Name it!':'Dá-lhe um nome!');return;}
   if(isNaN(amount)||amount<0){avFieldErr('sub-amount',en?'Enter an amount, for example 9.99.':'Escreve um valor, por exemplo 9,99.');return;}
   const cycle=document.getElementById('sub-cycle').value,day=Number(document.getElementById('sub-renew-day').value);
