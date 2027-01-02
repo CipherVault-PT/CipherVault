@@ -602,7 +602,7 @@ function renderDocs(){
           ${t('btnEdit')}
         </button>
         <button class="card-btn" data-act="archiveDoc" data-arg="${esc(doc.id)}" data-stop><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>
-        <button class="card-btn danger" data-act="deleteDoc" data-arg="${esc(doc.id)}" data-stop>
+        <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(doc.id)}" data-stop>
           <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
           ${t('btnDel')}
         </button>
@@ -661,7 +661,7 @@ function renderStoreCardsCore(){
         <div class="store-card-actions">
           <button class="card-btn" data-act="showBarcode" data-arg="${esc(sc.id)}" title="${en?'Show barcode':'Mostrar código'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14"/></svg></button>
           <button class="card-btn" data-act="editStoreCard" data-arg="${esc(sc.id)}" title="${en?'Edit':'Editar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="card-btn danger" data-act="deleteStoreCard" data-arg="${esc(sc.id)}" title="${en?'Delete':'Apagar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+          <button class="card-btn danger" data-hold data-act="deleteStoreCard" data-arg="${esc(sc.id)}" title="${en?'Delete':'Apagar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </div>
       </div>
       <div class="store-card-num" data-act="showBarcode" data-arg="${esc(sc.id)}">${esc(sc.number||'')}</div>
@@ -871,7 +871,7 @@ function renderSubs(){
     const cycleTxt=s.cycle==='yearly'?(en?'yearly':'anual'):(en?'monthly':'mensal');
     const daysLeft=next?calDaysUntil(next):null;
     const soon=daysLeft!==null&&daysLeft<=7;
-    return `<div class="sub-row">
+    return `<div class="sub-row" data-k="${esc(s.id)}">
       <div class="sub-color" style="background:${avSafeColor(s.color,'var(--accent)')}"></div>
       <div style="flex:1;min-width:0">
         <div class="sub-name">${esc(s.name||'')}</div>
@@ -880,7 +880,7 @@ function renderSubs(){
       <div class="sub-monthly">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></div>
       <div class="sub-actions">
         <button class="card-btn" data-act="editSub" data-arg="${esc(s.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-        <button class="card-btn danger" data-act="deleteSub" data-arg="${esc(s.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+        <button class="card-btn danger" data-hold data-act="deleteSub" data-arg="${esc(s.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
       </div>
     </div>`;
   }).join('')+`</div>`;
@@ -1001,18 +1001,18 @@ function renderInfo(){
             ${f.sensitive?`<button class="card-btn" data-act="toggleInfoMask" data-arg="${esc(f.id)}" title="${en?'Show/Hide':'Mostrar/Ocultar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>`:''}
             <button class="card-btn" data-act="copyInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Copy':'Copiar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
             <button class="card-btn" data-act="editInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-            <button class="card-btn danger" data-act="deleteInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+            <button class="card-btn danger" data-hold data-act="deleteInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
           </div>
         </div>
         ${masked}
       </div>`;
     }).join('');
-    return `<div class="info-person">
+    return `<div class="info-person" data-k="${esc(person.id)}">
       <div class="info-person-head">
         <div class="info-person-name">👤 ${esc(person.name||'')}</div>
         <div class="info-person-actions">
           <button class="card-btn" data-act="renamePerson" data-arg="${esc(person.id)}" title="${en?'Rename':'Renomear'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="card-btn danger" data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+          <button class="card-btn danger" data-hold data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </div>
       </div>
       <div class="info-fields">${fields||`<div style="font-size:0.736rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>

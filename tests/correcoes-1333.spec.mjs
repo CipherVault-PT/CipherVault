@@ -136,7 +136,7 @@ test('contas repetidas: aconselha a manter a mais recente, avisa se as palavras-
   const rows = page.locator('#dedupe-list .dedupe-entry');
   await expect(rows.first()).toContainText('a mais recente'); await expect(rows.first()).toContainText('2023'); await expect(page.locator('#dedupe-list')).toContainText('são diferentes');
   expect(await page.locator('#dedupe-list [data-act="removeDuplicate"]').evaluateAll(b => b.map(x => x.dataset.arg))).toEqual(['nova', 'velha']);
-  await page.locator('#dedupe-list [data-arg="velha"]').click();
+  await page.locator('#dedupe-list [data-arg="velha"]').click({ delay: 1000 });
   expect(await page.evaluate(() => [vault.map(v => v.pw), trash.map(t => t.data.pw)])).toEqual([['NOVA'], ['ANTIGA']]);
 });
 

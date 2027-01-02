@@ -57,7 +57,7 @@ test('o que vai para a reciclagem (documentos e cartões) também deixa de conta
   expect((await ver(page)).velho).toEqual(todos(true));
   await page.evaluate(() => { switchTab('docs'); openFolder('pf'); });
   const c = page.locator('#docs-grid .doc-card').filter({ hasText: 'Seguro antigo' });
-  await c.locator('[data-act="deleteDoc"]').click();
+  await c.locator('[data-act="deleteDoc"]').click({ delay: 1000 });
   await expect(c).toHaveCount(0); await expect(page.locator('#av-snack')).toContainText('reciclagem');
   await page.evaluate(() => { deleteCard('cv'); goToFolder(null); });
   let r = await ver(page);
@@ -82,7 +82,7 @@ test('apagar e arquivar com o Início à vista: as Renovações e os avisos muda
 test('apagar no Arquivo: o documento e o cartão saem logo da lista do Arquivo', async ({ page }) => {
   await preparar(page); await page.evaluate(() => { archiveDoc('sv'); archiveCard('cv'); switchTab('archive'); });
   const a = page.locator('#tab-archive'); await expect(a).toContainText('Seguro antigo'); await expect(a).toContainText('Banco Velho');
-  await a.locator('[data-act="deleteDoc"]').click(); await expect(a).not.toContainText('Seguro antigo');
-  await a.locator('[data-act="deleteCard"]').click(); await expect(a).not.toContainText('Banco Velho');
+  await a.locator('[data-act="deleteDoc"]').click({ delay: 1000 }); await expect(a).not.toContainText('Seguro antigo');
+  await a.locator('[data-act="deleteCard"]').click({ delay: 1000 }); await expect(a).not.toContainText('Banco Velho');
   await page.evaluate(() => switchTab('trash')); await expect(page.locator('#tab-trash')).toContainText('Seguro antigo');
 });

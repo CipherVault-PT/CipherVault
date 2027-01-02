@@ -35,6 +35,39 @@ test('arrastar o dedo a meio também não apaga', async ({ page }) => {
 test('com o teclado (sem poder manter premido) pergunta antes', async ({ page }) => {
   const { b } = await abrir(page);
   await b.focus(); await page.keyboard.press('Enter');
-  await expect(page.locator('#av-ask.open')).toContainText('Apagar esta conta?'); expect(await ha(page)).toBe(true);
+  await expect(page.locator('#av-ask.open')).toContainText('Apagar? Vai para a reciclagem.'); expect(await ha(page)).toBe(true);
   await page.locator('#av-ask-ok').click(); await expect.poll(() => ha(page)).toBe(false);
+});
+
+// tudo o que se apaga funciona da mesma maneira: um toque curto nunca apaga nada
+const TUDO = [
+  ['cartão bancário', 'deleteCard', "bankCards.push({id:'x',bank:'Banco',number:'4111111111111111'});switchTab('cards');renderBankCards()", 'bankCards'],
+  ['documento', 'deleteDoc', "documents.push({id:'x',title:'Papel',type:'outro'});switchTab('docs');renderDocs()", 'documents'],
+  ['código 2FA', 'deleteTotp', "totp.push({id:'x',name:'Dois',secret:'JBSWY3DPEHPK3PXP'});switchTab('totp');renderTotp()", 'totp'],
+  ['subscrição', 'deleteSub', "subscriptions.push({id:'x',name:'Filmes',amount:'5',cycle:'monthly',day:'3'});openSubsScreen()", 'subscriptions'],
+  ['bem', 'deleteAsset', "assets.push({id:'x',kind:'warranty',name:'Forno'});switchTab('warranty');renderAssets('warranty')", 'assets'],
+  ['rede Wi-Fi', 'deleteWifiNet', "wifiNets.push({id:'x',name:'Casa',ssid:'Casa',pw:'p'});openWifiManager()", 'wifiNets'],
+  ['pessoa', 'deletePerson', "personalInfo.push({id:'x',name:'Ana',fields:[]});switchTab('info');renderInfo()", 'personalInfo'],
+  ['cartão de loja', 'avWalDelete', "storeCards.push({id:'x',name:'Loja',number:'123456'});AV_WAL.open='x';switchTab('store');renderStoreCards()", 'storeCards'],
+];
+for (const [nome, act, montar, lista] of TUDO) test(`apagar ${nome}: o toque curto não apaga; premido, enche, apaga e dá para desfazer`, async ({ page }) => {
+  await page.addInitScript(() => { window.__avAskManual = true; });
+  await page.setViewportSize({ width: 384, height: 780 }); await openApp(page); await createVault(page);
+  await page.evaluate(m => (0, eval)(m), montar); await page.waitForTimeout(400);
+  const n = () => page.evaluate(l => (0, eval)(l).length, lista);
+  let b = page.locator(`[data-act="${act}"]:visible`);
+  if (!await b.count()) { await page.locator('.cbx-more:visible').click(); b = page.locator(`.cbx-menu [data-act="${act}"]:visible`); }
+  await b.click(); await page.waitForTimeout(150); expect(await n()).toBe(1);
+  await b.hover(); await page.mouse.down(); await page.waitForTimeout(400);
+  await expect(page.locator('.hold-veil:not(.out)')).toHaveCount(1); expect(await n()).toBe(1);
+  await expect.poll(n).toBe(0); await page.mouse.up();
+  await expect(page.locator('.hold-veil, .fx-gone')).toHaveCount(0); await expect(page.locator('.cbx-menu:visible')).toHaveCount(0);
+  await page.locator('#av-snack .av-snack-b').click(); await expect.poll(n).toBe(1);
+});
+
+test('nenhum botão que mande algo para a reciclagem apaga com um só toque', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const fontes = [...readdirSync('src').map(f => 'src/' + f), 'index.html'].map(f => readFileSync(f, 'utf8')).join('\n');
+  const soltos = [...fontes.matchAll(/<button[^>]*?data-act="((?:delete(?:Doc|Card|StoreCard|Sub|Asset|Fuel|Totp|NoteById|CurrentNote|WifiNet|Person|InfoField|Entry)|avWalDelete|removeDuplicate|selDelete))"/g)].filter(m => !m[0].includes('data-hold')).map(m => m[1]);
+  expect(soltos).toEqual([]);
 });

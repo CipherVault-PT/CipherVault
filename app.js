@@ -3549,7 +3549,7 @@ function renderArchive(){
         ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreEntry" data-arg="${esc(e.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteEntry" data-arg="${esc(e.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteEntry" data-arg="${esc(e.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('🔐',en?'Accounts / passwords':'Contas / palavras-passe',aVault.length,cards);
@@ -3562,7 +3562,7 @@ function renderArchive(){
         ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(d.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('📁',en?'Documents':'Documentos',aDocs.length,cards);
@@ -3575,7 +3575,7 @@ function renderArchive(){
         ${cd.expiry?`<div class="card-field"><span class="card-field-label">${en?'Valid thru':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(cd.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreCard" data-arg="${esc(cd.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteCard" data-arg="${esc(cd.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteCard" data-arg="${esc(cd.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('💳',en?'Bank cards':'Cartões bancários',aCards.length,cards);
@@ -3588,7 +3588,7 @@ function renderArchive(){
         ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('📝',en?'Notes':'Notas',aNotes.length,cards);
@@ -3600,7 +3600,7 @@ function deleteNoteById(id){
   const n=notes.find(x=>x.id===id);let rec=null;
   if(n){logActivity('delete',n.title||'Nota','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);}
   notes=notes.filter(x=>x.id!==id);
-  renderAll();if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
+  avShift(renderAll);if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
@@ -4057,7 +4057,7 @@ function renderDedupeList(){
           <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'newest, keep':'a mais recente, manter'}</span>`:''}</div>
           <div style="font-size:0.724rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
         </div>
-        <button class="snap-restore"${i?' style="border-color:var(--red);color:var(--red)"':''} data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>
+        <button class="snap-restore"${i?' style="border-color:var(--red);color:var(--red)"':''} data-hold data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>
       </div>`;
     }).join('');
     return `<div class="dedupe-group"><div class="dedupe-group-head">${esc(g.name)} — ${g.entries.length}×</div>${new Set(g.entries.map(e=>e.pw||'')).size>1?`<div style="font-size:0.736rem;color:var(--accent-ink);margin:2px 0 6px">${en?'The passwords are different: check which one works before removing.':'As palavras-passe são diferentes: vê qual é a certa antes de remover.'}</div>`:''}${rows}</div>`;
@@ -4423,11 +4423,11 @@ function renderAssets(kind){
         '<button class="asset-mini" data-act="toggleAssetKey" data-arg="'+esc(a.id)+'" id="akb-'+esc(a.id)+'">'+(en?'Show':'Ver')+'</button>'+
         '<button class="asset-mini" data-act="copyAssetKey" data-arg="'+esc(a.id)+'">'+(en?'Copy':'Copiar')+'</button></div>';
     }
-    return '<div class="asset-card">'+
+    return '<div class="asset-card" data-k="'+esc(a.id)+'">'+
       '<div class="asset-head"><span class="asset-ic">'+ASSET_SCHEMA[kind].icon+'</span>'+
         '<span class="asset-name">'+esc(a.name||'')+'</span>'+
         '<span class="asset-acts"><button class="asset-mini" data-act="openAssetModal" data-arg="'+esc(kind)+'" data-arg2="'+esc(a.id)+'">'+(en?'Edit':'Editar')+'</button>'+
-        '<button class="asset-mini danger" data-act="deleteAsset" data-arg="'+esc(a.id)+'">'+(en?'Delete':'Apagar')+'</button></span></div>'+
+        '<button class="asset-mini danger" data-hold data-act="deleteAsset" data-arg="'+esc(a.id)+'">'+(en?'Delete':'Apagar')+'</button></span></div>'+
       (meta.length?'<div class="asset-meta">'+meta.join(' · ')+'</div>':'')+
       keyRow+badge+
       (a.kind==='vehicle'?'<button class="asset-mini" style="margin-top:8px" data-act="openFuelModal" data-arg="'+esc(a.id)+'">⛽ '+(en?'Refuelling':'Abastecimentos')+((a.fuel&&a.fuel.length)?' ('+a.fuel.length+')':'')+'</button>':'')+
@@ -4582,7 +4582,7 @@ function renderFuel(){
       '<span class="fuel-date">'+ds+'</span>'+
       '<span class="fuel-main">'+(parseFloat(f.liters)||0).toFixed(1)+' L · '+fmtMoney(parseFloat(f.euros)||0)+(f.km?' · '+f.km+' km':'')+'</span>'+
       (c?'<span class="fuel-cons">'+c.toFixed(1)+'</span>':'')+
-      '<button class="att-btn danger" data-act="deleteFuel" data-arg="'+esc(f.id)+'">✕</button>'+
+      '<button class="att-btn danger" data-hold data-act="deleteFuel" data-arg="'+esc(f.id)+'">✕</button>'+
     '</div>';
   }).join('');
 }
@@ -6222,7 +6222,7 @@ function renderDocs(){
           ${t('btnEdit')}
         </button>
         <button class="card-btn" data-act="archiveDoc" data-arg="${esc(doc.id)}" data-stop><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>
-        <button class="card-btn danger" data-act="deleteDoc" data-arg="${esc(doc.id)}" data-stop>
+        <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(doc.id)}" data-stop>
           <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
           ${t('btnDel')}
         </button>
@@ -6281,7 +6281,7 @@ function renderStoreCardsCore(){
         <div class="store-card-actions">
           <button class="card-btn" data-act="showBarcode" data-arg="${esc(sc.id)}" title="${en?'Show barcode':'Mostrar código'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14"/></svg></button>
           <button class="card-btn" data-act="editStoreCard" data-arg="${esc(sc.id)}" title="${en?'Edit':'Editar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="card-btn danger" data-act="deleteStoreCard" data-arg="${esc(sc.id)}" title="${en?'Delete':'Apagar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+          <button class="card-btn danger" data-hold data-act="deleteStoreCard" data-arg="${esc(sc.id)}" title="${en?'Delete':'Apagar'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </div>
       </div>
       <div class="store-card-num" data-act="showBarcode" data-arg="${esc(sc.id)}">${esc(sc.number||'')}</div>
@@ -6491,7 +6491,7 @@ function renderSubs(){
     const cycleTxt=s.cycle==='yearly'?(en?'yearly':'anual'):(en?'monthly':'mensal');
     const daysLeft=next?calDaysUntil(next):null;
     const soon=daysLeft!==null&&daysLeft<=7;
-    return `<div class="sub-row">
+    return `<div class="sub-row" data-k="${esc(s.id)}">
       <div class="sub-color" style="background:${avSafeColor(s.color,'var(--accent)')}"></div>
       <div style="flex:1;min-width:0">
         <div class="sub-name">${esc(s.name||'')}</div>
@@ -6500,7 +6500,7 @@ function renderSubs(){
       <div class="sub-monthly">${fmtMoney(m)}<span>${en?'/mo':'/mês'}</span></div>
       <div class="sub-actions">
         <button class="card-btn" data-act="editSub" data-arg="${esc(s.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-        <button class="card-btn danger" data-act="deleteSub" data-arg="${esc(s.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+        <button class="card-btn danger" data-hold data-act="deleteSub" data-arg="${esc(s.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
       </div>
     </div>`;
   }).join('')+`</div>`;
@@ -6621,18 +6621,18 @@ function renderInfo(){
             ${f.sensitive?`<button class="card-btn" data-act="toggleInfoMask" data-arg="${esc(f.id)}" title="${en?'Show/Hide':'Mostrar/Ocultar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>`:''}
             <button class="card-btn" data-act="copyInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Copy':'Copiar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
             <button class="card-btn" data-act="editInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Edit':'Editar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-            <button class="card-btn danger" data-act="deleteInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+            <button class="card-btn danger" data-hold data-act="deleteInfoField" data-arg="${esc(person.id)}" data-arg2="${esc(f.id)}" title="${en?'Delete':'Apagar'}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
           </div>
         </div>
         ${masked}
       </div>`;
     }).join('');
-    return `<div class="info-person">
+    return `<div class="info-person" data-k="${esc(person.id)}">
       <div class="info-person-head">
         <div class="info-person-name">👤 ${esc(person.name||'')}</div>
         <div class="info-person-actions">
           <button class="card-btn" data-act="renamePerson" data-arg="${esc(person.id)}" title="${en?'Rename':'Renomear'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="card-btn danger" data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+          <button class="card-btn danger" data-hold data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </div>
       </div>
       <div class="info-fields">${fields||`<div style="font-size:0.736rem;color:var(--text-muted);padding:6px 0">${en?'No details yet.':'Sem dados ainda.'}</div>`}</div>
@@ -6931,7 +6931,7 @@ function renderTotpCore(){
           <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           ${t('btnEdit')}
         </button>
-        <button class="card-btn danger" data-act="deleteTotp" data-arg="${esc(t2.id)}">
+        <button class="card-btn danger" data-hold data-act="deleteTotp" data-arg="${esc(t2.id)}">
           <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
           ${t('btnDel')}
         </button>
@@ -7880,7 +7880,7 @@ const TRASH_TYPE_META={
 // apagar sem pergunta, com «Desfazer»: fica na reciclagem como tudo o resto
 function trashPut(type,data,name,icon,draw,extra){
   const en=currentLang==='en',rec={type,data,deletedAt:Date.now(),...(extra||{})};
-  trash.unshift(rec);logActivity('delete',name,icon);draw();markUnsaved();
+  trash.unshift(rec);logActivity('delete',name,icon);avShift(draw);markUnsaved();
   avUndoSnack(en?'«'+name+'» moved to the recycle bin':'«'+name+'» foi para a reciclagem',()=>{avTrashUndo(rec);draw();});
 }
 function trashItemName(it){
@@ -8753,14 +8753,14 @@ function renderWifiList(){
     list.innerHTML=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
     return;
   }
-  list.innerHTML=wifiNets.map(n=>`<div class="wifi-row">
+  list.innerHTML=wifiNets.map(n=>`<div class="wifi-row" data-k="${esc(n.id)}">
     <div class="wifi-row-name">
       <div class="wifi-row-title">${esc(n.name||n.ssid)}</div>
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
     <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
     <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
-    <button class="card-btn danger" data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
+    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
   </div>`).join('');
 }
 function resetWifiForm(){
@@ -9397,8 +9397,20 @@ var lockSwipeNeed=false,lockBioPrompting=false,lockSwipeRetry=false,lockMoreOn=f
 function lockMore(on){
   lockMoreOn=typeof on==='boolean'?on:!lockMoreOn;
   const b=document.getElementById('lk-more'),l=document.getElementById('lk-opts');if(!b||!l)return;
+  // a lista sai logo do sítio e o que está à volta desliza uma só vez até ao lugar novo (antes saltava para cima e depois para baixo)
+  const calm=skStill()||avCut(),mv=calm?[]:[...document.querySelectorAll('#lock-screen .sk-art,#lk-more')],was=mv.map(e=>e.getBoundingClientRect().top);
+  if(!calm&&!lockMoreOn&&!l.hidden)lockGhost(l);
   b.setAttribute('aria-expanded',String(lockMoreOn));l.hidden=!lockMoreOn;
-  if(lockMoreOn)try{l.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
+  if(lockMoreOn)try{l.scrollIntoView({block:'nearest'});}catch(e){}
+  mv.forEach(e=>e.getAnimations().filter(a=>a.id==='lk-mv').forEach(a=>a.cancel()));
+  mv.forEach((e,i)=>{const d=was[i]-e.getBoundingClientRect().top;if(Math.abs(d)>1)e.animate([{translate:'0 '+d+'px'},{translate:'0 0'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',id:'lk-mv'});});
+}
+// a lista a desaparecer é só uma imagem: não ocupa espaço nem recebe toques
+function lockGhost(l){
+  const r=l.getBoundingClientRect(),g=l.cloneNode(true);g.classList.add('out');g.inert=true;g.setAttribute('aria-hidden','true');
+  [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');});
+  g.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px';
+  document.getElementById('lock-screen').appendChild(g);setTimeout(()=>g.remove(),160);
 }
 // Pede a impressão digital já (tem de ser dentro do gesto: deslizar, tocar ou escolher o ficheiro); se não der, volta o «desliza»
 function lockBioStart(){
@@ -10789,12 +10801,12 @@ function aurLaunchIdeas(){
      a fluir contínuo obrigava a redesenhar a página 60×/s; o brilho desfocado só respira (feito pela placa gráfica) */
   +'.aur-ring{position:relative;isolation:isolate;border-radius:16px;padding:1.6px;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurFlow 9s steps(180) infinite}'
   +'.aur-ring::before{content:"";position:absolute;inset:-7px 3px;border-radius:24px;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurBreath 5s ease-in-out infinite;filter:blur(18px);z-index:-1;pointer-events:none;will-change:opacity,transform}'
-  +'.aur-ring:hover::before,.aur-ring:focus-within::before{opacity:.9}'
+  +'.aur-ring:focus-within::before{opacity:.9}@media(hover:hover){.aur-ring:hover::before{opacity:.9}}'
   /* caixa do Dashboard */
   +'.dash-greeting{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px 30px}'
   +'.dash-greet-left{min-width:0;flex:0 1 auto}'
   +'.aur-launch{flex:1 1 360px;min-width:0;max-width:560px;box-sizing:border-box;cursor:pointer;outline:none;transition:transform .25s}'
-  +'.aur-launch:hover{transform:translateY(-1px)}'
+  +'@media(hover:hover){.aur-launch:hover{transform:translateY(-1px)}}'
   +'.aur-launch-in{position:relative;overflow:hidden;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14.5px;background:var(--panel)}'
   +'.aur-launch-in::before{content:"";position:absolute;inset:-60% -20%;background:radial-gradient(38% 55% at 18% 50%,rgba(0,230,168,.24),transparent 70%),radial-gradient(34% 55% at 52% 45%,rgba(123,92,255,.22),transparent 70%),radial-gradient(30% 50% at 84% 58%,rgba(31,182,255,.2),transparent 70%);animation:aurDrift 13s ease-in-out infinite;pointer-events:none}'
   +'.aur-launch-in>*{position:relative}'
@@ -10804,12 +10816,12 @@ function aurLaunchIdeas(){
   +'.aur-launch-txt b{color:var(--text);font-weight:600;letter-spacing:.3px}'
   +'.aur-caret{display:inline-block;width:1.5px;height:1.05em;background:var(--accent);margin-left:2px;vertical-align:-2px;animation:aurCaret 1s step-end infinite}'
   +'.aur-launch-go{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--accent);color:#0a0e1a;transition:transform .25s}'
-  +'.aur-launch-go svg{width:17px;height:17px}.aur-launch:hover .aur-launch-go{transform:translateX(3px)}'
+  +'.aur-launch-go svg{width:17px;height:17px}@media(hover:hover){.aur-launch:hover .aur-launch-go{transform:translateX(3px)}}'
   +'@media(max-width:760px){.aur-launch{flex-basis:100%;max-width:none}}'
   /* botão flutuante (fora do Dashboard) */
   +'#aurora-fab{position:fixed;right:18px;bottom:calc(20px + var(--sa-bottom));z-index:140;width:56px;height:56px;border-radius:50%;border:none;padding:0;cursor:pointer;display:none;align-items:center;justify-content:center;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurFlow 9s steps(180) infinite;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px rgba(94,242,201,.35);transition:transform .2s}'
   +'#aurora-fab span{position:absolute;inset:2px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--accent-ink)}'
-  +'#aurora-fab svg{width:24px;height:24px;animation:aurSpark 3.4s ease-in-out infinite}#aurora-fab:hover{transform:scale(1.07)}'
+  +'#aurora-fab svg{width:24px;height:24px;animation:aurSpark 3.4s ease-in-out infinite}@media(hover:hover){#aurora-fab:hover{transform:scale(1.07)}}'
   /* painel lateral */
   +'#aurora-panel{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:var(--aur-w);max-width:100vw;z-index:150;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--border);box-shadow:-18px 0 50px rgba(0,0,0,.35);transform:translateX(105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s}'
   +'#aurora-panel.open{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s}'
@@ -10828,7 +10840,7 @@ function aurLaunchIdeas(){
   +'.a-ttl span{font-size:.58rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--text-muted);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}'
   +'.a-ttl span i{width:6px;height:6px;border-radius:50%;background:var(--green,#4caf82);box-shadow:0 0 8px rgba(76,175,130,.6)}'
   +'.a-hbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;transition:color .2s,border-color .2s}'
-  +'.a-hbtn:hover{color:var(--text);border-color:var(--accent)}.a-hbtn svg{width:16px;height:16px;transition:transform .3s}.a-hbtn.min-only{display:none}'
+  +'@media(hover:hover){.a-hbtn:hover{color:var(--text);border-color:var(--accent)}}.a-hbtn svg{width:16px;height:16px;transition:transform .3s}.a-hbtn.min-only{display:none}'
   +'.aurora-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}'
   +'.aurora-msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:.84rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;animation:appFadeIn .25s ease}'
   +'.aurora-msg.me{align-self:flex-end;background:var(--accent);color:#0a0e1a;border-bottom-right-radius:5px}'
@@ -10836,7 +10848,7 @@ function aurLaunchIdeas(){
   +'.aurora-msg.ai b{color:var(--accent-ink)}'
   +'.a-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;white-space:normal}'
   +'.a-btn{display:inline-block;padding:6px 12px;border:1px solid var(--accent);border-radius:20px;color:var(--accent-ink);cursor:pointer;font-size:.75rem;line-height:1.3;transition:background .2s}'
-  +'.a-btn:hover{background:rgba(201,168,76,.12)}.a-btn.danger{border-color:#e05270;color:#e05270}'
+  +'@media(hover:hover){.a-btn:hover{background:rgba(201,168,76,.12)}}.a-btn.danger{border-color:#e05270;color:#e05270}'
   +'.a-code{display:inline-block;font-family:var(--f-mono);font-size:1.05rem;letter-spacing:1.5px;color:var(--accent-ink);background:rgba(0,0,0,.25);padding:4px 10px;border-radius:8px;margin:3px 0;word-break:break-all}'
   +'.a-dim{color:var(--text-muted);font-size:.77rem}'
   +'.a-typing{display:inline-flex;gap:4px;padding:3px 2px}.a-typing i{width:6px;height:6px;border-radius:50%;background:var(--accent-ink);animation:aurDot 1.1s ease-in-out infinite}.a-typing i:nth-child(2){animation-delay:.15s;background:#1fb6ff}.a-typing i:nth-child(3){animation-delay:.3s;background:#7b5cff}'
@@ -12218,7 +12230,7 @@ function renderBankCards(){
   const en=avEn(),activeCards=bankCards.filter(cd=>!cd.archived);
   if(!activeCards.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><p>'+t('cardEmpty')+'</p></div>';try{avEnhanceEmpty();}catch(e){}return;}
   const TL=t('cardTypeLabels')||{};
-  const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
+  const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+(cls==='danger'?'data-hold ':'')+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
   grid.innerHTML=activeCards.map(card=>{
     const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=avSafeColor(card.color,'#1a3a6b');
     return '<div class="bank-card-wrap av-cc" id="cc-'+esc(card.id)+'">'
@@ -13251,7 +13263,7 @@ function avWalRender(){
   if(open){const st=avWalBg(open),num=String(open.number||''),bars=num?barcodeSVG(num):'';
     o+='<div class="av-wc open" style="background:'+st.bg+';color:'+st.ink+'" data-act="avWalClose"><div class="av-wc-top"><b>'+esc(open.name||'')+'</b><span>'+(en?'STORE CARD':'CARTÃO DE LOJA')+'</span></div>'
       +'<div class="av-wc-code" data-act="" data-stop>'+(bars?'<div class="av-wc-bars">'+bars+'</div><div class="av-wc-num">'+esc(num)+'</div>':'<div class="av-wc-none">'+(en?'No number saved':'Sem número guardado')+'</div>')+'</div>'
-      +'<div class="av-wc-foot"><button data-act="showBarcode" data-arg="'+esc(open.id)+'" data-stop>⛶ '+(en?'Full screen':'Ecrã inteiro')+'</button><button data-act="avWalEdit" data-arg="'+esc(open.id)+'" data-stop>✎ '+(en?'Edit':'Editar')+'</button><button data-act="avWalDelete" data-arg="'+esc(open.id)+'" data-stop>🗑</button><span>'+(en?'Tap to close':'Toca para fechar')+'</span></div></div>';}
+      +'<div class="av-wc-foot"><button data-act="showBarcode" data-arg="'+esc(open.id)+'" data-stop>⛶ '+(en?'Full screen':'Ecrã inteiro')+'</button><button data-act="avWalEdit" data-arg="'+esc(open.id)+'" data-stop>✎ '+(en?'Edit':'Editar')+'</button><button data-hold data-act="avWalDelete" data-arg="'+esc(open.id)+'" data-stop>🗑</button><span>'+(en?'Tap to close':'Toca para fechar')+'</span></div></div>';}
   o+=rest.map((sc,i)=>{const st=avWalBg(sc),num=String(sc.number||'').replace(/\s/g,'');
     return '<div class="av-wc stk" style="background:'+st.bg+';color:'+st.ink+';z-index:'+(i+1)+'" data-act="avWalOpen" data-arg="'+esc(sc.id)+'"><div class="av-wc-top"><b>'+esc(sc.name||'')+'</b><span>'+(num?'•••• '+esc(num.slice(-4)):'')+'</span></div></div>';}).join('');
   box.innerHTML=o+'</div>';
@@ -16829,7 +16841,7 @@ function selToggleModeCore(on){
   let bar=document.getElementById('av-selbar');
   if(AV_SEL.on&&!bar){
     bar=document.createElement('div');bar.id='av-selbar';bar.setAttribute('role','toolbar');
-    bar.innerHTML='<span class="selbar-n" aria-live="polite"></span><button type="button" data-act="selMove" data-need>'+(en?'Move':'Mover')+'</button><button type="button" data-act="selArchive" data-need>'+(en?'Archive':'Arquivar')+'</button><button type="button" class="selbar-del" data-act="selDelete" data-need>'+(en?'Delete':'Apagar')+'</button><button type="button" class="selbar-x" data-act="selToggleMode" aria-label="'+(en?'Done':'Concluir')+'">✕</button>';
+    bar.innerHTML='<span class="selbar-n" aria-live="polite"></span><button type="button" data-act="selMove" data-need>'+(en?'Move':'Mover')+'</button><button type="button" data-act="selArchive" data-need>'+(en?'Archive':'Arquivar')+'</button><button type="button" class="selbar-del" data-hold data-act="selDelete" data-need>'+(en?'Delete':'Apagar')+'</button><button type="button" class="selbar-x" data-act="selToggleMode" aria-label="'+(en?'Done':'Concluir')+'">✕</button>';
     document.body.appendChild(bar);
   }
   if(bar)bar.classList.toggle('show',AV_SEL.on);
@@ -16933,10 +16945,10 @@ function avOkCopy(){
   const b=AVM.tap;AVM.tap=null;
   if(b&&b.tagName==='BUTTON'&&/cop(y|i)/i.test([b.dataset.act,b.title,b.getAttribute('aria-label'),b.textContent].join(' ')))avOk(b);
 }
-const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k]';
+const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k],:is(.sub-row,.info-person,.asset-card,.wifi-row)[data-k]';
 function avRows(){
   const m=new Map(),l=document.querySelectorAll(AVM_ROWS);if(l.length>400)return m;
-  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height});});
+  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height,over:!!e.closest('.modal-overlay')});});
   return m;
 }
 // apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
@@ -17063,18 +17075,38 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cvClose();});
 document.getElementById('cv-sec').addEventListener('click',e=>{if(e.target.closest('[data-act="openHealthCheck"]'))cvClose();},true);
 /* ══ MANTER PREMIDO ══
    Botões com data-hold só agem depois de premidos HOLD_MS: a barra enche e, se se larga antes, volta atrás. Um toque curto
-   explica-se. Com o teclado ou um leitor de ecrã não se consegue manter premido: aí pergunta-se. */
-const HOLD_MS=900,HOLD={b:null,t:0,x:0,y:0,seen:0};
-function holdStop(){const b=HOLD.b;clearTimeout(HOLD.t);HOLD.b=null;if(b)b.classList.remove('holding');return b;}
-function holdRun(b){if(b&&b.isConnected)avCall(b.dataset.act,b);}
+   explica-se. É assim em tudo o que se apaga (o que não vai para a reciclagem pergunta). Com o teclado ou um leitor de ecrã não se consegue manter premido: aí pergunta-se. */
+const HOLD_MS=900,HOLD={b:null,t:0,x:0,y:0,seen:0,veil:null};
+const HOLD_ROWS='.entry-card,.bank-card-wrap,.doc-card,.totp-card,.note-item,.sub-row,.info-field,.info-person,.asset-card,.store-card,.wifi-row,.fuel-row,.av-wc';
+// o que o botão apaga: um botão dentro do menu «⋯» pertence ao cartão de onde o menu saiu
+function holdRow(b){const r=b.closest('.cbx-menu')&&AVX.home?AVX.home.closest(HOLD_ROWS):b.closest(HOLD_ROWS);return r&&r.getClientRects().length?r:null;}
+// o dedo tapa os botões pequenos: é o próprio cartão que se vai enchendo
+function holdVeil(row){
+  const cc=row.querySelector('.av-cc-scene')||row,r=cc.getBoundingClientRect(),v=document.createElement('div');v.className='hold-veil'+(row.closest('.modal-overlay')?' over':'');v.setAttribute('aria-hidden','true');
+  v.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+getComputedStyle(row.querySelector('.av-cc-front')||row).borderRadius;
+  document.body.appendChild(v);return v;
+}
+function holdStop(){
+  const b=HOLD.b,v=HOLD.veil;clearTimeout(HOLD.t);HOLD.b=HOLD.veil=null;if(b)b.classList.remove('holding');
+  if(v){v.classList.add('out');setTimeout(()=>v.remove(),200);}
+  return b;
+}
+function holdRun(b){
+  if(!b||!b.isConnected)return;
+  const row=holdRow(b),r=row&&row.getBoundingClientRect(),over=!!(row&&row.closest('.modal-overlay')),n=document.querySelectorAll('.fx-gone').length;
+  avCall(b.dataset.act,b);if(AVX.menu)avxClose();
+  // as listas que não animam sozinhas: a linha apagada também se fecha
+  if(row&&!row.isConnected&&!skStill()&&document.querySelectorAll('.fx-gone').length===n)fxGone([{e:row,x:r.left,y:r.top,w:r.width,h:r.height,over}]);
+}
 function holdTip(b){
-  const en=currentLang==='en',s=b.querySelector('span');if(!s||b.dataset.tip)return;
-  const was=s.textContent;b.dataset.tip='1';s.textContent=en?'Press and hold to delete':'Mantém premido para apagar';
+  const en=currentLang==='en',s=b.querySelector(':scope>[aria-live]'),tip=en?'Press and hold to delete':'Mantém premido para apagar';if(!s)return toast(tip);if(b.dataset.tip)return;
+  const was=s.textContent;b.dataset.tip='1';s.textContent=tip;
   setTimeout(()=>{s.textContent=was;delete b.dataset.tip;},1800);
 }
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest&&e.target.closest('[data-hold]');holdStop();if(!b||e.button||!e.isPrimary)return;
   Object.assign(HOLD,{b,x:e.clientX,y:e.clientY,seen:Date.now()});b.classList.add('holding');
+  {const row=holdRow(b);if(row)HOLD.veil=holdVeil(row);}
   HOLD.t=setTimeout(()=>{holdStop();HOLD.seen=Date.now();try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}holdRun(b);},HOLD_MS);
 },true);
 // arrastar o dedo (fechar a folha, percorrer a lista) não conta como premir
@@ -17086,7 +17118,8 @@ window.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-hold]');if(!b)return;
   e.preventDefault();e.stopImmediatePropagation();
   if(Date.now()-HOLD.seen<700)return;   // o clique do próprio dedo: já foi tratado
-  const en=currentLang==='en';avConfirm(en?'Delete this account? It goes to the recycle bin.':'Apagar esta conta? Vai para a reciclagem.',{ok:en?'Delete':'Apagar',danger:true}).then(ok=>{if(ok)holdRun(b);});
+  const en=currentLang==='en',gone=b.dataset.act==='deleteFuel';
+  avConfirm(gone?(en?'Delete this refuel? It cannot be recovered.':'Apagar este abastecimento? Não dá para recuperar.'):(en?'Delete? It goes to the recycle bin.':'Apagar? Vai para a reciclagem.'),{ok:en?'Delete':'Apagar',danger:true}).then(ok=>{if(ok)holdRun(b);});
 },true);
 avHook('lock','before',holdStop);
 /* ══ EFEITOS — resposta ao toque ══
@@ -17240,7 +17273,7 @@ function fxGone(L,left){
   L.forEach(w=>{
     const g=w.e.cloneNode(true);g.classList.add('fx-gone');g.inert=true;g.setAttribute('aria-hidden','true');
     [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-k');});
-    g.style.cssText='left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px';
+    g.style.cssText='left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px'+(w.over?';z-index:210':'');
     document.body.appendChild(g);setTimeout(()=>g.remove(),240);
   });
 }

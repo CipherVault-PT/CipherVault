@@ -266,7 +266,7 @@ const TRASH_TYPE_META={
 // apagar sem pergunta, com «Desfazer»: fica na reciclagem como tudo o resto
 function trashPut(type,data,name,icon,draw,extra){
   const en=currentLang==='en',rec={type,data,deletedAt:Date.now(),...(extra||{})};
-  trash.unshift(rec);logActivity('delete',name,icon);draw();markUnsaved();
+  trash.unshift(rec);logActivity('delete',name,icon);avShift(draw);markUnsaved();
   avUndoSnack(en?'«'+name+'» moved to the recycle bin':'«'+name+'» foi para a reciclagem',()=>{avTrashUndo(rec);draw();});
 }
 function trashItemName(it){
@@ -1139,14 +1139,14 @@ function renderWifiList(){
     list.innerHTML=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:10px 0">${en?'No networks saved yet.':'Ainda sem redes guardadas.'}</div>`;
     return;
   }
-  list.innerHTML=wifiNets.map(n=>`<div class="wifi-row">
+  list.innerHTML=wifiNets.map(n=>`<div class="wifi-row" data-k="${esc(n.id)}">
     <div class="wifi-row-name">
       <div class="wifi-row-title">${esc(n.name||n.ssid)}</div>
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
     <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
     <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
-    <button class="card-btn danger" data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
+    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
   </div>`).join('');
 }
 function resetWifiForm(){

@@ -42,10 +42,10 @@ function avOkCopy(){
   const b=AVM.tap;AVM.tap=null;
   if(b&&b.tagName==='BUTTON'&&/cop(y|i)/i.test([b.dataset.act,b.title,b.getAttribute('aria-label'),b.textContent].join(' ')))avOk(b);
 }
-const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k]';
+const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k],:is(.sub-row,.info-person,.asset-card,.wifi-row)[data-k]';
 function avRows(){
   const m=new Map(),l=document.querySelectorAll(AVM_ROWS);if(l.length>400)return m;
-  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height});});
+  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height,over:!!e.closest('.modal-overlay')});});
   return m;
 }
 // apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também

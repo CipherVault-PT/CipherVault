@@ -46,6 +46,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Emojis:** fora das mensagens da app. Na conversa, um de vez em quando, a acompanhar o tom.
 - **Uma janela com abas não muda de tamanho** ao trocar de aba (o Aspeto ficava pequeno e a Segurança grande: «não faz sentido»).
 - **Nada do aspeto do browser a aparecer por cima do nosso:** o realce azul ao tocar num botão parecia texto selecionado.
+- **Apagar nunca é um só toque**, e é igual em toda a app: manter premido, ver a encher, «Desfazer» no fim. Uma regra nova aplica-se logo a tudo, não só às contas.
 
 ## Funcionamento
 - **Impressão digital primeiro.** Com ela configurada, entrar é um toque; o resto fica atrás de uma ligação discreta, mas existe sempre

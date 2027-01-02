@@ -20,6 +20,8 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 - Notas vazias não ficam (`notePrune`); «Apagar já» apaga o item que se viu; cartões com 19 números.
 - Cinco efeitos de um segundo vídeo (`38-efeitos`): modo que alastra (`fxTheme`), números que rolam (`fxNum`), palavra-passe que se forma (`fxDecode`), «✓» desenhado, linha que se fecha (`fxGone`). Ficaram de fora: deslizar a linha (já muda de separador), arrastar para ordenar, avisos empilhados, carrossel e caras em leque.
 - Definições com a mesma altura em todas as abas, abas sempre à vista ao descer e «Segurança» por inteiro. Sem o quadrado azul do Android ao tocar nos botões.
+- Apagar é igual em tudo (cartões, documentos, 2FA, notas, subscrições, bens, Wi-Fi, dados pessoais…): manter premido, o cartão enche-se de vermelho, fecha-se e dá para desfazer (`data-hold`, `37-manter-premido`).
+- «Outras formas de entrar»: a joia e o botão deslizam uma só vez ao abrir e ao fechar (`lockMore`, `lockGhost`). `:hover` só dentro de `@media(hover:hover)`.
 
 ## Novo na 13.32 (falta o dono confirmar no telemóvel)
 Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):

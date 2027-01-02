@@ -338,8 +338,20 @@ var lockSwipeNeed=false,lockBioPrompting=false,lockSwipeRetry=false,lockMoreOn=f
 function lockMore(on){
   lockMoreOn=typeof on==='boolean'?on:!lockMoreOn;
   const b=document.getElementById('lk-more'),l=document.getElementById('lk-opts');if(!b||!l)return;
+  // a lista sai logo do sítio e o que está à volta desliza uma só vez até ao lugar novo (antes saltava para cima e depois para baixo)
+  const calm=skStill()||avCut(),mv=calm?[]:[...document.querySelectorAll('#lock-screen .sk-art,#lk-more')],was=mv.map(e=>e.getBoundingClientRect().top);
+  if(!calm&&!lockMoreOn&&!l.hidden)lockGhost(l);
   b.setAttribute('aria-expanded',String(lockMoreOn));l.hidden=!lockMoreOn;
-  if(lockMoreOn)try{l.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
+  if(lockMoreOn)try{l.scrollIntoView({block:'nearest'});}catch(e){}
+  mv.forEach(e=>e.getAnimations().filter(a=>a.id==='lk-mv').forEach(a=>a.cancel()));
+  mv.forEach((e,i)=>{const d=was[i]-e.getBoundingClientRect().top;if(Math.abs(d)>1)e.animate([{translate:'0 '+d+'px'},{translate:'0 0'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',id:'lk-mv'});});
+}
+// a lista a desaparecer é só uma imagem: não ocupa espaço nem recebe toques
+function lockGhost(l){
+  const r=l.getBoundingClientRect(),g=l.cloneNode(true);g.classList.add('out');g.inert=true;g.setAttribute('aria-hidden','true');
+  [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');});
+  g.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px';
+  document.getElementById('lock-screen').appendChild(g);setTimeout(()=>g.remove(),160);
 }
 // Pede a impressão digital já (tem de ser dentro do gesto: deslizar, tocar ou escolher o ficheiro); se não der, volta o «desliza»
 function lockBioStart(){

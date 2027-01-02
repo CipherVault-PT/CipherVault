@@ -99,4 +99,16 @@ test('tocar num botão não pinta um quadrado azul por cima', async ({ page }) =
   await openApp(page); await createVault(page);
   const cores = await page.evaluate(() => [...new Set([...document.querySelectorAll('button,a,[data-act],label,input,select,summary')].map(e => getComputedStyle(e).webkitTapHighlightColor).filter(Boolean))]);
   expect(cores).toEqual(['rgba(0, 0, 0, 0)']);
+  // nem fica texto selecionado nos botões e linhas em que se toca; nas janelas e nos campos continua a dar para selecionar
+  const sel = await page.evaluate(() => { const u = q => [...new Set([...document.querySelectorAll(q)].map(e => getComputedStyle(e).userSelect))]; return [u('button,[data-act]:not([data-self],input,textarea)'), u('.modal'), u('input,textarea')]; });
+  expect(sel[0]).toEqual(['none']); expect(sel[1]).not.toContain('none'); expect(sel[2]).not.toContain('none');
+});
+
+test('no telemóvel nenhum botão fica com o destaque de «rato por cima» depois de tocado', async ({ page }) => {
+  await openApp(page);
+  const soltas = await page.evaluate(() => {
+    const L = []; const ver = (rs, ok) => { for (const r of rs) { const k = ok || (r.conditionText || '').includes('hover: hover') || (r.conditionText || '').includes('hover:hover'); if (r.selectorText && r.selectorText.includes(':hover') && !r.selectorText.includes('scrollbar') && !k) L.push(r.selectorText.slice(0, 80)); if (r.cssRules) ver(r.cssRules, k); } };
+    for (const f of document.styleSheets) ver(f.cssRules, false); return L;
+  });
+  expect(soltas).toEqual([]);
 });
