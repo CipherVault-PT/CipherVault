@@ -23,7 +23,7 @@ function aurMemSet(key,e,how){
   return true;
 }
 function aurMemForget(key){const m=aurMem();const had=!!m.alias[key]||!!(m.words&&m.words[key]);delete m.alias[key];delete m.picks[key];if(m.words)delete m.words[key];if(had)aurMemSave();return had;}
-function aurMemNote(key,e){return '<span class="a-dim">💡 '+aurL('Aprendi: quando disseres «'+aurEsc(key)+'» uso <b>'+aurEsc(e.name)+'</b>. (Diz «esquece '+aurEsc(key)+'» para desfazer.)','Learned: when you say “'+aurEsc(key)+'” I’ll use <b>'+aurEsc(e.name)+'</b>. (Say “forget '+aurEsc(key)+'” to undo.)')+'</span>';}
+function aurMemNote(key,e){return '<span class="a-dim">'+aurL('Aprendi: quando disseres «'+aurEsc(key)+'» uso <b>'+aurEsc(e.name)+'</b>. (Diz «esquece '+aurEsc(key)+'» para desfazer.)','Learned: when you say “'+aurEsc(key)+'” I’ll use <b>'+aurEsc(e.name)+'</b>. (Say “forget '+aurEsc(key)+'” to undo.)')+'</span>';}
 
 // escolher numa lista: à segunda vez igual, aprende
 function aurMemPick(F,e){
@@ -66,11 +66,11 @@ aurPre('memoria',400,F=>{
     Object.keys(W).forEach(k=>{if(!A[k])A[k]={name:W[k],word:true};});
     const K=Object.keys(A).sort();
     if(!K.length)return aurSay(aurL('Ainda não aprendi nada. Quando escolheres a mesma opção duas vezes, ou disseres «chama X a Y», eu lembro-me.','I haven’t learned anything yet. When you pick the same option twice, or say “call Y X”, I’ll remember.'));
-    return aurSay('🧠 '+aurL('O que aprendi contigo:','What I learned from you:')+'\n'+K.map(k=>'• «'+aurEsc(k)+'» → <b>'+aurEsc(((!A[k].word&&aurMemEnt(A[k]))||A[k]).name)+'</b>').join('\n'),K.slice(0,6).map(k=>({label:aurL('Esquecer «','Forget “')+k+aurL('»','”'),fn:()=>{aurMemForget(k);return aurSay(aurL('Ok, esqueci «'+aurEsc(k)+'».','Ok, forgot “'+aurEsc(k)+'”.'));}})));
+    return aurSay(aurL('O que aprendi contigo:','What I learned from you:')+'\n'+K.map(k=>'• «'+aurEsc(k)+'» → <b>'+aurEsc(((!A[k].word&&aurMemEnt(A[k]))||A[k]).name)+'</b>').join('\n'),K.slice(0,6).map(k=>({label:aurL('Esquecer «','Forget “')+k+aurL('»','”'),fn:()=>{aurMemForget(k);return aurSay(aurL('Ok, esqueci «'+aurEsc(k)+'».','Ok, forgot “'+aurEsc(k)+'”.'));}})));
   }
   const fg=n.match(/^(?:esquece|esquecer|forget|apaga a alcunha|remove a alcunha)\s+(?:o que aprendeste sobre |a alcunha |about |the nickname )?["«]?(.+?)["»]?$/);
   if(fg){
-    if(/^(tudo|tudo o que aprendeste|everything|all)$/.test(fg[1])){const m=aurMem();m.alias={};m.picks={};m.words={};aurMemSave();return aurSay(aurL('🧹 Esqueci tudo o que tinha aprendido.','🧹 I forgot everything I had learned.'));}
+    if(/^(tudo|tudo o que aprendeste|everything|all)$/.test(fg[1])){const m=aurMem();m.alias={};m.picks={};m.words={};aurMemSave();return aurSay(aurL('Esqueci tudo o que tinha aprendido.','I forgot everything I had learned.'));}
     const key=aurMemKey(aurFrame(fg[1]))||fg[1];
     if(aurMemForget(key))return aurSay(aurL('Ok, esqueci «'+aurEsc(key)+'».','Ok, forgot “'+aurEsc(key)+'”.'));
     if(aurMem().alias[fg[1]]||(aurMem().words||{})[fg[1]]){aurMemForget(fg[1]);return aurSay(aurL('Ok, esqueci «'+aurEsc(fg[1])+'».','Ok, forgot “'+aurEsc(fg[1])+'”.'));}
@@ -85,7 +85,7 @@ aurPre('memoria',400,F=>{
     if(!e)return aurSay(aurL('Não encontrei «'+aurEsc(nk[2])+'» no cofre para lhe dar essa alcunha.','I couldn’t find “'+aurEsc(nk[2])+'” in your vault to nickname.'));
     const key=aurMemKey(aurFrame(nk[1]))||aurNorm(nk[1]);
     aurMemSet(key,e,'nick');
-    return aurSay(aurL('👍 Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «palavra-passe do '+aurEsc(key)+'».','👍 Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
+    return aurSay(aurL('Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «palavra-passe do '+aurEsc(key)+'».','Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
   }
   // correções: «não, eu queria a revolut», «não, era o netflix», «no, i meant revolut»
   const cm=n.match(/^(?:nao|nope|no|errado|wrong|enganaste te)\s+(?:(?:eu\s+)?(?:queria|quis|quero|referia me a|refiro me a|pedi|disse|era|e|i meant|i wanted|meant)\s+)?(?:o |a |os |as |do |da |the )?(.+)$/);
@@ -137,10 +137,10 @@ aurPre('aprender',395,F=>{
   }
   if(/\b(o que nao (percebeste|entendeste|conseguiste)|frases que nao (percebeste|entendeste)|o que falhou|o que nao sabes|what didn t you understand|what you didn t understand|missed (phrases|requests))\b/.test(n)){
     const L=aurA(aurMem().missed);
-    if(!L.length)return aurSay(aurL('✅ Não tenho frases por perceber. Se eu errar, diz «não era isso» e eu anoto.','✅ Nothing I missed so far. If I get something wrong, say “that’s wrong” and I’ll note it.'));
+    if(!L.length)return aurSay(aurL('Não tenho frases por perceber. Se eu errar, diz «não era isso» e eu anoto.','Nothing I missed so far. If I get something wrong, say “that’s wrong” and I’ll note it.'));
     const txt=L.map(x=>'• '+x.q).join('\n');
-    return aurSay(aurL('🧩 Frases que não percebi ('+L.length+') — os dados sensíveis ficam tapados:','🧩 Phrases I didn’t get ('+L.length+') — sensitive data is hidden:')+'\n'+aurEsc(L.slice(0,15).map(x=>'• '+x.q).join('\n'))+(L.length>15?'\n…':'')+aurL('\n<span class="a-dim">Copia a lista e envia-a a quem mantém a app, para eu aprender estas frases.</span>','\n<span class="a-dim">Copy the list and send it to whoever maintains the app so I can learn them.</span>'),
-      [{label:aurL('📋 Copiar lista','📋 Copy list'),fn:()=>{aurCopy(txt,aurL('Lista copiada','List copied'));return true;}},{label:aurL('Limpar lista','Clear list'),fn:()=>{aurMem().missed=[];aurMemSave();return aurSay(aurL('🧹 Lista limpa.','🧹 List cleared.'));}}]);
+    return aurSay(aurL('Frases que não percebi ('+L.length+') — os dados sensíveis ficam tapados:','Phrases I didn’t get ('+L.length+') — sensitive data is hidden:')+'\n'+aurEsc(L.slice(0,15).map(x=>'• '+x.q).join('\n'))+(L.length>15?'\n…':'')+aurL('\n<span class="a-dim">Copia a lista e envia-a a quem mantém a app, para eu aprender estas frases.</span>','\n<span class="a-dim">Copy the list and send it to whoever maintains the app so I can learn them.</span>'),
+      [{label:aurL('Copiar lista','Copy list'),fn:()=>{aurCopy(txt,aurL('Lista copiada','List copied'));return true;}},{label:aurL('Limpar lista','Clear list'),fn:()=>{aurMem().missed=[];aurMemSave();return aurSay(aurL('Lista limpa.','List cleared.'));}}]);
   }
   return AUR_PASS;
 });

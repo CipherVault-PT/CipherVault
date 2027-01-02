@@ -87,8 +87,8 @@ function aurrNote(raw,P){
   notes.push(note);aurLog('add',title,'📝');aurDirty();
   AUR.last={type:'note',obj:note,name:title};
   const short=body.length>160?body.slice(0,160)+'…':body;
-  return aurSay(derived?aurL('📝 Guardei a nota: ','📝 Saved the note: ')+'<b>'+aurEsc(short)+'</b>'
-      :aurL('📝 Guardei a nota <b>','📝 Saved the note <b>')+aurEsc(title)+'</b>'+(body?':\n'+aurEsc(short):'.'),
+  return aurSay(derived?aurL('Guardei a nota: ','Saved the note: ')+'<b>'+aurEsc(short)+'</b>'
+      :aurL('Guardei a nota <b>','Saved the note <b>')+aurEsc(title)+'</b>'+(body?':\n'+aurEsc(short):'.'),
     [{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:title},{raw,c:new Set()},true)}]);
 }
 
@@ -147,7 +147,7 @@ function aurrWifi(raw,P){
   AUR.pending={ok:()=>{
     const w={id:'w'+Date.now().toString(36),name,ssid:name,pw,sec:pw?'WPA':'nopass'};
     wifiNets.push(w);aurLog('add',name,'📶');aurDirty();
-    return aurSay(aurL('📶 Guardei a rede <b>','📶 Saved the network <b>')+aurEsc(name)+'</b>.');
+    return aurSay(aurL('Guardei a rede <b>','Saved the network <b>')+aurEsc(name)+'</b>.');
   }};
   return aurSay(aurL('Vou guardar esta rede Wi-Fi:\n','I’ll save this Wi-Fi network:\n')+aurrSayList([[aurL('Rede','Network'),name],[aurL('Palavra-passe','Password'),pw?aurrMask(pw):aurL('(aberta, sem palavra-passe)','(open, no password)')]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }
@@ -161,7 +161,7 @@ function aurrStore(raw,P){
   AUR.pending={ok:()=>{
     const s={id:Date.now().toString(36),name,number,color:'#c9a84c'};
     storeCards.push(s);aurLog('add',name,'🎟️');aurDirty();
-    return aurSay(aurL('🎟️ Guardei o cartão <b>','🎟️ Saved the card <b>')+aurEsc(name)+'</b>.');
+    return aurSay(aurL('Guardei o cartão <b>','Saved the card <b>')+aurEsc(name)+'</b>.');
   }};
   return aurSay(aurL('Vou guardar este cartão de loja:\n','I’ll save this store card:\n')+aurrSayList([[aurL('Loja','Store'),name],[aurL('Número','Number'),number]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }

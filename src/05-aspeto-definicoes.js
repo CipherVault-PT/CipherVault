@@ -64,7 +64,7 @@ function toggleThemeCore(){setTheme(currentTheme==='dark'?'light':'dark');}
 function setTheme(t2){
   currentTheme=t2;
   document.documentElement.setAttribute('data-theme',t2);
-  {const tb=document.getElementById('theme-btn');if(tb)tb.textContent=t2==='dark'?'🌙':'☀️';}
+  {const tb=document.getElementById('theme-btn');if(tb)tb.innerHTML=avIco(t2==='dark'?'lua':'sol');}
   applyThemeColors(t2);
   try{localStorage.setItem('cv_theme_mode',t2);}catch(e){}
 }
@@ -85,14 +85,14 @@ function toggleEmojiPicker(){
   const isOpen=wrap.style.display!=='none';
   if(!isOpen){
     const picker=document.getElementById('emoji-picker');
-    picker.innerHTML=ENTRY_EMOJIS.map(e=>`<div class="emoji-opt${e===entryEmoji?' selected':''}" data-act="selectEntryEmoji" data-arg="${esc(e)}">${e}</div>`).join('');
+    picker.innerHTML=ENTRY_EMOJIS.map(e=>`<div class="emoji-opt${e===entryEmoji?' selected':''}" data-act="selectEntryEmoji" data-arg="${esc(e)}" role="button" aria-label="${esc(avIcoLbl(e))}">${avIco(e)}</div>`).join('');
   }
   wrap.style.display=isOpen?'none':'block';
 }
 function selectEntryEmoji(e){
   entryEmoji=e;
-  document.getElementById('f-icon-preview').textContent=e;
-  document.querySelectorAll('#emoji-picker .emoji-opt').forEach(el=>el.classList.toggle('selected',el.textContent===e));
+  document.getElementById('f-icon-preview').innerHTML=avIco(e);
+  document.querySelectorAll('#emoji-picker .emoji-opt').forEach(el=>el.classList.toggle('selected',el.dataset.arg===e));
 }
 
 // ══ NOTE CHAR COUNTER ══
@@ -115,11 +115,12 @@ async function exportCSV(){
   const pwFx=active.filter(e=>fx(e.pw||'')).length;
   const rows=active.map(e=>[
     noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),noFx(e.pw||''),noFx(e.url||''),
-    noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
+    noFx(e.notes||''),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
-  toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
+  const arq=vault.length-active.length;
+  toast((currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓')+(arq?(currentLang==='en'?` Archived accounts are not included (${arq}).`:` As contas arquivadas não vão (${arq}).`):''));
   if(pwFx)setTimeout(()=>avAlert(currentLang==='en'
     ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
     :`${pwFx} palavra-passe(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de palavras-passe, tira esse ' dessas palavras-passe.`),400);
@@ -159,7 +160,7 @@ function applySettingsLang(){
   s('settings-title',t('settingsTitle'));
   s('s-dark-label',currentLang==='en'?'Dark':'Escuro');
   s('s-light-label',currentLang==='en'?'Light':'Claro');
-  s('s-vaultinfo-title',currentLang==='en'?'📊 Vault Info':'📊 Info do Cofre');
+  s('s-vaultinfo-title',currentLang==='en'?'Vault Info':'Info do Cofre');
   s('s-lockhide-lbl',currentLang==='en'?'Lock when minimised / switching apps':'Bloquear ao minimizar / mudar de app');
   const en_s=currentLang==='en';
   // Nav das abas
@@ -168,20 +169,20 @@ function applySettingsLang(){
   s('snav-dados',en_s?'Data':'Dados');
   s('snav-sobre',en_s?'About':'Sobre');
   // Aba Dados
-  s('s-csv-title',en_s?'📄 Import / Export':'📄 Importar / Exportar');
-  const cd=document.getElementById('s-csv-desc');if(cd)cd.textContent=en_s?'Import or export your entries as CSV, or generate a PDF of the vault.':'Importa ou exporta as tuas entradas em CSV, ou gera um PDF do cofre.';
-  s('s-csv-import-txt',en_s?'⬆️ Import CSV':'⬆️ Importar CSV');
-  s('s-csv-export-txt',en_s?'⬇️ Export CSV':'⬇️ Exportar CSV');
-  s('s-pdf-export-txt',en_s?'📄 Export PDF':'📄 Exportar PDF');
-  s('s-timeout-title',en_s?'⏱️ Automatic lock':'⏱️ Bloqueio automático');
+  s('s-csv-title',en_s?'Import / Export':'Importar / Exportar');
+  const cd=document.getElementById('s-csv-desc');if(cd)cd.textContent=en_s?'Import or export your accounts as CSV, or generate a PDF of the vault.':'Importa ou exporta as tuas contas em CSV, ou gera um PDF do cofre.';
+  s('s-csv-import-txt',en_s?'Import CSV':'Importar CSV');
+  s('s-csv-export-txt',en_s?'Export CSV':'Exportar CSV');
+  s('s-pdf-export-txt',en_s?'Export PDF':'Exportar PDF');
+  s('s-timeout-title',en_s?'Automatic lock':'Bloqueio automático');
   // Aba Segurança
-  s('s-changepw-title',en_s?'🔑 Master password':'🔑 Palavra-passe mestra');
+  s('s-changepw-title',en_s?'Master password':'Palavra-passe mestra');
   const cpd=document.getElementById('s-changepw-desc');if(cpd)cpd.textContent=en_s?'Change the password that protects the whole vault.':'Muda a palavra-passe que protege todo o cofre.';
-  s('s-changepw-btn-txt',en_s?'🔑 Change password':'🔑 Alterar palavra-passe');
+  s('s-changepw-btn-txt',en_s?'Change password':'Alterar palavra-passe');
   // Aba Herança
-  s('s-heranca-title',en_s?'📜 Digital Legacy':'📜 Herança Digital');
+  s('s-heranca-title',en_s?'Digital Legacy':'Herança Digital');
   const hd=document.getElementById('s-heranca-desc');if(hd)hd.textContent=en_s?'A document for your family to access your accounts and what matters, should something happen to you. Fill in the details and generate a PDF to keep safe.':'Um documento para a tua família aceder às tuas contas e ao que é importante, caso te aconteça alguma coisa. Preenche os dados e gera um PDF para guardar em segurança.';
-  s('s-heranca-btn-txt',en_s?'📜 Open Digital Legacy':'📜 Abrir Herança Digital');
+  s('s-heranca-btn-txt',en_s?'Open Digital Legacy':'Abrir Herança Digital');
   s('s-pen-btn-txt',en_s?'Download the app for a USB stick':'Descarregar a app para uma pen');
   s('s-pen-desc',en_s?'To keep with the papers: a folder with the app and an encrypted copy of the vault, which opens on a computer with no internet.':'Para guardar com os papéis: uma pasta com a app e uma cópia encriptada do cofre, que abre num computador sem internet.');
   const pgd=document.getElementById('pgm-desc');if(pgd)pgd.textContent=en_s?'Easy-to-remember words, separated with a number. Strong and memorable.':'Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.';
@@ -191,7 +192,7 @@ function applySettingsLang(){
   s('pgm-num-lbl',en_s?'Number':'Número');
   s('f-flag-lbl',en_s?'Colour':'Cor');s('f-more-sum-t',en_s?'More options':'Mais opções');s('f-more-sum-s',en_s?'icon, category, folder, tags, attachments, notes, colour':'ícone, categoria, pasta, etiquetas, anexos, notas, cor');{const fx=document.getElementById('f-x');if(fx)fx.setAttribute('aria-label',en_s?'Close':'Fechar');}
   s('hc-btn-txt',en_s?'Health check':'Auditoria');
-  s('s-name-title',en_s?'👤 Your name':'👤 O teu nome');
+  s('s-name-title',en_s?'Your name':'O teu nome');
   const nmd=document.getElementById('s-name-desc');if(nmd)nmd.textContent=en_s?'Used to greet you on the home screen. Stored only in your vault.':'Usado para te saudar no ecrã inicial. Guardado só no teu cofre.';
   // ── Documentos: cabeçalho, filtros, modal ──
   const en2=currentLang==='en';
@@ -247,11 +248,11 @@ function applySettingsLang(){
   setTxt('pres-exit-btn',en2?'✕ Exit':'✕ Sair');
   const dfl=document.getElementById('doc-folder-lbl');if(dfl)dfl.textContent=en2?'Folder':'Pasta';
   setTxt('f-folder-lbl',en2?'Folder':'Pasta');
-  setTxt('f-wifi-lbl',en2?'📶 This is a WiFi network (generates a shareable QR)':'📶 É uma rede WiFi (gera QR para partilhar)');
+  setTxt('f-wifi-lbl',en2?'This is a WiFi network (generates a shareable QR)':'É uma rede WiFi (gera QR para partilhar)');
   setTxt('vault-newfolder-txt',en2?'New folder':'Nova pasta');
   // barra do Cofre: cada botão diz o que faz (no telemóvel eram só ícones)
   const ttl=(id,v)=>{const e=document.getElementById(id);if(e){e.title=v;e.setAttribute('aria-label',v);}};
-  setTxt('tb-qrimport-txt',en2?'Scan QR':'Ler QR');ttl('tb-qrimport-btn',en2?'Scan QR: import an entry shared from another device':'Ler QR: importar uma entrada partilhada por outro dispositivo');
+  setTxt('tb-qrimport-txt',en2?'Scan QR':'Ler QR');ttl('tb-qrimport-btn',en2?'Scan QR: import an account shared from another device':'Ler QR: importar uma conta partilhada por outro dispositivo');
   try{selLabel();}catch(e){}
   setTxt('view-compact-txt',en2?'List':'Lista');setTxt('view-normal-txt',en2?'Squares':'Quadrados');
   {const vv=document.getElementById('vault-view');if(vv)vv.setAttribute('aria-label',en2?'How to show the accounts':'Como mostrar as contas');}
@@ -267,11 +268,11 @@ function applySettingsLang(){
   const tbm=document.getElementById('tb-more');if(tbm)tbm.title=en2?'More options':'Mais opções';
   renderWifiBar();
   try{renderQuickSettings();}catch(e){}
-  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML='🔑 '+(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML=(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const trh=document.getElementById('tf-recovery-hint');if(trh)trh.textContent=currentLang==='en'?'Many services give backup codes in case you lose your phone. Store them here, inside the protected 2FA vault.':'Muitos serviços dão códigos de emergência para o caso de perderes o telemóvel. Guarda-os aqui, dentro do cofre 2FA protegido.';
   const ffl=document.getElementById('f-fields-lbl');if(ffl)ffl.innerHTML=(currentLang==='en'?'Extra fields':'Campos extra')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const ffa=document.getElementById('f-fields-add');if(ffa)ffa.textContent=(currentLang==='en'?'＋ Add field':'＋ Adicionar campo');
-  s('s-cats-title',currentLang==='en'?'🗂️ Categories':'🗂️ Categorias');
+  s('s-cats-title',currentLang==='en'?'Categories':'Categorias');
   s('s-close-btn',t('sClose'));
   s('to-0',t('toNever'));
 }

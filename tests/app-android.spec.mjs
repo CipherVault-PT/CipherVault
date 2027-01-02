@@ -1033,7 +1033,7 @@ test.describe('App Android: IA do telemóvel', () => {
     await expect(page.locator('#s-ai-dl')).toBeHidden();
     // em inglês
     await page.evaluate(() => setLang('en'));
-    await expect(page.locator('#s-ai-title')).toHaveText('✨ Phone AI');
+    await expect(page.locator('#s-ai-title')).toHaveText('Phone AI');
     await expect(page.locator('#s-ai-out')).toContainText('does not let other apps use its AI');
   });
 
@@ -1105,7 +1105,7 @@ test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
     });
     await page.evaluate(SEED);
     const r = await ask(page, 'a minha caixa forte está segura');
-    expect(r.txt).toContain('✨ Percebi: «tenho palavras-passe fracas»');
+    expect(r.txt).toContain('Percebi: «tenho palavras-passe fracas»');
     expect(r.txt).toMatch(/palavra-passe fraca[\s\S]*Santander/);
     expect(r.trace).toBe('nano:SEGURANCA>core:aurAudit');
     const g = await ask(page, 'preciso de entrar no gmail');

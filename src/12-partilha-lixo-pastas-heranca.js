@@ -19,7 +19,7 @@ function buildManifest(){
     {src:base+'img/av-icon-v1-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}];
   const mf={name:prefs.name,short_name:prefs.name.slice(0,12),description:'Cofre digital pessoal — palavras-passe, documentos, notas, cartões e 2FA — tudo encriptado',start_url:base,scope:base,display:'standalone',background_color:bg,theme_color:bg,orientation:'any',icons};
   const en_=currentLang==='en';
-  const shIc=e=>`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='${encBg}'/%3E%3Ctext x='48' y='68' font-size='52' text-anchor='middle'%3E${encodeURIComponent(e)}%3C/text%3E%3C/svg%3E`;
+  const shIc=e=>`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='${encBg}'/%3E%3Cg transform='translate(21 21) scale(2.25)' fill='none' stroke='%23f2c27a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E${encodeURIComponent((AV_ICO[avIcoNome(e)]||['<path d="M12 5v14M5 12h14"/>'])[0])}%3C/g%3E%3C/svg%3E`;
   mf.shortcuts=[
     {name:en_?'Add':'Adicionar',short_name:en_?'Add':'Adicionar',url:base+'?go=add',icons:[{src:shIc('＋'),sizes:'96x96',type:'image/svg+xml'}]},
     {name:en_?'2FA codes':'Códigos 2FA',short_name:'2FA',url:base+'?go=totp',icons:[{src:shIc('🔢'),sizes:'96x96',type:'image/svg+xml'}]},
@@ -50,17 +50,17 @@ function shareCode(){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',r=crypto.getRando
 function openShareModal(id){
   shareEntryId=id;
   const en=currentLang==='en';
-  document.getElementById('share-title').textContent=en?'🔗 Share via QR':'🔗 Partilhar por QR';
+  document.getElementById('share-title').textContent=en?'Share via QR':'Partilhar por QR';
   document.getElementById('share-explain').textContent=en
     ?'Set a temporary password. On the other device you will scan this QR and type this password to import the entry.'
-    :'Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever essa palavra-passe para importar a entrada.';
+    :'Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever essa palavra-passe para importar a conta.';
   document.getElementById('share-pw-lbl').textContent=en?'Temporary password':'Palavra-passe temporária';
   document.getElementById('share-gen-btn').textContent=en?'Generate QR':'Gerar QR';
   document.getElementById('share-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('share-done-btn').textContent=en?'Done':'Concluído';
   document.getElementById('share-hint').textContent=en
-    ?'On the other device: Vault → 📥 QR → point the camera → type the temporary password.'
-    :'No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a palavra-passe temporária.';
+    ?'On the other device: Vault → QR → point the camera → type the temporary password.'
+    :'No outro dispositivo: Cofre → QR → aponta a câmara → escreve a palavra-passe temporária.';
   document.getElementById('share-step-pw').style.display='block';
   document.getElementById('share-step-qr').style.display='none';
   document.getElementById('share-pw').value=shareCode();
@@ -85,7 +85,7 @@ async function generateShareQRRun(){
   packed.set(salt,0);packed.set(iv,16);packed.set(ct,28);
   const payload='CVSHARE2:'+await u8ToB64(packed);
   const m=CVQR.matrix(payload);
-  if(!m){toast(en?'Entry too large for a QR (long notes?).':'Entrada demasiado grande para QR (notas longas?).');return;}
+  if(!m){toast(en?'Account too large for a QR (long notes?).':'Conta demasiado grande para QR (notas longas?).');return;}
   const canvas=document.getElementById('share-canvas');
   const scale=4,quiet=4,size=(m.length+quiet*2)*scale;
   canvas.width=size;canvas.height=size;
@@ -95,7 +95,7 @@ async function generateShareQRRun(){
   ctx.fillStyle='#000';
   for(let r=0;r<m.length;r++)for(let cc2=0;cc2<m.length;cc2++)
     if(m[r][cc2])ctx.fillRect((cc2+quiet)*scale,(r+quiet)*scale,scale,scale);
-  document.getElementById('share-entry-name').textContent='🔐 '+e.name;
+  document.getElementById('share-entry-name').textContent=e.name;
   document.getElementById('share-step-pw').style.display='none';
   document.getElementById('share-step-qr').style.display='block';
   if(e.attachment)toast(en?'Note: attachments are not included in the QR.':'Nota: anexos não vão no QR.');
@@ -103,7 +103,7 @@ async function generateShareQRRun(){
 function openShareImport(raw){
   pendingSharePayload=raw;
   const en=currentLang==='en';
-  document.getElementById('shimport-title').textContent=en?'📥 Import entry':'📥 Importar entrada';
+  document.getElementById('shimport-title').textContent=en?'Import account':'Importar conta';
   document.getElementById('shimport-explain').textContent=en
     ?'QR read! Type the temporary password set on the other device.'
     :'QR lido! Escreve a palavra-passe temporária definida no outro dispositivo.';
@@ -154,9 +154,9 @@ async function openQrScanner(mode='totp'){
   qrScanMode=mode;
   const en=currentLang==='en';
   document.getElementById('qrscan-title').textContent=qrScanMode==='share'
-    ?(en?'📥 Import via QR':'📥 Importar por QR')
-    :(en?'📷 Scan QR Code':'📷 Ler QR Code');
-  document.getElementById('qrscan-file-btn').textContent=en?'🖼️ Read from an image':'🖼️ Ler de uma imagem';
+    ?(en?'Import via QR':'Importar por QR')
+    :(en?'Scan QR Code':'Ler QR Code');
+  document.getElementById('qrscan-file-btn').textContent=en?'Read from an image':'Ler de uma imagem';
   document.getElementById('qrscan-cancel-btn').textContent=en?'Cancel':'Cancelar';
   const status=document.getElementById('qrscan-status');
   status.textContent=en?'Starting camera...':'A iniciar câmara...';
@@ -251,7 +251,7 @@ function closeQrScanner(){
 // ══ RECICLAGEM ══
 const TRASH_DAYS=30;
 const TRASH_TYPE_META={
-  vault:{icon:'🔐',label:{pt:'Entrada',en:'Entry'}},
+  vault:{icon:'🔐',label:{pt:'Conta',en:'Account'}},
   note:{icon:'📝',label:{pt:'Nota',en:'Note'}},
   card:{icon:'💳',label:{pt:'Cartão',en:'Card'}},
   doc:{icon:'📁',label:{pt:'Documento',en:'Document'}},
@@ -288,7 +288,7 @@ function renderTrash(){
   const emptyBtn=document.getElementById('trash-empty-btn');
   if(emptyBtn){
     emptyBtn.style.display=trash.length?'block':'none';
-    emptyBtn.textContent=currentLang==='en'?'🗑️ Empty bin':'🗑️ Esvaziar tudo';
+    emptyBtn.textContent=currentLang==='en'?'Empty bin':'Esvaziar tudo';
   }
   const info=document.getElementById('trash-info');
   if(info)info.textContent=trash.length
@@ -307,12 +307,12 @@ function renderTrash(){
     const urgent=daysLeft<=5;
     return `<div class="trash-card">
       <div class="trash-card-top">
-        <div class="trash-type-icon">${meta.icon}</div>
+        <div class="trash-type-icon">${avIco(meta.icon)}</div>
         <div style="flex:1;min-width:0">
           <div class="trash-card-name">${esc(trashItemName(it))}</div>
           <div class="trash-card-type">${meta.label[currentLang]||meta.label.pt} · ${timeAgo(it.deletedAt)}</div>
         </div>
-        <span class="trash-days-badge${urgent?' urgent':''}">⏳ ${daysLeft}d</span>
+        <span class="trash-days-badge${urgent?' urgent':''}">${daysLeft}d</span>
       </div>
       <div class="card-actions" style="margin-top:0">
         <button class="card-btn" data-act="restoreTrashItem" data-args='[${idx}]'>
@@ -419,7 +419,7 @@ function folderPathLabel(id,arr,rootLabel){
   if(!id)return root;
   const p=folderPath(id,arr);
   if(!p.length)return root;
-  return p.map(f=>`${f.icon||'📁'} ${f.name}`).join(' / ');
+  return p.map(f=>f.name).join(' / ');
 }
 function folderDirectCounts(id,arr,items){
   const list=arr||docFolders,its=items||documents;
@@ -435,8 +435,8 @@ function openFolderModal(id=null,scope='doc'){
   const en=currentLang==='en';
   const isEdit=!!id;
   document.getElementById('folder-modal-title').textContent=isEdit
-    ?(en?'📁 Rename Folder':'📁 Renomear Pasta')
-    :(en?'📁 New Folder':'📁 Nova Pasta');
+    ?(en?'Rename Folder':'Renomear Pasta')
+    :(en?'New Folder':'Nova Pasta');
   document.getElementById('folder-save-btn').textContent=isEdit?(en?'Save':'Guardar'):(en?'Create':'Criar');
   document.getElementById('folder-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('folder-name').placeholder=en?'Folder name':'Nome da pasta';
@@ -451,9 +451,16 @@ function openFolderModal(id=null,scope='doc'){
     document.getElementById('folder-icon').value='';
     parentLine.textContent=(en?'Will be created in: ':'Será criada em: ')+scopePathLabel(scopeCurrentFolder());
   }
+  const fg=document.getElementById('folder-icons');fg.innerHTML=[...document.querySelectorAll('#catmgr-icons .catmgr-ic')].map(b=>`<button type="button" class="catmgr-ic" role="radio" data-act="pickFolderIcon" data-arg="${esc(b.dataset.arg)}" aria-label="${esc(avIcoLbl(b.dataset.arg))}">${avIco(b.dataset.arg)}</button>`).join('');
+  fg.setAttribute('aria-label',en?'Folder icon':'Ícone da pasta');pickFolderIcon(document.getElementById('folder-icon').value||'📁');
   document.getElementById('folder-overlay').classList.add('open');
   avFocusSoon('folder-name',100);
 }
+function pickFolderIcon(icon){
+  const v=icon||'📁';document.getElementById('folder-icon').value=v;
+  document.querySelectorAll('#folder-icons .catmgr-ic').forEach(b=>{const on=b.dataset.arg===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});
+}
+avAllow('pickFolderIcon');
 function closeFolderModal(){document.getElementById('folder-overlay').classList.remove('open');editingFolderId=null;}
 function saveFolder(){
   const en=currentLang==='en';
@@ -498,10 +505,10 @@ function goToFolder(id){currentFolderId=id;renderDocs();}
 function populateFolderSelect(selectedId){
   const sel=document.getElementById('doc-folder');if(!sel)return;
   const en=currentLang==='en';
-  const opts=[`<option value="">${en?'🏠 Documents (root)':'🏠 Documentos (raiz)'}</option>`];
+  const opts=[`<option value="">${en?'Documents (root)':'Documentos (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     docFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };
@@ -515,17 +522,17 @@ function openMoveModal(id,kind='doc'){
   const arr=kind==='vault'?vaultFolders:docFolders;
   const item=kind==='vault'?vault.find(x=>x.id===id):documents.find(x=>x.id===id);
   if(!item)return;
-  document.getElementById('move-modal-title').textContent=en?'📂 Move to...':'📂 Mover para...';
+  document.getElementById('move-modal-title').textContent=en?'Move to...':'Mover para...';
   document.getElementById('move-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('move-doc-name').textContent=kind==='vault'
-    ?`${item.icon&&item.icon!=='⭐'?item.icon:'🔐'} ${item.name}`
-    :`${getDocAutoIcon(item)} ${item.title}`;
+    ?item.name
+    :item.title;
   const cur=item.folderId||null;
-  const rootLbl=kind==='vault'?(en?'🏠 Vault (root)':'🏠 Cofre (raiz)'):(en?'🏠 Documents (root)':'🏠 Documentos (raiz)');
+  const rootLbl=kind==='vault'?(en?'Vault (root)':'Cofre (raiz)'):(en?'Documents (root)':'Documentos (raiz)');
   const list=[{id:null,label:rootLbl,depth:0}];
   const walk=(parentId,depth)=>{
     arr.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      list.push({id:f.id,label:`${esc(f.icon||'📁')} ${esc(f.name)}`,depth});
+      list.push({id:f.id,label:`${avIco(f.icon||'📁')} ${esc(f.name)}`,depth});
       walk(f.id,depth+1);
     });
   };
@@ -597,7 +604,7 @@ function renderLegacyLang(){
 function openLegacyModal(){
   const en=currentLang==='en';
   if(!masterKey&&!presentationMode){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
-  document.getElementById('legacy-title').textContent=en?'📜 Digital Legacy':'📜 Herança Digital';
+  document.getElementById('legacy-title').textContent=en?'Digital Legacy':'Herança Digital';
   document.getElementById('legacy-intro').textContent=en
     ?'A sheet to print and keep for the people you trust. It explains how to reach everything in your vault — without containing the master password itself.'
     :'Uma folha para imprimires e guardares para quem confias. Explica como chegar a tudo o que está no cofre — sem conter a palavra-passe mestra.';
@@ -696,7 +703,7 @@ function generateLegacyDoc(){
     recP:'If a 6-digit code cannot be obtained, each account below accepts one of these codes instead. Each code usually works only once.',
     drv:'There is always an up-to-date copy on <b>Google Drive</b>, file <b>ciphervault.vault</b>',
     drvAcc:' in the account ',
-    warn:'⚠️ Without the master password there is no recovery. Nobody — not even the people who built the app — can open this file. Keep the sheet somewhere safe and dry.',
+    warn:'Without the master password there is no recovery. Nobody — not even the people who built the app — can open this file. Keep the sheet somewhere safe and dry.',
     gen:'Generated on',
     stale:'If the master password was changed after this date, this sheet is out of date — ask for a new one.',
     print:'Print'
@@ -739,7 +746,7 @@ function generateLegacyDoc(){
     recP:'Se não for possível obter o código de 6 dígitos, cada conta abaixo aceita em vez disso um destes códigos. Normalmente cada código só serve uma vez.',
     drv:'Há sempre uma cópia atualizada no <b>Google Drive</b>, ficheiro <b>ciphervault.vault</b>',
     drvAcc:' na conta ',
-    warn:'⚠️ Sem a palavra-passe mestra não há recuperação possível. Ninguém — nem quem criou a app — consegue abrir este ficheiro. Guarda a folha em sítio seguro e seco.',
+    warn:'Sem a palavra-passe mestra não há recuperação possível. Ninguém — nem quem criou a app — consegue abrir este ficheiro. Guarda a folha em sítio seguro e seco.',
     gen:'Gerada a',
     stale:'Se a palavra-passe mestra foi alterada depois desta data, esta folha está desatualizada — pede uma nova.',
     print:'Imprimir'
@@ -782,10 +789,10 @@ function generateLegacyDoc(){
  .pbtn{position:fixed;top:14px;right:14px;padding:11px 20px;font-family:system-ui,sans-serif;font-size:13px;background:#111;color:#fff;border:0;border-radius:5px;cursor:pointer}
  @media print{.pbtn{display:none}body{padding:0}}
 </style></head><body>
-<button class="pbtn">🖨️ ${L.print}</button>
+<button class="pbtn">${L.print}</button>
 <div class="wrap">
   <div class="hd">
-    <h1>📜 ${L.title}</h1>
+    <h1>${L.title}</h1>
     <div class="sub">${L.sub}</div>
     ${owner?`<div class="owner">${L.of} <b>${esc(owner)}</b></div>`:''}
   </div>
@@ -795,7 +802,7 @@ function generateLegacyDoc(){
 
   ${invHtml?`<h2>${L.s2}</h2>${invHtml}`:''}
 
-  <h2>${L.s3}</h2>${drv?`<p class="note">☁️ ${L.drv}${drv.hint?L.drvAcc+'<b>'+esc(drv.hint)+'</b>':''}.</p>`:''}<p>${L.p3}</p>${line(3)}
+  <h2>${L.s3}</h2>${drv?`<p class="note">${L.drv}${drv.hint?L.drvAcc+'<b>'+esc(drv.hint)+'</b>':''}.</p>`:''}<p>${L.p3}</p>${line(3)}
 
   <h2>${L.s4}</h2><p>${L.p4}</p>
   <ol>
@@ -830,7 +837,7 @@ function generateLegacyDoc(){
   if(!w){toast(en?'Allow pop-ups to open the sheet.':'Permite pop-ups para abrir a folha.');return;}
   w.document.write(html);w.document.close();{const pb=w.document.querySelector('.pbtn');if(pb)pb.addEventListener('click',()=>w.print());}
   closeLegacyModal();
-  toast(en?'Sheet ready — print it 🖨️':'Folha pronta — imprime 🖨️');
+  toast(en?'Sheet ready — print it':'Folha pronta — imprime');
 }
 
 // ══ ARRASTAR FICHEIROS PARA A JANELA ══
@@ -883,21 +890,21 @@ function renderVaultBreadcrumb(filterActive){
   const en=currentLang==='en';
   const nf=document.getElementById('vault-newfolder-txt');if(nf)nf.textContent=en?'New folder':'Nova pasta';
   if(filterActive){
-    bc.innerHTML=`<span style="font-size:0.732rem;color:var(--text-muted)">🔎 ${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
+    bc.innerHTML=`<span style="font-size:0.732rem;color:var(--text-muted)">${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
     return;
   }
   const path=folderPath(currentVaultFolderId,vaultFolders);
   if(!currentVaultFolderId){bc.innerHTML='';bc.style.display='none';return;}   // v13.13: na raiz não repete «Cofre»
   bc.style.display='flex';
-  let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>🏠 ${en?'Vault':'Cofre'}</button>`;
+  let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>${en?'Vault':'Cofre'}</button>`;
   path.forEach((f,i)=>{
     const isLast=i===path.length-1;
     html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToVaultFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
   });
   if(currentVaultFolderId){
     html+=`<span style="margin-left:auto;display:flex;gap:5px">
-      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}">✏️</button>
-      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
     </span>`;
   }
   bc.innerHTML=html;
@@ -905,10 +912,10 @@ function renderVaultBreadcrumb(filterActive){
 function populateEntryFolderSelect(selectedId){
   const sel=document.getElementById('entry-folder');if(!sel)return;
   const en=currentLang==='en';
-  const opts=[`<option value="">${en?'🏠 Vault (root)':'🏠 Cofre (raiz)'}</option>`];
+  const opts=[`<option value="">${en?'Vault (root)':'Cofre (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     vaultFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };
@@ -1112,9 +1119,9 @@ function renderWifiBar(){return avHooked('renderWifiBar',renderWifiBarCore,this,
 function renderWifiBarCore(){
   const wrap=document.getElementById('tabs-wifi');if(!wrap)return;
   const en=currentLang==='en';
-  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share WiFi: ':'Partilhar WiFi: ')+esc(n.ssid)}">📶 ${esc(n.name||n.ssid)}</button>`).join('');
+  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share WiFi: ':'Partilhar WiFi: ')+esc(n.ssid)}">${esc(n.name||n.ssid)}</button>`).join('');
   const manageLbl=wifiNets.length?(en?'Manage':'Gerir'):(en?'Add WiFi':'Add WiFi');
-  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage WiFi networks':'Gerir redes WiFi'}">${wifiNets.length?'⚙️':'📶＋'} <span>${manageLbl}</span></button>`;
+  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage WiFi networks':'Gerir redes WiFi'}">${wifiNets.length?avIco('roda'):avIco('wifi')+'＋'} <span>${manageLbl}</span></button>`;
 }
 function openWifiManager(){
   const en=currentLang==='en';
@@ -1145,8 +1152,8 @@ function renderWifiList(){
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
     <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
-    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
-    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
+    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}" aria-label="${en?'Edit':'Editar'}">${AV_IC_EDIT}</button>
+    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
   </div>`).join('');
 }
 function resetWifiForm(){
@@ -1229,7 +1236,7 @@ function showWifiQR(ssid,pass,label){
   for(let r=0;r<m.length;r++)for(let cc=0;cc<m.length;cc++)
     if(m[r][cc])ctx.fillRect((cc+quiet)*scale,(r+quiet)*scale,scale,scale);
   document.getElementById('qr-title').innerHTML=avWifiIcon(20)+'&nbsp;'+(currentLang==='en'?'WiFi QR Code':'QR Code do WiFi');
-  document.getElementById('qr-ssid').textContent=`📡 ${ssid}`+(label&&label!==ssid?`  ·  ${label}`:'');
+  document.getElementById('qr-ssid').textContent=`${ssid}`+(label&&label!==ssid?`  ·  ${label}`:'');
   document.getElementById('qr-hint').textContent=currentLang==='en'
     ?'Point the phone camera at the code to connect automatically'
     :'Aponta a câmara do telemóvel para ligar automaticamente';
@@ -1264,8 +1271,8 @@ const DEMO_DATA={
     {id:'n2',title:'WiFi Casa',body:'Nome: CasaSilva_5G\nPassword: MinhaWifi2026!',createdAt:Date.now()-86400000*100},
   ],
   bankCards:[
-    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'CARLOS SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
-    {id:'c2',bank:'Santander',holder:'CARLOS SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
+    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'ANA SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
+    {id:'c2',bank:'Santander',holder:'ANA SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
   ],
   documents:[
     {id:'doc1',title:'Cartão de Cidadão',cat:'pessoal',date:'2020-01-15',expiry:'2030-01-14',desc:'Número: 12345678 9ZZ4',file:null,createdAt:Date.now()-86400000*365},

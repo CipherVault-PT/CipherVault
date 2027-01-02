@@ -96,7 +96,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','🎓 Ajuda','🎓 Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','Ajuda','Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -140,8 +140,8 @@ function applyLangStatic(){
   const fileHint2=document.getElementById('l-file-hint2');if(fileHint2)fileHint2.textContent=currentLang==='en'?'or drag here':'ou arrasta para aqui';
   const fileChosenLbl=document.getElementById('l-file-chosen-label');if(fileChosenLbl)fileChosenLbl.textContent=currentLang==='en'?'File loaded':'Ficheiro carregado';
   const masterLbl=document.getElementById('l-master-label');if(masterLbl)masterLbl.textContent=currentLang==='en'?'Master password':'Palavra-passe mestra';
-  const unlockBtn=document.getElementById('l-unlock-btn');if(unlockBtn)unlockBtn.textContent=currentLang==='en'?'🔓 Unlock':'🔓 Desbloquear';
-  const changeFile=document.getElementById('l-change-file-btn');if(changeFile)changeFile.textContent=currentLang==='en'?'📂 Other file':'📂 Outro ficheiro';
+  const unlockBtn=document.getElementById('l-unlock-btn');if(unlockBtn)unlockBtn.textContent=currentLang==='en'?'Unlock':'Desbloquear';
+  const changeFile=document.getElementById('l-change-file-btn');if(changeFile)changeFile.textContent=currentLang==='en'?'Other file':'Outro ficheiro';
   const backBtn=document.getElementById('l-back-btn');if(backBtn)backBtn.textContent=currentLang==='en'?'← Back':'← Voltar';
   const backBtn2=document.getElementById('l-back-btn2');if(backBtn2)backBtn2.textContent=currentLang==='en'?'← Back':'← Voltar';
   const newTitle=document.getElementById('l-new-title');if(newTitle)newTitle.textContent=currentLang==='en'?'Create New Vault':'Criar Novo Cofre';
@@ -212,7 +212,7 @@ function applyLangStatic(){
   const dragTxt=document.getElementById('drag-overlay-txt');if(dragTxt)dragTxt.textContent=t('dragOverlay');
   avSealRefresh();
   // Security section
-  const secTitle=document.getElementById('l-security-title');if(secTitle)secTitle.textContent=currentLang==='en'?'🔒 How does the security work?':'🔒 Como funciona a segurança?';
+  const secTitle=document.getElementById('l-security-title');if(secTitle)secTitle.textContent=currentLang==='en'?'How does the security work?':'Como funciona a segurança?';
   const secTexts=currentLang==='en'?[
     ['Military Encryption','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to break without your password.'],
     ['Local File','Passwords, documents, notes, cards and 2FA codes are stored in a single <strong>.vault</strong> file on your device. Everything yours, under your control, never leaves your device.'],
@@ -247,40 +247,40 @@ function applyLangStatic(){
     ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
     ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
     ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
-    ['s-act-title','📋 Atividade recente','📋 Recent activity',0],
+    ['s-act-title','Atividade recente','Recent activity',0],
     ['doc-expiry-lbl','Validade','Expiry',0],
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
     ['pgm-words-lbl','Número de palavras:','Number of words:',0],
     ['pin-dur-lbl','Validade do PIN','PIN validity',0],
-    ['s-snap-title','💾 Cópias de Segurança','💾 Backups',0],
-    ['snap-title','💾 Cópias de Segurança','💾 Backups',0],
+    ['s-snap-title','Cópias de Segurança','Backups',0],
+    ['snap-title','Cópias de Segurança','Backups',0],
     ['snap-open-txt','Ver e restaurar cópias','View and restore backups',0],
     ['t2-setup-btn','Ativar proteção','Enable protection',0],
     ['t2-setup-sub','Fecha este separador com um PIN próprio e uma chave que a palavra-passe mestra não abre.','Lock this tab with its own PIN and a key the master password cannot open.',0],
-    ['totp-modal-title','🔢 Novo Código 2FA','🔢 New 2FA Code',0],
+    ['totp-modal-title','Novo Código 2FA','New 2FA Code',0],
     ['totp-shield-txt','Proteção','Protection',0],
     ['tbm-save','Guardar','Save',0],
     ['tbm-priv','Privado','Private',0],
     ['tbm-cal','Calendário','Calendar',0],
     ['tbm-set','Ajustes','Settings',0],
     ['tbm-lock','Bloquear','Lock',0],
-    ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],['s-wifi-txt','Partilhar Wi-Fi','Share Wi-Fi',0],
+    ['s-notif-title','Avisos de validades','Expiry alerts',0],['s-wifi-txt','Partilhar Wi-Fi','Share Wi-Fi',0],
     ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead, and on the day itself).',0],
     ['s-notif-btn-txt','Avisos','Alerts',0],
-    ['s-legal-title','📄 Privacidade e direitos','📄 Privacy and rights',0],
+    ['s-legal-title','Privacidade e direitos','Privacy and rights',0],
     ['s-legal-desc','O que a app guarda, onde fica e o que sai do teu dispositivo.','What the app stores, where it stays and what leaves your device.',0],
     ['s-legal-btn','Ler a política de privacidade','Read the privacy policy',0],
     ['s-legal-rights','© 2026 Carlos Silva. Todos os direitos reservados.','© 2026 Carlos Silva. All rights reserved.',0],
     ['l-legal-btn','Política de privacidade','Privacy policy',0],
-    ['s-drive-title','☁️ Sincronizar com a Google Drive','☁️ Sync with Google Drive',0],
+    ['s-drive-title','Sincronizar com a Google Drive','Sync with Google Drive',0],
     ['s-drive-desc','Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.','Keeps the same vault on your computer and phone. What goes to Drive is the already-encrypted file — Google never sees the contents. Offline, the app uses its internal copy and uploads your changes once you are back online.',0],
     ['s-drive-cid-lbl','Credencial da Google (Client ID)','Google credential (Client ID)',0],
     ['drive-save-cid-btn','Guardar credencial','Save credential',0],
-    ['drive-upload-btn','☁️ Enviar o cofre atual para o Drive','☁️ Upload current vault to Drive',0],
+    ['drive-upload-btn','Enviar o cofre atual para o Drive','Upload current vault to Drive',0],
     ['drive-forget-btn','Desligar e esquecer','Disconnect and forget',0],
-    ['drive-link-btn','🔗 Usar um ficheiro já existente na Drive','🔗 Use a file already on Drive',0],
-    ['drive-link-title','🔗 Ficheiros encontrados na Drive','🔗 Files found on Drive',0],
+    ['drive-link-btn','Usar um ficheiro já existente na Drive','Use a file already on Drive',0],
+    ['drive-link-title','Ficheiros encontrados na Drive','Files found on Drive',0],
     ['drive-link-close-btn','Fechar','Close',0],
     ['grp-cofre-txt','Cofre','Vault',0],
     ['grp-cards-txt','Cartões','Cards',0],
@@ -292,21 +292,21 @@ function applyLangStatic(){
     ['tab-license-txt','Licenças','Licenses',0],
     ['tab-vehicle-txt','Veículos','Vehicles',0],
     ['tab-dates-txt','Datas','Dates',0],
-    ['warranty-tab-title','🧾 Garantias','🧾 Warranties',0],
-    ['license-tab-title','🔑 Licenças de Software','🔑 Software Licenses',0],
-    ['vehicle-tab-title','🚗 Veículos','🚗 Vehicles',0],
-    ['dates-tab-title','🎂 Datas Importantes','🎂 Important Dates',0],
+    ['warranty-tab-title','Garantias','Warranties',0],
+    ['license-tab-title','Licenças de Software','Software Licenses',0],
+    ['vehicle-tab-title','Veículos','Vehicles',0],
+    ['dates-tab-title','Datas Importantes','Important Dates',0],
     ['warranty-add-txt','Adicionar garantia','Add warranty',0],
     ['license-add-txt','Adicionar licença','Add license',0],
     ['vehicle-add-txt','Adicionar veículo','Add vehicle',0],
     ['dates-add-txt','Adicionar data','Add date',0],
-    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],
+    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],['f-attach-btn','Escolher ficheiros','Choose files',0],
     ['warranty-intro','Guarda as tuas compras com garantia. A app avisa-te antes de expirar.','Keep track of your purchases under warranty. The app warns you before it expires.',0],
     ['license-intro','Chaves do Windows, Office, jogos e apps que compraste.','Keys for Windows, Office, games and apps you bought.',0],
     ['vehicle-intro','Seguro, inspeção e revisão — as datas entram no calendário.','Insurance, inspection and service — dates go into the calendar.',0],
     ['dates-intro','Aniversários e datas que não podes esquecer.','Birthdays and dates you cannot forget.',0],
   ].forEach(([id,pt,en,html])=>{const el=document.getElementById(id);if(el){if(html)el.innerHTML=_L?en:pt;else el.textContent=_L?en:pt;}});
-  {const ec=document.getElementById('export-count');const ecv=ec?ec.textContent:'0';const edb=document.getElementById('export-do-btn');if(edb)edb.innerHTML='📤 '+(_L?'Export':'Exportar')+' (<span id="export-count">'+ecv+'</span>)';}
+  {const ec=document.getElementById('export-count');const ecv=ec?ec.textContent:'0';const edb=document.getElementById('export-do-btn');if(edb)edb.innerHTML=(_L?'Export':'Exportar')+' (<span id="export-count">'+ecv+'</span>)';}
   try{renderNotifBtn();}catch(e){}
   try{if(document.getElementById('drive-state'))renderDriveSettings();}catch(e){}
   try{if(['warranty','license','vehicle','dates'].includes(currentGroup?lastLeafOf[currentGroup]:''))renderAssets(lastLeafOf[currentGroup]);}catch(e){}

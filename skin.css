@@ -670,4 +670,95 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
 /* autoria e versão: discretas, só na entrada e em «Sobre» */
 html.sk-new #lock-screen .lock-footer{opacity:.62}
 html.sk-new #lock-screen .lock-footer strong{color:inherit;font-weight:600}
-.s-foot{margin-top:18px;text-align:center;opacity:.75}
+.s-foot{margin-top:18px;text-align:center}
+
+/* ══ v13.35 — vistoria ══ */
+/* conta: «fraca» fica sempre à vista; quem encolhe é o email */
+html.sk-new.sk-new #cards-grid .entry-card>.avn-sub:has(.avn-weak){display:flex;align-items:baseline;min-width:0}
+.avn-sub>.avn-u{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avn-sub>.avn-weak{flex:none}
+/* números do Início: a letra de Bodoni é mais alta do que a linha e ficava cortada em baixo; um valor comprido encolhe em vez de ser cortado */
+.hm-t>b{padding-bottom:.12em;line-height:1.25;font-size:clamp(1.15rem,min(1.6rem,7vw),1.6rem)}
+/* ler uma conta ou documento: as palavras não se partem a meio, só o que não tem espaços */
+.read-field-value{word-break:normal;overflow-wrap:anywhere}
+.read-card-title{line-height:1.2;margin-bottom:20px}
+/* formulário de conta: o fundo da janela não fica à mostra por baixo de «Guardar» */
+.modal.f-entry{padding-bottom:0}
+.f-entry .f-foot{padding-bottom:max(18px,calc(12px + var(--sa-bottom,0px)))}
+.f-more>summary{flex-wrap:nowrap;padding:10px 0}
+.f-more>summary>span{flex:none}
+.f-more>summary small{min-width:0;line-height:1.4}
+.f-more[open]>summary small{display:none}
+/* partilhar contas: nome em cima, utilizador por baixo */
+.export-row{min-height:46px;flex:none}
+.export-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.export-who>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.export-who small{font-size:.74rem;color:var(--text-muted)}
+/* escolher ficheiros: botão da app em vez do do browser, que vinha em inglês */
+.file-btn{position:relative;display:flex;justify-content:center;width:100%;cursor:pointer}
+.form-group label.file-btn{display:flex;margin:0;letter-spacing:1.2px;color:var(--text)}
+.file-btn>span{flex:1;text-align:center}
+.file-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.file-btn:focus-within{border-color:var(--accent)}
+/* cantos iguais aos do resto do estilo */
+html.sk-new :is(.sort-select,#docs-newfolder-btn,.toggle-row,#pwgen-result,.export-row,#s-name-input,#folder-icon,#folder-name,#catmgr-name,.wifi-row,.move-opt){border-radius:var(--sk-r)}
+html.sk-new :is(.sort-select,#docs-newfolder-btn){border-radius:var(--sk-pill)}
+html.sk-new.sk-new #cards-grid .folder-card{margin-bottom:6px}
+/* ✕ das janelas: todos com o mesmo tamanho e no mesmo sítio */
+.docview-close{width:44px;height:44px;padding:0;margin:-6px -8px -6px 0;border-radius:12px}
+.card-color-swatch{padding:0;flex:none}
+/* telemóvel: janelas todas à mesma largura, filtros alinhados, e botões onde o dedo acerta */
+@media(max-width:768px){
+  .modal-overlay>.modal.modal{width:100%;max-width:100%}
+  :is(#docs-filter-row,#docs-validity-row){position:relative;padding-left:66px}   /* as opções alinham umas por baixo das outras, ao lado do nome da linha */
+  :is(#docs-filter-row,#docs-validity-row)>.filter-lbl{position:absolute;left:0;top:10px;margin:0}
+  .subtabs{gap:2px}
+  .asset-grid{grid-template-columns:minmax(0,1fr)}
+  .asset-head{flex-wrap:wrap}
+  .asset-name{flex:1 1 110px}
+  html.sk-new .subtab-btn{padding-inline:min(12px,2.9vw)}
+  html.sk-new .subtab-btn>span{letter-spacing:.6px;font-size:min(.732rem,3.3vw)}
+  body:has(#tab-notes.active #ne-actions:not([style*="none"])) #av-fab-add{visibility:hidden}   /* com uma nota aberta, o «+» ficava em cima de «Apagar nota» */
+  #export-list{max-height:min(280px,27vh)}
+}
+@media(hover:none){
+  .im-preset,.hc-chip,.asset-mini,.att-btn,.crumb{min-height:36px}
+  .asset-mini,.att-btn{padding-inline:12px}
+  .att-btn{min-width:40px}
+  :is(.folder-menu,#info-grid,.sub-row,#field-rows) .card-btn:not(.btn){min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+  .tag-pill{padding:2px 2px 2px 10px}
+  .tag-pill button{width:32px;height:32px;flex:none}
+  .card-color-swatch,.sub-color-pick{width:34px;height:34px}
+  .toggle-pw{width:40px;height:40px;padding:0;right:4px;align-items:center;justify-content:center}
+  .av-wc button{min-height:36px;min-width:40px}
+}
+/* contraste no modo claro */
+html[data-theme="light"].sk-new .asset-key{background:rgba(var(--black-rgb),.06)}
+/* computador: com PIN ou palavra-passe, um cadeado (aparecia uma impressão digital) */
+html.sk-new .lk-swipe:is([data-modo="pin"],[data-modo="master"])::before{-webkit-mask-image:var(--ic-cadeado);mask-image:var(--ic-cadeado);--ic-cadeado:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3M12 15v2'/%3E%3C/svg%3E")}
+html.sk-new #lock-screen :is(#new-name,.lock-input-wrap input){border-radius:var(--sk-r)}
+/* portáteis: a entrada cabe sem deslizar */
+@media(min-width:861px) and (min-height:481px) and (max-height:820px){
+  html.sk-new .login-nav{padding-block:10px}
+  html.sk-new .login-stage{padding-block:0 6px}
+  html.sk-new #lock-screen .login-card{min-height:min(640px,calc(100vh - 210px))}
+  html.sk-new :is(.lc-left,.lc-right){padding-block:8px}
+  html.sk-new #lock-screen .lock-footer{margin-top:4px;padding-bottom:10px}
+  .sk-joia{width:min(380px,48vh)}
+}
+/* telemóvel deitado: o topo fica numa linha só (com «Nova palavra-passe» passava a duas e levava metade do ecrã) */
+@media(min-width:561px) and (max-width:1023px) and (max-height:480px){
+  html.sk-new .topbar{flex-wrap:nowrap;padding:6px 16px}
+  html.sk-new .topbar-logo{font-size:.9rem;letter-spacing:2px;white-space:nowrap;flex:none}
+  html.sk-new .topbar-actions{flex-wrap:nowrap}
+  html.sk-new .topbar .search-wrap{min-width:90px}
+}
+/* ícones de linha (00-icones): do tamanho da letra e da cor do sítio onde estão */
+.av-ic{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.av-ic circle[r^="."]{fill:currentColor}
+:is(.folder-icon,.doc-file-icon,.trash-type-icon,.welcome-icon,.sk-more-it>span,.asset-ic,.cal-detail-ic,.hc-issue-ico,.login-modal-icon,.s-emoji-h,.avw-ic,.read-brand-emoji,.dnp-icon){color:var(--accent-ink)}
+.emoji-opt,.catmgr-ic{color:var(--text-muted)}
+:is(.emoji-opt.selected,.catmgr-ic.on){color:var(--accent-ink)}
+#folder-icons{margin:12px 0 0}
+.read-brand-emoji>.av-mono,.read-brand-emoji>.service-icon{width:100%;height:100%;border-radius:inherit;font-size:1.6rem}
+@media(min-width:769px){#ne-actions{padding-right:72px}}   /* computador: o botão da Aurora ficava em cima de «Apagar nota» */

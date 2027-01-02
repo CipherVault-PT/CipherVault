@@ -144,16 +144,16 @@ function avDocOwnerIbans(){const out=new Set();aurA(typeof personalInfo!=='undef
 function avDocVehicleFor(f){const V=aurA(typeof assets!=='undefined'?assets:[]).filter(a=>a.kind==='vehicle');if(f.plate){const p=f.plate.replace(/[-\s]/g,'');const hit=V.find(v=>String(v.plate||'').replace(/[-\s]/g,'').toUpperCase()===p);if(hit)return hit;}return V.length===1?V[0]:null;}
 function avDocSuggest(d){
   const f=d.facts||{},chips=[],en=avEn();
-  if(f.kind==='fatura'&&f.total!=null)chips.push({label:aurL('🧾 Criar garantia (3 anos)','🧾 Create warranty (3 years)'),fn:()=>{
+  if(f.kind==='fatura'&&f.total!=null)chips.push({label:aurL('Criar garantia (3 anos)','Create warranty (3 years)'),fn:()=>{
     const a={id:'a'+Date.now().toString(36),kind:'warranty',name:d.title,store:f.entity||'',price:String(f.total),buyDate:f.issueDate||avIsoDay(),years:'3',attachments:[{id:'x'+Date.now().toString(36),name:d.file.name,type:d.file.type,size:d.file.size,data:d.file.data}]};
     assets.push(a);markUnsaved();try{renderAll();}catch(e){}
     aurSay(aurL('✓ Garantia criada: <b>'+aurEsc(a.name)+'</b> até '+aurDate(avAddYears(a.buyDate,3))+'. Confirma o nome do produto.','✓ Warranty created: <b>'+aurEsc(a.name)+'</b> until '+aurDate(avAddYears(a.buyDate,3))+'. Check the product name.'),[{label:aurL('Abrir','Open'),fn:()=>{aurClose();switchTab('warranty');setTimeout(()=>{try{openAssetModal('warranty',a.id);}catch(e){}},200);}}]);}});
   // só um seguro automóvel vai para o carro (não o de acidentes de trabalho, saúde, casa…)
   const auto=f.kind==='seguro'&&(f.plate||/\b(automovel|auto|viatura|veiculo|matricula|carro|motociclo)\b/.test(aurDocText(d)));
   const veh=auto&&f.endDate?avDocVehicleFor(f):null;
-  if(veh&&veh.insurance!==f.endDate)chips.push({label:aurL('🚗 Seguro do '+veh.name+' até '+aurDate(f.endDate),'🚗 '+veh.name+' insurance until '+aurDate(f.endDate)),fn:()=>{veh.insurance=f.endDate;if(f.plate&&!veh.plate)veh.plate=f.plate;markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('✓ Pus o fim do seguro do <b>'+aurEsc(veh.name)+'</b> a '+aurDate(f.endDate)+' — aviso-te antes.','✓ Set the <b>'+aurEsc(veh.name)+'</b> insurance end to '+aurDate(f.endDate)+' — I’ll remind you.'));}});
+  if(veh&&veh.insurance!==f.endDate)chips.push({label:aurL('Seguro do '+veh.name+' até '+aurDate(f.endDate),veh.name+' insurance until '+aurDate(f.endDate)),fn:()=>{veh.insurance=f.endDate;if(f.plate&&!veh.plate)veh.plate=f.plate;markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('✓ Pus o fim do seguro do <b>'+aurEsc(veh.name)+'</b> a '+aurDate(f.endDate)+' — aviso-te antes.','✓ Set the <b>'+aurEsc(veh.name)+'</b> insurance end to '+aurDate(f.endDate)+' — I’ll remind you.'));}});
   const mine=avDocOwnerIbans(),newIban=(f.ibans||[]).find(i=>!mine.has(i));
-  if(newIban&&f.kind==='banco')chips.push({label:aurL('💾 Guardar este IBAN nos meus dados','💾 Save this IBAN to my details'),fn:()=>{
+  if(newIban&&f.kind==='banco')chips.push({label:aurL('Guardar este IBAN nos meus dados','Save this IBAN to my details'),fn:()=>{
     let p=aurA(typeof personalInfo!=='undefined'?personalInfo:[])[0];if(!p){p={id:'p'+Date.now().toString(36),name:en?'Me':'Eu',fields:[]};personalInfo.push(p);}
     p.fields.push({id:'f'+Date.now().toString(36),label:'IBAN',value:newIban});markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('✓ IBAN guardado nos dados de <b>'+aurEsc(p.name)+'</b>.','✓ IBAN saved to <b>'+aurEsc(p.name)+'</b>’s details.'));}});
   return chips;
@@ -164,7 +164,7 @@ async function avDocAfterSave(ids){
   for(const d of docs){if(!d.textAt&&d.file){try{const r=await avDocExtractText(d.file);avDocSetText(d,r.text,r.src);}catch(e){}}}
   markUnsaved();
   docs.forEach(d=>{const f=d.facts||{};const line=avFactsLine(f);const chips=avDocSuggest(d);
-    if(line||chips.length)aurSay('🔎 '+aurL('Li <b>','I read <b>')+aurEsc(d.title)+'</b>'+(line?': '+line:'')+'.'+(chips.length?aurL('\nQueres que faça algo com isto?','\nWant me to do something with it?'):''),chips);});
+    if(line||chips.length)aurSay(aurL('Li <b>','I read <b>')+aurEsc(d.title)+'</b>'+(line?': '+line:'')+'.'+(chips.length?aurL('\nQueres que faça algo com isto?','\nWant me to do something with it?'):''),chips);});
 }
 
 /* ── Aurora: perguntas sobre os documentos ── */
@@ -210,19 +210,19 @@ function aurDocFacts(F){
   const open=d=>({label:aurL('Abrir ','Open ')+d.title,fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)});
   if(q[0]==='policy'){
     const L=list.slice(0,5);
-    return aurSay(L.map(d=>'📄 '+aurL('Apólice ','Policy ')+'<b>'+aurEsc(d.facts.policy)+'</b> — '+aurEsc(d.title)+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+(d.facts.endDate?aurL(', até ',', until ')+aurDate(d.facts.endDate):'')).join('\n'),
+    return aurSay(L.map(d=>''+aurL('Apólice ','Policy ')+'<b>'+aurEsc(d.facts.policy)+'</b> — '+aurEsc(d.title)+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+(d.facts.endDate?aurL(', até ',', until ')+aurDate(d.facts.endDate):'')).join('\n'),
       [{label:aurL('Copiar nº','Copy no.'),fn:()=>aurCopy(L[0].facts.policy,aurL('Nº da apólice copiado','Policy no. copied'))},open(L[0])]);
   }
-  if(q[0]==='due'){const d=list[0];return aurSay('📅 <b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+aurL(': pagar até ',': due ')+'<b>'+aurDate(d.facts.dueDate)+'</b> ('+aurRel(d.facts.dueDate)+')'+(d.facts.total!=null?' · '+aurMoney(d.facts.total):'')+'.',[open(d)]);}
+  if(q[0]==='due'){const d=list[0];return aurSay('<b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+aurL(': pagar até ',': due ')+'<b>'+aurDate(d.facts.dueDate)+'</b> ('+aurRel(d.facts.dueDate)+')'+(d.facts.total!=null?' · '+aurMoney(d.facts.total):'')+'.',[open(d)]);}
   // total: um período («este ano», «este mês», «em março») soma; senão, o último
   const R=avDocPeriod(n);
   if(R){
     const inP=list.filter(d=>{const w=when(d);return w&&w>=R.from&&w<=R.to;});
-    if(inP.length){const sum=inP.reduce((s,d)=>s+d.facts.total,0);return aurSay('💶 '+aurL('Total ','Total ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b> '+aurL('em ','in ')+inP.length+aurL(inP.length===1?' documento':' documentos',inP.length===1?' document':' documents')+':\n'+inP.slice(0,8).map(d=>'• '+aurEsc(d.title)+' — '+aurMoney(d.facts.total)+' ('+aurDate(when(d))+')').join('\n'));}
+    if(inP.length){const sum=inP.reduce((s,d)=>s+d.facts.total,0);return aurSay(aurL('Total ','Total ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b> '+aurL('em ','in ')+inP.length+aurL(inP.length===1?' documento':' documentos',inP.length===1?' document':' documents')+':\n'+inP.slice(0,8).map(d=>'• '+aurEsc(d.title)+' — '+aurMoney(d.facts.total)+' ('+aurDate(when(d))+')').join('\n'));}
     return aurSay(aurL('Não encontrei faturas '+R.label+'.','I found no bills '+R.label+'.'));
   }
   const d=list[0];
-  return aurSay('💶 <b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+': <b>'+aurMoney(d.facts.total)+'</b>'+(when(d)?aurL(' · emitida a ',' · issued ')+aurDate(when(d)):'')+(d.facts.dueDate?aurL(' · pagar até ',' · due ')+aurDate(d.facts.dueDate):'')+'.'+(list.length>1?aurL('\n(a mais recente de '+list.length+')','\n(the latest of '+list.length+')'):''),[open(d)]);
+  return aurSay('<b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+': <b>'+aurMoney(d.facts.total)+'</b>'+(when(d)?aurL(' · emitida a ',' · issued ')+aurDate(when(d)):'')+(d.facts.dueDate?aurL(' · pagar até ',' · due ')+aurDate(d.facts.dueDate):'')+'.'+(list.length>1?aurL('\n(a mais recente de '+list.length+')','\n(the latest of '+list.length+')'):''),[open(d)]);
 }
 // «em que documentos aparece o meu IBAN», «procura "fidelização" nos documentos»
 function aurDocSearch(F){
@@ -242,7 +242,7 @@ function aurDocSearch(F){
   const hits=avDocsWithText().filter(d=>{const h=aurNorm([d.title,d.desc].filter(Boolean).join(' '))+' '+aurDocText(d);const hf=h.replace(/\s+/g,'');return terms.some(t=>h.includes(t)||(/^\w{9,}$/.test(t.replace(/\s/g,''))&&hf.includes(flat(t))));});
   const label=aurEsc(q?q[1]:terms.length>1?terms[0]+'…':terms[0]);
   if(!hits.length){const unread=avDocsWithText().filter(d=>d.file&&!d.textAt).length;return aurSay(aurL('Não encontrei «'+label+'» em nenhum documento.','I didn’t find «'+label+'» in any document.')+(unread?aurL(' ('+unread+' ainda por ler — diz «lê os meus documentos».)',' ('+unread+' not read yet — say “read my documents”.)'):''));}
-  return aurSay('🔎 '+aurL('«'+label+'» aparece em <b>'+hits.length+'</b> '+(hits.length===1?'documento':'documentos')+':','«'+label+'» appears in <b>'+hits.length+'</b> '+(hits.length===1?'document':'documents')+':')+'\n'+hits.slice(0,6).map(d=>'• <b>'+aurEsc(d.title)+'</b>'+(d.text?' — <span class="a-dim">'+avSnippet(d.text,terms.map(t=>aurNorm(t)))+'</span>':'')).join('\n'),
+  return aurSay(aurL('«'+label+'» aparece em <b>'+hits.length+'</b> '+(hits.length===1?'documento':'documentos')+':','«'+label+'» appears in <b>'+hits.length+'</b> '+(hits.length===1?'document':'documents')+':')+'\n'+hits.slice(0,6).map(d=>'• <b>'+aurEsc(d.title)+'</b>'+(d.text?' — <span class="a-dim">'+avSnippet(d.text,terms.map(t=>aurNorm(t)))+'</span>':'')).join('\n'),
     hits.slice(0,6).map(d=>({label:d.title,fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)})));
 }
 // «lê os meus documentos» (também as fotos)
@@ -283,9 +283,9 @@ aurIntent('docs.ordenado',100,F=>{
   if(R){S=S.filter(d=>{const w=when(d);return w&&w>=R.from&&w<=R.to;});
     if(!S.length)return aurSay(aurL('Não tenho recibos de vencimento '+R.label+'.','I have no payslips '+R.label+'.'));
     const sum=S.reduce((s,d)=>s+d.facts.net,0);
-    return aurSay('💼 '+aurL('Ordenado ','Pay ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b>'+aurL(' líquido',' net')+(S.length>1?' ('+S.length+aurL(' recibos)',' payslips)'):'')+'\n'+S.slice(0,12).map(line).join('\n'));}
+    return aurSay(aurL('Ordenado ','Pay ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b>'+aurL(' líquido',' net')+(S.length>1?' ('+S.length+aurL(' recibos)',' payslips)'):'')+'\n'+S.slice(0,12).map(line).join('\n'));}
   const d=S[0];
-  return aurSay('💼 '+aurL('Último recibo de vencimento','Latest payslip')+(when(d)?' ('+aurDate(when(d))+')':'')+': '+aurL('líquido ','net ')+'<b>'+aurMoney(d.facts.net)+'</b>'+(d.facts.gross!=null?aurL(' · bruto ',' · gross ')+aurMoney(d.facts.gross):'')+'.'+(S.length>1?'\n'+S.slice(1,4).map(line).join('\n'):''),[{label:aurL('Abrir recibo','Open payslip'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)}]);
+  return aurSay(aurL('Último recibo de vencimento','Latest payslip')+(when(d)?' ('+aurDate(when(d))+')':'')+': '+aurL('líquido ','net ')+'<b>'+aurMoney(d.facts.net)+'</b>'+(d.facts.gross!=null?aurL(' · bruto ',' · gross ')+aurMoney(d.facts.gross):'')+'.'+(S.length>1?'\n'+S.slice(1,4).map(line).join('\n'):''),[{label:aurL('Abrir recibo','Open payslip'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)}]);
 });
 
 /* ── «resume o contrato da MEO»: resumo tirado do próprio documento (frases dele, nada inventado) ── */
@@ -297,28 +297,28 @@ function avDocSummary(d){
   const title=aurEsc(d.title||d.name||aurL('documento','document'));
   const text=String(d.text||'').trim();
   if(!text){
-    const chips=d.file?[{label:aurL('Lê agora','Read it now'),fn:async()=>{aurSay(aurL('📖 A ler <b>','📖 Reading <b>')+title+'</b>…');try{const r=await avDocExtractText(d.file,{ocr:true});avDocSetText(d,r.text,r.src);if(typeof markUnsaved==='function')markUnsaved();}catch(e){}return d.text?avDocSummary(d):aurSay(aurL('Não consegui ler texto neste documento.','I couldn’t read any text in this document.'));}}]:[];
+    const chips=d.file?[{label:aurL('Lê agora','Read it now'),fn:async()=>{aurSay(aurL('A ler <b>','Reading <b>')+title+'</b>…');try{const r=await avDocExtractText(d.file,{ocr:true});avDocSetText(d,r.text,r.src);if(typeof markUnsaved==='function')markUnsaved();}catch(e){}return d.text?avDocSummary(d):aurSay(aurL('Não consegui ler texto neste documento.','I couldn’t read any text in this document.'));}}]:[];
     return aurSay(aurL('Ainda não li <b>'+title+'</b>, por isso não o consigo resumir.','I haven’t read <b>'+title+'</b> yet, so I can’t summarise it.'),chips);
   }
-  const S=avDocSentences(text),cut=s=>aurEsc(s.length>150?s.slice(0,147)+'…':s),used=new Set(),out=['📄 <b>'+aurL('Resumo de ','Summary of ')+title+'</b>'];
+  const S=avDocSentences(text),cut=s=>aurEsc(s.length>150?s.slice(0,147)+'…':s),used=new Set(),out=['<b>'+aurL('Resumo de ','Summary of ')+title+'</b>'];
   if(d.facts&&Object.keys(d.facts).length){const fl=avFactsLine(d.facts);if(fl)out.push(fl);}
   if(text.length<260){out.push(aurEsc(text));return aurSay(out.join('\n'),[{label:aurL('Abrir','Open'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},{c:new Set(['OPEN']),n:'',raw:''},true)}]);}
   // datas (por ordem) com o contexto de cada uma
   const dates=[];S.forEach(s=>avDatesIn(s).forEach(iso=>{if(!dates.some(x=>x.iso===iso))dates.push({iso,s});}));
   dates.sort((a,b)=>a.iso.localeCompare(b.iso));
-  if(dates.length){out.push('\n📅 <b>'+aurL('Datas','Dates')+'</b>');dates.slice(0,5).forEach(x=>{used.add(x.s);out.push('• '+aurDate(x.iso)+' <span class="a-dim">('+aurRel(x.iso)+')</span> — '+cut(x.s));});}
+  if(dates.length){out.push('\n<b>'+aurL('Datas','Dates')+'</b>');dates.slice(0,5).forEach(x=>{used.add(x.s);out.push('• '+aurDate(x.iso)+' <span class="a-dim">('+aurRel(x.iso)+')</span> — '+cut(x.s));});}
   // valores
   const money=S.filter(s=>/\d[\d.\s]*,\d{2}\s*(€|eur)|€\s*\d|\d+[.,]\d{2}\s*euros?/i.test(s)).slice(0,4);
-  if(money.length){out.push('\n💶 <b>'+aurL('Valores','Amounts')+'</b>');money.forEach(s=>{used.add(s);out.push((AV_SUM_ATT.test(aurNorm(s))?'• ⚠️ ':'• ')+cut(s));});}
+  if(money.length){out.push('\n<b>'+aurL('Valores','Amounts')+'</b>');money.forEach(s=>{used.add(s);out.push((AV_SUM_ATT.test(aurNorm(s))?'• ':'• ')+cut(s));});}
   // pontos de atenção (cláusulas que costumam custar dinheiro ou prazos)
   const att=S.filter(s=>AV_SUM_ATT.test(aurNorm(s))&&!used.has(s)).slice(0,5);
-  if(att.length){out.push('\n⚠️ <b>'+aurL('Pontos de atenção','Watch out for')+'</b>');att.forEach(s=>{used.add(s);out.push('• '+cut(s));});}
+  if(att.length){out.push('\n<b>'+aurL('Pontos de atenção','Watch out for')+'</b>');att.forEach(s=>{used.add(s);out.push('• '+cut(s));});}
   // o essencial: as frases com as palavras mais repetidas no documento (e as do início pesam mais)
   const words=s=>aurNorm(s).split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!AUR_STOP.has(w));
   const tf={};S.forEach(s=>words(s).forEach(w=>{tf[w]=(tf[w]||0)+1;}));
   const top=S.map((s,i)=>({s,i,sc:words(s).reduce((a,w)=>a+(tf[w]>1?tf[w]:0),0)/Math.sqrt(words(s).length+1)+(i<3?1.5:0)}))
     .filter(x=>!used.has(x.s)).sort((a,b)=>b.sc-a.sc).slice(0,3).sort((a,b)=>a.i-b.i);
-  if(top.length){out.push('\n📝 <b>'+aurL('O essencial','Key points')+'</b>');top.forEach(x=>out.push('• '+cut(x.s)));}
+  if(top.length){out.push('\n<b>'+aurL('O essencial','Key points')+'</b>');top.forEach(x=>out.push('• '+cut(x.s)));}
   return aurSay(out.join('\n'),[{label:aurL('Abrir documento','Open document'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},{c:new Set(['OPEN']),n:'',raw:''},true)}]);
 }
 aurIntent('docs.resumo',90,F=>{

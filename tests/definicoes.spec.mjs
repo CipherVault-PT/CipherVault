@@ -63,13 +63,13 @@ test.describe('Categorias no Cofre', () => {
   test('criar uma categoria a partir do Cofre, com ícone escolhido num toque', async ({ page }) => {
     await page.locator('.cat-item.cat-manage').first().click();
     await expect(page.locator('#cats-overlay')).toHaveClass(/open/);
-    await page.locator('.catmgr-ic', { hasText: '🎮' }).click();
-    await expect(page.locator('.catmgr-ic', { hasText: '🎮' })).toHaveAttribute('aria-checked', 'true');
+    await page.locator('#catmgr-icons .catmgr-ic[data-arg="🎮"]').click();
+    await expect(page.locator('#catmgr-icons .catmgr-ic[data-arg="🎮"]')).toHaveAttribute('aria-checked', 'true');
     await page.fill('#catmgr-name', 'Jogos');
     await page.locator('#catmgr-add-btn').click();
     expect(await page.evaluate(() => customCats.map(c => c.icon + c.name))).toEqual(['🎮Jogos']);
-    await expect(page.locator('.cat-item', { hasText: 'Jogos' }).first()).toContainText('🎮');
-    await expect(page.locator('.catmgr-ic', { hasText: '📁' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.cat-item', { hasText: 'Jogos' }).first().locator('svg.av-ic')).toHaveCount(1);
+    await expect(page.locator('#catmgr-icons .catmgr-ic[data-arg="📁"]')).toHaveAttribute('aria-checked', 'true');
   });
 
   test('as categorias já não estão nas definições', async ({ page }) => {

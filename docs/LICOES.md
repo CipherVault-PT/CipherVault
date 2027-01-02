@@ -99,3 +99,12 @@
 - **A barra de deslizar ocupa espaço no Android quando tem estilo próprio**, e os testes escondem-na: para a ver, `ignoreDefaultArgs:['--hide-scrollbars']`. Entre abas compridas e curtas a janela andava uns pontos para o lado (vídeo do dono).
 - **Um ecrã que «cabe à justa» aqui não cabe noutro lado** (13.34): com 6 px de folga, uma letra um pouco mais larga no CI passou «Sobre» para a linha de baixo e a entrada deixou de caber em 320×568. Medir a **folga**, não só se cabe, e experimentar com a letra de reserva.
 - **Um teste que finge `document.hidden` tem de fingir só quando precisa** (13.34): fingido sempre, o Safari ao recarregar fazia a app pensar que tinha voltado e pedir uma coisa a meio da saída.
+- **Ver a app com dados compridos e em todos os ecrãs apanha o que o uso normal não mostra** (13.35): um email longo tirava «fraca» do ecrã e o nome da
+  lista de partilhar. Ao mexer num ecrã, experimentar com um email comprido, letra a 130% e 320 px.
+- **«Próxima data» não chega quando há várias** (13.35): o seguro expirado ficava escondido atrás da inspeção futura, e o calendário só mostrava a
+  próxima cobrança. Numa lista de datas, o que já passou vem primeiro.
+- **O que se exporta tem de voltar a entrar igual** (13.35): o `'` de proteção do CSV ficava na palavra-passe ao reimportar. Testar sempre a ida e volta.
+- **Números escritos à portuguesa:** «145.300» são milhares. Nunca `parseInt`/`type=number` num campo onde a pessoa pode pôr o ponto dos milhares.
+- **Nada aparece atrasado no ecrã de entrada** (13.35): «Instalar como app» surgia 2,5 s depois e empurrava a joia 21 px (e fazia falhar, às vezes, o teste de deslizar no iPhone).
+- **Ao tirar um emoji, ver se era ele que dizia o estado** (13.35): na lista de versões do Drive, só a estrela distinguia a versão atual. Trocar por texto («Atual»).
+- **O espaço no fim da página mede-se depois de tudo se arrumar** (13.35): `avFoot` corria antes de os cartões encolherem e, num ecrã do tamanho do iPhone, o «+» tapava o «⋯» do último documento. Agora segue o tamanho do conteúdo.

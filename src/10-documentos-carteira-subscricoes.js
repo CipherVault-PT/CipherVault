@@ -51,7 +51,9 @@ function importCSVCore(e){
     if(!rows.length){toast(currentLang==='en'?'Empty CSV!':'CSV vazio!');return;}
     pendingImportData=[];const skip={otp:0,other:0};
     const {c,header}=csvColumns(rows[0]);
-    const cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
+    // o nosso próprio CSV: tira o ' que a exportação pôs antes de = + - @ (ficava na palavra-passe) e traz categoria e etiquetas
+    const nosso=/^name,category,username,password,url,notes,tags$/.test(rows[0].map(h=>h.trim().toLowerCase().replace(/^\uFEFF/,'')).join(','));
+    const cell=(r,i)=>i>=0&&i<r.length?(nosso?r[i].replace(/^'(?=[=+\-@\t\r])/,''):r[i]):'';
     rows.slice(header?1:0).forEach(r=>{
       const pw=cell(r,c.pw),url=cell(r,c.url).trim(),user=cell(r,c.user).trim(),name=cell(r,c.name).trim(),notes=cell(r,c.note).trim(),type=cell(r,c.type).trim().toLowerCase();   // a palavra-passe não é aparada: espaços podem fazer parte dela
       if(/^(note|secure ?note|nota)$/.test(type)){if(name||notes)pendingImportData.push({kind:'note',name:name||(currentLang==='en'?'Note':'Nota'),notes});return;}
@@ -61,10 +63,14 @@ function importCSVCore(e){
         const p=parseOtpauth(raw)||(b32decode(raw)?{secret:raw,type:'totp',algorithm:'SHA1',digits:6,period:30,counter:null}:null);
         if(p&&b32decode(p.secret)&&otpAlgo(p.algorithm)&&!(totpRecWrap&&!totpUnlocked))e.otp=p;else skip.otp++;
       }
+      if(nosso){
+        const ct=cell(r,1).trim().toLowerCase();e.cat=(allEntryCats().find(k=>k.key===ct||String(k.label).toLowerCase()===ct)||{}).key;
+        e.tags=cell(r,6).split(';').map(x=>x.trim()).filter(Boolean);
+      }
       pendingImportData.push(e);
     });
     document.getElementById('csv-input-app').value='';
-    if(!pendingImportData.length){toast(currentLang==='en'?'No valid entries found!':'Nenhuma entrada válida!');return;}
+    if(!pendingImportData.length){toast(currentLang==='en'?'No valid accounts found!':'Nenhuma conta válida!');return;}
     const en=currentLang==='en',N=(n,a,b)=>n?'<strong style="color:var(--accent-ink)">'+n+'</strong> '+(n===1?a:b):'';
     const nt=pendingImportData.filter(e=>e.kind==='note').length,ot=pendingImportData.filter(e=>e.otp).length,np=pendingImportData.filter(e=>!e.kind&&!e.pw).length;
     const has=[N(pendingImportData.length-nt,en?'account':'conta',en?'accounts':'contas'),N(nt,en?'note':'nota',en?'notes':'notas'),N(ot,en?'2FA code':'código 2FA',en?'2FA codes':'códigos 2FA')].filter(Boolean).join(' · ');
@@ -75,7 +81,7 @@ function importCSVCore(e){
       <div style="font-size:0.724rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
         ${en?'Found':'Encontrei'} ${has}.${np?'<br>'+(en?np+' without a password.':np+' sem palavra-passe.'):''}
         ${miss.length?`<br><strong style="color:var(--red)" id="import-miss">${en?'Will not come:':'Não vem:'}</strong> ${esc(miss.join(' · '))}.<br>${en?'Check this before deleting the file.':'Vê isto antes de apagares o ficheiro.'}`
-          :`<br>⚠️ <strong style="color:var(--red)">${en?'Delete the CSV file':'Apaga o ficheiro CSV'}</strong> ${en?'after importing!':'após importar!'}`}
+          :`<br><strong style="color:var(--red)">${en?'Delete the CSV file':'Apaga o ficheiro CSV'}</strong> ${en?'after importing!':'após importar!'}`}
       </div>
       <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
         ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:0.724rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
@@ -91,14 +97,14 @@ function confirmImport(){
   const now=Date.now();
   pendingImportData.forEach(e=>{
     if(e.kind==='note'){notes.push({id:avUid(),title:e.name,body:e.notes,createdAt:now});return;}
-    vault.push({id:avUid(),name:e.name,cat:'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
+    vault.push({id:avUid(),name:e.name,cat:e.cat||'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:e.tags||[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
     if(e.otp)totp.push({id:avUid(),name:e.name,account:e.user,secret:e.otp.secret.toUpperCase().replace(/[\s\-]/g,''),type:e.otp.type,algorithm:e.otp.algorithm,digits:e.otp.digits,period:e.otp.period,counter:e.otp.counter,recovery:'',createdAt:now});
   });
   const count=pendingImportData.length;pendingImportData=[];closeImport();
   if(count)logActivity('add',(currentLang==='en'?`CSV import (${count})`:`Importação CSV (${count})`),'📥');
   renderAll();
   if(count)markUnsaved();   // antes não marcava: a importação podia perder-se ao fechar a app (sem aviso nem gravação automática)
-  toast(currentLang==='en'?`${count} entries imported! ✓`:`${count} entradas importadas! ✓`);
+  toast(count===1?(currentLang==='en'?'1 item imported! ✓':'1 item importado! ✓'):currentLang==='en'?`${count} items imported! ✓`:`${count} itens importados! ✓`);
 }
 function closeImport(){document.getElementById('import-overlay').classList.remove('open');pendingImportData=[];}
 
@@ -134,7 +140,7 @@ async function exportPDF(){
     sectionsHtml+=`
       <div class="section">
         <h2 style="color:${g.color};border-bottom:2px solid ${g.color};padding-bottom:6px;margin-bottom:12px">
-          ${g.icon} ${esc(g.label)} <span style="font-size:13px;color:#999;font-weight:400">(${entries.length})</span>
+          ${esc(g.label)} <span style="font-size:13px;color:#999;font-weight:400">(${entries.length})</span>
         </h2>
         <table>
           <thead><tr>
@@ -189,7 +195,7 @@ async function exportPDF(){
       ${dateStr} • ${timeStr}
     </div>
   </div>
-  <div class="warn">⚠️ ${currentLang==='en'?'This document contains sensitive information. Store it securely, do not share it, and delete it after use.':'Este documento contém informação sensível. Guarda-o em segurança, não o partilhes e apaga-o após uso.'}</div>
+  <div class="warn">${currentLang==='en'?'This document contains sensitive information. Store it securely, do not share it, and delete it after use.':'Este documento contém informação sensível. Guarda-o em segurança, não o partilhes e apaga-o após uso.'}</div>
   <div class="stats">
     <div class="stat"><div class="stat-num">${active.length}</div><div class="stat-label">${currentLang==='en'?'Total':'Total'}</div></div>
     <div class="stat"><div class="stat-num">${active.filter(e=>e.fav).length}</div><div class="stat-label">${currentLang==='en'?'Favourites':'Favoritos'}</div></div>
@@ -247,7 +253,7 @@ function formatFileSize(bytes){
 function populateDocCatSelect(){
   const sel=document.getElementById('doc-cat');if(!sel)return;
   const cur=sel.value;
-  sel.innerHTML=Object.entries(DOC_CATS).map(([k,v])=>`<option value="${k}">${v.icon} ${v.label[currentLang]||v.label.pt}</option>`).join('');
+  sel.innerHTML=Object.entries(DOC_CATS).map(([k,v])=>`<option value="${k}">${v.label[currentLang]||v.label.pt}</option>`).join('');
   if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
 }
 function getDocCatLabel(cat){
@@ -263,8 +269,8 @@ function openDocModalCore(id=null){
   attReset('doc');editingDocId=id;pendingDocFile=null;
   const isEdit=!!id;
   document.getElementById('doc-modal-title').textContent=isEdit?
-    (currentLang==='en'?'📁 Edit Document':'📁 Editar Documento'):
-    (currentLang==='en'?'📁 New Document':'📁 Novo Documento');
+    (currentLang==='en'?'Edit Document':'Editar Documento'):
+    (currentLang==='en'?'New Document':'Novo Documento');
   if(isEdit){
     const d=documents.find(d=>d.id===id);
     document.getElementById('doc-title-input').value=d.title||'';
@@ -316,7 +322,7 @@ function showDocFilePreview(name,size,type){
   document.getElementById('doc-drop-zone').style.display='none';
   const preview=document.getElementById('doc-file-preview');
   preview.style.display='block';
-  document.getElementById('doc-file-icon').textContent=getFileIcon(name);
+  document.getElementById('doc-file-icon').innerHTML=avIco(getFileIcon(name));
   document.getElementById('doc-file-name').textContent=name;
   document.getElementById('doc-file-size').textContent=formatFileSize(size)+(type?` • ${type}`:'');
 }
@@ -398,7 +404,7 @@ function previewDoc(id){
 function docNoPreview(ext,en,why){
   const icon=getFileIcon('x.'+ext);
   return `<div class="docview-noprev">
-    <div class="dnp-icon">${icon}</div>
+    <div class="dnp-icon">${avIco(icon)}</div>
     <div class="dnp-title">${en?'Preview not available':'Pré-visualização indisponível'}</div>
     <div class="dnp-text">${why?esc(why):en
       ?`Files of type <b>.${esc(ext)}</b> can't be shown here. Download it to open with the right app.`
@@ -468,6 +474,8 @@ function getExpiryStatus(expiry){
 function renderDocs(){
   // Filter buttons
   const filterRow=document.getElementById('docs-filter-row');
+  const semDocs=!documents.some(d=>!d.archived);   // sem documentos não há nada para filtrar
+  for(const id of ['docs-filter-row','docs-validity-row'])document.getElementById(id).style.display=semDocs?'none':'flex';
   const allCats=['all',...Object.keys(DOC_CATS)];
   const scope=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
   const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
@@ -476,7 +484,7 @@ function renderDocs(){
     const count=cat==='all'?scope.length:(catCount[cat]||0);
     if(cat!=='all'&&count===0)return '';
     const label=cat==='all'?(currentLang==='en'?'All':'Todas'):getDocCatLabel(cat);
-    return `<button class="doc-filter-btn${currentDocFilter===cat?' active':''}" data-act="setDocFilter" data-arg="${esc(cat)}">${cat==='all'?'📁 ':''}${label} (${count})</button>`;
+    return `<button class="doc-filter-btn${currentDocFilter===cat?' active':''}" data-act="setDocFilter" data-arg="${esc(cat)}">${label} (${count})</button>`;
   }).join('');
 
   // Breadcrumb
@@ -484,7 +492,7 @@ function renderDocs(){
   const bc=document.getElementById('docs-breadcrumb');
   if(bc){
     const path=folderPath(currentFolderId);
-    let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>🏠 ${en?'Documents':'Documentos'}</button>`;
+    let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>${en?'Documents':'Documentos'}</button>`;
     path.forEach((f,i)=>{
       const isLast=i===path.length-1;
       html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
@@ -492,8 +500,8 @@ function renderDocs(){
     if(currentFolderId){
       const cf=folderById(currentFolderId);
       html+=`<span style="margin-left:auto;display:flex;gap:5px">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
       </span>`;
     }
     bc.innerHTML=html;
@@ -516,10 +524,10 @@ function renderDocs(){
   const sortSel=document.getElementById('doc-sort');
   if(sortSel){
     const opts=[
-      ['added',currentLang==='en'?'📅 Recent':'📅 Recentes'],
-      ['name',currentLang==='en'?'🔤 Name A-Z':'🔤 Nome A-Z'],
-      ['date',currentLang==='en'?'📆 Doc date':'📆 Data doc'],
-      ['expiry',currentLang==='en'?'⏰ Expiry first':'⏰ Validade']
+      ['added',currentLang==='en'?'Recent':'Recentes'],
+      ['name',currentLang==='en'?'Name A-Z':'Nome A-Z'],
+      ['date',currentLang==='en'?'Doc date':'Data doc'],
+      ['expiry',currentLang==='en'?'Expiry first':'Validade']
     ];
     sortSel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
     sortSel.value=currentDocSort;
@@ -551,8 +559,8 @@ function renderDocs(){
         <div class="folder-count">${parts.join(' · ')}</div>
       </div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -573,17 +581,17 @@ function renderDocs(){
     const fileIcon=getDocAutoIcon(doc);
     return `<div class="doc-card" data-k="${esc(doc.id)}">
       <div class="doc-card-top">
-        <div class="doc-file-icon">${fileIcon}</div>
+        <div class="doc-file-icon">${avIco(fileIcon)}</div>
         <div class="doc-card-info">
           <div class="doc-card-title">${esc(doc.title)}</div>
-          <div class="doc-card-cat">${catInfo.icon} ${getDocCatLabel(doc.cat)}</div>
+          <div class="doc-card-cat">${avIco(catInfo.icon)} ${getDocCatLabel(doc.cat)}</div>
           ${doc.desc?`<div class="doc-card-desc">${esc(doc.desc)}</div>`:''}
         </div>
       </div>
       <div class="doc-card-meta">
-        ${doc.date?`<span>📅 ${esc(doc.date)}</span>`:''}
-        ${doc.file?`<span>📎 ${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
-        ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">⏰ ${expStatus.label}</span>`:''}
+        ${doc.date?`<span>${esc(avDateTxt(doc.date))}</span>`:''}
+        ${doc.file?`<span>${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
+        ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">${expStatus.label}</span>`:''}
       </div>
       <div class="card-actions">
         ${doc.file?`<button class="card-btn" data-act="previewDoc" data-arg="${esc(doc.id)}" data-stop>
@@ -595,7 +603,7 @@ function renderDocs(){
           ${currentLang==='en'?'Download':'Transferir'}
         </button>`:''}
         <button class="card-btn" data-act="openMoveModal" data-arg="${esc(doc.id)}" data-stop>
-          📂 ${currentLang==='en'?'Move':'Mover'}
+          ${currentLang==='en'?'Move':'Mover'}
         </button>
         <button class="card-btn" data-act="openDocModal" data-arg="${esc(doc.id)}" data-stop>
           <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -665,7 +673,7 @@ function renderStoreCardsCore(){
         </div>
       </div>
       <div class="store-card-num" data-act="showBarcode" data-arg="${esc(sc.id)}">${esc(sc.number||'')}</div>
-      <button class="store-show-btn" data-act="showBarcode" data-arg="${esc(sc.id)}">📷 ${en?'Show at checkout':'Mostrar na caixa'}</button>
+      <button class="store-show-btn" data-act="showBarcode" data-arg="${esc(sc.id)}">${en?'Show at checkout':'Mostrar na caixa'}</button>
     </div>`;
   }).join('')+`</div>`;
   box.innerHTML=html;
@@ -800,7 +808,7 @@ document.addEventListener('click',e=>{const m=document.getElementById('tb-more-m
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
 function openSubsScreen(){
   const en=currentLang==='en';
-  document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
+  document.getElementById('subsscreen-title').textContent=en?'Subscriptions':'Subscrições';
   renderSubs();
   document.getElementById('subsscreen-overlay').classList.add('open');
 }
@@ -925,7 +933,7 @@ function renderSubColors(){
 function saveSub(){
   const en=currentLang==='en';
   const name=document.getElementById('sub-name').value.trim();
-  const amount=avNum(document.getElementById('sub-amount').value);
+  const amount=avNum(document.getElementById('sub-amount').value,true);
   if(!name){toast(en?'Name it!':'Dá-lhe um nome!');return;}
   if(isNaN(amount)||amount<0){avFieldErr('sub-amount',en?'Enter an amount, for example 9.99.':'Escreve um valor, por exemplo 9,99.');return;}
   const cycle=document.getElementById('sub-cycle').value,day=Number(document.getElementById('sub-renew-day').value);
@@ -1002,7 +1010,7 @@ function renderInfo(){
     }).join('');
     return `<div class="info-person" data-k="${esc(person.id)}">
       <div class="info-person-head">
-        <div class="info-person-name">👤 ${esc(person.name||'')}</div>
+        <div class="info-person-name">${esc(person.name||'')}</div>
         <div class="info-person-actions">
           <button class="card-btn" data-act="renamePerson" data-arg="${esc(person.id)}" title="${en?'Rename':'Renomear'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
           <button class="card-btn danger" data-hold data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>

@@ -88,10 +88,10 @@ function openHealthCheck(){
 
   let body;
   if(!r.total){
-    body=`<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:.8rem">${en?'Your vault is empty. Add some entries to run a health check.':'O teu cofre está vazio. Adiciona entradas para correr uma auditoria.'}</div>`;
+    body=`<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:.8rem">${en?'Your vault is empty. Add some accounts to run a health check.':'O teu cofre está vazio. Adiciona contas para correr uma auditoria.'}</div>`;
   }else if(!issues.length){
     body=`<div class="hc-perfect">
-      <div style="font-size:2.6rem">🎉</div>
+      <div style="font-size:2.6rem">${avIco('estrela')}</div>
       <div style="font-family:var(--f-display);font-size:1.2rem;color:var(--green);margin:8px 0">${en?'All good!':'Está tudo bem!'}</div>
       <div style="font-size:.76rem;color:var(--text-muted);line-height:1.7">${en?'No weak, reused or old passwords found. Keep it up!':'Sem palavras-passe fracas, repetidas ou antigas. Continua assim!'}</div>
     </div>`;
@@ -99,7 +99,7 @@ function openHealthCheck(){
     body=issues.map(iss=>`
       <div class="hc-issue ${iss.cls}">
         <div class="hc-issue-head">
-          <span class="hc-issue-ico">${iss.ico}</span>
+          <span class="hc-issue-ico">${avIco(iss.ico)}</span>
           <div style="flex:1;min-width:0">
             <div class="hc-issue-title">${iss.title}</div>
             <div class="hc-issue-desc">${iss.desc}</div>
@@ -111,23 +111,24 @@ function openHealthCheck(){
       </div>`).join('');
   }
   document.getElementById('hc-score-num').textContent=r.score;
-  document.getElementById('hc-score-num').style.color=scoreColor;
+  const scoreInk=r.score>=80?'var(--green)':r.score>=50?'var(--accent-ink)':'var(--red)';   // letras: a cor do anel é clara demais no modo claro
+  document.getElementById('hc-score-num').style.color=scoreInk;
   document.getElementById('hc-score-ring').style.background=`conic-gradient(${scoreColor} ${r.score*3.6}deg, var(--border) 0deg)`;
   document.getElementById('hc-score-lbl').textContent=scoreLbl;
-  document.getElementById('hc-score-lbl').style.color=scoreColor;
+  document.getElementById('hc-score-lbl').style.color=scoreInk;
   // Barra de progresso de revisão (bem-estar)
   const revPct=r.total?Math.round(r.reviewed.length/r.total*100):0;
   const wellBar=r.total?`
     <div class="hc-wellness">
       <div class="hc-well-head">
-        <span>${en?'🧘 Review progress':'🧘 Progresso de revisão'}</span>
+        <span>${en?'Review progress':'Progresso de revisão'}</span>
         <span class="hc-well-num">${r.reviewed.length}/${r.total}</span>
       </div>
       <div class="hc-well-track"><div class="hc-well-fill" style="width:${revPct}%"></div></div>
-      <div class="hc-well-hint">${r.toReview.length?(en?`${r.toReview.length} account${r.toReview.length>1?'s':''} to review`:`${r.toReview.length} ${r.toReview.length>1?'contas por rever':'conta por rever'}`):(en?'All accounts reviewed! 🎉':'Todas as contas revistas! 🎉')}</div>
+      <div class="hc-well-hint">${r.toReview.length?(en?`${r.toReview.length} account${r.toReview.length>1?'s':''} to review`:`${r.toReview.length} ${r.toReview.length>1?'contas por rever':'conta por rever'}`):(en?'All accounts reviewed!':'Todas as contas revistas!')}</div>
     </div>`:'';
   document.getElementById('hc-body').innerHTML=(r.total?renderHealthCharts(r):'')+wellBar+body;
-  document.getElementById('hc-title').textContent=en?'🩺 Health Check':'🩺 Auditoria de Segurança';
+  document.getElementById('hc-title').textContent=en?'Health Check':'Auditoria de Segurança';
   document.getElementById('healthcheck-overlay').classList.add('open');
 }
 function closeHealthCheck(){document.getElementById('healthcheck-overlay').classList.remove('open');}
@@ -198,7 +199,7 @@ function renderDashboard(){return avHooked('renderDashboard',renderDashboardCore
 function renderDashboardCore(){
   renderVaultSecureBar();
   const setT=(id,pt,en)=>{const el=document.getElementById(id);if(el)el.textContent=currentLang==='en'?en:pt;};
-  setT('calendar-title','📅 Calendário','📅 Calendar');
+  setT('calendar-title','Calendário','Calendar');
   setT('cal-sub','Renovações, validades e feriados ao longo do mês.','Renewals, expiries and holidays through the month.');
   setT('cal-leg-renew','Renovação','Renewal');
   setT('cal-leg-doc','Validade documento','Document expiry');
@@ -225,7 +226,7 @@ function renderActivity(){
       };
       actList.innerHTML=activityLog.slice(0,8).map(a=>`
         <div class="activity-item">
-          <span class="activity-icon">${esc(a.icon||'📝')}</span>
+          <span class="activity-icon">${avIco(a.icon||'📝')}</span>
           <div class="activity-text"><strong>${esc(actionLabels[a.action]||a.action)}</strong> ${esc(a.name)}</div>
           <span class="activity-time">${timeAgo(a.ts)}</span>
         </div>`).join('');
@@ -240,7 +241,7 @@ const BUILTIN_CAT_COLORS={email:'#4c8caf',banco:'#4caf82',jogo:'#af7a4c',social:
 function vaultCatInfo(key){
   if(CATS[key]&&key!=='all')return{key,icon:CATS[key].icon,label:getCatLabel(key),color:BUILTIN_CAT_COLORS[key]||'#888888',custom:false};
   const cu=customCats.find(x=>x.key===key);
-  if(cu)return{key,icon:avSafeIcon(cu.icon||'📁'),label:cu.name,color:avSafeColor(cu.color,'#888888'),custom:true};
+  if(cu)return{key,icon:String(cu.icon||'📁').slice(0,16),label:cu.name,color:avSafeColor(cu.color,'#888888'),custom:true};
   return{key:'outro',icon:'📁',label:getCatLabel('outro'),color:'#888888',custom:false};
 }
 function allEntryCats(){return Object.keys(CATS).filter(k=>k!=='all').map(k=>vaultCatInfo(k)).concat(customCats.map(cu=>vaultCatInfo(cu.key)));}
@@ -253,15 +254,15 @@ function renderSidebar(){
   // Uma só escrita no DOM (o «innerHTML +=» dentro do ciclo voltava a analisar tudo a cada item)
   el.innerHTML=sideCats.filter(({key})=>key==='all'||key===currentCat||(catCount[key]||0)>0||customCats.some(c=>c.key===key)).map(({key,icon,label})=>{   // v13.13: sem as categorias de origem vazias (as que criaste aparecem sempre)
     const count=key==='all'?active.length:(catCount[key]||0);
-    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" role="button" tabindex="0" aria-pressed="${currentCat===key&&!currentTag}" data-act="selectCat" data-enter="selectCat" data-arg="${esc(key)}"><span>${icon}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
+    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" role="button" tabindex="0" aria-pressed="${currentCat===key&&!currentTag}" data-act="selectCat" data-enter="selectCat" data-arg="${esc(key)}"><span>${avIco(icon)}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
   }).join('')+`<div class="cat-item cat-manage" role="button" tabindex="0" data-act="openCatManager" data-enter="openCatManager"><span>＋</span><span>${currentLang==='en'?'Categories':'Categorias'}</span></div>`;
   // Tags sidebar
   const tagsEl=document.getElementById('sidebar-tags');
   document.getElementById('sb-tags-title').textContent=t('sbTags');
   const allTags=[...new Set(active.flatMap(e=>e.tags||[]))];
   tagsEl.innerHTML=allTags.length
-    ?`<div class="cat-item" role="button" tabindex="0" data-act="selectTag" data-enter="selectTag" data-arg=""><span>🏷️</span><span>${t('tagAll')}</span></div>`
-      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" role="button" tabindex="0" aria-pressed="${currentTag===tag}" data-act="selectTag" data-enter="selectTag" data-arg="${esc(tag)}"><span>🏷️</span><span>${esc(tag)}</span></div>`).join('')
+    ?`<div class="cat-item" role="button" tabindex="0" data-act="selectTag" data-enter="selectTag" data-arg=""><span>${avIco('🏷️')}</span><span>${t('tagAll')}</span></div>`
+      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" role="button" tabindex="0" aria-pressed="${currentTag===tag}" data-act="selectTag" data-enter="selectTag" data-arg="${esc(tag)}"><span>${avIco('🏷️')}</span><span>${esc(tag)}</span></div>`).join('')
     :'';
 }
 function selectCat(cat){currentCat=cat;currentTag='';document.getElementById('content-title').textContent=cat==='all'?t('allEntries'):getCatLabel(cat);renderSidebar();renderCards();}
@@ -315,13 +316,13 @@ function renderCardsCore(){
     const cnt=folderDirectCounts(f.id,vaultFolders,activeAll);
     const parts=[];
     if(cnt.folders)parts.push(`${cnt.folders} ${enV?(cnt.folders===1?'folder':'folders'):(cnt.folders===1?'pasta':'pastas')}`);
-    parts.push(`${cnt.docs} ${enV?(cnt.docs===1?'entry':'entries'):(cnt.docs===1?'entrada':'entradas')}`);
+    parts.push(`${cnt.docs} ${enV?(cnt.docs===1?'account':'accounts'):(cnt.docs===1?'conta':'contas')}`);
     return `<div class="folder-card" data-act="openVaultFolder" data-arg="${esc(f.id)}" title="${esc(f.name)}">
       <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info"><div class="folder-name">${esc(f.name)}</div><div class="folder-count">${parts.join(' · ')}</div></div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}" aria-label="${enV?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}" aria-label="${enV?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -338,14 +339,14 @@ function renderCardsCore(){
     const isWeak=entry.pw&&getPwScore(entry.pw)<2;
     const userIcon=avEntryIcon(entry);
     const brandSvg=userIcon?null:getBrandIcon(entry);
-    const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:getServiceIcon(entry.name));
+    const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:null);
     const ci=vaultCatInfo(entry.cat);
     return `<div class="entry-card cat-${esc(entry.cat)}${entry.fav?' is-fav':''}" id="card-${esc(entry.id)}"${ci.custom?` style="border-left:3px solid ${esc(ci.color)}"`:''}${__first?` data-l="${esc(__L)}"`:''} draggable="true" data-dnd="vault" data-arg="${esc(entry.id)}">
-      <div class="avn-sub">${esc(entry.user||'')}${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
+      <div class="avn-sub"><span class="avn-u">${esc(entry.user||'')}</span>${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
       ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}" aria-label="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
       <div class="card-top"><div class="card-badge-row">${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}</div></div>
       <div class="card-name">${entry.flag?`<span class="entry-flag-dot" style="background:${(ENTRY_FLAGS.find(f=>f.id===entry.flag)||{}).color||'transparent'}"></span>`:''}${esc(entry.name)}</div>
-      ${vFilterActive&&entry.folderId?`<div class="doc-loc">📍 ${esc(scopePathLabel(entry.folderId,'vault'))}</div>`:''}
+      ${vFilterActive&&entry.folderId?`<div class="doc-loc">${esc(scopePathLabel(entry.folderId,'vault'))}</div>`:''}
     </div>`;
   });
   avChunkRender(grid,vFoldersHtml,__cards);
@@ -458,35 +459,35 @@ function gsDraw(){
   // o resto do cofre: o valor de um dado pessoal escondido encontra-se, mas não se mostra
   const en0=currentLang==='en',K={warranty:['🧾','Garantia','Warranty'],license:['🔑','Licença','Licence'],vehicle:['🚗','Veículo','Vehicle'],dates:['🎂','Data','Date']};
   const more=[
-    ...subscriptions.filter(x=>N(x.name)).map(x=>['sub','',x.name,'🔁 '+(en0?'Subscription':'Subscrição')]),
-    ...storeCards.filter(x=>N(x.name)||N(x.number)||N(x.notes)).map(x=>['store','',x.name,'🎟️ '+(en0?'Store card':'Cartão de loja')]),
-    ...personalInfo.flatMap(p=>{const f=(p.fields||[]).filter(f=>N(f.label)||N(f.value));return f.length?f.map(f=>['info','',f.label,'🆔 '+p.name]):N(p.name)?[['info','',p.name,'🆔 '+(en0?'Personal info':'Dados pessoais')]]:[];}),
+    ...subscriptions.filter(x=>N(x.name)).map(x=>['sub','',x.name,(en0?'Subscription':'Subscrição')]),
+    ...storeCards.filter(x=>N(x.name)||N(x.number)||N(x.notes)).map(x=>['store','',x.name,(en0?'Store card':'Cartão de loja')]),
+    ...personalInfo.flatMap(p=>{const f=(p.fields||[]).filter(f=>N(f.label)||N(f.value));return f.length?f.map(f=>['info','',f.label,p.name]):N(p.name)?[['info','',p.name,(en0?'Personal info':'Dados pessoais')]]:[];}),
     ...assets.filter(x=>['name','store','plate','brand','model','notes','key'].some(k=>N(x[k]))).map(x=>['asset',x.kind,x.name,(K[x.kind]||K.warranty)[0]+' '+(K[x.kind]||K.warranty)[en0?2:1]]),
-    ...wifiNets.filter(x=>N(x.name)||N(x.ssid)).map(x=>['wifi','',x.name||x.ssid,'📶 Wi-Fi'])];
+    ...wifiNets.filter(x=>N(x.name)||N(x.ssid)).map(x=>['wifi','',x.name||x.ssid,'Wi-Fi'])];
   const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length+more.length;
   resultsEl.style.display='block';
   if(!total){resultsEl.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>${t('globalSearchEmpty')} "<strong>${esc(q)}</strong>"</p></div>`;return;}
   let html=`<div style="font-size:0.744rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">${t('globalSearchResults')}: <strong style="color:var(--accent-ink)">${total}</strong></div>`;
   if(vaultMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔐 ${t('tabVault')} (${vaultMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${vaultMatches.slice(0,GS_MAX).map(e=>`<div class="entry-card" data-act="gsOpenEntry" data-arg="${esc(e.id)}" style="cursor:pointer"><div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span>${e.fav?'⭐':''}</div><div class="card-name">${esc(e.name)}</div>${e.user?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(e.user)}</div>`:''}</div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${t('tabVault')} (${vaultMatches.length})</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${vaultMatches.slice(0,GS_MAX).map(e=>`<div class="entry-card" data-act="gsOpenEntry" data-arg="${esc(e.id)}" style="cursor:pointer"><div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${avIco(vaultCatInfo(e.cat).icon)} ${esc(vaultCatInfo(e.cat).label)}</span>${e.fav?avIco('⭐'):''}</div><div class="card-name">${esc(e.name)}</div>${e.user?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(e.user)}</div>`:''}</div>`).join('')}</div>`;
   }
   if(totpMatches.length){
     const en=currentLang==='en';
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔢 2FA (${totpMatches.length})</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">2FA (${totpMatches.length})</div>`;
     html+=`<div class="cards-grid" style="margin-bottom:18px">${totpMatches.slice(0,GS_MAX).map(t2=>`<div class="entry-card gs-totp" data-act="gsOpen2fa" data-arg="${esc(t2.id)}" style="cursor:pointer"><div class="card-name">${esc(t2.name)}</div>${t2.account?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(t2.account)}</div>`:''}<button type="button" class="card-btn gs-totp-copy" data-act="copyTotpCode" data-arg="${esc(t2.id)}" data-stop>${en?'Copy code':'Copiar código'}</button></div>`).join('')}</div>`;
   }
   if(noteMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📝 ${t('tabNotes')} (${noteMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${noteMatches.slice(0,GS_MAX).map(n=>`<div class="entry-card" data-act="gsOpenNote" data-arg="${esc(n.id)}" style="cursor:pointer"><div class="card-name">${esc(n.title||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc((n.body||'').slice(0,60))}${n.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${t('tabNotes')} (${noteMatches.length})</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${noteMatches.slice(0,GS_MAX).map(n=>`<div class="entry-card" data-act="gsOpenNote" data-arg="${esc(n.id)}" style="cursor:pointer"><div class="card-name">${esc(n.title||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc((n.body||'').slice(0,60))}${n.archived?' · '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
   }
   if(cardMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">💳 ${t('tabCards')} (${cardMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${cardMatches.slice(0,GS_MAX).map(c=>`<div class="entry-card" data-act="gsOpenCards" style="cursor:pointer"><div class="card-name">${esc(c.bank)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(c.holder||'')} ${c.expiry?'· '+esc(c.expiry):''}${c.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${t('tabCards')} (${cardMatches.length})</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${cardMatches.slice(0,GS_MAX).map(c=>`<div class="entry-card" data-act="gsOpenCards" style="cursor:pointer"><div class="card-name">${esc(c.bank)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(c.holder||'')} ${c.expiry?'· '+esc(c.expiry):''}${c.archived?' · '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
   }
   if(docMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
-    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
+    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(avDateTxt(d.expiry)):''}${d.archived?' · '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
   if(more.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin:${docMatches.length?'18px':'0'} 0 8px">${en0?'Everything else':'O resto do cofre'} (${more.length})</div>`;
@@ -566,10 +567,24 @@ function calCollectEvents(){
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
     const kindColor={warranty:'#6fae7a',license:'#c98fd0',vehicle:'#5aa9c9',dates:'#e0a052'}[as.kind];
     assetDates(as).forEach(d=>{
-      events.push({date:d.date,type:kindType,go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
+      events.push({date:d.date,type:kindType,yearly:as.kind==='dates'&&as.yearly?as.date:'',go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
     });
   });
   return events;
+}
+// O mês que se está a ver: o que se repete (cobranças, aniversários) aparece em todos os meses a partir do atual,
+// e não só na próxima vez — em fevereiro, uma subscrição mensal desaparecia do calendário
+function calMonthEvents(y,m){
+  const now=new Date(),futuro=y*12+m>=now.getFullYear()*12+now.getMonth(),last=new Date(y,m+1,0).getDate();
+  const no=e=>e.date.getFullYear()===y&&e.date.getMonth()===m,ev=calAllEvents(y);
+  if(!futuro)return ev.filter(no);
+  const out=ev.filter(e=>e.type!=='renew'&&!e.yearly).filter(no),em=(d,e)=>out.push({...e,date:new Date(y,m,Math.min(d,last))});
+  ev.filter(e=>e.type==='renew'||e.yearly).forEach(e=>{
+    const s=e.type==='renew'?(subscriptions||[]).find(x=>x.id===e.go[1]):null;
+    if(s&&s.cycle!=='yearly')em(parseInt(s.renewDay,10),e);
+    else{const d=avDay(s?s.renewDate:e.yearly);if(d.getMonth()===m&&d.getFullYear()<=y)em(d.getDate(),e);}
+  });
+  return out;
 }
 // Todos os eventos de um ano (utilizador + feriados)
 function calAllEvents(y){
@@ -588,6 +603,7 @@ function calWhenLabel(n){
   const en=currentLang==='en';
   if(n===0)return en?'today':'hoje';
   if(n===1)return en?'tomorrow':'amanhã';
+  if(n<=-730){const a=Math.floor(-n/365.25);return en?a+' years ago':'há '+a+' anos';}   // «há 24433 dias» não diz nada a ninguém
   if(n>1)return en?('in '+n+' days'):('em '+n+' dias');
   if(n===-1)return en?'yesterday':'ontem';
   return en?(-n+' days ago'):('há '+(-n)+' dias');
@@ -618,12 +634,12 @@ function calShiftMonth(delta){
 function renderCalendar(){
   const en=currentLang==='en';
   const monthNames=en?['January','February','March','April','May','June','July','August','September','October','November','December']:['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-  const weekDays=en?['S','M','T','W','T','F','S']:['D','S','T','Q','Q','S','S'];
+  const weekDays=en?['M','T','W','T','F','S','S']:['S','T','Q','Q','S','S','D'];
   document.getElementById('cal-month-label').textContent=monthNames[calMonth]+' '+calYear;
   document.getElementById('cal-weekdays').innerHTML=weekDays.map(d=>'<span class="cal-wd">'+d+'</span>').join('');
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth);
+  const events=calMonthEvents(calYear,calMonth);
   const byDay={};events.forEach(e=>{const day=e.date.getDate();(byDay[day]=byDay[day]||[]).push(e);});
-  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const firstDay=(new Date(calYear,calMonth,1).getDay()+6)%7;   // a semana começa à segunda
   const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
   const today=new Date();today.setHours(0,0,0,0);
   let html='';
@@ -643,7 +659,7 @@ function renderCalendar(){
   document.getElementById('cal-grid').innerHTML=html;
 }
 function calShowDay(day){
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth&&e.date.getDate()===day).sort((a,b)=>a.date-b.date);
+  const events=calMonthEvents(calYear,calMonth).filter(e=>e.date.getDate()===day);
   const box=document.getElementById('cal-day-detail');
   if(!events.length){box.innerHTML='';return;}
   const en=currentLang==='en';
@@ -653,7 +669,7 @@ function calShowDay(day){
       let extra='';
       if(e.type==='renew'&&e.amount)extra='<span class="cal-detail-amount">'+fmtMoney(parseFloat(e.amount)||0)+(e.cycle==='yearly'?(en?'/yr':'/ano'):(en?'/mo':'/mês'))+'</span>';
       return '<div class="cal-detail-item">'+
-        '<span class="cal-detail-ic">'+(CAL_ICON[e.type]||'•')+'</span>'+
+        '<span class="cal-detail-ic">'+avIco(CAL_ICON[e.type]||'•')+'</span>'+
         '<span class="cal-detail-main"><span class="cal-detail-label">'+esc(e.label)+'</span><span class="cal-detail-type">'+calTypeLabel(e.type)+'</span></span>'+
         extra+
       '</div>';
@@ -677,7 +693,7 @@ function exportCalendarIcs(){
            'X-WR-CALNAME:'+(en?'Aurora Vault':'Aurora Vault')];
   all.forEach((e,i)=>{
     const d=new Date(e.date);const nx=new Date(d);nx.setDate(nx.getDate()+1);
-    let title=(CAL_ICON[e.type]||'')+' '+e.label;
+    let title=e.label;
     if(e.type==='renew'&&e.amount)title+=' — '+fmtMoney(parseFloat(e.amount)||0);
     L.push('BEGIN:VEVENT');
     L.push('UID:av-'+fmtD(d)+'-'+i+'@auroravault');
@@ -696,7 +712,7 @@ function exportCalendarIcs(){
   const a=document.createElement('a');a.href=url;a.download='aurora-vault-'+fmtD(today)+'.ics';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1500);
-  toast(en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
+  toast(all.length===1?(en?'1 event exported.':'1 evento exportado.'):en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
 }
 // ══ NOTIFICAÇÕES DE VALIDADES/RENOVAÇÕES ══
 let notifsOn=false;try{notifsOn=localStorage.getItem('av_notifs')==='1';}catch(e){}   // sem try, armazenamento bloqueado parava o script todo
@@ -779,7 +795,7 @@ function renderUpcoming(){
     if(e.type==='renew'&&e.amount)extra='<span class="cal-detail-amount">'+fmtMoney(parseFloat(e.amount)||0)+'</span>';
     return '<div class="cal-up-item"'+(e.go?' role="button" tabindex="0" data-act="calGo" data-enter="calGo" data-args="'+esc(JSON.stringify(e.go))+'"':'')+'>'+
       '<span class="cal-up-date"><span class="cal-up-day">'+d.getDate()+'</span><span class="cal-up-mon">'+months[d.getMonth()]+'</span></span>'+
-      '<span class="cal-detail-ic">'+(CAL_ICON[e.type]||'•')+'</span>'+
+      '<span class="cal-detail-ic">'+avIco(CAL_ICON[e.type]||'•')+'</span>'+
       '<span class="cal-detail-main"><span class="cal-detail-label">'+esc(e.label)+'</span><span class="cal-detail-type">'+calTypeLabel(e.type)+' · '+calWhenLabel(n)+'</span></span>'+
       extra+
     '</div>';
@@ -840,7 +856,7 @@ function toggleReviewed(id){
   if(e){
     e.reviewedAt=e.reviewedAt?null:Date.now();
     renderCards();markUnsaved();
-    toast(e.reviewedAt?(currentLang==='en'?'✅ Marked as reviewed':'✅ Marcada como revista'):(currentLang==='en'?'Review mark removed':'Marca de revisão removida'));
+    toast(e.reviewedAt?(currentLang==='en'?'Marked as reviewed':'Marcada como revista'):(currentLang==='en'?'Review mark removed':'Marca de revisão removida'));
   }
 }
 function reviewedLabel(ts){
@@ -891,8 +907,8 @@ function startClipboardTimer(){
 // Exportar em texto simples (todas as passwords legíveis): aviso + confirmar identidade
 async function avPlainExportOk(kind){
   const en=currentLang==='en';
-  if(!await avConfirm(en?`⚠️ The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
-    :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
+  if(!await avConfirm(en?`The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
+    :`O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
   return avAuth(en?`Export passwords to ${kind}`:`Exportar palavras-passe para ${kind}`);
 }
 // esc: para mostrar (sem os caracteres que invertem o texto); escVal: para o valor de uma caixa — o que se edita fica igual
@@ -900,7 +916,7 @@ function escVal(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
 function esc(s){return avBidiClean(String(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer
    marcação. Um ícone com <meta http-equiv="refresh"> chegava para levar a app para uma página falsa (o CSP não trava isso). */
-function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}
+function avSafeIcon(s){return avIco(s);}
 function avSafeColor(c,def){c=String(c==null?'':c).trim();return /^#[0-9a-f]{3,8}$/i.test(c)||/^(?:rgb|hsl)a?\([\d\s.,%+-]+\)$/i.test(c)?c:def;}
 // Guardar no navegador só um resumo (hash) de nomes: o localStorage fica fora do cofre encriptado e antes guardava
 // coisas como «soon:Cartão de Cidadão:15/12/2026» à vista de quem abrisse as ferramentas do browser.

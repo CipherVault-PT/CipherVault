@@ -83,3 +83,5 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 4. O que foi pedido está **todo** feito; se deixei algo de fora, digo qual e porquê.
 5. Sei dizer em duas frases o que muda para quem usa.
 6. O dono aprovaria isto?
+- **Nada de emojis na app, em lado nenhum** (13.35): nem em títulos, botões, filtros ou respostas da Aurora. Ícone só quando ajuda, de linha, com `avIco`. Diz-se sempre «conta», não «entrada», e a semana começa à segunda.
+- **Gosta de um relatório de vistoria com três partes:** o que estava mal a sério, o que era aspeto, e o que é escolha dele, com a minha opinião.

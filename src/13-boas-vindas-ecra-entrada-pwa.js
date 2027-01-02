@@ -11,7 +11,7 @@ function renderWelcome(){
   if(!inner)return;
   inner.innerHTML=`
     <div class="welcome-step active">
-      <div class="welcome-icon">${step.icon}</div>
+      <div class="welcome-icon">${avIco(step.icon)}</div>
       <div class="welcome-title">${step.title}</div>
       <div class="welcome-text">${step.text}</div>
       <div class="welcome-dots">${dots}</div>
@@ -66,16 +66,16 @@ function openReadMode(id){
   const catLabel=getCatLabel(entry.cat);
   const userIcon2=avEntryIcon(entry);
   const brandSvg=userIcon2?null:getBrandIcon(entry);
-  const brandBadge=userIcon2?`<div class="read-brand-emoji">${userIcon2}</div>`:(brandSvg?`<div class="read-brand-logo">${brandSvg}</div>`:`<div class="read-brand-emoji">${getServiceIcon(entry.name)||'🔐'}</div>`);
+  const brandBadge=userIcon2?`<div class="read-brand-emoji">${userIcon2}</div>`:(brandSvg?`<div class="read-brand-logo">${brandSvg}</div>`:`<div class="read-brand-emoji">${avMono(entry.name)}</div>`);
   let html=`
     <div class="read-brand-head">${brandBadge}</div>
-    <span class="read-card-cat">${vaultCatInfo(entry.cat).icon} ${esc(vaultCatInfo(entry.cat).label)}</span>
+    <span class="read-card-cat">${avIco(vaultCatInfo(entry.cat).icon)} ${esc(vaultCatInfo(entry.cat).label)}</span>
     <div class="read-card-title">${esc(entry.name)}</div>`;
   if(entry.user)html+=`<div class="read-field"><span class="read-field-label">${t('cardUser')}</span><div class="read-field-value">${esc(entry.user)}</div></div>`;
   if(entry.pw)html+=`<div class="read-field"><span class="read-field-label">${t('cardPw')}</span><div class="read-field-value masked" id="read-pw">••••••••••••</div></div>`;
-  if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-dim)">${esc(entry.url)}</div></div>`;
+  if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-ink)">${esc(entry.url)}</div></div>`;
   if(entry.notes)html+=`<div class="read-field"><span class="read-field-label">${t('cardNotes')}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted)">${esc(entry.notes)}</div></div>`;
-  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">Tags</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
+  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Tags':'Etiquetas'}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
   (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-old"><span class="read-field-value">${esc(f.v)}</span>${f.v?`<button class="card-btn" data-act="copyText" data-arg="${esc(f.v)}" data-arg2="${currentLang==='en'?'Copied!':'Copiado!'}">${currentLang==='en'?'Copy':'Copiar'}</button>`:''}</div></div>`;});
   // anexos e palavras-passe anteriores: só apareciam nos cartões da disposição antiga
   const en=currentLang==='en',ats=normalizeAttachments(entry),old=entry.pwHistory||[];
@@ -86,9 +86,9 @@ function openReadMode(id){
   let actHtml='';
   if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/esconder palavra-passe'}</button>`;
   if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar palavra-passe'}</button>`;
-  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">📶 ${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
+  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
-  actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">🔗 ${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
+  actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readReviewed" data-arg="${esc(entry.id)}">${entry.reviewedAt?'✓ '+reviewedLabel(entry.reviewedAt):(en?'Mark as reviewed':'Marcar como revista')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readEdit" data-arg="${esc(entry.id)}">${t('btnEdit')}</button>`;
   actions.innerHTML=actHtml;
@@ -103,21 +103,21 @@ function openDocPreview(id){
   const autoIcon=getDocAutoIcon(doc);
   const expStatus=getExpiryStatus(doc.expiry);
   let html=`
-    <span class="read-card-cat">${catInfo.icon} ${getDocCatLabel(doc.cat)}</span>
-    <div class="read-card-title">${autoIcon} ${esc(doc.title)}</div>`;
-  html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Location':'Localização'}</span><div class="read-field-value" style="font-size:.85rem">📍 ${esc(folderPathLabel(doc.folderId||null))}</div></div>`;
+    <span class="read-card-cat">${avIco(catInfo.icon)} ${getDocCatLabel(doc.cat)}</span>
+    <div class="read-card-title">${esc(doc.title)}</div>`;
+  html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Location':'Localização'}</span><div class="read-field-value" style="font-size:.85rem">${esc(folderPathLabel(doc.folderId||null))}</div></div>`;
   if(doc.desc)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Description':'Descrição'}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted);line-height:1.6">${esc(doc.desc)}</div></div>`;
-  if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(doc.date)}</div></div>`;
+  if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(avDateTxt(doc.date))}</div></div>`;
   if(doc.expiry){
-    const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:0.744rem;padding:4px 10px;margin-left:10px">⏰ ${expStatus.label}</span>`:'';
-    html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(doc.expiry)}${badge}</div></div>`;
+    const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:0.744rem;padding:4px 10px;margin-left:10px">${expStatus.label}</span>`:'';
+    html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(avDateTxt(doc.expiry))}${badge}</div></div>`;
   }
-  if(doc.file)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'File':'Ficheiro'}</span><div class="read-field-value" style="font-size:.85rem">${fileIcon} ${esc(doc.file.name)} <span style="color:var(--text-muted);font-size:.75rem">(${formatFileSize(docFileBytes(doc.file))})</span></div></div>`;
+  if(doc.file)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'File':'Ficheiro'}</span><div class="read-field-value" style="font-size:.85rem">${avIco(fileIcon)} ${esc(doc.file.name)} <span style="color:var(--text-muted);font-size:.75rem">(${formatFileSize(docFileBytes(doc.file))})</span></div></div>`;
   else html+=`<div class="read-field"><div style="font-size:.78rem;color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file attached':'Sem ficheiro anexado'}</div></div>`;
   content.innerHTML=html;
   const actions=document.getElementById('read-actions');
   let actHtml='';
-  if(doc.file)actHtml+=`<button class="btn btn-gold" data-act="downloadDoc" data-arg="${esc(doc.id)}">${currentLang==='en'?'⬇ Download':'⬇ Transferir'}</button>`;
+  if(doc.file)actHtml+=`<button class="btn btn-gold" data-act="downloadDoc" data-arg="${esc(doc.id)}">${currentLang==='en'?'Download':'Transferir'}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readOpenDoc" data-arg="${esc(doc.id)}">${t('btnEdit')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readGoFolder" data-arg="${esc(doc.folderId||'')}">${currentLang==='en'?'Open folder':'Abrir pasta'}</button>`;
   actions.innerHTML=actHtml;
@@ -155,7 +155,7 @@ document.addEventListener('drop',e=>{
     document.getElementById('login-state-open').style.display='block';
     document.getElementById('open-step-file').style.display='none';
     document.getElementById('open-step-pw').style.display='block';
-    document.getElementById('l-file-name').textContent='📁 '+file.name;
+    document.getElementById('l-file-name').textContent=file.name;
     document.getElementById('master-pw').value='';
     showFileMeta(file);lockSubText();
     refreshQuickUnlock(true);
@@ -166,7 +166,7 @@ try{applyLangStatic();}catch(e){console.warn('applyLangStatic error:',e);}
 try{
   // Apply saved theme and colors
   document.documentElement.setAttribute('data-theme',currentTheme);
-  document.getElementById('theme-btn') && (document.getElementById('theme-btn').textContent=currentTheme==='dark'?'🌙':'☀️');
+  document.getElementById('theme-btn') && (document.getElementById('theme-btn').innerHTML=avIco(currentTheme==='dark'?'lua':'sol'));
   applyThemeColors(currentTheme);
 }catch(e){console.warn('applyThemeColors error:',e);}
 try{renderHowTo();}catch(e){console.warn('renderHowTo error:',e);}
@@ -231,7 +231,7 @@ async function lockUseSyncedCopy(hd){
   if(pendingVaultFile||pendingVaultText)return false;
   pendingVaultText=loc.json;
   const en=currentLang==='en',fn=document.getElementById('l-file-name');
-  if(fn)fn.textContent='☁️ '+hd.name+' · '+(en?'synced with Drive':'sincronizado com o Drive');
+  if(fn)fn.textContent=hd.name+' · '+(en?'synced with Drive':'sincronizado com o Drive');
   await refreshQuickUnlock(true);
   return true;
 }
@@ -381,7 +381,7 @@ function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
-  const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);}
+  const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);sw.dataset.modo=unlockMode;}
   const h=document.getElementById('lk-swipe-hint');if(h)h.textContent=lockSwipeRetry?(en?'Swipe up to try again':'Desliza para tentar outra vez'):(en?'Swipe up to unlock':'Desliza para cima para entrar');
 }
 // no telemóvel, enquanto se espera pelo gesto (seja qual for a forma de entrar), o ecrã é só a joia e o convite a deslizar
@@ -468,7 +468,7 @@ if('serviceWorker' in navigator&&!avIsApp()){   // na app Android os ficheiros j
     if(safe){location.reload();}
     else{
       window.__cvUpdateReady=true;
-      toast(currentLang==='en'?'✨ Update ready — lock (Ctrl+L) to apply':'✨ Atualização pronta — bloqueia (Ctrl+L) para aplicar');
+      toast(currentLang==='en'?'Update ready — lock (Ctrl+L) to apply':'Atualização pronta — bloqueia (Ctrl+L) para aplicar');
     }
   });
   // Só depois de a página carregar: na 1.ª visita, a instalação competia pela rede com a app e com a foto do fundo

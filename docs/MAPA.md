@@ -5,6 +5,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 ## `src/` (juntos por esta ordem em `app.js`)
 | Ficheiro | O que tem |
 |---|---|
+| `00-icones` | ícones de linha em vez de emojis: `avIco`, `data-ic` no HTML |
 | `01-estado-idiomas` | estado global (`vault`, `notes`, `masterKey`, `payloadExtras`…), `APP_VERSION`, traduções, ganchos (`avHook`, `avHooked`), ponte `avNative` |
 | `02-desbloqueio-pin-biometria` | IndexedDB, ficheiros `.vault` no PC (`FSA_OK`), PIN e biometria, `applyUnlockMode` |
 | `03-cofre-2fa` | chave própria do 2FA e código de recuperação |

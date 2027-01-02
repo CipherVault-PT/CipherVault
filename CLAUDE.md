@@ -16,7 +16,7 @@ cofres verdadeiros: perder ou expor dados é o pior que pode acontecer, muito à
 - **Sinceridade acima de agradar:** desafiar a ideia se houver melhor; dizer o que ficou por testar; um engano assume-se logo.
 - **Autonomia:** «trata disto» é para ver feito, com rigor e sem perguntas pelo meio. Perguntar só o que muda o resultado. No fim, avisar mesmo.
 - **Explicar pelo que se vê no telemóvel**, sem nomes de funções, com um exemplo do dia a dia.
-- **Aspeto profissional:** botões com nome, nada sobreposto ou a desaparecer de repente, sem emojis nas mensagens da app, menos em vez de mais.
+- **Aspeto profissional:** botões com nome, nada sobreposto ou a desaparecer de repente, sem emojis em lado nenhum da app (ícones com `avIco`), menos em vez de mais.
 - **Um problema raramente vem só:** aproveitar o **texto exato** da mensagem de erro (costuma apontar a causa) e ver também à volta.
 
 **Como avançar:**

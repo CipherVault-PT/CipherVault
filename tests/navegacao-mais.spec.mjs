@@ -171,7 +171,7 @@ test.describe('Navegação (v13.19)', () => {
     const n = await page.evaluate(() => AV_TOUR.length);
     for (let i = 0; i < n; i++) await page.locator('#avt-bub [data-act="avtNext"]').first().click();
     await expect(page.locator('#avt-bub')).toContainText('Estás pronto');
-    await expect(page.locator('#avt-bub')).toContainText('menu ⚙️ → Visita guiada');
+    await expect(page.locator('#avt-bub')).toContainText('menu da roda dentada → Visita guiada');
     expect(await page.evaluate(() => localStorage.getItem('av_tour_done'))).toBe('1');
     await page.locator('#avt-bub [data-act="avTourEnd"]').click();
     await expect(page.locator('#avt-root')).toHaveCount(0);

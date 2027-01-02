@@ -60,7 +60,7 @@ test.describe('Aurora: desfazer, gastos, limpeza e sugestões', () => {
     const click = async label => { await page.locator('#aurora-msgs .aurora-msg').last().locator('.a-btn', { hasText: label }).click(); await page.waitForTimeout(40); };
     await click('Sim, limpar');
     await expect(page.locator('#aurora-msgs .aurora-msg').last()).toContainText('2/5');
-    await click('Apagar entrada');
+    await click('Apagar conta');
     await expect(page.locator('#aurora-msgs .aurora-msg').last()).toContainText('cartão CGD expirou');
     await click('Arquivar');
     await click('Apagar');

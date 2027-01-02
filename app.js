@@ -1,3 +1,90 @@
+/* ══ v13.35 — ícones de linha em vez de emojis ══
+   Os emojis mudam de desenho em cada telemóvel e misturavam-se com os ícones da app. No cofre continua guardado o emoji que a
+   pessoa escolheu (pastas, categorias, contas): aqui só se decide como se desenha. Um emoji sem ícone aparece tal e qual. */
+const AV_ICO={
+  cadeado:['<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>','Cadeado','Lock'],
+  aberto:['<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.3"/>','Cadeado aberto','Unlock'],
+  chave:['<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16 7l3 3M13.5 9.5l2 2"/>','Chave','Key'],
+  pasta:['<path d="M3 7a2 2 0 0 1 2-2h4.5l2 2.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>','Pasta','Folder'],
+  cartao:['<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>','Cartão','Card'],
+  doc:['<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>','Documento','Document'],
+  nota:['<path d="M12 20h8M16.5 4.2a2.1 2.1 0 0 1 3 3L8 18.7 4 20l1.3-4z"/>','Nota','Note'],
+  lixo:['<path d="M4 7h16M9 7V4h6v3M6.5 7l.8 13h9.4l.8-13M10 11v5M14 11v5"/>','Lixo','Bin'],
+  caixa:['<path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/>','Caixa','Box'],
+  casa:['<path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z"/>','Casa','Home'],
+  lista:['<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>','Lista','List'],
+  cal:['<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>','Calendário','Calendar'],
+  codigo:['<path d="M9 4 7 20M17 4l-2 16M4 9h16.5M3.5 15H20"/>','Código','Code'],
+  wifi:['<path d="M2.5 9.5a14 14 0 0 1 19 0M5.8 13a9 9 0 0 1 12.4 0M9 16.4a4.3 4.3 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".6"/>','Wi-Fi','Wi-Fi'],
+  disco:['<path d="M5 3.5h11l4 4V20H4V4.5a1 1 0 0 1 1-1zM8 3.5v5h7v-5M7.5 20v-6h9v6"/>','Guardar','Save'],
+  carro:['<path d="M4 16v-4l2-5.5h12L20 12v4zM4 12h16M6 16v2.5M18 16v2.5"/><circle cx="7.5" cy="14" r=".5"/><circle cx="16.5" cy="14" r=".5"/>','Carro','Car'],
+  repete:['<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>','Repetir','Repeat'],
+  recibo:['<path d="M5 3h14v18l-2.4-1.6-2.3 1.6-2.3-1.6L9.7 21l-2.3-1.6L5 21zM9 8h6M9 12h6"/>','Recibo','Receipt'],
+  telemovel:['<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>','Telemóvel','Phone'],
+  relogio:['<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>','Relógio','Clock'],
+  bilhete:['<path d="M3 7h18v3.2a1.9 1.9 0 0 0 0 3.6V17H3v-3.2a1.9 1.9 0 0 0 0-3.6zM14 7.5v1.6M14 11.2v1.6M14 15v1.6"/>','Cartão de loja','Store card'],
+  roda:['<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>','Definições','Settings'],
+  estrela:['<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>','Estrela','Star'],
+  nuvem:['<path d="M7 18.5a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.6a4.5 4.5 0 0 1-.8 8.9z"/>','Nuvem','Cloud'],
+  grafico:['<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>','Gráfico','Chart'],
+  pessoa:['<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>','Pessoa','Person'],
+  pessoas:['<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 14.6a6.5 6.5 0 0 1 3.5 5.4"/>','Pessoas','People'],
+  banco:['<path d="M3.5 9 12 4l8.5 5zM5.5 9v8M10 9v8M14 9v8M18.5 9v8M3.5 20h17"/>','Banco','Bank'],
+  ideia:['<path d="M9 17.5h6M10 21h4M8.7 14.6A6 6 0 1 1 15.3 14.6L15 17.5H9z"/>','Ideia','Idea'],
+  clipe:['<path d="m20 11-8.3 8.3a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/>','Anexo','Attachment'],
+  jogo:['<path d="M7 7.5h10a5 5 0 0 1 4.7 6l-.6 2.8a2.4 2.4 0 0 1-4.3.9L15.5 15h-7l-1.3 2.2a2.4 2.4 0 0 1-4.3-.9l-.6-2.8A5 5 0 0 1 7 7.5zM8 10v3M6.5 11.5h3"/><circle cx="16" cy="11.5" r=".6"/>','Jogos','Games'],
+  mala:['<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5h6v2.5M3 13h18"/>','Trabalho','Work'],
+  camara:['<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>','Câmara','Camera'],
+  bomba:['<path d="M5 20.500V5a1.5 1.5 0 0 1 1.5-1.500h6A1.5 1.5 0 0 1 14 5v15.500M3.5 20.500h12M5 10h9M14 12h2v4.500a1.7 1.7 0 0 0 3.4 0V9L17 6.5"/>','Combustível','Fuel'],
+  dedo:['<path d="M8 13V5.500a1.5 1.5 0 0 1 3 0V11l6 1.300a2 2 0 0 1 1.5 2.300L17.5 20H10l-4-5.500a1.5 1.5 0 0 1 2-2z"/>','Toque','Touch'],
+  bolo:['<path d="M4 20.500h16V14a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 16.500c2 0 2 1.3 4 1.300s2-1.3 4-1.3 2 1.3 4 1.3 2-1.3 4-1.300M12 12V8.500M12 5.500v-2"/>','Data importante','Important date'],
+  certificado:['<rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M7.5 8.500h9M7.5 11.500h5M14 16v5l2-1.3 2 1.300v-5"/>','Certificado','Certificate'],
+  escola:['<path d="M2.5 9.5 12 5l9.5 4.500L12 14zM6.5 11.500V16c1.5 1.5 3.3 2 5.5 2s4-.5 5.5-2v-4.500M21.5 9.500V15"/>','Educação','Education'],
+  bandeira:['<path d="M5.5 21V4M5.5 4.500h12l-2.5 4 2.5 4h-12"/>','Feriado','Holiday'],
+  paleta:['<path d="M12 3.500a8.5 8.5 0 1 0 0 17c1.2 0 1.7-.9 1.3-1.9-.5-1.3.2-2.6 1.7-2.600h2a3.5 3.5 0 0 0 3.5-3.500c0-5-3.8-9-8.5-9z"/><circle cx="8" cy="11" r=".7"/><circle cx="12" cy="7.8" r=".7"/><circle cx="16" cy="10.5" r=".7"/>','Cor','Colour'],
+  globo:['<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.500c5 5.5 5 11.5 0 17-5-5.5-5-11.5 0-17z"/>','Internet','Web'],
+  id:['<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16a3.2 3.2 0 0 1 6 0M14.5 10h4M14.5 14h4"/>','Identificação','ID'],
+  correio:['<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.500L20.5 7"/>','Email','Email'],
+  lupa:['<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>','Procurar','Search'],
+  ligacao:['<path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.600a4 4 0 0 0-5.7-5.700L12.5 5.800M14 10a4 4 0 0 0-5.7 0l-3.6 3.600a4 4 0 0 0 5.7 5.700l1.1-1.1"/>','Ligação','Link'],
+  imagem:['<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 5 4"/>','Imagem','Image'],
+  etiqueta:['<path d="M3.5 12V4.500A1 1 0 0 1 4.5 3.500H12l8.5 8.5-8.5 8.500z"/><circle cx="8" cy="8" r="1.3"/>','Etiqueta','Tag'],
+  dinheiro:['<path d="M18 6.500A7.5 7.5 0 1 0 18 17.500M4 10.500h9M4 13.500h8"/>','Dinheiro','Money'],
+  pino:['<path d="M12 21.500s6.5-6.3 6.5-11.500a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11.5 6.5 11.500z"/><circle cx="12" cy="10" r="2.3"/>','Local','Place'],
+  conversa:['<path d="M20.5 11.500a7.5 7.5 0 0 1-11 6.600L4 20l1.8-5.200A7.5 7.5 0 1 1 20.5 11.500z"/>','Conversa','Chat'],
+  escudo:['<path d="M12 3l7.5 3v6c0 4.5-3.2 7.5-7.5 9-4.3-1.5-7.5-4.5-7.5-9V6z"/>','Proteção','Shield'],
+  alerta:['<path d="M12 4 2.8 19.500h18.400zM12 10v4.5"/><circle cx="12" cy="17" r=".6"/>','Atenção','Warning'],
+  musica:['<circle cx="7" cy="17.5" r="2.8"/><circle cx="17" cy="15.5" r="2.8"/><path d="M9.8 17.500V6l10-2v11.5"/>','Música','Music'],
+  filme:['<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3 9.700h4.500M3 14.300h4.500M16.5 9.700H21M16.5 14.300H21"/>','Filmes','Films'],
+  aviao:['<path d="M21 3 3 10.500l6.5 3L12.5 20z M21 3 9.5 13.5"/>','Viagens','Travel'],
+  saude:['<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>','Saúde','Health'],
+  carrinho:['<path d="M2.5 4h3l2.3 11h10l2.2-8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>','Compras','Shopping'],
+  chaveinglesa:['<path d="M20 7.500a5 5 0 0 1-6.8 4.700L7 18.500a2 2 0 0 1-2.9-2.900l6.3-6.200A5 5 0 0 1 16.5 4L14 6.5 14.5 9l2.5.500z"/>','Ferramentas','Tools'],
+  pata:['<circle cx="6" cy="11" r="1.6"/><circle cx="10" cy="7" r="1.6"/><circle cx="14.5" cy="7" r="1.6"/><circle cx="18.5" cy="11" r="1.6"/><path d="M12.2 11.500c-2.3 0-4.7 3.3-4.7 5.5 0 3 3 1.5 4.7 1.500s4.7 1.5 4.7-1.500c0-2.2-2.4-5.5-4.7-5.500z"/>','Animais','Pets'],
+  coracao:['<path d="M12 20S3.5 15 3.5 9.200A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2.200C20.5 15 12 20 12 20z"/>','Coração','Heart'],
+  balanca:['<path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.5 6.500h5zM19 7l-2.5 6.500h5z"/>','Jurídico','Legal'],
+  livro:['<path d="M12 6.500C10 5 7 4.5 3.5 5v13.500c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.500V5C17 4.5 14 5 12 6.500zM12 6.500V20"/>','Livros','Books'],
+  prenda:['<path d="M4 11h16v9.500H4zM3 7.500h18V11H3zM12 7.500v13M12 7.500C9 7.5 7 6.5 7 5s3-2 5 2.500C14 3 17 3.5 17 5s-2 2.5-5 2.500z"/>','Prenda','Gift'],
+  peso:['<path d="M6 7v10M3 9.500v5M18 7v10M21 9.500v5M6 12h12"/>','Ginásio','Gym'],
+  comida:['<path d="M7 3v7a2.5 2.5 0 0 1-5 0V3M4.5 12.500V21M19 21V3c-3 1-4.5 4-4.5 8.500H19"/>','Comida','Food'],
+  sol:['<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/>','Claro','Light'],
+  lua:['<path d="M20 14.500A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.500z"/>','Escuro','Dark'],
+  olho:['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>','Mostrar','Show'],
+  olhofechado:['<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM4 4l16 16"/>','Esconder','Hide'],
+  brilho:['<path d="M11 4l1.7 4.800L17.5 10.500l-4.8 1.700L11 17l-1.7-4.800L4.5 10.500l4.8-1.700zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>','Aurora','Aurora'],
+  predio:['<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>','Empresa','Company'],
+  entrar:['<path d="M12 3.500V15M7.5 10.5 12 15l4.5-4.500M4 20h16"/>','Receber','Receive'],
+  sair:['<path d="M12 15V3.500M7.5 8 12 3.5 16.5 8M4 20h16"/>','Enviar','Send'],
+  ponto:['<circle cx="12" cy="12" r="5"/>','Atual','Current'],
+};
+const AV_ICO_DE={'🔒':'cadeado','🔐':'cadeado','🔓':'aberto','🔑':'chave','📁':'pasta','📂':'pasta','🗂':'pasta','💳':'cartao','📄':'doc','📃':'doc','📕':'doc','📑':'doc','📝':'nota','✏':'nota','🗑':'lixo','📦':'caixa','🗜':'caixa','🏠':'casa','📋':'lista','📅':'cal','📆':'cal','🗓':'cal','🔢':'codigo','📶':'wifi','📡':'wifi','💾':'disco','🚗':'carro','🚙':'carro','🔁':'repete','🔄':'repete','♻':'repete','🧾':'recibo','📱':'telemovel','📲':'telemovel','⏳':'relogio','🕘':'relogio','⏰':'relogio','⏱':'relogio','🕰':'relogio','🎟':'bilhete','🎫':'bilhete','⚙':'roda','⭐':'estrela','☁':'nuvem','📊':'grafico','📈':'grafico','👤':'pessoa','👥':'pessoas','🏦':'banco','💡':'ideia','📎':'clipe','🎮':'jogo','💼':'mala','📷':'camara','📸':'camara','📹':'camara','⛽':'bomba','👆':'dedo','👉':'dedo','🎂':'bolo','📜':'certificado','🎓':'escola','🎉':'bandeira','🎨':'paleta','🌐':'globo','🌍':'globo','🆔':'id','🪪':'id','🛂':'id','📧':'correio','🔍':'lupa','🔎':'lupa','🔗':'ligacao','🖼':'imagem','🏷':'etiqueta','💸':'dinheiro','💶':'dinheiro','💰':'dinheiro','📌':'pino','📍':'pino','💬':'conversa','🐦':'conversa','👻':'conversa','🛡':'escudo','⚠':'alerta','🚨':'alerta','🎵':'musica','🎬':'filme','📺':'filme','✈':'aviao','🏥':'saude','💊':'saude','💉':'saude','🛒':'carrinho','🛍':'carrinho','🔧':'chaveinglesa','🐾':'pata','❤':'coracao','⚖':'balanca','📚':'livro','📖':'livro','🎁':'prenda','🏋':'peso','🍕':'comida','☀':'sol','🌙':'lua','👁':'olho','🙈':'olhofechado','✨':'brilho','🏢':'predio','📥':'entrar','⬇':'entrar','📤':'sair','⬆':'sair','🟢':'ponto'};
+function avIcoNome(s){s=String(s==null?'':s);return Object.prototype.hasOwnProperty.call(AV_ICO,s)?s:AV_ICO_DE[s.replace(/\uFE0F/g,'').trim()]||'';}
+function avIcoSvg(s){const k=avIcoNome(s);return k?'<svg class="av-ic" viewBox="0 0 24 24" aria-hidden="true">'+AV_ICO[k][0]+'</svg>':'';}
+// para pôr em HTML: o ícone ou, se não houver, o texto já protegido
+function avIco(s){return avIcoSvg(s)||esc(String(s==null?'':s).slice(0,16));}
+function avIcoLbl(s){const k=avIcoNome(s);return k?AV_ICO[k][typeof currentLang!=='undefined'&&currentLang==='en'?2:1]:String(s||'');}
+function avIcoFill(r){(r||document).querySelectorAll('[data-ic]:empty').forEach(e=>{e.innerHTML=avIcoSvg(e.dataset.ic);});}
+avIcoFill();
 // ══ STATE ══
 (function(){
   try{
@@ -7,7 +94,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.34';
+const APP_VERSION='13.35';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -55,13 +142,20 @@ function avNextYearly(d){
   const n=at(t.getFullYear());return n<t?at(t.getFullYear()+1):n;
 }
 // «12,99», «12.99» e «1.299,50» são números; o que não for devolve NaN. A vírgula não pode depender do idioma do telemóvel
-function avNum(v){
+// num valor em euros, «1.299» são mil duzentos e noventa e nove (ninguém escreve milésimas de euro); em litros não, «45,235» é normal
+function avNum(v,euros){
   let s=String(v==null?'':v).replace(/[\s€]/g,'');
+  if(euros&&/^\d{1,3}([.,]\d{3})+$/.test(s)&&!/^0/.test(s))return parseFloat(s.replace(/[.,]/g,''));
   const c=s.lastIndexOf(','),p=s.lastIndexOf('.');
   if(c>=0&&p>=0)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');
   return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?parseFloat(s):NaN;
 }
 function avNumShow(v){const n=String(v==null?'':v);return currentLang==='en'?n:n.replace('.',',');}
+// ícones de linha partilhados (renomear e apagar pastas usavam emojis, diferentes em cada telemóvel)
+const AV_IC_EDIT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+const AV_IC_DEL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/></svg>';
+// «2027-07-10» como se escreve: 10/07/2027
+function avDateTxt(v){const d=avDay(v);return isNaN(d)?String(v||''):d.toLocaleDateString(currentLang==='en'?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'});}
 function avIsoDay(d){const x=d?new Date(d):new Date(),z=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
@@ -84,9 +178,9 @@ const CATS={all:{icon:'◈'},email:{icon:'📧'},banco:{icon:'🏦'},jogo:{icon:
 const T={
   pt:{
     sub:'Cofre Digital Pessoal',sub2:'Palavras-passe · Documentos · Notas · Cartões',masterLabel:'Palavra-passe mestra',hint:'Mínimo 4 caracteres',
-    openVault:'📂 Abrir Cofre',newVault:'✦ Novo Cofre',
+    openVault:'Abrir Cofre',newVault:'✦ Novo Cofre',
     firstUseInfo:'<strong>Primeiro uso?</strong> Toca em <strong>Criar cofre</strong> e escolhe uma palavra-passe só tua.',
-    howToTitle:'📖 Como usar o Aurora Vault',
+    howToTitle:'Como usar o Aurora Vault',
     howCards:[
       ['01','Cria o Cofre','Clica <strong>Novo Cofre</strong> e define a tua palavra-passe mestra — a única chave que precisas de decorar.'],
       ['02','Guarda Tudo','Palavras-passe, <strong>notas seguras</strong>, cartões bancários e <strong>documentos</strong> reais (PDF, imagens, Word...) — tudo num só sítio.'],
@@ -95,23 +189,23 @@ const T={
       ['05','Faz Teu','Cores totalmente personalizáveis, <strong>categorias próprias</strong>, QR do WiFi para visitas, PT/EN — e uma reciclagem de 30 dias.'],
       ['06','Guardar Ficheiro','<strong>Ctrl+S</strong> descarrega o <strong>.vault</strong> encriptado + um backup com data. Guarda na pen ou na cloud — só tu o abres.'],
     ],
-    tbNew:'Nova entrada',tbImport:'Importar CSV',tbSave:'Guardar ficheiro',tbPdf:'Exportar PDF',tbCsv:'Exportar CSV',tbChangePw:'Alterar pass',tbLock:'Bloquear',
-    tabDash:'📊 Dashboard',tabVault:'Cofre',tabNotes:'Notas',tabArchive:'Arquivo',
-    allEntries:'Todas as Entradas',search:'Pesquisar em tudo...',
+    tbNew:'Nova conta',tbImport:'Importar CSV',tbSave:'Guardar ficheiro',tbPdf:'Exportar PDF',tbCsv:'Exportar CSV',tbChangePw:'Alterar pass',tbLock:'Bloquear',
+    tabDash:'Dashboard',tabVault:'Cofre',tabNotes:'Notas',tabArchive:'Arquivo',
+    allEntries:'Todas as contas',search:'Pesquisar em tudo...',
     sortFav:'Favoritas primeiro',sortName:'De A a Z',sortDate:'Mais recentes',sortCat:'Por categoria',
     catAll:'Todas',catEmail:'Email',catBanco:'Banco',catJogo:'Jogo',catSocial:'Social',catTrabalho:'Trabalho',catOutro:'Outro',
     dashTotal:'Total',dashWeak:'Fracas',dashDups:'Repetidas',dashOld:'Antigas',dashFavs:'Favoritos',
     alertEmpty:'O teu cofre está vazio.',alertEmptySub:'Toca em «＋ Adicionar», em cima, para começar.',
-    alertWeak:'palavra-passe(s) fraca(s) detetada(s).',alertCommon:'conta(s) com palavras-passe muito comuns!',alertDups:'conta(s) com palavras-passe repetidas.',alertOld:'palavra-passe(s) com mais de 6 meses.',alertDupEntries:'entrada(s) duplicada(s).',
+    alertWeak:'palavra-passe(s) fraca(s) detetada(s).',alertCommon:'conta(s) com palavras-passe muito comuns!',alertDups:'conta(s) com palavras-passe repetidas.',alertOld:'palavra-passe(s) com mais de 6 meses.',alertDupEntries:'conta(s) duplicada(s).',
     alertGood:'Tudo em ordem! O teu cofre está seguro.',alertGoodSub:'Continua assim.',
     scoreLabels:['Crítico','Fraco','Razoável','Bom','Excelente'],
-    modalNew:'Nova Entrada',modalEdit:'Editar Entrada',
+    modalNew:'Nova conta',modalEdit:'Editar conta',
     fName:'Nome / Serviço',fNamePh:'ex: Gmail',fIcon:'Ícone',fIconBtn:'Escolher',fCat:'Categoria',fUser:'Utilizador / Email',fUserPh:'utilizador@exemplo.com',
     fPw:'Palavra-passe',fPwPh:'palavra-passe',fPwGen:'Gerar',fUrl:'URL',fUrlPh:'https://exemplo.com',
     fTags:'Etiquetas',fAttach:'Anexo (imagem)',fNotes:'Notas',fNotesPh:'Informação adicional...',
     btnSave:'Guardar',btnCancel:'Cancelar',
     pwVeryWeak:'Muito fraca',pwWeak:'Fraca',pwMedium:'Média',pwGood:'Boa',pwStrong:'Forte',
-    dupWarn:'⚠️ Esta palavra-passe já está a ser usada noutra conta!',
+    dupWarn:'Esta palavra-passe já está a ser usada noutra conta!',
     cardUser:'Utilizador',cardPw:'Palavra-passe',cardUrl:'URL',cardNotes:'Notas',
     btnEdit:'Editar',btnDel:'Apagar',btnArchive:'Arquivar',btnRestore:'Restaurar',btnGoSite:'Ir para o site',btnRead:'Ver',
     globalSearchResults:'Resultados da pesquisa',globalSearchEmpty:'Nenhum resultado para',
@@ -119,45 +213,45 @@ const T={
       {icon:'⬡',title:'Aurora Vault',text:'Bem-vindo ao teu <strong>cofre digital pessoal</strong>.<br>Guarda palavras-passe, documentos, notas, cartões bancários e muito mais.<br><br><strong>Encriptado, guardado no teu dispositivo, 100% teu.</strong>'},
       {icon:'🔐',title:'O teu Cofre',text:'Guarda os teus <strong>utilizadores e palavras-passe</strong> no separador <strong>Cofre</strong>.<br><br>Organiza por categorias e adiciona <strong>tags personalizadas</strong> para encontrar tudo rapidamente.'},
       {icon:'💳',title:'Cartões & Notas',text:'Guarda os teus <strong>cartões bancários com PIN</strong> no separador Cartões.<br><br>Usa as <strong>Notas seguras</strong> para PINs, IBANs, documentos ou qualquer texto encriptado.'},
-      {icon:'💾',title:'Guarda sempre!',text:'Após cada alteração, clica em <strong>Guardar ficheiro</strong> na barra de topo.<br><br>Ficheiro <strong>ciphervault.vault</strong> encriptado com <strong>AES-256-GCM</strong>.<br><br>⚠️ <strong>Nunca percas a palavra-passe mestra</strong> — não há recuperação.'},
+      {icon:'💾',title:'Guarda sempre!',text:'Após cada alteração, clica em <strong>Guardar ficheiro</strong> na barra de topo.<br><br>Ficheiro <strong>ciphervault.vault</strong> encriptado com <strong>AES-256-GCM</strong>.<br><br><strong>Nunca percas a palavra-passe mestra</strong> — não há recuperação.'},
     ],
-    wBtnStart:'Começar →',wBtnNext:'Seguinte →',wBtnPrev:'← Anterior',wBtnSkip:'Saltar',wBtnDone:'Entendido! 🎉',
+    wBtnStart:'Começar →',wBtnNext:'Seguinte →',wBtnPrev:'← Anterior',wBtnSkip:'Saltar',wBtnDone:'Entendido!',
     dragOverlay:'⬡ Largar para abrir cofre',
     pwHistory:'Histórico de palavras-passe',
     favAdd:'Marcar favorito',favRemove:'Remover favorito',
-    pwOld:'⏰ Palavra-passe antiga (+6 meses)',pwRecent:'✓ Atualizada recentemente',
-    emptyState:'Nenhuma entrada encontrada',emptyArchive:'Arquivo vazio',
+    pwOld:'Palavra-passe antiga (+6 meses)',pwRecent:'✓ Atualizada recentemente',
+    emptyState:'Nenhuma conta encontrada',emptyArchive:'Arquivo vazio',
     notesTitle:'Notas',notesEmpty:'Seleciona ou cria uma nota',notesNew:'Nova Nota',
     noteTitlePh:'Título da nota...',noteBodyPh:'Escreve aqui...',
     btnSaveNote:'Guardar nota',btnDelNote:'Apagar nota',
     archiveTitle:'Arquivo',
-    settingsTitle:'⚙️ Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'🌙 Escuro',sLight:'☀️ Claro',sClose:'Fechar',
-    cpTitle:'🔑 Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
+    settingsTitle:'Definições',sTheme:'Tema',sAccent:'Cor de Destaque',sTimeout:'Auto-lock (minutos de inatividade)',sDark:'Escuro',sLight:'Claro',sClose:'Fechar',
+    cpTitle:'Alterar Palavra-passe Mestra',cpInfo:'Será gerado um novo <strong style="color:var(--accent-ink)">ciphervault.vault</strong>. Substitui o antigo na pen!',
     cpCur:'Palavra-passe atual',cpNew:'Nova palavra-passe',cpConf:'Confirmar nova',cpSave:'Alterar e Guardar',
     cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 12 caracteres!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
-    pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
+    pwgenTitle:'Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
-    importTitle:'📥 Importar contas',importConfirm:'Importar tudo',
+    importTitle:'Importar contas',importConfirm:'Importar tudo',
     toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Palavra-passe alterada! ✓',
-    toastAdded:'Entrada adicionada!',toastUpdated:'Entrada atualizada!',toastDeleted:'Entrada apagada.',
-    toastArchived:'Entrada arquivada.',toastRestored:'Entrada restaurada.',
+    toastAdded:'Conta adicionada!',toastUpdated:'Conta atualizada!',toastDeleted:'Conta apagada.',
+    toastArchived:'Conta arquivada.',toastRestored:'Conta restaurada.',
     toastInstalled:'Aurora Vault instalado! ✓',toastNoteSaved:'Nota guardada! ✓',toastNoteDeleted:'Nota apagada.',
-    confirmDelete:'Apagar esta entrada?',confirmDeleteNote:'Apagar esta nota?',
+    confirmDelete:'Apagar esta conta?',confirmDeleteNote:'Apagar esta nota?',
     lockErr:'Palavra-passe errada.',lockErrFile:'Este ficheiro não é um cofre do Aurora Vault (.vault).',lockErrTooMany:'Palavra-passe errada.',
     
     lockMinChars:'Mínimo 4 caracteres!',newMinChars:'A palavra-passe mestra tem de ter pelo menos 12 caracteres (uma frase curta tua é o mais fácil de lembrar).',mpwWeak:'Essa palavra-passe é fácil de adivinhar (palavra comum, repetição ou sequência do teclado). Usa uma frase curta tua, por exemplo «gato-azul-come-pão».',lockFirstRequired:'Insere a palavra-passe primeiro!',
-    sbCats:'Categorias',sbTags:'Tags',tagAll:'Todas as Tags',
+    sbCats:'Categorias',sbTags:'Etiquetas',tagAll:'Todas as etiquetas',
     userCopied:'Utilizador copiado!',pwCopied:'Palavra-passe copiada!',
-    pwaTitle:'📲 Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
+    pwaTitle:'Instalar Aurora Vault',pwaSub:'Instala como app!',pwaInstall:'Instalar',pwaDismiss:'Agora não',
     toNever:'∞ Nunca',
     // CARDS
     tabCards:'Cartões',cardsTitle:'Cartões Bancários',cardsAdd:'Adicionar cartão',
-    cardModalNew:'💳 Novo Cartão',cardModalEdit:'💳 Editar Cartão',
+    cardModalNew:'Novo Cartão',cardModalEdit:'Editar Cartão',
     cardBank:'Banco / Emissor',cardBankPh:'ex: Santander, CGD, Visa...',
-    cardHolder:'Nome no cartão',cardHolderPh:'ex: CARLOS SILVA',
+    cardHolder:'Nome no cartão',cardHolderPh:'ex: ANA SILVA',
     cardNumber:'Número do cartão',cardNumberPh:'**** **** **** 1234',
     cardExpiry:'Validade',cardType:'Tipo',
-    cardTypeDebito:'💳 Débito',cardTypeCredito:'💰 Crédito',cardTypePrepago:'🎫 Pré-pago',cardTypeOutro:'📋 Outro',
+    cardTypeDebito:'Débito',cardTypeCredito:'Crédito',cardTypePrepago:'Pré-pago',cardTypeOutro:'Outro',
     cardPin:'PIN',cardPinHint:'(encriptado)',
     cardNotes:'Notas',cardNotesPh:'IBAN, limite, observações...',
     cardColor:'Cor do cartão',
@@ -169,9 +263,9 @@ const T={
   },
   en:{
     sub:'Your Personal Digital Vault',sub2:'Passwords · Documents · Notes · Cards',masterLabel:'Master password',hint:'Minimum 4 characters',
-    openVault:'📂 Open Vault',newVault:'✦ New Vault',
+    openVault:'Open Vault',newVault:'✦ New Vault',
     firstUseInfo:'<strong>First time?</strong> Tap <strong>Create vault</strong> and choose a password of your own.',
-    howToTitle:'📖 How to use Aurora Vault',
+    howToTitle:'How to use Aurora Vault',
     howCards:[
       ['01','Create the Vault','Click <strong>New Vault</strong> and set your master password — the only key you need to remember.'],
       ['02','Store Everything','Passwords, <strong>secure notes</strong>, bank cards and real <strong>documents</strong> (PDF, images, Word...) — all in one place.'],
@@ -180,9 +274,9 @@ const T={
       ['05','Make It Yours','Fully customisable colours, <strong>your own categories</strong>, WiFi QR for guests, PT/EN — and a 30-day recycle bin.'],
       ['06','Save the File','<strong>Ctrl+S</strong> downloads the encrypted <strong>.vault</strong> + a dated backup. Keep it on a drive or cloud — only you can open it.'],
     ],
-    tbNew:'New entry',tbImport:'Import CSV',tbSave:'Save file',tbPdf:'Export PDF',tbCsv:'Export CSV',tbChangePw:'Change pass',tbLock:'Lock',
-    tabDash:'📊 Dashboard',tabVault:'Vault',tabNotes:'Notes',tabArchive:'Archive',
-    allEntries:'All Entries',search:'Search everything...',
+    tbNew:'New account',tbImport:'Import CSV',tbSave:'Save file',tbPdf:'Export PDF',tbCsv:'Export CSV',tbChangePw:'Change pass',tbLock:'Lock',
+    tabDash:'Dashboard',tabVault:'Vault',tabNotes:'Notes',tabArchive:'Archive',
+    allEntries:'All accounts',search:'Search everything...',
     sortFav:'Favourites first',sortName:'A to Z',sortDate:'Most recent',sortCat:'By category',
     catAll:'All',catEmail:'Email',catBanco:'Bank',catJogo:'Game',catSocial:'Social',catTrabalho:'Work',catOutro:'Other',
     dashTotal:'Total',dashWeak:'Weak',dashDups:'Repeated',dashOld:'Old',dashFavs:'Favourites',
@@ -190,13 +284,13 @@ const T={
     alertWeak:'weak password(s) detected.',alertCommon:'account(s) with very common passwords!',alertDups:'account(s) with repeated passwords.',alertOld:'password(s) not updated in over 6 months.',alertDupEntries:'duplicate entr(y/ies).',
     alertGood:'All good! Your vault is secure.',alertGoodSub:'Keep it up.',
     scoreLabels:['Critical','Weak','Fair','Good','Excellent'],
-    modalNew:'New Entry',modalEdit:'Edit Entry',
+    modalNew:'New account',modalEdit:'Edit account',
     fName:'Name / Service',fNamePh:'e.g. Gmail',fIcon:'Icon',fIconBtn:'Choose',fCat:'Category',fUser:'Username / Email',fUserPh:'user@example.com',
     fPw:'Password',fPwPh:'password',fPwGen:'Generate',fUrl:'URL',fUrlPh:'https://example.com',
     fTags:'Tags',fAttach:'Attachment (image)',fNotes:'Notes',fNotesPh:'Additional info...',
     btnSave:'Save',btnCancel:'Cancel',
     pwVeryWeak:'Very weak',pwWeak:'Weak',pwMedium:'Medium',pwGood:'Good',pwStrong:'Strong',
-    dupWarn:'⚠️ This password is already used in another account!',
+    dupWarn:'This password is already used in another account!',
     cardUser:'Username',cardPw:'Password',cardUrl:'URL',cardNotes:'Notes',
     btnEdit:'Edit',btnDel:'Delete',btnArchive:'Archive',btnRestore:'Restore',btnGoSite:'Go to site',btnRead:'View',
     globalSearchResults:'Search results',globalSearchEmpty:'No results for',
@@ -204,45 +298,45 @@ const T={
       {icon:'⬡',title:'Aurora Vault',text:'Welcome to your <strong>personal digital vault</strong>.<br>Store passwords, documents, notes, bank cards and more.<br><br><strong>Encrypted, kept on your device, 100% yours.</strong>'},
       {icon:'🔐',title:'Your Vault',text:'Store your <strong>usernames and passwords</strong> in the <strong>Vault</strong> tab.<br><br>Organise by category and add <strong>custom tags</strong> to find everything quickly.'},
       {icon:'💳',title:'Cards & Notes',text:'Store your <strong>bank cards with PIN</strong> in the Cards tab.<br><br>Use <strong>Secure Notes</strong> for PINs, IBANs, documents or any encrypted text.'},
-      {icon:'💾',title:'Always save!',text:'After every change, click <strong>Save file</strong> in the top bar.<br><br>A <strong>ciphervault.vault</strong> file encrypted with <strong>AES-256-GCM</strong> will be created.<br><br>⚠️ <strong>Never lose your master password</strong> — there is no recovery.'},
+      {icon:'💾',title:'Always save!',text:'After every change, click <strong>Save file</strong> in the top bar.<br><br>A <strong>ciphervault.vault</strong> file encrypted with <strong>AES-256-GCM</strong> will be created.<br><br><strong>Never lose your master password</strong> — there is no recovery.'},
     ],
-    wBtnStart:'Get started →',wBtnNext:'Next →',wBtnPrev:'← Back',wBtnSkip:'Skip',wBtnDone:'Got it! 🎉',
+    wBtnStart:'Get started →',wBtnNext:'Next →',wBtnPrev:'← Back',wBtnSkip:'Skip',wBtnDone:'Got it!',
     dragOverlay:'⬡ Drop to open vault',
     pwHistory:'Password history',
     favAdd:'Add to favourites',favRemove:'Remove favourite',
-    pwOld:'⏰ Old password (+6 months)',pwRecent:'✓ Recently updated',
-    emptyState:'No entries found',emptyArchive:'Archive is empty',
+    pwOld:'Old password (+6 months)',pwRecent:'✓ Recently updated',
+    emptyState:'No accounts found',emptyArchive:'Archive is empty',
     notesTitle:'Notes',notesEmpty:'Select or create a note',notesNew:'New Note',
     noteTitlePh:'Note title...',noteBodyPh:'Write here...',
     btnSaveNote:'Save note',btnDelNote:'Delete note',
     archiveTitle:'Archive',
-    settingsTitle:'⚙️ Settings',sTheme:'Theme',sAccent:'Accent Colour',sTimeout:'Auto-lock (minutes of inactivity)',sDark:'🌙 Dark',sLight:'☀️ Light',sClose:'Close',
-    cpTitle:'🔑 Change Master Password',cpInfo:'A new <strong style="color:var(--accent-ink)">ciphervault.vault</strong> will be generated. Replace the old one on your drive!',
+    settingsTitle:'Settings',sTheme:'Theme',sAccent:'Accent Colour',sTimeout:'Auto-lock (minutes of inactivity)',sDark:'Dark',sLight:'Light',sClose:'Close',
+    cpTitle:'Change Master Password',cpInfo:'A new <strong style="color:var(--accent-ink)">ciphervault.vault</strong> will be generated. Replace the old one on your drive!',
     cpCur:'Current password',cpNew:'New password',cpConf:'Confirm new',cpSave:'Change & Save',
     cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 12 characters!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
-    pwgenTitle:'⚙️ Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
+    pwgenTitle:'Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
-    importTitle:'📥 Import accounts',importConfirm:'Import all',
+    importTitle:'Import accounts',importConfirm:'Import all',
     toastSaved:'Vault saved! ✓',toastLocked:'Locked due to inactivity.',toastPwChanged:'Password changed! ✓',
-    toastAdded:'Entry added!',toastUpdated:'Entry updated!',toastDeleted:'Entry deleted.',
-    toastArchived:'Entry archived.',toastRestored:'Entry restored.',
+    toastAdded:'Account added!',toastUpdated:'Account updated!',toastDeleted:'Account deleted.',
+    toastArchived:'Account archived.',toastRestored:'Account restored.',
     toastInstalled:'Aurora Vault installed! ✓',toastNoteSaved:'Note saved! ✓',toastNoteDeleted:'Note deleted.',
-    confirmDelete:'Delete this entry?',confirmDeleteNote:'Delete this note?',
+    confirmDelete:'Delete this account?',confirmDeleteNote:'Delete this note?',
     lockErr:'Wrong password.',lockErrFile:'This file isn’t an Aurora Vault vault (.vault).',lockErrTooMany:'Wrong password.',
     
     lockMinChars:'Minimum 4 characters!',newMinChars:'The master password must have at least 12 characters (a short sentence of your own is easiest to remember).',mpwWeak:'That password is easy to guess (common word, repetition or keyboard sequence). Use a short sentence of your own, e.g. “blue-cat-eats-bread”.',lockFirstRequired:'Enter your password first!',
     sbCats:'Categories',sbTags:'Tags',tagAll:'All Tags',
     userCopied:'Username copied!',pwCopied:'Password copied!',
-    pwaTitle:'📲 Install Aurora Vault',pwaSub:'Install as an app!',pwaInstall:'Install',pwaDismiss:'Not now',
+    pwaTitle:'Install Aurora Vault',pwaSub:'Install as an app!',pwaInstall:'Install',pwaDismiss:'Not now',
     toNever:'∞ Never',
     // CARDS
     tabCards:'Cards',cardsTitle:'Bank Cards',cardsAdd:'Add card',
-    cardModalNew:'💳 New Card',cardModalEdit:'💳 Edit Card',
+    cardModalNew:'New Card',cardModalEdit:'Edit Card',
     cardBank:'Bank / Issuer',cardBankPh:'e.g. Barclays, Visa...',
-    cardHolder:'Name on card',cardHolderPh:'e.g. CARLOS SILVA',
+    cardHolder:'Name on card',cardHolderPh:'e.g. ANA SILVA',
     cardNumber:'Card number',cardNumberPh:'**** **** **** 1234',
     cardExpiry:'Expiry',cardType:'Type',
-    cardTypeDebito:'💳 Debit',cardTypeCredito:'💰 Credit',cardTypePrepago:'🎫 Prepaid',cardTypeOutro:'📋 Other',
+    cardTypeDebito:'Debit',cardTypeCredito:'Credit',cardTypePrepago:'Prepaid',cardTypeOutro:'Other',
     cardPin:'PIN',cardPinHint:'(encrypted)',
     cardNotes:'Notes',cardNotesPh:'IBAN, limit, notes...',
     cardColor:'Card colour',
@@ -310,12 +404,12 @@ async function showFileMeta(file){
     if(days>=1)ago=en?`${days} day(s) ago`:`há ${days} dia(s)`;
     else if(hrs>=1)ago=en?`${hrs}h ago`:`há ${hrs}h`;
     else ago=en?'less than 1h ago':'há menos de 1h';
-    if(days>=30)warn.push('⚠️ '+(en?'This copy is over a month old.':'Esta cópia tem mais de um mês.'));
+    if(days>=30)warn.push((en?'This copy is over a month old.':'Esta cópia tem mais de um mês.'));
   }
   try{
     const obj=JSON.parse(await file.text());
     const fmt=obj&&obj.payload&&obj.payload.v?obj.payload.v:1;
-    if(fmt>3)warn.push('<span style="color:var(--red)">⚠️ '+(en?'Saved by a newer app version.':'Gravado por uma versão mais recente da app.')+'</span>');
+    if(fmt>3)warn.push('<span style="color:var(--red)">'+(en?'Saved by a newer app version.':'Gravado por uma versão mais recente da app.')+'</span>');
   }catch(e){}
   const fn=document.getElementById('l-file-name');
   if(fn)fn.textContent=file.name+(ago?' · '+(en?'saved ':'gravado ')+ago:'');
@@ -336,7 +430,7 @@ async function continueLastVault(){
     document.getElementById('login-state-open').style.display='block';
     document.getElementById('open-step-file').style.display='none';
     document.getElementById('open-step-pw').style.display='block';
-    document.getElementById('l-file-name').textContent='📁 '+file.name;
+    document.getElementById('l-file-name').textContent=file.name;
     document.getElementById('master-pw').value='';
     showFileMeta(file);
     refreshQuickUnlock(true);
@@ -726,7 +820,7 @@ function openPinSetup(renew){
   if(!masterPwRaw){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
   if(AV_FILE_ORIGIN){toast(en?'No PIN when the app runs from files (USB kit).':'Sem PIN quando a app corre a partir de ficheiros (kit da pen).');return;}
   _pinSetupProven=renew==='upgrade';   // logo a seguir a abrir com o PIN antigo de 4 dígitos
-  document.getElementById('pinsetup-title').textContent=en?'🔢 Quick PIN':'🔢 PIN Rápido';
+  document.getElementById('pinsetup-title').textContent=en?'Quick PIN':'PIN Rápido';
   document.getElementById('pinsetup-intro').textContent=renew==='upgrade'
     ?(en?'For extra security the PIN now has 6 digits. Choose a new one — your current PIN keeps working until you do.':'Para mais segurança, o PIN passa a ter 6 dígitos. Escolhe um novo — o PIN atual continua a funcionar até o fazeres.')
     :renew
@@ -793,16 +887,16 @@ async function doBioSetup(){
 function renderExportSettings(){
   const en=currentLang==='en';
   const t1=document.getElementById('s-export-title');
-  if(t1)t1.textContent=en?'📤 Share selected entries':'📤 Partilhar entradas selecionadas';
+  if(t1)t1.textContent=en?'Share selected accounts':'Partilhar contas selecionadas';
   const ot=document.getElementById('export-open-txt');
   if(ot)ot.textContent=en?'Choose & export':'Escolher e exportar';
   const desc=document.getElementById('export-desc');
-  if(desc)desc.textContent=en?'Export a few entries as their own encrypted file — to give family or a colleague only what they need.':'Exporta algumas entradas como um ficheiro encriptado próprio — para dares à família ou a um colega só o que precisam.';
+  if(desc)desc.textContent=en?'Export a few accounts as their own encrypted file — to give family or a colleague only what they need.':'Exporta algumas contas como um ficheiro encriptado próprio — para dares à família ou a um colega só o que precisam.';
 }
 async function renderSnapshotSettings(){
   const en=currentLang==='en';
   const t1=document.getElementById('s-snap-title');
-  if(t1)t1.textContent=en?'💾 Backups':'💾 Cópias de Segurança';
+  if(t1)t1.textContent=en?'Backups':'Cópias de Segurança';
   const ot=document.getElementById('snap-open-txt');
   if(ot)ot.textContent=en?'View & restore snapshots':'Ver e restaurar cópias';
   const list=await getSnapshots();
@@ -814,7 +908,7 @@ async function renderSnapshotSettings(){
 async function renderQuickSettings(){
   const st=document.getElementById('quick-status');if(!st)return;
   const en=currentLang==='en';
-  document.getElementById('s-quick-title').textContent=en?'🔓 Quick Unlock':'🔓 Desbloqueio Rápido';
+  document.getElementById('s-quick-title').textContent=en?'Quick Unlock':'Desbloqueio Rápido';
   const pinRec=await getPinRec();
   let bioRec=null;try{bioRec=await idbGet('qu_bio');}catch(e){}
   const bioOk=await bioSupported();
@@ -829,10 +923,10 @@ async function renderQuickSettings(){
         ?(en?`${days} day(s) left`:`faltam ${days} dia(s)`)
         :(en?`~${Math.max(1,Math.round(ms/3600000))}h left`:`faltam ~${Math.max(1,Math.round(ms/3600000))}h`);
     }
-    lines.push(`🔢 <strong style="color:var(--accent-ink)">${en?'PIN active':'PIN ativo'}</strong> — ${when}`);
-  }else lines.push(`🔢 ${en?'PIN not set':'PIN não configurado'}`);
-  if(bioRec)lines.push(`👆 <strong style="color:var(--accent-ink)">${en?'Biometrics active':'Biometria ativa'}</strong> ${en?'on this device':'neste dispositivo'}`);
-  else lines.push(`👆 ${bioOk?(en?'Biometrics available — not enabled':'Biometria disponível — por ativar'):(en?'No biometric sensor here':'Sem sensor biométrico aqui')}`);
+    lines.push(`<strong style="color:var(--accent-ink)">${en?'PIN active':'PIN ativo'}</strong> — ${when}`);
+  }else lines.push(`${en?'PIN not set':'PIN não configurado'}`);
+  if(bioRec)lines.push(`<strong style="color:var(--accent-ink)">${en?'Biometrics active':'Biometria ativa'}</strong> ${en?'on this device':'neste dispositivo'}`);
+  else lines.push(`${bioOk?(en?'Biometrics available — not enabled':'Biometria disponível — por ativar'):(en?'No biometric sensor here':'Sem sensor biométrico aqui')}`);
   st.innerHTML=lines.join('<br>');
   document.getElementById('pin-cfg-txt').textContent=pinRec?(en?'Change / remove PIN':'Alterar / remover PIN'):(en?'Set up PIN':'Configurar PIN');
   const bcb=document.getElementById('bio-cfg-btn');
@@ -1087,8 +1181,8 @@ async function check2faMismatch(){
     const en=currentLang==='en';
     setTimeout(()=>{
       avAlert(en
-        ?'⚠️ This device remembers a protected 2FA vault, but the file you just opened has no protection.\n\nThis usually means the file is an older copy — the one you saved after enabling protection may be somewhere else (check your Downloads folder).\n\nNothing was deleted from this file.'
-        :'⚠️ Este dispositivo tem memória de um cofre 2FA protegido, mas o ficheiro que acabaste de abrir não tem proteção nenhuma.\n\nNormalmente isto significa que este ficheiro é uma cópia mais antiga — o que gravaste depois de ativar a proteção pode estar noutro sítio (vê as Transferências).\n\nNada foi apagado deste ficheiro.');
+        ?'This device remembers a protected 2FA vault, but the file you just opened has no protection.\n\nThis usually means the file is an older copy — the one you saved after enabling protection may be somewhere else (check your Downloads folder).\n\nNothing was deleted from this file.'
+        :'Este dispositivo tem memória de um cofre 2FA protegido, mas o ficheiro que acabaste de abrir não tem proteção nenhuma.\n\nNormalmente isto significa que este ficheiro é uma cópia mais antiga — o que gravaste depois de ativar a proteção pode estar noutro sítio (vê as Transferências).\n\nNada foi apagado deste ficheiro.');
     },900);
   }catch(e){}
 }
@@ -1097,8 +1191,8 @@ function checkVaultFormat(){
   const en=currentLang==='en';
   setTimeout(()=>{
     avAlert(en
-      ?'⚠️ This vault was saved by a NEWER version of Aurora Vault.\n\nSaving from here would delete data this version does not understand. Saving is disabled until you update the app (reload the page twice).'
-      :'⚠️ Este cofre foi gravado por uma versão MAIS RECENTE do Aurora Vault.\n\nGravar a partir daqui apagaria dados que esta versão não entende. A gravação fica bloqueada até atualizares a app (recarrega a página duas vezes).');
+      ?'This vault was saved by a NEWER version of Aurora Vault.\n\nSaving from here would delete data this version does not understand. Saving is disabled until you update the app (reload the page twice).'
+      :'Este cofre foi gravado por uma versão MAIS RECENTE do Aurora Vault.\n\nGravar a partir daqui apagaria dados que esta versão não entende. A gravação fica bloqueada até atualizares a app (recarrega a página duas vezes).');
   },700);
 }
 async function has2faPin(){try{return !!(await idbGet('t2_pin'));}catch(e){return false;}}
@@ -1164,9 +1258,9 @@ async function render2faUnlockPanel(reset){
   document.getElementById('t2-rec-wrap').style.display=t2Mode==='rec'?'block':'none';
   if(reset)t2Err('');
   const parts=[];
-  if(t2Mode!=='bio'&&hasBio)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="bio">👆 ${en?'Use biometrics':'Usar biometria'}</button>`);
-  if(t2Mode!=='pin'&&hasPin)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="pin">🔢 ${en?'Enter PIN':'Introduzir PIN'}</button>`);
-  if(t2Mode!=='rec')parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="rec">🔑 ${en?'Recovery code':'Código de recuperação'}</button>`);
+  if(t2Mode!=='bio'&&hasBio)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="bio">${en?'Use biometrics':'Usar biometria'}</button>`);
+  if(t2Mode!=='pin'&&hasPin)parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="pin">${en?'Enter PIN':'Introduzir PIN'}</button>`);
+  if(t2Mode!=='rec')parts.push(`<button class="unlock-link" data-act="set2faMode" data-arg="rec">${en?'Recovery code':'Código de recuperação'}</button>`);
   document.getElementById('t2-links').innerHTML=parts.join('<span class="link-sep">·</span>');
   if(t2Mode==='pin'){const i=document.getElementById('t2-pin-input');if(i){i.value='';i.maxLength=t2PinLen;i.placeholder='•'.repeat(t2PinLen);setTimeout(()=>i.focus(),120);}}
   if(t2Mode==='rec'){const i=document.getElementById('t2-rec-input');if(i&&reset)i.value='';}
@@ -1174,8 +1268,8 @@ async function render2faUnlockPanel(reset){
     // o PIN e a impressão digital do cofre 2FA ficam só no dispositivo onde foram definidos: num dispositivo novo
     // (ou na app Android, que é um dispositivo à parte do browser) explica o caminho em vez de só pedir o código
     document.getElementById('t2-lock-sub').textContent=en
-      ?'New device: the 2FA PIN only lives where you set it. Use your recovery code — or, if you lost it, open the 2FA where the PIN works (e.g. your computer) and create a new code in 🛡️ Protection. Then set a PIN here.'
-      :'Dispositivo novo: o PIN do 2FA só existe onde o definiste. Usa o código de recuperação — ou, se não o tiveres, abre o 2FA onde o PIN funciona (ex.: no computador) e cria um código novo em 🛡️ Proteção. Depois defines aqui um PIN.';
+      ?'New device: the 2FA PIN only lives where you set it. Use your recovery code — or, if you lost it, open the 2FA where the PIN works (e.g. your computer) and create a new code in Protection. Then set a PIN here.'
+      :'Dispositivo novo: o PIN do 2FA só existe onde o definiste. Usa o código de recuperação — ou, se não o tiveres, abre o 2FA onde o PIN funciona (ex.: no computador) e cria um código novo em Proteção. Depois defines aqui um PIN.';
   }
 }
 function set2faMode(m){t2Mode=m;t2Err('');render2faUnlockPanel(false);}
@@ -1263,9 +1357,9 @@ function open2faSetup(isDeviceOnly){
   const en=currentLang==='en';
   if(presentationMode){toast(en?'Not available in demo mode.':'Indisponível no modo demonstração.');return;}
   const devOnly=!!isDeviceOnly||t2SetupMode==='change',rot=t2SetupMode==='rotate';
-  document.getElementById('t2setup-title').textContent=rot?(en?'🔑 New recovery code':'🔑 Novo código de recuperação'):devOnly
-    ?(en?'🔢 PIN for this device':'🔢 PIN para este dispositivo')
-    :(en?'🛡️ Protect the 2FA vault':'🛡️ Proteger o cofre 2FA');
+  document.getElementById('t2setup-title').textContent=rot?(en?'New recovery code':'Novo código de recuperação'):devOnly
+    ?(en?'PIN for this device':'PIN para este dispositivo')
+    :(en?'Protect the 2FA vault':'Proteger o cofre 2FA');
   document.getElementById('t2setup-intro').textContent=rot
     ?(en?'The new code comes with a new 2FA key, so the PIN of this device is set again (it can be the same). Biometrics must be enabled again afterwards.'
         :'O código novo vem com uma chave 2FA nova, por isso o PIN deste dispositivo é definido outra vez (pode ser o mesmo). A biometria tem de ser ativada outra vez depois.')
@@ -1338,7 +1432,7 @@ async function confirm2faSetupRun(){
 function showRecoveryModal(code,isReview){
   const en=currentLang==='en';
   t2PendingCode=code;t2ReviewMode=!!isReview;
-  document.getElementById('t2rec-title').textContent=en?'🔑 Recovery code':'🔑 Código de recuperação';
+  document.getElementById('t2rec-title').textContent=en?'Recovery code':'Código de recuperação';
   document.getElementById('t2rec-intro').textContent=isReview
     ?(en?'This is your current recovery code. It opens the 2FA vault on any device.':'Este é o teu código de recuperação atual. Abre o cofre 2FA em qualquer dispositivo.')
     :(en?'Protection is on. Write this code down now — it is the only way into the 2FA vault on a new device.':'Proteção ativada. Escreve este código agora — é a única forma de entrar no cofre 2FA num dispositivo novo.');
@@ -1346,8 +1440,8 @@ function showRecoveryModal(code,isReview){
   document.getElementById('t2rec-warn').innerHTML=en
     ?'Keep it on paper, away from the vault file. The master password does <b>not</b> open the 2FA vault.'
     :'Guarda-o em papel, longe do ficheiro do cofre. A palavra-passe mestra <b>não</b> abre o cofre 2FA.';
-  document.getElementById('t2rec-copy').textContent=en?'📋 Copy':'📋 Copiar';
-  document.getElementById('t2rec-print').textContent=en?'🖨️ Print':'🖨️ Imprimir';
+  document.getElementById('t2rec-copy').textContent=en?'Copy':'Copiar';
+  document.getElementById('t2rec-print').textContent=en?'Print':'Imprimir';
   document.getElementById('t2rec-ack-lbl').textContent=en?'I saved the code somewhere safe':'Guardei o código num sítio seguro';
   document.getElementById('t2rec-done').textContent=en?'Done':'Concluído';
   const ack=document.getElementById('t2rec-ack');
@@ -1373,11 +1467,11 @@ h1{font-size:19pt;border-bottom:2px solid #111;padding-bottom:8px}
 .w{background:#fff4f4;border:2px solid #c00;padding:11px 14px;color:#900;font-weight:bold;font-size:11pt}
 .pbtn{position:fixed;top:14px;right:14px;padding:11px 20px;font-family:system-ui;background:#111;color:#fff;border:0;border-radius:5px;cursor:pointer}
 @media print{.pbtn{display:none}body{padding:0}}</style></head><body>
-<button class="pbtn">🖨️ ${en?'Print':'Imprimir'}</button>
+<button class="pbtn">${en?'Print':'Imprimir'}</button>
 <h1>${en?'2FA recovery code — Aurora Vault':'Código de recuperação 2FA — Aurora Vault'}</h1>
 <p>${en?'This code opens the 2FA vault (verification codes) on any device. It is independent from the master password.':'Este código abre o cofre 2FA (códigos de verificação) em qualquer dispositivo. É independente da palavra-passe mestra.'}</p>
 <div class="code">${esc(t2PendingCode)}</div>
-<div class="w">⚠️ ${en?'Without this code and without the device PIN, the 2FA codes cannot be recovered. Not even the master password opens them.':'Sem este código e sem o PIN do dispositivo, os códigos 2FA não podem ser recuperados. Nem a palavra-passe mestra os abre.'}</div>
+<div class="w">${en?'Without this code and without the device PIN, the 2FA codes cannot be recovered. Not even the master password opens them.':'Sem este código e sem o PIN do dispositivo, os códigos 2FA não podem ser recuperados. Nem a palavra-passe mestra os abre.'}</div>
 <p style="margin-top:22px;font-size:10pt;color:#666">${en?'Generated on':'Gerado a'} ${now}</p>
 </body></html>`;
   const w=window.open('','_blank');
@@ -1391,27 +1485,27 @@ function open2faManager(){render2faManager();document.getElementById('t2mgr-over
 function close2faManager(){document.getElementById('t2mgr-overlay').classList.remove('open');}
 async function render2faManager(){
   const en=currentLang==='en';
-  document.getElementById('t2mgr-title').textContent=en?'🛡️ 2FA vault protection':'🛡️ Proteção do cofre 2FA';
+  document.getElementById('t2mgr-title').textContent=en?'2FA vault protection':'Proteção do cofre 2FA';
   document.getElementById('t2mgr-close').textContent=en?'Close':'Fechar';
   const isProt=!!totpRecWrap, hasPin=await has2faPin(), hasBio=await has2faBio(), bioOk=await bioSupported();
   const S=[],A=[];
-  const btn=(fn,label,danger)=>`<button class="btn ${danger?'btn-ghost':'btn-ghost'}" ${avActAttrs(fn)} style="width:100%;padding:12px;text-align:left;justify-content:flex-start${danger?';color:var(--red);border-color:var(--red)':''}">${label}</button>`;
+  const btn=(fn,label,danger)=>`<button class="btn ${danger?'btn-ghost':'btn-ghost'}" ${avActAttrs(fn)} style="width:100%;padding:12px${danger?';color:var(--red);border-color:var(--red)':''}">${label}</button>`;
   if(!isProt){
     S.push(en?'The 2FA vault is <b>not protected</b> — codes are encrypted with the master password only.':'O cofre 2FA <b>não está protegido</b> — os códigos estão encriptados apenas com a palavra-passe mestra.');
-    A.push(btn('t2mgrSetup()','🛡️ '+(en?'Enable protection':'Ativar proteção')));
+    A.push(btn('t2mgrSetup()',(en?'Enable protection':'Ativar proteção')));
   }else if(!totpUnlocked){
-    S.push(en?'🛡️ <b style="color:var(--accent-ink)">Protected</b> and closed.':'🛡️ <b style="color:var(--accent-ink)">Protegido</b> e fechado.');
-    S.push('🔢 '+(hasPin?(en?'PIN saved on this device':'PIN guardado neste dispositivo'):(en?'<b style="color:var(--red)">No PIN on this device</b>':'<b style="color:var(--red)">Sem PIN neste dispositivo</b>')));
-    S.push('👆 '+(hasBio?(en?'Biometrics saved here':'Biometria guardada aqui'):(en?'No biometrics here':'Sem biometria aqui')));
+    S.push(en?'<b style="color:var(--accent-ink)">Protected</b> and closed.':'<b style="color:var(--accent-ink)">Protegido</b> e fechado.');
+    S.push((hasPin?(en?'PIN saved on this device':'PIN guardado neste dispositivo'):(en?'<b style="color:var(--red)">No PIN on this device</b>':'<b style="color:var(--red)">Sem PIN neste dispositivo</b>')));
+    S.push((hasBio?(en?'Biometrics saved here':'Biometria guardada aqui'):(en?'No biometrics here':'Sem biometria aqui')));
     S.push('<span style="font-size:.9em;opacity:.8">'+(en?'Open the vault to manage it.':'Abre o cofre para o gerires.')+'</span>');
   }else{
-    S.push('🛡️ <b style="color:var(--accent-ink)">'+(en?'Protected':'Protegido')+'</b> — '+(en?'independent key':'chave independente'));
-    S.push('🔢 '+(hasPin?(en?'PIN set on this device':'PIN definido neste dispositivo'):(en?'No PIN on this device':'Sem PIN neste dispositivo')));
-    S.push('👆 '+(hasBio?(en?'Biometrics active here':'Biometria ativa aqui'):(bioOk?(en?'Biometrics available':'Biometria disponível'):(en?'No biometric sensor here':'Sem sensor biométrico aqui'))));
-    A.push(btn('regen2faRecovery()','🔑 '+(en?'New recovery code':'Novo código de recuperação')));
-    A.push(btn('change2faPin()','🔢 '+(hasPin?(en?'Change PIN':'Alterar PIN'):(en?'Set PIN':'Definir PIN'))));
-    if(bioOk||hasBio)A.push(btn('toggle2faBio()','👆 '+(hasBio?(en?'Remove biometrics':'Remover biometria'):(en?'Enable biometrics':'Ativar biometria'))));
-    A.push(btn('disable2faProtection()','⚠️ '+(en?'Disable protection':'Desativar proteção'),true));
+    S.push('<b style="color:var(--accent-ink)">'+(en?'Protected':'Protegido')+'</b> — '+(en?'independent key':'chave independente'));
+    S.push((hasPin?(en?'PIN set on this device':'PIN definido neste dispositivo'):(en?'No PIN on this device':'Sem PIN neste dispositivo')));
+    S.push((hasBio?(en?'Biometrics active here':'Biometria ativa aqui'):(bioOk?(en?'Biometrics available':'Biometria disponível'):(en?'No biometric sensor here':'Sem sensor biométrico aqui'))));
+    A.push(btn('regen2faRecovery()',(en?'New recovery code':'Novo código de recuperação')));
+    A.push(btn('change2faPin()',(hasPin?(en?'Change PIN':'Alterar PIN'):(en?'Set PIN':'Definir PIN'))));
+    if(bioOk||hasBio)A.push(btn('toggle2faBio()',(hasBio?(en?'Remove biometrics':'Remover biometria'):(en?'Enable biometrics':'Ativar biometria'))));
+    A.push(btn('disable2faProtection()',(en?'Disable protection':'Desativar proteção'),true));
   }
   document.getElementById('t2mgr-status').innerHTML=S.join('<br>');
   document.getElementById('t2mgr-actions').innerHTML=A.join('');
@@ -1755,7 +1849,7 @@ function avLwTick(){
   const pw=document.getElementById('master-pw'),aw=document.getElementById('attempts-warn'),en=currentLang==='en';
   if(left>0){
     lockedOut=true;if(pw)pw.disabled=true;
-    if(aw)aw.textContent='⏳ '+(en?'Too many wrong attempts. Try again in ':'Demasiadas tentativas erradas. Tenta outra vez daqui a ')+avLwFmt(left)+'.';
+    if(aw)aw.textContent=(en?'Too many wrong attempts. Try again in ':'Demasiadas tentativas erradas. Tenta outra vez daqui a ')+avLwFmt(left)+'.';
     AV_LW.tm=setTimeout(avLwTick,1000);return;
   }
   if(lockedOut){lockedOut=false;if(pw)pw.disabled=false;if(aw)aw.textContent=en?'You can try again.':'Já podes tentar outra vez.';}
@@ -1767,7 +1861,7 @@ function handleFailedAttempt(){
   if(o.n>=MAX_ATTEMPTS){o.until=Date.now()+avLwSecs(o.n)*1000;avLwSet(o);setLockError(t('lockErrTooMany'));avLwTick();return;}
   avLwSet(o);
   setLockError(t('lockErr'));
-  document.getElementById('attempts-warn').textContent='⚠️ '+avLwRem(MAX_ATTEMPTS-o.n);
+  document.getElementById('attempts-warn').textContent=avLwRem(MAX_ATTEMPTS-o.n);
 }
 // v13.11: o erro fica até voltares a escrever (antes desaparecia ao fim de 4 s) e é anunciado (role="alert")
 function setLockError(msg){const el=document.getElementById('lock-error');if(el)el.textContent=msg;}
@@ -1851,7 +1945,7 @@ function lockReady(){
     if(!lockOnPwStep()){
       lockShowPwStep();
       const fn=document.getElementById('l-file-name'),en=currentLang==='en';
-      if(fn&&!fn.textContent)fn.textContent=vaultFileHandle&&vaultFileHandle.name?vaultFileHandle.name:!FSA_OK?(en?'📱 Vault stored on this device':'📱 Cofre guardado neste dispositivo'):'';
+      if(fn&&!fn.textContent)fn.textContent=vaultFileHandle&&vaultFileHandle.name?vaultFileHandle.name:!FSA_OK?(en?'Vault stored on this device':'Cofre guardado neste dispositivo'):'';
     }
     lockSwipeNeed=true;lockSwipeRetry=false;refreshQuickUnlock(false);return;
   }
@@ -1956,7 +2050,7 @@ function toggleThemeCore(){setTheme(currentTheme==='dark'?'light':'dark');}
 function setTheme(t2){
   currentTheme=t2;
   document.documentElement.setAttribute('data-theme',t2);
-  {const tb=document.getElementById('theme-btn');if(tb)tb.textContent=t2==='dark'?'🌙':'☀️';}
+  {const tb=document.getElementById('theme-btn');if(tb)tb.innerHTML=avIco(t2==='dark'?'lua':'sol');}
   applyThemeColors(t2);
   try{localStorage.setItem('cv_theme_mode',t2);}catch(e){}
 }
@@ -1977,14 +2071,14 @@ function toggleEmojiPicker(){
   const isOpen=wrap.style.display!=='none';
   if(!isOpen){
     const picker=document.getElementById('emoji-picker');
-    picker.innerHTML=ENTRY_EMOJIS.map(e=>`<div class="emoji-opt${e===entryEmoji?' selected':''}" data-act="selectEntryEmoji" data-arg="${esc(e)}">${e}</div>`).join('');
+    picker.innerHTML=ENTRY_EMOJIS.map(e=>`<div class="emoji-opt${e===entryEmoji?' selected':''}" data-act="selectEntryEmoji" data-arg="${esc(e)}" role="button" aria-label="${esc(avIcoLbl(e))}">${avIco(e)}</div>`).join('');
   }
   wrap.style.display=isOpen?'none':'block';
 }
 function selectEntryEmoji(e){
   entryEmoji=e;
-  document.getElementById('f-icon-preview').textContent=e;
-  document.querySelectorAll('#emoji-picker .emoji-opt').forEach(el=>el.classList.toggle('selected',el.textContent===e));
+  document.getElementById('f-icon-preview').innerHTML=avIco(e);
+  document.querySelectorAll('#emoji-picker .emoji-opt').forEach(el=>el.classList.toggle('selected',el.dataset.arg===e));
 }
 
 // ══ NOTE CHAR COUNTER ══
@@ -2007,11 +2101,12 @@ async function exportCSV(){
   const pwFx=active.filter(e=>fx(e.pw||'')).length;
   const rows=active.map(e=>[
     noFx(e.name||''),noFx(getCatLabel(e.cat)||''),noFx(e.user||''),noFx(e.pw||''),noFx(e.url||''),
-    noFx((e.notes||'').replace(/\n/g,' ')),noFx((e.tags||[]).join(';'))
+    noFx(e.notes||''),noFx((e.tags||[]).join(';'))
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv=[headers.join(','),...rows].join('\n');
   downloadBlob(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'ciphervault_export.csv');
-  toast(currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓');
+  const arq=vault.length-active.length;
+  toast((currentLang==='en'?'CSV exported! ✓':'CSV exportado! ✓')+(arq?(currentLang==='en'?` Archived accounts are not included (${arq}).`:` As contas arquivadas não vão (${arq}).`):''));
   if(pwFx)setTimeout(()=>avAlert(currentLang==='en'
     ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
     :`${pwFx} palavra-passe(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de palavras-passe, tira esse ' dessas palavras-passe.`),400);
@@ -2051,7 +2146,7 @@ function applySettingsLang(){
   s('settings-title',t('settingsTitle'));
   s('s-dark-label',currentLang==='en'?'Dark':'Escuro');
   s('s-light-label',currentLang==='en'?'Light':'Claro');
-  s('s-vaultinfo-title',currentLang==='en'?'📊 Vault Info':'📊 Info do Cofre');
+  s('s-vaultinfo-title',currentLang==='en'?'Vault Info':'Info do Cofre');
   s('s-lockhide-lbl',currentLang==='en'?'Lock when minimised / switching apps':'Bloquear ao minimizar / mudar de app');
   const en_s=currentLang==='en';
   // Nav das abas
@@ -2060,20 +2155,20 @@ function applySettingsLang(){
   s('snav-dados',en_s?'Data':'Dados');
   s('snav-sobre',en_s?'About':'Sobre');
   // Aba Dados
-  s('s-csv-title',en_s?'📄 Import / Export':'📄 Importar / Exportar');
-  const cd=document.getElementById('s-csv-desc');if(cd)cd.textContent=en_s?'Import or export your entries as CSV, or generate a PDF of the vault.':'Importa ou exporta as tuas entradas em CSV, ou gera um PDF do cofre.';
-  s('s-csv-import-txt',en_s?'⬆️ Import CSV':'⬆️ Importar CSV');
-  s('s-csv-export-txt',en_s?'⬇️ Export CSV':'⬇️ Exportar CSV');
-  s('s-pdf-export-txt',en_s?'📄 Export PDF':'📄 Exportar PDF');
-  s('s-timeout-title',en_s?'⏱️ Automatic lock':'⏱️ Bloqueio automático');
+  s('s-csv-title',en_s?'Import / Export':'Importar / Exportar');
+  const cd=document.getElementById('s-csv-desc');if(cd)cd.textContent=en_s?'Import or export your accounts as CSV, or generate a PDF of the vault.':'Importa ou exporta as tuas contas em CSV, ou gera um PDF do cofre.';
+  s('s-csv-import-txt',en_s?'Import CSV':'Importar CSV');
+  s('s-csv-export-txt',en_s?'Export CSV':'Exportar CSV');
+  s('s-pdf-export-txt',en_s?'Export PDF':'Exportar PDF');
+  s('s-timeout-title',en_s?'Automatic lock':'Bloqueio automático');
   // Aba Segurança
-  s('s-changepw-title',en_s?'🔑 Master password':'🔑 Palavra-passe mestra');
+  s('s-changepw-title',en_s?'Master password':'Palavra-passe mestra');
   const cpd=document.getElementById('s-changepw-desc');if(cpd)cpd.textContent=en_s?'Change the password that protects the whole vault.':'Muda a palavra-passe que protege todo o cofre.';
-  s('s-changepw-btn-txt',en_s?'🔑 Change password':'🔑 Alterar palavra-passe');
+  s('s-changepw-btn-txt',en_s?'Change password':'Alterar palavra-passe');
   // Aba Herança
-  s('s-heranca-title',en_s?'📜 Digital Legacy':'📜 Herança Digital');
+  s('s-heranca-title',en_s?'Digital Legacy':'Herança Digital');
   const hd=document.getElementById('s-heranca-desc');if(hd)hd.textContent=en_s?'A document for your family to access your accounts and what matters, should something happen to you. Fill in the details and generate a PDF to keep safe.':'Um documento para a tua família aceder às tuas contas e ao que é importante, caso te aconteça alguma coisa. Preenche os dados e gera um PDF para guardar em segurança.';
-  s('s-heranca-btn-txt',en_s?'📜 Open Digital Legacy':'📜 Abrir Herança Digital');
+  s('s-heranca-btn-txt',en_s?'Open Digital Legacy':'Abrir Herança Digital');
   s('s-pen-btn-txt',en_s?'Download the app for a USB stick':'Descarregar a app para uma pen');
   s('s-pen-desc',en_s?'To keep with the papers: a folder with the app and an encrypted copy of the vault, which opens on a computer with no internet.':'Para guardar com os papéis: uma pasta com a app e uma cópia encriptada do cofre, que abre num computador sem internet.');
   const pgd=document.getElementById('pgm-desc');if(pgd)pgd.textContent=en_s?'Easy-to-remember words, separated with a number. Strong and memorable.':'Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.';
@@ -2083,7 +2178,7 @@ function applySettingsLang(){
   s('pgm-num-lbl',en_s?'Number':'Número');
   s('f-flag-lbl',en_s?'Colour':'Cor');s('f-more-sum-t',en_s?'More options':'Mais opções');s('f-more-sum-s',en_s?'icon, category, folder, tags, attachments, notes, colour':'ícone, categoria, pasta, etiquetas, anexos, notas, cor');{const fx=document.getElementById('f-x');if(fx)fx.setAttribute('aria-label',en_s?'Close':'Fechar');}
   s('hc-btn-txt',en_s?'Health check':'Auditoria');
-  s('s-name-title',en_s?'👤 Your name':'👤 O teu nome');
+  s('s-name-title',en_s?'Your name':'O teu nome');
   const nmd=document.getElementById('s-name-desc');if(nmd)nmd.textContent=en_s?'Used to greet you on the home screen. Stored only in your vault.':'Usado para te saudar no ecrã inicial. Guardado só no teu cofre.';
   // ── Documentos: cabeçalho, filtros, modal ──
   const en2=currentLang==='en';
@@ -2139,11 +2234,11 @@ function applySettingsLang(){
   setTxt('pres-exit-btn',en2?'✕ Exit':'✕ Sair');
   const dfl=document.getElementById('doc-folder-lbl');if(dfl)dfl.textContent=en2?'Folder':'Pasta';
   setTxt('f-folder-lbl',en2?'Folder':'Pasta');
-  setTxt('f-wifi-lbl',en2?'📶 This is a WiFi network (generates a shareable QR)':'📶 É uma rede WiFi (gera QR para partilhar)');
+  setTxt('f-wifi-lbl',en2?'This is a WiFi network (generates a shareable QR)':'É uma rede WiFi (gera QR para partilhar)');
   setTxt('vault-newfolder-txt',en2?'New folder':'Nova pasta');
   // barra do Cofre: cada botão diz o que faz (no telemóvel eram só ícones)
   const ttl=(id,v)=>{const e=document.getElementById(id);if(e){e.title=v;e.setAttribute('aria-label',v);}};
-  setTxt('tb-qrimport-txt',en2?'Scan QR':'Ler QR');ttl('tb-qrimport-btn',en2?'Scan QR: import an entry shared from another device':'Ler QR: importar uma entrada partilhada por outro dispositivo');
+  setTxt('tb-qrimport-txt',en2?'Scan QR':'Ler QR');ttl('tb-qrimport-btn',en2?'Scan QR: import an account shared from another device':'Ler QR: importar uma conta partilhada por outro dispositivo');
   try{selLabel();}catch(e){}
   setTxt('view-compact-txt',en2?'List':'Lista');setTxt('view-normal-txt',en2?'Squares':'Quadrados');
   {const vv=document.getElementById('vault-view');if(vv)vv.setAttribute('aria-label',en2?'How to show the accounts':'Como mostrar as contas');}
@@ -2159,11 +2254,11 @@ function applySettingsLang(){
   const tbm=document.getElementById('tb-more');if(tbm)tbm.title=en2?'More options':'Mais opções';
   renderWifiBar();
   try{renderQuickSettings();}catch(e){}
-  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML='🔑 '+(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
+  const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML=(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const trh=document.getElementById('tf-recovery-hint');if(trh)trh.textContent=currentLang==='en'?'Many services give backup codes in case you lose your phone. Store them here, inside the protected 2FA vault.':'Muitos serviços dão códigos de emergência para o caso de perderes o telemóvel. Guarda-os aqui, dentro do cofre 2FA protegido.';
   const ffl=document.getElementById('f-fields-lbl');if(ffl)ffl.innerHTML=(currentLang==='en'?'Extra fields':'Campos extra')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const ffa=document.getElementById('f-fields-add');if(ffa)ffa.textContent=(currentLang==='en'?'＋ Add field':'＋ Adicionar campo');
-  s('s-cats-title',currentLang==='en'?'🗂️ Categories':'🗂️ Categorias');
+  s('s-cats-title',currentLang==='en'?'Categories':'Categorias');
   s('s-close-btn',t('sClose'));
   s('to-0',t('toNever'));
 }
@@ -2299,7 +2394,7 @@ const AV_LANG_ATTRS=[
   ['#picker-bg','aria-label','Cor de fundo','Background colour'],['#picker-accent','aria-label','Cor de destaque','Accent colour'],['#picker-text','aria-label','Cor do texto','Text colour'],
   ['#catmgr-color','aria-label','Cor da categoria','Category colour'],['#csv-input-app','aria-label','Importar ficheiro CSV','Import CSV file'],
   ['#card-overlay .btn-ghost[data-act="closeCardModal"]','text','Cancelar','Cancel'],
-  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','🎓 Ajuda','🎓 Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
+  ['#clipboard-toast-txt','text','Copiado — apaga em','Copied — clears in'],['.made-by-w','text','Feito por','Made by'],['#s-help-title','text','Ajuda','Help'],['#s-help-desc','text','Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».','A one-minute guided tour shows where everything is. You can also ask Aurora «how do I…».'],['#s-help-tour','text','Começar a visita guiada','Start the guided tour'],['#settings-x','aria-label','Fechar','Close'],['#vault-select-btn','aria-label','Selecionar várias','Select several'],['#vault-select-btn','title','Selecionar várias','Select several'],['#vf-lbl','text','Validade','Validity'],['#docs-validity-row','aria-label','Validade','Validity'],['#docs-filter-row','aria-label','Tipo','Type'],['#f-pw-eye','aria-label','Mostrar palavra-passe','Show password'],['#search-input','aria-label','Pesquisar em tudo','Search everything'],['#vault-find','placeholder','Procurar no cofre','Search the vault'],['#vault-find','aria-label','Procurar no cofre','Search the vault'],['#new-pw-hint','text','Pelo menos 12 caracteres — uma frase curta tua é o mais fácil de lembrar.','At least 12 characters — a short sentence of your own is easiest to remember.'],['.lk-eye','aria-label','Mostrar','Show'],
   // v12.7: encontrados com a app em inglês por um varrimento de todos os ecrãs
   ['.topbar-logo','title','Painel','Dashboard'],['.topbar-logo','aria-label','Ir para o painel','Go to the dashboard'],
   ['#s-name-input','placeholder','O teu nome','Your name'],['#f-icon-preview','title','Escolher ícone','Choose icon'],
@@ -2343,8 +2438,8 @@ function applyLangStatic(){
   const fileHint2=document.getElementById('l-file-hint2');if(fileHint2)fileHint2.textContent=currentLang==='en'?'or drag here':'ou arrasta para aqui';
   const fileChosenLbl=document.getElementById('l-file-chosen-label');if(fileChosenLbl)fileChosenLbl.textContent=currentLang==='en'?'File loaded':'Ficheiro carregado';
   const masterLbl=document.getElementById('l-master-label');if(masterLbl)masterLbl.textContent=currentLang==='en'?'Master password':'Palavra-passe mestra';
-  const unlockBtn=document.getElementById('l-unlock-btn');if(unlockBtn)unlockBtn.textContent=currentLang==='en'?'🔓 Unlock':'🔓 Desbloquear';
-  const changeFile=document.getElementById('l-change-file-btn');if(changeFile)changeFile.textContent=currentLang==='en'?'📂 Other file':'📂 Outro ficheiro';
+  const unlockBtn=document.getElementById('l-unlock-btn');if(unlockBtn)unlockBtn.textContent=currentLang==='en'?'Unlock':'Desbloquear';
+  const changeFile=document.getElementById('l-change-file-btn');if(changeFile)changeFile.textContent=currentLang==='en'?'Other file':'Outro ficheiro';
   const backBtn=document.getElementById('l-back-btn');if(backBtn)backBtn.textContent=currentLang==='en'?'← Back':'← Voltar';
   const backBtn2=document.getElementById('l-back-btn2');if(backBtn2)backBtn2.textContent=currentLang==='en'?'← Back':'← Voltar';
   const newTitle=document.getElementById('l-new-title');if(newTitle)newTitle.textContent=currentLang==='en'?'Create New Vault':'Criar Novo Cofre';
@@ -2415,7 +2510,7 @@ function applyLangStatic(){
   const dragTxt=document.getElementById('drag-overlay-txt');if(dragTxt)dragTxt.textContent=t('dragOverlay');
   avSealRefresh();
   // Security section
-  const secTitle=document.getElementById('l-security-title');if(secTitle)secTitle.textContent=currentLang==='en'?'🔒 How does the security work?':'🔒 Como funciona a segurança?';
+  const secTitle=document.getElementById('l-security-title');if(secTitle)secTitle.textContent=currentLang==='en'?'How does the security work?':'Como funciona a segurança?';
   const secTexts=currentLang==='en'?[
     ['Military Encryption','Passwords, documents, notes, cards and 2FA codes — all protected with <strong>AES-256-GCM</strong>, the same technology used by banks and governments. Impossible to break without your password.'],
     ['Local File','Passwords, documents, notes, cards and 2FA codes are stored in a single <strong>.vault</strong> file on your device. Everything yours, under your control, never leaves your device.'],
@@ -2450,40 +2545,40 @@ function applyLangStatic(){
     ['sec-d5','Após a primeira abertura, a app funciona <strong>sem internet</strong>. Consulta as tuas palavras-passe, documentos, notas e códigos 2FA em qualquer lugar, sem ligação. Os teus dados nunca precisam de estar online.','After the first open, the app works <strong>without internet</strong>. Check your passwords, documents, notes and 2FA codes anywhere, offline. Your data never needs to be online.',1],
     ['sec-t6','A tua Chave, o teu Cofre','Your Key, Your Vault',0],
     ['sec-d6','A palavra-passe mestra <strong>nunca é enviada</strong> para lado nenhum. É usada localmente para encriptar e desencriptar. Se a perderes, não há recuperação — guarda-a num papel em casa!','The master password is <strong>never sent</strong> anywhere. It is used locally to encrypt and decrypt. If you lose it, there is no recovery — keep it on paper at home!',1],
-    ['s-act-title','📋 Atividade recente','📋 Recent activity',0],
+    ['s-act-title','Atividade recente','Recent activity',0],
     ['doc-expiry-lbl','Validade','Expiry',0],
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
     ['pgm-words-lbl','Número de palavras:','Number of words:',0],
     ['pin-dur-lbl','Validade do PIN','PIN validity',0],
-    ['s-snap-title','💾 Cópias de Segurança','💾 Backups',0],
-    ['snap-title','💾 Cópias de Segurança','💾 Backups',0],
+    ['s-snap-title','Cópias de Segurança','Backups',0],
+    ['snap-title','Cópias de Segurança','Backups',0],
     ['snap-open-txt','Ver e restaurar cópias','View and restore backups',0],
     ['t2-setup-btn','Ativar proteção','Enable protection',0],
     ['t2-setup-sub','Fecha este separador com um PIN próprio e uma chave que a palavra-passe mestra não abre.','Lock this tab with its own PIN and a key the master password cannot open.',0],
-    ['totp-modal-title','🔢 Novo Código 2FA','🔢 New 2FA Code',0],
+    ['totp-modal-title','Novo Código 2FA','New 2FA Code',0],
     ['totp-shield-txt','Proteção','Protection',0],
     ['tbm-save','Guardar','Save',0],
     ['tbm-priv','Privado','Private',0],
     ['tbm-cal','Calendário','Calendar',0],
     ['tbm-set','Ajustes','Settings',0],
     ['tbm-lock','Bloquear','Lock',0],
-    ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],['s-wifi-txt','Partilhar Wi-Fi','Share Wi-Fi',0],
+    ['s-notif-title','Avisos de validades','Expiry alerts',0],['s-wifi-txt','Partilhar Wi-Fi','Share Wi-Fi',0],
     ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead, and on the day itself).',0],
     ['s-notif-btn-txt','Avisos','Alerts',0],
-    ['s-legal-title','📄 Privacidade e direitos','📄 Privacy and rights',0],
+    ['s-legal-title','Privacidade e direitos','Privacy and rights',0],
     ['s-legal-desc','O que a app guarda, onde fica e o que sai do teu dispositivo.','What the app stores, where it stays and what leaves your device.',0],
     ['s-legal-btn','Ler a política de privacidade','Read the privacy policy',0],
     ['s-legal-rights','© 2026 Carlos Silva. Todos os direitos reservados.','© 2026 Carlos Silva. All rights reserved.',0],
     ['l-legal-btn','Política de privacidade','Privacy policy',0],
-    ['s-drive-title','☁️ Sincronizar com a Google Drive','☁️ Sync with Google Drive',0],
+    ['s-drive-title','Sincronizar com a Google Drive','Sync with Google Drive',0],
     ['s-drive-desc','Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.','Keeps the same vault on your computer and phone. What goes to Drive is the already-encrypted file — Google never sees the contents. Offline, the app uses its internal copy and uploads your changes once you are back online.',0],
     ['s-drive-cid-lbl','Credencial da Google (Client ID)','Google credential (Client ID)',0],
     ['drive-save-cid-btn','Guardar credencial','Save credential',0],
-    ['drive-upload-btn','☁️ Enviar o cofre atual para o Drive','☁️ Upload current vault to Drive',0],
+    ['drive-upload-btn','Enviar o cofre atual para o Drive','Upload current vault to Drive',0],
     ['drive-forget-btn','Desligar e esquecer','Disconnect and forget',0],
-    ['drive-link-btn','🔗 Usar um ficheiro já existente na Drive','🔗 Use a file already on Drive',0],
-    ['drive-link-title','🔗 Ficheiros encontrados na Drive','🔗 Files found on Drive',0],
+    ['drive-link-btn','Usar um ficheiro já existente na Drive','Use a file already on Drive',0],
+    ['drive-link-title','Ficheiros encontrados na Drive','Files found on Drive',0],
     ['drive-link-close-btn','Fechar','Close',0],
     ['grp-cofre-txt','Cofre','Vault',0],
     ['grp-cards-txt','Cartões','Cards',0],
@@ -2495,21 +2590,21 @@ function applyLangStatic(){
     ['tab-license-txt','Licenças','Licenses',0],
     ['tab-vehicle-txt','Veículos','Vehicles',0],
     ['tab-dates-txt','Datas','Dates',0],
-    ['warranty-tab-title','🧾 Garantias','🧾 Warranties',0],
-    ['license-tab-title','🔑 Licenças de Software','🔑 Software Licenses',0],
-    ['vehicle-tab-title','🚗 Veículos','🚗 Vehicles',0],
-    ['dates-tab-title','🎂 Datas Importantes','🎂 Important Dates',0],
+    ['warranty-tab-title','Garantias','Warranties',0],
+    ['license-tab-title','Licenças de Software','Software Licenses',0],
+    ['vehicle-tab-title','Veículos','Vehicles',0],
+    ['dates-tab-title','Datas Importantes','Important Dates',0],
     ['warranty-add-txt','Adicionar garantia','Add warranty',0],
     ['license-add-txt','Adicionar licença','Add license',0],
     ['vehicle-add-txt','Adicionar veículo','Add vehicle',0],
     ['dates-add-txt','Adicionar data','Add date',0],
-    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],
+    ['f-attach-lbl','Anexos (imagens ou PDF)','Attachments (images or PDF)',0],['f-attach-btn','Escolher ficheiros','Choose files',0],
     ['warranty-intro','Guarda as tuas compras com garantia. A app avisa-te antes de expirar.','Keep track of your purchases under warranty. The app warns you before it expires.',0],
     ['license-intro','Chaves do Windows, Office, jogos e apps que compraste.','Keys for Windows, Office, games and apps you bought.',0],
     ['vehicle-intro','Seguro, inspeção e revisão — as datas entram no calendário.','Insurance, inspection and service — dates go into the calendar.',0],
     ['dates-intro','Aniversários e datas que não podes esquecer.','Birthdays and dates you cannot forget.',0],
   ].forEach(([id,pt,en,html])=>{const el=document.getElementById(id);if(el){if(html)el.innerHTML=_L?en:pt;else el.textContent=_L?en:pt;}});
-  {const ec=document.getElementById('export-count');const ecv=ec?ec.textContent:'0';const edb=document.getElementById('export-do-btn');if(edb)edb.innerHTML='📤 '+(_L?'Export':'Exportar')+' (<span id="export-count">'+ecv+'</span>)';}
+  {const ec=document.getElementById('export-count');const ecv=ec?ec.textContent:'0';const edb=document.getElementById('export-do-btn');if(edb)edb.innerHTML=(_L?'Export':'Exportar')+' (<span id="export-count">'+ecv+'</span>)';}
   try{renderNotifBtn();}catch(e){}
   try{if(document.getElementById('drive-state'))renderDriveSettings();}catch(e){}
   try{if(['warranty','license','vehicle','dates'].includes(currentGroup?lastLeafOf[currentGroup]:''))renderAssets(lastLeafOf[currentGroup]);}catch(e){}
@@ -2669,10 +2764,10 @@ function openHealthCheck(){
 
   let body;
   if(!r.total){
-    body=`<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:.8rem">${en?'Your vault is empty. Add some entries to run a health check.':'O teu cofre está vazio. Adiciona entradas para correr uma auditoria.'}</div>`;
+    body=`<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:.8rem">${en?'Your vault is empty. Add some accounts to run a health check.':'O teu cofre está vazio. Adiciona contas para correr uma auditoria.'}</div>`;
   }else if(!issues.length){
     body=`<div class="hc-perfect">
-      <div style="font-size:2.6rem">🎉</div>
+      <div style="font-size:2.6rem">${avIco('estrela')}</div>
       <div style="font-family:var(--f-display);font-size:1.2rem;color:var(--green);margin:8px 0">${en?'All good!':'Está tudo bem!'}</div>
       <div style="font-size:.76rem;color:var(--text-muted);line-height:1.7">${en?'No weak, reused or old passwords found. Keep it up!':'Sem palavras-passe fracas, repetidas ou antigas. Continua assim!'}</div>
     </div>`;
@@ -2680,7 +2775,7 @@ function openHealthCheck(){
     body=issues.map(iss=>`
       <div class="hc-issue ${iss.cls}">
         <div class="hc-issue-head">
-          <span class="hc-issue-ico">${iss.ico}</span>
+          <span class="hc-issue-ico">${avIco(iss.ico)}</span>
           <div style="flex:1;min-width:0">
             <div class="hc-issue-title">${iss.title}</div>
             <div class="hc-issue-desc">${iss.desc}</div>
@@ -2692,23 +2787,24 @@ function openHealthCheck(){
       </div>`).join('');
   }
   document.getElementById('hc-score-num').textContent=r.score;
-  document.getElementById('hc-score-num').style.color=scoreColor;
+  const scoreInk=r.score>=80?'var(--green)':r.score>=50?'var(--accent-ink)':'var(--red)';   // letras: a cor do anel é clara demais no modo claro
+  document.getElementById('hc-score-num').style.color=scoreInk;
   document.getElementById('hc-score-ring').style.background=`conic-gradient(${scoreColor} ${r.score*3.6}deg, var(--border) 0deg)`;
   document.getElementById('hc-score-lbl').textContent=scoreLbl;
-  document.getElementById('hc-score-lbl').style.color=scoreColor;
+  document.getElementById('hc-score-lbl').style.color=scoreInk;
   // Barra de progresso de revisão (bem-estar)
   const revPct=r.total?Math.round(r.reviewed.length/r.total*100):0;
   const wellBar=r.total?`
     <div class="hc-wellness">
       <div class="hc-well-head">
-        <span>${en?'🧘 Review progress':'🧘 Progresso de revisão'}</span>
+        <span>${en?'Review progress':'Progresso de revisão'}</span>
         <span class="hc-well-num">${r.reviewed.length}/${r.total}</span>
       </div>
       <div class="hc-well-track"><div class="hc-well-fill" style="width:${revPct}%"></div></div>
-      <div class="hc-well-hint">${r.toReview.length?(en?`${r.toReview.length} account${r.toReview.length>1?'s':''} to review`:`${r.toReview.length} ${r.toReview.length>1?'contas por rever':'conta por rever'}`):(en?'All accounts reviewed! 🎉':'Todas as contas revistas! 🎉')}</div>
+      <div class="hc-well-hint">${r.toReview.length?(en?`${r.toReview.length} account${r.toReview.length>1?'s':''} to review`:`${r.toReview.length} ${r.toReview.length>1?'contas por rever':'conta por rever'}`):(en?'All accounts reviewed!':'Todas as contas revistas!')}</div>
     </div>`:'';
   document.getElementById('hc-body').innerHTML=(r.total?renderHealthCharts(r):'')+wellBar+body;
-  document.getElementById('hc-title').textContent=en?'🩺 Health Check':'🩺 Auditoria de Segurança';
+  document.getElementById('hc-title').textContent=en?'Health Check':'Auditoria de Segurança';
   document.getElementById('healthcheck-overlay').classList.add('open');
 }
 function closeHealthCheck(){document.getElementById('healthcheck-overlay').classList.remove('open');}
@@ -2779,7 +2875,7 @@ function renderDashboard(){return avHooked('renderDashboard',renderDashboardCore
 function renderDashboardCore(){
   renderVaultSecureBar();
   const setT=(id,pt,en)=>{const el=document.getElementById(id);if(el)el.textContent=currentLang==='en'?en:pt;};
-  setT('calendar-title','📅 Calendário','📅 Calendar');
+  setT('calendar-title','Calendário','Calendar');
   setT('cal-sub','Renovações, validades e feriados ao longo do mês.','Renewals, expiries and holidays through the month.');
   setT('cal-leg-renew','Renovação','Renewal');
   setT('cal-leg-doc','Validade documento','Document expiry');
@@ -2806,7 +2902,7 @@ function renderActivity(){
       };
       actList.innerHTML=activityLog.slice(0,8).map(a=>`
         <div class="activity-item">
-          <span class="activity-icon">${esc(a.icon||'📝')}</span>
+          <span class="activity-icon">${avIco(a.icon||'📝')}</span>
           <div class="activity-text"><strong>${esc(actionLabels[a.action]||a.action)}</strong> ${esc(a.name)}</div>
           <span class="activity-time">${timeAgo(a.ts)}</span>
         </div>`).join('');
@@ -2821,7 +2917,7 @@ const BUILTIN_CAT_COLORS={email:'#4c8caf',banco:'#4caf82',jogo:'#af7a4c',social:
 function vaultCatInfo(key){
   if(CATS[key]&&key!=='all')return{key,icon:CATS[key].icon,label:getCatLabel(key),color:BUILTIN_CAT_COLORS[key]||'#888888',custom:false};
   const cu=customCats.find(x=>x.key===key);
-  if(cu)return{key,icon:avSafeIcon(cu.icon||'📁'),label:cu.name,color:avSafeColor(cu.color,'#888888'),custom:true};
+  if(cu)return{key,icon:String(cu.icon||'📁').slice(0,16),label:cu.name,color:avSafeColor(cu.color,'#888888'),custom:true};
   return{key:'outro',icon:'📁',label:getCatLabel('outro'),color:'#888888',custom:false};
 }
 function allEntryCats(){return Object.keys(CATS).filter(k=>k!=='all').map(k=>vaultCatInfo(k)).concat(customCats.map(cu=>vaultCatInfo(cu.key)));}
@@ -2834,15 +2930,15 @@ function renderSidebar(){
   // Uma só escrita no DOM (o «innerHTML +=» dentro do ciclo voltava a analisar tudo a cada item)
   el.innerHTML=sideCats.filter(({key})=>key==='all'||key===currentCat||(catCount[key]||0)>0||customCats.some(c=>c.key===key)).map(({key,icon,label})=>{   // v13.13: sem as categorias de origem vazias (as que criaste aparecem sempre)
     const count=key==='all'?active.length:(catCount[key]||0);
-    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" role="button" tabindex="0" aria-pressed="${currentCat===key&&!currentTag}" data-act="selectCat" data-enter="selectCat" data-arg="${esc(key)}"><span>${icon}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
+    return `<div class="cat-item ${currentCat===key&&!currentTag?'active':''}" role="button" tabindex="0" aria-pressed="${currentCat===key&&!currentTag}" data-act="selectCat" data-enter="selectCat" data-arg="${esc(key)}"><span>${avIco(icon)}</span><span>${esc(label)}</span><span class="cat-count">${count}</span></div>`;
   }).join('')+`<div class="cat-item cat-manage" role="button" tabindex="0" data-act="openCatManager" data-enter="openCatManager"><span>＋</span><span>${currentLang==='en'?'Categories':'Categorias'}</span></div>`;
   // Tags sidebar
   const tagsEl=document.getElementById('sidebar-tags');
   document.getElementById('sb-tags-title').textContent=t('sbTags');
   const allTags=[...new Set(active.flatMap(e=>e.tags||[]))];
   tagsEl.innerHTML=allTags.length
-    ?`<div class="cat-item" role="button" tabindex="0" data-act="selectTag" data-enter="selectTag" data-arg=""><span>🏷️</span><span>${t('tagAll')}</span></div>`
-      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" role="button" tabindex="0" aria-pressed="${currentTag===tag}" data-act="selectTag" data-enter="selectTag" data-arg="${esc(tag)}"><span>🏷️</span><span>${esc(tag)}</span></div>`).join('')
+    ?`<div class="cat-item" role="button" tabindex="0" data-act="selectTag" data-enter="selectTag" data-arg=""><span>${avIco('🏷️')}</span><span>${t('tagAll')}</span></div>`
+      +allTags.map(tag=>`<div class="cat-item ${currentTag===tag?'active':''}" role="button" tabindex="0" aria-pressed="${currentTag===tag}" data-act="selectTag" data-enter="selectTag" data-arg="${esc(tag)}"><span>${avIco('🏷️')}</span><span>${esc(tag)}</span></div>`).join('')
     :'';
 }
 function selectCat(cat){currentCat=cat;currentTag='';document.getElementById('content-title').textContent=cat==='all'?t('allEntries'):getCatLabel(cat);renderSidebar();renderCards();}
@@ -2896,13 +2992,13 @@ function renderCardsCore(){
     const cnt=folderDirectCounts(f.id,vaultFolders,activeAll);
     const parts=[];
     if(cnt.folders)parts.push(`${cnt.folders} ${enV?(cnt.folders===1?'folder':'folders'):(cnt.folders===1?'pasta':'pastas')}`);
-    parts.push(`${cnt.docs} ${enV?(cnt.docs===1?'entry':'entries'):(cnt.docs===1?'entrada':'entradas')}`);
+    parts.push(`${cnt.docs} ${enV?(cnt.docs===1?'account':'accounts'):(cnt.docs===1?'conta':'contas')}`);
     return `<div class="folder-card" data-act="openVaultFolder" data-arg="${esc(f.id)}" title="${esc(f.name)}">
       <div class="folder-icon">${avSafeIcon(f.icon||'📁')}</div>
       <div class="folder-info"><div class="folder-name">${esc(f.name)}</div><div class="folder-count">${parts.join(' · ')}</div></div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Rename':'Renomear'}" aria-label="${enV?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-arg2="vault" title="${enV?'Delete':'Apagar'}" aria-label="${enV?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -2919,14 +3015,14 @@ function renderCardsCore(){
     const isWeak=entry.pw&&getPwScore(entry.pw)<2;
     const userIcon=avEntryIcon(entry);
     const brandSvg=userIcon?null:getBrandIcon(entry);
-    const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:getServiceIcon(entry.name));
+    const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:null);
     const ci=vaultCatInfo(entry.cat);
     return `<div class="entry-card cat-${esc(entry.cat)}${entry.fav?' is-fav':''}" id="card-${esc(entry.id)}"${ci.custom?` style="border-left:3px solid ${esc(ci.color)}"`:''}${__first?` data-l="${esc(__L)}"`:''} draggable="true" data-dnd="vault" data-arg="${esc(entry.id)}">
-      <div class="avn-sub">${esc(entry.user||'')}${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
+      <div class="avn-sub"><span class="avn-u">${esc(entry.user||'')}</span>${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
       ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}" aria-label="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
       <div class="card-top"><div class="card-badge-row">${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}</div></div>
       <div class="card-name">${entry.flag?`<span class="entry-flag-dot" style="background:${(ENTRY_FLAGS.find(f=>f.id===entry.flag)||{}).color||'transparent'}"></span>`:''}${esc(entry.name)}</div>
-      ${vFilterActive&&entry.folderId?`<div class="doc-loc">📍 ${esc(scopePathLabel(entry.folderId,'vault'))}</div>`:''}
+      ${vFilterActive&&entry.folderId?`<div class="doc-loc">${esc(scopePathLabel(entry.folderId,'vault'))}</div>`:''}
     </div>`;
   });
   avChunkRender(grid,vFoldersHtml,__cards);
@@ -3039,35 +3135,35 @@ function gsDraw(){
   // o resto do cofre: o valor de um dado pessoal escondido encontra-se, mas não se mostra
   const en0=currentLang==='en',K={warranty:['🧾','Garantia','Warranty'],license:['🔑','Licença','Licence'],vehicle:['🚗','Veículo','Vehicle'],dates:['🎂','Data','Date']};
   const more=[
-    ...subscriptions.filter(x=>N(x.name)).map(x=>['sub','',x.name,'🔁 '+(en0?'Subscription':'Subscrição')]),
-    ...storeCards.filter(x=>N(x.name)||N(x.number)||N(x.notes)).map(x=>['store','',x.name,'🎟️ '+(en0?'Store card':'Cartão de loja')]),
-    ...personalInfo.flatMap(p=>{const f=(p.fields||[]).filter(f=>N(f.label)||N(f.value));return f.length?f.map(f=>['info','',f.label,'🆔 '+p.name]):N(p.name)?[['info','',p.name,'🆔 '+(en0?'Personal info':'Dados pessoais')]]:[];}),
+    ...subscriptions.filter(x=>N(x.name)).map(x=>['sub','',x.name,(en0?'Subscription':'Subscrição')]),
+    ...storeCards.filter(x=>N(x.name)||N(x.number)||N(x.notes)).map(x=>['store','',x.name,(en0?'Store card':'Cartão de loja')]),
+    ...personalInfo.flatMap(p=>{const f=(p.fields||[]).filter(f=>N(f.label)||N(f.value));return f.length?f.map(f=>['info','',f.label,p.name]):N(p.name)?[['info','',p.name,(en0?'Personal info':'Dados pessoais')]]:[];}),
     ...assets.filter(x=>['name','store','plate','brand','model','notes','key'].some(k=>N(x[k]))).map(x=>['asset',x.kind,x.name,(K[x.kind]||K.warranty)[0]+' '+(K[x.kind]||K.warranty)[en0?2:1]]),
-    ...wifiNets.filter(x=>N(x.name)||N(x.ssid)).map(x=>['wifi','',x.name||x.ssid,'📶 Wi-Fi'])];
+    ...wifiNets.filter(x=>N(x.name)||N(x.ssid)).map(x=>['wifi','',x.name||x.ssid,'Wi-Fi'])];
   const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length+more.length;
   resultsEl.style.display='block';
   if(!total){resultsEl.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>${t('globalSearchEmpty')} "<strong>${esc(q)}</strong>"</p></div>`;return;}
   let html=`<div style="font-size:0.744rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">${t('globalSearchResults')}: <strong style="color:var(--accent-ink)">${total}</strong></div>`;
   if(vaultMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔐 ${t('tabVault')} (${vaultMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${vaultMatches.slice(0,GS_MAX).map(e=>`<div class="entry-card" data-act="gsOpenEntry" data-arg="${esc(e.id)}" style="cursor:pointer"><div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span>${e.fav?'⭐':''}</div><div class="card-name">${esc(e.name)}</div>${e.user?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(e.user)}</div>`:''}</div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${t('tabVault')} (${vaultMatches.length})</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${vaultMatches.slice(0,GS_MAX).map(e=>`<div class="entry-card" data-act="gsOpenEntry" data-arg="${esc(e.id)}" style="cursor:pointer"><div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${avIco(vaultCatInfo(e.cat).icon)} ${esc(vaultCatInfo(e.cat).label)}</span>${e.fav?avIco('⭐'):''}</div><div class="card-name">${esc(e.name)}</div>${e.user?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(e.user)}</div>`:''}</div>`).join('')}</div>`;
   }
   if(totpMatches.length){
     const en=currentLang==='en';
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">🔢 2FA (${totpMatches.length})</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">2FA (${totpMatches.length})</div>`;
     html+=`<div class="cards-grid" style="margin-bottom:18px">${totpMatches.slice(0,GS_MAX).map(t2=>`<div class="entry-card gs-totp" data-act="gsOpen2fa" data-arg="${esc(t2.id)}" style="cursor:pointer"><div class="card-name">${esc(t2.name)}</div>${t2.account?`<div style="font-size:.75rem;color:var(--text-muted)">${esc(t2.account)}</div>`:''}<button type="button" class="card-btn gs-totp-copy" data-act="copyTotpCode" data-arg="${esc(t2.id)}" data-stop>${en?'Copy code':'Copiar código'}</button></div>`).join('')}</div>`;
   }
   if(noteMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📝 ${t('tabNotes')} (${noteMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${noteMatches.slice(0,GS_MAX).map(n=>`<div class="entry-card" data-act="gsOpenNote" data-arg="${esc(n.id)}" style="cursor:pointer"><div class="card-name">${esc(n.title||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc((n.body||'').slice(0,60))}${n.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${t('tabNotes')} (${noteMatches.length})</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${noteMatches.slice(0,GS_MAX).map(n=>`<div class="entry-card" data-act="gsOpenNote" data-arg="${esc(n.id)}" style="cursor:pointer"><div class="card-name">${esc(n.title||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc((n.body||'').slice(0,60))}${n.archived?' · '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
   }
   if(cardMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">💳 ${t('tabCards')} (${cardMatches.length})</div>`;
-    html+=`<div class="cards-grid" style="margin-bottom:18px">${cardMatches.slice(0,GS_MAX).map(c=>`<div class="entry-card" data-act="gsOpenCards" style="cursor:pointer"><div class="card-name">${esc(c.bank)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(c.holder||'')} ${c.expiry?'· '+esc(c.expiry):''}${c.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${t('tabCards')} (${cardMatches.length})</div>`;
+    html+=`<div class="cards-grid" style="margin-bottom:18px">${cardMatches.slice(0,GS_MAX).map(c=>`<div class="entry-card" data-act="gsOpenCards" style="cursor:pointer"><div class="card-name">${esc(c.bank)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(c.holder||'')} ${c.expiry?'· '+esc(c.expiry):''}${c.archived?' · '+(currentLang==='en'?'Archived':'Arquivado'):''}</div></div>`).join('')}</div>`;
   }
   if(docMatches.length){
-    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
-    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
+    html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(avDateTxt(d.expiry)):''}${d.archived?' · '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
   if(more.length){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin:${docMatches.length?'18px':'0'} 0 8px">${en0?'Everything else':'O resto do cofre'} (${more.length})</div>`;
@@ -3147,10 +3243,24 @@ function calCollectEvents(){
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
     const kindColor={warranty:'#6fae7a',license:'#c98fd0',vehicle:'#5aa9c9',dates:'#e0a052'}[as.kind];
     assetDates(as).forEach(d=>{
-      events.push({date:d.date,type:kindType,go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
+      events.push({date:d.date,type:kindType,yearly:as.kind==='dates'&&as.yearly?as.date:'',go:['asset',as.kind],label:(as.name||'')+(d.sub?' ('+d.sub+')':''),color:kindColor});
     });
   });
   return events;
+}
+// O mês que se está a ver: o que se repete (cobranças, aniversários) aparece em todos os meses a partir do atual,
+// e não só na próxima vez — em fevereiro, uma subscrição mensal desaparecia do calendário
+function calMonthEvents(y,m){
+  const now=new Date(),futuro=y*12+m>=now.getFullYear()*12+now.getMonth(),last=new Date(y,m+1,0).getDate();
+  const no=e=>e.date.getFullYear()===y&&e.date.getMonth()===m,ev=calAllEvents(y);
+  if(!futuro)return ev.filter(no);
+  const out=ev.filter(e=>e.type!=='renew'&&!e.yearly).filter(no),em=(d,e)=>out.push({...e,date:new Date(y,m,Math.min(d,last))});
+  ev.filter(e=>e.type==='renew'||e.yearly).forEach(e=>{
+    const s=e.type==='renew'?(subscriptions||[]).find(x=>x.id===e.go[1]):null;
+    if(s&&s.cycle!=='yearly')em(parseInt(s.renewDay,10),e);
+    else{const d=avDay(s?s.renewDate:e.yearly);if(d.getMonth()===m&&d.getFullYear()<=y)em(d.getDate(),e);}
+  });
+  return out;
 }
 // Todos os eventos de um ano (utilizador + feriados)
 function calAllEvents(y){
@@ -3169,6 +3279,7 @@ function calWhenLabel(n){
   const en=currentLang==='en';
   if(n===0)return en?'today':'hoje';
   if(n===1)return en?'tomorrow':'amanhã';
+  if(n<=-730){const a=Math.floor(-n/365.25);return en?a+' years ago':'há '+a+' anos';}   // «há 24433 dias» não diz nada a ninguém
   if(n>1)return en?('in '+n+' days'):('em '+n+' dias');
   if(n===-1)return en?'yesterday':'ontem';
   return en?(-n+' days ago'):('há '+(-n)+' dias');
@@ -3199,12 +3310,12 @@ function calShiftMonth(delta){
 function renderCalendar(){
   const en=currentLang==='en';
   const monthNames=en?['January','February','March','April','May','June','July','August','September','October','November','December']:['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-  const weekDays=en?['S','M','T','W','T','F','S']:['D','S','T','Q','Q','S','S'];
+  const weekDays=en?['M','T','W','T','F','S','S']:['S','T','Q','Q','S','S','D'];
   document.getElementById('cal-month-label').textContent=monthNames[calMonth]+' '+calYear;
   document.getElementById('cal-weekdays').innerHTML=weekDays.map(d=>'<span class="cal-wd">'+d+'</span>').join('');
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth);
+  const events=calMonthEvents(calYear,calMonth);
   const byDay={};events.forEach(e=>{const day=e.date.getDate();(byDay[day]=byDay[day]||[]).push(e);});
-  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const firstDay=(new Date(calYear,calMonth,1).getDay()+6)%7;   // a semana começa à segunda
   const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
   const today=new Date();today.setHours(0,0,0,0);
   let html='';
@@ -3224,7 +3335,7 @@ function renderCalendar(){
   document.getElementById('cal-grid').innerHTML=html;
 }
 function calShowDay(day){
-  const events=calAllEvents(calYear).filter(e=>e.date.getFullYear()===calYear&&e.date.getMonth()===calMonth&&e.date.getDate()===day).sort((a,b)=>a.date-b.date);
+  const events=calMonthEvents(calYear,calMonth).filter(e=>e.date.getDate()===day);
   const box=document.getElementById('cal-day-detail');
   if(!events.length){box.innerHTML='';return;}
   const en=currentLang==='en';
@@ -3234,7 +3345,7 @@ function calShowDay(day){
       let extra='';
       if(e.type==='renew'&&e.amount)extra='<span class="cal-detail-amount">'+fmtMoney(parseFloat(e.amount)||0)+(e.cycle==='yearly'?(en?'/yr':'/ano'):(en?'/mo':'/mês'))+'</span>';
       return '<div class="cal-detail-item">'+
-        '<span class="cal-detail-ic">'+(CAL_ICON[e.type]||'•')+'</span>'+
+        '<span class="cal-detail-ic">'+avIco(CAL_ICON[e.type]||'•')+'</span>'+
         '<span class="cal-detail-main"><span class="cal-detail-label">'+esc(e.label)+'</span><span class="cal-detail-type">'+calTypeLabel(e.type)+'</span></span>'+
         extra+
       '</div>';
@@ -3258,7 +3369,7 @@ function exportCalendarIcs(){
            'X-WR-CALNAME:'+(en?'Aurora Vault':'Aurora Vault')];
   all.forEach((e,i)=>{
     const d=new Date(e.date);const nx=new Date(d);nx.setDate(nx.getDate()+1);
-    let title=(CAL_ICON[e.type]||'')+' '+e.label;
+    let title=e.label;
     if(e.type==='renew'&&e.amount)title+=' — '+fmtMoney(parseFloat(e.amount)||0);
     L.push('BEGIN:VEVENT');
     L.push('UID:av-'+fmtD(d)+'-'+i+'@auroravault');
@@ -3277,7 +3388,7 @@ function exportCalendarIcs(){
   const a=document.createElement('a');a.href=url;a.download='aurora-vault-'+fmtD(today)+'.ics';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1500);
-  toast(en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
+  toast(all.length===1?(en?'1 event exported.':'1 evento exportado.'):en?`${all.length} events exported.`:`${all.length} eventos exportados.`);
 }
 // ══ NOTIFICAÇÕES DE VALIDADES/RENOVAÇÕES ══
 let notifsOn=false;try{notifsOn=localStorage.getItem('av_notifs')==='1';}catch(e){}   // sem try, armazenamento bloqueado parava o script todo
@@ -3360,7 +3471,7 @@ function renderUpcoming(){
     if(e.type==='renew'&&e.amount)extra='<span class="cal-detail-amount">'+fmtMoney(parseFloat(e.amount)||0)+'</span>';
     return '<div class="cal-up-item"'+(e.go?' role="button" tabindex="0" data-act="calGo" data-enter="calGo" data-args="'+esc(JSON.stringify(e.go))+'"':'')+'>'+
       '<span class="cal-up-date"><span class="cal-up-day">'+d.getDate()+'</span><span class="cal-up-mon">'+months[d.getMonth()]+'</span></span>'+
-      '<span class="cal-detail-ic">'+(CAL_ICON[e.type]||'•')+'</span>'+
+      '<span class="cal-detail-ic">'+avIco(CAL_ICON[e.type]||'•')+'</span>'+
       '<span class="cal-detail-main"><span class="cal-detail-label">'+esc(e.label)+'</span><span class="cal-detail-type">'+calTypeLabel(e.type)+' · '+calWhenLabel(n)+'</span></span>'+
       extra+
     '</div>';
@@ -3421,7 +3532,7 @@ function toggleReviewed(id){
   if(e){
     e.reviewedAt=e.reviewedAt?null:Date.now();
     renderCards();markUnsaved();
-    toast(e.reviewedAt?(currentLang==='en'?'✅ Marked as reviewed':'✅ Marcada como revista'):(currentLang==='en'?'Review mark removed':'Marca de revisão removida'));
+    toast(e.reviewedAt?(currentLang==='en'?'Marked as reviewed':'Marcada como revista'):(currentLang==='en'?'Review mark removed':'Marca de revisão removida'));
   }
 }
 function reviewedLabel(ts){
@@ -3472,8 +3583,8 @@ function startClipboardTimer(){
 // Exportar em texto simples (todas as passwords legíveis): aviso + confirmar identidade
 async function avPlainExportOk(kind){
   const en=currentLang==='en';
-  if(!await avConfirm(en?`⚠️ The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
-    :`⚠️ O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
+  if(!await avConfirm(en?`The ${kind} file will contain ALL your passwords in plain text — anyone who opens it can read them.\n\nKeep it safe and delete it when you no longer need it. Continue?`
+    :`O ficheiro ${kind} vai ter TODAS as tuas palavras-passe em texto simples — quem o abrir consegue lê-las.\n\nGuarda-o num sítio seguro e apaga-o quando já não precisares. Continuar?`))return false;
   return avAuth(en?`Export passwords to ${kind}`:`Exportar palavras-passe para ${kind}`);
 }
 // esc: para mostrar (sem os caracteres que invertem o texto); escVal: para o valor de uma caixa — o que se edita fica igual
@@ -3481,7 +3592,7 @@ function escVal(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;
 function esc(s){return avBidiClean(String(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /* Ícones e cores vêm dos dados (um cofre importado, uma entrada recebida por QR…) e entram no HTML: nunca podem trazer
    marcação. Um ícone com <meta http-equiv="refresh"> chegava para levar a app para uma página falsa (o CSP não trava isso). */
-function avSafeIcon(s){return esc(String(s==null?'':s).slice(0,16));}
+function avSafeIcon(s){return avIco(s);}
 function avSafeColor(c,def){c=String(c==null?'':c).trim();return /^#[0-9a-f]{3,8}$/i.test(c)||/^(?:rgb|hsl)a?\([\d\s.,%+-]+\)$/i.test(c)?c:def;}
 // Guardar no navegador só um resumo (hash) de nomes: o localStorage fica fora do cofre encriptado e antes guardava
 // coisas como «soon:Cartão de Cidadão:15/12/2026» à vista de quem abrisse as ferramentas do browser.
@@ -3542,14 +3653,14 @@ function renderArchive(){
   let html='';
   const section=(icon,label,count,cardsHtml)=>`
     <div class="archive-section">
-      <div class="archive-section-head"><span>${icon} ${label}</span><span class="archive-count">${count}</span></div>
+      <div class="archive-section-head"><span>${avIco(icon)} ${label}</span><span class="archive-count">${count}</span></div>
       <div class="archive-section-grid">${cardsHtml}</div>
     </div>`;
   // Contas / passwords
   if(aVault.length){
     const cards=aVault.map(e=>`
       <div class="entry-card" style="opacity:.85" id="arc-${esc(e.id)}">
-        <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${vaultCatInfo(e.cat).icon} ${esc(vaultCatInfo(e.cat).label)}</span></div>
+        <div class="card-top"><span class="card-cat-badge" style="background:${vaultCatInfo(e.cat).color}26;color:${vaultCatInfo(e.cat).color}">${avIco(vaultCatInfo(e.cat).icon)} ${esc(vaultCatInfo(e.cat).label)}</span></div>
         <div class="card-name">${esc(e.name)}</div>
         ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
         <div class="card-actions">
@@ -3564,7 +3675,7 @@ function renderArchive(){
     const cards=aDocs.map(d=>`
       <div class="entry-card" style="opacity:.85">
         <div class="card-name">${avSafeIcon(d.icon||'📄')} ${esc(d.title||'')}</div>
-        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(d.expiry)}</span></div></div>`:''}
+        ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(avDateTxt(d.expiry))}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
           <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
@@ -3576,7 +3687,7 @@ function renderArchive(){
   if(aCards.length){
     const cards=aCards.map(cd=>`
       <div class="entry-card" style="opacity:.85">
-        <div class="card-name">💳 ${esc(cd.name||cd.bank||'')}</div>
+        <div class="card-name">${esc(cd.name||cd.bank||'')}</div>
         ${cd.expiry?`<div class="card-field"><span class="card-field-label">${en?'Valid thru':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(cd.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreCard" data-arg="${esc(cd.id)}">${restoreSvg} ${t('btnRestore')}</button>
@@ -3589,7 +3700,7 @@ function renderArchive(){
   if(aNotes.length){
     const cards=aNotes.map(n=>`
       <div class="entry-card" style="opacity:.85">
-        <div class="card-name">📝 ${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
+        <div class="card-name">${esc(n.title||(en?'Untitled note':'Nota sem título'))}</div>
         ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
@@ -3640,7 +3751,7 @@ function openModal(id=null){
     const wf2=document.getElementById('f-wifi');if(wf2)wf2.checked=false;
     entryFields=[];
   }
-  document.getElementById('f-icon-preview').textContent=entryEmoji;
+  document.getElementById('f-icon-preview').innerHTML=avIco(entryEmoji);
   document.getElementById('emoji-picker-wrap').style.display='none';
   renderTagPills();renderFieldRows();renderAttachList('entry');renderFlagPicker();
   checkPwStrength();checkDuplicate();
@@ -3683,7 +3794,7 @@ function closeModal(){return avHooked('closeModal',closeModalCore,this,arguments
 function closeModalCore(force){
   if(force!==true&&entryDirty()){
     const en=currentLang==='en';
-    avAsk({title:en?'Discard changes?':'Descartar alterações?',text:en?'What you changed in this entry will be lost.':'O que alteraste nesta entrada vai perder-se.',
+    avAsk({title:en?'Discard changes?':'Descartar alterações?',text:en?'What you changed in this account will be lost.':'O que alteraste nesta conta vai perder-se.',
       cancel:en?'Keep editing':'Continuar a editar',ok:en?'Discard':'Descartar',danger:true}).then(ok=>{if(ok)closeModal(true);});
     return false;
   }
@@ -3867,7 +3978,7 @@ function renderAttachList(ctx){
   const total=list.reduce((s,a)=>s+(a.size||0),0);
   box.innerHTML=list.map((a,i)=>
     '<div class="att-row">'+
-      '<span class="att-ic">'+attachIcon(a.type)+'</span>'+
+      '<span class="att-ic">'+avIco(attachIcon(a.type))+'</span>'+
       '<span class="att-name" title="'+esc(a.name)+'">'+esc(a.name)+'</span>'+
       '<span class="att-size">'+fmtSize(a.size)+'</span>'+
       '<button type="button" class="att-btn" data-act="openAttachment" data-args="['+esc(JSON.stringify(ctx))+','+(i)+']">'+(en?'Open':'Abrir')+'</button>'+
@@ -3925,7 +4036,7 @@ function checkPwStrength(){
   if(!pw){bar.style.setProperty('--w','0%');lbl.textContent='';return;}
   if(isCommonPassword(pw)){
     bar.style.setProperty('--w','10%');bar.style.background='#e05252';
-    lbl.textContent=currentLang==='en'?'🚨 Very common password!':'🚨 Palavra-passe muito comum!';
+    lbl.textContent=currentLang==='en'?'Very common password!':'Palavra-passe muito comum!';
     lbl.style.color='var(--red)';return;
   }
   // a barra mantém as cores vivas; o texto usa as cores do tema (as vivas ficavam abaixo do contraste legível nos temas claros)
@@ -3952,10 +4063,10 @@ let exportSelection=new Set();
 function openSelectiveExport(){
   const en=currentLang==='en';
   exportSelection=new Set();
-  document.getElementById('export-title').textContent=en?'📤 Share selected entries':'📤 Partilhar entradas selecionadas';
+  document.getElementById('export-title').textContent=en?'Share selected accounts':'Partilhar contas selecionadas';
   document.getElementById('export-intro').textContent=en
-    ?'Pick the entries to include. They are exported as their own encrypted .vault file with a password you choose — perfect for handing a few accounts to family without sharing everything.'
-    :'Escolhe as entradas a incluir. Serão exportadas como um ficheiro .vault encriptado próprio, com uma palavra-passe à tua escolha — ideal para dar algumas contas à família sem partilhar tudo.';
+    ?'Pick the accounts to include. They are exported as their own encrypted .vault file with a password you choose — perfect for handing a few accounts to family without sharing everything.'
+    :'Escolhe as contas a incluir. Serão exportadas como um ficheiro .vault encriptado próprio, com uma palavra-passe à tua escolha — ideal para dar algumas contas à família sem partilhar tudo.';
   document.getElementById('export-all-btn').textContent=en?'Select all':'Selecionar todas';
   document.getElementById('export-none-btn').textContent=en?'Clear':'Limpar';
   document.getElementById('export-pw-lbl').textContent=en?'Password for the exported file':'Palavra-passe para o ficheiro exportado';
@@ -3972,15 +4083,14 @@ function renderExportList(){
   const en=currentLang==='en';
   const items=vault.filter(e=>!e.archived).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   const el=document.getElementById('export-list');
-  if(!items.length){el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No entries to export.':'Sem entradas para exportar.'}</div>`;return;}
+  if(!items.length){el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No accounts to export.':'Sem contas para exportar.'}</div>`;return;}
   el.innerHTML=items.map(e=>{
     const ci=vaultCatInfo(e.cat);
     const on=exportSelection.has(e.id);
     return `<label class="export-row ${on?'on':''}">
       <input type="checkbox" ${on?'checked':''} data-change="toggleExportEntry" data-arg="${esc(e.id)}" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
-      <span style="flex-shrink:0">${ci.icon}</span>
-      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name||'')}</span>
-      <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap">${esc(e.user||'')}</span>
+      <span style="flex-shrink:0">${avIco(ci.icon)}</span>
+      <span class="export-who"><span>${esc(e.name||'')}</span>${e.user?`<small>${esc(e.user)}</small>`:''}</span>
     </label>`;
   }).join('');
 }
@@ -4002,7 +4112,7 @@ async function doSelectiveExportRun(){
   const en=currentLang==='en';
   const err=document.getElementById('export-err');
   const pw=document.getElementById('export-pw').value;
-  if(!exportSelection.size){err.textContent=en?'Select at least one entry.':'Seleciona pelo menos uma entrada.';return;}
+  if(!exportSelection.size){err.textContent=en?'Select at least one entry.':'Seleciona pelo menos uma conta.';return;}
   if(pw.length<8){err.textContent=en?'Choose a password (8+ characters).':'Escolhe uma palavra-passe (8+ caracteres).';return;}
   err.textContent='';
   const chosen=vault.filter(e=>exportSelection.has(e.id)).map(e=>{
@@ -4019,7 +4129,7 @@ async function doSelectiveExportRun(){
     const d=new Date();const pad=n=>String(n).padStart(2,'0');
     const stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
     downloadVault(container,`ciphervault_partilha_${stamp}.vault`);
-    toast(en?`Exported ${chosen.length} entries ✓`:`Exportadas ${chosen.length} entradas ✓`);
+    toast(chosen.length===1?(en?'Exported 1 account ✓':'1 conta exportada ✓'):en?`Exported ${chosen.length} accounts ✓`:`${chosen.length} contas exportadas ✓`);
     closeSelectiveExport();
   }catch(e){
     err.textContent=en?'Export failed. Try again.':'A exportação falhou. Tenta de novo.';
@@ -4039,10 +4149,10 @@ function openDedupeModal(){
   const en=currentLang==='en';
   const groups=findDuplicateEntries();
   if(!groups.length){toast(en?'No duplicates found.':'Sem duplicados.');return;}
-  document.getElementById('dedupe-title').textContent=en?'👥 Duplicate entries':'👥 Entradas duplicadas';
+  document.getElementById('dedupe-title').textContent=en?'Duplicate accounts':'Contas duplicadas';
   document.getElementById('dedupe-intro').textContent=en
-    ?'These entries share the same name and username. Keep one of each and remove the extras (they go to the recycle bin).'
-    :'Estas entradas têm o mesmo nome e utilizador. Mantém uma de cada e remove as repetidas (vão para a reciclagem).';
+    ?'These accounts share the same name and username. Keep one of each and remove the extras (they go to the recycle bin).'
+    :'Estas contas têm o mesmo nome e utilizador. Mantém uma de cada e remove as repetidas (vão para a reciclagem).';
   document.getElementById('dedupe-close').textContent=en?'Close':'Fechar';
   renderDedupeList();
   document.getElementById('dedupe-overlay').classList.add('open');
@@ -4059,7 +4169,7 @@ function renderDedupeList(){
       const when=e.pwUpdated?new Date(e.pwUpdated).toLocaleDateString(en?'en-GB':'pt-PT'):'—';
       return `<div class="dedupe-entry">
         <div style="flex:1;min-width:0">
-          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'newest, keep':'a mais recente, manter'}</span>`:''}</div>
+          <div style="font-size:.78rem;color:var(--text)">${avIco(cat.icon)} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'newest, keep':'a mais recente, manter'}</span>`:''}</div>
           <div style="font-size:0.724rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
         </div>
         <button class="snap-restore"${i?' style="border-color:var(--red);color:var(--red)"':''} data-hold data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>
@@ -4131,10 +4241,10 @@ function updatePwGen(){
   // Força: para frases longas, o comprimento garante força
   let score=getPwScore(pw);
   if(PGMODE.m==='memorable'&&pw.length>=18)score=Math.max(score,4);
-  const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak'},{w:'30%',c:'#e08852',k:'pwWeak'},{w:'55%',c:'#e0c852',k:'pwMedium'},{w:'80%',c:'#82c852',k:'pwGood'},{w:'100%',c:'#4caf82',k:'pwStrong'}];
+  const lvls=[{w:'15%',c:'#e05252',k:'pwVeryWeak',t:'var(--red)'},{w:'30%',c:'#e08852',k:'pwWeak',t:'var(--red)'},{w:'55%',c:'#e0c852',k:'pwMedium',t:'var(--accent-ink)'},{w:'80%',c:'#82c852',k:'pwGood',t:'var(--green)'},{w:'100%',c:'#4caf82',k:'pwStrong',t:'var(--green)'}];
   const lvl=lvls[Math.min(score,4)];
   const bar=document.getElementById('pwgen-bar'),lbl=document.getElementById('pwgen-label');
-  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.c;
+  bar.style.setProperty('--w',lvl.w);bar.style.background=lvl.c;lbl.textContent=t(lvl.k);lbl.style.color=lvl.t;
 }
 function usePwGen(){return avHooked('usePwGen',usePwGenCore,this,arguments);}   // v13.15: extensível por avHook('usePwGen',…)
 function usePwGenCore(){document.getElementById('f-pw').value=document.getElementById('pwgen-result').value;entryPwShow();checkPwStrength();checkDuplicate();closePwGen();}
@@ -4174,7 +4284,7 @@ function showNoteEditor(note){
   document.getElementById('ne-save-btn').textContent=t('btnSaveNote');
   document.getElementById('ne-del-btn').textContent=t('btnDelNote');
   const arcBtn=document.getElementById('ne-archive-btn');
-  if(arcBtn)arcBtn.textContent='📦 '+t('btnArchive');
+  if(arcBtn)arcBtn.textContent=t('btnArchive');
 }
 // uma nota em que nada se escreveu não fica na lista (nem vai para a reciclagem)
 function notePrune(keep){
@@ -4217,7 +4327,7 @@ function deleteCurrentNote(){
     setTimeout(()=>avUndoSnack(currentLang==='en'?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec)),0);}
   notes=notes.filter(nn=>nn.id!==editingNoteId);
   editingNoteId=null;avShift(renderNotesList);hideNoteEditor();
-  toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movida para a reciclagem 🗑️');markUnsaved();
+  toast(currentLang==='en'?'Moved to recycle bin':'Movida para a reciclagem');markUnsaved();
 }
 
 // ══ BANK CARDS ══
@@ -4244,14 +4354,14 @@ async function openCardModalCore(id=null){
     ['card-bank','card-holder','card-number','card-expiry','card-pin','card-cvv','card-notes'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
     document.getElementById('card-type').value='debito';
   }
-  document.querySelectorAll('.card-color-swatch').forEach(s=>{s.classList.toggle('active',s.dataset.color===selectedCardColor);});
+  cardColorMark();
   document.getElementById('card-overlay').classList.add('open');formOpen('card-overlay');
   avFocusSoon('card-bank',100);
 }
 function closeCardModal(force){if(force!==true&&formHold('card-overlay',closeCardModal))return false;document.getElementById('card-overlay').classList.remove('open');editingCardId=null;}
 function selectCardColor(color){
   selectedCardColor=color;
-  document.querySelectorAll('.card-color-swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===color));
+  cardColorMark();
 }
 function formatCardNumber(el){
   const v=el.value.replace(/\D/g,'').slice(0,19);   // há cartões com 19 números; os American Express agrupam-se 4-6-5
@@ -4262,6 +4372,8 @@ function formatExpiry(el){
   if(v.length>=2)v=v.slice(0,2)+'/'+v.slice(2);
   el.value=v;
 }
+const CARD_COLORS={'#1a237e':['Azul','Blue'],'#1b5e20':['Verde','Green'],'#880e4f':['Bordô','Burgundy'],'#4a148c':['Roxo','Purple'],'#bf360c':['Laranja','Orange'],'#37474f':['Cinzento','Grey'],'#4e342e':['Castanho','Brown'],'#0d1821':['Preto','Black']};
+function cardColorMark(){const en=currentLang==='en';document.querySelectorAll('.card-color-swatch').forEach(s=>{const on=s.dataset.color===selectedCardColor;s.classList.toggle('active',on);s.setAttribute('aria-pressed',on);s.setAttribute('aria-label',(CARD_COLORS[s.dataset.color]||['Cor','Colour'])[en?1:0]);});}
 function saveCard(){
   const bank=document.getElementById('card-bank').value.trim();
   if(!bank){avFieldErr('card-bank',t('cardRequired'));return;}
@@ -4296,8 +4408,8 @@ function togglePin(id){
   const pinEl=document.getElementById('pin-'+id);
   const maskedEl=document.getElementById('pin-masked-'+id);
   const btn=document.getElementById('pin-btn-'+id);
-  if(pinEl.style.display==='inline'){pinEl.style.display='none';maskedEl.style.display='inline';btn.textContent='👁️';}
-  else{pinEl.style.display='inline';maskedEl.style.display='none';btn.textContent='🙈';}
+  if(pinEl.style.display==='inline'){pinEl.style.display='none';maskedEl.style.display='inline';btn.innerHTML=avIco('olho');}
+  else{pinEl.style.display='inline';maskedEl.style.display='none';btn.innerHTML=avIco('olhofechado');}
 }
 
 // ══ CHANGE MASTER PW ══
@@ -4400,7 +4512,7 @@ function renderAssets(kind){
   const en=currentLang==='en';
   const list=(assets||[]).filter(a=>a.kind===kind);
   if(!list.length){
-    box.innerHTML='<div class="av-empty" style="text-align:center;padding:50px 20px;color:var(--text-muted)"><div style="font-size:2.4rem;margin-bottom:12px;opacity:.5">'+ASSET_SCHEMA[kind].icon+'</div><div style="font-size:.78rem">'+(en?'Nothing here yet.':'Ainda não há nada aqui.')+'</div></div>';
+    box.innerHTML='<div class="av-empty" style="text-align:center;padding:50px 20px;color:var(--text-muted)"><div style="font-size:2.4rem;margin-bottom:12px;opacity:.5">'+avIco(ASSET_SCHEMA[kind].icon)+'</div><div style="font-size:.78rem">'+(en?'Nothing here yet.':'Ainda não há nada aqui.')+'</div></div>';
     return;
   }
   const sorted=list.slice().sort((a,b)=>{
@@ -4409,13 +4521,14 @@ function renderAssets(kind){
     if(!x)return 1;if(!y)return -1;return x.date-y.date;
   });
   box.innerHTML='<div class="asset-grid">'+sorted.map(a=>{
-    const nx=assetNextDate(a);
+    // o que já passou aparece sempre: um seguro expirado ficava escondido atrás da próxima inspeção
+    const passou=assetDates(a).filter(x=>calDaysUntil(x.date)<0).sort((x,y)=>x.date-y.date),prox=assetNextDate(a);
     let badge='';
-    if(nx){
+    for(const nx of prox&&calDaysUntil(prox.date)>=0?[...passou,prox]:passou){
       const n=calDaysUntil(nx.date);
-      const col=n<0?'var(--red)':n<=30?'var(--accent)':'var(--text-muted)';
+      const col=n<0?'var(--red)':n<=30?'var(--accent-ink)':'var(--text-muted)';
       const txt=(nx.sub?esc(nx.sub)+' · ':'')+calWhenLabel(n);
-      badge='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
+      badge+='<div class="asset-when" style="color:'+col+'">'+txt+'</div>';
     }
     let meta=[];
     if(a.kind==='warranty'){if(a.store)meta.push(esc(a.store));if(a.price)meta.push(fmtMoney(parseFloat(a.price)||0));}
@@ -4429,13 +4542,13 @@ function renderAssets(kind){
         '<button class="asset-mini" data-act="copyAssetKey" data-arg="'+esc(a.id)+'">'+(en?'Copy':'Copiar')+'</button></div>';
     }
     return '<div class="asset-card" data-k="'+esc(a.id)+'">'+
-      '<div class="asset-head"><span class="asset-ic">'+ASSET_SCHEMA[kind].icon+'</span>'+
+      '<div class="asset-head"><span class="asset-ic">'+avIco(ASSET_SCHEMA[kind].icon)+'</span>'+
         '<span class="asset-name">'+esc(a.name||'')+'</span>'+
         '<span class="asset-acts"><button class="asset-mini" data-act="openAssetModal" data-arg="'+esc(kind)+'" data-arg2="'+esc(a.id)+'">'+(en?'Edit':'Editar')+'</button>'+
         '<button class="asset-mini danger" data-hold data-act="deleteAsset" data-arg="'+esc(a.id)+'">'+(en?'Delete':'Apagar')+'</button></span></div>'+
       (meta.length?'<div class="asset-meta">'+meta.join(' · ')+'</div>':'')+
       keyRow+badge+
-      (a.kind==='vehicle'?'<button class="asset-mini" style="margin-top:8px" data-act="openFuelModal" data-arg="'+esc(a.id)+'">⛽ '+(en?'Refuelling':'Abastecimentos')+((a.fuel&&a.fuel.length)?' ('+a.fuel.length+')':'')+'</button>':'')+
+      (a.kind==='vehicle'?'<button class="asset-mini" style="margin-top:8px" data-act="openFuelModal" data-arg="'+esc(a.id)+'">'+(en?'Refuelling':'Abastecimentos')+((a.fuel&&a.fuel.length)?' ('+a.fuel.length+')':'')+'</button>':'')+
       attachChips(a,'asset')+
       (a.notes?'<div class="asset-notes">'+esc(a.notes)+'</div>':'')+
     '</div>';
@@ -4461,7 +4574,7 @@ function openAssetModal(kind,id){
   const sch=ASSET_SCHEMA[kind];
   const a=id?assets.find(x=>x.id===id):null;
   attReset('asset');assetAttachments=a?normalizeAttachments(a):[];
-  document.getElementById('asset-modal-title').textContent=sch.icon+' '+(id?(en?'Edit ':'Editar '):(en?'New ':'Nova '))+sch.title[en?1:0];
+  document.getElementById('asset-modal-title').textContent=(id?(en?'Edit ':'Editar '):(en?'New ':'Nova '))+sch.title[en?1:0];
   const box=document.getElementById('asset-fields');
   box.innerHTML=sch.fields.map(f=>{
     const v=a?(a[f.k]||''):'';
@@ -4477,7 +4590,7 @@ function openAssetModal(kind,id){
     return '<div class="form-group"><label>'+lbl+'</label><input '+(f.t==='money'?'type="text" inputmode="decimal" autocomplete="off"':'type="'+f.t+'"')+' id="as-'+f.k+'" value="'+escVal(f.t==='money'?avNumShow(v):v)+'"'+ph+step+'></div>';
   }).join('')+
     '<div class="form-group"><label>'+(en?'Attachments (images or PDF)':'Anexos (imagens ou PDF)')+'</label>'+
-    '<input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset" style="font-size:0.74rem">'+
+    '<label class="btn btn-ghost file-btn"><span>'+(en?'Choose files':'Escolher ficheiros')+'</span><input type="file" id="asset-attach-input" accept="image/*,application/pdf" multiple data-change="handleAttachment" data-ev data-arg="asset"></label>'+
     '<div id="asset-attach-list" class="att-list"></div></div>';
   renderAttachList('asset');
   document.getElementById('asset-cancel-btn').textContent=en?'Cancel':'Cancelar';
@@ -4496,7 +4609,7 @@ function saveAsset(){
   for(const f of sch.fields){
     const el=document.getElementById('as-'+f.k);if(!el)continue;
     let val=f.t==='check'?el.checked:el.value.trim();
-    if(f.t==='money'&&val){const n=avNum(val);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
+    if(f.t==='money'&&val){const n=avNum(val,true);if(isNaN(n)||n<0){avFieldErr('as-'+f.k,en?'Enter an amount, for example 249.90.':'Escreve um valor, por exemplo 249,90.');return;}val=String(n);}
     if(f.req&&!val){toast(en?('Fill in: '+f.l[1]):('Preenche: '+f.l[0]));el.focus();return;}
     obj[f.k]=val;
   }
@@ -4518,7 +4631,7 @@ function openFuelModal(vid){
   fuelVehicleId=vid;
   const v=(assets||[]).find(x=>x.id===vid);if(!v)return;
   const en=currentLang==='en';
-  document.getElementById('fuel-modal-title').textContent='⛽ '+(en?'Refuelling — ':'Abastecimentos — ')+(v.name||'');
+  document.getElementById('fuel-modal-title').textContent=(en?'Refuelling — ':'Abastecimentos — ')+(v.name||'');
   document.getElementById('fuel-date').value=avIsoDay();
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   document.getElementById('fuel-lbl-date').textContent=en?'Date':'Data';
@@ -4570,7 +4683,7 @@ function renderFuel(){
     sBox.innerHTML='<div class="fuel-hint">'+(en?'Add at least two refuels (with odometer) to see real consumption.':'Regista pelo menos dois abastecimentos (com os quilómetros) para veres o consumo real.')+'</div>';
   }else{
     sBox.innerHTML='<div class="fuel-stats">'+
-      '<div class="fuel-stat"><span class="fuel-v">'+(st.avg?st.avg.toFixed(1):'—')+'</span><span class="fuel-l">'+(en?'L/100km':'L/100km')+'</span></div>'+
+      '<div class="fuel-stat"><span class="fuel-v">'+(st.avg?avNumShow(st.avg.toFixed(1)):'—')+'</span><span class="fuel-l">'+(en?'L/100km':'L/100km')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+(st.eurPer100?fmtMoney(st.eurPer100):'—')+'</span><span class="fuel-l">'+(en?'per 100km':'por 100km')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+(st.perMonth?fmtMoney(st.perMonth):'—')+'</span><span class="fuel-l">'+(en?'per month':'por mês')+'</span></div>'+
       '<div class="fuel-stat"><span class="fuel-v">'+fmtMoney(st.eurTotal)+'</span><span class="fuel-l">'+(en?'total':'total')+'</span></div>'+
@@ -4585,23 +4698,26 @@ function renderFuel(){
     const c=consOf[f.id];
     return '<div class="fuel-row">'+
       '<span class="fuel-date">'+ds+'</span>'+
-      '<span class="fuel-main">'+(parseFloat(f.liters)||0).toFixed(1)+' L · '+fmtMoney(parseFloat(f.euros)||0)+(f.km?' · '+f.km+' km':'')+'</span>'+
-      (c?'<span class="fuel-cons">'+c.toFixed(1)+'</span>':'')+
+      '<span class="fuel-main">'+avNumShow((parseFloat(f.liters)||0).toFixed(1))+' L · '+fmtMoney(parseFloat(f.euros)||0)+(f.km?' · '+avKm(f.km)+' km':'')+'</span>'+
+      (c?'<span class="fuel-cons">'+avNumShow(c.toFixed(1))+'</span>':'')+
       '<button class="att-btn danger" data-hold data-act="deleteFuel" data-arg="'+esc(f.id)+'">✕</button>'+
     '</div>';
   }).join('');
 }
 
+// «145.300» é cento e quarenta e cinco mil: lido como número, ficava 145
+function avKmRead(v){const s=String(v||'').trim();return parseInt(/^\d{1,3}([ .,]\d{3})+$/.test(s)?s.replace(/[ .,]/g,''):s,10)||null;}
+function avKm(n){return String(n).replace(/\B(?=(\d{3})+$)/g,currentLang==='en'?',':' ');}
 function addFuel(){
   const en=currentLang==='en';
   const v=(assets||[]).find(x=>x.id===fuelVehicleId);if(!v)return;
   const date=document.getElementById('fuel-date').value;
-  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v));},liters=q('fuel-liters'),euros=q('fuel-euros');
+  const q=id=>{const v=document.getElementById(id).value.trim();return v&&String(avNum(v,id==='fuel-euros'));},liters=q('fuel-liters'),euros=q('fuel-euros');
   const km=document.getElementById('fuel-km').value.trim();
   if(!date||!liters||!euros){toast(en?'Date, litres and amount are required.':'Data, litros e valor são obrigatórios.');return;}
   for(const [id,v] of [['fuel-liters',liters],['fuel-euros',euros]])if(!(v>0)){avFieldErr(id,en?'Enter a number, for example 45.2.':'Escreve um número, por exemplo 45,2.');return;}
   if(!v.fuel)v.fuel=[];
-  v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:km?parseInt(km):null});
+  v.fuel.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),date,liters,euros,km:avKmRead(km)});
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   renderFuel();renderAssets('vehicle');markUnsaved();
   toast(en?'Added.':'Adicionado.');
@@ -5148,7 +5264,7 @@ function syncReport(rep){
   try{logActivity('edit',(en?'Drive sync: merged':'Sincronização: versões juntas')+(parts.length?' ('+parts.join(' · ')+')':''),'☁️');}catch(e){}
   if(!rep.conflicts.length)return;
   const lines=rep.conflicts.slice(0,12).map(c=>{const L=SYNC_KEY_LBL[c.key];return '• '+(L?(en?L[1]:L[0]):c.key)+(c.name?' — <b>'+esc(c.name)+'</b>':'');}).join('<br>');
-  syncModal((en?'⚠️ Edited on both devices':'⚠️ Editado nos dois dispositivos'),
+  syncModal((en?'Edited on both devices':'Editado nos dois dispositivos'),
     (en?'These items were changed here and on another device at the same time. I kept <b>this device\'s version</b>; the other one is in the Drive history (Settings → Data → Version history).':'Estes itens foram alterados aqui e noutro dispositivo ao mesmo tempo. Ficou a <b>versão deste dispositivo</b>; a outra está no histórico do Drive (Definições → Dados → Histórico de versões).')+'<div style="margin-top:12px;line-height:1.9">'+lines+'</div>');
 }
 function syncModal(title,html,extra){
@@ -5230,7 +5346,7 @@ async function openSyncHistory(){
   const en=currentLang==='en';
   if(!driveOn()){toast(en?'Drive sync is off.':'A sincronização com o Drive está desligada.');return;}
   if(!navigator.onLine){toast(en?'No Internet connection.':'Sem ligação à Internet.');return;}
-  const title=en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive',run=++DRV.seen;
+  const title=en?'Version history on Drive':'Histórico de versões no Drive',run=++DRV.seen;
   const fmtD=s=>new Date(s).toLocaleString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const show=files=>{const rows=files.map(f=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text);font-size:.78rem">'+esc(fmtD(f.createdTime))+'</div><div style="font-size:0.724rem;opacity:.7">'+Math.max(1,Math.round((+f.size||0)/1024))+' KB</div></div><button class="btn btn-ghost" style="padding:7px 14px;font-size:0.74rem" data-act="syncRestoreFrom" data-arg="'+esc(f.id)+'" data-arg2="'+esc(fmtD(f.createdTime))+'">'+(en?'Restore':'Restaurar')+'</button></div>').join('');
     syncModal(title,(en?'Encrypted copies kept automatically before Drive is overwritten (all from the last 48 h, one per day for 14 days, one per month for 6 months). Restoring loads that version here — then save to confirm.':'Cópias encriptadas guardadas automaticamente antes de o Drive ser substituído (todas das últimas 48 h, uma por dia durante 14 dias, uma por mês durante 6 meses). Restaurar carrega essa versão aqui — depois gravas para confirmar.')
@@ -5305,12 +5421,12 @@ function renderDriveChip(state){
   if(!driveOn()){el.style.display='none';return;}
   el.style.display='inline-flex';
   const en=currentLang==='en';
-  if(driveBusy){el.innerHTML='☁️ <i class="av-spin" aria-hidden="true"></i>';el.title=en?'Syncing':'A sincronizar';el.style.color='var(--text-muted)';return;}
+  if(driveBusy){el.innerHTML='<i class="av-spin" aria-hidden="true"></i>';el.title=en?'Syncing':'A sincronizar';el.style.color='var(--text-muted)';return;}
   const map={
-    ok:['☁️ ✓',en?'Synced with Drive':'Sincronizado com o Drive','var(--green)'],
-    pend:['☁️ !',en?'Changes pending upload':'Alterações por enviar','var(--accent)'],
-    old:['☁️ ↓',en?'Newer version on Drive':'Há versão mais recente no Drive','var(--accent)'],
-    off:['☁️ ✕',en?'No connection to Drive':'Sem ligação ao Drive','var(--text-muted)']
+    ok:['✓',en?'Synced with Drive':'Sincronizado com o Drive','var(--green)'],
+    pend:['!',en?'Changes pending upload':'Alterações por enviar','var(--accent)'],
+    old:['↓',en?'Newer version on Drive':'Há versão mais recente no Drive','var(--accent)'],
+    off:['✕',en?'No connection to Drive':'Sem ligação ao Drive','var(--text-muted)']
   };
   const s=map[state]||map.ok;
   el.textContent=s[0];el.title=s[1];el.style.color=s[2];
@@ -5329,7 +5445,7 @@ function renderDriveSettingsCore(){
   else if(driveOn())s=(en?'Active. File on Drive: ':'Ativo. Ficheiro no Drive: ')+DRIVE_NAME+(dCfg('mtime')?(en?' · last sync ':' · última sync ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT'):'');
   else s=en?'Configured but switched off.':'Configurado mas desligado.';
   box.textContent=s;
-  const hb=document.getElementById('drive-hist-btn');if(hb){hb.style.display=fid?'':'none';hb.textContent=en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive';}
+  const hb=document.getElementById('drive-hist-btn');if(hb){hb.style.display=fid?'':'none';hb.textContent=en?'Version history on Drive':'Histórico de versões no Drive';}
   const b=document.getElementById('drive-toggle-btn');
   if(b)b.textContent=driveOn()?(en?'Turn off sync':'Desligar sincronização'):(en?'Turn on sync':'Ligar sincronização');
   renderDriveChip();
@@ -5387,7 +5503,7 @@ async function driveOpenLinkPicker(){
       const isCurrent=f.id===dCfg('fid');
       const kb=f.size?(parseInt(f.size)/1024).toFixed(0)+' KB':'';
       return '<div class="fuel-row" style="flex-direction:column;align-items:flex-start;gap:6px'+(isCurrent?';border-color:var(--accent-dim)':'')+'">'+
-        '<span class="fuel-main">'+(isCurrent?'⭐ ':'')+(en?'Modified':'Modificado')+': '+ds+' · '+kb+'</span>'+
+        '<span class="fuel-main">'+(isCurrent?(en?'<b>Current</b> · ':'<b>Atual</b> · '):'')+(en?'Modified':'Modificado')+': '+ds+' · '+kb+'</span>'+
         '<div style="display:flex;gap:6px;width:100%">'+
           '<button type="button" class="att-btn" style="flex:1" data-act="driveLinkExisting" data-arg="'+esc(f.id)+'">'+(en?'Load this':'Carregar este')+'</button>'+
           '<button type="button" class="att-btn" style="flex:1" data-act="driveLinkKeepLocal" data-arg="'+esc(f.id)+'">'+(en?'Use, keep my current data':'Usar, manter os meus dados')+'</button>'+
@@ -5584,7 +5700,7 @@ async function saveFileRun(opts){
             bk=currentLang==='en'?' (+ daily backup)':' (+ backup do dia)';
           }
         }catch(e){}
-        toast(`💾 ${currentLang==='en'?'Saved to':'Guardado em'} ${vaultFileHandle.name}${bk} ✓`);
+        toast(`${currentLang==='en'?'Saved to':'Guardado em'} ${vaultFileHandle.name}${bk} ✓`);
         markSavedAt(seq);return;
       }
     }catch(e){/* falhou escrita direta → fallback download */}
@@ -5607,8 +5723,8 @@ async function saveFileRun(opts){
   markSavedAt(seq);
   if(FSA_OK&&vaultFileHandle){
     await avAlert(currentLang==='en'
-      ?'⚠️ Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
-      :'⚠️ Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
+      ?'Could not write to your .vault file directly (permission denied or file moved).\n\nA copy was downloaded to your Downloads folder instead. Your original file was NOT updated — replace it with the downloaded copy, or use "Open Vault" to pick it again.'
+      :'Não foi possível escrever diretamente no teu ficheiro .vault (permissão negada ou ficheiro movido).\n\nFoi descarregada uma cópia para as Transferências. O teu ficheiro original NÃO foi atualizado — substitui-o pela cópia descarregada, ou usa "Abrir Cofre" para o escolher outra vez.');
   }else toast(t('toastSaved'));
 }
 window.addEventListener('beforeunload',e=>{if((hasUnsaved||_avUpN)&&masterKey&&!presentationMode){e.preventDefault();e.returnValue=currentLang==='en'?'You have unsaved changes. Are you sure you want to leave?':'Tens alterações não guardadas. Tens a certeza que queres sair?';return e.returnValue;}});
@@ -5676,7 +5792,9 @@ function importCSVCore(e){
     if(!rows.length){toast(currentLang==='en'?'Empty CSV!':'CSV vazio!');return;}
     pendingImportData=[];const skip={otp:0,other:0};
     const {c,header}=csvColumns(rows[0]);
-    const cell=(r,i)=>i>=0&&i<r.length?r[i]:'';
+    // o nosso próprio CSV: tira o ' que a exportação pôs antes de = + - @ (ficava na palavra-passe) e traz categoria e etiquetas
+    const nosso=/^name,category,username,password,url,notes,tags$/.test(rows[0].map(h=>h.trim().toLowerCase().replace(/^\uFEFF/,'')).join(','));
+    const cell=(r,i)=>i>=0&&i<r.length?(nosso?r[i].replace(/^'(?=[=+\-@\t\r])/,''):r[i]):'';
     rows.slice(header?1:0).forEach(r=>{
       const pw=cell(r,c.pw),url=cell(r,c.url).trim(),user=cell(r,c.user).trim(),name=cell(r,c.name).trim(),notes=cell(r,c.note).trim(),type=cell(r,c.type).trim().toLowerCase();   // a palavra-passe não é aparada: espaços podem fazer parte dela
       if(/^(note|secure ?note|nota)$/.test(type)){if(name||notes)pendingImportData.push({kind:'note',name:name||(currentLang==='en'?'Note':'Nota'),notes});return;}
@@ -5686,10 +5804,14 @@ function importCSVCore(e){
         const p=parseOtpauth(raw)||(b32decode(raw)?{secret:raw,type:'totp',algorithm:'SHA1',digits:6,period:30,counter:null}:null);
         if(p&&b32decode(p.secret)&&otpAlgo(p.algorithm)&&!(totpRecWrap&&!totpUnlocked))e.otp=p;else skip.otp++;
       }
+      if(nosso){
+        const ct=cell(r,1).trim().toLowerCase();e.cat=(allEntryCats().find(k=>k.key===ct||String(k.label).toLowerCase()===ct)||{}).key;
+        e.tags=cell(r,6).split(';').map(x=>x.trim()).filter(Boolean);
+      }
       pendingImportData.push(e);
     });
     document.getElementById('csv-input-app').value='';
-    if(!pendingImportData.length){toast(currentLang==='en'?'No valid entries found!':'Nenhuma entrada válida!');return;}
+    if(!pendingImportData.length){toast(currentLang==='en'?'No valid accounts found!':'Nenhuma conta válida!');return;}
     const en=currentLang==='en',N=(n,a,b)=>n?'<strong style="color:var(--accent-ink)">'+n+'</strong> '+(n===1?a:b):'';
     const nt=pendingImportData.filter(e=>e.kind==='note').length,ot=pendingImportData.filter(e=>e.otp).length,np=pendingImportData.filter(e=>!e.kind&&!e.pw).length;
     const has=[N(pendingImportData.length-nt,en?'account':'conta',en?'accounts':'contas'),N(nt,en?'note':'nota',en?'notes':'notas'),N(ot,en?'2FA code':'código 2FA',en?'2FA codes':'códigos 2FA')].filter(Boolean).join(' · ');
@@ -5700,7 +5822,7 @@ function importCSVCore(e){
       <div style="font-size:0.724rem;color:var(--text-muted);margin-bottom:14px;line-height:1.8">
         ${en?'Found':'Encontrei'} ${has}.${np?'<br>'+(en?np+' without a password.':np+' sem palavra-passe.'):''}
         ${miss.length?`<br><strong style="color:var(--red)" id="import-miss">${en?'Will not come:':'Não vem:'}</strong> ${esc(miss.join(' · '))}.<br>${en?'Check this before deleting the file.':'Vê isto antes de apagares o ficheiro.'}`
-          :`<br>⚠️ <strong style="color:var(--red)">${en?'Delete the CSV file':'Apaga o ficheiro CSV'}</strong> ${en?'after importing!':'após importar!'}`}
+          :`<br><strong style="color:var(--red)">${en?'Delete the CSV file':'Apaga o ficheiro CSV'}</strong> ${en?'after importing!':'após importar!'}`}
       </div>
       <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
         ${pendingImportData.slice(0,8).map(e=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:7px 11px;font-size:0.724rem"><span style="color:var(--accent-ink)">${esc(e.name)}</span> <span style="color:var(--text-muted)">${esc(e.user)}</span></div>`).join('')}
@@ -5716,14 +5838,14 @@ function confirmImport(){
   const now=Date.now();
   pendingImportData.forEach(e=>{
     if(e.kind==='note'){notes.push({id:avUid(),title:e.name,body:e.notes,createdAt:now});return;}
-    vault.push({id:avUid(),name:e.name,cat:'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
+    vault.push({id:avUid(),name:e.name,cat:e.cat||'outro',user:e.user,pw:e.pw,url:e.url,notes:e.notes||'',tags:e.tags||[],fav:false,archived:false,createdAt:now,order:vault.length,pwUpdated:now});
     if(e.otp)totp.push({id:avUid(),name:e.name,account:e.user,secret:e.otp.secret.toUpperCase().replace(/[\s\-]/g,''),type:e.otp.type,algorithm:e.otp.algorithm,digits:e.otp.digits,period:e.otp.period,counter:e.otp.counter,recovery:'',createdAt:now});
   });
   const count=pendingImportData.length;pendingImportData=[];closeImport();
   if(count)logActivity('add',(currentLang==='en'?`CSV import (${count})`:`Importação CSV (${count})`),'📥');
   renderAll();
   if(count)markUnsaved();   // antes não marcava: a importação podia perder-se ao fechar a app (sem aviso nem gravação automática)
-  toast(currentLang==='en'?`${count} entries imported! ✓`:`${count} entradas importadas! ✓`);
+  toast(count===1?(currentLang==='en'?'1 item imported! ✓':'1 item importado! ✓'):currentLang==='en'?`${count} items imported! ✓`:`${count} itens importados! ✓`);
 }
 function closeImport(){document.getElementById('import-overlay').classList.remove('open');pendingImportData=[];}
 
@@ -5759,7 +5881,7 @@ async function exportPDF(){
     sectionsHtml+=`
       <div class="section">
         <h2 style="color:${g.color};border-bottom:2px solid ${g.color};padding-bottom:6px;margin-bottom:12px">
-          ${g.icon} ${esc(g.label)} <span style="font-size:13px;color:#999;font-weight:400">(${entries.length})</span>
+          ${esc(g.label)} <span style="font-size:13px;color:#999;font-weight:400">(${entries.length})</span>
         </h2>
         <table>
           <thead><tr>
@@ -5814,7 +5936,7 @@ async function exportPDF(){
       ${dateStr} • ${timeStr}
     </div>
   </div>
-  <div class="warn">⚠️ ${currentLang==='en'?'This document contains sensitive information. Store it securely, do not share it, and delete it after use.':'Este documento contém informação sensível. Guarda-o em segurança, não o partilhes e apaga-o após uso.'}</div>
+  <div class="warn">${currentLang==='en'?'This document contains sensitive information. Store it securely, do not share it, and delete it after use.':'Este documento contém informação sensível. Guarda-o em segurança, não o partilhes e apaga-o após uso.'}</div>
   <div class="stats">
     <div class="stat"><div class="stat-num">${active.length}</div><div class="stat-label">${currentLang==='en'?'Total':'Total'}</div></div>
     <div class="stat"><div class="stat-num">${active.filter(e=>e.fav).length}</div><div class="stat-label">${currentLang==='en'?'Favourites':'Favoritos'}</div></div>
@@ -5872,7 +5994,7 @@ function formatFileSize(bytes){
 function populateDocCatSelect(){
   const sel=document.getElementById('doc-cat');if(!sel)return;
   const cur=sel.value;
-  sel.innerHTML=Object.entries(DOC_CATS).map(([k,v])=>`<option value="${k}">${v.icon} ${v.label[currentLang]||v.label.pt}</option>`).join('');
+  sel.innerHTML=Object.entries(DOC_CATS).map(([k,v])=>`<option value="${k}">${v.label[currentLang]||v.label.pt}</option>`).join('');
   if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
 }
 function getDocCatLabel(cat){
@@ -5888,8 +6010,8 @@ function openDocModalCore(id=null){
   attReset('doc');editingDocId=id;pendingDocFile=null;
   const isEdit=!!id;
   document.getElementById('doc-modal-title').textContent=isEdit?
-    (currentLang==='en'?'📁 Edit Document':'📁 Editar Documento'):
-    (currentLang==='en'?'📁 New Document':'📁 Novo Documento');
+    (currentLang==='en'?'Edit Document':'Editar Documento'):
+    (currentLang==='en'?'New Document':'Novo Documento');
   if(isEdit){
     const d=documents.find(d=>d.id===id);
     document.getElementById('doc-title-input').value=d.title||'';
@@ -5941,7 +6063,7 @@ function showDocFilePreview(name,size,type){
   document.getElementById('doc-drop-zone').style.display='none';
   const preview=document.getElementById('doc-file-preview');
   preview.style.display='block';
-  document.getElementById('doc-file-icon').textContent=getFileIcon(name);
+  document.getElementById('doc-file-icon').innerHTML=avIco(getFileIcon(name));
   document.getElementById('doc-file-name').textContent=name;
   document.getElementById('doc-file-size').textContent=formatFileSize(size)+(type?` • ${type}`:'');
 }
@@ -6023,7 +6145,7 @@ function previewDoc(id){
 function docNoPreview(ext,en,why){
   const icon=getFileIcon('x.'+ext);
   return `<div class="docview-noprev">
-    <div class="dnp-icon">${icon}</div>
+    <div class="dnp-icon">${avIco(icon)}</div>
     <div class="dnp-title">${en?'Preview not available':'Pré-visualização indisponível'}</div>
     <div class="dnp-text">${why?esc(why):en
       ?`Files of type <b>.${esc(ext)}</b> can't be shown here. Download it to open with the right app.`
@@ -6093,6 +6215,8 @@ function getExpiryStatus(expiry){
 function renderDocs(){
   // Filter buttons
   const filterRow=document.getElementById('docs-filter-row');
+  const semDocs=!documents.some(d=>!d.archived);   // sem documentos não há nada para filtrar
+  for(const id of ['docs-filter-row','docs-validity-row'])document.getElementById(id).style.display=semDocs?'none':'flex';
   const allCats=['all',...Object.keys(DOC_CATS)];
   const scope=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
   const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
@@ -6101,7 +6225,7 @@ function renderDocs(){
     const count=cat==='all'?scope.length:(catCount[cat]||0);
     if(cat!=='all'&&count===0)return '';
     const label=cat==='all'?(currentLang==='en'?'All':'Todas'):getDocCatLabel(cat);
-    return `<button class="doc-filter-btn${currentDocFilter===cat?' active':''}" data-act="setDocFilter" data-arg="${esc(cat)}">${cat==='all'?'📁 ':''}${label} (${count})</button>`;
+    return `<button class="doc-filter-btn${currentDocFilter===cat?' active':''}" data-act="setDocFilter" data-arg="${esc(cat)}">${label} (${count})</button>`;
   }).join('');
 
   // Breadcrumb
@@ -6109,7 +6233,7 @@ function renderDocs(){
   const bc=document.getElementById('docs-breadcrumb');
   if(bc){
     const path=folderPath(currentFolderId);
-    let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>🏠 ${en?'Documents':'Documentos'}</button>`;
+    let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>${en?'Documents':'Documentos'}</button>`;
     path.forEach((f,i)=>{
       const isLast=i===path.length-1;
       html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
@@ -6117,8 +6241,8 @@ function renderDocs(){
     if(currentFolderId){
       const cf=folderById(currentFolderId);
       html+=`<span style="margin-left:auto;display:flex;gap:5px">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentFolderId)}" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentFolderId)}" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
       </span>`;
     }
     bc.innerHTML=html;
@@ -6141,10 +6265,10 @@ function renderDocs(){
   const sortSel=document.getElementById('doc-sort');
   if(sortSel){
     const opts=[
-      ['added',currentLang==='en'?'📅 Recent':'📅 Recentes'],
-      ['name',currentLang==='en'?'🔤 Name A-Z':'🔤 Nome A-Z'],
-      ['date',currentLang==='en'?'📆 Doc date':'📆 Data doc'],
-      ['expiry',currentLang==='en'?'⏰ Expiry first':'⏰ Validade']
+      ['added',currentLang==='en'?'Recent':'Recentes'],
+      ['name',currentLang==='en'?'Name A-Z':'Nome A-Z'],
+      ['date',currentLang==='en'?'Doc date':'Data doc'],
+      ['expiry',currentLang==='en'?'Expiry first':'Validade']
     ];
     sortSel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
     sortSel.value=currentDocSort;
@@ -6176,8 +6300,8 @@ function renderDocs(){
         <div class="folder-count">${parts.join(' · ')}</div>
       </div>
       <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}">✏️</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}">🗑️</button>
+        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
       </div>
     </div>`;
   }).join('');
@@ -6198,17 +6322,17 @@ function renderDocs(){
     const fileIcon=getDocAutoIcon(doc);
     return `<div class="doc-card" data-k="${esc(doc.id)}">
       <div class="doc-card-top">
-        <div class="doc-file-icon">${fileIcon}</div>
+        <div class="doc-file-icon">${avIco(fileIcon)}</div>
         <div class="doc-card-info">
           <div class="doc-card-title">${esc(doc.title)}</div>
-          <div class="doc-card-cat">${catInfo.icon} ${getDocCatLabel(doc.cat)}</div>
+          <div class="doc-card-cat">${avIco(catInfo.icon)} ${getDocCatLabel(doc.cat)}</div>
           ${doc.desc?`<div class="doc-card-desc">${esc(doc.desc)}</div>`:''}
         </div>
       </div>
       <div class="doc-card-meta">
-        ${doc.date?`<span>📅 ${esc(doc.date)}</span>`:''}
-        ${doc.file?`<span>📎 ${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
-        ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">⏰ ${expStatus.label}</span>`:''}
+        ${doc.date?`<span>${esc(avDateTxt(doc.date))}</span>`:''}
+        ${doc.file?`<span>${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
+        ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">${expStatus.label}</span>`:''}
       </div>
       <div class="card-actions">
         ${doc.file?`<button class="card-btn" data-act="previewDoc" data-arg="${esc(doc.id)}" data-stop>
@@ -6220,7 +6344,7 @@ function renderDocs(){
           ${currentLang==='en'?'Download':'Transferir'}
         </button>`:''}
         <button class="card-btn" data-act="openMoveModal" data-arg="${esc(doc.id)}" data-stop>
-          📂 ${currentLang==='en'?'Move':'Mover'}
+          ${currentLang==='en'?'Move':'Mover'}
         </button>
         <button class="card-btn" data-act="openDocModal" data-arg="${esc(doc.id)}" data-stop>
           <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -6290,7 +6414,7 @@ function renderStoreCardsCore(){
         </div>
       </div>
       <div class="store-card-num" data-act="showBarcode" data-arg="${esc(sc.id)}">${esc(sc.number||'')}</div>
-      <button class="store-show-btn" data-act="showBarcode" data-arg="${esc(sc.id)}">📷 ${en?'Show at checkout':'Mostrar na caixa'}</button>
+      <button class="store-show-btn" data-act="showBarcode" data-arg="${esc(sc.id)}">${en?'Show at checkout':'Mostrar na caixa'}</button>
     </div>`;
   }).join('')+`</div>`;
   box.innerHTML=html;
@@ -6425,7 +6549,7 @@ document.addEventListener('click',e=>{const m=document.getElementById('tb-more-m
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
 function openSubsScreen(){
   const en=currentLang==='en';
-  document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
+  document.getElementById('subsscreen-title').textContent=en?'Subscriptions':'Subscrições';
   renderSubs();
   document.getElementById('subsscreen-overlay').classList.add('open');
 }
@@ -6550,7 +6674,7 @@ function renderSubColors(){
 function saveSub(){
   const en=currentLang==='en';
   const name=document.getElementById('sub-name').value.trim();
-  const amount=avNum(document.getElementById('sub-amount').value);
+  const amount=avNum(document.getElementById('sub-amount').value,true);
   if(!name){toast(en?'Name it!':'Dá-lhe um nome!');return;}
   if(isNaN(amount)||amount<0){avFieldErr('sub-amount',en?'Enter an amount, for example 9.99.':'Escreve um valor, por exemplo 9,99.');return;}
   const cycle=document.getElementById('sub-cycle').value,day=Number(document.getElementById('sub-renew-day').value);
@@ -6627,7 +6751,7 @@ function renderInfo(){
     }).join('');
     return `<div class="info-person" data-k="${esc(person.id)}">
       <div class="info-person-head">
-        <div class="info-person-name">👤 ${esc(person.name||'')}</div>
+        <div class="info-person-name">${esc(person.name||'')}</div>
         <div class="info-person-actions">
           <button class="card-btn" data-act="renamePerson" data-arg="${esc(person.id)}" title="${en?'Rename':'Renomear'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
           <button class="card-btn danger" data-hold data-act="deletePerson" data-arg="${esc(person.id)}" title="${en?'Delete person':'Apagar pessoa'}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
@@ -6790,8 +6914,8 @@ function openTotpModal(id=null){
   editingTotpId=id;
   const isEdit=!!id;
   document.getElementById('totp-modal-title').textContent=isEdit
-    ?(currentLang==='en'?'🔢 Edit 2FA Code':'🔢 Editar Código 2FA')
-    :(currentLang==='en'?'🔢 New 2FA Code':'🔢 Novo Código 2FA');
+    ?(currentLang==='en'?'Edit 2FA Code':'Editar Código 2FA')
+    :(currentLang==='en'?'New 2FA Code':'Novo Código 2FA');
   document.getElementById('tf-name-lbl').textContent=currentLang==='en'?'Service':'Serviço';
   document.getElementById('tf-account-lbl').innerHTML=(currentLang==='en'?'Account':'Conta')+' <span style="font-size:0.712rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   document.getElementById('tf-secret-lbl').textContent=currentLang==='en'?'Secret':'Segredo';
@@ -6911,7 +7035,7 @@ function renderTotpCore(){
     <div class="totp-card" data-k="${esc(t2.id)}">
       <div class="totp-name">${esc(t2.name)}</div>
       ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
-      ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">🔑 ${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">📋 ${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
+      ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
       <div class="totp-code-row">
         <div class="totp-code" id="totp-code-${esc(t2.id)}" data-code="" role="button" tabindex="0" data-act="copyTotpCode" data-enter="copyTotpCode" data-arg="${esc(t2.id)}" aria-label="${currentLang==='en'?'Copy the code for ':'Copiar o código de '}${esc(t2.name)}" title="${currentLang==='en'?'Copy code':'Copiar código'}">${fmtTotpCode(null,t2.digits)}</div>
         <svg class="totp-ring" width="30" height="30" viewBox="0 0 30 30">
@@ -7260,7 +7384,7 @@ async function getSnapshots(){
 async function clearSnapshots(){try{await idbDel('cv_snapshots');}catch(e){}}
 async function openSnapshotModal(){
   const en=currentLang==='en';
-  document.getElementById('snap-title').textContent=en?'💾 Backups':'💾 Cópias de Segurança';
+  document.getElementById('snap-title').textContent=en?'Backups':'Cópias de Segurança';
   document.getElementById('snap-intro').textContent=en
     ?`The app keeps the last ${SNAP_KEEP} snapshots automatically, each time you save — encrypted, on this device only. If something goes wrong, roll back to any of them.`
     :`A app guarda automaticamente as últimas ${SNAP_KEEP} cópias, sempre que gravas — encriptadas, só neste dispositivo. Se algo correr mal, volta a qualquer uma delas.`;
@@ -7274,6 +7398,7 @@ async function renderSnapshotList(){
   const en=currentLang==='en';
   const list=await getSnapshots();
   const el=document.getElementById('snap-list');
+  document.getElementById('snap-clear-btn').style.display=list.length?'':'none';   // sem cópias não há nada para apagar
   if(!list.length){
     el.innerHTML=`<div style="font-size:0.744rem;color:var(--text-muted);text-align:center;padding:16px">${en?'No snapshots yet. They are created each time you save.':'Ainda sem cópias. São criadas sempre que gravas.'}</div>`;
     return;
@@ -7286,9 +7411,9 @@ async function renderSnapshotList(){
     if(m.docs)bits.push(`${m.docs} ${en?'docs':'docs'}`);
     if(m.cards)bits.push(`${m.cards} ${en?'cards':'cartões'}`);
     if(m.notes)bits.push(`${m.notes} ${en?'notes':'notas'}`);
-    if(m.protected2fa)bits.push('🛡️ 2FA');
+    if(m.protected2fa)bits.push('2FA');
     return `<div class="snap-item ${i===0?'latest':''}">
-      <span style="font-size:1.2rem">${i===0?'🟢':'💾'}</span>
+      <span style="font-size:1.2rem">${avIco(i===0?'ponto':'disco')}</span>
       <div class="snap-body">
         <div class="snap-when">${when}${i===0?` · <span style="color:var(--accent-ink);font-size:0.732rem">${en?'most recent':'mais recente'}</span>`:''}</div>
         <div class="snap-meta">${bits.join(' · ')}</div>
@@ -7367,7 +7492,7 @@ async function checkBreaches(){
   if(LEAK.manual)return;
   let status=document.getElementById('breach-status'),out=document.getElementById('breach-results');
   if(!navigator.onLine){
-    status.textContent=en?'⚠️ No connection — this check needs the internet.':'⚠️ Sem ligação — esta verificação precisa de internet.';
+    status.textContent=en?'No connection — this check needs the internet.':'Sem ligação — esta verificação precisa de internet.';
     return;
   }
   const active=vault.filter(e=>!e.archived&&e.pw);
@@ -7395,10 +7520,10 @@ async function checkBreaches(){
   const okCount=active.length-breached.length-active.filter(e=>pwCount.get(e.pw)===-1).length;
   let html='';
   if(breached.length){
-    html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
-    html+=breached.map(b=>`<div class="breach-row pwned"><span style="font-size:1.1rem">🚨</span><div class="breach-row-body"><div class="breach-row-name">${esc(b.name)}</div><div class="breach-row-meta">${en?'seen in':'vista em'} ${b.count.toLocaleString(en?'en':'pt')} ${en?'breaches':'fugas'}</div></div></div>`).join('');
+    html+=`<div class="breach-summary dirty"><b>${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
+    html+=breached.map(b=>`<div class="breach-row pwned"><span style="font-size:1.1rem">${avIco('alerta')}</span><div class="breach-row-body"><div class="breach-row-name">${esc(b.name)}</div><div class="breach-row-meta">${en?'seen in':'vista em'} ${b.count.toLocaleString(en?'en':'pt')} ${en?'breaches':'fugas'}</div></div></div>`).join('');
   }else if(failed<uniquePws.length){
-    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of the ${okCount} passwords checked appear in known breaches.`:`Nenhuma das ${okCount} palavras-passe verificadas aparece em fugas conhecidas.`}</div>`;
+    html+=`<div class="breach-summary clean"><b>${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of the ${okCount} passwords checked appear in known breaches.`:`Nenhuma das ${okCount} palavras-passe verificadas aparece em fugas conhecidas.`}</div>`;
   }
   if(failed>0)html+=`<div style="font-size:0.736rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
   if(failed>0)html+=`<button class="btn btn-ghost leak-retry" data-act="checkBreaches">${en?'Try again':'Tentar outra vez'}</button>`;
@@ -7425,7 +7550,7 @@ function refreshBreachButton(){
 function populateCatSelect(){
   const fc=document.getElementById('f-cat');if(!fc)return;
   const cur=fc.value;
-  fc.innerHTML=allEntryCats().map(ci=>`<option value="${esc(ci.key)}">${ci.icon} ${esc(ci.label)}</option>`).join('');
+  fc.innerHTML=allEntryCats().map(ci=>`<option value="${esc(ci.key)}">${esc(ci.label)}</option>`).join('');
   if([...fc.options].some(o=>o.value===cur))fc.value=cur;
 }
 function renderCatManager(){
@@ -7443,7 +7568,7 @@ function renderCatManager(){
       <span class="catmgr-dot" style="background:${avSafeColor(cu.color,'#888888')}"></span>
       <span style="font-size:1rem">${avSafeIcon(cu.icon||'📁')}</span>
       <span style="flex:1;color:var(--text)">${esc(cu.name)}</span>
-      <span style="color:var(--text-muted);font-size:0.736rem">${count} ${currentLang==='en'?(count===1?'entry':'entries'):(count===1?'entrada':'entradas')}</span>
+      <span style="color:var(--text-muted);font-size:0.736rem">${count} ${currentLang==='en'?(count===1?'account':'accounts'):(count===1?'conta':'contas')}</span>
       <button class="card-btn danger" data-act="deleteCustomCat" data-arg="${esc(cu.key)}" style="padding:5px 9px">✕</button>
     </div>`;
   }).join('');
@@ -7468,7 +7593,7 @@ async function deleteCustomCat(key){
   const cu=customCats.find(x=>x.key===key);if(!cu)return;
   const count=vault.filter(e=>e.cat===key).length;
   const msg=count
-    ?(currentLang==='en'?`Delete "${cu.name}"? ${count} entries will move to 📁 Other.`:`Apagar "${cu.name}"? ${count} entradas passam para 📁 Outro.`)
+    ?(currentLang==='en'?`Delete "${cu.name}"? ${count} accounts will move to Other.`:`Apagar "${cu.name}"? ${count} contas passam para Outro.`)
     :(currentLang==='en'?`Delete category "${cu.name}"?`:`Apagar a categoria "${cu.name}"?`);
   if(!await avConfirm(msg))return;
   vault.forEach(e=>{if(e.cat===key)e.cat='outro';});
@@ -7492,10 +7617,10 @@ function renderVaultInfo(){
   const archN=vault.filter(e=>e.archived).length;
   const bytes=estimateVaultBytes();
   const fileEst=Math.round(bytes*4/3);
-  const na=L=>{const a=L.filter(x=>x.archived).length;return (L.length-a)+(a?` (+${a} 📦)`:'');};
+  const na=L=>{const a=L.filter(x=>x.archived).length;return (L.length-a)+(a?` (+${a} ${en?'archived':'arquivadas'})`:'');};
   const rows=[
     [en?'Version':'Versão','v'+APP_VERSION],
-    [en?'Entries':'Entradas',`${activeN}${archN?` (+${archN} 📦)`:''}`],
+    [en?'Accounts':'Contas',`${activeN}${archN?` (+${archN} ${en?'archived':'arquivadas'})`:''}`],
     [en?'Notes':'Notas',na(notes)],
     [en?'Bank cards':'Cartões',na(bankCards)],
     [en?'Documents':'Documentos',na(documents)],
@@ -7508,7 +7633,7 @@ function renderVaultInfo(){
   ];
   grid.innerHTML=rows.map(([l,v])=>`<div class="vinfo-row"><span class="vinfo-label">${l}</span><span class="vinfo-val">${v}</span></div>`).join('');
   if(hasUnsaved){
-    grid.innerHTML+=`<div class="vinfo-row" style="grid-column:1/-1;border-color:var(--accent-dim)"><span class="vinfo-label" style="color:var(--accent-ink)">⚠️ ${en?'Unsaved changes — remember to save the file!':'Alterações por guardar — lembra-te de guardar o ficheiro!'}</span></div>`;
+    grid.innerHTML+=`<div class="vinfo-row" style="grid-column:1/-1;border-color:var(--accent-dim)"><span class="vinfo-label" style="color:var(--accent-ink)">${en?'Unsaved changes — remember to save the file!':'Alterações por guardar — lembra-te de guardar o ficheiro!'}</span></div>`;
   }
 }
 
@@ -7528,7 +7653,7 @@ window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredInstall=e;showInstallBtn();
 });
 // Fallback: mesmo sem o evento (ex.: cooldown do Chrome após desinstalar), o botão aparece no browser
-setTimeout(showInstallBtn,2500);
+setTimeout(showInstallBtn,0);   // logo com o resto: 2,5 s depois empurrava a joia, já com a pessoa a olhar ou a deslizar
 async function promptInstall(){
   if(deferredInstall){
     deferredInstall.prompt();
@@ -7545,7 +7670,7 @@ async function promptInstall(){
 window.addEventListener('appinstalled',()=>{
   deferredInstall=null;
   const b=document.getElementById('pwa-install-btn');if(b)b.style.display='none';
-  toast(currentLang==='en'?'App installed! 📲':'App instalada! 📲');
+  toast(currentLang==='en'?'App installed!':'App instalada!');
 });
 
 // (Packs de tema antigos removidos — substituídos pelos Temas Predefinidos)
@@ -7631,7 +7756,7 @@ function buildManifest(){
     {src:base+'img/av-icon-v1-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}];
   const mf={name:prefs.name,short_name:prefs.name.slice(0,12),description:'Cofre digital pessoal — palavras-passe, documentos, notas, cartões e 2FA — tudo encriptado',start_url:base,scope:base,display:'standalone',background_color:bg,theme_color:bg,orientation:'any',icons};
   const en_=currentLang==='en';
-  const shIc=e=>`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='${encBg}'/%3E%3Ctext x='48' y='68' font-size='52' text-anchor='middle'%3E${encodeURIComponent(e)}%3C/text%3E%3C/svg%3E`;
+  const shIc=e=>`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='${encBg}'/%3E%3Cg transform='translate(21 21) scale(2.25)' fill='none' stroke='%23f2c27a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E${encodeURIComponent((AV_ICO[avIcoNome(e)]||['<path d="M12 5v14M5 12h14"/>'])[0])}%3C/g%3E%3C/svg%3E`;
   mf.shortcuts=[
     {name:en_?'Add':'Adicionar',short_name:en_?'Add':'Adicionar',url:base+'?go=add',icons:[{src:shIc('＋'),sizes:'96x96',type:'image/svg+xml'}]},
     {name:en_?'2FA codes':'Códigos 2FA',short_name:'2FA',url:base+'?go=totp',icons:[{src:shIc('🔢'),sizes:'96x96',type:'image/svg+xml'}]},
@@ -7662,17 +7787,17 @@ function shareCode(){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',r=crypto.getRando
 function openShareModal(id){
   shareEntryId=id;
   const en=currentLang==='en';
-  document.getElementById('share-title').textContent=en?'🔗 Share via QR':'🔗 Partilhar por QR';
+  document.getElementById('share-title').textContent=en?'Share via QR':'Partilhar por QR';
   document.getElementById('share-explain').textContent=en
     ?'Set a temporary password. On the other device you will scan this QR and type this password to import the entry.'
-    :'Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever essa palavra-passe para importar a entrada.';
+    :'Define uma palavra-passe temporária. No outro dispositivo vais ler o QR e escrever essa palavra-passe para importar a conta.';
   document.getElementById('share-pw-lbl').textContent=en?'Temporary password':'Palavra-passe temporária';
   document.getElementById('share-gen-btn').textContent=en?'Generate QR':'Gerar QR';
   document.getElementById('share-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('share-done-btn').textContent=en?'Done':'Concluído';
   document.getElementById('share-hint').textContent=en
-    ?'On the other device: Vault → 📥 QR → point the camera → type the temporary password.'
-    :'No outro dispositivo: Cofre → 📥 QR → aponta a câmara → escreve a palavra-passe temporária.';
+    ?'On the other device: Vault → QR → point the camera → type the temporary password.'
+    :'No outro dispositivo: Cofre → QR → aponta a câmara → escreve a palavra-passe temporária.';
   document.getElementById('share-step-pw').style.display='block';
   document.getElementById('share-step-qr').style.display='none';
   document.getElementById('share-pw').value=shareCode();
@@ -7697,7 +7822,7 @@ async function generateShareQRRun(){
   packed.set(salt,0);packed.set(iv,16);packed.set(ct,28);
   const payload='CVSHARE2:'+await u8ToB64(packed);
   const m=CVQR.matrix(payload);
-  if(!m){toast(en?'Entry too large for a QR (long notes?).':'Entrada demasiado grande para QR (notas longas?).');return;}
+  if(!m){toast(en?'Account too large for a QR (long notes?).':'Conta demasiado grande para QR (notas longas?).');return;}
   const canvas=document.getElementById('share-canvas');
   const scale=4,quiet=4,size=(m.length+quiet*2)*scale;
   canvas.width=size;canvas.height=size;
@@ -7707,7 +7832,7 @@ async function generateShareQRRun(){
   ctx.fillStyle='#000';
   for(let r=0;r<m.length;r++)for(let cc2=0;cc2<m.length;cc2++)
     if(m[r][cc2])ctx.fillRect((cc2+quiet)*scale,(r+quiet)*scale,scale,scale);
-  document.getElementById('share-entry-name').textContent='🔐 '+e.name;
+  document.getElementById('share-entry-name').textContent=e.name;
   document.getElementById('share-step-pw').style.display='none';
   document.getElementById('share-step-qr').style.display='block';
   if(e.attachment)toast(en?'Note: attachments are not included in the QR.':'Nota: anexos não vão no QR.');
@@ -7715,7 +7840,7 @@ async function generateShareQRRun(){
 function openShareImport(raw){
   pendingSharePayload=raw;
   const en=currentLang==='en';
-  document.getElementById('shimport-title').textContent=en?'📥 Import entry':'📥 Importar entrada';
+  document.getElementById('shimport-title').textContent=en?'Import account':'Importar conta';
   document.getElementById('shimport-explain').textContent=en
     ?'QR read! Type the temporary password set on the other device.'
     :'QR lido! Escreve a palavra-passe temporária definida no outro dispositivo.';
@@ -7766,9 +7891,9 @@ async function openQrScanner(mode='totp'){
   qrScanMode=mode;
   const en=currentLang==='en';
   document.getElementById('qrscan-title').textContent=qrScanMode==='share'
-    ?(en?'📥 Import via QR':'📥 Importar por QR')
-    :(en?'📷 Scan QR Code':'📷 Ler QR Code');
-  document.getElementById('qrscan-file-btn').textContent=en?'🖼️ Read from an image':'🖼️ Ler de uma imagem';
+    ?(en?'Import via QR':'Importar por QR')
+    :(en?'Scan QR Code':'Ler QR Code');
+  document.getElementById('qrscan-file-btn').textContent=en?'Read from an image':'Ler de uma imagem';
   document.getElementById('qrscan-cancel-btn').textContent=en?'Cancel':'Cancelar';
   const status=document.getElementById('qrscan-status');
   status.textContent=en?'Starting camera...':'A iniciar câmara...';
@@ -7863,7 +7988,7 @@ function closeQrScanner(){
 // ══ RECICLAGEM ══
 const TRASH_DAYS=30;
 const TRASH_TYPE_META={
-  vault:{icon:'🔐',label:{pt:'Entrada',en:'Entry'}},
+  vault:{icon:'🔐',label:{pt:'Conta',en:'Account'}},
   note:{icon:'📝',label:{pt:'Nota',en:'Note'}},
   card:{icon:'💳',label:{pt:'Cartão',en:'Card'}},
   doc:{icon:'📁',label:{pt:'Documento',en:'Document'}},
@@ -7900,7 +8025,7 @@ function renderTrash(){
   const emptyBtn=document.getElementById('trash-empty-btn');
   if(emptyBtn){
     emptyBtn.style.display=trash.length?'block':'none';
-    emptyBtn.textContent=currentLang==='en'?'🗑️ Empty bin':'🗑️ Esvaziar tudo';
+    emptyBtn.textContent=currentLang==='en'?'Empty bin':'Esvaziar tudo';
   }
   const info=document.getElementById('trash-info');
   if(info)info.textContent=trash.length
@@ -7919,12 +8044,12 @@ function renderTrash(){
     const urgent=daysLeft<=5;
     return `<div class="trash-card">
       <div class="trash-card-top">
-        <div class="trash-type-icon">${meta.icon}</div>
+        <div class="trash-type-icon">${avIco(meta.icon)}</div>
         <div style="flex:1;min-width:0">
           <div class="trash-card-name">${esc(trashItemName(it))}</div>
           <div class="trash-card-type">${meta.label[currentLang]||meta.label.pt} · ${timeAgo(it.deletedAt)}</div>
         </div>
-        <span class="trash-days-badge${urgent?' urgent':''}">⏳ ${daysLeft}d</span>
+        <span class="trash-days-badge${urgent?' urgent':''}">${daysLeft}d</span>
       </div>
       <div class="card-actions" style="margin-top:0">
         <button class="card-btn" data-act="restoreTrashItem" data-args='[${idx}]'>
@@ -8031,7 +8156,7 @@ function folderPathLabel(id,arr,rootLabel){
   if(!id)return root;
   const p=folderPath(id,arr);
   if(!p.length)return root;
-  return p.map(f=>`${f.icon||'📁'} ${f.name}`).join(' / ');
+  return p.map(f=>f.name).join(' / ');
 }
 function folderDirectCounts(id,arr,items){
   const list=arr||docFolders,its=items||documents;
@@ -8047,8 +8172,8 @@ function openFolderModal(id=null,scope='doc'){
   const en=currentLang==='en';
   const isEdit=!!id;
   document.getElementById('folder-modal-title').textContent=isEdit
-    ?(en?'📁 Rename Folder':'📁 Renomear Pasta')
-    :(en?'📁 New Folder':'📁 Nova Pasta');
+    ?(en?'Rename Folder':'Renomear Pasta')
+    :(en?'New Folder':'Nova Pasta');
   document.getElementById('folder-save-btn').textContent=isEdit?(en?'Save':'Guardar'):(en?'Create':'Criar');
   document.getElementById('folder-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('folder-name').placeholder=en?'Folder name':'Nome da pasta';
@@ -8063,9 +8188,16 @@ function openFolderModal(id=null,scope='doc'){
     document.getElementById('folder-icon').value='';
     parentLine.textContent=(en?'Will be created in: ':'Será criada em: ')+scopePathLabel(scopeCurrentFolder());
   }
+  const fg=document.getElementById('folder-icons');fg.innerHTML=[...document.querySelectorAll('#catmgr-icons .catmgr-ic')].map(b=>`<button type="button" class="catmgr-ic" role="radio" data-act="pickFolderIcon" data-arg="${esc(b.dataset.arg)}" aria-label="${esc(avIcoLbl(b.dataset.arg))}">${avIco(b.dataset.arg)}</button>`).join('');
+  fg.setAttribute('aria-label',en?'Folder icon':'Ícone da pasta');pickFolderIcon(document.getElementById('folder-icon').value||'📁');
   document.getElementById('folder-overlay').classList.add('open');
   avFocusSoon('folder-name',100);
 }
+function pickFolderIcon(icon){
+  const v=icon||'📁';document.getElementById('folder-icon').value=v;
+  document.querySelectorAll('#folder-icons .catmgr-ic').forEach(b=>{const on=b.dataset.arg===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});
+}
+avAllow('pickFolderIcon');
 function closeFolderModal(){document.getElementById('folder-overlay').classList.remove('open');editingFolderId=null;}
 function saveFolder(){
   const en=currentLang==='en';
@@ -8110,10 +8242,10 @@ function goToFolder(id){currentFolderId=id;renderDocs();}
 function populateFolderSelect(selectedId){
   const sel=document.getElementById('doc-folder');if(!sel)return;
   const en=currentLang==='en';
-  const opts=[`<option value="">${en?'🏠 Documents (root)':'🏠 Documentos (raiz)'}</option>`];
+  const opts=[`<option value="">${en?'Documents (root)':'Documentos (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     docFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };
@@ -8127,17 +8259,17 @@ function openMoveModal(id,kind='doc'){
   const arr=kind==='vault'?vaultFolders:docFolders;
   const item=kind==='vault'?vault.find(x=>x.id===id):documents.find(x=>x.id===id);
   if(!item)return;
-  document.getElementById('move-modal-title').textContent=en?'📂 Move to...':'📂 Mover para...';
+  document.getElementById('move-modal-title').textContent=en?'Move to...':'Mover para...';
   document.getElementById('move-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('move-doc-name').textContent=kind==='vault'
-    ?`${item.icon&&item.icon!=='⭐'?item.icon:'🔐'} ${item.name}`
-    :`${getDocAutoIcon(item)} ${item.title}`;
+    ?item.name
+    :item.title;
   const cur=item.folderId||null;
-  const rootLbl=kind==='vault'?(en?'🏠 Vault (root)':'🏠 Cofre (raiz)'):(en?'🏠 Documents (root)':'🏠 Documentos (raiz)');
+  const rootLbl=kind==='vault'?(en?'Vault (root)':'Cofre (raiz)'):(en?'Documents (root)':'Documentos (raiz)');
   const list=[{id:null,label:rootLbl,depth:0}];
   const walk=(parentId,depth)=>{
     arr.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      list.push({id:f.id,label:`${esc(f.icon||'📁')} ${esc(f.name)}`,depth});
+      list.push({id:f.id,label:`${avIco(f.icon||'📁')} ${esc(f.name)}`,depth});
       walk(f.id,depth+1);
     });
   };
@@ -8209,7 +8341,7 @@ function renderLegacyLang(){
 function openLegacyModal(){
   const en=currentLang==='en';
   if(!masterKey&&!presentationMode){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
-  document.getElementById('legacy-title').textContent=en?'📜 Digital Legacy':'📜 Herança Digital';
+  document.getElementById('legacy-title').textContent=en?'Digital Legacy':'Herança Digital';
   document.getElementById('legacy-intro').textContent=en
     ?'A sheet to print and keep for the people you trust. It explains how to reach everything in your vault — without containing the master password itself.'
     :'Uma folha para imprimires e guardares para quem confias. Explica como chegar a tudo o que está no cofre — sem conter a palavra-passe mestra.';
@@ -8308,7 +8440,7 @@ function generateLegacyDoc(){
     recP:'If a 6-digit code cannot be obtained, each account below accepts one of these codes instead. Each code usually works only once.',
     drv:'There is always an up-to-date copy on <b>Google Drive</b>, file <b>ciphervault.vault</b>',
     drvAcc:' in the account ',
-    warn:'⚠️ Without the master password there is no recovery. Nobody — not even the people who built the app — can open this file. Keep the sheet somewhere safe and dry.',
+    warn:'Without the master password there is no recovery. Nobody — not even the people who built the app — can open this file. Keep the sheet somewhere safe and dry.',
     gen:'Generated on',
     stale:'If the master password was changed after this date, this sheet is out of date — ask for a new one.',
     print:'Print'
@@ -8351,7 +8483,7 @@ function generateLegacyDoc(){
     recP:'Se não for possível obter o código de 6 dígitos, cada conta abaixo aceita em vez disso um destes códigos. Normalmente cada código só serve uma vez.',
     drv:'Há sempre uma cópia atualizada no <b>Google Drive</b>, ficheiro <b>ciphervault.vault</b>',
     drvAcc:' na conta ',
-    warn:'⚠️ Sem a palavra-passe mestra não há recuperação possível. Ninguém — nem quem criou a app — consegue abrir este ficheiro. Guarda a folha em sítio seguro e seco.',
+    warn:'Sem a palavra-passe mestra não há recuperação possível. Ninguém — nem quem criou a app — consegue abrir este ficheiro. Guarda a folha em sítio seguro e seco.',
     gen:'Gerada a',
     stale:'Se a palavra-passe mestra foi alterada depois desta data, esta folha está desatualizada — pede uma nova.',
     print:'Imprimir'
@@ -8394,10 +8526,10 @@ function generateLegacyDoc(){
  .pbtn{position:fixed;top:14px;right:14px;padding:11px 20px;font-family:system-ui,sans-serif;font-size:13px;background:#111;color:#fff;border:0;border-radius:5px;cursor:pointer}
  @media print{.pbtn{display:none}body{padding:0}}
 </style></head><body>
-<button class="pbtn">🖨️ ${L.print}</button>
+<button class="pbtn">${L.print}</button>
 <div class="wrap">
   <div class="hd">
-    <h1>📜 ${L.title}</h1>
+    <h1>${L.title}</h1>
     <div class="sub">${L.sub}</div>
     ${owner?`<div class="owner">${L.of} <b>${esc(owner)}</b></div>`:''}
   </div>
@@ -8407,7 +8539,7 @@ function generateLegacyDoc(){
 
   ${invHtml?`<h2>${L.s2}</h2>${invHtml}`:''}
 
-  <h2>${L.s3}</h2>${drv?`<p class="note">☁️ ${L.drv}${drv.hint?L.drvAcc+'<b>'+esc(drv.hint)+'</b>':''}.</p>`:''}<p>${L.p3}</p>${line(3)}
+  <h2>${L.s3}</h2>${drv?`<p class="note">${L.drv}${drv.hint?L.drvAcc+'<b>'+esc(drv.hint)+'</b>':''}.</p>`:''}<p>${L.p3}</p>${line(3)}
 
   <h2>${L.s4}</h2><p>${L.p4}</p>
   <ol>
@@ -8442,7 +8574,7 @@ function generateLegacyDoc(){
   if(!w){toast(en?'Allow pop-ups to open the sheet.':'Permite pop-ups para abrir a folha.');return;}
   w.document.write(html);w.document.close();{const pb=w.document.querySelector('.pbtn');if(pb)pb.addEventListener('click',()=>w.print());}
   closeLegacyModal();
-  toast(en?'Sheet ready — print it 🖨️':'Folha pronta — imprime 🖨️');
+  toast(en?'Sheet ready — print it':'Folha pronta — imprime');
 }
 
 // ══ ARRASTAR FICHEIROS PARA A JANELA ══
@@ -8495,21 +8627,21 @@ function renderVaultBreadcrumb(filterActive){
   const en=currentLang==='en';
   const nf=document.getElementById('vault-newfolder-txt');if(nf)nf.textContent=en?'New folder':'Nova pasta';
   if(filterActive){
-    bc.innerHTML=`<span style="font-size:0.732rem;color:var(--text-muted)">🔎 ${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
+    bc.innerHTML=`<span style="font-size:0.732rem;color:var(--text-muted)">${en?'Showing matches from all folders':'A mostrar resultados de todas as pastas'}</span>`;
     return;
   }
   const path=folderPath(currentVaultFolderId,vaultFolders);
   if(!currentVaultFolderId){bc.innerHTML='';bc.style.display='none';return;}   // v13.13: na raiz não repete «Cofre»
   bc.style.display='flex';
-  let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>🏠 ${en?'Vault':'Cofre'}</button>`;
+  let html=`<button class="crumb${currentVaultFolderId?'':' current'}" ${currentVaultFolderId?'data-act="goToVaultFolder" data-null':''}>${en?'Vault':'Cofre'}</button>`;
   path.forEach((f,i)=>{
     const isLast=i===path.length-1;
     html+=`<span class="crumb-sep">/</span><button class="crumb${isLast?' current':''}" ${isLast?'':`data-act="goToVaultFolder" data-arg="${esc(f.id)}"`}>${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</button>`;
   });
   if(currentVaultFolderId){
     html+=`<span style="margin-left:auto;display:flex;gap:5px">
-      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}">✏️</button>
-      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}">🗑️</button>
+      <button class="card-btn" data-act="openFolderModal" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
+      <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(currentVaultFolderId)}" data-arg2="vault" title="${en?'Delete folder':'Apagar pasta'}" aria-label="${en?'Delete folder':'Apagar pasta'}">${AV_IC_DEL}</button>
     </span>`;
   }
   bc.innerHTML=html;
@@ -8517,10 +8649,10 @@ function renderVaultBreadcrumb(filterActive){
 function populateEntryFolderSelect(selectedId){
   const sel=document.getElementById('entry-folder');if(!sel)return;
   const en=currentLang==='en';
-  const opts=[`<option value="">${en?'🏠 Vault (root)':'🏠 Cofre (raiz)'}</option>`];
+  const opts=[`<option value="">${en?'Vault (root)':'Cofre (raiz)'}</option>`];
   const walk=(parentId,depth)=>{
     vaultFolders.filter(f=>(f.parentId||null)===parentId).forEach(f=>{
-      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${avSafeIcon(f.icon||'📁')} ${esc(f.name)}</option>`);
+      opts.push(`<option value="${esc(f.id)}">${'　'.repeat(depth)}${esc(f.name)}</option>`);
       walk(f.id,depth+1);
     });
   };
@@ -8724,9 +8856,9 @@ function renderWifiBar(){return avHooked('renderWifiBar',renderWifiBarCore,this,
 function renderWifiBarCore(){
   const wrap=document.getElementById('tabs-wifi');if(!wrap)return;
   const en=currentLang==='en';
-  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share WiFi: ':'Partilhar WiFi: ')+esc(n.ssid)}">📶 ${esc(n.name||n.ssid)}</button>`).join('');
+  const chips=wifiNets.slice(0,4).map(n=>`<button class="wifi-chip" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${(en?'Share WiFi: ':'Partilhar WiFi: ')+esc(n.ssid)}">${esc(n.name||n.ssid)}</button>`).join('');
   const manageLbl=wifiNets.length?(en?'Manage':'Gerir'):(en?'Add WiFi':'Add WiFi');
-  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage WiFi networks':'Gerir redes WiFi'}">${wifiNets.length?'⚙️':'📶＋'} <span>${manageLbl}</span></button>`;
+  wrap.innerHTML=chips+`<button class="wifi-chip add" data-act="openWifiManager" title="${en?'Manage WiFi networks':'Gerir redes WiFi'}">${wifiNets.length?avIco('roda'):avIco('wifi')+'＋'} <span>${manageLbl}</span></button>`;
 }
 function openWifiManager(){
   const en=currentLang==='en';
@@ -8757,8 +8889,8 @@ function renderWifiList(){
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
     <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
-    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
-    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
+    <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}" aria-label="${en?'Edit':'Editar'}">${AV_IC_EDIT}</button>
+    <button class="card-btn danger" data-hold data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
   </div>`).join('');
 }
 function resetWifiForm(){
@@ -8841,7 +8973,7 @@ function showWifiQR(ssid,pass,label){
   for(let r=0;r<m.length;r++)for(let cc=0;cc<m.length;cc++)
     if(m[r][cc])ctx.fillRect((cc+quiet)*scale,(r+quiet)*scale,scale,scale);
   document.getElementById('qr-title').innerHTML=avWifiIcon(20)+'&nbsp;'+(currentLang==='en'?'WiFi QR Code':'QR Code do WiFi');
-  document.getElementById('qr-ssid').textContent=`📡 ${ssid}`+(label&&label!==ssid?`  ·  ${label}`:'');
+  document.getElementById('qr-ssid').textContent=`${ssid}`+(label&&label!==ssid?`  ·  ${label}`:'');
   document.getElementById('qr-hint').textContent=currentLang==='en'
     ?'Point the phone camera at the code to connect automatically'
     :'Aponta a câmara do telemóvel para ligar automaticamente';
@@ -8876,8 +9008,8 @@ const DEMO_DATA={
     {id:'n2',title:'WiFi Casa',body:'Nome: CasaSilva_5G\nPassword: MinhaWifi2026!',createdAt:Date.now()-86400000*100},
   ],
   bankCards:[
-    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'CARLOS SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
-    {id:'c2',bank:'Santander',holder:'CARLOS SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
+    {id:'c1',bank:'Caixa Geral de Depósitos',holder:'ANA SILVA',number:'4532 1234 5678 9012',expiry:'12/28',type:'debito',pin:'1234',color:'#1b5e20',notes:'Cartão principal'},
+    {id:'c2',bank:'Santander',holder:'ANA SILVA',number:'5412 9876 5432 1098',expiry:'06/26',type:'credito',pin:'5678',color:'#b71c1c',notes:'Limite 2000€'},
   ],
   documents:[
     {id:'doc1',title:'Cartão de Cidadão',cat:'pessoal',date:'2020-01-15',expiry:'2030-01-14',desc:'Número: 12345678 9ZZ4',file:null,createdAt:Date.now()-86400000*365},
@@ -9068,7 +9200,7 @@ function renderWelcome(){
   if(!inner)return;
   inner.innerHTML=`
     <div class="welcome-step active">
-      <div class="welcome-icon">${step.icon}</div>
+      <div class="welcome-icon">${avIco(step.icon)}</div>
       <div class="welcome-title">${step.title}</div>
       <div class="welcome-text">${step.text}</div>
       <div class="welcome-dots">${dots}</div>
@@ -9123,16 +9255,16 @@ function openReadMode(id){
   const catLabel=getCatLabel(entry.cat);
   const userIcon2=avEntryIcon(entry);
   const brandSvg=userIcon2?null:getBrandIcon(entry);
-  const brandBadge=userIcon2?`<div class="read-brand-emoji">${userIcon2}</div>`:(brandSvg?`<div class="read-brand-logo">${brandSvg}</div>`:`<div class="read-brand-emoji">${getServiceIcon(entry.name)||'🔐'}</div>`);
+  const brandBadge=userIcon2?`<div class="read-brand-emoji">${userIcon2}</div>`:(brandSvg?`<div class="read-brand-logo">${brandSvg}</div>`:`<div class="read-brand-emoji">${avMono(entry.name)}</div>`);
   let html=`
     <div class="read-brand-head">${brandBadge}</div>
-    <span class="read-card-cat">${vaultCatInfo(entry.cat).icon} ${esc(vaultCatInfo(entry.cat).label)}</span>
+    <span class="read-card-cat">${avIco(vaultCatInfo(entry.cat).icon)} ${esc(vaultCatInfo(entry.cat).label)}</span>
     <div class="read-card-title">${esc(entry.name)}</div>`;
   if(entry.user)html+=`<div class="read-field"><span class="read-field-label">${t('cardUser')}</span><div class="read-field-value">${esc(entry.user)}</div></div>`;
   if(entry.pw)html+=`<div class="read-field"><span class="read-field-label">${t('cardPw')}</span><div class="read-field-value masked" id="read-pw">••••••••••••</div></div>`;
-  if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-dim)">${esc(entry.url)}</div></div>`;
+  if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-ink)">${esc(entry.url)}</div></div>`;
   if(entry.notes)html+=`<div class="read-field"><span class="read-field-label">${t('cardNotes')}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted)">${esc(entry.notes)}</div></div>`;
-  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">Tags</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
+  if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Tags':'Etiquetas'}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
   (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-old"><span class="read-field-value">${esc(f.v)}</span>${f.v?`<button class="card-btn" data-act="copyText" data-arg="${esc(f.v)}" data-arg2="${currentLang==='en'?'Copied!':'Copiado!'}">${currentLang==='en'?'Copy':'Copiar'}</button>`:''}</div></div>`;});
   // anexos e palavras-passe anteriores: só apareciam nos cartões da disposição antiga
   const en=currentLang==='en',ats=normalizeAttachments(entry),old=entry.pwHistory||[];
@@ -9143,9 +9275,9 @@ function openReadMode(id){
   let actHtml='';
   if(entry.pw)actHtml+=`<button class="btn btn-gold" data-act="avReadTogglePw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Show/Hide Password':'Mostrar/esconder palavra-passe'}</button>`;
   if(entry.pw)actHtml+=`<button class="btn btn-ghost" data-act="avCopyPw" data-arg="${esc(entry.id)}">${currentLang==='en'?'Copy Password':'Copiar palavra-passe'}</button>`;
-  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">📶 ${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
+  if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
-  actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">🔗 ${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
+  actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readReviewed" data-arg="${esc(entry.id)}">${entry.reviewedAt?'✓ '+reviewedLabel(entry.reviewedAt):(en?'Mark as reviewed':'Marcar como revista')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readEdit" data-arg="${esc(entry.id)}">${t('btnEdit')}</button>`;
   actions.innerHTML=actHtml;
@@ -9160,21 +9292,21 @@ function openDocPreview(id){
   const autoIcon=getDocAutoIcon(doc);
   const expStatus=getExpiryStatus(doc.expiry);
   let html=`
-    <span class="read-card-cat">${catInfo.icon} ${getDocCatLabel(doc.cat)}</span>
-    <div class="read-card-title">${autoIcon} ${esc(doc.title)}</div>`;
-  html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Location':'Localização'}</span><div class="read-field-value" style="font-size:.85rem">📍 ${esc(folderPathLabel(doc.folderId||null))}</div></div>`;
+    <span class="read-card-cat">${avIco(catInfo.icon)} ${getDocCatLabel(doc.cat)}</span>
+    <div class="read-card-title">${esc(doc.title)}</div>`;
+  html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Location':'Localização'}</span><div class="read-field-value" style="font-size:.85rem">${esc(folderPathLabel(doc.folderId||null))}</div></div>`;
   if(doc.desc)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Description':'Descrição'}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted);line-height:1.6">${esc(doc.desc)}</div></div>`;
-  if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(doc.date)}</div></div>`;
+  if(doc.date)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Date':'Data'}</span><div class="read-field-value">${esc(avDateTxt(doc.date))}</div></div>`;
   if(doc.expiry){
-    const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:0.744rem;padding:4px 10px;margin-left:10px">⏰ ${expStatus.label}</span>`:'';
-    html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(doc.expiry)}${badge}</div></div>`;
+    const badge=expStatus?`<span class="doc-expiry-badge ${expStatus.cls}" style="font-size:0.744rem;padding:4px 10px;margin-left:10px">${expStatus.label}</span>`:'';
+    html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'Expiry':'Validade'}</span><div class="read-field-value" style="display:flex;align-items:center">${esc(avDateTxt(doc.expiry))}${badge}</div></div>`;
   }
-  if(doc.file)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'File':'Ficheiro'}</span><div class="read-field-value" style="font-size:.85rem">${fileIcon} ${esc(doc.file.name)} <span style="color:var(--text-muted);font-size:.75rem">(${formatFileSize(docFileBytes(doc.file))})</span></div></div>`;
+  if(doc.file)html+=`<div class="read-field"><span class="read-field-label">${currentLang==='en'?'File':'Ficheiro'}</span><div class="read-field-value" style="font-size:.85rem">${avIco(fileIcon)} ${esc(doc.file.name)} <span style="color:var(--text-muted);font-size:.75rem">(${formatFileSize(docFileBytes(doc.file))})</span></div></div>`;
   else html+=`<div class="read-field"><div style="font-size:.78rem;color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file attached':'Sem ficheiro anexado'}</div></div>`;
   content.innerHTML=html;
   const actions=document.getElementById('read-actions');
   let actHtml='';
-  if(doc.file)actHtml+=`<button class="btn btn-gold" data-act="downloadDoc" data-arg="${esc(doc.id)}">${currentLang==='en'?'⬇ Download':'⬇ Transferir'}</button>`;
+  if(doc.file)actHtml+=`<button class="btn btn-gold" data-act="downloadDoc" data-arg="${esc(doc.id)}">${currentLang==='en'?'Download':'Transferir'}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readOpenDoc" data-arg="${esc(doc.id)}">${t('btnEdit')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readGoFolder" data-arg="${esc(doc.folderId||'')}">${currentLang==='en'?'Open folder':'Abrir pasta'}</button>`;
   actions.innerHTML=actHtml;
@@ -9212,7 +9344,7 @@ document.addEventListener('drop',e=>{
     document.getElementById('login-state-open').style.display='block';
     document.getElementById('open-step-file').style.display='none';
     document.getElementById('open-step-pw').style.display='block';
-    document.getElementById('l-file-name').textContent='📁 '+file.name;
+    document.getElementById('l-file-name').textContent=file.name;
     document.getElementById('master-pw').value='';
     showFileMeta(file);lockSubText();
     refreshQuickUnlock(true);
@@ -9223,7 +9355,7 @@ try{applyLangStatic();}catch(e){console.warn('applyLangStatic error:',e);}
 try{
   // Apply saved theme and colors
   document.documentElement.setAttribute('data-theme',currentTheme);
-  document.getElementById('theme-btn') && (document.getElementById('theme-btn').textContent=currentTheme==='dark'?'🌙':'☀️');
+  document.getElementById('theme-btn') && (document.getElementById('theme-btn').innerHTML=avIco(currentTheme==='dark'?'lua':'sol'));
   applyThemeColors(currentTheme);
 }catch(e){console.warn('applyThemeColors error:',e);}
 try{renderHowTo();}catch(e){console.warn('renderHowTo error:',e);}
@@ -9288,7 +9420,7 @@ async function lockUseSyncedCopy(hd){
   if(pendingVaultFile||pendingVaultText)return false;
   pendingVaultText=loc.json;
   const en=currentLang==='en',fn=document.getElementById('l-file-name');
-  if(fn)fn.textContent='☁️ '+hd.name+' · '+(en?'synced with Drive':'sincronizado com o Drive');
+  if(fn)fn.textContent=hd.name+' · '+(en?'synced with Drive':'sincronizado com o Drive');
   await refreshQuickUnlock(true);
   return true;
 }
@@ -9438,7 +9570,7 @@ function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
-  const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);}
+  const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);sw.dataset.modo=unlockMode;}
   const h=document.getElementById('lk-swipe-hint');if(h)h.textContent=lockSwipeRetry?(en?'Swipe up to try again':'Desliza para tentar outra vez'):(en?'Swipe up to unlock':'Desliza para cima para entrar');
 }
 // no telemóvel, enquanto se espera pelo gesto (seja qual for a forma de entrar), o ecrã é só a joia e o convite a deslizar
@@ -9525,7 +9657,7 @@ if('serviceWorker' in navigator&&!avIsApp()){   // na app Android os ficheiros j
     if(safe){location.reload();}
     else{
       window.__cvUpdateReady=true;
-      toast(currentLang==='en'?'✨ Update ready — lock (Ctrl+L) to apply':'✨ Atualização pronta — bloqueia (Ctrl+L) para aplicar');
+      toast(currentLang==='en'?'Update ready — lock (Ctrl+L) to apply':'Atualização pronta — bloqueia (Ctrl+L) para aplicar');
     }
   });
   // Só depois de a página carregar: na 1.ª visita, a instalação competia pela rede com a app e com a foto do fundo
@@ -10006,7 +10138,7 @@ function aurTotpLocked(){try{return typeof totpRecWrap!=='undefined'&&!!totpRecW
 // raw: a frase que a pessoa escreveu, ou a ação a retomar (v13.21: nunca uma frase montada com o nome de um item)
 const AUR_MUT=['ADD','CHANGE','DELETE','ARCHIVE','RESTORE','EMPTY','APPLY','ON','OFF','SCHEDULE','EXPORT','SYNC','SAVE'];
 function aurAddsMut(F0,F1){return AUR_MUT.some(k=>F1.c.has(k)&&!F0.c.has(k));}
-function aurNeed2fa(raw){AUR.resume=raw;aurTab('totp');aurClose();return aurSay(aurL('🔒 O teu cofre 2FA está bloqueado. Abri-o — desbloqueia com o PIN (ou biometria) e eu continuo o pedido sozinha.','🔒 Your 2FA vault is locked. I opened it — unlock it with your PIN (or biometrics) and I’ll carry on with your request.'));}
+function aurNeed2fa(raw){AUR.resume=raw;aurTab('totp');aurClose();return aurSay(aurL('O teu cofre 2FA está bloqueado. Abri-o — desbloqueia com o PIN (ou biometria) e eu continuo o pedido sozinha.','Your 2FA vault is locked. I opened it — unlock it with your PIN (or biometrics) and I’ll carry on with your request.'));}
 function aurOwner(){const P=aurA(typeof personalInfo!=='undefined'?personalInfo:[]).filter(p=>p&&Array.isArray(p.fields));if(!P.length)return null;const vn=aurNorm(typeof vaultName!=='undefined'?vaultName:'').split(' ')[0];if(vn){const f=P.find(p=>aurNorm(p.name).split(' ')[0]===vn);if(f)return f;}return P[0];}
 function aurEvents(){try{return typeof calCollectEvents==='function'?calCollectEvents().filter(e=>e&&aurIsDate(e.date)):[];}catch(e){return [];}}
 const AUR_QUICK=[['O que expira?','o que expira nos proximos 3 meses','What expires?','what expires in the next 3 months'],['Ponto de situação','resumo','Status overview','summary'],['Códigos 2FA','codigos 2fa','2FA codes','2fa codes'],['A minha info','a minha info completa','My info','my full personal info'],['Gerar palavra-passe','gera uma palavra-passe forte','Generate password','generate a strong password'],['Segurança','tenho palavras-passe fracas','Security','any weak passwords']];
@@ -10029,7 +10161,7 @@ function aurCoreCore(raw){
   if((F.yes||F.no)&&!F.confident){AUR.trace='yesno';return aurSay(aurL('Não havia nada à espera de confirmação.','There was nothing waiting for confirmation.'));}
   if(c.has('HELP')){AUR.trace='help';return aurHelp();}
   if((c.has('HELLO')||c.has('THANKS'))&&![...c].some(x=>AUR_ACTIONS.has(x)||x.indexOf('D_')===0)&&!F.confident)return aurSmall(F);
-  if(c.has('CLOSE')&&!F.hasDomain){aurSay(aurL('Até já! ✨','See you soon! ✨'));aurClose(true);return true;}
+  if(c.has('CLOSE')&&!F.hasDomain){aurSay(aurL('Até já!','See you soon!'));aurClose(true);return true;}
   for(const it of AUR_INTENTS){const r=it.fn(F);if(r!==AUR_PASS){AUR.trace=it.name;return r;}}
   AUR.trace='core';
   if(c.has('D_MASTER'))return aurSettings('seguranca',aurL('A palavra-passe mestra, o PIN, a biometria e o auto-bloqueio mudam-se em Definições → Segurança — por segurança não os altero pela conversa. Abri-te lá.','The master password, PIN, biometrics and auto-lock are changed in Settings → Security — for safety I don’t change them through chat. I opened it for you.'));
@@ -10057,11 +10189,11 @@ function aurCoreCore(raw){
   if(c.has('D_THEME')||(c.has('APPLY')&&F.cands.some(e=>e.type==='theme')))return aurTheme(F);
   if(c.has('D_PRIV'))return aurPriv(F);
   if(c.has('D_LANG'))return aurLang(F);
-  if(c.has('LOCK')){aurSay(aurL('🔒 Cofre bloqueado.','🔒 Vault locked.'));if(typeof lockApp==='function'){aurClose();lockSafe();}return true;}
-  if(c.has('SYNC')){if(typeof driveSyncNow==='function'){driveSyncNow();return aurSay(aurL('☁️ A sincronizar com o Google Drive…','☁️ Syncing with Google Drive…'));}return aurSay(aurL('A sincronização com o Drive não está disponível.','Drive sync isn’t available.'));}
-  if(c.has('D_BACKUP')){if(typeof downloadBackupNow==='function'){downloadBackupNow();return aurSay(aurL('💾 Descarreguei uma cópia de segurança do cofre (encriptada).','💾 I downloaded an (encrypted) backup of your vault.'));}return aurSettings('dados');}
+  if(c.has('LOCK')){aurSay(aurL('Cofre bloqueado.','Vault locked.'));if(typeof lockApp==='function'){aurClose();lockSafe();}return true;}
+  if(c.has('SYNC')){if(typeof driveSyncNow==='function'){driveSyncNow();return aurSay(aurL('A sincronizar com o Google Drive…','Syncing with Google Drive…'));}return aurSay(aurL('A sincronização com o Drive não está disponível.','Drive sync isn’t available.'));}
+  if(c.has('D_BACKUP')){if(typeof downloadBackupNow==='function'){downloadBackupNow();return aurSay(aurL('Descarreguei uma cópia de segurança do cofre (encriptada).','I downloaded an (encrypted) backup of your vault.'));}return aurSettings('dados');}
   if(c.has('EXPORT'))return aurExport(F);
-  if(c.has('SAVE')){if(typeof saveFile==='function'){saveFile();return aurSay(aurL('💾 A gravar o cofre…','💾 Saving your vault…'));}return aurSay(aurL('Não consegui gravar.','I couldn’t save.'));}
+  if(c.has('SAVE')){if(typeof saveFile==='function'){saveFile();return aurSay(aurL('A gravar o cofre…','Saving your vault…'));}return aurSay(aurL('Não consegui gravar.','I couldn’t save.'));}
   if(c.has('D_HERITAGE'))return aurSettings('heranca');
   if(c.has('D_SETTINGS')||(c.has('D_SEC')&&c.has('OPEN')))return aurSettings(F.stab);
   if(c.has('LIST')){const r=aurList(F);if(r!==AUR_PASS)return r;}
@@ -10099,48 +10231,48 @@ function aurDomainTab(c){
 /* ── ajuda e cortesia ── */
 function aurHelp(){return avHooked('aurHelp',aurHelpCore,this,arguments);}   // v13.15: extensível por avHook('aurHelp',…)
 function aurHelpCore(){
-  if(AUR.lang==='en')return aurSay('✨ <b>What I can do — across your whole vault</b>\n'+
-  '🔑 <b>Passwords</b>: "open gmail", "what’s the revolut password", "copy the paypal password", "change the gmail password", "add netflix with user x and password y", "generate a strong / memorable password"\n'+
-  '🔐 <b>2FA</b>: "code for trade republic", "add 2fa", "open 2fa" (if it’s locked, I’ll ask for your PIN and carry on)\n'+
-  '👤 <b>Info</b>: "what’s my tax number", "my id card number", "carlos’s full info", "add my iban PT50…", "change my phone to…"\n'+
-  '📄 <b>Documents & notes</b>: "open the citizen card", "create a note", "add a document"\n'+
-  '💳 <b>Cards</b>: "open the continente card", "add a credit card"\n'+
-  '⏳ <b>Expiry dates</b>: "what expires this month", "when does my driving licence expire", "what has expired"\n'+
-  '📅 <b>Calendar</b>: "remind me about the car service on 15/03/2027", "what do I have this week"\n'+
-  '🏠 <b>Assets</b>: "add a warranty", "car fuel consumption", "open vehicles"\n'+
-  '🔁 <b>Subscriptions</b>: "how much do I spend per month", "how much is netflix"\n'+
-  '🛡️ <b>Security</b>: "any weak passwords", "status overview"\n'+
-  '🗑️ <b>Archive/Trash</b>: "archive hotmail", "restore paypal", "empty the trash"\n'+
-  '🎨 <b>Appearance</b>: "apply the ocean theme", "light themes", "turn on privacy mode", "switch to portuguese"\n'+
-  '⚙️ <b>Actions</b>: "save", "sync", "back up", "export to pdf", "open digital legacy", "lock"\n'+
-  '📑 <b>Your documents</b>: "summarise the meo contract", "how much was the last edp bill", "search «clause» in documents", "read my documents"\n'+
-  '📌 <b>Alerts</b>: "what needs my attention", "alerts" — I also warn you on my own (bills due, bills that went up, expiry dates, reused passwords)\n'+
-  '💶 <b>Spending & tidying</b>: "how much did I spend this month", "compare with last month", "tidy up my vault", "undo"\n'+
-  '🧠 <b>I learn from you</b>: "call work the intranet", "no, I meant revolut", "what have you learned?", "forget bank", "that\'s wrong", "what didn\'t you understand?"\n'+
-  '💬 <b>Conversation</b>: "and for netflix?", "and in july?", "copy it", "show gmail and then copy the password", "the second one", "again"',aurQuickChips());
-  return aurSay('✨ <b>O que eu sei fazer — em todo o cofre</b>\n'+
-  '🔑 <b>Palavras-passe</b>: "abre o gmail", "qual a palavra-passe da revolut", "copia a palavra-passe do paypal", "muda a palavra-passe do gmail", "adiciona a netflix com user x e pass y", "gera uma palavra-passe forte / fácil de decorar"\n'+
-  '🔐 <b>2FA</b>: "código da trade republic", "adicionar 2fa", "abre o 2fa" (se estiver bloqueado, peço-te o PIN e continuo)\n'+
-  '👤 <b>Info</b>: "qual o meu nif", "número de cc", "info completa do carlos", "adiciona o meu iban PT50…", "muda o meu telemóvel para…"\n'+
-  '📄 <b>Documentos e notas</b>: "abre o cartão de cidadão", "cria uma nota", "adiciona um documento"\n'+
-  '💳 <b>Cartões</b>: "abre o cartão do continente", "adiciona um cartão de crédito"\n'+
-  '⏳ <b>Validades</b>: "o que expira este mês", "quando expira a carta de condução", "o que já expirou"\n'+
-  '📅 <b>Calendário</b>: "lembra-me da revisão do carro a 15/03/2027", "o que tenho esta semana"\n'+
-  '🏠 <b>Bens</b>: "adiciona uma garantia", "consumo do carro", "abre os veículos"\n'+
-  '🔁 <b>Subscrições</b>: "quanto gasto por mês", "quanto pago da netflix"\n'+
-  '🛡️ <b>Segurança</b>: "tenho palavras-passe fracas", "ponto de situação"\n'+
-  '🗑️ <b>Arquivo/Reciclagem</b>: "arquiva o hotmail", "recupera o paypal", "esvazia a reciclagem"\n'+
-  '🎨 <b>Aspeto</b>: "aplica o tema oceano", "temas claros", "ativa o modo privado", "muda para inglês"\n'+
-  '⚙️ <b>Ações</b>: "grava", "sincroniza", "faz backup", "exporta para pdf", "abre a herança digital", "bloqueia"\n'+
-  '📑 <b>Os teus documentos</b>: "resume o contrato da meo", "quanto paguei na última fatura da edp", "procura «cláusula» nos documentos", "lê os meus documentos"\n'+
-  '📌 <b>Avisos</b>: "o que devo tratar", "avisos" — também aviso sozinha (faturas a vencer, contas que subiram, validades, palavras-passe repetidas)\n'+
-  '💶 <b>Gastos e arrumação</b>: "quanto gastei este mês no total", "compara com o mês passado", "arruma o meu cofre", "desfaz", "quanto recebi de ordenado"\n'+
-  '🧠 <b>Aprendo contigo</b>: "chama trabalho à intranet", "não, eu queria a revolut", "o que aprendeste?", "esquece banco", "não era isso", "o que não percebeste?"\n'+
-  '💬 <b>Conversa</b>: "e do netflix?", "e em julho?", "copia-a", "mostra o gmail e depois copia a palavra-passe", "o segundo", "repete"\n'+
-  '🌍 Também percebo inglês — respondo na língua em que me escreves.',aurQuickChips());
+  if(AUR.lang==='en')return aurSay('<b>What I can do — across your whole vault</b>\n'+
+  '<b>Passwords</b>: "open gmail", "what’s the revolut password", "copy the paypal password", "change the gmail password", "add netflix with user x and password y", "generate a strong / memorable password"\n'+
+  '<b>2FA</b>: "code for trade republic", "add 2fa", "open 2fa" (if it’s locked, I’ll ask for your PIN and carry on)\n'+
+  '<b>Info</b>: "what’s my tax number", "my id card number", "carlos’s full info", "add my iban PT50…", "change my phone to…"\n'+
+  '<b>Documents & notes</b>: "open the citizen card", "create a note", "add a document"\n'+
+  '<b>Cards</b>: "open the continente card", "add a credit card"\n'+
+  '<b>Expiry dates</b>: "what expires this month", "when does my driving licence expire", "what has expired"\n'+
+  '<b>Calendar</b>: "remind me about the car service on 15/03/2027", "what do I have this week"\n'+
+  '<b>Assets</b>: "add a warranty", "car fuel consumption", "open vehicles"\n'+
+  '<b>Subscriptions</b>: "how much do I spend per month", "how much is netflix"\n'+
+  '<b>Security</b>: "any weak passwords", "status overview"\n'+
+  '<b>Archive/Trash</b>: "archive hotmail", "restore paypal", "empty the trash"\n'+
+  '<b>Appearance</b>: "apply the ocean theme", "light themes", "turn on privacy mode", "switch to portuguese"\n'+
+  '<b>Actions</b>: "save", "sync", "back up", "export to pdf", "open digital legacy", "lock"\n'+
+  '<b>Your documents</b>: "summarise the meo contract", "how much was the last edp bill", "search «clause» in documents", "read my documents"\n'+
+  '<b>Alerts</b>: "what needs my attention", "alerts" — I also warn you on my own (bills due, bills that went up, expiry dates, reused passwords)\n'+
+  '<b>Spending & tidying</b>: "how much did I spend this month", "compare with last month", "tidy up my vault", "undo"\n'+
+  '<b>I learn from you</b>: "call work the intranet", "no, I meant revolut", "what have you learned?", "forget bank", "that\'s wrong", "what didn\'t you understand?"\n'+
+  '<b>Conversation</b>: "and for netflix?", "and in july?", "copy it", "show gmail and then copy the password", "the second one", "again"',aurQuickChips());
+  return aurSay('<b>O que eu sei fazer — em todo o cofre</b>\n'+
+  '<b>Palavras-passe</b>: "abre o gmail", "qual a palavra-passe da revolut", "copia a palavra-passe do paypal", "muda a palavra-passe do gmail", "adiciona a netflix com user x e pass y", "gera uma palavra-passe forte / fácil de decorar"\n'+
+  '<b>2FA</b>: "código da trade republic", "adicionar 2fa", "abre o 2fa" (se estiver bloqueado, peço-te o PIN e continuo)\n'+
+  '<b>Info</b>: "qual o meu nif", "número de cc", "info completa do carlos", "adiciona o meu iban PT50…", "muda o meu telemóvel para…"\n'+
+  '<b>Documentos e notas</b>: "abre o cartão de cidadão", "cria uma nota", "adiciona um documento"\n'+
+  '<b>Cartões</b>: "abre o cartão do continente", "adiciona um cartão de crédito"\n'+
+  '<b>Validades</b>: "o que expira este mês", "quando expira a carta de condução", "o que já expirou"\n'+
+  '<b>Calendário</b>: "lembra-me da revisão do carro a 15/03/2027", "o que tenho esta semana"\n'+
+  '<b>Bens</b>: "adiciona uma garantia", "consumo do carro", "abre os veículos"\n'+
+  '<b>Subscrições</b>: "quanto gasto por mês", "quanto pago da netflix"\n'+
+  '<b>Segurança</b>: "tenho palavras-passe fracas", "ponto de situação"\n'+
+  '<b>Arquivo/Reciclagem</b>: "arquiva o hotmail", "recupera o paypal", "esvazia a reciclagem"\n'+
+  '<b>Aspeto</b>: "aplica o tema oceano", "temas claros", "ativa o modo privado", "muda para inglês"\n'+
+  '<b>Ações</b>: "grava", "sincroniza", "faz backup", "exporta para pdf", "abre a herança digital", "bloqueia"\n'+
+  '<b>Os teus documentos</b>: "resume o contrato da meo", "quanto paguei na última fatura da edp", "procura «cláusula» nos documentos", "lê os meus documentos"\n'+
+  '<b>Avisos</b>: "o que devo tratar", "avisos" — também aviso sozinha (faturas a vencer, contas que subiram, validades, palavras-passe repetidas)\n'+
+  '<b>Gastos e arrumação</b>: "quanto gastei este mês no total", "compara com o mês passado", "arruma o meu cofre", "desfaz", "quanto recebi de ordenado"\n'+
+  '<b>Aprendo contigo</b>: "chama trabalho à intranet", "não, eu queria a revolut", "o que aprendeste?", "esquece banco", "não era isso", "o que não percebeste?"\n'+
+  '<b>Conversa</b>: "e do netflix?", "e em julho?", "copia-a", "mostra o gmail e depois copia a palavra-passe", "o segundo", "repete"\n'+
+  'Também percebo inglês — respondo na língua em que me escreves.',aurQuickChips());
 }
 function aurSmall(F){
-  if(F.c.has('THANKS'))return aurSay(aurL('De nada! 😊 Estou aqui sempre que precisares.','You’re welcome! 😊 I’m here whenever you need me.'));
+  if(F.c.has('THANKS'))return aurSay(aurL('De nada! Estou aqui sempre que precisares.','You’re welcome! I’m here whenever you need me.'));
   const nm=typeof vaultName!=='undefined'&&vaultName?', '+aurEsc(String(vaultName).split(' ')[0]):'';
   return aurSay(aurL('Olá'+nm+'! Em que te posso ajudar?','Hi'+nm+'! How can I help?'),aurQuickChips());
 }
@@ -10156,17 +10288,17 @@ function aur2fa(F){
   const tc=F.cands.filter(e=>e.type==='totp'&&e.score>=0.5);
   const ent=(tc.length===1||(tc.length>1&&tc[0].score-tc[1].score>=0.15))?tc[0]:null;
   const addNew=()=>{aurTab('totp');if(typeof openTotpModal==='function'){aurClose();openTotpModal();}};
-  if(c.has('ADD')){addNew();return aurSay(aurL('🔐 Abri o formulário de novo código 2FA — cola a chave secreta ou lê o QR do serviço.','🔐 I opened the new 2FA code form — paste the secret key or scan the service’s QR code.'));}
+  if(c.has('ADD')){addNew();return aurSay(aurL('Abri o formulário de novo código 2FA — cola a chave secreta ou lê o QR do serviço.','I opened the new 2FA code form — paste the secret key or scan the service’s QR code.'));}
   if(c.has('COUNT'))return aurSay(aurL('Tens <b>'+T.length+'</b> '+(T.length===1?'código':'códigos')+' 2FA.','You have <b>'+T.length+'</b> 2FA '+(T.length===1?'code':'codes')+'.'));
   if(!ent&&tc.length>1)return aurChoose(tc,F,aurL('Qual destes códigos?','Which of these codes?'),e=>aurShowCode(e.obj));
-  if(ent&&c.has('CHANGE')){aurTab('totp');if(typeof openTotpModal==='function'){aurClose();openTotpModal(ent.obj.id);}return aurSay(aurL('✏️ Abri o código 2FA de <b>','✏️ I opened the 2FA code for <b>')+aurEsc(ent.name)+aurL('</b> para editares.','</b> so you can edit it.'));}
-  if(ent&&c.has('DELETE')){const id=ent.obj.id;if(typeof deleteTotp==='function')deleteTotp(id);const still=aurA(typeof totp!=='undefined'?totp:[]).some(t=>t.id===id);return aurSay(still?aurL('Ficou tudo como estava.','Nothing was changed.'):aurL('🗑️ Código 2FA de <b>','🗑️ 2FA code for <b>')+aurEsc(ent.name)+aurL('</b> apagado.','</b> deleted.'));}
+  if(ent&&c.has('CHANGE')){aurTab('totp');if(typeof openTotpModal==='function'){aurClose();openTotpModal(ent.obj.id);}return aurSay(aurL('Abri o código 2FA de <b>','I opened the 2FA code for <b>')+aurEsc(ent.name)+aurL('</b> para editares.','</b> so you can edit it.'));}
+  if(ent&&c.has('DELETE')){const id=ent.obj.id;if(typeof deleteTotp==='function')deleteTotp(id);const still=aurA(typeof totp!=='undefined'?totp:[]).some(t=>t.id===id);return aurSay(still?aurL('Ficou tudo como estava.','Nothing was changed.'):aurL('Código 2FA de <b>','2FA code for <b>')+aurEsc(ent.name)+aurL('</b> apagado.','</b> deleted.'));}
   if(ent)return aurShowCode(ent.obj);
   if(F.confident&&F.best.type==='vault'){const v=F.best;return aurSay(aurL('Não tens um código 2FA guardado para <b>','You don’t have a 2FA code saved for <b>')+aurEsc(v.name)+'</b>.',[{label:aurL('Ver o acesso','View the account'),fn:()=>aurOpenEnt(v,F,false)},{label:aurL('Adicionar código 2FA','Add 2FA code'),fn:addNew}]);}
   if(!T.length)return aurSay(aurL('Ainda não tens códigos 2FA guardados.','You don’t have any 2FA codes saved yet.'),[{label:aurL('Adicionar código 2FA','Add 2FA code'),fn:addNew}]);
   if(c.has('OPEN')&&!F.terms.length)return aurGoTab('totp');
   if(F.terms.length&&!tc.length)return aurSay(aurL('Não encontrei um código 2FA para «','I couldn’t find a 2FA code for «')+aurEsc(F.terms.join(' '))+aurL('». Tens estes — toca para ver o código:','». You have these — tap one to see its code:'),aur2faList(T));
-  return aurSay(aurL('🔐 Os teus códigos 2FA (','🔐 Your 2FA codes (')+T.length+aurL(') — toca para ver o código atual:',') — tap one to see the current code:'),aur2faList(T).concat([{label:aurL('Abrir 2FA','Open 2FA'),fn:()=>aurGoTab('totp')}]));
+  return aurSay(aurL('Os teus códigos 2FA (','Your 2FA codes (')+T.length+aurL(') — toca para ver o código atual:',') — tap one to see the current code:'),aur2faList(T).concat([{label:aurL('Abrir 2FA','Open 2FA'),fn:()=>aurGoTab('totp')}]));
 }
 function aurTotpById(id){return aurA(typeof totp!=='undefined'?totp:[]).find(x=>x&&x.id===id)||null;}
 function aurTotpLater(id,fn){return aurNeed2fa(()=>{const t=aurTotpById(id);return t?fn(t):aurSay(aurL('Esse código 2FA já não existe.','That 2FA code no longer exists.'));});}
@@ -10178,11 +10310,11 @@ async function aurShowCode(t){
   const per=+t.period||30,left=per-Math.floor(Date.now()/1000)%per;
   const f=typeof fmtTotpCode==='function'?fmtTotpCode(code,t.digits):code;
   aurCopy(code,aurL('Código copiado ✓','Code copied ✓'));
-  return aurSay('🔐 <b>'+nm+'</b>\n<span class="a-code">'+aurEsc(f)+'</span>\n<span class="a-dim">'+aurL('válido mais '+left+'s · copiado para a área de transferência','valid for '+left+'s more · copied to clipboard')+'</span>',[{label:aurL('Novo código','New code'),fn:()=>aurShowCode(t)},{label:aurL('Copiar de novo','Copy again'),fn:()=>aurCopy(code,aurL('Código copiado ✓','Code copied ✓'))}]);
+  return aurSay('<b>'+nm+'</b>\n<span class="a-code">'+aurEsc(f)+'</span>\n<span class="a-dim">'+aurL('válido mais '+left+'s · copiado para a área de transferência','valid for '+left+'s more · copied to clipboard')+'</span>',[{label:aurL('Novo código','New code'),fn:()=>aurShowCode(t)},{label:aurL('Copiar de novo','Copy again'),fn:()=>aurCopy(code,aurL('Código copiado ✓','Code copied ✓'))}]);
 }
 
 /* ── validades ── */
-function aurEvLine(e){return '• '+(AUR_EV_ICON[e.type]||'📅')+' <b>'+aurEsc(e.label)+'</b> — '+aurDate(e.date)+' <span class="a-dim">('+aurRel(e.date)+')</span>'+(e.type==='renew'&&e.amount?' · '+aurMoney(e.amount):'');}
+function aurEvLine(e){return '• <b>'+aurEsc(e.label)+'</b> — '+aurDate(e.date)+' <span class="a-dim">('+aurRel(e.date)+')</span>'+(e.type==='renew'&&e.amount?' · '+aurMoney(e.amount):'');}
 function aurExpiry(F){
   if(F.fields.some(f=>f.k==='valcc')){const r=aurInfo(F,true);if(r!==AUR_PASS)return r;}
   const ev=aurEvents(),today=aurToday();
@@ -10191,7 +10323,7 @@ function aurExpiry(F){
     const nm=aurNorm(ent.name);
     const mine=ev.filter(e=>aurNorm(e.label).indexOf(nm)===0).sort((a,b)=>a.date-b.date);
     const nx=mine.find(e=>e.date>=today)||mine[mine.length-1];
-    if(nx){const past=nx.date<today;const verb=past?aurL('expirou a ','expired on '):(ent.type==='sub'?aurL('renova a ','renews on '):aurL('expira a ','expires on '));return aurSay((past?'⚠️ ':'⏳ ')+'<b>'+aurEsc(ent.name)+'</b> '+verb+aurDate(nx.date)+' ('+aurRel(nx.date)+').',[{label:aurL('Abrir','Open'),fn:()=>aurOpenEnt(ent,F,true)},{label:aurL('Ver calendário','View calendar'),fn:aurOpenCal}]);}
+    if(nx){const past=nx.date<today;const verb=past?aurL('expirou a ','expired on '):(ent.type==='sub'?aurL('renova a ','renews on '):aurL('expira a ','expires on '));return aurSay('<b>'+aurEsc(ent.name)+'</b> '+verb+aurDate(nx.date)+' ('+aurRel(nx.date)+').',[{label:aurL('Abrir','Open'),fn:()=>aurOpenEnt(ent,F,true)},{label:aurL('Ver calendário','View calendar'),fn:aurOpenCal}]);}
     return aurSay('<b>'+aurEsc(ent.name)+aurL('</b> não tem validade registada.','</b> has no expiry date saved.'),[{label:aurL('Abrir para adicionar','Open to add one'),fn:()=>aurOpenEnt(ent,F,true)}]);
   }
   const P=aurPeriod(F.n);const c=F.c;
@@ -10199,17 +10331,17 @@ function aurExpiry(F){
   const tf=[];if(c.has('D_DOC'))tf.push('doc');if(c.has('D_BANK')||c.has('D_CARD'))tf.push('card');if(c.has('D_SUBS'))tf.push('renew');if(c.has('D_WARRANTY'))tf.push('warranty');if(c.has('D_LICENSE'))tf.push('license');if(c.has('D_VEHICLE'))tf.push('vehicle');
   if(tf.length)list=list.filter(e=>tf.includes(e.type));
   list.sort((a,b)=>a.date-b.date);
-  if(!list.length)return aurSay(P.past?aurL('✅ Nada expirou ','✅ Nothing expired ')+P.label+'.':aurL('✅ Nada a expirar ','✅ Nothing expiring ')+P.label+'.',[P.past?null:{label:aurL('Próximos 12 meses','Next 12 months'),fn:()=>aurQ('o que expira nos proximos 12 meses','what expires in the next 12 months')},{label:aurL('Ver calendário','View calendar'),fn:aurOpenCal}]);
+  if(!list.length)return aurSay(P.past?aurL('Nada expirou ','Nothing expired ')+P.label+'.':aurL('Nada a expirar ','Nothing expiring ')+P.label+'.',[P.past?null:{label:aurL('Próximos 12 meses','Next 12 months'),fn:()=>aurQ('o que expira nos proximos 12 meses','what expires in the next 12 months')},{label:aurL('Ver calendário','View calendar'),fn:aurOpenCal}]);
   const lines=list.slice(0,20).map(aurEvLine);
-  return aurSay((P.past?aurL('⚠️ Expirados ','⚠️ Expired '):aurL('⏳ A expirar ','⏳ Expiring '))+P.label+' ('+list.length+'):\n'+lines.join('\n')+(list.length>20?aurL('\n…e mais ','\n…and ')+(list.length-20)+aurL('.',' more.'):''),[{label:aurL('Ver calendário','View calendar'),fn:aurOpenCal}]);
+  return aurSay((P.past?aurL('Expirados ','Expired '):aurL('A expirar ','Expiring '))+P.label+' ('+list.length+'):\n'+lines.join('\n')+(list.length>20?aurL('\n…e mais ','\n…and ')+(list.length-20)+aurL('.',' more.'):''),[{label:aurL('Ver calendário','View calendar'),fn:aurOpenCal}]);
 }
 function aurOpenCal(){if(typeof openCalendar==='function'){aurClose();openCalendar();}return true;}
 function aurCal(F){
   const P=aurPeriod(F.n);
   if(P.explicit||/\b(tenho|ha|eventos|have|events|there)\b/.test(F.n)){const ev=aurEvents().filter(e=>e.date>=P.from&&e.date<=P.to).sort((a,b)=>a.date-b.date);
-    if(!ev.length)return aurSay(aurL('📅 Nada no calendário ','📅 Nothing on the calendar ')+P.label+'.',[{label:aurL('Abrir calendário','Open calendar'),fn:aurOpenCal}]);
-    return aurSay(aurL('📅 No calendário ','📅 On the calendar ')+P.label+':\n'+ev.slice(0,20).map(aurEvLine).join('\n'),[{label:aurL('Abrir calendário','Open calendar'),fn:aurOpenCal}]);}
-  aurOpenCal();return aurSay(aurL('📅 Abri o calendário.','📅 I opened the calendar.'));
+    if(!ev.length)return aurSay(aurL('Nada no calendário ','Nothing on the calendar ')+P.label+'.',[{label:aurL('Abrir calendário','Open calendar'),fn:aurOpenCal}]);
+    return aurSay(aurL('No calendário ','On the calendar ')+P.label+':\n'+ev.slice(0,20).map(aurEvLine).join('\n'),[{label:aurL('Abrir calendário','Open calendar'),fn:aurOpenCal}]);}
+  aurOpenCal();return aurSay(aurL('Abri o calendário.','I opened the calendar.'));
 }
 
 /* ── resumo e auditoria ── */
@@ -10220,13 +10352,13 @@ function aurSummary(){
   const t=aurToday(),lim=aurAddDays(t,30),soon=aurEvents().filter(e=>e.date>=t&&e.date<=lim).sort((a,b)=>a.date-b.date);
   const T=aurA(typeof totp!=='undefined'?totp:[]);
   const n=x=>aurA(typeof x!=='undefined'?x:[]).length;
-  const L=['🔑 <b>'+V.length+'</b> '+aurL('acessos','accounts')+' · 🔐 '+(aurTotpLocked()?aurL('2FA bloqueado','2FA locked'):'<b>'+T.length+'</b> '+aurL('códigos 2FA','2FA codes')),
-   '📄 <b>'+n(documents)+'</b> '+aurL('documentos','documents')+' · 💳 <b>'+n(bankCards)+'</b> '+aurL('cartões','cards')+' · 🎟️ <b>'+n(storeCards)+'</b> '+aurL('de loja','store'),
-   '📝 <b>'+n(notes)+'</b> '+aurL('notas','notes')+' · 🏠 <b>'+n(assets)+'</b> '+aurL('bens','assets')+' · 👤 <b>'+n(personalInfo)+'</b> '+aurL('pessoas','people'),
-   sc!=null?'🛡️ '+aurL('Segurança','Security')+': <b>'+sc+'/100</b>':null,
-   '🔁 '+aurL('Subscrições','Subscriptions')+': <b>'+aurMoney(sub)+aurL('/mês','/month')+'</b>',
-   soon.length?'⏳ <b>'+soon.length+'</b> '+aurL('a expirar em 30 dias — próximo: ','expiring within 30 days — next: ')+aurEsc(soon[0].label)+' ('+aurRel(soon[0].date)+')':aurL('✅ Nada a expirar nos próximos 30 dias','✅ Nothing expiring in the next 30 days')];
-  return aurSay('📊 <b>'+aurL('Ponto de situação','Status overview')+'</b>\n'+L.filter(Boolean).join('\n'),[{label:aurL('O que expira?','What expires?'),fn:()=>aurQ('o que expira nos proximos 3 meses','what expires in the next 3 months')},{label:aurL('Auditoria','Audit'),fn:()=>aurQ('auditoria','audit')},{label:aurL('Subscrições','Subscriptions'),fn:()=>aurQ('quanto gasto em subscricoes','how much do i spend on subscriptions')}]);
+  const L=['<b>'+V.length+'</b> '+aurL('acessos','accounts')+' · '+(aurTotpLocked()?aurL('2FA bloqueado','2FA locked'):'<b>'+T.length+'</b> '+aurL('códigos 2FA','2FA codes')),
+   '<b>'+n(documents)+'</b> '+aurL('documentos','documents')+' · <b>'+n(bankCards)+'</b> '+aurL('cartões','cards')+' · <b>'+n(storeCards)+'</b> '+aurL('de loja','store'),
+   '<b>'+n(notes)+'</b> '+aurL('notas','notes')+' · <b>'+n(assets)+'</b> '+aurL('bens','assets')+' · <b>'+n(personalInfo)+'</b> '+aurL('pessoas','people'),
+   sc!=null?aurL('Segurança','Security')+': <b>'+sc+'/100</b>':null,
+   aurL('Subscrições','Subscriptions')+': <b>'+aurMoney(sub)+aurL('/mês','/month')+'</b>',
+   soon.length?'<b>'+soon.length+'</b> '+aurL('a expirar em 30 dias — próximo: ','expiring within 30 days — next: ')+aurEsc(soon[0].label)+' ('+aurRel(soon[0].date)+')':aurL('Nada a expirar nos próximos 30 dias','Nothing expiring in the next 30 days')];
+  return aurSay('<b>'+aurL('Ponto de situação','Status overview')+'</b>\n'+L.filter(Boolean).join('\n'),[{label:aurL('O que expira?','What expires?'),fn:()=>aurQ('o que expira nos proximos 3 meses','what expires in the next 3 months')},{label:aurL('Auditoria','Audit'),fn:()=>aurQ('auditoria','audit')},{label:aurL('Subscrições','Subscriptions'),fn:()=>aurQ('quanto gasto em subscricoes','how much do i spend on subscriptions')}]);
 }
 function aurAudit(F){
   const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.pw);
@@ -10242,11 +10374,11 @@ function aurAudit(F){
   const openFull={label:aurL('Auditoria completa','Full audit'),fn:()=>{if(typeof openHealthCheck==='function'){aurClose();openHealthCheck();}}};
   const fixChips=L=>L.slice(0,10).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})}));
   if(focus){const L=focus[1],nm=NAMES[focus[0]];
-    if(!L.length)return aurSay(aurL('✅ Não tens palavras-passe '+nm[0][1]+'.','✅ You have no '+nm[1][1]+' passwords.'),[openFull]);
-    return aurSay(aurL('⚠️ Tens <b>'+L.length+'</b> '+(L.length===1?'palavra-passe '+nm[0][0]:'palavras-passe '+nm[0][1])+' — toca numa para gerar uma nova:','⚠️ You have <b>'+L.length+'</b> '+nm[1][0]+' '+(L.length===1?'password':'passwords')+' — tap one to generate a new one:'),fixChips(L).concat([openFull]));}
+    if(!L.length)return aurSay(aurL('Não tens palavras-passe '+nm[0][1]+'.','You have no '+nm[1][1]+' passwords.'),[openFull]);
+    return aurSay(aurL('Tens <b>'+L.length+'</b> '+(L.length===1?'palavra-passe '+nm[0][0]:'palavras-passe '+nm[0][1])+' — toca numa para gerar uma nova:','You have <b>'+L.length+'</b> '+nm[1][0]+' '+(L.length===1?'password':'passwords')+' — tap one to generate a new one:'),fixChips(L).concat([openFull]));}
   const prob=[...new Set([...weak,...dup,...old])];
-  const head='🛡️ '+(sc!=null?aurL('Pontuação','Score')+': <b>'+sc+'/100</b>\n':'')+aurL('• Fracas: <b>','• Weak: <b>')+weak.length+aurL('</b>\n• Repetidas: <b>','</b>\n• Reused: <b>')+dup.length+aurL('</b>\n• Antigas (+6 meses): <b>','</b>\n• Old (6+ months): <b>')+old.length+'</b>';
-  if(!prob.length)return aurSay(head+aurL('\n\n✅ Tudo em ordem.','\n\n✅ All good.'),[openFull]);
+  const head=(sc!=null?aurL('Pontuação','Score')+': <b>'+sc+'/100</b>\n':'')+aurL('• Fracas: <b>','• Weak: <b>')+weak.length+aurL('</b>\n• Repetidas: <b>','</b>\n• Reused: <b>')+dup.length+aurL('</b>\n• Antigas (+6 meses): <b>','</b>\n• Old (6+ months): <b>')+old.length+'</b>';
+  if(!prob.length)return aurSay(head+aurL('\n\nTudo em ordem.','\n\nAll good.'),[openFull]);
   return aurSay(head+aurL('\n\nPara corrigir — toca para gerar uma nova:','\n\nTo fix — tap one to generate a new password:'),fixChips(prob.slice(0,8)).concat([openFull]));
 }
 
@@ -10255,7 +10387,7 @@ function aurGenPw(len){len=Math.max(8,Math.min(64,len||20));const U='ABCDEFGHJKL
 const AUR_WORDS='aurora estrela oceano floresta montanha trovoada cristal veludo girassol relampago cascata labareda nevoeiro tigre falcao castelo muralha bussola ancora farol duna coral jasmim canela ambar safira esmeralda carvalho sereno vulcao pantera cometa orquidea abelha raposa lince baleia glaciar planeta galaxia neblina brisa savana tulipa cedro granito marfim cobalto rubi topazio condor golfinho'.split(' ');
 const AUR_WORDS_EN='aurora star ocean forest mountain thunder crystal velvet sunflower lightning waterfall ember mist tiger falcon castle rampart compass anchor lighthouse dune coral jasmine cinnamon amber sapphire emerald oak serene volcano panther comet orchid honeybee fox lynx whale glacier planet galaxy breeze savanna tulip cedar granite ivory cobalt ruby topaz condor dolphin'.split(' ');
 function aurMemPw(){const W=AUR.lang==='en'?AUR_WORDS_EN:AUR_WORDS;const r=new Uint32Array(6);crypto.getRandomValues(r);const w=[];for(let i=0;i<4;i++){const x=W[r[i]%W.length];w.push(x.charAt(0).toUpperCase()+x.slice(1));}return w.join('-')+'-'+(10+r[4]%90)+'!?#&'.charAt(r[5]%4);}
-function aurPwStrength(pw){if(!pw)return '—';const s=typeof getPwScore==='function'?getPwScore(pw):3;return s<2?aurL('fraca ⚠️','weak ⚠️'):s<4?aurL('razoável','fair'):aurL('forte ✓','strong ✓');}
+function aurPwStrength(pw){if(!pw)return '—';const s=typeof getPwScore==='function'?getPwScore(pw):3;return s<2?aurL('fraca','weak'):s<4?aurL('razoável','fair'):aurL('forte ✓','strong ✓');}
 function aurVaultPick(F){
   const vc=F.cands.filter(e=>e.type==='vault'&&e.score>=0.5);
   if(vc.length===1||(vc.length>1&&vc[0].score-vc[1].score>=0.15))return {one:vc[0]};
@@ -10269,16 +10401,16 @@ function aurGenerate(F){
   const pk=aurVaultPick(F);let chips=[{label:aurL('Copiar','Copy'),fn:()=>aurCopy(pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},{label:aurL('Gerar outra','Generate another'),fn:()=>aurGenerate(F)}];
   if(pk.one)chips.unshift({label:aurL('Usar em ','Use for ')+pk.one.name,fn:()=>aurSetPw(pk.one.obj,pw)});
   else{const nm=(F.raw.match(/\b(?:para|for)\s+(?:o |a |os |as |the |my )?(.+?)\s*$/i)||[])[1];if(nm&&!/\b(mim|decorar|lembrar|me|remember)\b/i.test(nm))chips.unshift({label:aurL('Criar acesso «','Create account «')+aurCap(nm)+'»',fn:()=>aurConfirmAdd({name:aurCap(nm),user:'',pw})});else chips.push({label:aurL('Guardar num acesso novo','Save as a new account'),fn:()=>aurAskName(pw)});}
-  return aurSay(aurL('🔐 Palavra-passe '+(mem?'memorável':'forte')+' ('+pw.length+' caracteres):','🔐 '+(mem?'Memorable':'Strong')+' password ('+pw.length+' characters):')+'\n<span class="a-code">'+aurEsc(pw)+'</span>',chips);
+  return aurSay(aurL('Palavra-passe '+(mem?'memorável':'forte')+' ('+pw.length+' caracteres):',(mem?'Memorable':'Strong')+' password ('+pw.length+' characters):')+'\n<span class="a-code">'+aurEsc(pw)+'</span>',chips);
 }
 function aurAskName(pw){AUR.pending={type:'askName',withText:(t)=>aurConfirmAdd({name:aurCap(t.trim()),user:'',pw})};return aurSay(aurL('Para que serviço é esta palavra-passe? (ex.: Netflix)','Which service is this password for? (e.g. Netflix)'));}
 function aurSetPw(v,pw){
-  if(!v)return aurSay(aurL('Não encontrei essa entrada.','I couldn’t find that entry.'));
+  if(!v)return aurSay(aurL('Não encontrei essa conta.','I couldn’t find that entry.'));
   if(v.pw===pw)return aurSay(aurL('Essa já é a palavra-passe atual.','That’s already the current password.'));
   v.pwHistory=[v.pw,...aurA(v.pwHistory)].filter(x=>typeof x==='string'&&x).slice(0,3);
   v.pw=pw;v.pwUpdated=Date.now();aurLog('edit',v.name,'🔑');aurDirty();
   AUR.last={type:'vault',obj:v,name:v.name};
-  return aurSay(aurL('✓ Palavra-passe de <b>','✓ Password for <b>')+aurEsc(v.name)+aurL('</b> atualizada — a anterior ficou no histórico.\n⚠️ Lembra-te de a mudar também no site/app do serviço, e de gravar.','</b> updated — the old one is kept in the history.\n⚠️ Remember to change it on the service’s site/app too, and to save.'),[{label:aurL('Copiar nova palavra-passe','Copy new password'),fn:()=>aurCopy(pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},{label:aurL('Gravar agora','Save now'),fn:()=>{if(typeof saveFile==='function')saveFile();}}]);
+  return aurSay(aurL('✓ Palavra-passe de <b>','✓ Password for <b>')+aurEsc(v.name)+aurL('</b> atualizada — a anterior ficou no histórico.\nLembra-te de a mudar também no site/app do serviço, e de gravar.','</b> updated — the old one is kept in the history.\nRemember to change it on the service’s site/app too, and to save.'),[{label:aurL('Copiar nova palavra-passe','Copy new password'),fn:()=>aurCopy(pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},{label:aurL('Gravar agora','Save now'),fn:()=>{if(typeof saveFile==='function')saveFile();}}]);
 }
 function aurChangePw(F){
   const pk=aurVaultPick(F);
@@ -10301,7 +10433,7 @@ function aurChangeUser(F){
   return aurSay(aurL('Vou mudar o utilizador de <b>','I’ll change the username for <b>')+aurEsc(v.name)+'</b>: '+aurEsc(v.user||'—')+' → <b>'+aurEsc(nv)+'</b>\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }
 function aurRename(F){
-  const pk=aurVaultPick(F);if(!pk.one)return pk.many?aurChoose(pk.many,F,aurL('Qual?','Which one?'),e=>aurOpenEnt(e,F)):aurSay(aurL('Que entrada queres renomear?','Which entry do you want to rename?'));
+  const pk=aurVaultPick(F);if(!pk.one)return pk.many?aurChoose(pk.many,F,aurL('Qual?','Which one?'),e=>aurOpenEnt(e,F)):aurSay(aurL('Que conta queres renomear?','Which account do you want to rename?'));
   const v=pk.one.obj;const nv=(F.raw.match(/\b(?:para|to)\s+(.+?)\s*$/i)||[])[1];
   if(!nv)return aurSay(aurL('Para que nome? Ex.: "muda o nome do '+aurEsc(v.name)+' para Gmail Pessoal"','To what name? E.g. "rename '+aurEsc(v.name)+' to Personal Gmail"'));
   AUR.pending={ok:()=>{const old=v.name;v.name=aurCap(nv);aurLog('edit',v.name,'✏️');aurDirty();return aurSay(aurL('✓ «'+aurEsc(old)+'» passou a chamar-se <b>','✓ «'+aurEsc(old)+'» is now called <b>')+aurEsc(v.name)+'</b>.');}};
@@ -10309,7 +10441,7 @@ function aurRename(F){
 }
 function aurEntryCard(v){
   const upd=v.pwUpdated?aurL(' · alterada ',' · changed ')+aurRel(new Date(v.pwUpdated)):'';
-  return aurSay('🔑 <b>'+aurEsc(v.name)+'</b>'+(v.archived?' <span class="a-dim">'+aurL('(arquivado)','(archived)')+'</span>':'')+'\n'+(v.user?aurL('Utilizador: ','Username: ')+aurEsc(v.user)+'\n':'')+aurL('Palavra-passe: ','Password: ')+'●●●●●●●● · '+aurPwStrength(v.pw)+upd+(v.url?'\n'+aurL('Site: ','Site: ')+aurEsc(v.url):''),
+  return aurSay('<b>'+aurEsc(v.name)+'</b>'+(v.archived?' <span class="a-dim">'+aurL('(arquivado)','(archived)')+'</span>':'')+'\n'+(v.user?aurL('Utilizador: ','Username: ')+aurEsc(v.user)+'\n':'')+aurL('Palavra-passe: ','Password: ')+'●●●●●●●● · '+aurPwStrength(v.pw)+upd+(v.url?'\n'+aurL('Site: ','Site: ')+aurEsc(v.url):''),
    [{label:aurL('Copiar palavra-passe','Copy password'),fn:()=>aurCopy(v.pw,aurL('Palavra-passe copiada ✓','Password copied ✓'))},v.user?{label:aurL('Copiar utilizador','Copy username'),fn:()=>aurCopy(v.user,aurL('Utilizador copiado ✓','Username copied ✓'))}:null,{label:aurL('Mostrar','Show'),fn:()=>avPwGate(()=>aurSay(aurL('Palavra-passe de <b>','Password for <b>')+aurEsc(v.name)+'</b>: <span class="a-code">'+aurEsc(v.pw)+'</span>'))},{label:aurL('Abrir','Open'),fn:()=>{if(typeof openReadMode==='function'){aurClose();openReadMode(v.id);}}},{label:aurL('Mudar palavra-passe','Change password'),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})}]);
 }
 
@@ -10318,14 +10450,14 @@ function aurOpenEnt(){return avHooked('aurOpenEnt',aurOpenEntCore,this,arguments
 function aurOpenEntCore(e,F,open){
   const o=e.obj,nm=aurEsc(e.name);F=F||{c:new Set(),raw:''};
   switch(e.type){
-    case 'vault':AUR.last=e;if(open&&typeof openReadMode==='function'&&!F.c.has('GET')){aurClose();openReadMode(o.id);return aurSay(aurL('🔑 Abri <b>','🔑 Opened <b>')+nm+'</b>.');}return aurEntryCard(o);
-    case 'doc':aurTab('docs');if(typeof openDocPreview==='function'){aurClose();openDocPreview(o.id);}return aurSay(aurL('📄 Abri o documento <b>','📄 Opened the document <b>')+nm+'</b>.'+(o.expiry&&aurIsDate(new Date(o.expiry))?aurL(' Validade: ',' Expiry: ')+aurDate(o.expiry)+' ('+aurRel(o.expiry)+').':''));
-    case 'store':if(typeof showBarcode==='function'){aurClose();showBarcode(o.id);}return aurSay(aurL('🎟️ Aqui está o cartão <b>','🎟️ Here’s the <b>')+nm+aurL('</b>.','</b> card.'));
-    case 'bank':{if(open){aurTab('cards');aurClose();}return aurSay('💳 <b>'+nm+'</b>'+(o.bank&&o.bank!==e.name?' · '+aurEsc(o.bank):'')+(o.expiry?aurL('\nValidade: ','\nExpiry: ')+aurEsc(o.expiry):''),[{label:aurL('Abrir / editar','Open / edit'),fn:()=>{aurTab('cards');if(typeof openCardModal==='function'){aurClose();openCardModal(o.id);}}}]);}
+    case 'vault':AUR.last=e;if(open&&typeof openReadMode==='function'&&!F.c.has('GET')){aurClose();openReadMode(o.id);return aurSay(aurL('Abri <b>','Opened <b>')+nm+'</b>.');}return aurEntryCard(o);
+    case 'doc':aurTab('docs');if(typeof openDocPreview==='function'){aurClose();openDocPreview(o.id);}return aurSay(aurL('Abri o documento <b>','Opened the document <b>')+nm+'</b>.'+(o.expiry&&aurIsDate(new Date(o.expiry))?aurL(' Validade: ',' Expiry: ')+aurDate(o.expiry)+' ('+aurRel(o.expiry)+').':''));
+    case 'store':if(typeof showBarcode==='function'){aurClose();showBarcode(o.id);}return aurSay(aurL('Aqui está o cartão <b>','Here’s the <b>')+nm+aurL('</b>.','</b> card.'));
+    case 'bank':{if(open){aurTab('cards');aurClose();}return aurSay('<b>'+nm+'</b>'+(o.bank&&o.bank!==e.name?' · '+aurEsc(o.bank):'')+(o.expiry?aurL('\nValidade: ','\nExpiry: ')+aurEsc(o.expiry):''),[{label:aurL('Abrir / editar','Open / edit'),fn:()=>{aurTab('cards');if(typeof openCardModal==='function'){aurClose();openCardModal(o.id);}}}]);}
     case 'totp':return aurTotpLocked()?aurTotpLater(o.id,aurShowCode):aurShowCode(o);
-    case 'wifi':if(typeof openWifiNetQR==='function'){aurClose();openWifiNetQR(o.id);}return aurSay(aurL('📶 QR do Wi-Fi <b>','📶 Wi-Fi QR for <b>')+nm+'</b>.',o.pw?[{label:aurL('Copiar palavra-passe do Wi-Fi','Copy Wi-Fi password'),fn:()=>aurCopy(o.pw,aurL('Palavra-passe do Wi-Fi copiada ✓','Wi-Fi password copied ✓'))}]:null);
-    case 'note':aurTab('notes');if(typeof selectNote==='function'){aurClose();selectNote(o.id);}return aurSay(aurL('📝 Abri a nota <b>','📝 Opened the note <b>')+nm+'</b>.');
-    case 'asset':aurTab(o.kind);if(typeof openAssetModal==='function'){aurClose();openAssetModal(o.kind,o.id);}return aurSay('🏠 '+aurL('Abri '+(o.kind?aurAssetLbl(o.kind):'o bem'),'Opened '+(o.kind?aurAssetLbl(o.kind):'asset'))+' <b>'+nm+'</b>.');
+    case 'wifi':if(typeof openWifiNetQR==='function'){aurClose();openWifiNetQR(o.id);}return aurSay(aurL('QR do Wi-Fi <b>','Wi-Fi QR for <b>')+nm+'</b>.',o.pw?[{label:aurL('Copiar palavra-passe do Wi-Fi','Copy Wi-Fi password'),fn:()=>aurCopy(o.pw,aurL('Palavra-passe do Wi-Fi copiada ✓','Wi-Fi password copied ✓'))}]:null);
+    case 'note':aurTab('notes');if(typeof selectNote==='function'){aurClose();selectNote(o.id);}return aurSay(aurL('Abri a nota <b>','Opened the note <b>')+nm+'</b>.');
+    case 'asset':aurTab(o.kind);if(typeof openAssetModal==='function'){aurClose();openAssetModal(o.kind,o.id);}return aurSay(aurL('Abri '+(o.kind?aurAssetLbl(o.kind):'o bem'),'Opened '+(o.kind?aurAssetLbl(o.kind):'asset'))+' <b>'+nm+'</b>.');
     case 'sub':return aurSubCard(o);
     case 'person':return aurPersonCard([o],null,true);
     case 'theme':return aurApplyTheme(o);
@@ -10346,7 +10478,7 @@ function aurPersonCard(persons,rows,all){
   rows=rows||[];if(!rows.length)persons.forEach(p=>aurA(p.fields).forEach(f=>{if(f.value!=null&&f.value!=='')rows.push({p,f});}));
   if(!rows.length)return aurSay('<b>'+aurEsc(persons.map(p=>p.name).join(', '))+aurL('</b> ainda não tem dados guardados.','</b> has no data saved yet.'),[{label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')}]);
   const multi=new Set(rows.map(r=>r.p)).size>1;let out='',cur=null;
-  rows.forEach(r=>{if(r.p!==cur){cur=r.p;out+=(out?'\n':'')+'👤 <b>'+aurEsc(r.p.name)+'</b>\n';}out+='• '+aurEsc(r.f.label)+': <b>'+aurEsc(r.f.value)+'</b>\n';});
+  rows.forEach(r=>{if(r.p!==cur){cur=r.p;out+=(out?'\n':'')+'<b>'+aurEsc(r.p.name)+'</b>\n';}out+='• '+aurEsc(r.f.label)+': <b>'+aurEsc(r.f.value)+'</b>\n';});
   const chips=rows.slice(0,14).map(r=>({label:aurL('Copiar ','Copy ')+r.f.label+(multi?' ('+String(r.p.name).split(' ')[0]+')':''),fn:()=>aurCopy(r.f.value,r.f.label+aurL(' copiado ✓',' copied ✓'))}));
   chips.push({label:aurL('Abrir Info','Open Info'),fn:()=>aurGoTab('info')});
   return aurSay(out.trim(),chips);
@@ -10371,7 +10503,7 @@ function aurInfo(F,quiet){
   const rows=aurFieldRows(persons,F,all);
   if(!rows.length){
     if(acct)return AUR_PASS;
-    if(F.fields.some(f=>f.k==='matricula')){const V=aurA(typeof assets!=='undefined'?assets:[]).filter(a=>a.kind==='vehicle'&&a.plate);if(V.length)return aurSay('🚗 '+aurL('Matrícula','Licence plate')+(V.length>1?'s':'')+':\n'+V.map(v=>'• '+aurEsc(v.name)+': <b>'+aurEsc(v.plate)+'</b>').join('\n'),V.map(v=>({label:aurL('Copiar ','Copy ')+v.name,fn:()=>aurCopy(v.plate,aurL('Matrícula copiada ✓','Plate copied ✓'))})));}
+    if(F.fields.some(f=>f.k==='matricula')){const V=aurA(typeof assets!=='undefined'?assets:[]).filter(a=>a.kind==='vehicle'&&a.plate);if(V.length)return aurSay(aurL('Matrícula','Licence plate')+(V.length>1?'s':'')+':\n'+V.map(v=>'• '+aurEsc(v.name)+': <b>'+aurEsc(v.plate)+'</b>').join('\n'),V.map(v=>({label:aurL('Copiar ','Copy ')+v.name,fn:()=>aurCopy(v.plate,aurL('Matrícula copiada ✓','Plate copied ✓'))})));}
     if(quiet)return AUR_PASS;
     const labels=[...new Set([].concat(...persons.map(p=>aurA(p.fields).map(f=>f.label))).filter(Boolean))];
     const want=F.fields.map(f=>aurL(f.label,f.labelEn)).join(', ')||aurL('esse dado','that detail');
@@ -10410,7 +10542,7 @@ function aurInfoDelete(F){
   const rows=aurFieldRows(persons,F,false);
   if(!rows.length)return aurSay(aurL('Não encontrei esse dado na Info.','I couldn’t find that detail in Info.'));
   const r=rows[0];
-  AUR.pending={ok:()=>{r.p.fields=aurA(r.p.fields).filter(f=>f!==r.f);aurLog('delete',r.p.name+' · '+r.f.label,'🗑️');aurDirty();return aurSay(aurL('🗑️ Removi ','🗑️ Removed ')+aurEsc(r.f.label)+aurL(' de <b>',' from <b>')+aurEsc(r.p.name)+'</b>.');}};
+  AUR.pending={ok:()=>{r.p.fields=aurA(r.p.fields).filter(f=>f!==r.f);aurLog('delete',r.p.name+' · '+r.f.label,'🗑️');aurDirty();return aurSay(aurL('Removi ','Removed ')+aurEsc(r.f.label)+aurL(' de <b>',' from <b>')+aurEsc(r.p.name)+'</b>.');}};
   return aurSay(aurL('Remover ','Remove ')+aurEsc(r.f.label)+' (<b>'+aurEsc(r.f.value)+'</b>)'+aurL(' de ',' from ')+aurEsc(r.p.name)+'?',[{label:aurL('Remover','Remove'),fn:aurYes,danger:true},{label:aurL('Cancelar','Cancel'),fn:aurNo}]);
 }
 
@@ -10418,20 +10550,20 @@ function aurInfoDelete(F){
 function aurAdd(F){
   const c=F.c;
   if(F.fields.length&&!c.has('D_DOC'))return aurInfoSet(F,false);
-  if(c.has('D_NOTE')){aurTab('notes');if(typeof newNote==='function'){aurClose();newNote();}return aurSay(aurL('📝 Abri uma nota nova — escreve à vontade.','📝 I opened a new note — write away.'));}
-  if(c.has('D_DOC')){aurTab('docs');if(typeof openDocModal==='function'){aurClose();openDocModal();}return aurSay(aurL('📄 Abri o formulário de documento novo.','📄 I opened the new document form.'));}
-  if(c.has('D_SUBS')){if(typeof openSubModal==='function'){aurClose();openSubModal();}return aurSay(aurL('🔁 Abri o formulário de nova subscrição.','🔁 I opened the new subscription form.'));}
-  if(c.has('D_WIFI')){if(typeof openWifiManager==='function'){aurClose();openWifiManager();}return aurSay(aurL('📶 Abri as redes Wi-Fi — adiciona aí a nova rede.','📶 I opened your Wi-Fi networks — add the new one there.'));}
-  if(c.has('D_FUEL')){aurTab('vehicle');aurClose();return aurSay(aurL('⛽ Abri os Veículos — regista o abastecimento no veículo.','⛽ I opened Vehicles — log the refuel on the vehicle.'));}
+  if(c.has('D_NOTE')){aurTab('notes');if(typeof newNote==='function'){aurClose();newNote();}return aurSay(aurL('Abri uma nota nova — escreve à vontade.','I opened a new note — write away.'));}
+  if(c.has('D_DOC')){aurTab('docs');if(typeof openDocModal==='function'){aurClose();openDocModal();}return aurSay(aurL('Abri o formulário de documento novo.','I opened the new document form.'));}
+  if(c.has('D_SUBS')){if(typeof openSubModal==='function'){aurClose();openSubModal();}return aurSay(aurL('Abri o formulário de nova subscrição.','I opened the new subscription form.'));}
+  if(c.has('D_WIFI')){if(typeof openWifiManager==='function'){aurClose();openWifiManager();}return aurSay(aurL('Abri as redes Wi-Fi — adiciona aí a nova rede.','I opened your Wi-Fi networks — add the new one there.'));}
+  if(c.has('D_FUEL')){aurTab('vehicle');aurClose();return aurSay(aurL('Abri os Veículos — regista o abastecimento no veículo.','I opened Vehicles — log the refuel on the vehicle.'));}
   const ak=c.has('D_WARRANTY')?'warranty':c.has('D_LICENSE')?'license':c.has('D_VEHICLE')?'vehicle':c.has('D_DATES')?'dates':c.has('D_ASSETS')?'warranty':null;
   if(ak==='dates'&&F.date)return aurSchedule(F);
-  if(ak){aurTab(ak);if(typeof openAssetModal==='function'){aurClose();openAssetModal(ak);}return aurSay(aurL('🏠 Abri um registo novo de ','🏠 I opened a new ')+aurAssetLbl(ak)+aurL('.',' entry.'));}
+  if(ak){aurTab(ak);if(typeof openAssetModal==='function'){aurClose();openAssetModal(ak);}return aurSay(aurL('Abri um registo novo de ','I opened a new ')+aurAssetLbl(ak)+aurL('.',' entry.'));}
   if(c.has('D_CARD')||c.has('D_BANK')||c.has('D_STORE')){
     const store=c.has('D_STORE')||(F.best&&F.best.type==='store');const bank=c.has('D_BANK')||(F.best&&F.best.type==='bank');
-    const goS=()=>{aurTab('store');if(typeof openStoreModal==='function'){aurClose();openStoreModal();}return aurSay(aurL('🎟️ Abri o formulário de cartão de loja.','🎟️ I opened the store card form.'));};
-    const goB=()=>{aurTab('cards');if(typeof openCardModal==='function'){aurClose();openCardModal();}return aurSay(aurL('💳 Abri o formulário de cartão bancário.','💳 I opened the bank card form.'));};
+    const goS=()=>{aurTab('store');if(typeof openStoreModal==='function'){aurClose();openStoreModal();}return aurSay(aurL('Abri o formulário de cartão de loja.','I opened the store card form.'));};
+    const goB=()=>{aurTab('cards');if(typeof openCardModal==='function'){aurClose();openCardModal();}return aurSay(aurL('Abri o formulário de cartão bancário.','I opened the bank card form.'));};
     if(store&&!bank)return goS();if(bank&&!store)return goB();
-    return aurSay(aurL('Que tipo de cartão queres adicionar?','What kind of card do you want to add?'),[{label:aurL('💳 Bancário','💳 Bank card'),fn:goB},{label:aurL('🎟️ De loja','🎟️ Store card'),fn:goS}]);
+    return aurSay(aurL('Que tipo de cartão queres adicionar?','What kind of card do you want to add?'),[{label:aurL('Bancário','Bank card'),fn:goB},{label:aurL('De loja','Store card'),fn:goS}]);
   }
   if(c.has('D_INFO'))return aurInfoSet(F,false);
   if(c.has('SCHEDULE')||c.has('D_CAL')||F.date)return aurSchedule(F);
@@ -10491,15 +10623,15 @@ function aurDoAdd(d){
 /* ── agendar ── */
 function aurSchedule(F){
   const d=F.date||aurParseDate(F.n);
-  if(!d){AUR.pending={type:'askDate',withText:(t)=>aurHandle(F.raw+' '+t)};return aurSay(aurL('📅 Para que dia? (ex.: 15/03/2027, "amanhã", "dia 3 de maio", "daqui a 2 semanas")','📅 For which day? (e.g. 15/03/2027, "tomorrow", "3 May", "in 2 weeks")'));}
+  if(!d){AUR.pending={type:'askDate',withText:(t)=>aurHandle(F.raw+' '+t)};return aurSay(aurL('Para que dia? (ex.: 15/03/2027, "amanhã", "dia 3 de maio", "daqui a 2 semanas")','For which day? (e.g. 15/03/2027, "tomorrow", "3 May", "in 2 weeks")'));}
   const reason=aurReason(F.raw);
   const yearly=/\b(todos os anos|anualmente|cada ano|aniversario|anual|every year|yearly|annually|birthday|anniversary)\b/.test(F.n);
-  if(!reason){AUR.pending={type:'askName',withText:(t)=>aurConfirmSchedule(aurCap(t.trim()),d,yearly)};return aurSay('📅 '+aurDate(d)+aurL(' — qual é o motivo do lembrete?',' — what’s the reminder for?'));}
+  if(!reason){AUR.pending={type:'askName',withText:(t)=>aurConfirmSchedule(aurCap(t.trim()),d,yearly)};return aurSay(aurDate(d)+aurL(' — qual é o motivo do lembrete?',' — what’s the reminder for?'));}
   return aurConfirmSchedule(reason,d,yearly);
 }
 function aurConfirmSchedule(name,d,yearly){
   AUR.pending={ok:()=>{const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const a={id:Date.now().toString(36),kind:'dates',name,date:iso,yearly:!!yearly,notes:'',attachments:[]};assets.push(a);aurLog('add',name,'🎂');aurDirty();return aurSay(aurL('✓ Agendado: <b>','✓ Scheduled: <b>')+aurEsc(name)+aurL('</b> a ','</b> on ')+aurDate(d)+aurL('. Aparece no calendário e nos avisos.','. It shows up on the calendar and in the alerts.'),[{label:aurL('Ver calendário','View calendar'),fn:aurOpenCal}]);}};
-  return aurSay(aurL('📅 Vou agendar:\n• <b>','📅 I’ll schedule:\n• <b>')+aurEsc(name)+'</b>\n• '+aurDate(d)+' ('+aurRel(d)+')'+(yearly?aurL(' · repete todos os anos',' · repeats every year'):'')+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
+  return aurSay(aurL('Vou agendar:\n• <b>','I’ll schedule:\n• <b>')+aurEsc(name)+'</b>\n• '+aurDate(d)+' ('+aurRel(d)+')'+(yearly?aurL(' · repete todos os anos',' · repeats every year'):'')+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }
 
 /* ── apagar / arquivar / recuperar ── */
@@ -10531,7 +10663,7 @@ function aurDeleteEnt(e){
     if(still)return aurSay(aurL('Ficou tudo como estava.','Nothing was changed.'));
     if(AUR.last&&AUR.last.obj===e.obj)AUR.last=null;
     const inTrash=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
-    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),inTrash?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
+    return aurSay('<b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),inTrash?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
   };
   // o que pergunta antes de apagar: a Aurora responde depois da resposta
   return r&&typeof r.then==='function'?r.then(after,after):after();
@@ -10542,7 +10674,7 @@ function aurUndoDel(id,name){
   if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));
   if(TR[i].type==='totp'&&aurTotpLocked())return aurNeed2fa(()=>aurUndoDel(id,name));
   if(typeof restoreTrashItem==='function')restoreTrashItem(i);
-  return aurSay(aurL('♻️ Recuperei <b>','♻️ Restored <b>')+aurEsc(name)+'</b>.');
+  return aurSay(aurL('Recuperei <b>','Restored <b>')+aurEsc(name)+'</b>.');
 }
 const AUR_ARCH={vault:['archiveEntry','restoreEntry'],doc:['archiveDoc','restoreDoc'],bank:['archiveCard','restoreCard'],note:['archiveNote','restoreNote']};
 function aurArchive(F){
@@ -10551,16 +10683,16 @@ function aurArchive(F){
   if(!pk.one){if(F.c.has('D_ARCHIVE')||!F.terms.length)return aurGoTab('archive');return aurSay(aurL('Não encontrei «','I couldn’t find «')+aurEsc(F.terms.join(' '))+aurL('» para arquivar.','» to archive.'));}
   return aurArchiveEnt(pk.one);
 }
-function aurArchiveEnt(e){const fn=aurGlobal(AUR_ARCH[e.type][0]);if(typeof fn!=='function')return aurSay(aurL('Esse item não se arquiva.','That item can’t be archived.'));if(e.obj.archived)return aurSay('<b>'+aurEsc(e.name)+aurL('</b> já está arquivado.','</b> is already archived.'));fn(e.obj.id);return aurSay('📦 <b>'+aurEsc(e.name)+aurL('</b> foi para o Arquivo.','</b> was moved to the Archive.'),[{label:aurL('Desfazer','Undo'),fn:()=>{aurGlobal(AUR_ARCH[e.type][1])(e.obj.id);aurSay(aurL('↩️ Desarquivado.','↩️ Unarchived.'));}}]);}
+function aurArchiveEnt(e){const fn=aurGlobal(AUR_ARCH[e.type][0]);if(typeof fn!=='function')return aurSay(aurL('Esse item não se arquiva.','That item can’t be archived.'));if(e.obj.archived)return aurSay('<b>'+aurEsc(e.name)+aurL('</b> já está arquivado.','</b> is already archived.'));fn(e.obj.id);return aurSay('<b>'+aurEsc(e.name)+aurL('</b> foi para o Arquivo.','</b> was moved to the Archive.'),[{label:aurL('Desfazer','Undo'),fn:()=>{aurGlobal(AUR_ARCH[e.type][1])(e.obj.id);aurSay(aurL('↩️ Desarquivado.','↩️ Unarchived.'));}}]);}
 function aurRestore(F){
   const TR=aurA(aurGlobal('trash'));
   const hits=[];TR.forEach(it=>{const d=(it&&it.data)||{};const nm=d.name||d.title||'';if(!nm)return;const nn=aurCanon(nm);const s=aurMatchEnt({toks:aurSig(nn),alias:[]},F.Q,F.Qset);if(s>=0.5)hits.push({it,nm,s});});
   hits.sort((a,b)=>b.s-a.s);
-  const doR=h=>{const i=aurA(aurGlobal('trash')).indexOf(h.it);if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));if(h.it.type==='totp'&&aurTotpLocked())return aurNeed2fa(()=>doR(h));if(typeof restoreTrashItem==='function')restoreTrashItem(i);return aurSay(aurL('♻️ Recuperei <b>','♻️ Restored <b>')+aurEsc(h.nm)+aurL('</b> da reciclagem.','</b> from the trash.'));};
+  const doR=h=>{const i=aurA(aurGlobal('trash')).indexOf(h.it);if(i<0)return aurSay(aurL('Esse item já não está na reciclagem.','That item is no longer in the trash.'));if(h.it.type==='totp'&&aurTotpLocked())return aurNeed2fa(()=>doR(h));if(typeof restoreTrashItem==='function')restoreTrashItem(i);return aurSay(aurL('Recuperei <b>','Restored <b>')+aurEsc(h.nm)+aurL('</b> da reciclagem.','</b> from the trash.'));};
   if(hits.length===1||(hits.length>1&&hits[0].s-hits[1].s>=0.15))return doR(hits[0]);
   if(hits.length>1)return aurSay(aurL('Qual queres recuperar?','Which one do you want to restore?'),hits.slice(0,8).map(h=>({label:h.nm,fn:()=>doR(h)})));
   const ar=F.cands.filter(e=>e.archived&&e.score>=0.5&&AUR_ARCH[e.type]);
-  if(ar.length){const e=ar[0];const fn=aurGlobal(AUR_ARCH[e.type][1]);if(typeof fn==='function'){fn(e.obj.id);return aurSay(aurL('📦↩️ Desarquivei <b>','📦↩️ Unarchived <b>')+aurEsc(e.name)+'</b>.');}}
+  if(ar.length){const e=ar[0];const fn=aurGlobal(AUR_ARCH[e.type][1]);if(typeof fn==='function'){fn(e.obj.id);return aurSay(aurL('Desarquivei <b>','Unarchived <b>')+aurEsc(e.name)+'</b>.');}}
   if(!TR.length)return aurSay(aurL('A reciclagem está vazia — não há nada para recuperar.','The trash is empty — there’s nothing to restore.'));
   if(!F.terms.length)return aurGoTab('trash');
   return aurSay(aurL('Não encontrei «','I couldn’t find «')+aurEsc(F.terms.join(' '))+aurL('» na reciclagem nem no arquivo.','» in the trash or the archive.'),[{label:aurL('Abrir reciclagem','Open trash'),fn:()=>aurGoTab('trash')}]);
@@ -10568,7 +10700,7 @@ function aurRestore(F){
 function aurEmptyTrash(){
   const TR=aurA(aurGlobal('trash'));if(!TR.length)return aurSay(aurL('A reciclagem já está vazia ✓','The trash is already empty ✓'));
   if(typeof emptyTrash==='function')emptyTrash();
-  return aurSay(aurA(aurGlobal('trash')).length?aurL('Ficou tudo como estava.','Nothing was changed.'):aurL('🗑️ Reciclagem esvaziada ('+TR.length+' itens apagados definitivamente).','🗑️ Trash emptied ('+TR.length+' items permanently deleted).'));
+  return aurSay(aurA(aurGlobal('trash')).length?aurL('Ficou tudo como estava.','Nothing was changed.'):aurL('Reciclagem esvaziada ('+TR.length+' itens apagados definitivamente).','Trash emptied ('+TR.length+' items permanently deleted).'));
 }
 
 /* ── copiar ── */
@@ -10581,21 +10713,21 @@ function aurCopyCmd(F){
 }
 function aurCopyEnt(e,F){
   const o=e.obj;
-  if(e.type==='vault'){const wantUser=F.c.has('D_EMAIL')&&!F.c.has('D_PW');const val=wantUser?o.user:o.pw;if(!val)return aurSay('<b>'+aurEsc(e.name)+aurL('</b> não tem '+(wantUser?'utilizador guardado':'palavra-passe guardada')+'.','</b> has no '+(wantUser?'username':'password')+' saved.'));aurCopy(val,wantUser?aurL('Utilizador copiado ✓','Username copied ✓'):aurL('Palavra-passe copiada ✓','Password copied ✓'));AUR.last=e;return aurSay(aurL('📋 Copiei ','📋 Copied ')+(wantUser?aurL('o utilizador (','the username (')+aurEsc(o.user)+')':aurL('a palavra-passe','the password'))+aurL(' de <b>',' for <b>')+aurEsc(e.name)+'</b>.'+(wantUser?'':' <span class="a-dim">'+aurL('Limpa-se sozinha do clipboard.','It clears itself from the clipboard.')+'</span>'));}
+  if(e.type==='vault'){const wantUser=F.c.has('D_EMAIL')&&!F.c.has('D_PW');const val=wantUser?o.user:o.pw;if(!val)return aurSay('<b>'+aurEsc(e.name)+aurL('</b> não tem '+(wantUser?'utilizador guardado':'palavra-passe guardada')+'.','</b> has no '+(wantUser?'username':'password')+' saved.'));aurCopy(val,wantUser?aurL('Utilizador copiado ✓','Username copied ✓'):aurL('Palavra-passe copiada ✓','Password copied ✓'));AUR.last=e;return aurSay(aurL('Copiei ','Copied ')+(wantUser?aurL('o utilizador (','the username (')+aurEsc(o.user)+')':aurL('a palavra-passe','the password'))+aurL(' de <b>',' for <b>')+aurEsc(e.name)+'</b>.'+(wantUser?'':' <span class="a-dim">'+aurL('Limpa-se sozinha do clipboard.','It clears itself from the clipboard.')+'</span>'));}
   if(e.type==='totp')return aurShowCode(o);
-  if(e.type==='wifi'){if(!o.pw)return aurSay(aurL('Essa rede não tem palavra-passe.','That network has no password.'));aurCopy(o.pw,aurL('Palavra-passe do Wi-Fi copiada ✓','Wi-Fi password copied ✓'));return aurSay(aurL('📋 Copiei a palavra-passe do Wi-Fi <b>','📋 Copied the Wi-Fi password for <b>')+aurEsc(e.name)+'</b>.');}
+  if(e.type==='wifi'){if(!o.pw)return aurSay(aurL('Essa rede não tem palavra-passe.','That network has no password.'));aurCopy(o.pw,aurL('Palavra-passe do Wi-Fi copiada ✓','Wi-Fi password copied ✓'));return aurSay(aurL('Copiei a palavra-passe do Wi-Fi <b>','Copied the Wi-Fi password for <b>')+aurEsc(e.name)+'</b>.');}
   if(e.type==='person')return aurPersonCard([o],null,true);
   return aurOpenEnt(e,F);
 }
 
 /* ── temas, privacidade, idioma, definições, exportar ── */
-function aurApplyTheme(t){setSkin(t.id);return aurSay(aurL('🎨 Estilo <b>','🎨 <b>')+aurEsc(t.name)+aurL('</b> aplicado.','</b> style applied.'));}
-function aurMode(dark){setSkinMode(dark?'dark':'light');return aurSay(dark?aurL('🌙 Modo escuro ligado.','🌙 Dark mode on.'):aurL('☀️ Modo claro ligado.','☀️ Light mode on.'));}
+function aurApplyTheme(t){setSkin(t.id);return aurSay(aurL('Estilo <b>','<b>')+aurEsc(t.name)+aurL('</b> aplicado.','</b> style applied.'));}
+function aurMode(dark){setSkinMode(dark?'dark':'light');return aurSay(dark?aurL('Modo escuro ligado.','Dark mode on.'):aurL('Modo claro ligado.','Light mode on.'));}
 function aurTheme(F){
   const te=F.cands.find(e=>e.type==='theme'&&e.score>=0.5);if(te)return aurApplyTheme(te.obj);
   if(F.c.has('MOD_LIGHT')||F.c.has('MOD_DARK'))return aurMode(F.c.has('MOD_DARK'));
   if(F.c.has('OPEN')&&!F.terms.length)return aurSettings('aspeto');
-  return aurSay(aurL('🎨 Escolhe o estilo ou o modo:','🎨 Pick a style or mode:'),AUR_THEMES.map(t=>({label:t.name,fn:()=>aurApplyTheme(t)})).concat([{label:aurL('Escuro','Dark'),fn:()=>aurMode(true)},{label:aurL('Claro','Light'),fn:()=>aurMode(false)}]));
+  return aurSay(aurL('Escolhe o estilo ou o modo:','Pick a style or mode:'),AUR_THEMES.map(t=>({label:t.name,fn:()=>aurApplyTheme(t)})).concat([{label:aurL('Escuro','Dark'),fn:()=>aurMode(true)},{label:aurL('Claro','Light'),fn:()=>aurMode(false)}]));
 }
 function aurPriv(F){
   if(typeof togglePrivacy!=='function')return aurSay(aurL('O modo de privacidade não está disponível.','Privacy mode isn’t available.'));
@@ -10608,17 +10740,17 @@ function aurPriv(F){
 function aurLang(F){
   if(typeof setLang!=='function')return aurSay(aurL('Não consigo mudar o idioma.','I can’t change the language.'));
   const en=/\b(ingles|english|en)\b/.test(F.n);setLang(en?'en':'pt');
-  return aurSay(en?aurL('🇬🇧 App agora em inglês. (Continuo a responder na língua em que me escreves.)','🇬🇧 App now in English.'):aurL('🇵🇹 App em português.','🇵🇹 App now in Portuguese. (I’ll keep replying in the language you write in.)'));
+  return aurSay(en?aurL('App agora em inglês. (Continuo a responder na língua em que me escreves.)','App now in English.'):aurL('App em português.','App now in Portuguese. (I’ll keep replying in the language you write in.)'));
 }
 function aurSettings(tab,msg){
   if(typeof openSettings==='function'){aurClose();openSettings();if(tab&&typeof switchSettingsTab==='function')switchSettingsTab(tab);}
   const L={aspeto:['Aspeto','Appearance'],seguranca:['Segurança','Security'],dados:['Dados','Data'],heranca:['Herança Digital','Digital legacy'],sobre:['Sobre','About']};
-  return aurSay(msg||(aurL('⚙️ Abri as Definições','⚙️ Opened Settings')+(tab&&L[tab]?' → '+aurL(L[tab][0],L[tab][1]):'')+'.'));
+  return aurSay(msg||(aurL('Abri as Definições','Opened Settings')+(tab&&L[tab]?' → '+aurL(L[tab][0],L[tab][1]):'')+'.'));
 }
 function aurExport(F){
-  if(F.c.has('D_PDF')&&typeof exportPDF==='function'){exportPDF();return aurSay(aurL('📄 A exportar para PDF…','📄 Exporting to PDF…'));}
-  if(F.c.has('D_CSV')&&typeof exportCSV==='function'){exportCSV();return aurSay(aurL('📊 A exportar para CSV…','📊 Exporting to CSV…'));}
-  return aurSay(aurL('Em que formato?','Which format?'),[{label:'PDF',fn:()=>{exportPDF();aurSay(aurL('📄 A exportar para PDF…','📄 Exporting to PDF…'));}},{label:'CSV',fn:()=>{exportCSV();aurSay(aurL('📊 A exportar para CSV…','📊 Exporting to CSV…'));}}]);
+  if(F.c.has('D_PDF')&&typeof exportPDF==='function'){exportPDF();return aurSay(aurL('A exportar para PDF…','Exporting to PDF…'));}
+  if(F.c.has('D_CSV')&&typeof exportCSV==='function'){exportCSV();return aurSay(aurL('A exportar para CSV…','Exporting to CSV…'));}
+  return aurSay(aurL('Em que formato?','Which format?'),[{label:'PDF',fn:()=>{exportPDF();aurSay(aurL('A exportar para PDF…','Exporting to PDF…'));}},{label:'CSV',fn:()=>{exportCSV();aurSay(aurL('A exportar para CSV…','Exporting to CSV…'));}}]);
 }
 
 /* ── dinheiro, combustível, contagens, wifi, listas ── */
@@ -10627,7 +10759,7 @@ function aurSubCard(s){
   let m=0;try{m=subMonthly(s)||0;}catch(e){}
   let nx=null;try{nx=typeof subNextCharge==='function'?subNextCharge(s):null;}catch(e){}
   const cyc=s.cycle==='yearly'?aurL('anual','yearly'):s.cycle==='monthly'?aurL('mensal','monthly'):s.cycle;
-  return aurSay('🔁 <b>'+aurEsc(s.name)+'</b>\n'+aurL('Valor: <b>','Price: <b>')+aurMoney(s.amount)+'</b>'+(cyc?' ('+aurEsc(cyc)+')':'')+' · ≈ '+aurMoney(m)+aurPerMonth()+' · '+aurMoney(m*12)+aurL('/ano','/year')+(aurIsDate(nx)?aurL('\nPróxima cobrança: ','\nNext charge: ')+aurDate(nx)+' ('+aurRel(nx)+')':''),[{label:aurL('Gerir subscrições','Manage subscriptions'),fn:()=>{if(typeof openSubsScreen==='function'){aurClose();openSubsScreen();}}}]);
+  return aurSay('<b>'+aurEsc(s.name)+'</b>\n'+aurL('Valor: <b>','Price: <b>')+aurMoney(s.amount)+'</b>'+(cyc?' ('+aurEsc(cyc)+')':'')+' · ≈ '+aurMoney(m)+aurPerMonth()+' · '+aurMoney(m*12)+aurL('/ano','/year')+(aurIsDate(nx)?aurL('\nPróxima cobrança: ','\nNext charge: ')+aurDate(nx)+' ('+aurRel(nx)+')':''),[{label:aurL('Gerir subscrições','Manage subscriptions'),fn:()=>{if(typeof openSubsScreen==='function'){aurClose();openSubsScreen();}}}]);
 }
 function aurSubs(F){
   const S=aurA(typeof subscriptions!=='undefined'?subscriptions:[]);
@@ -10635,17 +10767,17 @@ function aurSubs(F){
   if(!S.length)return aurSay(aurL('Não tens subscrições registadas.','You don’t have any subscriptions saved.'),[{label:aurL('Adicionar subscrição','Add subscription'),fn:()=>{if(typeof openSubModal==='function'){aurClose();openSubModal();}}}]);
   let tot=0;const rows=S.map(s=>{let m=0;try{m=subMonthly(s)||0;}catch(e){}tot+=m;return {s,m};}).sort((a,b)=>b.m-a.m);
   const manage={label:aurL('Gerir subscrições','Manage subscriptions'),fn:()=>{if(typeof openSubsScreen==='function'){aurClose();openSubsScreen();}}};
-  if(F.c.has('OPEN')&&!F.c.has('HOWMUCH')){if(typeof openSubsScreen==='function'){aurClose();openSubsScreen();}return aurSay(aurL('🔁 Abri as tuas subscrições.','🔁 I opened your subscriptions.'));}
-  if(F.c.has('HOWMUCH')||F.c.has('D_MONEY'))return aurSay(aurL('🔁 Gastas <b>','🔁 You spend <b>')+aurMoney(tot)+aurPerMonth()+aurL('</b> em subscrições (≈ ','</b> on subscriptions (≈ ')+aurMoney(tot*12)+aurL('/ano) — ','/year) — ')+S.length+aurL(' ativas.\nMais caras: ',' active.\nMost expensive: ')+rows.slice(0,3).map(r=>aurEsc(r.s.name)+' ('+aurMoney(r.m)+aurPerMonth()+')').join(', ')+'.',[{label:aurL('Ver todas','See all'),fn:()=>aurQ('lista as subscricoes','list my subscriptions')},manage]);
-  return aurSay('🔁 <b>'+aurL('Subscrições','Subscriptions')+'</b> ('+S.length+') · '+aurMoney(tot)+aurPerMonth()+'\n'+rows.map(r=>'• '+aurEsc(r.s.name)+' — '+aurMoney(r.m)+aurPerMonth()).join('\n'),[manage]);
+  if(F.c.has('OPEN')&&!F.c.has('HOWMUCH')){if(typeof openSubsScreen==='function'){aurClose();openSubsScreen();}return aurSay(aurL('Abri as tuas subscrições.','I opened your subscriptions.'));}
+  if(F.c.has('HOWMUCH')||F.c.has('D_MONEY'))return aurSay(aurL('Gastas <b>','You spend <b>')+aurMoney(tot)+aurPerMonth()+aurL('</b> em subscrições (≈ ','</b> on subscriptions (≈ ')+aurMoney(tot*12)+aurL('/ano) — ','/year) — ')+S.length+aurL(' ativas.\nMais caras: ',' active.\nMost expensive: ')+rows.slice(0,3).map(r=>aurEsc(r.s.name)+' ('+aurMoney(r.m)+aurPerMonth()+')').join(', ')+'.',[{label:aurL('Ver todas','See all'),fn:()=>aurQ('lista as subscricoes','list my subscriptions')},manage]);
+  return aurSay('<b>'+aurL('Subscrições','Subscriptions')+'</b> ('+S.length+') · '+aurMoney(tot)+aurPerMonth()+'\n'+rows.map(r=>'• '+aurEsc(r.s.name)+' — '+aurMoney(r.m)+aurPerMonth()).join('\n'),[manage]);
 }
 function aurFuel(F){
   let V=aurA(typeof assets!=='undefined'?assets:[]).filter(a=>a.kind==='vehicle');
   if(F.confident&&F.best.type==='asset'&&F.best.obj.kind==='vehicle')V=[F.best.obj];
   if(!V.length)return aurSay(aurL('Ainda não tens veículos em Bens.','You don’t have any vehicles in Assets yet.'),[{label:aurL('Adicionar veículo','Add vehicle'),fn:()=>{aurTab('vehicle');if(typeof openAssetModal==='function'){aurClose();openAssetModal('vehicle');}}}]);
-  const L=V.map(v=>{const f=aurA(v.fuel);if(!f.length)return '🚗 <b>'+aurEsc(v.name)+aurL('</b>: sem abastecimentos registados','</b>: no refuels logged');let s=null;try{s=fuelStats(f);}catch(e){}if(!s)return '🚗 <b>'+aurEsc(v.name)+aurL('</b>: não consegui calcular','</b>: I couldn’t calculate it');
-    return '🚗 <b>'+aurEsc(v.name)+'</b>'+(v.plate?' ('+aurEsc(v.plate)+')':'')+aurL('\n   Consumo médio: <b>','\n   Average consumption: <b>')+(s.avg!=null&&isFinite(s.avg)?s.avg.toFixed(1)+' L/100km':aurL('— (precisa de 2 depósitos cheios)','— (needs 2 full tanks)'))+aurL('</b>\n   Custo: ','</b>\n   Cost: ')+(s.eurPer100!=null&&isFinite(s.eurPer100)?aurMoney(s.eurPer100)+'/100 km':'—')+' · '+(s.perMonth!=null&&isFinite(s.perMonth)?aurMoney(s.perMonth)+aurPerMonth():'—')+'\n   Total: '+aurMoney(s.eurTotal||0)+' · '+(+s.litTotal||0).toFixed(0)+' L · '+(+s.kmTotal||0).toFixed(0)+' km';});
-  return aurSay(aurL('⛽ <b>Combustível</b>\n','⛽ <b>Fuel</b>\n')+L.join('\n'),[{label:aurL('Abrir veículos','Open vehicles'),fn:()=>aurGoTab('vehicle')}]);
+  const L=V.map(v=>{const f=aurA(v.fuel);if(!f.length)return '<b>'+aurEsc(v.name)+aurL('</b>: sem abastecimentos registados','</b>: no refuels logged');let s=null;try{s=fuelStats(f);}catch(e){}if(!s)return '<b>'+aurEsc(v.name)+aurL('</b>: não consegui calcular','</b>: I couldn’t calculate it');
+    return '<b>'+aurEsc(v.name)+'</b>'+(v.plate?' ('+aurEsc(v.plate)+')':'')+aurL('\n   Consumo médio: <b>','\n   Average consumption: <b>')+(s.avg!=null&&isFinite(s.avg)?s.avg.toFixed(1)+' L/100km':aurL('— (precisa de 2 depósitos cheios)','— (needs 2 full tanks)'))+aurL('</b>\n   Custo: ','</b>\n   Cost: ')+(s.eurPer100!=null&&isFinite(s.eurPer100)?aurMoney(s.eurPer100)+'/100 km':'—')+' · '+(s.perMonth!=null&&isFinite(s.perMonth)?aurMoney(s.perMonth)+aurPerMonth():'—')+'\n   Total: '+aurMoney(s.eurTotal||0)+' · '+(+s.litTotal||0).toFixed(0)+' L · '+(+s.kmTotal||0).toFixed(0)+' km';});
+  return aurSay(aurL('<b>Combustível</b>\n','<b>Fuel</b>\n')+L.join('\n'),[{label:aurL('Abrir veículos','Open vehicles'),fn:()=>aurGoTab('vehicle')}]);
 }
 function aurCount(F){
   const c=F.c,n=x=>aurA(x).filter(i=>i&&!i.archived).length;
@@ -10669,19 +10801,19 @@ function aurWifi(F){
   const W=aurA(aurGlobal('wifiNets'));
   if(!W.length)return aurSay(aurL('Ainda não tens redes Wi-Fi guardadas.','You don’t have any Wi-Fi networks saved yet.'),[{label:aurL('Adicionar rede','Add network'),fn:()=>{if(typeof openWifiManager==='function'){aurClose();openWifiManager();}}}]);
   if(W.length===1)return aurOpenEnt({type:'wifi',obj:W[0],name:W[0].name||W[0].ssid},F,true);
-  return aurSay(aurL('📶 Qual rede?','📶 Which network?'),W.map(w=>({label:w.name||w.ssid,fn:()=>aurOpenEnt({type:'wifi',obj:w,name:w.name||w.ssid},F,true)})).concat([{label:aurL('Gerir redes','Manage networks'),fn:()=>{if(typeof openWifiManager==='function'){aurClose();openWifiManager();}}}]));
+  return aurSay(aurL('Qual rede?','Which network?'),W.map(w=>({label:w.name||w.ssid,fn:()=>aurOpenEnt({type:'wifi',obj:w,name:w.name||w.ssid},F,true)})).concat([{label:aurL('Gerir redes','Manage networks'),fn:()=>{if(typeof openWifiManager==='function'){aurClose();openWifiManager();}}}]));
 }
 function aurList(F){
   const c=F.c;let items=[],title='';
   const mk=(type,arr,nm)=>aurA(arr).filter(x=>x&&!x.archived).map(o=>({type,obj:o,name:nm(o)||aurL('(sem nome)','(no name)')}));
-  if(c.has('D_PW')||c.has('D_VAULT')){items=mk('vault',aurGlobal('vault'),o=>o.name);title=aurL('🔑 Acessos','🔑 Accounts');}
-  else if(c.has('D_DOC')){items=mk('doc',aurGlobal('documents'),o=>o.title||o.name);title=aurL('📄 Documentos','📄 Documents');}
-  else if(c.has('D_NOTE')){items=mk('note',aurGlobal('notes'),o=>o.title);title=aurL('📝 Notas','📝 Notes');}
-  else if(c.has('D_STORE')){items=mk('store',aurGlobal('storeCards'),o=>o.name);title=aurL('🎟️ Cartões de loja','🎟️ Store cards');}
-  else if(c.has('D_BANK')||c.has('D_CARD')){items=mk('bank',aurGlobal('bankCards'),o=>o.name||o.bank);title=aurL('💳 Cartões bancários','💳 Bank cards');}
-  else if(c.has('D_WIFI')){items=mk('wifi',aurGlobal('wifiNets'),o=>o.name||o.ssid);title=aurL('📶 Redes Wi-Fi','📶 Wi-Fi networks');}
-  else if(c.has('D_INFO')){items=mk('person',typeof personalInfo!=='undefined'?personalInfo:[],o=>o.name);title=aurL('👤 Pessoas','👤 People');}
-  else{const kinds={D_WARRANTY:'warranty',D_LICENSE:'license',D_VEHICLE:'vehicle',D_DATES:'dates'};const T={warranty:['🏠 Garantias','🏠 Warranties'],license:['🏠 Licenças','🏠 Licences'],vehicle:['🏠 Veículos','🏠 Vehicles'],dates:['🏠 Datas importantes','🏠 Important dates']};for(const k in kinds)if(c.has(k)){items=aurA(aurGlobal('assets')).filter(a=>a.kind===kinds[k]).map(o=>({type:'asset',obj:o,name:o.name}));title=aurL(T[kinds[k]][0],T[kinds[k]][1]);}}
+  if(c.has('D_PW')||c.has('D_VAULT')){items=mk('vault',aurGlobal('vault'),o=>o.name);title=aurL('Acessos','Accounts');}
+  else if(c.has('D_DOC')){items=mk('doc',aurGlobal('documents'),o=>o.title||o.name);title=aurL('Documentos','Documents');}
+  else if(c.has('D_NOTE')){items=mk('note',aurGlobal('notes'),o=>o.title);title=aurL('Notas','Notes');}
+  else if(c.has('D_STORE')){items=mk('store',aurGlobal('storeCards'),o=>o.name);title=aurL('Cartões de loja','Store cards');}
+  else if(c.has('D_BANK')||c.has('D_CARD')){items=mk('bank',aurGlobal('bankCards'),o=>o.name||o.bank);title=aurL('Cartões bancários','Bank cards');}
+  else if(c.has('D_WIFI')){items=mk('wifi',aurGlobal('wifiNets'),o=>o.name||o.ssid);title=aurL('Redes Wi-Fi','Wi-Fi networks');}
+  else if(c.has('D_INFO')){items=mk('person',typeof personalInfo!=='undefined'?personalInfo:[],o=>o.name);title=aurL('Pessoas','People');}
+  else{const kinds={D_WARRANTY:'warranty',D_LICENSE:'license',D_VEHICLE:'vehicle',D_DATES:'dates'};const T={warranty:['Garantias','Warranties'],license:['Licenças','Licences'],vehicle:['Veículos','Vehicles'],dates:['Datas importantes','Important dates']};for(const k in kinds)if(c.has(k)){items=aurA(aurGlobal('assets')).filter(a=>a.kind===kinds[k]).map(o=>({type:'asset',obj:o,name:o.name}));title=aurL(T[kinds[k]][0],T[kinds[k]][1]);}}
   if(!title)return AUR_PASS;
   if(!items.length)return aurSay(title+aurL(': ainda não tens nenhum.',': none yet.'));
   return aurSay(title+' ('+items.length+aurL(') — toca para abrir:',') — tap to open:'),items.slice(0,24).map(e=>({label:aurEntLabel(e),fn:()=>aurOpenEnt(e,F,true)})));
@@ -10689,7 +10821,7 @@ function aurList(F){
 function aurEmails(){
   const set=[...new Set(aurA(aurGlobal('vault')).map(v=>(v.user||'').trim()).filter(u=>/@/.test(u)))];
   if(!set.length)return aurSay(aurL('Não encontrei emails nos teus acessos.','I didn’t find any emails in your accounts.'));
-  return aurSay(aurL('📧 Emails usados nos teus acessos — toca para copiar:','📧 Emails used in your accounts — tap to copy:'),set.slice(0,12).map(u=>({label:u,fn:()=>aurCopy(u,aurL('Email copiado ✓','Email copied ✓'))})));
+  return aurSay(aurL('Emails usados nos teus acessos — toca para copiar:','Emails used in your accounts — tap to copy:'),set.slice(0,12).map(u=>({label:u,fn:()=>aurCopy(u,aurL('Email copiado ✓','Email copied ✓'))})));
 }
 
 /* ── procura livre (último recurso — nunca fica sem resposta útil) ── */
@@ -10727,7 +10859,7 @@ function aurGreetCore(){
   // x[2]: a ação direta (botões com o nome de um item — v13.21: o nome não é lido como um pedido)
   const chips=ex.list.map(x=>({label:x[0],fn:x[2]?()=>{AUR.out(aurEsc(x[1]),'me');return x[2]();}:()=>aurQuick(x[1])}));
   const foot=ex.fresh?aurL('Também podes escrever o que precisares — percebo português e inglês.','You can also type what you need — I understand English and Portuguese.'):aurL('O que perguntares, eu procuro no teu cofre — também percebo inglês.','Whatever you ask, I’ll look it up in your vault — I understand Portuguese too.');
-  const msg=ex.fresh?aurL('Olá'+nm+'! Sou a <b>Aurora</b> ✨ Vou ajudar-te a começar.\nExperimenta:','Hi'+nm+'! I’m <b>Aurora</b> ✨ I’ll help you get started.\nTry:'):aurL('Olá'+nm+'! Sou a <b>Aurora</b> ✨ Conheço o teu cofre e trabalho 100% offline.\nExperimenta:','Hi'+nm+'! I’m <b>Aurora</b> ✨ I know your vault and work 100% offline.\nTry:');
+  const msg=ex.fresh?aurL('Olá'+nm+'! Sou a <b>Aurora</b>. Vou ajudar-te a começar.\nExperimenta:','Hi'+nm+'! I’m <b>Aurora</b>. I’ll help you get started.\nTry:'):aurL('Olá'+nm+'! Sou a <b>Aurora</b>. Conheço o teu cofre e trabalho 100% offline.\nExperimenta:','Hi'+nm+'! I’m <b>Aurora</b>. I know your vault and work 100% offline.\nTry:');
   aurSay(msg,chips);
   const last=[...document.querySelectorAll('#aurora-msgs .aurora-msg.ai')].pop();
   if(last){const f=document.createElement('div');f.className='a-dim';f.style.marginTop='8px';f.textContent=foot;last.appendChild(f);}
@@ -10740,19 +10872,19 @@ function aurGreetExamples(){
   const T=(!aurTotpLocked()&&typeof totp!=='undefined'&&Array.isArray(totp))?totp.filter(Boolean):[];
   const fresh=!V.length&&!D.length&&!C.length&&!N.length&&!T.length;
   if(fresh)return {fresh:true,list:[
-    ['🔑 '+L('Guarda a palavra-passe do email','Save my email password'),L('guarda a palavra-passe do email','save my email password')],
-    ['✨ '+L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')],
-    ['🎓 '+L('Mostra-me como funciona','Show me how it works'),L('mostra-me como funciona','show me around')]]};
+    [L('Guarda a palavra-passe do email','Save my email password'),L('guarda a palavra-passe do email','save my email password')],
+    [L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')],
+    [L('Mostra-me como funciona','Show me how it works'),L('mostra-me como funciona','show me around')]]};
   const tt=T.find(x=>String(x.issuer||x.name||x.label||'').trim()),tn=tt?String(tt.issuer||tt.name||tt.label).trim():'';
-  if(tt)out.push(['🔢 '+L('Código 2FA · ','2FA code · ')+tn,L('código de '+tn,tn+' code'),()=>aurShowCode(tt)]);
+  if(tt)out.push([L('Código 2FA · ','2FA code · ')+tn,L('código de '+tn,tn+' code'),()=>aurShowCode(tt)]);
   try{const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=avIsoDay(now);
     const t0=new Date(now);t0.setHours(0,0,0,0);
-    if(aurEvents().some(ev=>{const v=ev.date;let dt=v instanceof Date?new Date(v.getTime()):(/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(String(v).slice(0,10)+'T00:00:00'):new Date(v));if(isNaN(dt))return false;dt.setHours(0,0,0,0);return dt>=t0&&dt.getFullYear()===y&&dt.getMonth()===m;}))out.push(['⏳ '+L('O que expira este mês','What expires this month'),L('o que expira este mês','what expires this month')]);}catch(e){}
-  try{const P=typeof personalInfo!=='undefined'?personalInfo:[];if(P.some(p=>(p.fields||[]).some(f=>f&&f.value&&/\b(nif|contribuinte|tax)\b/i.test(aurNorm(f.label||'')))))out.push(['🪪 '+L('Qual o meu NIF','What’s my tax number'),L('qual o meu nif','what is my tax number')]);}catch(e){}
+    if(aurEvents().some(ev=>{const v=ev.date;let dt=v instanceof Date?new Date(v.getTime()):(/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(String(v).slice(0,10)+'T00:00:00'):new Date(v));if(isNaN(dt))return false;dt.setHours(0,0,0,0);return dt>=t0&&dt.getFullYear()===y&&dt.getMonth()===m;}))out.push([L('O que expira este mês','What expires this month'),L('o que expira este mês','what expires this month')]);}catch(e){}
+  try{const P=typeof personalInfo!=='undefined'?personalInfo:[];if(P.some(p=>(p.fields||[]).some(f=>f&&f.value&&/\b(nif|contribuinte|tax)\b/i.test(aurNorm(f.label||'')))))out.push([L('Qual o meu NIF','What’s my tax number'),L('qual o meu nif','what is my tax number')]);}catch(e){}
   if(out.length<3&&V.length){const v=V.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||((b.pwUpdated||b.updatedAt||b.createdAt||0)-(a.pwUpdated||a.updatedAt||a.createdAt||0)))[0];
-    out.push([L('🔑 Palavra-passe · ','🔑 Password · ')+v.name,L('palavra-passe de '+v.name,v.name+' password'),()=>aurOpenEnt(aurVEnt(v),null,false)]);}
-  if(out.length<3)out.push(['✨ '+L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')]);
-  if(out.length<3)out.push(['📊 '+L('Resumo do cofre','Vault summary'),L('resumo do cofre','vault summary')]);
+    out.push([L('Palavra-passe · ','Password · ')+v.name,L('palavra-passe de '+v.name,v.name+' password'),()=>aurOpenEnt(aurVEnt(v),null,false)]);}
+  if(out.length<3)out.push([L('Gera uma palavra-passe forte','Generate a strong password'),L('gera uma palavra-passe forte','generate a strong password')]);
+  if(out.length<3)out.push([L('Resumo do cofre','Vault summary'),L('resumo do cofre','vault summary')]);
   return {fresh:false,list:out.slice(0,3)};
 }
 
@@ -10924,7 +11056,7 @@ function aurLaunchIdeas(){
     if(!on){if(document.getElementById('aurora-panel').classList.contains('open'))aurClose(true);AUR.resume=null;AUR.pending=null;aurFab();return;}
     aurFab();
     if(aurUILangNow!==aurAppLang())aurUILang();
-    if(AUR.resume&&!aurTotpLocked()){const t=AUR.resume;AUR.resume=null;auroraOpen();aurSay(aurL('🔓 Cofre 2FA desbloqueado — a continuar o teu pedido…','🔓 2FA vault unlocked — carrying on with your request…'));try{typeof t==='function'?t():aurHandle(t);}catch(e){}}
+    if(AUR.resume&&!aurTotpLocked()){const t=AUR.resume;AUR.resume=null;auroraOpen();aurSay(aurL('Cofre 2FA desbloqueado — a continuar o teu pedido…','2FA vault unlocked — carrying on with your request…'));try{typeof t==='function'?t():aurHandle(t);}catch(e){}}
   },700);
 })();
 
@@ -10943,7 +11075,7 @@ function aurAlertsCore(){
     if(past.length)out.push({k:'past:'+past.map(e=>e.label).join('|'),ic:'⚠️',html:past.length===1?'<b>'+aurEsc(past[0].label)+'</b> '+aurL('expirou ','expired ')+aurRel(past[0].date):aurL('<b>'+past.length+'</b> itens expiraram nas últimas 2 semanas','<b>'+past.length+'</b> items expired in the last 2 weeks'),run:()=>aurQ('o que ja expirou','what has expired')});
     const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>!v.archived&&v.pw);
     const old=V.filter(v=>v.pwUpdated&&Date.now()-v.pwUpdated>365*864e5);
-    if(old.length)out.push({k:'old:'+old.length,ic:'🔑',html:aurL('<b>'+old.length+'</b> '+(old.length===1?'palavra-passe tem':'palavras-passe têm')+' mais de 1 ano','<b>'+old.length+'</b> '+(old.length===1?'password is':'passwords are')+' over a year old'),run:()=>{aurSay(aurL('🔑 Palavras-passe com mais de 1 ano — toca numa para gerar uma nova:','🔑 Passwords over a year old — tap one to generate a new one:'),old.slice(0,10).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})})));}});
+    if(old.length)out.push({k:'old:'+old.length,ic:'🔑',html:aurL('<b>'+old.length+'</b> '+(old.length===1?'palavra-passe tem':'palavras-passe têm')+' mais de 1 ano','<b>'+old.length+'</b> '+(old.length===1?'password is':'passwords are')+' over a year old'),run:()=>{aurSay(aurL('Palavras-passe com mais de 1 ano — toca numa para gerar uma nova:','Passwords over a year old — tap one to generate a new one:'),old.slice(0,10).map(v=>({label:v.name+(v.user?' · '+v.user:''),fn:()=>aurChangePwOn(v,{raw:'',n:'',c:new Set()})})));}});
     const cnt={};V.forEach(v=>{cnt[v.pw]=(cnt[v.pw]||0)+1;});
     const bad=V.filter(v=>(typeof getPwScore==='function'&&getPwScore(v.pw)<2)||cnt[v.pw]>1).length;
     if(bad)out.push({k:'bad:'+bad,ic:'🛡️',html:aurL('<b>'+bad+'</b> '+(bad===1?'palavra-passe fraca ou repetida':'palavras-passe fracas ou repetidas'),'<b>'+bad+'</b> weak or reused '+(bad===1?'password':'passwords')),run:()=>avCleanupStart()});
@@ -11002,7 +11134,7 @@ function aurDocsAbout(F){
   const ents=hit.map(d=>({type:'doc',obj:d,name:d.title||d.name||'',score:1}));
   if(ents.length===1&&!(hit[0].text&&!aurNorm(hit[0].title||'').includes(terms[0])))return aurOpenEnt(ents[0],F,true);
   // com o texto lido: mostra onde aparece
-  return aurSay(aurL('📄 '+(ents.length===1?'1 documento':ents.length+' documentos')+' sobre «'+q+'»:','📄 '+ents.length+(ents.length===1?' document':' documents')+' about «'+q+'»:')+'\n'+hit.slice(0,6).map(d=>{const sn=d.text&&typeof avSnippet==='function'?avSnippet(d.text,terms):'';return '• <b>'+aurEsc(d.title||'')+'</b>'+(sn?' — <span class="a-dim">'+sn+'</span>':'');}).join('\n'),
+  return aurSay(aurL((ents.length===1?'1 documento':ents.length+' documentos')+' sobre «'+q+'»:',ents.length+(ents.length===1?' document':' documents')+' about «'+q+'»:')+'\n'+hit.slice(0,6).map(d=>{const sn=d.text&&typeof avSnippet==='function'?avSnippet(d.text,terms):'';return '• <b>'+aurEsc(d.title||'')+'</b>'+(sn?' — <span class="a-dim">'+sn+'</span>':'');}).join('\n'),
     ents.slice(0,6).map(e=>({label:e.name,fn:()=>aurOpenEnt(e,F,true)})));
 }
 
@@ -11016,7 +11148,7 @@ function aurVehicleDate(F){
   const named=F.cands.filter(e=>e.type==='asset'&&e.obj.kind==='vehicle'&&e.score>=0.5).map(e=>e.obj);
   if(!k[4]&&!named.length&&!F.c.has('D_VEHICLE')&&!((F.c.has('WHEN')||F.c.has('D_EXPIRY'))&&!F.cands.some(e=>e.score>=0.5)))return AUR_PASS;   // «seguro»/«revisão» só com um veículo à vista (não confundir com «é seguro?»)
   const pick=named.length?named:V;
-  const lines=pick.map(v=>{const d=v[k[0]]?new Date(v[k[0]]):null;return '• 🚗 <b>'+aurEsc(v.name)+'</b> — '+(d&&!isNaN(d)?aurDate(d)+' ('+aurRel(d)+')':aurL('sem data registada','no date saved'));});
+  const lines=pick.map(v=>{const d=v[k[0]]?new Date(v[k[0]]):null;return '• <b>'+aurEsc(v.name)+'</b> — '+(d&&!isNaN(d)?aurDate(d)+' ('+aurRel(d)+')':aurL('sem data registada','no date saved'));});
   return aurSay('<b>'+aurCap(aurL(k[2],k[3]))+'</b>\n'+lines.join('\n'),[{label:aurL('Abrir veículos','Open vehicles'),fn:()=>aurGoTab('vehicle')}]);
 }
 
@@ -11031,12 +11163,12 @@ function aurCardSecret(F){
   const show=card=>{
     const val=card[field];const nm=aurEsc(card.bank||card.name||'');
     if(!val)return aurSay(aurL('O cartão <b>'+nm+'</b> não tem '+lbl+' guardado.','The <b>'+nm+'</b> card has no '+lbl+' saved.'));
-    aurSay(aurL('🔒 Confirma que és tu para ver o '+lbl+' do cartão <b>'+nm+'</b>.','🔒 Confirm it’s you to see the '+lbl+' of the <b>'+nm+'</b> card.'));
+    aurSay(aurL('Confirma que és tu para ver o '+lbl+' do cartão <b>'+nm+'</b>.','Confirm it’s you to see the '+lbl+' of the <b>'+nm+'</b> card.'));
     const ask=typeof avAuth==='function'?avAuth(aurL('Mostrar o '+lbl+' do cartão '+(card.bank||''),'Show the '+lbl+' of the '+(card.bank||'')+' card')):Promise.resolve(true);
     Promise.resolve(ask).then(ok=>{
       if(!ok)return aurSay(aurL('Ok, não mostrei.','Ok, I didn’t show it.'));
       const id='aurs'+Date.now().toString(36);
-      aurSay('💳 '+lbl+aurL(' do cartão <b>',' of the <b>')+nm+'</b>'+aurL(': ',' card: ')+'<b id="'+id+'" style="letter-spacing:1.05px">'+aurEsc(val)+'</b>'+aurL(' · esconde-se em 20 s',' · hides in 20 s'),[{label:aurL('Copiar','Copy'),fn:()=>aurCopy(val,aurL(lbl+' copiado','Copied'))}]);
+      aurSay(lbl+aurL(' do cartão <b>',' of the <b>')+nm+'</b>'+aurL(': ',' card: ')+'<b id="'+id+'" style="letter-spacing:1.05px">'+aurEsc(val)+'</b>'+aurL(' · esconde-se em 20 s',' · hides in 20 s'),[{label:aurL('Copiar','Copy'),fn:()=>aurCopy(val,aurL(lbl+' copiado','Copied'))}]);
       setTimeout(()=>{const el=document.getElementById(id);if(el)el.textContent='••••';},20000);
     });
     return true;
@@ -11052,8 +11184,8 @@ function aurSamePw(F){
   const tgt=F.cands.find(e=>e.type==='vault'&&e.score>=0.5);if(!tgt)return AUR_PASS;
   const v=tgt.obj,nm=aurEsc(v.name);if(!v.pw)return aurSay(aurL('<b>'+nm+'</b> não tem palavra-passe guardada.','<b>'+nm+'</b> has no password saved.'));
   const same=aurVault().filter(x=>x!==v&&x.pw===v.pw);
-  if(!same.length)return aurSay(aurL('✅ Nenhuma outra conta usa a mesma palavra-passe que <b>'+nm+'</b>.','✅ No other account uses the same password as <b>'+nm+'</b>.'));
-  return aurSay(aurL('⚠️ <b>'+same.length+'</b> '+(same.length===1?'conta usa':'contas usam')+' a mesma palavra-passe que <b>'+nm+'</b>: ','⚠️ <b>'+same.length+'</b> '+(same.length===1?'account uses':'accounts use')+' the same password as <b>'+nm+'</b>: ')+same.map(x=>'<b>'+aurEsc(x.name)+'</b>').join(', ')+aurL('.\nSe uma for roubada, as outras ficam expostas — toca para mudar:','.\nIf one leaks, the others are exposed — tap to change:'),
+  if(!same.length)return aurSay(aurL('Nenhuma outra conta usa a mesma palavra-passe que <b>'+nm+'</b>.','No other account uses the same password as <b>'+nm+'</b>.'));
+  return aurSay(aurL('<b>'+same.length+'</b> '+(same.length===1?'conta usa':'contas usam')+' a mesma palavra-passe que <b>'+nm+'</b>: ','<b>'+same.length+'</b> '+(same.length===1?'account uses':'accounts use')+' the same password as <b>'+nm+'</b>: ')+same.map(x=>'<b>'+aurEsc(x.name)+'</b>').join(', ')+aurL('.\nSe uma for roubada, as outras ficam expostas — toca para mudar:','.\nIf one leaks, the others are exposed — tap to change:'),
     aurNamesChips([v,...same],x=>aurChangePwOn(x,F)));
 }
 
@@ -11070,12 +11202,12 @@ function aurBreach(F){
   }
   if(!tgt&&/\b(verifica|verificar|analisa|analisar|procura|procurar|testa|testar|check|scan|test|estao|estou|aparecem|is|are|am)\b/.test(F.n)&&/\b(fuga|fugas|vazad\w*|leak\w*|breach\w*|pwned|comprometid\w*|compromised)\b/.test(F.n)){
     aurClose();if(typeof openHealthCheck==='function')openHealthCheck();
-    return aurSay(aurL('🔎 Abri a verificação de fugas: cada palavra-passe é comparada com as bases de dados de fugas conhecidas sem sair do dispositivo — só vão os primeiros 5 caracteres de um resumo (hash) da palavra-passe, nunca a palavra-passe.','🔎 I opened the leak check: each password is compared with known breach databases without leaving your device — only the first 5 characters of a hash are sent, never the password.'));
+    return aurSay(aurL('Abri a verificação de fugas: cada palavra-passe é comparada com as bases de dados de fugas conhecidas sem sair do dispositivo — só vão os primeiros 5 caracteres de um resumo (hash) da palavra-passe, nunca a palavra-passe.','I opened the leak check: each password is compared with known breach databases without leaving your device — only the first 5 characters of a hash are sent, never the password.'));
   }
   if(!tgt){
     if(!/\b(o que faco|que faco|que devo|ajuda|what (do|should) i do|help)\b/.test(F.n)&&(F.c.has('D_AUDIT')||F.c.has('D_PW')))return AUR_PASS;
-    return aurSay(aurL('🛡️ Se achas que uma conta foi comprometida:\n1. Muda já a palavra-passe dessa conta (diz-me qual e eu gero uma nova).\n2. Muda também em todas as contas onde usas a mesma palavra-passe.\n3. Ativa a verificação em 2 passos (2FA).\n4. No site, termina a sessão em todos os dispositivos.\nDe que conta se trata?',
-      '🛡️ If you think an account was compromised:\n1. Change its password now (tell me which and I’ll generate one).\n2. Change it everywhere you reuse that password.\n3. Turn on 2-step verification (2FA).\n4. On the site, sign out of all devices.\nWhich account is it?'),
+    return aurSay(aurL('Se achas que uma conta foi comprometida:\n1. Muda já a palavra-passe dessa conta (diz-me qual e eu gero uma nova).\n2. Muda também em todas as contas onde usas a mesma palavra-passe.\n3. Ativa a verificação em 2 passos (2FA).\n4. No site, termina a sessão em todos os dispositivos.\nDe que conta se trata?',
+      'If you think an account was compromised:\n1. Change its password now (tell me which and I’ll generate one).\n2. Change it everywhere you reuse that password.\n3. Turn on 2-step verification (2FA).\n4. On the site, sign out of all devices.\nWhich account is it?'),
       [{label:aurL('Verificar fugas de todas','Check all for leaks'),fn:()=>{aurClose();if(typeof openHealthCheck==='function')openHealthCheck();}}]);
   }
   return aurBreachOn(tgt.obj,F);
@@ -11097,7 +11229,7 @@ function aurBreachOn(v,F){
   same.slice(0,4).forEach(x=>chips.push({label:aurL('Mudar ','Change ')+x.name,fn:()=>aurChangePwOn(x,F)}));
   if(!has2fa)chips.push({label:aurL('Adicionar 2FA','Add 2FA'),fn:()=>{aurTab('totp');aurClose();if(typeof openTotpModal==='function')openTotpModal();}});
   chips.push({label:aurL('Verificar fugas','Check for leaks'),fn:()=>{aurClose();if(typeof openHealthCheck==='function')openHealthCheck();}});
-  return aurSay(aurL('🛡️ Vamos proteger <b>'+nm+'</b>:\n','🛡️ Let’s secure <b>'+nm+'</b>:\n')+steps.join('\n'),chips);
+  return aurSay(aurL('Vamos proteger <b>'+nm+'</b>:\n','Let’s secure <b>'+nm+'</b>:\n')+steps.join('\n'),chips);
 }
 
 // «contas mais antigas», «passwords que não mudo há mais de 2 anos»
@@ -11110,8 +11242,8 @@ function aurOld(F){
   const L=aurVault().filter(v=>{const a=age(v);return a!=null&&a>=days*864e5;}).sort((a,b)=>age(b)-age(a));
   const since=d=>{const y=Math.floor(d/365);return y>=1?aurL('há '+y+(y===1?' ano':' anos'),y+(y===1?' year':' years')+' ago'):aurL('há '+Math.floor(d/30)+' meses',Math.floor(d/30)+' months ago');};
   const note=aurL('\n<i>(conta desde a última mudança da palavra-passe — a app não regista quando usas cada conta)</i>','\n<i>(counted from the last password change — the app doesn’t track when you use each account)</i>');
-  if(!L.length)return aurSay(aurL('✅ Nenhuma palavra-passe com mais de '+(days>=365?Math.round(days/365)+(days>=730?' anos':' ano'):Math.round(days/30)+' meses')+'.','✅ No password older than '+(days>=365?Math.round(days/365)+(days>=730?' years':' year'):Math.round(days/30)+' months')+'.')+note);
-  return aurSay(aurL('🕰️ <b>'+L.length+'</b> '+(L.length===1?'conta tem':'contas têm')+' a palavra-passe sem mudar há muito tempo:\n','🕰️ <b>'+L.length+'</b> '+(L.length===1?'account has':'accounts have')+' an old password:\n')+L.slice(0,10).map(v=>'• <b>'+aurEsc(v.name)+'</b> — '+since(Math.floor(age(v)/864e5))).join('\n')+(L.length>10?'\n…':'')+note,
+  if(!L.length)return aurSay(aurL('Nenhuma palavra-passe com mais de '+(days>=365?Math.round(days/365)+(days>=730?' anos':' ano'):Math.round(days/30)+' meses')+'.','No password older than '+(days>=365?Math.round(days/365)+(days>=730?' years':' year'):Math.round(days/30)+' months')+'.')+note);
+  return aurSay(aurL('<b>'+L.length+'</b> '+(L.length===1?'conta tem':'contas têm')+' a palavra-passe sem mudar há muito tempo:\n','<b>'+L.length+'</b> '+(L.length===1?'account has':'accounts have')+' an old password:\n')+L.slice(0,10).map(v=>'• <b>'+aurEsc(v.name)+'</b> — '+since(Math.floor(age(v)/864e5))).join('\n')+(L.length>10?'\n…':'')+note,
     aurNamesChips(L,v=>aurChangePwOn(v,F)));
 }
 /* ══ v9.70 — ＋ ADICIONAR · GRAVAÇÃO AUTOMÁTICA · PRIMEIROS PASSOS ══ */
@@ -11163,9 +11295,9 @@ function avAddMenu(e){
     p=document.createElement('div');p.id='av-add-pop';p.className='av-pop';document.body.appendChild(p);}
   const en=avEn();
   p.innerHTML='<div class="av-grab"></div><h4>'+(en?'What do you want to store?':'O que queres guardar?')+'</h4><div class="av-list">'
-   +AV_ADD.filter(t=>!avTabHidden(t.tab)).map((t,i)=>'<button class="av-it'+(i===0?' hl':'')+'" role="menuitem" data-act="avAddType" data-arg="'+esc(t.k)+'"><span class="ic">'+t.ic+'</span><span><b>'+avT(t.t)+'</b><i>'+avT(t.d)+'</i></span></button>').join('')+'</div>'
-   +'<h4>'+(en?'More':'Mais')+'</h4><div class="av-more">'+AV_ADD_MORE.filter(t=>!avTabHidden(t.tab)).map(t=>'<button data-act="avAddType" data-arg="'+esc(t.k)+'">'+t.ic+' '+avT(t.t)+'</button>').join('')+'</div>'
-   +'<button class="av-aur" data-act="avAddAurora">✨ '+(en?'Or tell Aurora: <b>"add Netflix"</b>':'Ou escreve à Aurora: <b>"adiciona a Netflix"</b>')+'</button>';
+   +AV_ADD.filter(t=>!avTabHidden(t.tab)).map((t,i)=>'<button class="av-it'+(i===0?' hl':'')+'" role="menuitem" data-act="avAddType" data-arg="'+esc(t.k)+'"><span class="ic">'+(t.ic[0]==='<'?t.ic:avIco(t.ic))+'</span><span><b>'+avT(t.t)+'</b><i>'+avT(t.d)+'</i></span></button>').join('')+'</div>'
+   +'<h4>'+(en?'More':'Mais')+'</h4><div class="av-more">'+AV_ADD_MORE.filter(t=>!avTabHidden(t.tab)).map(t=>'<button data-act="avAddType" data-arg="'+esc(t.k)+'">'+(t.ic[0]==='<'?t.ic:avIco(t.ic))+' '+avT(t.t)+'</button>').join('')+'</div>'
+   +'<button class="av-aur" data-act="avAddAurora">'+(en?'Or tell Aurora: <b>"add Netflix"</b>':'Ou escreve à Aurora: <b>"adiciona a Netflix"</b>')+'</button>';
   if(avIsDesk()){
     p.classList.remove('sheet');d.classList.remove('open');
     const a=document.getElementById('tb-add');const r=a?a.getBoundingClientRect():{bottom:60,right:window.innerWidth-20};
@@ -11227,7 +11359,7 @@ try{localStorage.removeItem('av_mode');}catch(e){}
 function avRenderSettings(){return avHooked('avRenderSettings',avRenderSettingsCore,this,arguments);}   // v13.15: extensível por avHook('avRenderSettings',…)
 function avRenderSettingsCore(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('s-use-title',en?'🧭 Usage':'🧭 Utilização');
+  s('s-use-title',en?'Usage':'Utilização');
   s('s-autosave-lbl',en?'Autosave':'Gravação automática');
   s('s-autosave-desc',FSA_OK?(en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.')
     :(en?'Saves by itself after every change: inside the app and, if connected, to Google Drive.':'Grava sozinha depois de cada alteração: dentro da app e, se estiver ligado, no Google Drive.'));
@@ -11253,7 +11385,7 @@ function avMoreTop(item,I,en){
   const on=typeof privacyOn!=='undefined'&&privacyOn;
   return item('togglePrivacy()',I(on?'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>':'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),on?(en?'Privacy mode · on':'Modo privado · ligado'):(en?'Privacy mode':'Modo de privacidade'),'');
 }
-// barra de baixo à vista (estilos novos no telemóvel): a Aurora e o arquivo já estão lá, não se repetem no menu ⚙️
+// barra de baixo à vista (estilos novos no telemóvel): a Aurora e o arquivo já estão lá, não se repetem no menu da roda dentada
 function avBnavOn(){const n=document.getElementById('sk-bnav');return !!(n&&n.getClientRects().length&&getComputedStyle(n).display!=='none');}
 function avMoreMid(item,I,en){
   let h=item('saveFile()',I('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),FSA_OK?(en?'Save file now':'Guardar ficheiro agora'):(en?'Save now':'Guardar agora'),autoSaveOn()?(en?'Autosave is on':'Gravação automática ligada'):'');
@@ -11291,11 +11423,11 @@ async function avOnboardRender(){
   if(box.previousElementSibling!==host)host.insertAdjacentElement('afterend',box);
   const en=avEn(),nextK=(st.find(s=>!s.done&&!s.opt)||{}).k;let n=0;
   avTourOffer();
-  box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">🎓 '+(en?'Guided tour':'Visita guiada')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
+  box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">'+(en?'Guided tour':'Visita guiada')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
    +'<p class="av-onb-lead">'+(en?'A few quick steps and your vault is ready to use.':'Uns passos rápidos e o teu cofre fica pronto a usar.')+'</p>'
    +'<div class="av-onb-bar"><i style="width:'+Math.round(done/req.length*100)+'%"></i></div><div class="av-onb-prog">'+done+(en?' of ':' de ')+req.length+(en?' done':' concluídos')+'</div>'
    +st.map(s=>{if(!s.opt)n++;return '<div class="av-step'+(s.done?' done':'')+(s.k===nextK?' next':'')+'"><div class="dot">'+(s.done?'✓':(s.opt?'＋':n))+'</div><div><div class="st">'+avT(s.t)+(s.opt?'<span class="av-opt">'+(en?'optional':'opcional')+'</span>':'')+'</div>'+(s.done||!s.d?'':'<div class="sd">'+avT(s.d)+'</div>')+'</div>'+(s.done||!s.fn?'':'<button class="sb" '+avActAttrs(s.fn)+'>'+avT(s.b)+'</button>')+'</div>';}).join('')
-   +'<div class="av-tip" data-act="auroraOpenSafe">💡 '+(en?'Not sure where to start? Tell Aurora, for example: <b>"save my Gmail password"</b> — she does the rest.':'Não sabes por onde começar? Escreve à Aurora, por exemplo: <b>"guarda a palavra-passe do Gmail"</b> — ela trata do resto.')+'</div>';
+   +'<div class="av-tip" data-act="auroraOpenSafe">'+(en?'Not sure where to start? Tell Aurora, for example: <b>"save my Gmail password"</b> — she does the rest.':'Não sabes por onde começar? Escreve à Aurora, por exemplo: <b>"guarda a palavra-passe do Gmail"</b> — ela trata do resto.')+'</div>';
 }
 
 /* ── ligações à app existente ── */
@@ -11371,12 +11503,12 @@ async function avShareApply(meta,files){
     try{logActivity('add',made.map(d=>d.title).join(', '),'📥');}catch(e){}
     markUnsaved();renderAll();switchTab('docs');
     setTimeout(()=>{try{openDocModal(made[0].id);}catch(e){}},300);
-    toast(made.length===1?(en?'📥 Shared file saved in Documents — check the name and expiry.':'📥 Ficheiro partilhado guardado em Documentos — confirma o nome e a validade.'):(en?`📥 ${made.length} shared files saved in Documents.`:`📥 ${made.length} ficheiros partilhados guardados em Documentos.`));
+    toast(made.length===1?(en?'Shared file saved in Documents — check the name and expiry.':'Ficheiro partilhado guardado em Documentos — confirma o nome e a validade.'):(en?`${made.length} shared files saved in Documents.`:`${made.length} ficheiros partilhados guardados em Documentos.`));
   }else if(meta&&(meta.text||meta.url)){
     switchTab('notes');newNote();
     const n=notes.find(x=>x.id===editingNoteId);
     if(n){n.title=(meta.title||(en?'Shared':'Partilhado')).slice(0,80);n.body=[meta.text,meta.url].filter(Boolean).join('\n');try{showNoteEditor(n);renderNotesList();}catch(e){}}
-    markUnsaved();toast(en?'📥 Shared text saved as a note.':'📥 Texto partilhado guardado numa nota.');
+    markUnsaved();toast(en?'Shared text saved as a note.':'Texto partilhado guardado numa nota.');
   }
   return true;
 }
@@ -11422,7 +11554,7 @@ function avScanFill(raw){
 }
 (function(){
   if(typeof openStoreModal!=='function')return;
-  avHook('openStoreModal','after',()=>{const b=document.getElementById('sc-scan-btn');if(b){b.style.display=('BarcodeDetector' in window)?'block':'none';b.textContent=avEn()?'📷 Scan with the camera':'📷 Ler com a câmara';}});
+  avHook('openStoreModal','after',()=>{const b=document.getElementById('sc-scan-btn');if(b){b.style.display=('BarcodeDetector' in window)?'block':'none';b.textContent=avEn()?'Scan with the camera':'Ler com a câmara';}});
 })();
 
 /* ── ⑤ ler a validade de uma foto (OCR local, motor descarregado 1× e guardado offline) ──
@@ -11520,7 +11652,7 @@ async function avOcrDoc(){
 (function(){
   if(typeof openDocModal!=='function')return;
   const stop=()=>{if(_avOcrW){_avOcrW.abort();_avOcrW=null;}};avHook('openDocModal','before',stop);avHook('lock','before',stop);
-  avHook('openDocModal','after',()=>{const b=document.getElementById('doc-ocr-btn'),s=document.getElementById('doc-ocr-status');if(b)b.textContent=avEn()?'🔍 Read the expiry from the photo':'🔍 Ler a validade da foto';if(s){s.style.display='none';s.textContent='';}});
+  avHook('openDocModal','after',()=>{const b=document.getElementById('doc-ocr-btn'),s=document.getElementById('doc-ocr-status');if(b)b.textContent=avEn()?'Read the expiry from the photo':'Ler a validade da foto';if(s){s.style.display='none';s.textContent='';}});
 })();
 
 
@@ -11588,20 +11720,20 @@ function avHintText(t,en,desk){
 /* ══ v9.74 — APRESENTAÇÃO ANIMADA DA AURORA (visita guiada) ══ */
 // v13.19: segue a ordem do ecrã (baixo → cima), mostra os ícones novos da barra e «Saltar» passa só este passo
 const AV_TOUR=[
- {k:'hello',t:['Olá! Sou a Aurora ✨','Hi! I’m Aurora ✨'],d:()=>['Tudo o que guardas aqui fica encriptado neste dispositivo e só tu o consegues abrir. Mostro-te o essencial em '+AV_TOUR.length+' passos — podes saltar qualquer um.','Everything you store here is encrypted on this device and only you can open it. I’ll show you the essentials in '+AV_TOUR.length+' steps — skip any you like.']},
- {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Palavras-passe, cartões, documentos, notas, códigos 2FA… Em cada área, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each area this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira palavra-passe. Eu espero ✨','Tap ＋ and save your first password. I’ll wait ✨'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
+ {k:'hello',t:['Olá! Sou a Aurora','Hi! I’m Aurora'],d:()=>['Tudo o que guardas aqui fica encriptado neste dispositivo e só tu o consegues abrir. Mostro-te o essencial em '+AV_TOUR.length+' passos — podes saltar qualquer um.','Everything you store here is encrypted on this device and only you can open it. I’ll show you the essentials in '+AV_TOUR.length+' steps — skip any you like.']},
+ {k:'add',el:()=>avIsDesk()?document.getElementById('tb-add'):document.getElementById('av-fab-add'),t:['Tudo começa aqui: ＋ Adicionar','Everything starts here: ＋ Add'],d:['Palavras-passe, cartões, documentos, notas, códigos 2FA… Em cada área, este botão já sabe o que queres criar.','Passwords, cards, documents, notes, 2FA codes… In each area this button already knows what you want to create.'],task:['Toca no ＋ e guarda a tua primeira palavra-passe. Eu espero','Tap ＋ and save your first password. I’ll wait'],go:()=>avAddType('password'),check:s=>(typeof vault!=='undefined'?vault.length:0)>s.v0},
  {k:'tabs',el:()=>{const g=document.getElementById('grp-btn-dashboard'),tb=g&&g.parentElement;return avtVisible(tb)?tb:(document.getElementById('sk-bnav')||tb);},t:['As tuas áreas','Your areas'],d:()=>avBnavOn()?['Início, Cofre e 2FA estão sempre aqui em baixo. Cartões, documentos e o resto estão em «Mais».','Home, Vault and 2FA are always down here. Cards, documents and the rest are under «More».']:['Cofre (palavras-passe e 2FA), Cartões, Documentos, Bens e datas, Arquivo… Clica numa para a abrir.','Vault (passwords and 2FA), Cards, Documents, Assets & dates, Archive… Click one to open it.']},
- {k:'aurora',el:()=>{const l=document.querySelector('.aur-launch'),f=document.getElementById('aurora-fab');return avtVisible(l)?l:avtVisible(f)?f:(document.querySelector('.sk-bn-aur')||f);},t:['Fala comigo','Talk to me'],d:['Pede-me coisas por palavras: «qual o meu NIF?», «o que expira este mês?». E carrega ficheiros com o 📎 — eu arrumo-os onde disseres.','Ask me things in plain words: “what’s my tax number?”, “what expires this month?”. And upload files with the 📎 — I’ll put them where you say.']},
+ {k:'aurora',el:()=>{const l=document.querySelector('.aur-launch'),f=document.getElementById('aurora-fab');return avtVisible(l)?l:avtVisible(f)?f:(document.querySelector('.sk-bn-aur')||f);},t:['Fala comigo','Talk to me'],d:['Pede-me coisas por palavras: «qual o meu NIF?», «o que expira este mês?». E carrega ficheiros com o clipe — eu arrumo-os onde disseres.','Ask me things in plain words: “what’s my tax number?”, “what expires this month?”. And upload files with the paperclip — I’ll put them where you say.']},
  {k:'search',el:()=>avIsDesk()?document.getElementById('search-input'):document.getElementById('tb-search-btn'),t:['Pesquisa tudo','Search everything'],d:['Palavras-passe, documentos, cartões, notas… escreve e encontras em segundos.','Passwords, documents, cards, notes… type and find it in seconds.']},
  {k:'calendar',el:()=>document.getElementById('cal-topbar-btn'),t:['Calendário','Calendar'],d:['Validades, renovações, garantias e datas importantes, mês a mês — tudo o que guardaste com data aparece aqui.','Expiry dates, renewals, warranties and important dates, month by month — everything you saved with a date shows up here.']},
- {k:'privacy',el:()=>document.getElementById('privacy-btn'),t:['Modo de privacidade','Privacy mode'],d:()=>avtVisible(document.getElementById('privacy-btn'))?['O olho esconde os valores do ecrã — útil em público. Para ver um, toca e mantém.','The eye hides values on screen — handy in public. To see one, touch and hold.']:['No menu ⚙️, «Modo de privacidade» esconde os valores do ecrã — passa o rato por cima para ver um.','In the ⚙️ menu, «Privacy mode» hides values on screen — hover to see one.']},
+ {k:'privacy',el:()=>document.getElementById('privacy-btn'),t:['Modo de privacidade','Privacy mode'],d:()=>avtVisible(document.getElementById('privacy-btn'))?['O olho esconde os valores do ecrã — útil em público. Para ver um, toca e mantém.','The eye hides values on screen — handy in public. To see one, touch and hold.']:['No menu da roda dentada, «Modo de privacidade» esconde os valores do ecrã — passa o rato por cima para ver um.','In the gear menu, «Privacy mode» hides values on screen — hover to see one.']},
  {k:'saved',el:()=>document.getElementById('tb-save-state'),t:['Grava sozinho','Saves by itself'],d:['Verde: está tudo guardado. Amarelo: ainda está a gravar ou a enviar para o Google Drive — espera que volte a verde antes de fechar a app.','Green: everything is saved. Yellow: still saving or sending to Google Drive — wait for green before closing the app.']},
  {k:'more',el:()=>document.getElementById('tb-more-btn'),t:['Definições e opções','Settings & options'],d:['Segurança (PIN e impressão digital), cópias de segurança, Google Drive, idioma — e esta visita guiada, para a veres outra vez.','Security (PIN and fingerprint), backups, Google Drive, language — and this guided tour, to see it again.']},
  {k:'lock',el:()=>document.querySelector('.topbar-actions .tb-lock-btn'),t:['Bloquear','Lock'],d:['Quando terminares, bloqueia. Para entrares mais depressa, ativa o PIN ou a impressão digital em Definições → Segurança.','When you’re done, lock it. To get in faster, turn on PIN or fingerprint in Settings → Security.']}
 ];
 const AVT={on:false,i:0,st:{},typ:0,poll:0,paused:false};
 function avtReduce(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
-// a visita guiada está nos «Primeiros passos», no menu ⚙️ (v13.19) e em Definições › Sobre; a Aurora também a abre com «tutorial»
+// a visita guiada está nos «Primeiros passos», no menu da roda dentada (v13.19) e em Definições › Sobre; a Aurora também a abre com «tutorial»
 function avHelpTour(){try{closeSettings();}catch(e){}setTimeout(avTourStart,260);}
 avAllow('avHelpTour','avtPrev');
 function avTourStart(){
@@ -11651,12 +11783,12 @@ function avtRender(){
   const s=AV_TOUR[AVT.i],bub=document.getElementById('avt-bub');if(!s||!bub)return;
   const en=avEn(),last=AVT.i===AV_TOUR.length-1,task=s.task&&!(s.check&&s.check(AVT.st));
   bub.classList.remove('show');
-  bub.innerHTML='<div class="avt-h"><i>✨</i><span>Aurora · '+(en?'step ':'passo ')+(AVT.i+1)+(en?' of ':' de ')+AV_TOUR.length+'</span><button class="avt-x" data-act="avTourEnd" aria-label="'+(en?'Leave the tour':'Sair da visita')+'" title="'+(en?'Leave the tour':'Sair da visita')+'">✕</button></div><div class="avt-t">'+avT(s.t)+'</div><div class="avt-d" id="avt-d"></div>'
-   +(task?'<div class="avt-task">👉 '+avT(s.task)+'</div>':'')
+  bub.innerHTML='<div class="avt-h"><i>'+avIco('brilho')+'</i><span>Aurora · '+(en?'step ':'passo ')+(AVT.i+1)+(en?' of ':' de ')+AV_TOUR.length+'</span><button class="avt-x" data-act="avTourEnd" aria-label="'+(en?'Leave the tour':'Sair da visita')+'" title="'+(en?'Leave the tour':'Sair da visita')+'">✕</button></div><div class="avt-t">'+avT(s.t)+'</div><div class="avt-d" id="avt-d"></div>'
+   +(task?'<div class="avt-task">'+avT(s.task)+'</div>':'')
    +'<div class="avt-dots" aria-hidden="true">'+AV_TOUR.map((x,i)=>'<span class="'+(i===AVT.i?'on':(i<AVT.i?'ok':''))+'"></span>').join('')+'</div>'
    +'<div class="avt-f">'+(AVT.i>0?'<button class="avt-b avt-back" data-act="avtPrev" aria-label="'+(en?'Previous step':'Passo anterior')+'">←</button>':'')
    +(task?'<button class="avt-b" data-act="avtNext">'+(en?'Skip this step':'Saltar este passo')+'</button><button class="avt-b go" data-act="avtShowMe">'+(en?'Show me':'Mostra-me')+'</button>'
-         :'<button class="avt-b go" data-act="avtNext">'+(last?(en?'Finish ✨':'Terminar ✨'):(en?'Next →':'Seguinte →'))+'</button>')+'</div>';
+         :'<button class="avt-b go" data-act="avtNext">'+(last?(en?'Finish':'Terminar'):(en?'Next →':'Seguinte →'))+'</button>')+'</div>';
   avtPlace();requestAnimationFrame(()=>{avtPlace();bub.classList.add('show');});
   const d=document.getElementById('avt-d'),txt=avT(typeof s.d==='function'?s.d():s.d);clearInterval(AVT.typ);
   if(avtReduce()){d.textContent=txt;}else{let n=0;AVT.typ=setInterval(()=>{n+=3;d.textContent=txt.slice(0,n);if(n>=txt.length)clearInterval(AVT.typ);},16);}
@@ -11677,7 +11809,7 @@ function avtTick(){
 function avTourFinish(){
   const en=avEn(),bub=document.getElementById('avt-bub');AVT.i=AV_TOUR.length;
   const spot=document.getElementById('avt-spot');spot.classList.add('center');
-  bub.innerHTML='<div class="avt-h"><i>✨</i>Aurora</div><div class="avt-t">'+(en?'You’re ready ✨':'Estás pronto ✨')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask. To see this again: ⚙️ menu → Guided tour.':'É isto! Sempre que precisares, pergunta-me. Para veres isto outra vez: menu ⚙️ → Visita guiada.')+'</div><div class="avt-dots" aria-hidden="true">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><div class="avt-f"><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
+  bub.innerHTML='<div class="avt-h"><i>'+avIco('brilho')+'</i>Aurora</div><div class="avt-t">'+(en?'You’re ready':'Estás pronto')+'</div><div class="avt-d">'+(en?'That’s it! Whenever you need me, ask. To see this again: gear menu → Guided tour.':'É isto! Sempre que precisares, pergunta-me. Para veres isto outra vez: menu da roda dentada → Visita guiada.')+'</div><div class="avt-dots" aria-hidden="true">'+AV_TOUR.map(()=>'<span class="ok"></span>').join('')+'</div><div class="avt-f"><button class="avt-b" data-act="avTourStart">'+(en?'Again':'Repetir')+'</button><button class="avt-b go" data-act="avTourEnd">'+(en?'Done':'Terminar')+'</button></div>';
   avtPlace();
   try{localStorage.setItem('av_tour_done','1');}catch(e){}
   if(!avtReduce()){const cx=innerWidth/2,cy=innerHeight/2;for(let k=0;k<40;k++){const s=document.createElement('i');s.className='avt-star';const a=Math.random()*Math.PI*2,dist=120+Math.random()*260;s.style.left=cx+'px';s.style.top=cy+'px';s.style.setProperty('--dx',Math.cos(a)*dist+'px');s.style.setProperty('--dy',Math.sin(a)*dist+'px');s.style.animationDelay=(Math.random()*.25)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800);}}
@@ -11686,15 +11818,15 @@ function avTourEnd(){AVT.on=false;clearInterval(AVT.poll);clearInterval(AVT.typ)
 function avTourOffer(){
   if(AVT.on||typeof masterKey==='undefined'||!masterKey)return;
   try{if(localStorage.getItem('av_tour_offered')==='1')return;localStorage.setItem('av_tour_offered','1');}catch(e){}
-  setTimeout(()=>{try{auroraOpen();AUR.lang=aurAppLang();aurSay(aurL('✨ Olá! Queres que te mostre como funciona o cofre? Demora 2 minutos.','✨ Hi! Would you like me to show you how the vault works? It takes 2 minutes.'),[{label:aurL('Sim, mostra-me','Yes, show me'),fn:()=>avTourStart()},{label:aurL('Agora não','Not now'),fn:()=>aurSay(aurL('Ok! Quando quiseres, escreve «tutorial».','Ok! Whenever you like, type “tutorial”.'))}]);}catch(e){}},900);
+  setTimeout(()=>{try{auroraOpen();AUR.lang=aurAppLang();aurSay(aurL('Olá! Queres que te mostre como funciona o cofre? Demora 2 minutos.','Hi! Would you like me to show you how the vault works? It takes 2 minutes.'),[{label:aurL('Sim, mostra-me','Yes, show me'),fn:()=>avTourStart()},{label:aurL('Agora não','Not now'),fn:()=>aurSay(aurL('Ok! Quando quiseres, escreve «tutorial».','Ok! Whenever you like, type “tutorial”.'))}]);}catch(e){}},900);
 }
 const AV_TOUR_RX=/\b(tutorial|apresentacao|visita guiada|tour|guia rapido)\b|como funciona (a app|isto|o cofre|a aplicacao)|mostra[- ]?me como (funciona|se usa)|ensina[- ]?me|show me around|how does (this|the app|it) work/;
 (function(){
   aurStage('ficheiros-tutorial',50,(raw,next)=>{
     if(typeof avFileHandleText==='function'&&avFileHandleText(raw))return true;
-    if(AV_TOUR_RX.test(aurNorm(raw||''))){const dl=aurDetectLang(raw);if(dl)AUR.lang=dl;aurSay(aurL('Vamos a isso! ✨','Let’s go! ✨'));setTimeout(avTourStart,500);return true;}
+    if(AV_TOUR_RX.test(aurNorm(raw||''))){const dl=aurDetectLang(raw);if(dl)AUR.lang=dl;aurSay(aurL('Vamos a isso!','Let’s go!'));setTimeout(avTourStart,500);return true;}
     return next(raw);});
-  avHook('aurHelp','after',()=>{aurSay(aurL('🎓 Queres uma apresentação guiada? Escreve «tutorial». 📎 Para guardar ficheiros, usa o clipe ou arrasta-os para aqui.','🎓 Want a guided tour? Type “tutorial”. 📎 To store files, use the paperclip or drag them here.'),[{label:aurL('Ver a apresentação','Start the tour'),fn:()=>avTourStart()}]);});
+  avHook('aurHelp','after',()=>{aurSay(aurL('Queres uma apresentação guiada? Escreve «tutorial». Para guardar ficheiros, usa o clipe ou arrasta-os para aqui.','Want a guided tour? Type “tutorial”. To store files, use the paperclip or drag them here.'),[{label:aurL('Ver a apresentação','Start the tour'),fn:()=>avTourStart()}]);});
 })();
 
 
@@ -11749,9 +11881,9 @@ async function avFilesReceive(list){
   const en=avEn(),files=[...(list||[])].filter(f=>f&&f.size>=0).slice(0,10);if(!files.length)return;
   try{auroraOpen();}catch(e){}AUR.lang=aurAppLang();
   const big=files.filter(f=>f.size>50*1048576);
-  if(big.length){aurSay(aurL('⚠️ Ficheiros acima de 50 MB não podem ir para o cofre: ','⚠️ Files over 50 MB can’t go into the vault: ')+big.map(f=>'<b>'+esc(f.name)+'</b>').join(', ')+'.');}
+  if(big.length){aurSay(aurL('Ficheiros acima de 50 MB não podem ir para o cofre: ','Files over 50 MB can’t go into the vault: ')+big.map(f=>'<b>'+esc(f.name)+'</b>').join(', ')+'.');}
   const ok=files.filter(f=>f.size<=50*1048576);if(!ok.length)return;
-  AUR.out(ok.map(f=>'<span class="av-fchip">📎 <b>'+esc(f.name)+'</b> <span class="a-dim">· '+(typeof formatFileSize==='function'?formatFileSize(f.size):Math.round(f.size/1024)+' KB')+'</span></span>').join(''),'me');
+  AUR.out(ok.map(f=>'<span class="av-fchip"><b>'+esc(f.name)+'</b> <span class="a-dim">· '+(typeof formatFileSize==='function'?formatFileSize(f.size):Math.round(f.size/1024)+' KB')+'</span></span>').join(''),'me');
   const typing=AUR.out('','ai'),w=waitBar(typing,{text:aurL('A abrir os ficheiros…','Opening the files…'),cancel:true});
   const read=await Promise.all(ok.map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>res({name:f.name,type:f.type||'',size:f.size,data:r.result});r.onerror=()=>res(null);r.readAsDataURL(f);})));
   const fl=read.filter(Boolean);
@@ -11771,17 +11903,17 @@ async function avFilesReceive(list){
 function avFileAsk(){
   const q=AVF.q;if(!q)return;const en=avEn(),n=q.files.length;
   const sug=avFileSuggest(q),chips=[];
-  sug.assetsM.forEach(x=>chips.push({label:'🏠 '+aurL('Anexar a ','Attach to ')+avAssetLabelFull(x.a),fn:()=>avFilePlan({dest:{type:'asset',id:x.a.id}})}));
-  sug.folders.forEach(x=>chips.push({label:'📁 '+aurL('Documentos','Documents')+' › '+x.path.join(' › '),fn:()=>avFilePlan({dest:{type:'doc',path:x.path}})}));
-  chips.push({label:'📁 '+aurL('Documentos (sem pasta)','Documents (no folder)'),fn:()=>avFilePlan({dest:{type:'doc',path:[]}})});
-  chips.push({label:'➕ '+aurL('Nova pasta…','New folder…'),fn:()=>{AVF.q.ask='folder';aurSay(aurL('Como se chama a pasta? Podes pôr subpastas: «Casa/Seguros».','What’s the folder called? You can nest: “Home/Insurance”.'));}});
-  if(typeof assets!=='undefined'&&assets.length)chips.push({label:'🏠 '+aurL('Anexar a um bem…','Attach to an asset…'),fn:()=>aurSay(aurL('A qual?','Which one?'),assets.slice(0,10).map(a=>({label:avAssetLabelFull(a),fn:()=>avFilePlan({dest:{type:'asset',id:a.id}})})))});
-  if(!q.expiry&&q.files.length===1&&/^image\//.test(q.files[0].type)&&!q.files[0].text)chips.push({label:'🔍 '+aurL('Ler validade da foto','Read expiry from photo'),fn:()=>avFileOcr()});
+  sug.assetsM.forEach(x=>chips.push({label:aurL('Anexar a ','Attach to ')+avAssetLabelFull(x.a),fn:()=>avFilePlan({dest:{type:'asset',id:x.a.id}})}));
+  sug.folders.forEach(x=>chips.push({label:aurL('Documentos','Documents')+' › '+x.path.join(' › '),fn:()=>avFilePlan({dest:{type:'doc',path:x.path}})}));
+  chips.push({label:aurL('Documentos (sem pasta)','Documents (no folder)'),fn:()=>avFilePlan({dest:{type:'doc',path:[]}})});
+  chips.push({label:aurL('Nova pasta…','New folder…'),fn:()=>{AVF.q.ask='folder';aurSay(aurL('Como se chama a pasta? Podes pôr subpastas: «Casa/Seguros».','What’s the folder called? You can nest: “Home/Insurance”.'));}});
+  if(typeof assets!=='undefined'&&assets.length)chips.push({label:aurL('Anexar a um bem…','Attach to an asset…'),fn:()=>aurSay(aurL('A qual?','Which one?'),assets.slice(0,10).map(a=>({label:avAssetLabelFull(a),fn:()=>avFilePlan({dest:{type:'asset',id:a.id}})})))});
+  if(!q.expiry&&q.files.length===1&&/^image\//.test(q.files[0].type)&&!q.files[0].text)chips.push({label:aurL('Ler validade da foto','Read expiry from photo'),fn:()=>avFileOcr()});
   chips.push({label:aurL('Cancelar','Cancel'),fn:()=>{AVF.q=null;aurSay(aurL('Ok, não guardei nada.','Ok, nothing was saved.'));}});
   const what=q.kind?aurL(' Parece '+(n>1?'ser ':'uma ')+'<b>'+q.kind.t[0]+'</b>.',' Looks like '+(n>1?'':'a ')+'<b>'+q.kind.t[1]+'</b>.'):'';
-  const exp=q.expiry?aurL('\n⏳ Encontrei a validade <b>','\n⏳ I found the expiry <b>')+aurDate(q.expiry)+'</b>.':'';
-  const heavy=q.files.reduce((s,f)=>s+f.size,0)>15*1048576?aurL('\n⚠️ São ficheiros grandes — o cofre fica mais pesado de gravar e sincronizar.','\n⚠️ These are large files — the vault gets heavier to save and sync.'):'';
-  aurSay('📄 '+aurL(n>1?'Recebi <b>'+n+' ficheiros</b>.':'Recebi <b>'+esc(q.files[0].name)+'</b>.',n>1?'I got <b>'+n+' files</b>.':'I got <b>'+esc(q.files[0].name)+'</b>.')+what+exp+heavy+aurL('\nOnde queres guardar?','\nWhere should I store it?')+'<div class="a-dim" style="margin-top:6px">'+aurL('Ou diz-me por palavras: <i>«cria a pasta Casa/Seguros e guarda lá, chama-lhe Apólice Casa»</i>','Or tell me: <i>“create the folder Home/Insurance and put it there, call it Home Policy”</i>')+'</div>',chips);
+  const exp=q.expiry?aurL('\nEncontrei a validade <b>','\nI found the expiry <b>')+aurDate(q.expiry)+'</b>.':'';
+  const heavy=q.files.reduce((s,f)=>s+f.size,0)>15*1048576?aurL('\nSão ficheiros grandes — o cofre fica mais pesado de gravar e sincronizar.','\nThese are large files — the vault gets heavier to save and sync.'):'';
+  aurSay(aurL(n>1?'Recebi <b>'+n+' ficheiros</b>.':'Recebi <b>'+esc(q.files[0].name)+'</b>.',n>1?'I got <b>'+n+' files</b>.':'I got <b>'+esc(q.files[0].name)+'</b>.')+what+exp+heavy+aurL('\nOnde queres guardar?','\nWhere should I store it?')+'<div class="a-dim" style="margin-top:6px">'+aurL('Ou diz-me por palavras: <i>«cria a pasta Casa/Seguros e guarda lá, chama-lhe Apólice Casa»</i>','Or tell me: <i>“create the folder Home/Insurance and put it there, call it Home Policy”</i>')+'</div>',chips);
 }
 async function avFileOcr(){
   const q=AVF.q;if(!q)return;const bub=AUR.out('','ai'),w=waitBar(bub,{text:aurL('A ler a foto…','Reading the photo…'),cancel:true});
@@ -11893,7 +12025,7 @@ async function avDevInit(migr){
   if(!loc||!loc.json||pendingVaultFile||pendingVaultText)return false;
   pendingVaultText=loc.json;lockSwipeNeed=true;lockSwipeRetry=false;lockShowPwStep();AV_MIGR=!!migr;
   if(!FSA_OK){try{localStorage.setItem('av_dev_mode','1');}catch(e){}}
-  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'📱 Copy on this device (most recent)':'📱 Cópia deste dispositivo (a mais recente)'):(driveOn()?(currentLang==='en'?'Vault on this device, synced with Drive':'Cofre neste dispositivo, sincronizado com o Drive'):(currentLang==='en'?'Vault stored on this device':'Cofre guardado neste dispositivo'));
+  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'Copy on this device (most recent)':'Cópia deste dispositivo (a mais recente)'):(driveOn()?(currentLang==='en'?'Vault on this device, synced with Drive':'Cofre neste dispositivo, sincronizado com o Drive'):(currentLang==='en'?'Vault stored on this device':'Cofre guardado neste dispositivo'));
   const fm=document.getElementById('l-file-meta');if(fm)fm.style.display='none';
   await refreshQuickUnlock(true);
   return true;
@@ -11942,7 +12074,7 @@ async function avExportVault(){
   downloadVault(JSON.parse(l.json),'ciphervault_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.vault');
   try{localStorage.setItem('av_last_export',String(Date.now()));}catch(e){}
   avBkClean();
-  toast(en?'📤 Copy exported (encrypted) — keep it somewhere safe.':'📤 Cópia exportada (encriptada) — guarda-a num sítio seguro.');
+  toast(en?'Copy exported (encrypted) — keep it somewhere safe.':'Cópia exportada (encriptada) — guarda-a num sítio seguro.');
   try{aurAlertsRender();}catch(e){}
 }
 function avBrowser(){
@@ -11959,7 +12091,7 @@ function avBrowser(){
 }
 async function avRenderDiag(){
   const el=document.getElementById('av-diag');if(!el)return;const en=avEn();
-  const ttl=document.getElementById('s-diag-title');if(ttl)ttl.textContent=en?'🩺 Diagnostics':'🩺 Diagnóstico';
+  const ttl=document.getElementById('s-diag-title');if(ttl)ttl.textContent=en?'Diagnostics':'Diagnóstico';
   const ua=navigator.userAgent||'',br=avBrowser();
   const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'?';
   let persisted=null;try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted();}catch(e){}
@@ -11968,17 +12100,17 @@ async function avRenderDiag(){
   const where=FSA_OK?(vaultFileHandle?(en?'file «':'ficheiro «')+esc(vaultFileHandle.name)+'»':(en?'file (chosen when opening)':'ficheiro (escolhido ao abrir)')):(en?'app storage on this device':'armazenamento da app neste dispositivo');
   const rows=[
     [en?'Browser':'Browser',avIsApp()?(en?'Android app (APK)':'App Android (APK)'):esc(br.n)+(br.v?' '+br.v:'')+' · '+os+(inst?(en?' · installed app':' · app instalada'):'')],
-    [en?'Direct file access':'Acesso direto a ficheiros',FSA_OK?'✅ '+Y:'❌ '+N],
+    [en?'Direct file access':'Acesso direto a ficheiros',FSA_OK?Y:N],
     [en?'Where the vault lives':'Onde está o cofre',where],
-    [en?'Persistent storage':'Armazenamento persistente',persisted===null?'—':(persisted?'✅ '+Y:'⚠️ '+N)],
-    ['Google Drive',(typeof driveOn==='function'&&driveOn())?(en?'✅ connected':'✅ ligado'):(en?'off':'desligado')],
+    [en?'Persistent storage':'Armazenamento persistente',persisted===null?'—':(persisted?Y:N)],
+    ['Google Drive',(typeof driveOn==='function'&&driveOn())?(en?'connected':'ligado'):(en?'off':'desligado')],
     [en?'App version':'Versão da app','v'+(typeof APP_VERSION!=='undefined'?APP_VERSION:'?')]
   ];
   let tip='';
   if(!FSA_OK){
-    if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'💡 Update Chrome to version 132 or later so the app can use the vault file directly.':'💡 Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
-    else if(avIsApp())tip=en?'💡 The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
-    else tip=en?'💡 This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
+    if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'Update Chrome to version 132 or later so the app can use the vault file directly.':'Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
+    else if(avIsApp())tip=en?'The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (⋯ → Export).':'O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
+    else tip=en?'This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (⋯ → Export).':'Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
   }
   el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:3px 0"><span>'+r[0]+'</span><b style="color:var(--text);font-weight:500;text-align:right">'+r[1]+'</b></div>').join('')+(tip?'<div style="margin-top:8px;line-height:1.6">'+tip+'</div>':'');
 }
@@ -12014,7 +12146,7 @@ async function avAutoBackupMaybe(){
   downloadVault(JSON.parse(l.json),'ciphervault_backup_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.vault');
   try{localStorage.setItem('av_wk_last',String(Date.now()));localStorage.setItem('av_last_export',String(Date.now()));}catch(e){}
   const en=avEn();
-  toast(en?'📦 Backup copy saved to Downloads (encrypted). You can delete older copies.':'📦 Cópia de segurança guardada nas Transferências (encriptada). Podes apagar as antigas.');
+  toast(en?'Backup copy saved to Downloads (encrypted). You can delete older copies.':'Cópia de segurança guardada nas Transferências (encriptada). Podes apagar as antigas.');
   return true;
 }
 function avDevHint(show){
@@ -12022,8 +12154,8 @@ function avDevHint(show){
   if(!show){if(el)el.style.display='none';return;}
   if(!el){const init=document.getElementById('login-state-initial');if(!init)return;el=document.createElement('div');el.id='l-dev-hint';el.style.cssText='margin-top:14px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(var(--accent-rgb),.45);font-size:.66rem;line-height:1.6;color:var(--text-muted);text-align:left';init.appendChild(el);}
   const en=avEn();el.style.display='block';
-  if(avIsApp()){el.innerHTML=en?'💡 The vault is kept inside the app on this phone. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in <i>Downloads/Aurora Vault</i>.':'💡 O cofre fica guardado dentro da app neste telemóvel. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente em <i>Transferências/Aurora Vault</i>.';return;}
-  el.innerHTML=en?'💡 In this browser the vault is kept inside the app. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in Downloads (<i>ciphervault_backup_YYYY-MM-DD.vault</i>).':'💡 Neste browser o cofre fica guardado na app. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente nas Transferências (<i>ciphervault_backup_AAAA-MM-DD.vault</i>).';
+  if(avIsApp()){el.innerHTML=en?'The vault is kept inside the app on this phone. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in <i>Downloads/Aurora Vault</i>.':'O cofre fica guardado dentro da app neste telemóvel. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente em <i>Transferências/Aurora Vault</i>.';return;}
+  el.innerHTML=en?'In this browser the vault is kept inside the app. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in Downloads (<i>ciphervault_backup_YYYY-MM-DD.vault</i>).':'Neste browser o cofre fica guardado na app. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente nas Transferências (<i>ciphervault_backup_AAAA-MM-DD.vault</i>).';
 }
 (function(){
   avHook('unlock','after',()=>{
@@ -12063,7 +12195,7 @@ function avBuildIcs(ev){
   const K={renew:['Renova','Renews'],doc:['Validade','Expires'],card:['Cartão expira','Card expires']};
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aurora Vault//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Aurora Vault'];
   ev.forEach(e=>{const nx=new Date(e.d);nx.setDate(nx.getDate()+1);const k=K[e.type];
-    const title=(k?avT(k)+': ':'⏳ ')+e.label+(e.type==='renew'&&e.amount?' ('+e.amount+' €)':'');
+    const title=(k?avT(k)+': ':'')+e.label+(e.type==='renew'&&e.amount?' ('+e.amount+' €)':'');
     L.push('BEGIN:VEVENT','UID:av-'+e.type+'-'+avHash(e.label+'|'+ymd(e.d))+'@aurora-vault','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+ymd(e.d),'DTEND;VALUE=DATE:'+ymd(nx),'SUMMARY:'+avIcsEsc(title),'DESCRIPTION:'+avIcsEsc(en?'Reminder from Aurora Vault':'Lembrete do Aurora Vault'),'TRANSP:TRANSPARENT',
       'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+avIcsEsc(title),'TRIGGER:-P7D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+avIcsEsc(title),'TRIGGER:-P1D','END:VALARM','END:VEVENT');});
   L.push('END:VCALENDAR');return L.map(avIcsFold).join('\r\n');
@@ -12072,17 +12204,17 @@ async function avExportICS(onlyLabel){
   const en=avEn(),ev=avCalEvents(onlyLabel);
   if(!ev.length){toast(en?'No upcoming renewals or expiry dates to export.':'Não há renovações nem validades futuras para exportar.');return 0;}
   const file=new File([avBuildIcs(ev)],onlyLabel?'aurora-vault-'+avHash(onlyLabel)+'.ics':'aurora-vault-renovacoes.ics',{type:'text/calendar'});
-  if(!avIsDesk()&&navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Aurora Vault'});toast(en?'📲 Choose your calendar app to add the dates.':'📲 Escolhe a app de calendário para juntar as datas.');return ev.length;}}catch(e){if(e&&e.name==='AbortError')return 0;}}
+  if(!avIsDesk()&&navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Aurora Vault'});toast(en?'Choose your calendar app to add the dates.':'Escolhe a app de calendário para juntar as datas.');return ev.length;}}catch(e){if(e&&e.name==='AbortError')return 0;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
-  toast(en?'📲 '+ev.length+' dates exported (names and dates only) — open the file to add them to your calendar.':'📲 '+ev.length+(ev.length===1?' data exportada':' datas exportadas')+' (só nomes e datas) — abre o ficheiro para as juntar ao calendário.');
+  toast(en?ev.length+' dates exported (names and dates only) — open the file to add them to your calendar.':ev.length+(ev.length===1?' data exportada':' datas exportadas')+' (só nomes e datas) — abre o ficheiro para as juntar ao calendário.');
   return ev.length;
 }
 (function(){
   avHook('openCalendar','after',()=>{setTimeout(()=>{try{
     const ov=[...document.querySelectorAll('[id$="-overlay"].open,.modal-overlay.open')].find(o=>/cal/i.test(o.id))||[...document.querySelectorAll('[id$="-overlay"].open')].pop();
-    const t=ov&&ov.querySelector('.modal-title');if(!t)return;let b=t.querySelector('.av-cal-exp');
-    if(!b){b=document.createElement('button');b.className='av-cal-exp';b.type='button';b.onclick=e=>{e.stopPropagation();avExportICS();};t.style.display='flex';t.style.alignItems='center';t.style.gap='10px';t.appendChild(b);}
-    b.textContent=avEn()?'📲 Send to phone calendar':'📲 Enviar para o calendário do telemóvel';
+    const t=ov&&ov.querySelector('#cal-sub');if(!t)return;let b=ov.querySelector('.av-cal-exp');
+    if(!b){b=document.createElement('button');b.className='av-cal-exp';b.type='button';b.onclick=e=>{e.stopPropagation();avExportICS();};t.after(b);}
+    b.textContent=avEn()?'Send to phone calendar':'Enviar para o calendário do telemóvel';
   }catch(e){}},60);});
 })();
 
@@ -12094,7 +12226,7 @@ function avNudge(html,actions,ms){
   if(typeof AVT!=='undefined'&&AVT.on)return;
   let n=document.getElementById('av-nudge');if(!n){n=document.createElement('div');n.id='av-nudge';n.setAttribute('role','status');document.body.appendChild(n);}
   clearTimeout(n._t);
-  n.innerHTML='<span class="av-nudge-ic">✨</span><div class="av-nudge-tx">'+avNoEmoji(html)+'</div>'+(actions||[]).map((a,i)=>'<button class="av-nudge-b'+(i===0?' go':'')+'" data-i="'+i+'">'+a.label+'</button>').join('')+'<button class="av-nudge-x" aria-label="'+(avEn()?'Close':'Fechar')+'">✕</button>';
+  n.innerHTML='<span class="av-nudge-ic">'+avIco('brilho')+'</span><div class="av-nudge-tx">'+avNoEmoji(html)+'</div>'+(actions||[]).map((a,i)=>'<button class="av-nudge-b'+(i===0?' go':'')+'" data-i="'+i+'">'+a.label+'</button>').join('')+'<button class="av-nudge-x" aria-label="'+(avEn()?'Close':'Fechar')+'">✕</button>';
   n.querySelectorAll('.av-nudge-b').forEach(b=>b.onclick=()=>{avNudgeClose();try{actions[+b.dataset.i].fn();}catch(e){}});
   n.querySelector('.av-nudge-x').onclick=avNudgeClose;
   n._closed=false;requestAnimationFrame(()=>{if(!n._closed)n.classList.add('show');});n._t=setTimeout(avNudgeClose,ms||12000);
@@ -12107,8 +12239,8 @@ function avSuggestEntry(e){
 }
 function avSuggestDoc(d){
   if(!avNudgesOn()||!d)return;const en=avEn(),nm='<b>'+esc(d.title||d.name||'')+'</b>';
-  if(d.expiry)avNudge(en?'I’ll remind you before '+nm+' expires. Add it to your phone calendar too?':'Aviso-te antes de '+nm+' expirar. Juntar também ao calendário do telemóvel?',[{label:en?'📲 Add to calendar':'📲 Juntar ao calendário',fn:()=>avExportICS(d.title||d.name)}]);
-  else if(d.file&&/^image\//.test(d.file.type||''))avNudge(en?'Want me to read the expiry date of '+nm+' from the photo?':'Queres que eu leia a validade de '+nm+' da foto?',[{label:en?'🔍 Read expiry':'🔍 Ler validade',fn:()=>{openDocModal(d.id);setTimeout(()=>{try{avOcrDoc();}catch(x){}},450);}}]);
+  if(d.expiry)avNudge(en?'I’ll remind you before '+nm+' expires. Add it to your phone calendar too?':'Aviso-te antes de '+nm+' expirar. Juntar também ao calendário do telemóvel?',[{label:en?'Add to calendar':'Juntar ao calendário',fn:()=>avExportICS(d.title||d.name)}]);
+  else if(d.file&&/^image\//.test(d.file.type||''))avNudge(en?'Want me to read the expiry date of '+nm+' from the photo?':'Queres que eu leia a validade de '+nm+' da foto?',[{label:en?'Read expiry':'Ler validade',fn:()=>{openDocModal(d.id);setTimeout(()=>{try{avOcrDoc();}catch(x){}},450);}}]);
 }
 (function(){
   avHook('saveEntry','before',ctx=>{ctx.ids15f=new Set((vault||[]).map(v=>v.id));});
@@ -12144,13 +12276,13 @@ function avAliasCmd(raw){
 }
 function avAliasHandle(raw){
   const c=avAliasCmd(raw);if(!c)return false;const dl=aurDetectLang(raw);if(dl)AUR.lang=dl;const A=avAliases();
-  if(c.list){const ks=Object.keys(A);aurSay(ks.length?aurL('🏷️ As tuas alcunhas:\n','🏷️ Your aliases:\n')+ks.map(k=>'• <b>'+aurEsc(k)+'</b> → '+aurEsc(A[k])).join('\n'):aurL('Ainda não tens alcunhas. Experimenta: «quando eu disser banco, é o Millennium».','No aliases yet. Try: “when I say bank, I mean Millennium”.'));return true;}
-  if(c.del){const k=aurNorm(c.del).trim();if(A[k]){delete A[k];avAliasSaveAll(A);aurSay(aurL('🏷️ Esqueci a alcunha «','🏷️ Forgot the alias “')+aurEsc(k)+aurL('».','”.'));}else aurSay(aurL('Não tenho nenhuma alcunha «','I don’t have an alias “')+aurEsc(k)+aurL('».','”.'));return true;}
+  if(c.list){const ks=Object.keys(A);aurSay(ks.length?aurL('As tuas alcunhas:\n','Your aliases:\n')+ks.map(k=>'• <b>'+aurEsc(k)+'</b> → '+aurEsc(A[k])).join('\n'):aurL('Ainda não tens alcunhas. Experimenta: «quando eu disser banco, é o Millennium».','No aliases yet. Try: “when I say bank, I mean Millennium”.'));return true;}
+  if(c.del){const k=aurNorm(c.del).trim();if(A[k]){delete A[k];avAliasSaveAll(A);aurSay(aurL('Esqueci a alcunha «','Forgot the alias “')+aurEsc(k)+aurL('».','”.'));}else aurSay(aurL('Não tenho nenhuma alcunha «','I don’t have an alias “')+aurEsc(k)+aurL('».','”.'));return true;}
   const alias=aurNorm(c.set[0]).trim(),target=avAliasResolve(c.set[1])||c.set[1].trim();
   if(!alias||alias.length>30){return false;}
   A[alias]=target;avAliasSaveAll(A);
   const found=!!avAliasResolve(c.set[1]);
-  aurSay(aurL('🏷️ Combinado: quando disseres <b>«'+aurEsc(alias)+'»</b>, percebo <b>'+aurEsc(target)+'</b>.','🏷️ Got it: when you say <b>“'+aurEsc(alias)+'”</b>, I’ll understand <b>'+aurEsc(target)+'</b>.')+(found?'':aurL('\n<span class="a-dim">(Ainda não encontrei nada com esse nome no cofre.)</span>','\n<span class="a-dim">(I couldn’t find anything with that name in the vault yet.)</span>')),[{label:aurL('Experimentar: palavra-passe do '+alias,'Try: '+alias+' password'),fn:()=>aurQuick(aurL('palavra-passe do '+alias,alias+' password'))}]);
+  aurSay(aurL('Combinado: quando disseres <b>«'+aurEsc(alias)+'»</b>, percebo <b>'+aurEsc(target)+'</b>.','Got it: when you say <b>“'+aurEsc(alias)+'”</b>, I’ll understand <b>'+aurEsc(target)+'</b>.')+(found?'':aurL('\n<span class="a-dim">(Ainda não encontrei nada com esse nome no cofre.)</span>','\n<span class="a-dim">(I couldn’t find anything with that name in the vault yet.)</span>')),[{label:aurL('Experimentar: palavra-passe do '+alias,'Try: '+alias+' password'),fn:()=>aurQuick(aurL('palavra-passe do '+alias,alias+' password'))}]);
   return true;
 }
 function avApplyAliases(raw){
@@ -12172,12 +12304,12 @@ function avWeekSummary(){
   const tot=subs.reduce((s,e)=>s+(parseFloat(String(e.amount||0).replace(',','.'))||0),0);
   const weak=avWeakList().length,old=(typeof vault!=='undefined'?vault:[]).filter(v=>v&&!v.archived&&v.pw&&v.pwUpdated&&Date.now()-v.pwUpdated>365*864e5).length;
   const dd=d=>d.toLocaleDateString(en?'en-GB':'pt-PT',{weekday:'short',day:'2-digit',month:'2-digit'});
-  let h=aurL('🗓️ <b>A tua semana</b>\n','🗓️ <b>Your week</b>\n');
-  h+=other.length?other.slice(0,5).map(e=>'• ⏳ '+aurEsc(e.label)+' — '+dd(e.d)).join('\n')+'\n':aurL('• Nada expira esta semana ✓\n','• Nothing expires this week ✓\n');
-  if(subs.length)h+='• 🔁 '+subs.length+aurL(subs.length===1?' subscrição renova':' subscrições renovam',subs.length===1?' subscription renews':' subscriptions renew')+(tot?' · '+tot.toFixed(2).replace('.',en?'.':',')+' €':'')+'\n';
-  h+=weak?'• 🛡️ '+weak+aurL(weak===1?' palavra-passe fraca ou repetida':' palavras-passe fracas ou repetidas',weak===1?' weak or reused password':' weak or reused passwords')+'\n':aurL('• 🛡️ Palavras-passe em ordem ✓\n','• 🛡️ Passwords look good ✓\n');
-  if(old)h+='• 🔑 '+old+aurL(old===1?' palavra-passe com mais de 1 ano':' palavras-passe com mais de 1 ano',old===1?' password older than a year':' passwords older than a year');
-  const ch=[];if(weak)ch.push({label:aurL('🛡️ Rever palavras-passe fracas','🛡️ Fix weak passwords'),fn:()=>avCleanupStart()});if(ev.length)ch.push({label:aurL('📲 Enviar para o calendário','📲 Send to calendar'),fn:()=>avExportICS()});
+  let h=aurL('<b>A tua semana</b>\n','<b>Your week</b>\n');
+  h+=other.length?other.slice(0,5).map(e=>'• '+aurEsc(e.label)+' — '+dd(e.d)).join('\n')+'\n':aurL('• Nada expira esta semana ✓\n','• Nothing expires this week ✓\n');
+  if(subs.length)h+='• '+subs.length+aurL(subs.length===1?' subscrição renova':' subscrições renovam',subs.length===1?' subscription renews':' subscriptions renew')+(tot?' · '+tot.toFixed(2).replace('.',en?'.':',')+' €':'')+'\n';
+  h+=weak?'• '+weak+aurL(weak===1?' palavra-passe fraca ou repetida':' palavras-passe fracas ou repetidas',weak===1?' weak or reused password':' weak or reused passwords')+'\n':aurL('• Palavras-passe em ordem ✓\n','• Passwords look good ✓\n');
+  if(old)h+='• '+old+aurL(old===1?' palavra-passe com mais de 1 ano':' palavras-passe com mais de 1 ano',old===1?' password older than a year':' passwords older than a year');
+  const ch=[];if(weak)ch.push({label:aurL('Rever palavras-passe fracas','Fix weak passwords'),fn:()=>avCleanupStart()});if(ev.length)ch.push({label:aurL('Enviar para o calendário','Send to calendar'),fn:()=>avExportICS()});
   aurSay(h.replace(/\n$/,''),ch);
 }
 (function(){
@@ -12195,26 +12327,26 @@ const AVC={q:[],i:0,newPw:null,done:0,undo:null};
 function avCleanupStart(){
   try{auroraOpen();}catch(e){}AUR.lang=aurAppLang();
   AVC.q=avWeakList().map(v=>v.id);AVC.i=0;AVC.done=0;AVC.newPw=null;AVC.undo=null;
-  if(!AVC.q.length){aurSay(aurL('🛡️ Não tens palavras-passe fracas nem repetidas. Excelente!','🛡️ You have no weak or reused passwords. Excellent!'));return;}
-  aurSay(aurL('🛡️ Vamos rever <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'palavra-passe':'palavras-passe')+', uma de cada vez. Para cada uma: eu gero uma nova, tu mudas no site e eu guardo aqui.','🛡️ Let’s review <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', one at a time. For each: I make a new one, you change it on the site, and I save it here.'));
+  if(!AVC.q.length){aurSay(aurL('Não tens palavras-passe fracas nem repetidas. Excelente!','You have no weak or reused passwords. Excellent!'));return;}
+  aurSay(aurL('Vamos rever <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'palavra-passe':'palavras-passe')+', uma de cada vez. Para cada uma: eu gero uma nova, tu mudas no site e eu guardo aqui.','Let’s review <b>'+AVC.q.length+'</b> '+(AVC.q.length===1?'password':'passwords')+', one at a time. For each: I make a new one, you change it on the site, and I save it here.'));
   avCleanupStep();
 }
 function avCleanupCur(){return vault.find(v=>v.id===AVC.q[AVC.i]);}
 function avCleanupStep(){
   while(AVC.i<AVC.q.length&&!avWeakList().some(v=>v.id===AVC.q[AVC.i]))AVC.i++;
-  if(AVC.i>=AVC.q.length){aurSay(aurL('✅ Terminado! Atualizaste <b>'+AVC.done+'</b> '+(AVC.done===1?'palavra-passe':'palavras-passe')+'.','✅ Done! You updated <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.'));return;}
+  if(AVC.i>=AVC.q.length){aurSay(aurL('Terminado! Atualizaste <b>'+AVC.done+'</b> '+(AVC.done===1?'palavra-passe':'palavras-passe')+'.','Done! You updated <b>'+AVC.done+'</b> '+(AVC.done===1?'password':'passwords')+'.'));return;}
   const v=avCleanupCur(),V=avWeakList(),reused=(vault||[]).filter(x=>x.id!==v.id&&!x.archived&&x.pw===v.pw).map(x=>x.name);
   const why=reused.length?aurL('repetida também em: '+reused.slice(0,3).map(aurEsc).join(', '),'also used in: '+reused.slice(0,3).map(aurEsc).join(', ')):aurL('palavra-passe fraca','weak password');
-  aurSay('🛡️ <b>'+(AVC.i+1)+aurL(' de ',' of ')+AVC.q.length+'</b> · <b>'+aurEsc(v.name)+'</b>'+(v.user?' <span class="a-dim">('+aurEsc(v.user)+')</span>':'')+'\n'+why,
-    [{label:aurL('🔑 Gerar nova e copiar','🔑 Make a new one & copy'),fn:()=>avCleanupGen()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('⏹ Parar','⏹ Stop'),fn:()=>aurSay(aurL('Ok, parei. Continuas quando quiseres: «rever palavras-passe fracas».','Ok, stopped. Continue anytime: “fix weak passwords”.'))}]);
+  aurSay('<b>'+(AVC.i+1)+aurL(' de ',' of ')+AVC.q.length+'</b> · <b>'+aurEsc(v.name)+'</b>'+(v.user?' <span class="a-dim">('+aurEsc(v.user)+')</span>':'')+'\n'+why,
+    [{label:aurL('Gerar nova e copiar','Make a new one & copy'),fn:()=>avCleanupGen()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.i++;avCleanupStep();}},{label:aurL('Parar','Stop'),fn:()=>aurSay(aurL('Ok, parei. Continuas quando quiseres: «rever palavras-passe fracas».','Ok, stopped. Continue anytime: “fix weak passwords”.'))}]);
 }
 function avCleanupGen(){
   const v=avCleanupCur();if(!v)return avCleanupStep();
   AVC.newPw=aurGenPw(20);try{copyText(AVC.newPw,aurL('Palavra-passe nova copiada','New password copied'));}catch(e){}
   const ch=[];
-  if(v.url)ch.push({label:aurL('🌐 Abrir o site','🌐 Open the site'),fn:()=>{const u=siteHref(v.url);if(u)try{window.open(u,'_blank','noopener');}catch(e){}}});
+  if(v.url)ch.push({label:aurL('Abrir o site','Open the site'),fn:()=>{const u=siteHref(v.url);if(u)try{window.open(u,'_blank','noopener');}catch(e){}}});
   ch.push({label:aurL('✓ Já mudei — guardar','✓ Changed it — save'),fn:()=>avCleanupSave()},{label:aurL('↩ Saltar','↩ Skip'),fn:()=>{AVC.newPw=null;AVC.i++;avCleanupStep();}});
-  aurSay(aurL('📋 Copiei uma palavra-passe nova (20 caracteres).\n1) Abre o site e muda lá a palavra-passe — cola esta.\n2) Volta aqui e toca em «Já mudei — guardar».','📋 I copied a new password (20 characters).\n1) Open the site and change the password there — paste this one.\n2) Come back and tap “Changed it — save”.'),ch);
+  aurSay(aurL('Copiei uma palavra-passe nova (20 caracteres).\n1) Abre o site e muda lá a palavra-passe — cola esta.\n2) Volta aqui e toca em «Já mudei — guardar».','I copied a new password (20 characters).\n1) Open the site and change the password there — paste this one.\n2) Come back and tap “Changed it — save”.'),ch);
 }
 function avCleanupSave(){
   const v=avCleanupCur();if(!v||!AVC.newPw)return avCleanupStep();
@@ -12232,7 +12364,7 @@ function avCleanupSave(){
     const setL=()=>{const dl=aurDetectLang(raw);if(dl)AUR.lang=dl;};
     if(/^(resumo (da|desta) semana|a minha semana|como (esta|vai) a minha semana|weekly summary|my week|week summary)$/.test(n)){setL();avWeekSummary();return true;}
     if(/^(limpeza( das passwords)?|limpa(r)? (as )?passwords( fracas)?|rev(er|e) (as )?passwords( fracas)?|melhora(r)? (as )?(minhas )?passwords|passwords fracas|fix (my )?weak passwords|clean ?up (my )?passwords|weak passwords)$/.test(n)){setL();avCleanupStart();return true;}
-    if(/\b(envia|enviar|exporta|exportar|mete|meter|poe|por|junta|juntar|adiciona|adicionar)\b.*\b(renovacoes|datas|validades|lembretes|avisos)\b.*\bcalendario\b|\b(export|send|add)\b.*\b(renewals|dates|reminders)\b.*\bcalendar\b/.test(n)){setL();aurSay(aurL('📲 A preparar as datas para o teu calendário…','📲 Preparing the dates for your calendar…'));avExportICS();return true;}
+    if(/\b(envia|enviar|exporta|exportar|mete|meter|poe|por|junta|juntar|adiciona|adicionar)\b.*\b(renovacoes|datas|validades|lembretes|avisos)\b.*\bcalendario\b|\b(export|send|add)\b.*\b(renewals|dates|reminders)\b.*\bcalendar\b/.test(n)){setL();aurSay(aurL('A preparar as datas para o teu calendário…','Preparing the dates for your calendar…'));avExportICS();return true;}
     return ah(avApplyAliases(raw));
   });
 })();
@@ -12560,7 +12692,7 @@ function avLeakAuto(on){
 }
 function leakRender(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;},on=leakAutoOn(),r=leakRec();
-  s('s-leak-title',en?'🔎 Password breaches':'🔎 Fugas de palavras-passe');
+  s('s-leak-title',en?'Password breaches':'Fugas de palavras-passe');
   s('s-leak-lbl',en?'Check once a month':'Verificar uma vez por mês');
   s('s-leak-desc',en?'When you open the vault, compares your passwords with lists of known breaches (Have I Been Pwned). Your passwords never leave this device: only 5 characters of a code calculated from each one are sent.'
     :'Ao abrires o cofre, compara as tuas palavras-passe com listas de fugas conhecidas (Have I Been Pwned). As palavras-passe nunca saem daqui: só são enviados 5 caracteres de um código calculado a partir de cada uma.');
@@ -12891,9 +13023,9 @@ function avTabsRender(){
   p.innerHTML='<div class="av-grab"></div><h4>'+(en?'Visible tabs':'Abas visíveis')+'</h4>'
    +AV_GROUPS.map(([g,ic,n,sub])=>{const dash=g==='dashboard',empty=g==='bens'&&!avBensHas(),on=dash||!hid.includes(g);
      const s=dash?avT(sub):(!on?(en?'hidden — nothing was deleted':'escondida — nada foi apagado'):empty?(en?'shows up with the first one you add':'aparece com o primeiro que guardares'):avT(sub));
-     return '<div class="av-tr'+(on?'':' off')+'" '+(dash?'':'data-act="avTabToggle" data-arg="'+esc(g)+'"')+' role="switch" aria-checked="'+on+'"><span class="ic">'+ic+'</span><span class="av-tr-t"><b>'+avT(n)+'</b><i>'+s+'</i></span><span class="av-sw'+(on?' on':'')+(dash?' lock':'')+'"></span></div>';}).join('')
-   +'<div class="av-tr" data-act="avHideLockToggle" style="border-top:1px solid var(--border);margin-top:4px"><span class="ic">🔒</span><span class="av-tr-t"><b>'+(en?'Ask for fingerprint / PIN':'Pedir impressão digital / PIN')+'</b><i>'+(en?'to show a hidden tab again':'para voltar a mostrar uma aba escondida')+'</i></span><span class="av-sw'+(avHideLock()?' on':'')+'"></span></div>'
-   +'<div class="av-tp-note">✨ '+(en?'<b>Aurora</b> still sees everything, even in hidden tabs.':'A <b>Aurora</b> continua a ver tudo, mesmo nas abas escondidas.')+'</div>';
+     return '<div class="av-tr'+(on?'':' off')+'" '+(dash?'':'data-act="avTabToggle" data-arg="'+esc(g)+'"')+' role="switch" aria-checked="'+on+'"><span class="ic">'+avIco(ic)+'</span><span class="av-tr-t"><b>'+avT(n)+'</b><i>'+s+'</i></span><span class="av-sw'+(on?' on':'')+(dash?' lock':'')+'"></span></div>';}).join('')
+   +'<div class="av-tr" data-act="avHideLockToggle" style="border-top:1px solid var(--border);margin-top:4px"><span class="ic">'+avIco('cadeado')+'</span><span class="av-tr-t"><b>'+(en?'Ask for fingerprint / PIN':'Pedir impressão digital / PIN')+'</b><i>'+(en?'to show a hidden tab again':'para voltar a mostrar uma aba escondida')+'</i></span><span class="av-sw'+(avHideLock()?' on':'')+'"></span></div>'
+   +'<div class="av-tp-note">'+(en?'<b>Aurora</b> still sees everything, even in hidden tabs.':'A <b>Aurora</b> continua a ver tudo, mesmo nas abas escondidas.')+'</div>';
 }
 async function avTabToggle(g){
   if(g==='dashboard')return;const hid=avHiddenTabs(),isHid=hid.includes(g),en=avEn();
@@ -13133,18 +13265,18 @@ function avDriveQuickRenderCore(){
   if(official&&!fid&&(!cid||cid===AV_BUILTIN_CID)){
     o+='<div class="dq-box"><b class="t">'+(en?'No Google Drive copy yet':'Ainda sem cópia na Google Drive')+'</b>'
       +'<p>'+(en?'One tap: sign in with <b>your</b> Google account and the vault (already encrypted) gets a copy in <b>your</b> Drive. Nobody else can access it.':'Um toque: entras com a <b>tua</b> conta Google e o cofre (já encriptado) passa a ter cópia na <b>tua</b> Drive. Mais ninguém lhe tem acesso.')+'</p>'
-      +'<button class="dq-go" id="dq-go" data-act="avDriveQuick">☁️ '+(en?'Connect my Google Drive':'Ligar a minha Google Drive')+'</button>'
+      +'<button class="dq-go" id="dq-go" data-act="avDriveQuick">'+(en?'Connect my Google Drive':'Ligar a minha Google Drive')+'</button>'
       +'<div class="dq-hint">'+(en?'Already have this vault in Drive on another device? Use «Use an existing Drive file» below instead.':'Já tens este cofre na Drive noutro dispositivo? Usa antes «Usar um ficheiro já existente na Drive», mais abaixo.')+'</div></div>';
   }
   if(official&&cid){
     if(cid===AV_BUILTIN_CID)o+='<div class="dq-ok">✓ '+(en?'Your credential matches the one the app offers to new users on this address.':'A tua credencial é a mesma que a app oferece a quem liga a Drive neste endereço.')+'</div>';
-    else o+='<div class="dq-warn">⚠ '+(en?'The credential the app offers to new users (ends in '+tail(AV_BUILTIN_CID)+') differs from yours (ends in '+tail(cid)+'). If yours is the right one, send it to Claude as text.':'A credencial que a app oferece a quem liga a Drive pela primeira vez (termina em '+tail(AV_BUILTIN_CID)+') é diferente da tua (termina em '+tail(cid)+'). Se a tua é a correta, envia-a ao Claude em texto.')+'</div>';
+    else o+='<div class="dq-warn">'+(en?'The credential the app offers to new users (ends in '+tail(AV_BUILTIN_CID)+') differs from yours (ends in '+tail(cid)+'). If yours is the right one, send it to Claude as text.':'A credencial que a app oferece a quem liga a Drive pela primeira vez (termina em '+tail(AV_BUILTIN_CID)+') é diferente da tua (termina em '+tail(cid)+'). Se a tua é a correta, envia-a ao Claude em texto.')+'</div>';
   }
   const org=esc(location.origin);
   o+='<details class="dq-guide"'+(official?'':' open')+'><summary>'+(en?'Use my own credential (advanced)':'Usar uma credencial própria (avançado)')+'</summary><ol>'
     +(en?'<li>Create a project in Google Cloud and enable the <b>Google Drive API</b>.</li><li>In <b>OAuth consent screen</b>: type External, fill in the name and email, then <b>Publish app</b> (otherwise access expires every 7 days).</li><li>In <b>Credentials → Create credentials → OAuth client ID</b>: type <b>Web application</b>.</li><li>Under <b>Authorized JavaScript origins</b>, add: <code>'+org+'</code></li><li>Copy the <b>Client ID</b>, paste it in the field below → Save credential.</li>'
         :'<li>Cria um projeto na Google Cloud e ativa a <b>Google Drive API</b>.</li><li>Em <b>Ecrã de consentimento OAuth</b>: tipo Externo, preenche o nome e o email, e depois <b>Publicar app</b> (senão o acesso expira de 7 em 7 dias).</li><li>Em <b>Credenciais → Criar credenciais → ID de cliente OAuth</b>: tipo <b>Aplicação Web</b>.</li><li>Em <b>Origens JavaScript autorizadas</b>, junta: <code>'+org+'</code></li><li>Copia o <b>ID de cliente</b> e cola-o no campo abaixo → Guardar credencial.</li>')
-    +'</ol><button class="dq-open" data-act="avDriveConsole">'+(en?'Open Google Cloud Console ↗':'Abrir a Google Cloud Console ↗')+'</button></details>';
+    +'</ol><button class="dq-open" data-act="avDriveConsole">'+(en?'Open Google Cloud Console':'Abrir a Google Cloud Console')+'</button></details>';
   box.innerHTML=o;
   const st=document.getElementById('drive-state');
   if(st&&!cid&&official)st.textContent=en?'Not configured — tap «Connect my Google Drive».':'Por configurar — toca em «Ligar a minha Google Drive».';
@@ -13221,13 +13353,13 @@ function avGaOpen(){
   const en=avEn();
   if(typeof totpRecWrap!=='undefined'&&totpRecWrap&&!totpUnlocked){toast(en?'Unlock the 2FA tab first.':'Desbloqueia primeiro a aba 2FA.');try{switchTab('totp');}catch(e){}return;}
   const o=avGaOv();
-  o.innerHTML='<div class="av-ga-box"><button class="av-ga-x" data-act="avGaClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button><h4>📲 '+(en?'Import from Google Authenticator':'Importar do Google Authenticator')+'</h4>'
+  o.innerHTML='<div class="av-ga-box"><button class="av-ga-x" data-act="avGaClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button><h4>'+(en?'Import from Google Authenticator':'Importar do Google Authenticator')+'</h4>'
    +'<div class="av-ga-sub">'+(en?'Brings all your 2FA codes at once. They keep working in Google Authenticator too.':'Traz todos os teus códigos 2FA de uma vez. Continuam a funcionar também no Google Authenticator.')+'</div>'
    +'<ol>'+(en?'<li>In <b>Google Authenticator</b>: menu <b>☰ → Transfer accounts → Export accounts</b>.</li><li>Pick the accounts → <b>Next</b>. A QR code appears (with many accounts, several).</li><li>Read each QR here.</li>':'<li>No <b>Google Authenticator</b>: menu <b>☰ → Transferir contas → Exportar contas</b>.</li><li>Escolhe as contas → <b>Seguinte</b>. Aparece um QR (com muitas contas, aparecem vários).</li><li>Lê cada QR aqui.</li>')+'</ol>'
-   +'<div class="av-ga-warn">⚠ '+(en?'Is Authenticator on <b>this</b> phone? You can’t scan your own screen: open Aurora Vault on your <b>PC or another device</b> to read the QR.':'O Authenticator está <b>neste</b> telemóvel? Não consegues ler o teu próprio ecrã: abre o Aurora Vault no <b>PC ou noutro aparelho</b> para ler o QR.')+'</div>'
-   +'<div class="av-ga-warn">🔐 '+(en?'<b>A photo of this QR holds ALL your 2FA codes.</b> Never send it by WhatsApp or email — move it by cable or directly between your devices, and <b>delete the photo</b> right after importing.':'<b>Uma foto deste QR contém TODOS os teus códigos 2FA.</b> Nunca a envies por WhatsApp nem por email — passa-a por cabo ou diretamente entre os teus aparelhos, e <b>apaga a foto</b> logo a seguir a importar.')+'</div>'
-   +'<button class="av-ga-go" data-act="avGaScan">📷 '+(en?'Scan QR with the camera':'Ler QR com a câmara')+'</button>'
-   +'<button class="av-ga-alt" data-click="av-ga-file">🖼️ '+(en?'Load a photo of the QR':'Carregar foto do QR')+'</button></div>';
+   +'<div class="av-ga-warn">'+(en?'Is Authenticator on <b>this</b> phone? You can’t scan your own screen: open Aurora Vault on your <b>PC or another device</b> to read the QR.':'O Authenticator está <b>neste</b> telemóvel? Não consegues ler o teu próprio ecrã: abre o Aurora Vault no <b>PC ou noutro aparelho</b> para ler o QR.')+'</div>'
+   +'<div class="av-ga-warn">'+(en?'<b>A photo of this QR holds ALL your 2FA codes.</b> Never send it by WhatsApp or email — move it by cable or directly between your devices, and <b>delete the photo</b> right after importing.':'<b>Uma foto deste QR contém TODOS os teus códigos 2FA.</b> Nunca a envies por WhatsApp nem por email — passa-a por cabo ou diretamente entre os teus aparelhos, e <b>apaga a foto</b> logo a seguir a importar.')+'</div>'
+   +'<button class="av-ga-go" data-act="avGaScan">'+(en?'Scan QR with the camera':'Ler QR com a câmara')+'</button>'
+   +'<button class="av-ga-alt" data-click="av-ga-file">'+(en?'Load a photo of the QR':'Carregar foto do QR')+'</button></div>';
   o.classList.add('open');
 }
 async function avGaFile(ev){
@@ -13249,7 +13381,7 @@ function avGaResults(){
   o.innerHTML='<div class="av-ga-box"><button class="av-ga-x" data-act="avGaClose" aria-label="'+(en?'Close':'Fechar')+'">✕</button><h4>'+(en?'Found '+AV_GA.accs.length+' account'+(AV_GA.accs.length===1?'':'s'):'Encontrei '+AV_GA.accs.length+' conta'+(AV_GA.accs.length===1?'':'s'))+'</h4>'
    +'<div class="av-ga-ok">✓ '+(AV_GA.size>1?(en?'QR '+AV_GA.got.size+' of '+AV_GA.size+' read':'QR '+AV_GA.got.size+' de '+AV_GA.size+' lido'+(AV_GA.got.size>1?'s':''))+(more?(en?' — read the next one to bring the rest':' — lê o próximo para trazer o resto'):''):(en?'QR read':'QR lido'))+'</div>'
    +rows+'<div class="av-ga-sub" style="margin-top:10px">'+(en?'Accounts you already have stay out, so nothing is duplicated.':'As que já tens no cofre ficam de fora, para não duplicar.')+'</div>'
-   +(more?'<button class="av-ga-alt" data-act="avGaScan">📷 '+(en?'Read the next QR':'Ler o próximo QR')+'</button>':'')
+   +(more?'<button class="av-ga-alt" data-act="avGaScan">'+(en?'Read the next QR':'Ler o próximo QR')+'</button>':'')
    +'<button class="av-ga-go" id="av-ga-imp" data-act="avGaImport"></button></div>';
   o.classList.add('open');avGaCount();
 }
@@ -13289,7 +13421,7 @@ function avWalRender(){
   if(open){const st=avWalBg(open),num=String(open.number||''),bars=num?barcodeSVG(num):'';
     o+='<div class="av-wc open" style="background:'+st.bg+';color:'+st.ink+'" data-act="avWalClose"><div class="av-wc-top"><b>'+esc(open.name||'')+'</b><span>'+(en?'STORE CARD':'CARTÃO DE LOJA')+'</span></div>'
       +'<div class="av-wc-code" data-act="" data-stop>'+(bars?'<div class="av-wc-bars">'+bars+'</div><div class="av-wc-num">'+esc(num)+'</div>':'<div class="av-wc-none">'+(en?'No number saved':'Sem número guardado')+'</div>')+'</div>'
-      +'<div class="av-wc-foot"><button data-act="showBarcode" data-arg="'+esc(open.id)+'" data-stop>⛶ '+(en?'Full screen':'Ecrã inteiro')+'</button><button data-act="avWalEdit" data-arg="'+esc(open.id)+'" data-stop>✎ '+(en?'Edit':'Editar')+'</button><button data-hold data-act="avWalDelete" data-arg="'+esc(open.id)+'" data-stop>🗑</button><span>'+(en?'Tap to close':'Toca para fechar')+'</span></div></div>';}
+      +'<div class="av-wc-foot"><button data-act="showBarcode" data-arg="'+esc(open.id)+'" data-stop>'+(en?'Full screen':'Ecrã inteiro')+'</button><button data-act="avWalEdit" data-arg="'+esc(open.id)+'" data-stop>✎ '+(en?'Edit':'Editar')+'</button><button data-hold data-act="avWalDelete" aria-label="'+(en?'Delete':'Apagar')+'" data-arg="'+esc(open.id)+'" data-stop>'+avIco('lixo')+'</button><span>'+(en?'Tap to close':'Toca para fechar')+'</span></div></div>';}
   o+=rest.map((sc,i)=>{const st=avWalBg(sc),num=String(sc.number||'').replace(/\s/g,'');
     return '<div class="av-wc stk" style="background:'+st.bg+';color:'+st.ink+';z-index:'+(i+1)+'" data-act="avWalOpen" data-arg="'+esc(sc.id)+'"><div class="av-wc-top"><b>'+esc(sc.name||'')+'</b><span>'+(num?'•••• '+esc(num.slice(-4)):'')+'</span></div></div>';}).join('');
   box.innerHTML=o+'</div>';
@@ -13326,7 +13458,7 @@ function avAlertsModel(){
       out.push({k:'rev:'+all.size,sev:2,n:99,ic:'🛡️',t:'<b>'+all.size+'</b> '+(en?(all.size===1?'password to review':'passwords to review'):(all.size===1?'palavra-passe a rever':'palavras-passe a rever')),s:names([...all.values()]),chips,go:()=>avCleanupStart()});}
     const old=A.filter(e=>e.pwUpdated&&Date.now()-e.pwUpdated>365*864e5);
     if(old.length)out.push({k:'old:'+old.length,sev:1,n:99,ic:'⏳',t:'<b>'+old.length+'</b> '+(en?(old.length===1?'password over 1 year old':'passwords over 1 year old'):(old.length===1?'palavra-passe com mais de 1 ano':'palavras-passe com mais de 1 ano')),s:names(old),go:()=>openHealthCheck()});}catch(e){}
-  try{const de=findDuplicateEntries();if(de.length)out.push({k:'dupe:'+de.length,sev:1,n:99,ic:'👥',t:'<b>'+de.length+'</b> '+(en?(de.length===1?'duplicated entry':'duplicated entries'):(de.length===1?'entrada duplicada':'entradas duplicadas')),s:de.map(g=>g.name).slice(0,3).join(', '),go:()=>openDedupeModal()});}catch(e){}
+  try{const de=findDuplicateEntries();if(de.length)out.push({k:'dupe:'+de.length,sev:1,n:99,ic:'👥',t:'<b>'+de.length+'</b> '+(en?(de.length===1?'duplicated account':'duplicated accounts'):(de.length===1?'conta duplicada':'contas duplicadas')),s:de.map(g=>g.name).slice(0,3).join(', '),go:()=>openDedupeModal()});}catch(e){}
   const off=aurAlertsDismissed(),day=new Date().toISOString().slice(0,10);
   out.forEach(a=>{a.k=a.k.replace(/['"\\<>]/g,'');});
   return out.filter(a=>off[avHashKey(a.k)]!==day).sort((a,b)=>b.sev-a.sev||a.n-b.n);
@@ -13345,8 +13477,8 @@ function aurAlertsRender(){
   box.className='aur-alerts avw';
   if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);
   const en=avEn(),shown=AV_AL_ALL?list:list.slice(0,4);
-  box.innerHTML='<div class="avw-h"><span>✨ '+(en?'Heads-up':'Avisos')+'</span>'+(list.length?'<b>'+list.length+'</b>':'')+'</div>'
-   +(list.length?shown.map((a,i)=>'<div class="avw-row s'+a.sev+'" tabindex="0" data-act="avAlGo" data-enter="avAlGo" data-args="['+(i)+']"><span class="avw-ic">'+a.ic+'</span><span class="avw-tx"><b>'+a.t+'</b>'+(a.s?'<i>'+esc(a.s)+'</i>':'')+(a.chips&&a.chips.length?'<span class="avw-chips">'+a.chips.map(c=>'<span>'+esc(c)+'</span>').join('')+'</span>':'')+'</span><button class="avw-x" data-act="avAlX" data-args="['+i+']" data-ev-last title="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'" aria-label="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'">✕</button></div>').join('')
+  box.innerHTML='<div class="avw-h"><span>'+(en?'Heads-up':'Avisos')+'</span>'+(list.length?'<b>'+list.length+'</b>':'')+'</div>'
+   +(list.length?shown.map((a,i)=>'<div class="avw-row s'+a.sev+'" tabindex="0" data-act="avAlGo" data-enter="avAlGo" data-args="['+(i)+']"><span class="avw-ic">'+avIco(a.ic)+'</span><span class="avw-tx"><b>'+a.t+'</b>'+(a.s?'<i>'+esc(a.s)+'</i>':'')+(a.chips&&a.chips.length?'<span class="avw-chips">'+a.chips.map(c=>'<span>'+esc(c)+'</span>').join('')+'</span>':'')+'</span><button class="avw-x" data-act="avAlX" data-args="['+i+']" data-ev-last title="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'" aria-label="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'">✕</button></div>').join('')
      +(list.length>4?'<button class="avw-more" data-act="avAlToggleAll">'+(AV_AL_ALL?(en?'Show less ▴':'Mostrar menos ▴'):(en?'See all ('+list.length+') ▾':'Ver todos ('+list.length+') ▾'))+'</button>':'')
     :'<div class="avw-ok">✓ '+(en?'All good — no alerts':'Tudo em ordem — nenhum aviso')+'</div>');
 }
@@ -13497,16 +13629,16 @@ function avDocOwnerIbans(){const out=new Set();aurA(typeof personalInfo!=='undef
 function avDocVehicleFor(f){const V=aurA(typeof assets!=='undefined'?assets:[]).filter(a=>a.kind==='vehicle');if(f.plate){const p=f.plate.replace(/[-\s]/g,'');const hit=V.find(v=>String(v.plate||'').replace(/[-\s]/g,'').toUpperCase()===p);if(hit)return hit;}return V.length===1?V[0]:null;}
 function avDocSuggest(d){
   const f=d.facts||{},chips=[],en=avEn();
-  if(f.kind==='fatura'&&f.total!=null)chips.push({label:aurL('🧾 Criar garantia (3 anos)','🧾 Create warranty (3 years)'),fn:()=>{
+  if(f.kind==='fatura'&&f.total!=null)chips.push({label:aurL('Criar garantia (3 anos)','Create warranty (3 years)'),fn:()=>{
     const a={id:'a'+Date.now().toString(36),kind:'warranty',name:d.title,store:f.entity||'',price:String(f.total),buyDate:f.issueDate||avIsoDay(),years:'3',attachments:[{id:'x'+Date.now().toString(36),name:d.file.name,type:d.file.type,size:d.file.size,data:d.file.data}]};
     assets.push(a);markUnsaved();try{renderAll();}catch(e){}
     aurSay(aurL('✓ Garantia criada: <b>'+aurEsc(a.name)+'</b> até '+aurDate(avAddYears(a.buyDate,3))+'. Confirma o nome do produto.','✓ Warranty created: <b>'+aurEsc(a.name)+'</b> until '+aurDate(avAddYears(a.buyDate,3))+'. Check the product name.'),[{label:aurL('Abrir','Open'),fn:()=>{aurClose();switchTab('warranty');setTimeout(()=>{try{openAssetModal('warranty',a.id);}catch(e){}},200);}}]);}});
   // só um seguro automóvel vai para o carro (não o de acidentes de trabalho, saúde, casa…)
   const auto=f.kind==='seguro'&&(f.plate||/\b(automovel|auto|viatura|veiculo|matricula|carro|motociclo)\b/.test(aurDocText(d)));
   const veh=auto&&f.endDate?avDocVehicleFor(f):null;
-  if(veh&&veh.insurance!==f.endDate)chips.push({label:aurL('🚗 Seguro do '+veh.name+' até '+aurDate(f.endDate),'🚗 '+veh.name+' insurance until '+aurDate(f.endDate)),fn:()=>{veh.insurance=f.endDate;if(f.plate&&!veh.plate)veh.plate=f.plate;markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('✓ Pus o fim do seguro do <b>'+aurEsc(veh.name)+'</b> a '+aurDate(f.endDate)+' — aviso-te antes.','✓ Set the <b>'+aurEsc(veh.name)+'</b> insurance end to '+aurDate(f.endDate)+' — I’ll remind you.'));}});
+  if(veh&&veh.insurance!==f.endDate)chips.push({label:aurL('Seguro do '+veh.name+' até '+aurDate(f.endDate),veh.name+' insurance until '+aurDate(f.endDate)),fn:()=>{veh.insurance=f.endDate;if(f.plate&&!veh.plate)veh.plate=f.plate;markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('✓ Pus o fim do seguro do <b>'+aurEsc(veh.name)+'</b> a '+aurDate(f.endDate)+' — aviso-te antes.','✓ Set the <b>'+aurEsc(veh.name)+'</b> insurance end to '+aurDate(f.endDate)+' — I’ll remind you.'));}});
   const mine=avDocOwnerIbans(),newIban=(f.ibans||[]).find(i=>!mine.has(i));
-  if(newIban&&f.kind==='banco')chips.push({label:aurL('💾 Guardar este IBAN nos meus dados','💾 Save this IBAN to my details'),fn:()=>{
+  if(newIban&&f.kind==='banco')chips.push({label:aurL('Guardar este IBAN nos meus dados','Save this IBAN to my details'),fn:()=>{
     let p=aurA(typeof personalInfo!=='undefined'?personalInfo:[])[0];if(!p){p={id:'p'+Date.now().toString(36),name:en?'Me':'Eu',fields:[]};personalInfo.push(p);}
     p.fields.push({id:'f'+Date.now().toString(36),label:'IBAN',value:newIban});markUnsaved();try{renderAll();}catch(e){}aurSay(aurL('✓ IBAN guardado nos dados de <b>'+aurEsc(p.name)+'</b>.','✓ IBAN saved to <b>'+aurEsc(p.name)+'</b>’s details.'));}});
   return chips;
@@ -13517,7 +13649,7 @@ async function avDocAfterSave(ids){
   for(const d of docs){if(!d.textAt&&d.file){try{const r=await avDocExtractText(d.file);avDocSetText(d,r.text,r.src);}catch(e){}}}
   markUnsaved();
   docs.forEach(d=>{const f=d.facts||{};const line=avFactsLine(f);const chips=avDocSuggest(d);
-    if(line||chips.length)aurSay('🔎 '+aurL('Li <b>','I read <b>')+aurEsc(d.title)+'</b>'+(line?': '+line:'')+'.'+(chips.length?aurL('\nQueres que faça algo com isto?','\nWant me to do something with it?'):''),chips);});
+    if(line||chips.length)aurSay(aurL('Li <b>','I read <b>')+aurEsc(d.title)+'</b>'+(line?': '+line:'')+'.'+(chips.length?aurL('\nQueres que faça algo com isto?','\nWant me to do something with it?'):''),chips);});
 }
 
 /* ── Aurora: perguntas sobre os documentos ── */
@@ -13563,19 +13695,19 @@ function aurDocFacts(F){
   const open=d=>({label:aurL('Abrir ','Open ')+d.title,fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)});
   if(q[0]==='policy'){
     const L=list.slice(0,5);
-    return aurSay(L.map(d=>'📄 '+aurL('Apólice ','Policy ')+'<b>'+aurEsc(d.facts.policy)+'</b> — '+aurEsc(d.title)+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+(d.facts.endDate?aurL(', até ',', until ')+aurDate(d.facts.endDate):'')).join('\n'),
+    return aurSay(L.map(d=>''+aurL('Apólice ','Policy ')+'<b>'+aurEsc(d.facts.policy)+'</b> — '+aurEsc(d.title)+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+(d.facts.endDate?aurL(', até ',', until ')+aurDate(d.facts.endDate):'')).join('\n'),
       [{label:aurL('Copiar nº','Copy no.'),fn:()=>aurCopy(L[0].facts.policy,aurL('Nº da apólice copiado','Policy no. copied'))},open(L[0])]);
   }
-  if(q[0]==='due'){const d=list[0];return aurSay('📅 <b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+aurL(': pagar até ',': due ')+'<b>'+aurDate(d.facts.dueDate)+'</b> ('+aurRel(d.facts.dueDate)+')'+(d.facts.total!=null?' · '+aurMoney(d.facts.total):'')+'.',[open(d)]);}
+  if(q[0]==='due'){const d=list[0];return aurSay('<b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+aurL(': pagar até ',': due ')+'<b>'+aurDate(d.facts.dueDate)+'</b> ('+aurRel(d.facts.dueDate)+')'+(d.facts.total!=null?' · '+aurMoney(d.facts.total):'')+'.',[open(d)]);}
   // total: um período («este ano», «este mês», «em março») soma; senão, o último
   const R=avDocPeriod(n);
   if(R){
     const inP=list.filter(d=>{const w=when(d);return w&&w>=R.from&&w<=R.to;});
-    if(inP.length){const sum=inP.reduce((s,d)=>s+d.facts.total,0);return aurSay('💶 '+aurL('Total ','Total ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b> '+aurL('em ','in ')+inP.length+aurL(inP.length===1?' documento':' documentos',inP.length===1?' document':' documents')+':\n'+inP.slice(0,8).map(d=>'• '+aurEsc(d.title)+' — '+aurMoney(d.facts.total)+' ('+aurDate(when(d))+')').join('\n'));}
+    if(inP.length){const sum=inP.reduce((s,d)=>s+d.facts.total,0);return aurSay(aurL('Total ','Total ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b> '+aurL('em ','in ')+inP.length+aurL(inP.length===1?' documento':' documentos',inP.length===1?' document':' documents')+':\n'+inP.slice(0,8).map(d=>'• '+aurEsc(d.title)+' — '+aurMoney(d.facts.total)+' ('+aurDate(when(d))+')').join('\n'));}
     return aurSay(aurL('Não encontrei faturas '+R.label+'.','I found no bills '+R.label+'.'));
   }
   const d=list[0];
-  return aurSay('💶 <b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+': <b>'+aurMoney(d.facts.total)+'</b>'+(when(d)?aurL(' · emitida a ',' · issued ')+aurDate(when(d)):'')+(d.facts.dueDate?aurL(' · pagar até ',' · due ')+aurDate(d.facts.dueDate):'')+'.'+(list.length>1?aurL('\n(a mais recente de '+list.length+')','\n(the latest of '+list.length+')'):''),[open(d)]);
+  return aurSay('<b>'+aurEsc(d.title)+'</b>'+(d.facts.entity?' ('+aurEsc(d.facts.entity)+')':'')+': <b>'+aurMoney(d.facts.total)+'</b>'+(when(d)?aurL(' · emitida a ',' · issued ')+aurDate(when(d)):'')+(d.facts.dueDate?aurL(' · pagar até ',' · due ')+aurDate(d.facts.dueDate):'')+'.'+(list.length>1?aurL('\n(a mais recente de '+list.length+')','\n(the latest of '+list.length+')'):''),[open(d)]);
 }
 // «em que documentos aparece o meu IBAN», «procura "fidelização" nos documentos»
 function aurDocSearch(F){
@@ -13595,7 +13727,7 @@ function aurDocSearch(F){
   const hits=avDocsWithText().filter(d=>{const h=aurNorm([d.title,d.desc].filter(Boolean).join(' '))+' '+aurDocText(d);const hf=h.replace(/\s+/g,'');return terms.some(t=>h.includes(t)||(/^\w{9,}$/.test(t.replace(/\s/g,''))&&hf.includes(flat(t))));});
   const label=aurEsc(q?q[1]:terms.length>1?terms[0]+'…':terms[0]);
   if(!hits.length){const unread=avDocsWithText().filter(d=>d.file&&!d.textAt).length;return aurSay(aurL('Não encontrei «'+label+'» em nenhum documento.','I didn’t find «'+label+'» in any document.')+(unread?aurL(' ('+unread+' ainda por ler — diz «lê os meus documentos».)',' ('+unread+' not read yet — say “read my documents”.)'):''));}
-  return aurSay('🔎 '+aurL('«'+label+'» aparece em <b>'+hits.length+'</b> '+(hits.length===1?'documento':'documentos')+':','«'+label+'» appears in <b>'+hits.length+'</b> '+(hits.length===1?'document':'documents')+':')+'\n'+hits.slice(0,6).map(d=>'• <b>'+aurEsc(d.title)+'</b>'+(d.text?' — <span class="a-dim">'+avSnippet(d.text,terms.map(t=>aurNorm(t)))+'</span>':'')).join('\n'),
+  return aurSay(aurL('«'+label+'» aparece em <b>'+hits.length+'</b> '+(hits.length===1?'documento':'documentos')+':','«'+label+'» appears in <b>'+hits.length+'</b> '+(hits.length===1?'document':'documents')+':')+'\n'+hits.slice(0,6).map(d=>'• <b>'+aurEsc(d.title)+'</b>'+(d.text?' — <span class="a-dim">'+avSnippet(d.text,terms.map(t=>aurNorm(t)))+'</span>':'')).join('\n'),
     hits.slice(0,6).map(d=>({label:d.title,fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)})));
 }
 // «lê os meus documentos» (também as fotos)
@@ -13636,9 +13768,9 @@ aurIntent('docs.ordenado',100,F=>{
   if(R){S=S.filter(d=>{const w=when(d);return w&&w>=R.from&&w<=R.to;});
     if(!S.length)return aurSay(aurL('Não tenho recibos de vencimento '+R.label+'.','I have no payslips '+R.label+'.'));
     const sum=S.reduce((s,d)=>s+d.facts.net,0);
-    return aurSay('💼 '+aurL('Ordenado ','Pay ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b>'+aurL(' líquido',' net')+(S.length>1?' ('+S.length+aurL(' recibos)',' payslips)'):'')+'\n'+S.slice(0,12).map(line).join('\n'));}
+    return aurSay(aurL('Ordenado ','Pay ')+aurEsc(R.label)+': <b>'+aurMoney(sum)+'</b>'+aurL(' líquido',' net')+(S.length>1?' ('+S.length+aurL(' recibos)',' payslips)'):'')+'\n'+S.slice(0,12).map(line).join('\n'));}
   const d=S[0];
-  return aurSay('💼 '+aurL('Último recibo de vencimento','Latest payslip')+(when(d)?' ('+aurDate(when(d))+')':'')+': '+aurL('líquido ','net ')+'<b>'+aurMoney(d.facts.net)+'</b>'+(d.facts.gross!=null?aurL(' · bruto ',' · gross ')+aurMoney(d.facts.gross):'')+'.'+(S.length>1?'\n'+S.slice(1,4).map(line).join('\n'):''),[{label:aurL('Abrir recibo','Open payslip'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)}]);
+  return aurSay(aurL('Último recibo de vencimento','Latest payslip')+(when(d)?' ('+aurDate(when(d))+')':'')+': '+aurL('líquido ','net ')+'<b>'+aurMoney(d.facts.net)+'</b>'+(d.facts.gross!=null?aurL(' · bruto ',' · gross ')+aurMoney(d.facts.gross):'')+'.'+(S.length>1?'\n'+S.slice(1,4).map(line).join('\n'):''),[{label:aurL('Abrir recibo','Open payslip'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)}]);
 });
 
 /* ── «resume o contrato da MEO»: resumo tirado do próprio documento (frases dele, nada inventado) ── */
@@ -13650,28 +13782,28 @@ function avDocSummary(d){
   const title=aurEsc(d.title||d.name||aurL('documento','document'));
   const text=String(d.text||'').trim();
   if(!text){
-    const chips=d.file?[{label:aurL('Lê agora','Read it now'),fn:async()=>{aurSay(aurL('📖 A ler <b>','📖 Reading <b>')+title+'</b>…');try{const r=await avDocExtractText(d.file,{ocr:true});avDocSetText(d,r.text,r.src);if(typeof markUnsaved==='function')markUnsaved();}catch(e){}return d.text?avDocSummary(d):aurSay(aurL('Não consegui ler texto neste documento.','I couldn’t read any text in this document.'));}}]:[];
+    const chips=d.file?[{label:aurL('Lê agora','Read it now'),fn:async()=>{aurSay(aurL('A ler <b>','Reading <b>')+title+'</b>…');try{const r=await avDocExtractText(d.file,{ocr:true});avDocSetText(d,r.text,r.src);if(typeof markUnsaved==='function')markUnsaved();}catch(e){}return d.text?avDocSummary(d):aurSay(aurL('Não consegui ler texto neste documento.','I couldn’t read any text in this document.'));}}]:[];
     return aurSay(aurL('Ainda não li <b>'+title+'</b>, por isso não o consigo resumir.','I haven’t read <b>'+title+'</b> yet, so I can’t summarise it.'),chips);
   }
-  const S=avDocSentences(text),cut=s=>aurEsc(s.length>150?s.slice(0,147)+'…':s),used=new Set(),out=['📄 <b>'+aurL('Resumo de ','Summary of ')+title+'</b>'];
+  const S=avDocSentences(text),cut=s=>aurEsc(s.length>150?s.slice(0,147)+'…':s),used=new Set(),out=['<b>'+aurL('Resumo de ','Summary of ')+title+'</b>'];
   if(d.facts&&Object.keys(d.facts).length){const fl=avFactsLine(d.facts);if(fl)out.push(fl);}
   if(text.length<260){out.push(aurEsc(text));return aurSay(out.join('\n'),[{label:aurL('Abrir','Open'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},{c:new Set(['OPEN']),n:'',raw:''},true)}]);}
   // datas (por ordem) com o contexto de cada uma
   const dates=[];S.forEach(s=>avDatesIn(s).forEach(iso=>{if(!dates.some(x=>x.iso===iso))dates.push({iso,s});}));
   dates.sort((a,b)=>a.iso.localeCompare(b.iso));
-  if(dates.length){out.push('\n📅 <b>'+aurL('Datas','Dates')+'</b>');dates.slice(0,5).forEach(x=>{used.add(x.s);out.push('• '+aurDate(x.iso)+' <span class="a-dim">('+aurRel(x.iso)+')</span> — '+cut(x.s));});}
+  if(dates.length){out.push('\n<b>'+aurL('Datas','Dates')+'</b>');dates.slice(0,5).forEach(x=>{used.add(x.s);out.push('• '+aurDate(x.iso)+' <span class="a-dim">('+aurRel(x.iso)+')</span> — '+cut(x.s));});}
   // valores
   const money=S.filter(s=>/\d[\d.\s]*,\d{2}\s*(€|eur)|€\s*\d|\d+[.,]\d{2}\s*euros?/i.test(s)).slice(0,4);
-  if(money.length){out.push('\n💶 <b>'+aurL('Valores','Amounts')+'</b>');money.forEach(s=>{used.add(s);out.push((AV_SUM_ATT.test(aurNorm(s))?'• ⚠️ ':'• ')+cut(s));});}
+  if(money.length){out.push('\n<b>'+aurL('Valores','Amounts')+'</b>');money.forEach(s=>{used.add(s);out.push((AV_SUM_ATT.test(aurNorm(s))?'• ':'• ')+cut(s));});}
   // pontos de atenção (cláusulas que costumam custar dinheiro ou prazos)
   const att=S.filter(s=>AV_SUM_ATT.test(aurNorm(s))&&!used.has(s)).slice(0,5);
-  if(att.length){out.push('\n⚠️ <b>'+aurL('Pontos de atenção','Watch out for')+'</b>');att.forEach(s=>{used.add(s);out.push('• '+cut(s));});}
+  if(att.length){out.push('\n<b>'+aurL('Pontos de atenção','Watch out for')+'</b>');att.forEach(s=>{used.add(s);out.push('• '+cut(s));});}
   // o essencial: as frases com as palavras mais repetidas no documento (e as do início pesam mais)
   const words=s=>aurNorm(s).split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!AUR_STOP.has(w));
   const tf={};S.forEach(s=>words(s).forEach(w=>{tf[w]=(tf[w]||0)+1;}));
   const top=S.map((s,i)=>({s,i,sc:words(s).reduce((a,w)=>a+(tf[w]>1?tf[w]:0),0)/Math.sqrt(words(s).length+1)+(i<3?1.5:0)}))
     .filter(x=>!used.has(x.s)).sort((a,b)=>b.sc-a.sc).slice(0,3).sort((a,b)=>a.i-b.i);
-  if(top.length){out.push('\n📝 <b>'+aurL('O essencial','Key points')+'</b>');top.forEach(x=>out.push('• '+cut(x.s)));}
+  if(top.length){out.push('\n<b>'+aurL('O essencial','Key points')+'</b>');top.forEach(x=>out.push('• '+cut(x.s)));}
   return aurSay(out.join('\n'),[{label:aurL('Abrir documento','Open document'),fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},{c:new Set(['OPEN']),n:'',raw:''},true)}]);
 }
 aurIntent('docs.resumo',90,F=>{
@@ -13780,7 +13912,7 @@ function aurcGenSave(raw){
   if(V.length===1||(V.length&&F.confident&&F.best.type==='vault')){
     const v=V[0].obj;
     AUR.pending={ok:()=>aurSetPw(v,pw)};
-    return aurSay(aurL('🔐 Gerei uma palavra-passe forte com '+len+' caracteres para <b>','🔐 I generated a strong '+len+'-character password for <b>')+aurEsc(v.name)+aurL('</b>. Substituo a atual? (a antiga fica no histórico)','</b>. Replace the current one? (the old one stays in the history)'),aurConfirmChips());
+    return aurSay(aurL('Gerei uma palavra-passe forte com '+len+' caracteres para <b>','I generated a strong '+len+'-character password for <b>')+aurEsc(v.name)+aurL('</b>. Substituo a atual? (a antiga fica no histórico)','</b>. Replace the current one? (the old one stays in the history)'),aurConfirmChips());
   }
   if(V.length>1)return aurChoose(V,F,aurL('Em que conta guardo a palavra-passe nova?','Which account should get the new password?'),e=>{AUR.pending={ok:()=>aurSetPw(e.obj,pw)};return aurSay(aurL('Substituo a palavra-passe de <b>','Replace the password for <b>')+aurEsc(e.name)+'</b>?',aurConfirmChips());});
   return aurConfirmAdd({name:aurCap(raw.replace(/^[\s\S]*\s(?:no|na|em|para|in|on|for|to)\s+/i,'').replace(/[?.!]+$/,'').trim()),user:'',pw});
@@ -13899,12 +14031,12 @@ function aurInsights(all){
   const sn=all?{}:auriSnoozed();
   return out.filter(x=>!sn[x.id]).sort((a,b)=>b.sev-a.sev);
 }
-function auriLine(x,i){return x.icon+' '+x.text;}
+function auriLine(x,i){return x.text;}
 function auriChips(x){return x.chips.concat([{label:aurL('Lembra-me amanhã','Remind me tomorrow'),fn:()=>{auriSnooze(x.id,1);return aurSay(aurL('Ok, volto a lembrar amanhã.','Ok, I’ll remind you tomorrow.'));}},{label:aurL('Ignorar','Dismiss'),fn:()=>{auriSnooze(x.id,3650);return aurSay(aurL('Ok, não volto a avisar disto.','Ok, I won’t mention it again.'));}}]);}
 function aurInsightsSay(){
   const L=aurInsights();
-  if(!L.length)return aurSay(aurL('✅ Está tudo em ordem — não tenho avisos para ti.','✅ All good — nothing needs your attention.'));
-  aurSay(aurL('📌 <b>'+L.length+(L.length===1?' coisa':' coisas')+' para tratar:</b>','📌 <b>'+L.length+(L.length===1?' thing':' things')+' to look at:</b>'));
+  if(!L.length)return aurSay(aurL('Está tudo em ordem — não tenho avisos para ti.','All good — nothing needs your attention.'));
+  aurSay(aurL('<b>'+L.length+(L.length===1?' coisa':' coisas')+' para tratar:</b>','<b>'+L.length+(L.length===1?' thing':' things')+' to look at:</b>'));
   L.slice(0,8).forEach(x=>aurSay(auriLine(x),auriChips(x)));
   if(L.length>8)aurSay('<span class="a-dim">'+aurL('… e mais '+(L.length-8)+'.','… and '+(L.length-8)+' more.')+'</span>');
   return true;
@@ -13931,7 +14063,7 @@ function auriBadge(){
   // saudação: junta os avisos mais importantes
   // v13.13: a saudação diz quantos avisos há e deixa vê-los (antes repetia a lista que já está no Início e no aviso)
   avHook('aurGreet','after',ctx=>{ctx.result=undefined;const L=aurInsights();if(!L.length)return;
-    aurSay(aurL('📌 Tens <b>'+L.length+(L.length===1?' aviso':' avisos')+'</b> — estão também no Início.','📌 You have <b>'+L.length+(L.length===1?' alert':' alerts')+'</b> — they’re also on Home.'),
+    aurSay(aurL('Tens <b>'+L.length+(L.length===1?' aviso':' avisos')+'</b> — estão também no Início.','You have <b>'+L.length+(L.length===1?' alert':' alerts')+'</b> — they’re also on Home.'),
       [{label:aurL(L.length===1?'Ver o aviso':'Ver os avisos',L.length===1?'See it':'See them'),fn:aurInsightsSay}]);});
   // manter o contador em dia
   avHook('renderAll','after',()=>auriBadge());
@@ -13941,7 +14073,7 @@ function auriBadge(){
     const keep=AUR.lang;AUR.lang=aurAppLang();let u;try{u=aurInsights().filter(i=>i.sev>=3);}finally{AUR.lang=keep;}
     if(!u.length||typeof toast!=='function')return;const day=new Date().toDateString();
     if(localStorage.getItem('av_aur_toast')===day)return;if(typeof avBootSlot==='function'&&!avBootSlot())return;localStorage.setItem('av_aur_toast',day);
-    const en=aurAppLang()==='en';toast('✨ Aurora: '+u[0].text.replace(/<[^>]+>/g,'')+(u.length>1?(en?' (+'+(u.length-1)+' more)':' (+'+(u.length-1)+')'):''));}catch(e){}},2500);});
+    const en=aurAppLang()==='en';toast('Aurora: '+u[0].text.replace(/<[^>]+>/g,'')+(u.length>1?(en?' (+'+(u.length-1)+' more)':' (+'+(u.length-1)+')'):''));}catch(e){}},2500);});
 })();
 
 /* ═══════════ AURORA · ENTENDE MAIS ═══════════
@@ -13965,11 +14097,11 @@ function aurDateTxt(v){const d=/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(Strin
 
 /* ── conversa ── */
 const AUR_TALK=[
-  [/^(como estas|como vai|tudo bem|esta tudo bem|how are you|how s it going)$/,()=>aurL('Estou ótima, obrigada! 😊 E o teu cofre também está bem guardado. Em que te posso ajudar?','I’m great, thanks! 😊 Your vault is safe and sound too. How can I help?')],
-  [/^(quem es|quem es tu|o que es|o que es tu|como te chamas|who are you|what are you|what s your name)$/,()=>aurL('Sou a <b>Aurora</b> ✨, a assistente do teu cofre. Encontro palavras-passe, códigos, documentos e cartões, leio faturas, aviso-te do que expira — tudo no teu dispositivo, sem internet.','I’m <b>Aurora</b> ✨, your vault assistant. I find passwords, codes, documents and cards, read bills and warn you about what expires — all on your device, offline.')],
-  [/^(es (fixe|linda|top|incrivel|a maior|brutal|otima|espetacular)|gosto de ti|adoro-te|adoro te|you re (great|awesome|the best)|i love you|good job|bom trabalho|boa)$/,()=>aurL('Obrigada! 🥰 Estou aqui sempre que precisares.','Thank you! 🥰 I’m here whenever you need me.')],
+  [/^(como estas|como vai|tudo bem|esta tudo bem|how are you|how s it going)$/,()=>aurL('Estou ótima, obrigada! E o teu cofre também está bem guardado. Em que te posso ajudar?','I’m great, thanks! Your vault is safe and sound too. How can I help?')],
+  [/^(quem es|quem es tu|o que es|o que es tu|como te chamas|who are you|what are you|what s your name)$/,()=>aurL('Sou a <b>Aurora</b>, a assistente do teu cofre. Encontro palavras-passe, códigos, documentos e cartões, leio faturas, aviso-te do que expira — tudo no teu dispositivo, sem internet.','I’m <b>Aurora</b>, your vault assistant. I find passwords, codes, documents and cards, read bills and warn you about what expires — all on your device, offline.')],
+  [/^(es (fixe|linda|top|incrivel|a maior|brutal|otima|espetacular)|gosto de ti|adoro-te|adoro te|you re (great|awesome|the best)|i love you|good job|bom trabalho|boa)$/,()=>aurL('Obrigada! Estou aqui sempre que precisares.','Thank you! I’m here whenever you need me.')],
   [/^(nao percebi|nao entendi|nao sei|estou perdido|estou perdida|nao sei o que fazer|i m lost|i don t understand|i dont understand)$/,()=>aurL('Sem problema! Diz-me por palavras tuas o que precisas — por exemplo «qual a palavra-passe do gmail», «o que expira este mês» ou «quanto paguei de luz». Ou escolhe:','No problem! Tell me in your own words — e.g. “what’s my gmail password”, “what expires this month”. Or pick one:'),true],
-  [/^(adeus|ate logo|ate ja|tchau|xau|bye|goodbye|see you)$/,()=>aurL('Até já! ✨','See you! ✨')],
+  [/^(adeus|ate logo|ate ja|tchau|xau|bye|goodbye|see you)$/,()=>aurL('Até já!','See you!')],
 ];
 aurPre('conversa.social',200,F=>{
   const n=F.n.replace(/\s*aurora$/,'');
@@ -13980,19 +14112,19 @@ aurPre('conversa.social',200,F=>{
 /* ── «como faço…» e «é seguro?» ── */
 const AUR_HOWTO=[
   [/\b(importa|importo|importar|import|passar|trazer|migrar)\b.*\b(chrome|google|firefox|edge|safari|bitwarden|lastpass|1password|dashlane|csv|passwords?|contas)\b|\b(chrome|lastpass|bitwarden|1password)\b.*\b(importa|importar|passar)\b/,
-    ()=>aurL('📥 Para trazer palavras-passe de outro sítio: exporta-as em <b>CSV</b> (no Chrome: Definições → Palavras-passe → Exportar) e depois abre <b>Definições → Dados → Importar</b>. Aceito Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password e Dashlane. Apaga o CSV no fim — está em claro.','📥 To bring passwords over: export them as <b>CSV</b> (Chrome: Settings → Passwords → Export), then open <b>Settings → Data → Import</b>. I accept Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password and Dashlane. Delete the CSV afterwards — it isn’t encrypted.'),
+    ()=>aurL('Para trazer palavras-passe de outro sítio: exporta-as em <b>CSV</b> (no Chrome: Definições → Palavras-passe → Exportar) e depois abre <b>Definições → Dados → Importar</b>. Aceito Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password e Dashlane. Apaga o CSV no fim — está em claro.','To bring passwords over: export them as <b>CSV</b> (Chrome: Settings → Passwords → Export), then open <b>Settings → Data → Import</b>. I accept Chrome, Firefox, Edge, Safari, Bitwarden, LastPass, 1Password and Dashlane. Delete the CSV afterwards — it isn’t encrypted.'),
     ()=>[{label:aurL('Abrir importação','Open import'),fn:()=>aurSettings('dados')}]],
-  [/\b(exporta|exporto|exportar|export)\b/,()=>aurL('📤 Posso exportar para <b>PDF</b> (para imprimir e guardar num sítio seguro) ou <b>CSV</b> (para outro gestor). Cuidado: o ficheiro fica sem encriptação.','📤 I can export to <b>PDF</b> (to print and keep somewhere safe) or <b>CSV</b> (for another manager). Careful: the file isn’t encrypted.'),()=>[{label:aurL('Exportar','Export'),fn:()=>aurQuick(aurL('exporta as palavras-passe','export passwords'))}]],
-  [/\b2fa\b/,()=>aurL('🔐 O <b>2FA</b> é um segundo código que muda a cada 30 s. Para o adicionar: no site, ativa a verificação em 2 passos e escolhe «app de autenticação»; depois toca em ＋ → 2FA e lê o QR (ou cola a chave). A partir daí peço-te só «código do …».','🔐 <b>2FA</b> is a second code that changes every 30 s. To add one: on the website turn on 2-step verification and choose “authenticator app”; then tap ＋ → 2FA and scan the QR (or paste the key). Then just ask me “code for …”.'),()=>[{label:aurL('Adicionar 2FA','Add 2FA'),fn:()=>aurQuick(aurL('adiciona um código 2fa','add a 2fa code'))}]],
-  [/\b(wifi|wi fi|rede)\b/,()=>aurL('📶 Para partilhar o Wi-Fi mostro um <b>QR</b> — a outra pessoa aponta a câmara e liga-se sem escrever a palavra-passe.','📶 To share Wi-Fi I show a <b>QR code</b> — the other person points their camera and connects without typing.'),()=>[{label:aurL('Mostrar QR','Show QR'),fn:()=>aurQuick(aurL('partilha o wifi','share wifi'))}]],
-  [/\b(backup|copia|copias|guardar o cofre|nao perder|perder os dados|recuperar o cofre)\b/,()=>aurL('💾 O cofre grava sozinho neste dispositivo. Para não perderes nada: liga o <b>Google Drive</b> (Definições → Dados) ou faz <b>cópias de segurança</b> — ficam encriptadas.','💾 The vault saves itself on this device. To never lose it: connect <b>Google Drive</b> (Settings → Data) or make <b>backups</b> — they stay encrypted.'),()=>[{label:aurL('Fazer cópia agora','Back up now'),fn:()=>aurQuick(aurL('faz uma cópia de segurança','back up'))},{label:aurL('Definições → Dados','Settings → Data'),fn:()=>aurSettings('dados')}]],
-  [/\b(biometria|impressao digital|pin|desbloque\w*|entrar mais rapido)\b/,()=>aurL('👆 Em <b>Definições → Segurança</b> ativas o PIN e a impressão digital / Face ID para abrir o cofre num toque.','👆 In <b>Settings → Security</b> you can turn on a PIN and fingerprint / Face ID to open the vault with one tap.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
-  [/\b(passmestra|mestra)\b/,()=>aurL('🔑 A palavra-passe mestra muda-se em <b>Definições → Segurança</b>. Guarda-a bem — sem ela ninguém (nem eu) consegue abrir o cofre.','🔑 Change the master password in <b>Settings → Security</b>. Keep it safe — without it nobody (not even me) can open the vault.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
-  [/\b(documento|documentos|digitaliza\w*|scan\w*|fotografa\w*|fatura|faturas|pdf|ficheiro)\b/,()=>aurL('📄 Toca em ＋ → Documento, ou <b>larga/partilha o ficheiro aqui na conversa</b> — eu leio-o (PDF ou foto), guardo-o encriptado e digo-te o que encontrei (valor, datas, NIF…).','📄 Tap ＋ → Document, or <b>drop/share the file here in the chat</b> — I read it (PDF or photo), store it encrypted and tell you what I found (amount, dates, tax no.…).'),()=>[{label:aurL('Adicionar documento','Add document'),fn:()=>aurQuick(aurL('adiciona um documento','add a document'))}]],
-  [/\b(heranca)\b/,()=>aurL('🕊️ A <b>herança digital</b> prepara um kit para alguém de confiança aceder ao cofre se te acontecer algo.','🕊️ <b>Digital legacy</b> prepares a kit so someone you trust can access the vault if something happens to you.'),()=>[{label:aurL('Abrir herança','Open legacy'),fn:()=>aurSettings('heranca')}]],
-  [/\b(tema|temas|cor|cores|aspeto|estilo)\b/,()=>aurL('🎨 Diz-me «modo escuro», «modo claro» ou o nome de um estilo: «Ónix & Ouro» ou «Nórdico».','🎨 Say “dark mode”, “light mode” or a style name: “Ónix & Ouro” or “Nordic”.')],
-  [/\b(apag\w*|recuper\w*|reciclagem|lixo|arquiv\w*)\b/,()=>aurL('🗑️ O que apagas vai para a <b>Reciclagem</b> — dá para recuperar («recupera o gmail»). O <b>Arquivo</b> guarda o que já não usas sem apagar.','🗑️ What you delete goes to the <b>Trash</b> — you can restore it (“restore gmail”). The <b>Archive</b> keeps what you no longer use without deleting it.'),()=>[{label:aurL('Abrir Reciclagem','Open Trash'),fn:()=>aurGoTab('trash')}]],
-  [/\b(password|passwords|conta|contas|acesso|acessos|entrada)\b/,()=>aurL('🔑 Toca em ＋ (canto superior) → Palavra-passe, ou diz-me, por exemplo: «adiciona a netflix com user eu@mail.pt e palavra-passe …» — se não disseres a palavra-passe, gero uma forte.','🔑 Tap ＋ (top corner) → Password, or tell me e.g. “add netflix with user me@mail.com and password …” — if you don’t give one, I generate a strong password.'),()=>[{label:aurL('Adicionar agora','Add now'),fn:()=>{if(typeof openModal==='function'){aurClose();openModal();}}}]],
+  [/\b(exporta|exporto|exportar|export)\b/,()=>aurL('Posso exportar para <b>PDF</b> (para imprimir e guardar num sítio seguro) ou <b>CSV</b> (para outro gestor). Cuidado: o ficheiro fica sem encriptação.','I can export to <b>PDF</b> (to print and keep somewhere safe) or <b>CSV</b> (for another manager). Careful: the file isn’t encrypted.'),()=>[{label:aurL('Exportar','Export'),fn:()=>aurQuick(aurL('exporta as palavras-passe','export passwords'))}]],
+  [/\b2fa\b/,()=>aurL('O <b>2FA</b> é um segundo código que muda a cada 30 s. Para o adicionar: no site, ativa a verificação em 2 passos e escolhe «app de autenticação»; depois toca em ＋ → 2FA e lê o QR (ou cola a chave). A partir daí peço-te só «código do …».','<b>2FA</b> is a second code that changes every 30 s. To add one: on the website turn on 2-step verification and choose “authenticator app”; then tap ＋ → 2FA and scan the QR (or paste the key). Then just ask me “code for …”.'),()=>[{label:aurL('Adicionar 2FA','Add 2FA'),fn:()=>aurQuick(aurL('adiciona um código 2fa','add a 2fa code'))}]],
+  [/\b(wifi|wi fi|rede)\b/,()=>aurL('Para partilhar o Wi-Fi mostro um <b>QR</b> — a outra pessoa aponta a câmara e liga-se sem escrever a palavra-passe.','To share Wi-Fi I show a <b>QR code</b> — the other person points their camera and connects without typing.'),()=>[{label:aurL('Mostrar QR','Show QR'),fn:()=>aurQuick(aurL('partilha o wifi','share wifi'))}]],
+  [/\b(backup|copia|copias|guardar o cofre|nao perder|perder os dados|recuperar o cofre)\b/,()=>aurL('O cofre grava sozinho neste dispositivo. Para não perderes nada: liga o <b>Google Drive</b> (Definições → Dados) ou faz <b>cópias de segurança</b> — ficam encriptadas.','The vault saves itself on this device. To never lose it: connect <b>Google Drive</b> (Settings → Data) or make <b>backups</b> — they stay encrypted.'),()=>[{label:aurL('Fazer cópia agora','Back up now'),fn:()=>aurQuick(aurL('faz uma cópia de segurança','back up'))},{label:aurL('Definições → Dados','Settings → Data'),fn:()=>aurSettings('dados')}]],
+  [/\b(biometria|impressao digital|pin|desbloque\w*|entrar mais rapido)\b/,()=>aurL('Em <b>Definições → Segurança</b> ativas o PIN e a impressão digital / Face ID para abrir o cofre num toque.','In <b>Settings → Security</b> you can turn on a PIN and fingerprint / Face ID to open the vault with one tap.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
+  [/\b(passmestra|mestra)\b/,()=>aurL('A palavra-passe mestra muda-se em <b>Definições → Segurança</b>. Guarda-a bem — sem ela ninguém (nem eu) consegue abrir o cofre.','Change the master password in <b>Settings → Security</b>. Keep it safe — without it nobody (not even me) can open the vault.'),()=>[{label:aurL('Abrir Segurança','Open Security'),fn:()=>aurSettings('seguranca')}]],
+  [/\b(documento|documentos|digitaliza\w*|scan\w*|fotografa\w*|fatura|faturas|pdf|ficheiro)\b/,()=>aurL('Toca em ＋ → Documento, ou <b>larga/partilha o ficheiro aqui na conversa</b> — eu leio-o (PDF ou foto), guardo-o encriptado e digo-te o que encontrei (valor, datas, NIF…).','Tap ＋ → Document, or <b>drop/share the file here in the chat</b> — I read it (PDF or photo), store it encrypted and tell you what I found (amount, dates, tax no.…).'),()=>[{label:aurL('Adicionar documento','Add document'),fn:()=>aurQuick(aurL('adiciona um documento','add a document'))}]],
+  [/\b(heranca)\b/,()=>aurL('A <b>herança digital</b> prepara um kit para alguém de confiança aceder ao cofre se te acontecer algo.','<b>Digital legacy</b> prepares a kit so someone you trust can access the vault if something happens to you.'),()=>[{label:aurL('Abrir herança','Open legacy'),fn:()=>aurSettings('heranca')}]],
+  [/\b(tema|temas|cor|cores|aspeto|estilo)\b/,()=>aurL('Diz-me «modo escuro», «modo claro» ou o nome de um estilo: «Ónix & Ouro» ou «Nórdico».','Say “dark mode”, “light mode” or a style name: “Ónix & Ouro” or “Nordic”.')],
+  [/\b(apag\w*|recuper\w*|reciclagem|lixo|arquiv\w*)\b/,()=>aurL('O que apagas vai para a <b>Reciclagem</b> — dá para recuperar («recupera o gmail»). O <b>Arquivo</b> guarda o que já não usas sem apagar.','What you delete goes to the <b>Trash</b> — you can restore it (“restore gmail”). The <b>Archive</b> keeps what you no longer use without deleting it.'),()=>[{label:aurL('Abrir Reciclagem','Open Trash'),fn:()=>aurGoTab('trash')}]],
+  [/\b(password|passwords|conta|contas|acesso|acessos|entrada)\b/,()=>aurL('Toca em ＋ (canto superior) → Palavra-passe, ou diz-me, por exemplo: «adiciona a netflix com user eu@mail.pt e palavra-passe …» — se não disseres a palavra-passe, gero uma forte.','Tap ＋ (top corner) → Password, or tell me e.g. “add netflix with user me@mail.com and password …” — if you don’t give one, I generate a strong password.'),()=>[{label:aurL('Adicionar agora','Add now'),fn:()=>{if(typeof openModal==='function'){aurClose();openModal();}}}]],
 ];
 const AUR_SAFE=/\b(cofre|dados|app|aplicacao|isto|vault|data)\b.*\b(seguros?|seguras?|protegid\w*|encriptad\w*|safe|secure)\b|\b(onde ficam|onde estao|onde sao guardad\w*|quem (ve|pode ver|tem acesso)|where (is|are) my (data|passwords)|who can see)\b|\b(e seguro|is it safe|is this safe)\b/;
 aurPre('ajuda.comoFazer',210,F=>{
@@ -14000,7 +14132,7 @@ aurPre('ajuda.comoFazer',210,F=>{
   if(AUR_SAFE.test(n)&&!F.cands.some(e=>e.score>=0.5)){
     const sc=typeof calcSecurityScore==='function'?calcSecurityScore():null;
     const yes=!/\b(onde|quem|where|who)\b/.test(n);
-    return aurSay(aurL('🛡️ '+(yes?'Sim. ':'')+'O teu cofre é encriptado com <b>AES-256</b> e uma chave tirada da tua palavra-passe mestra (<b>600 000</b> iterações PBKDF2). Tudo fica <b>no teu dispositivo</b> (e no teu Drive, se o ligares) — encriptado; eu trabalho offline e nada é enviado para servidores. Nem eu vejo a tua palavra-passe mestra.','🛡️ '+(yes?'Yes. ':'')+'Your vault is encrypted with <b>AES-256</b> and a key derived from your master password (<b>600,000</b> PBKDF2 iterations). Everything stays <b>on your device</b> (and your Drive, if connected) — encrypted; I work offline and nothing is sent to servers. Not even I can see your master password.')+(sc!=null?aurL('\nPontuação das tuas palavras-passe: <b>'+sc+'/100</b>.','\nYour password score: <b>'+sc+'/100</b>.'):''),[{label:aurL('Ver segurança','Check security'),fn:()=>aurQuick(aurL('tenho palavras-passe fracas','any weak passwords'))}]);
+    return aurSay(aurL((yes?'Sim. ':'')+'O teu cofre é encriptado com <b>AES-256</b> e uma chave tirada da tua palavra-passe mestra (<b>600 000</b> iterações PBKDF2). Tudo fica <b>no teu dispositivo</b> (e no teu Drive, se o ligares) — encriptado; eu trabalho offline e nada é enviado para servidores. Nem eu vejo a tua palavra-passe mestra.',(yes?'Yes. ':'')+'Your vault is encrypted with <b>AES-256</b> and a key derived from your master password (<b>600,000</b> PBKDF2 iterations). Everything stays <b>on your device</b> (and your Drive, if connected) — encrypted; I work offline and nothing is sent to servers. Not even I can see your master password.')+(sc!=null?aurL('\nPontuação das tuas palavras-passe: <b>'+sc+'/100</b>.','\nYour password score: <b>'+sc+'/100</b>.'):''),[{label:aurL('Ver segurança','Check security'),fn:()=>aurQuick(aurL('tenho palavras-passe fracas','any weak passwords'))}]);
   }
   if(!/^(como|how (do|can|to)|how i|de que forma|onde (e que )?(posso|consigo)|e possivel|consigo|posso|da para|can i|como e que)\b/.test(n))return AUR_PASS;
   if(/\b(entro|entrar|login|acedo)\b/.test(n)&&F.cands.some(e=>e.type==='vault'&&e.score>=0.5))return AUR_PASS;   // «como entro no gmail» = mostra o gmail
@@ -14055,10 +14187,10 @@ aurPre('cartao.validadeLista',240,F=>{
     const c=named[0],m=/^(\d{2})\/(\d{2})$/.exec(c.expiry||'');
     if(!m)return aurSay(aurL('O cartão <b>'+aurEsc(c.bank||c.name)+'</b> não tem validade guardada.','The <b>'+aurEsc(c.bank||c.name)+'</b> card has no expiry saved.'));
     const d=new Date(2000+ +m[2],+m[1],0);
-    return aurSay('💳 '+aurL('Cartão <b>','<b>')+aurEsc(c.name||c.bank)+aurL('</b>: válido até <b>','</b> card: valid until <b>')+c.expiry+'</b> ('+aurRel(d)+').');
+    return aurSay(aurL('Cartão <b>','<b>')+aurEsc(c.name||c.bank)+aurL('</b>: válido até <b>','</b> card: valid until <b>')+c.expiry+'</b> ('+aurRel(d)+').');
   }
   if(/^(que|quais|quantos|mostra|lista|os meus|as minhas|what|which|list|show)\b/.test(n)&&/\bcartoes\b|\bcards\b|\bcartao bancario\b/.test(n)&&!named.length&&!/\bloja\b/.test(n)&&!aurHas(F,'D_EXPIRY')){
-    return aurSay(aurL('💳 Tens <b>'+C.length+'</b> '+(C.length===1?'cartão':'cartões')+':','💳 You have <b>'+C.length+'</b> '+(C.length===1?'card':'cards')+':')+'\n'+C.map(c=>'• <b>'+aurEsc(c.name||c.bank)+'</b> ···· '+aurEsc(String(c.number||'').slice(-4))+(c.expiry?' · '+aurEsc(c.expiry):'')).join('\n'),C.slice(0,6).map(c=>({label:c.name||c.bank,fn:()=>aurOpenEnt({type:'bank',obj:c,name:c.name||c.bank},F,true)})));
+    return aurSay(aurL('Tens <b>'+C.length+'</b> '+(C.length===1?'cartão':'cartões')+':','You have <b>'+C.length+'</b> '+(C.length===1?'card':'cards')+':')+'\n'+C.map(c=>'• <b>'+aurEsc(c.name||c.bank)+'</b> ···· '+aurEsc(String(c.number||'').slice(-4))+(c.expiry?' · '+aurEsc(c.expiry):'')).join('\n'),C.slice(0,6).map(c=>({label:c.name||c.bank,fn:()=>aurOpenEnt({type:'bank',obj:c,name:c.name||c.bank},F,true)})));
   }
   return AUR_PASS;
 });
@@ -14074,7 +14206,7 @@ aurPre('docs.pessoais',250,F=>{
   if(/\bdocumentos?\b.*\b(pessoais|pessoal)\b|\b(pessoais|personal)\b.*\bdocuments?\b/.test(n)&&!aurHas(F,'ADD','DELETE')){
     const L=D.filter(d=>d.cat==='pessoal'&&!d.archived);
     if(!L.length)return aurSay(aurL('Não tens documentos na categoria pessoal.','You have no personal documents.'));
-    return aurSay(aurL('📄 Documentos pessoais (','📄 Personal documents (')+L.length+'):',L.slice(0,10).map(d=>({label:d.title||d.name,fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)})));
+    return aurSay(aurL('Documentos pessoais (','Personal documents (')+L.length+'):',L.slice(0,10).map(d=>({label:d.title||d.name,fn:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)})));
   }
   return AUR_PASS;
 });
@@ -14096,10 +14228,10 @@ aurPre('faturas.lista',260,F=>{
   if(R)L=L.filter(d=>{const w=when(d);return w&&w>=R.from&&w<=R.to;});
   L=L.sort((a,b)=>(unpaid?a.facts.dueDate.localeCompare(b.facts.dueDate):when(b).localeCompare(when(a))));
   const what=unpaid?aurL('por pagar','unpaid'):R?R.label:'';
-  if(!L.length)return aurSay(unpaid?aurL('✅ Não tens faturas por pagar (das que li).','✅ No unpaid bills (among those I’ve read).'):aurL('Não encontrei faturas '+what+'.','I found no bills '+what+'.'),B.length?[]:[{label:aurL('Adicionar fatura','Add a bill'),fn:()=>aurQuick(aurL('adiciona um documento','add a document'))}]);
+  if(!L.length)return aurSay(unpaid?aurL('Não tens faturas por pagar (das que li).','No unpaid bills (among those I’ve read).'):aurL('Não encontrei faturas '+what+'.','I found no bills '+what+'.'),B.length?[]:[{label:aurL('Adicionar fatura','Add a bill'),fn:()=>aurQuick(aurL('adiciona um documento','add a document'))}]);
   const sum=L.reduce((s,d)=>s+(d.facts.total||0),0);
   const line=d=>'• <b>'+aurEsc(d.facts.entity||d.title)+'</b>'+(d.facts.total!=null?' — '+aurMoney(d.facts.total):'')+(unpaid?' · '+(auriDays(d.facts.dueDate)<0?aurL('venceu ','was due ')+auriWhen(auriDays(d.facts.dueDate)):aurL('pagar até ','due ')+aurDate(d.facts.dueDate)+' ('+auriWhen(auriDays(d.facts.dueDate))+')'):when(d)?' · '+aurDate(when(d)):'');
-  return aurSay('🧾 '+aurL('Faturas ','Bills ')+what+' ('+L.length+(sum?' · '+aurMoney(sum):'')+'):\n'+L.slice(0,10).map(line).join('\n'),
+  return aurSay(aurL('Faturas ','Bills ')+what+' ('+L.length+(sum?' · '+aurMoney(sum):'')+'):\n'+L.slice(0,10).map(line).join('\n'),
     L.slice(0,4).map(d=>({label:(unpaid?aurL('✓ Paguei ','✓ Paid '):'')+(d.facts.entity||d.title),fn:unpaid?()=>{d.paid=true;aurDirty();if(typeof auriBadge==='function')auriBadge();return aurSay(aurL('✓ Marquei <b>','✓ Marked <b>')+aurEsc(d.facts.entity||d.title)+aurL('</b> como paga.','</b> as paid.'));}:()=>aurOpenEnt({type:'doc',obj:d,name:d.title},F,true)})));
 });
 
@@ -14114,7 +14246,7 @@ aurPre('notas.rapida',270,F=>{
   const note={id:Date.now().toString(36),title,body,createdAt:Date.now()};
   notes.push(note);aurLog('add',title,'📝');aurDirty();
   AUR.last={type:'note',obj:note,name:title};
-  return aurSay(aurL('📝 Guardei a nota <b>','📝 Saved the note <b>')+aurEsc(title)+'</b>.',[{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:title},F,true)}]);
+  return aurSay(aurL('Guardei a nota <b>','Saved the note <b>')+aurEsc(title)+'</b>.',[{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:title},F,true)}]);
 });
 
 /* ── dados pessoais: aniversário, email de uma pessoa ── */
@@ -14124,11 +14256,11 @@ aurPre('info.anosEmail',280,F=>{
     const p=aurOwner();const f=p&&aurA(p.fields).find(x=>/nascimento|birth/i.test(aurNorm(x.label||'')));
     if(!f||!f.value)return aurSay(aurL('Ainda não tenho a tua data de nascimento. Diz-me: «adiciona a minha data de nascimento 17/05/1990».','I don’t have your date of birth yet. Tell me: “add my date of birth 17/05/1990”.'));
     const m=String(f.value).match(/(\d{4})-(\d{2})-(\d{2})/)||String(f.value).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
-    if(!m)return aurSay('🎂 '+aurEsc(f.value));
+    if(!m)return aurSay(aurEsc(f.value));
     const [Y,M,D]=m[1].length===4?[+m[1],+m[2],+m[3]]:[+m[3],+m[2],+m[1]];
     const t=aurToday();let next=new Date(t.getFullYear(),M-1,D);if(next<t)next=new Date(t.getFullYear()+1,M-1,D);
     const age=next.getFullYear()-Y-1,days=Math.round((next-t)/864e5);
-    return aurSay('🎂 '+aurL('Fazes anos a <b>'+D+' de '+AUR_MESES[M-1].replace('marco','março')+'</b> — '+(days===0?'<b>é hoje! Parabéns! 🎉</b>':'faltam <b>'+days+'</b> '+(days===1?'dia':'dias'))+'. Tens '+(days===0?age+1:age)+' anos.','Your birthday is <b>'+AUR_MONTHS[M-1].replace(/^./,c=>c.toUpperCase())+' '+D+'</b> — '+(days===0?'<b>it’s today! Happy birthday! 🎉</b>':'<b>'+days+'</b> '+(days===1?'day':'days')+' to go')+'. You are '+(days===0?age+1:age)+'.'));
+    return aurSay(aurL('Fazes anos a <b>'+D+' de '+AUR_MESES[M-1].replace('marco','março')+'</b> — '+(days===0?'<b>é hoje! Parabéns!</b>':'faltam <b>'+days+'</b> '+(days===1?'dia':'dias'))+'. Tens '+(days===0?age+1:age)+' anos.','Your birthday is <b>'+AUR_MONTHS[M-1].replace(/^./,c=>c.toUpperCase())+' '+D+'</b> — '+(days===0?'<b>it’s today! Happy birthday!</b>':'<b>'+days+'</b> '+(days===1?'day':'days')+' to go')+'. You are '+(days===0?age+1:age)+'.'));
   }
   const em=F.raw.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
   if(em&&aurHas(F,'ADD','CHANGE')&&F.persons.length&&/\b(email|mail)\b/.test(n)&&!F.cands.some(e=>e.type==='vault'&&e.score>=0.5)){
@@ -14145,13 +14277,13 @@ aurPre('subs.acoes',290,F=>{
   const sub=F.cands.find(e=>e.type==='sub'&&e.score>=0.5);
   if(sub&&/\b(cancela|cancelar|cancelei|anula|anular|deixei de pagar|ja nao pago|remove|tira|cancel|unsubscribe)\b/.test(n)){
     const s=sub.obj;
-    AUR.pending={ok:()=>{const i=subscriptions.indexOf(s);if(i>=0)subscriptions.splice(i,1);aurLog('delete',s.name,'💸');aurDirty();return aurSay(aurL('✓ Tirei <b>','✓ Removed <b>')+aurEsc(s.name)+aurL('</b> das subscrições. Poupas '+aurMoney(s.cycle==='yearly'?s.amount:s.amount*12)+' por ano. 🎉','</b> from subscriptions. You save '+aurMoney(s.cycle==='yearly'?s.amount:s.amount*12)+' a year. 🎉'));}};
+    AUR.pending={ok:()=>{const i=subscriptions.indexOf(s);if(i>=0)subscriptions.splice(i,1);aurLog('delete',s.name,'💸');aurDirty();return aurSay(aurL('✓ Tirei <b>','✓ Removed <b>')+aurEsc(s.name)+aurL('</b> das subscrições. Poupas '+aurMoney(s.cycle==='yearly'?s.amount:s.amount*12)+' por ano.','</b> from subscriptions. You save '+aurMoney(s.cycle==='yearly'?s.amount:s.amount*12)+' a year.'));}};
     return aurSay(aurL('Tiro <b>','Remove <b>')+aurEsc(s.name)+aurL('</b> das tuas subscrições? <span class="a-dim">(Lembra-te de cancelar também no site ou na app deles — eu só a tiro daqui.)</span>','</b> from your subscriptions? <span class="a-dim">(Remember to cancel it on their site/app too — I only remove it here.)</span>'),aurConfirmChips());
   }
   if(/\b(mais cara|mais caras|mais caro|pago mais|gasto mais|most expensive|costs the most)\b/.test(n)&&(aurHas(F,'D_SUBS')||/\bsubscri/.test(n))&&S.length){
     const m=s=>s.cycle==='yearly'?s.amount/12:s.cycle==='weekly'?s.amount*52/12:+s.amount||0;
     const top=S.slice().sort((a,b)=>m(b)-m(a))[0];
-    return aurSay(aurL('💸 A mais cara é <b>','💸 The most expensive is <b>')+aurEsc(top.name)+'</b>: '+aurMoney(top.amount)+(top.cycle==='yearly'?aurL('/ano (≈ ','/year (≈ ')+aurMoney(m(top))+aurL('/mês)','/month)'):aurL('/mês','/month'))+'.',[{label:aurL('Ver todas','See all'),fn:()=>aurQuick(aurL('quais as minhas subscrições','my subscriptions'))}]);
+    return aurSay(aurL('A mais cara é <b>','The most expensive is <b>')+aurEsc(top.name)+'</b>: '+aurMoney(top.amount)+(top.cycle==='yearly'?aurL('/ano (≈ ','/year (≈ ')+aurMoney(m(top))+aurL('/mês)','/month)'):aurL('/mês','/month'))+'.',[{label:aurL('Ver todas','See all'),fn:()=>aurQuick(aurL('quais as minhas subscrições','my subscriptions'))}]);
   }
   const addM=/\b(adiciona|adicionar|acrescenta|regista|nova|novo|cria|add|new)\b/.test(n)&&/\b(subscricao|subscricoes|assinatura|subscription)\b/.test(n);
   const val=F.raw.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)?/i);
@@ -14172,19 +14304,19 @@ aurPre('bens.detalhes',300,F=>{
   const n=F.n,A=aurA(typeof assets!=='undefined'?assets:[]);
   const a=(F.cands.find(e=>e.type==='asset'&&e.score>=0.5)||{}).obj;
   if(a&&a.kind==='warranty'){
-    if(/\b(onde|loja|where|store)\b/.test(n))return aurSay('🧾 <b>'+aurEsc(a.name)+'</b>'+(a.store?aurL(': comprada na <b>',': bought at <b>')+aurEsc(a.store)+'</b>':aurL(': não tenho a loja registada',': no store saved'))+(a.buyDate?aurL(' a ',' on ')+aurDateTxt(a.buyDate):'')+(a.price?' · '+aurMoney(a.price):'')+'.');
-    if(/\b(quanto (custou|paguei|foi)|preco|how much)\b/.test(n))return aurSay('🧾 <b>'+aurEsc(a.name)+'</b>: '+(a.price?aurMoney(a.price):aurL('sem preço registado','no price saved'))+(a.store?' ('+aurEsc(a.store)+')':'')+'.');
-    if(/\b(quando comprei|data de compra|when did i buy)\b/.test(n))return aurSay('🧾 <b>'+aurEsc(a.name)+'</b>: '+(a.buyDate?aurL('comprada a ','bought on ')+aurDateTxt(a.buyDate):aurL('sem data de compra','no purchase date'))+'.');
+    if(/\b(onde|loja|where|store)\b/.test(n))return aurSay('<b>'+aurEsc(a.name)+'</b>'+(a.store?aurL(': comprada na <b>',': bought at <b>')+aurEsc(a.store)+'</b>':aurL(': não tenho a loja registada',': no store saved'))+(a.buyDate?aurL(' a ',' on ')+aurDateTxt(a.buyDate):'')+(a.price?' · '+aurMoney(a.price):'')+'.');
+    if(/\b(quanto (custou|paguei|foi)|preco|how much)\b/.test(n))return aurSay('<b>'+aurEsc(a.name)+'</b>: '+(a.price?aurMoney(a.price):aurL('sem preço registado','no price saved'))+(a.store?' ('+aurEsc(a.store)+')':'')+'.');
+    if(/\b(quando comprei|data de compra|when did i buy)\b/.test(n))return aurSay('<b>'+aurEsc(a.name)+'</b>: '+(a.buyDate?aurL('comprada a ','bought on ')+aurDateTxt(a.buyDate):aurL('sem data de compra','no purchase date'))+'.');
   }
   if(a&&a.kind==='license'&&/\b(chave|key|codigo|serial|licenca|product key|numero)\b/.test(n)&&!aurHas(F,'CHANGE','DELETE')){
     const key=a.key||a.serial||a.code||'';
     if(!key)return aurSay(aurL('A licença <b>'+aurEsc(a.name)+'</b> não tem chave guardada.','The <b>'+aurEsc(a.name)+'</b> licence has no key saved.'));
-    return aurSay('🔑 '+aurL('Chave de <b>','Key for <b>')+aurEsc(a.name)+'</b>: <code>'+aurEsc(key)+'</code>',[{label:aurL('Copiar chave','Copy key'),fn:()=>aurCopy(key,aurL('Chave copiada','Key copied'))}]);
+    return aurSay(aurL('Chave de <b>','Key for <b>')+aurEsc(a.name)+'</b>: <code>'+aurEsc(key)+'</code>',[{label:aurL('Copiar chave','Copy key'),fn:()=>aurCopy(key,aurL('Chave copiada','Key copied'))}]);
   }
   if(a&&a.kind==='dates'&&(aurHas(F,'WHEN')||/\b(que dia|qual a data|when)\b/.test(n))&&!aurHas(F,'SCHEDULE','CHANGE')){
     const d=a.date?new Date(a.date+'T00:00:00'):null;if(!d||isNaN(d))return AUR_PASS;
     let next=d;if(a.yearly){const t=aurToday();next=new Date(t.getFullYear(),d.getMonth(),d.getDate());if(next<t)next=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());}
-    return aurSay('📅 <b>'+aurEsc(a.name)+'</b>: '+aurDate(next)+' ('+aurRel(next)+')'+(a.yearly?aurL(' · todos os anos',' · every year'):'')+'.');
+    return aurSay('<b>'+aurEsc(a.name)+'</b>: '+aurDate(next)+' ('+aurRel(next)+')'+(a.yearly?aurL(' · todos os anos',' · every year'):'')+'.');
   }
   if(/\b(abastec\w*|atestei|meti gasolina|meti gasoleo|pus gasolina|refuel\w*|combustivel)\b/.test(n)&&aurHas(F,'ADD')){
     const V=A.filter(x=>x.kind==='vehicle');const v=(a&&a.kind==='vehicle')?a:V.length===1?V[0]:null;
@@ -14192,7 +14324,7 @@ aurPre('bens.detalhes',300,F=>{
     aurClose();openFuelModal(v.id);
     const eur=F.raw.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)/i),lit=F.raw.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:l|litros|liters|litres)\b/i);
     setTimeout(()=>{const e=document.getElementById('fuel-euros'),l=document.getElementById('fuel-liters');if(eur&&e)e.value=eur[1].replace(',','.');if(lit&&l)l.value=lit[1].replace(',','.');},50);
-    return aurSay(aurL('⛽ Abri o registo de abastecimento do <b>','⛽ Opened the refuelling log for <b>')+aurEsc(v.name)+'</b>'+(eur?aurL(' com '+eur[1]+' €',' with €'+eur[1]):'')+aurL(' — confirma os litros e os km.',' — check litres and km.'));
+    return aurSay(aurL('Abri o registo de abastecimento do <b>','Opened the refuelling log for <b>')+aurEsc(v.name)+'</b>'+(eur?aurL(' com '+eur[1]+' €',' with €'+eur[1]):'')+aurL(' — confirma os litros e os km.',' — check litres and km.'));
   }
   return AUR_PASS;
 });
@@ -14233,7 +14365,7 @@ aurPre('tudo.sobre',310,F=>{
     if(hit(aurDocText(d))||hit([d.title,d.desc,d.facts&&d.facts.entity,d.facts&&d.facts.plate,fo&&fo.name,car&&d.cat==='carro'?'carro':''].filter(Boolean).join(' ')))push({type:'doc',obj:d,name:d.title||d.name});});
   if(!out.length)return aurSay(aurL('Não encontrei nada sobre «','I found nothing about «')+aurEsc(terms.join(' '))+'».');
   const L=out.slice(0,12);
-  return aurSay(aurL('🔎 Tudo o que tens sobre <b>','🔎 Everything about <b>')+aurEsc(terms[0])+'</b> ('+out.length+'):\n'+L.map(x=>'• '+aurEsc(aurEntLabel(x.e))).join('\n'),L.map(x=>({label:x.e.name,fn:()=>aurOpenEnt(x.e,F,true)})));
+  return aurSay(aurL('Tudo o que tens sobre <b>','Everything about <b>')+aurEsc(terms[0])+'</b> ('+out.length+'):\n'+L.map(x=>'• '+aurEsc(aurEntLabel(x.e))).join('\n'),L.map(x=>({label:x.e.name,fn:()=>aurOpenEnt(x.e,F,true)})));
 });
 
 // favoritos, duplicar, mover para pasta
@@ -14244,18 +14376,18 @@ aurPre('conta.favDupPasta',320,F=>{
   if(/\b(favorit\w*|estrela|estrelas|favourit\w*|favorite\w*|star|pin to top)\b/.test(n)&&/\b(poe|por|mete|meter|marca|marcar|adiciona|adicionar|coloca|colocar|tira|tirar|remove|remover|retira|desmarca|add|mark|make|set|unfav\w*|unstar)\b/.test(n)){
     const off=/\b(tira|tirar|remove|remover|retira|desmarca|unfav\w*|unstar|sai)\b/.test(n);
     v.fav=!off;aurLog('edit',v.name,'⭐');aurDirty();
-    return aurSay(off?aurL('☆ Tirei <b>'+aurEsc(v.name)+'</b> dos favoritos.','☆ Removed <b>'+aurEsc(v.name)+'</b> from favourites.'):aurL('⭐ <b>'+aurEsc(v.name)+'</b> está nos favoritos — aparece no topo e no Dashboard.','⭐ <b>'+aurEsc(v.name)+'</b> is now a favourite — it shows at the top and on the Dashboard.'));
+    return aurSay(off?aurL('☆ Tirei <b>'+aurEsc(v.name)+'</b> dos favoritos.','☆ Removed <b>'+aurEsc(v.name)+'</b> from favourites.'):aurL('<b>'+aurEsc(v.name)+'</b> está nos favoritos — aparece no topo e no Dashboard.','<b>'+aurEsc(v.name)+'</b> is now a favourite — it shows at the top and on the Dashboard.'));
   }
   if(/\b(duplica|duplicar|copia a entrada|clona|clonar|duplicate|clone)\b/.test(n)){
     const c=JSON.parse(JSON.stringify(v));c.id=Date.now().toString(36);c.name=v.name+aurL(' (cópia)',' (copy)');c.createdAt=Date.now();c.fav=false;
     vault.push(c);aurLog('add',c.name,'📋');aurDirty();AUR.last={type:'vault',obj:c,name:c.name};
-    return aurSay(aurL('📋 Criei <b>','📋 Created <b>')+aurEsc(c.name)+'</b>.',[{label:aurL('Mudar o nome','Rename'),fn:()=>aurSay(aurL('Diz-me: «renomeia '+c.name+' para …»','Say: “rename '+c.name+' to …”'))}]);
+    return aurSay(aurL('Criei <b>','Created <b>')+aurEsc(c.name)+'</b>.',[{label:aurL('Mudar o nome','Rename'),fn:()=>aurSay(aurL('Diz-me: «renomeia '+c.name+' para …»','Say: “rename '+c.name+' to …”'))}]);
   }
   const mv=F.raw.match(/\b(?:move|mover|mete|meter|poe|põe|coloca|colocar|guarda|arruma|passa|move|put)\b.*?\b(?:para a pasta|na pasta|pasta|para|to (?:the )?folder|into)\s+(.+?)[.!?]*$/i);
   if(mv&&/\b(pasta|pastas|folder)\b/.test(n)){
     const name=mv[1].replace(/^(?:a|o|the)\s+/i,'').replace(/^(?:pasta|folder)\s+/i,'').trim();if(!name)return AUR_PASS;
     let f=aurA(typeof vaultFolders!=='undefined'?vaultFolders:[]).find(x=>aurNorm(x.name)===aurNorm(name));
-    const go=()=>{if(!f){f={id:'f'+Date.now().toString(36),name:aurCap(name),icon:'📁',parentId:null};vaultFolders.push(f);}v.folderId=f.id;aurLog('edit',v.name,'📁');aurDirty();return aurSay(aurL('📁 <b>'+aurEsc(v.name)+'</b> está agora na pasta <b>'+aurEsc(f.name)+'</b>.','📁 <b>'+aurEsc(v.name)+'</b> is now in the <b>'+aurEsc(f.name)+'</b> folder.'));};
+    const go=()=>{if(!f){f={id:'f'+Date.now().toString(36),name:aurCap(name),icon:'📁',parentId:null};vaultFolders.push(f);}v.folderId=f.id;aurLog('edit',v.name,'📁');aurDirty();return aurSay(aurL('<b>'+aurEsc(v.name)+'</b> está agora na pasta <b>'+aurEsc(f.name)+'</b>.','<b>'+aurEsc(v.name)+'</b> is now in the <b>'+aurEsc(f.name)+'</b> folder.'));};
     if(f)return go();
     AUR.pending={ok:go};
     return aurSay(aurL('A pasta <b>'+aurEsc(aurCap(name))+'</b> ainda não existe. Crio-a e ponho lá <b>'+aurEsc(v.name)+'</b>?','There’s no <b>'+aurEsc(aurCap(name))+'</b> folder yet. Create it and move <b>'+aurEsc(v.name)+'</b> there?'),aurConfirmChips());
@@ -14279,7 +14411,7 @@ aurPre('historico',340,F=>{
   if(/\b(ultima|ultimas|last)\b.*\bpassword\b.*\b(mudei|mudaste|alterei|trocei|troquei|changed|updated)\b|\bpassword\b.*\b(mudada|alterada|changed)\b.*\b(recente|ultima|last)\b/.test(n)){
     const V=aurA(typeof vault!=='undefined'?vault:[]).filter(v=>v.pwUpdated).sort((a,b)=>b.pwUpdated-a.pwUpdated);
     if(!V.length)return aurSay(aurL('Ainda não mudaste nenhuma palavra-passe por aqui.','You haven’t changed any password here yet.'));
-    return aurSay(aurL('🔑 A última palavra-passe que mudaste foi a de <b>','🔑 The last password you changed was <b>')+aurEsc(V[0].name)+'</b> ('+(typeof timeAgo==='function'?timeAgo(V[0].pwUpdated):aurDate(V[0].pwUpdated))+').'+(V.length>1?'\n'+V.slice(1,5).map(v=>'• '+aurEsc(v.name)+' — '+(typeof timeAgo==='function'?timeAgo(v.pwUpdated):aurDate(v.pwUpdated))).join('\n'):''));
+    return aurSay(aurL('A última palavra-passe que mudaste foi a de <b>','The last password you changed was <b>')+aurEsc(V[0].name)+'</b> ('+(typeof timeAgo==='function'?timeAgo(V[0].pwUpdated):aurDate(V[0].pwUpdated))+').'+(V.length>1?'\n'+V.slice(1,5).map(v=>'• '+aurEsc(v.name)+' — '+(typeof timeAgo==='function'?timeAgo(v.pwUpdated):aurDate(v.pwUpdated))).join('\n'):''));
   }
   if(/\b(o que (mudei|alterei|fiz|adicionei|apaguei)|historico|atividade|atividades|ultimas alteracoes|alteracoes recentes|what did i (change|do)|recent (changes|activity)|activity|history)\b/.test(n)&&!F.cands.some(e=>e.score>=0.5)){
     const L=aurA(typeof activityLog!=='undefined'?activityLog:[]);
@@ -14287,7 +14419,7 @@ aurPre('historico',340,F=>{
     const R=(today?L.filter(a=>a.ts>=t0):L).slice(0,10);
     if(!R.length)return aurSay(today?aurL('Hoje ainda não mudaste nada.','You haven’t changed anything today.'):aurL('Ainda não há atividade registada.','No activity yet.'));
     const verb={add:aurL('adicionaste','added'),edit:aurL('editaste','edited'),delete:aurL('apagaste','deleted'),archive:aurL('arquivaste','archived'),restore:aurL('recuperaste','restored')};
-    return aurSay('🕘 '+(today?aurL('Hoje:','Today:'):aurL('Últimas alterações:','Recent changes:'))+'\n'+R.map(a=>'• '+aurEsc(a.icon||'📝')+' '+aurEsc(verb[a.action]||a.action)+' <b>'+aurEsc(a.name)+'</b> <span class="a-dim">'+(typeof timeAgo==='function'?timeAgo(a.ts):'')+'</span>').join('\n'));
+    return aurSay((today?aurL('Hoje:','Today:'):aurL('Últimas alterações:','Recent changes:'))+'\n'+R.map(a=>'• '+aurEsc(verb[a.action]||a.action)+' <b>'+aurEsc(a.name)+'</b> <span class="a-dim">'+(typeof timeAgo==='function'?timeAgo(a.ts):'')+'</span>').join('\n'));
   }
   return AUR_PASS;
 });
@@ -14300,7 +14432,7 @@ aurPre('combustivel.ultimo',350,F=>{
   const rows=[];V.forEach(v=>aurA(v.fuel).forEach(f=>rows.push({v,f})));
   rows.sort((a,b)=>String(b.f.date).localeCompare(String(a.f.date)));
   const {v,f}=rows[0];
-  return aurSay('⛽ '+aurL('Último abastecimento do <b>','Last refuel for <b>')+aurEsc(v.name)+'</b>: <b>'+aurMoney(f.euros)+'</b>'+(f.liters?' · '+f.liters+' L':'')+(f.liters&&f.euros?' ('+aurMoney(f.euros/f.liters)+'/L)':'')+' · '+aurDateTxt(f.date)+' ('+aurRel(new Date(f.date))+').');
+  return aurSay(aurL('Último abastecimento do <b>','Last refuel for <b>')+aurEsc(v.name)+'</b>: <b>'+aurMoney(f.euros)+'</b>'+(f.liters?' · '+f.liters+' L':'')+(f.liters&&f.euros?' ('+aurMoney(f.euros/f.liters)+'/L)':'')+' · '+aurDateTxt(f.date)+' ('+aurRel(new Date(f.date))+').');
 });
 
 /* ── 4.ª ronda: arquivo, bloqueio, notas, contas, sites, 2FA, Wi-Fi ── */
@@ -14316,15 +14448,15 @@ aurPre('diversos',360,F=>{
   const v=(F.cands.find(e=>e.type==='vault'&&e.score>=0.5)||{}).obj;
   // «bloqueia depois de 5 minutos» é o auto-bloqueio (não bloquear já)
   if(/\b(bloqueia|bloquear|bloqueie|tranca|lock)\b.*\b(depois de|apos|ao fim de|passados|after|em)\s+\d+\s*(s|seg|segundos|min|mins|minutos|h|horas|seconds|minutes|hours)\b/.test(n)||aurHas(F,'D_AUTOLOCK')||/\bautobloqueio\b/.test(n))
-    return aurSettings('seguranca',aurL('⏱️ O tempo do bloqueio automático escolhe-se em <b>Definições → Segurança</b> — por segurança não o mudo pela conversa. Abri-te lá.','⏱️ Set the auto-lock time in <b>Settings → Security</b> — for safety I don’t change it through chat. I opened it for you.'));
+    return aurSettings('seguranca',aurL('O tempo do bloqueio automático escolhe-se em <b>Definições → Segurança</b> — por segurança não o mudo pela conversa. Abri-te lá.','Set the auto-lock time in <b>Settings → Security</b> — for safety I don’t change it through chat. I opened it for you.'));
   // versão
   if(/\b(versao|version)\b/.test(n)&&/\b(app|aplicacao|aurora|cofre|vault|qual|what)\b/.test(n)&&!ent)
-    return aurSay(aurL('ℹ️ Aurora Vault <b>v','ℹ️ Aurora Vault <b>v')+aurEsc(typeof APP_VERSION!=='undefined'?APP_VERSION:'?')+'</b>.');
+    return aurSay(aurL('Aurora Vault <b>v','Aurora Vault <b>v')+aurEsc(typeof APP_VERSION!=='undefined'?APP_VERSION:'?')+'</b>.');
   // «restaura tudo da reciclagem»
   if(aurHas(F,'RESTORE')&&/\b(tudo|todos|todas|everything|all)\b/.test(n)&&/\b(reciclagem|lixo|lixeira|trash|bin)\b/.test(n)){
     const T=aurA(typeof trash!=='undefined'?trash:[]);
     if(!T.length)return aurSay(aurL('A reciclagem está vazia ✓','The trash is empty ✓'));
-    AUR.pending={ok:()=>{let total=0;for(let i=trash.length-1;i>=0;i--)if(restoreTrashItem(i)!==false)total++;const left=trash.length;return aurSay(aurL('♻️ Recuperei '+total+(total===1?' item':' itens')+'.','♻️ Restored '+total+(total===1?' item':' items')+'.')+(left?aurL(' Os códigos 2FA ficam à espera: abre primeiro o cofre 2FA.',' The 2FA codes are waiting: open the 2FA vault first.'):''));}};
+    AUR.pending={ok:()=>{let total=0;for(let i=trash.length-1;i>=0;i--)if(restoreTrashItem(i)!==false)total++;const left=trash.length;return aurSay(aurL('Recuperei '+total+(total===1?' item':' itens')+'.','Restored '+total+(total===1?' item':' items')+'.')+(left?aurL(' Os códigos 2FA ficam à espera: abre primeiro o cofre 2FA.',' The 2FA codes are waiting: open the 2FA vault first.'):''));}};
     return aurSay(aurL('Recupero os <b>'+T.length+'</b> itens da reciclagem?','Restore all <b>'+T.length+'</b> items from the trash?'),aurConfirmChips());
   }
   // notas: ler e acrescentar
@@ -14332,10 +14464,10 @@ aurPre('diversos',360,F=>{
   if(note){
     const add=F.raw.match(/^(?:acrescenta|acrescentar|adiciona|adicionar|junta|juntar|poe|põe|mete|escreve|add|append)\b.*?\bnota\b[^:–-]*[:–-]\s*(.+)$/i);
     if(add){note.body=(note.body?note.body.replace(/\s+$/,'')+'\n':'')+add[1].trim();note.updatedAt=Date.now();aurLog('edit',note.title,'📝');aurDirty();
-      return aurSay(aurL('📝 Acrescentei à nota <b>','📝 Added to the note <b>')+aurEsc(note.title)+'</b>: '+aurEsc(add[1].trim()),[{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:note.title},F,true)}]);}
+      return aurSay(aurL('Acrescentei à nota <b>','Added to the note <b>')+aurEsc(note.title)+'</b>: '+aurEsc(add[1].trim()),[{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:note.title},F,true)}]);}
     if(/\b(le|ler|le me|diz|dizer|conteudo|texto|o que diz|o que tem|read|what does|says|content)\b/.test(n)&&!aurHas(F,'CHANGE','DELETE','ARCHIVE')){
       const b=String(note.body||'').trim();
-      return aurSay('📝 <b>'+aurEsc(note.title)+'</b>\n'+(b?aurEsc(b.length>700?b.slice(0,700)+'…':b):aurL('<span class="a-dim">(nota vazia)</span>','<span class="a-dim">(empty note)</span>')),[{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:note.title},F,true)},b?{label:aurL('Copiar texto','Copy text'),fn:()=>aurCopy(b,aurL('Texto copiado','Text copied'))}:null]);
+      return aurSay('<b>'+aurEsc(note.title)+'</b>\n'+(b?aurEsc(b.length>700?b.slice(0,700)+'…':b):aurL('<span class="a-dim">(nota vazia)</span>','<span class="a-dim">(empty note)</span>')),[{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:note.title},F,true)},b?{label:aurL('Copiar texto','Copy text'),fn:()=>aurCopy(b,aurL('Texto copiado','Text copied'))}:null]);
     }
   }
   // 2FA: «quanto tempo falta para o código mudar»
@@ -14343,32 +14475,32 @@ aurPre('diversos',360,F=>{
   if(tt&&/\b(quanto tempo|falta|faltam|segundos|valido|how long|expires?)\b/.test(n)&&typeof aurShowCode==='function'&&!aurTotpLocked())return aurShowCode(tt);
   // Wi-Fi: nome da rede
   const w=(F.cands.find(e=>e.type==='wifi'&&e.score>=0.5)||{}).obj;
-  if(w&&/\b(nome|ssid|name|chama)\b/.test(n)&&!aurHas(F,'CHANGE'))return aurSay('📶 '+aurL('A rede <b>','The <b>')+aurEsc(w.name)+aurL('</b> chama-se <b>','</b> network is called <b>')+aurEsc(w.ssid||w.name)+'</b>.',[{label:aurL('Copiar nome','Copy name'),fn:()=>aurCopy(w.ssid||w.name)}]);
+  if(w&&/\b(nome|ssid|name|chama)\b/.test(n)&&!aurHas(F,'CHANGE'))return aurSay(aurL('A rede <b>','The <b>')+aurEsc(w.name)+aurL('</b> chama-se <b>','</b> network is called <b>')+aurEsc(w.ssid||w.name)+'</b>.',[{label:aurL('Copiar nome','Copy name'),fn:()=>aurCopy(w.ssid||w.name)}]);
   // favoritos: «mostra os favoritos», «o gmail é favorito?»
   if(/\bfavorit\w*|favourit\w*|favorite\w*\b/.test(n)){
     if(v&&/\b(e|esta|is)\b/.test(n)&&!/\b(poe|por|mete|marca|adiciona|coloca|tira|remove|retira|desmarca|add|mark|make|set)\b/.test(n))
-      return aurSay(v.fav?aurL('⭐ Sim, <b>'+aurEsc(v.name)+'</b> está nos favoritos.','⭐ Yes, <b>'+aurEsc(v.name)+'</b> is a favourite.'):aurL('Não, <b>'+aurEsc(v.name)+'</b> não está nos favoritos.','No, <b>'+aurEsc(v.name)+'</b> isn’t a favourite.'),v.fav?[]:[{label:aurL('Pôr nos favoritos','Make favourite'),fn:()=>{v.fav=true;aurDirty();return aurSay('⭐ '+aurEsc(v.name));}}]);
+      return aurSay(v.fav?aurL('Sim, <b>'+aurEsc(v.name)+'</b> está nos favoritos.','Yes, <b>'+aurEsc(v.name)+'</b> is a favourite.'):aurL('Não, <b>'+aurEsc(v.name)+'</b> não está nos favoritos.','No, <b>'+aurEsc(v.name)+'</b> isn’t a favourite.'),v.fav?[]:[{label:aurL('Pôr nos favoritos','Make favourite'),fn:()=>{v.fav=true;aurDirty();return aurSay(aurEsc(v.name));}}]);
     if(!v&&/^(mostra|quais|que|lista|os meus|as minhas|abre|show|list|my|which)\b/.test(n)){
       const L=V.filter(x=>x.fav);
       if(!L.length)return aurSay(aurL('Ainda não tens favoritos. Diz «põe o gmail nos favoritos».','No favourites yet. Say “make gmail a favourite”.'));
-      return aurSay('⭐ '+aurL('Favoritos','Favourites')+' ('+L.length+'):',L.slice(0,10).map(x=>({label:x.name,fn:()=>aurOpenEnt(aurVEnt2(x),F,false)})));
+      return aurSay(aurL('Favoritos','Favourites')+' ('+L.length+'):',L.slice(0,10).map(x=>({label:x.name,fn:()=>aurOpenEnt(aurVEnt2(x),F,false)})));
     }
   }
   // quando foi criada / há quanto tempo
   if(v&&/\b(quando (criei|adicionei|guardei|registei|abri)|desde quando|ha quanto tempo|quanto tempo tenho|when did i (create|add|save)|how long)\b/.test(n)){
     const at=v.createdAt||v.created;
-    return aurSay(at?'🔑 <b>'+aurEsc(v.name)+'</b> '+aurL('está no cofre desde ','has been in your vault since ')+aurDate(at)+' ('+aurRel(at)+')'+'.'+(v.pwUpdated?aurL('\nPassword mudada pela última vez: ','\nPassword last changed: ')+aurDate(v.pwUpdated)+'.':''):aurL('Não sei quando <b>'+aurEsc(v.name)+'</b> foi criada — é anterior ao registo de datas.','I don’t know when <b>'+aurEsc(v.name)+'</b> was created — it predates date tracking.'));
+    return aurSay(at?'<b>'+aurEsc(v.name)+'</b> '+aurL('está no cofre desde ','has been in your vault since ')+aurDate(at)+' ('+aurRel(at)+')'+'.'+(v.pwUpdated?aurL('\nPassword mudada pela última vez: ','\nPassword last changed: ')+aurDate(v.pwUpdated)+'.':''):aurL('Não sei quando <b>'+aurEsc(v.name)+'</b> foi criada — é anterior ao registo de datas.','I don’t know when <b>'+aurEsc(v.name)+'</b> was created — it predates date tracking.'));
   }
   // site de uma conta
   if(v&&/\b(site|sites|url|link|endereco|pagina|website|web)\b/.test(n)&&!/\b(mesma|mesmas|iguais|same|usam|usa|use|uses)\b/.test(n)&&!aurHas(F,'CHANGE','DELETE')){
     if(!v.url)return aurSay(aurL('<b>'+aurEsc(v.name)+'</b> não tem site guardado.','<b>'+aurEsc(v.name)+'</b> has no website saved.'));
     const u=String(v.url);
-    if(aurHas(F,'OPEN')&&typeof avGoSite==='function'){avGoSite(v.id);return aurSay(aurL('🌐 A abrir <b>','🌐 Opening <b>')+aurEsc(u)+'</b>…');}
-    return aurSay('🌐 <b>'+aurEsc(v.name)+'</b>: '+aurEsc(u),[typeof avGoSite==='function'?{label:aurL('Abrir site','Open site'),fn:()=>avGoSite(v.id)}:null,{label:aurL('Copiar','Copy'),fn:()=>aurCopy(u)}]);
+    if(aurHas(F,'OPEN')&&typeof avGoSite==='function'){avGoSite(v.id);return aurSay(aurL('A abrir <b>','Opening <b>')+aurEsc(u)+'</b>…');}
+    return aurSay('<b>'+aurEsc(v.name)+'</b>: '+aurEsc(u),[typeof avGoSite==='function'?{label:aurL('Abrir site','Open site'),fn:()=>avGoSite(v.id)}:null,{label:aurL('Copiar','Copy'),fn:()=>aurCopy(u)}]);
   }
   if(!v&&/\b(sites|websites)\b/.test(n)&&!/\b(mesma|mesmas|iguais|same|usam|use)\b/.test(n)&&/\b(que|quais|tenho|mostra|lista|which|what|my|list)\b/.test(n)){
     const L=V.filter(x=>x.url);
-    return aurSay('🌐 '+aurL('Sites guardados','Saved sites')+' ('+L.length+'):\n'+L.slice(0,15).map(x=>'• <b>'+aurEsc(x.name)+'</b> — '+aurEsc(x.url)).join('\n'));
+    return aurSay(aurL('Sites guardados','Saved sites')+' ('+L.length+'):\n'+L.slice(0,15).map(x=>'• <b>'+aurEsc(x.name)+'</b> — '+aurEsc(x.url)).join('\n'));
   }
   // «quantas contas de banco tenho», «qual a conta mais recente»
   if(aurHas(F,'COUNT')&&!v&&!aurHas(F,'D_WIFI')&&/\b(conta|contas|acesso|acessos|password|passwords|login|logins|account|accounts)\b/.test(n)){
@@ -14378,7 +14510,7 @@ aurPre('diversos',360,F=>{
   if(/\b(mais recente|mais nova|ultima conta(?! d[aeo]\b)|ultima entrada|ultima que (criei|adicionei)|newest|most recent|latest)\b/.test(n)&&/\b(conta|entrada|acesso|password|account|entry)\b/.test(n)){
     const L=V.filter(x=>x.createdAt).sort((a,b)=>b.createdAt-a.createdAt);
     if(!L.length)return aurSay(aurL('Não tenho datas de criação guardadas.','I have no creation dates.'));
-    return aurSay(aurL('🆕 A conta mais recente é <b>','🆕 The newest account is <b>')+aurEsc(L[0].name)+'</b> ('+aurDate(L[0].createdAt)+').',[{label:L[0].name,fn:()=>aurOpenEnt(aurVEnt2(L[0]),F,false)}]);
+    return aurSay(aurL('A conta mais recente é <b>','The newest account is <b>')+aurEsc(L[0].name)+'</b> ('+aurDate(L[0].createdAt)+').',[{label:L[0].name,fn:()=>aurOpenEnt(aurVEnt2(L[0]),F,false)}]);
   }
   return AUR_PASS;
 });
@@ -14407,7 +14539,7 @@ function aurMemSet(key,e,how){
   return true;
 }
 function aurMemForget(key){const m=aurMem();const had=!!m.alias[key]||!!(m.words&&m.words[key]);delete m.alias[key];delete m.picks[key];if(m.words)delete m.words[key];if(had)aurMemSave();return had;}
-function aurMemNote(key,e){return '<span class="a-dim">💡 '+aurL('Aprendi: quando disseres «'+aurEsc(key)+'» uso <b>'+aurEsc(e.name)+'</b>. (Diz «esquece '+aurEsc(key)+'» para desfazer.)','Learned: when you say “'+aurEsc(key)+'” I’ll use <b>'+aurEsc(e.name)+'</b>. (Say “forget '+aurEsc(key)+'” to undo.)')+'</span>';}
+function aurMemNote(key,e){return '<span class="a-dim">'+aurL('Aprendi: quando disseres «'+aurEsc(key)+'» uso <b>'+aurEsc(e.name)+'</b>. (Diz «esquece '+aurEsc(key)+'» para desfazer.)','Learned: when you say “'+aurEsc(key)+'” I’ll use <b>'+aurEsc(e.name)+'</b>. (Say “forget '+aurEsc(key)+'” to undo.)')+'</span>';}
 
 // escolher numa lista: à segunda vez igual, aprende
 function aurMemPick(F,e){
@@ -14450,11 +14582,11 @@ aurPre('memoria',400,F=>{
     Object.keys(W).forEach(k=>{if(!A[k])A[k]={name:W[k],word:true};});
     const K=Object.keys(A).sort();
     if(!K.length)return aurSay(aurL('Ainda não aprendi nada. Quando escolheres a mesma opção duas vezes, ou disseres «chama X a Y», eu lembro-me.','I haven’t learned anything yet. When you pick the same option twice, or say “call Y X”, I’ll remember.'));
-    return aurSay('🧠 '+aurL('O que aprendi contigo:','What I learned from you:')+'\n'+K.map(k=>'• «'+aurEsc(k)+'» → <b>'+aurEsc(((!A[k].word&&aurMemEnt(A[k]))||A[k]).name)+'</b>').join('\n'),K.slice(0,6).map(k=>({label:aurL('Esquecer «','Forget “')+k+aurL('»','”'),fn:()=>{aurMemForget(k);return aurSay(aurL('Ok, esqueci «'+aurEsc(k)+'».','Ok, forgot “'+aurEsc(k)+'”.'));}})));
+    return aurSay(aurL('O que aprendi contigo:','What I learned from you:')+'\n'+K.map(k=>'• «'+aurEsc(k)+'» → <b>'+aurEsc(((!A[k].word&&aurMemEnt(A[k]))||A[k]).name)+'</b>').join('\n'),K.slice(0,6).map(k=>({label:aurL('Esquecer «','Forget “')+k+aurL('»','”'),fn:()=>{aurMemForget(k);return aurSay(aurL('Ok, esqueci «'+aurEsc(k)+'».','Ok, forgot “'+aurEsc(k)+'”.'));}})));
   }
   const fg=n.match(/^(?:esquece|esquecer|forget|apaga a alcunha|remove a alcunha)\s+(?:o que aprendeste sobre |a alcunha |about |the nickname )?["«]?(.+?)["»]?$/);
   if(fg){
-    if(/^(tudo|tudo o que aprendeste|everything|all)$/.test(fg[1])){const m=aurMem();m.alias={};m.picks={};m.words={};aurMemSave();return aurSay(aurL('🧹 Esqueci tudo o que tinha aprendido.','🧹 I forgot everything I had learned.'));}
+    if(/^(tudo|tudo o que aprendeste|everything|all)$/.test(fg[1])){const m=aurMem();m.alias={};m.picks={};m.words={};aurMemSave();return aurSay(aurL('Esqueci tudo o que tinha aprendido.','I forgot everything I had learned.'));}
     const key=aurMemKey(aurFrame(fg[1]))||fg[1];
     if(aurMemForget(key))return aurSay(aurL('Ok, esqueci «'+aurEsc(key)+'».','Ok, forgot “'+aurEsc(key)+'”.'));
     if(aurMem().alias[fg[1]]||(aurMem().words||{})[fg[1]]){aurMemForget(fg[1]);return aurSay(aurL('Ok, esqueci «'+aurEsc(fg[1])+'».','Ok, forgot “'+aurEsc(fg[1])+'”.'));}
@@ -14469,7 +14601,7 @@ aurPre('memoria',400,F=>{
     if(!e)return aurSay(aurL('Não encontrei «'+aurEsc(nk[2])+'» no cofre para lhe dar essa alcunha.','I couldn’t find “'+aurEsc(nk[2])+'” in your vault to nickname.'));
     const key=aurMemKey(aurFrame(nk[1]))||aurNorm(nk[1]);
     aurMemSet(key,e,'nick');
-    return aurSay(aurL('👍 Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «palavra-passe do '+aurEsc(key)+'».','👍 Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
+    return aurSay(aurL('Combinado: «<b>'+aurEsc(key)+'</b>» passa a ser <b>'+aurEsc(e.name)+'</b>. Experimenta «palavra-passe do '+aurEsc(key)+'».','Deal: “<b>'+aurEsc(key)+'</b>” now means <b>'+aurEsc(e.name)+'</b>.'));
   }
   // correções: «não, eu queria a revolut», «não, era o netflix», «no, i meant revolut»
   const cm=n.match(/^(?:nao|nope|no|errado|wrong|enganaste te)\s+(?:(?:eu\s+)?(?:queria|quis|quero|referia me a|refiro me a|pedi|disse|era|e|i meant|i wanted|meant)\s+)?(?:o |a |os |as |do |da |the )?(.+)$/);
@@ -14521,10 +14653,10 @@ aurPre('aprender',395,F=>{
   }
   if(/\b(o que nao (percebeste|entendeste|conseguiste)|frases que nao (percebeste|entendeste)|o que falhou|o que nao sabes|what didn t you understand|what you didn t understand|missed (phrases|requests))\b/.test(n)){
     const L=aurA(aurMem().missed);
-    if(!L.length)return aurSay(aurL('✅ Não tenho frases por perceber. Se eu errar, diz «não era isso» e eu anoto.','✅ Nothing I missed so far. If I get something wrong, say “that’s wrong” and I’ll note it.'));
+    if(!L.length)return aurSay(aurL('Não tenho frases por perceber. Se eu errar, diz «não era isso» e eu anoto.','Nothing I missed so far. If I get something wrong, say “that’s wrong” and I’ll note it.'));
     const txt=L.map(x=>'• '+x.q).join('\n');
-    return aurSay(aurL('🧩 Frases que não percebi ('+L.length+') — os dados sensíveis ficam tapados:','🧩 Phrases I didn’t get ('+L.length+') — sensitive data is hidden:')+'\n'+aurEsc(L.slice(0,15).map(x=>'• '+x.q).join('\n'))+(L.length>15?'\n…':'')+aurL('\n<span class="a-dim">Copia a lista e envia-a a quem mantém a app, para eu aprender estas frases.</span>','\n<span class="a-dim">Copy the list and send it to whoever maintains the app so I can learn them.</span>'),
-      [{label:aurL('📋 Copiar lista','📋 Copy list'),fn:()=>{aurCopy(txt,aurL('Lista copiada','List copied'));return true;}},{label:aurL('Limpar lista','Clear list'),fn:()=>{aurMem().missed=[];aurMemSave();return aurSay(aurL('🧹 Lista limpa.','🧹 List cleared.'));}}]);
+    return aurSay(aurL('Frases que não percebi ('+L.length+') — os dados sensíveis ficam tapados:','Phrases I didn’t get ('+L.length+') — sensitive data is hidden:')+'\n'+aurEsc(L.slice(0,15).map(x=>'• '+x.q).join('\n'))+(L.length>15?'\n…':'')+aurL('\n<span class="a-dim">Copia a lista e envia-a a quem mantém a app, para eu aprender estas frases.</span>','\n<span class="a-dim">Copy the list and send it to whoever maintains the app so I can learn them.</span>'),
+      [{label:aurL('Copiar lista','Copy list'),fn:()=>{aurCopy(txt,aurL('Lista copiada','List copied'));return true;}},{label:aurL('Limpar lista','Clear list'),fn:()=>{aurMem().missed=[];aurMemSave();return aurSay(aurL('Lista limpa.','List cleared.'));}}]);
   }
   return AUR_PASS;
 });
@@ -14583,17 +14715,17 @@ aurPre('gastos',450,F=>{
   const mi=AUR_MESES.findIndex(m=>new RegExp('\\b'+m+'\\b').test(n)),now=new Date().getMonth();
   const off=/\b(mes passado|mes anterior|last month|previous month)\b/.test(n)&&!cmp?-1:mi>=0?(mi<=now?mi-now:mi-now-12):0;
   const R=aurMonthRange(off),S=aurSpend(R);
-  const row=(ic,lbl,v,p)=>'• '+ic+' '+lbl+': <b>'+aurMoney(v)+'</b>'+(p!=null?' <span class="a-dim">('+(v-p>=0?'+':'−')+aurMoney(Math.abs(v-p))+')</span>':'');
+  const row=(ic,lbl,v,p)=>'• '+lbl+': <b>'+aurMoney(v)+'</b>'+(p!=null?' <span class="a-dim">('+(v-p>=0?'+':'−')+aurMoney(Math.abs(v-p))+')</span>':'');
   if(cmp){
     const P=aurSpend(aurMonthRange(-1)),dt=S.total-P.total;
     const pct=P.total?Math.round(Math.abs(dt)/P.total*100):null;
-    return aurSay('📊 '+aurL('<b>'+aurCap(aurMonthName(R))+'</b> vs <b>'+aurMonthName(aurMonthRange(-1))+'</b>:','<b>'+aurCap(aurMonthName(R))+'</b> vs <b>'+aurMonthName(aurMonthRange(-1))+'</b>:')+'\n'+
+    return aurSay(aurL('<b>'+aurCap(aurMonthName(R))+'</b> vs <b>'+aurMonthName(aurMonthRange(-1))+'</b>:','<b>'+aurCap(aurMonthName(R))+'</b> vs <b>'+aurMonthName(aurMonthRange(-1))+'</b>:')+'\n'+
       row('🧾',aurL('Faturas','Bills'),S.bills,P.bills)+'\n'+row('🔁',aurL('Subscrições','Subscriptions'),S.subs,P.subs)+'\n'+row('⛽',aurL('Combustível','Fuel'),S.fuel,P.fuel)+'\n'+
-      '<b>'+aurL('Total: ','Total: ')+aurMoney(S.total)+'</b> '+(dt===0?aurL('— igual ao mês passado.','— same as last month.'):(dt>0?aurL('— gastaste mais ','— you spent ')+aurMoney(dt)+(pct!=null?' (+'+pct+'%)':'')+aurL('.',' more.'):aurL('— poupaste ','— you saved ')+aurMoney(-dt)+(pct!=null?' (−'+pct+'%)':'')+'. 🎉')));
+      '<b>'+aurL('Total: ','Total: ')+aurMoney(S.total)+'</b> '+(dt===0?aurL('— igual ao mês passado.','— same as last month.'):(dt>0?aurL('— gastaste mais ','— you spent ')+aurMoney(dt)+(pct!=null?' (+'+pct+'%)':'')+aurL('.',' more.'):aurL('— poupaste ','— you saved ')+aurMoney(-dt)+(pct!=null?' (−'+pct+'%)':'')+'.')));
   }
   if(!S.total)return aurSay(aurL('Não tenho gastos registados em '+aurMonthName(R)+' (faturas lidas, subscrições e combustível).','I have no spending recorded in '+aurMonthName(R)+' (bills I read, subscriptions and fuel).'));
   const top=S.items.slice().sort((a,b)=>b.v-a.v).slice(0,3).map(i=>aurEsc(i.name)+' '+aurMoney(i.v)).join(', ');
-  return aurSay('💶 '+aurL('Em <b>'+aurMonthName(R)+'</b> gastaste <b>'+aurMoney(S.total)+'</b>:','In <b>'+aurMonthName(R)+'</b> you spent <b>'+aurMoney(S.total)+'</b>:')+'\n'+row('🧾',aurL('Faturas','Bills'),S.bills)+'\n'+row('🔁',aurL('Subscrições','Subscriptions'),S.subs)+'\n'+row('⛽',aurL('Combustível','Fuel'),S.fuel)+(top?'\n<span class="a-dim">'+aurL('Maiores: ','Biggest: ')+top+'</span>':''),
+  return aurSay(aurL('Em <b>'+aurMonthName(R)+'</b> gastaste <b>'+aurMoney(S.total)+'</b>:','In <b>'+aurMonthName(R)+'</b> you spent <b>'+aurMoney(S.total)+'</b>:')+'\n'+row('🧾',aurL('Faturas','Bills'),S.bills)+'\n'+row('🔁',aurL('Subscrições','Subscriptions'),S.subs)+'\n'+row('⛽',aurL('Combustível','Fuel'),S.fuel)+(top?'\n<span class="a-dim">'+aurL('Maiores: ','Biggest: ')+top+'</span>':''),
     off===0?[{label:aurL('Comparar com o mês passado','Compare with last month'),fn:()=>aurQuick(aurL('compara com o mês passado','compare with last month'))}]:[]);
 });
 
@@ -14612,15 +14744,15 @@ function aurCleanIssues(){
 }
 function aurCleanStart(){
   AURL.q=aurCleanIssues();AURL.i=0;AURL.fixed=0;
-  if(!AURL.q.length)return aurSay(aurL('✨ O teu cofre está arrumado — não encontrei duplicados, entradas sem palavra-passe, cartões ou documentos expirados, notas vazias nem palavras-passe fracas.','✨ Your vault is tidy — no duplicates, empty entries, expired cards or documents, empty notes or weak passwords.'));
-  aurSay(aurL('🧹 Encontrei <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'coisa':'coisas')+' para arrumar. Vamos uma a uma — podes saltar ou parar quando quiseres.','🧹 I found <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'thing':'things')+' to tidy. One at a time — skip or stop whenever you like.'));
+  if(!AURL.q.length)return aurSay(aurL('O teu cofre está arrumado — não encontrei duplicados, contas sem palavra-passe, cartões ou documentos expirados, notas vazias nem palavras-passe fracas.','Your vault is tidy — no duplicates, accounts without a password, expired cards or documents, empty notes or weak passwords.'));
+  aurSay(aurL('Encontrei <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'coisa':'coisas')+' para arrumar. Vamos uma a uma — podes saltar ou parar quando quiseres.','I found <b>'+AURL.q.length+'</b> '+(AURL.q.length===1?'thing':'things')+' to tidy. One at a time — skip or stop whenever you like.'));
   return aurCleanStep();
 }
 function aurCleanNext(fixed){if(fixed)AURL.fixed++;AURL.i++;return aurCleanStep();}
 function aurCleanStep(){
   const it=AURL.q[AURL.i],tot=AURL.q.length;
-  if(!it)return aurSay(aurL('✅ Limpeza terminada — resolvi '+AURL.fixed+' de '+tot+'.','✅ Tidy-up done — fixed '+AURL.fixed+' of '+tot+'.')+(AURL.fixed?aurL(' (Diz «desfaz» se te arrependeres de alguma.)',' (Say “undo” if you regret one.)'):''));
-  const hd='🧹 <b>'+(AURL.i+1)+'/'+tot+'</b> · ',skip={label:aurL('Saltar','Skip'),fn:()=>aurCleanNext(false)},stop={label:aurL('Parar','Stop'),fn:()=>{AURL.q=[];return aurSay(aurL('Ok, parei a limpeza.','Ok, stopped tidying.'));}};
+  if(!it)return aurSay(aurL('Limpeza terminada — resolvi '+AURL.fixed+' de '+tot+'.','Tidy-up done — fixed '+AURL.fixed+' of '+tot+'.')+(AURL.fixed?aurL(' (Diz «desfaz» se te arrependeres de alguma.)',' (Say “undo” if you regret one.)'):''));
+  const hd='<b>'+(AURL.i+1)+'/'+tot+'</b> · ',skip={label:aurL('Saltar','Skip'),fn:()=>aurCleanNext(false)},stop={label:aurL('Parar','Stop'),fn:()=>{AURL.q=[];return aurSay(aurL('Ok, parei a limpeza.','Ok, stopped tidying.'));}};
   const done=(msg)=>{aurDirty();aurSay(msg);return aurCleanNext(true);};
   switch(it.k){
     case 'dup':{const G=it.G,keep=G.slice().sort((a,b)=>(b.pwUpdated||b.updatedAt||b.createdAt||0)-(a.pwUpdated||a.updatedAt||a.createdAt||0))[0];
@@ -14628,13 +14760,13 @@ function aurCleanStep(){
         [{label:aurL('Sim, limpar','Yes, clean up'),fn:()=>{G.filter(e=>e!==keep).forEach(e=>{trash.unshift({type:'vault',data:e,deletedAt:Date.now()});vault=vault.filter(v=>v!==e);aurLog('delete',e.name,'🗑️');});return done(aurL('✓ Fiquei com uma só <b>'+aurEsc(keep.name)+'</b>.','✓ Kept a single <b>'+aurEsc(keep.name)+'</b>.'));}},skip,stop]);}
     case 'nopw':{const v=it.v;return aurSay(hd+aurL('<b>'+aurEsc(v.name)+'</b> não tem palavra-passe guardada.','<b>'+aurEsc(v.name)+'</b> has no password saved.'),
         [{label:aurL('Gerar uma forte','Generate a strong one'),fn:()=>{v.pw=aurGenPw(20);v.pwUpdated=Date.now();return done(aurL('✓ Pus uma palavra-passe forte em <b>'+aurEsc(v.name)+'</b> — muda-a também no site.','✓ Set a strong password on <b>'+aurEsc(v.name)+'</b> — change it on the site too.'));}},
-         {label:aurL('Apagar entrada','Delete entry'),fn:()=>{trash.unshift({type:'vault',data:v,deletedAt:Date.now()});vault=vault.filter(x=>x!==v);return done(aurL('🗑️ Apaguei <b>'+aurEsc(v.name)+'</b>.','🗑️ Deleted <b>'+aurEsc(v.name)+'</b>.'));}},skip,stop]);}
+         {label:aurL('Apagar conta','Delete account'),fn:()=>{trash.unshift({type:'vault',data:v,deletedAt:Date.now()});vault=vault.filter(x=>x!==v);return done(aurL('Apaguei <b>'+aurEsc(v.name)+'</b>.','Deleted <b>'+aurEsc(v.name)+'</b>.'));}},skip,stop]);}
     case 'card':{const c=it.c;return aurSay(hd+aurL('O cartão <b>'+aurEsc(c.name||c.bank)+'</b> expirou ('+aurEsc(c.expiry)+').','The <b>'+aurEsc(c.name||c.bank)+'</b> card expired ('+aurEsc(c.expiry)+').'),
-        [{label:aurL('Arquivar','Archive'),fn:()=>{c.archived=true;return done(aurL('📦 Arquivei o cartão <b>'+aurEsc(c.name||c.bank)+'</b>.','📦 Archived the <b>'+aurEsc(c.name||c.bank)+'</b> card.'));}},skip,stop]);}
+        [{label:aurL('Arquivar','Archive'),fn:()=>{c.archived=true;return done(aurL('Arquivei o cartão <b>'+aurEsc(c.name||c.bank)+'</b>.','Archived the <b>'+aurEsc(c.name||c.bank)+'</b> card.'));}},skip,stop]);}
     case 'doc':{const d=it.d;return aurSay(hd+aurL('<b>'+aurEsc(d.title||d.name)+'</b> expirou a '+aurDate(d.expiry)+'.','<b>'+aurEsc(d.title||d.name)+'</b> expired on '+aurDate(d.expiry)+'.'),
         [{label:aurL('Já renovei — atualizar','Renewed — update'),fn:()=>{AURL.i++;aurOpenEnt({type:'doc',obj:d,name:d.title},{c:new Set(['OPEN']),n:'',raw:''},true);return aurSay(aurL('Abri o documento — põe a nova validade (e a foto nova). Depois diz «continua a limpeza».','I opened the document — set the new expiry (and new photo). Then say “continue tidying”.'));}},
-         {label:aurL('Arquivar','Archive'),fn:()=>{d.archived=true;return done(aurL('📦 Arquivei <b>'+aurEsc(d.title||d.name)+'</b>.','📦 Archived <b>'+aurEsc(d.title||d.name)+'</b>.'));}},skip,stop]);}
-    case 'note':{const x=it.x;return aurSay(hd+aurL('Tens uma nota vazia.','You have an empty note.'),[{label:aurL('Apagar','Delete'),fn:()=>{trash.unshift({type:'note',data:x,deletedAt:Date.now()});notes=notes.filter(o=>o!==x);return done(aurL('🗑️ Apaguei a nota vazia.','🗑️ Deleted the empty note.'));}},skip,stop]);}
+         {label:aurL('Arquivar','Archive'),fn:()=>{d.archived=true;return done(aurL('Arquivei <b>'+aurEsc(d.title||d.name)+'</b>.','Archived <b>'+aurEsc(d.title||d.name)+'</b>.'));}},skip,stop]);}
+    case 'note':{const x=it.x;return aurSay(hd+aurL('Tens uma nota vazia.','You have an empty note.'),[{label:aurL('Apagar','Delete'),fn:()=>{trash.unshift({type:'note',data:x,deletedAt:Date.now()});notes=notes.filter(o=>o!==x);return done(aurL('Apaguei a nota vazia.','Deleted the empty note.'));}},skip,stop]);}
     case 'unread':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'documento que ainda não li':'documentos que ainda não li')+' — lendo-os consigo responder sobre eles e avisar-te de prazos.','You have <b>'+it.n+'</b> unread '+(it.n===1?'document':'documents')+' — once read I can answer about them and warn you of deadlines.'),
         [{label:aurL('Lê agora','Read now'),fn:()=>{aurQuick(aurL('lê os meus documentos','read my documents'));return aurCleanNext(true);}},skip,stop]);
     case 'weak':return aurSay(hd+aurL('Tens <b>'+it.n+'</b> '+(it.n===1?'palavra-passe fraca ou repetida':'palavras-passe fracas ou repetidas')+'. Queres revê-las agora, uma a uma?','You have <b>'+it.n+'</b> weak or reused '+(it.n===1?'password':'passwords')+'. Review them now, one by one?'),
@@ -14820,7 +14952,7 @@ function avxClose(focus){
 /* ══ v10.27 — categorias do cofre: geridas a partir do próprio Cofre, com ícone escolhido num toque ══ */
 function openCatManager(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('s-cats-title',en?'🗂️ Categories':'🗂️ Categorias');
+  s('s-cats-title',en?'Categories':'Categorias');
   s('cats-intro',en?'Create your own categories to organise the vault. Pick an icon, a name and a colour.':'Cria as tuas categorias para organizar o cofre. Escolhe um ícone, um nome e uma cor.');
   s('cats-close-btn',en?'Close':'Fechar');
   pickCatIcon(document.getElementById('catmgr-icon')?.value||'📁');
@@ -14831,7 +14963,7 @@ function openCatManager(){
 function closeCatManager(){document.getElementById('cats-overlay').classList.remove('open');}
 function pickCatIcon(icon){
   const inp=document.getElementById('catmgr-icon');if(inp)inp.value=icon||'📁';
-  document.querySelectorAll('#catmgr-icons .catmgr-ic').forEach(b=>{const on=b.dataset.arg===inp.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});
+  document.querySelectorAll('#catmgr-icons .catmgr-ic').forEach(b=>{const on=b.dataset.arg===inp.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');b.setAttribute('aria-label',avIcoLbl(b.dataset.arg));});
 }
 
 /* ══ v10.27 — definições mais simples ══ */
@@ -14899,7 +15031,7 @@ function avFailsReport(){
   AVFAIL.mine=[];
   if(!others.length)return null;
   const en=avEn(),n=others.length,last=Math.max(...others.map(f=>f.t));
-  const html='⚠️ '+(en?'<b>'+n+' wrong attempt'+(n>1?'s':'')+'</b> to get in since you last opened the vault (last one '+avWhen(last)+'). If it wasn’t you, change the master password.'
+  const html=(en?'<b>'+n+' wrong attempt'+(n>1?'s':'')+'</b> to get in since you last opened the vault (last one '+avWhen(last)+'). If it wasn’t you, change the master password.'
     :'<b>'+n+' tentativa'+(n>1?'s':'')+' errada'+(n>1?'s':'')+'</b> para entrar desde a última vez (a última '+avWhen(last)+'). Se não foste tu, muda a palavra-passe mestra.');
   if(typeof avBootSlot==='function')avBootSlot(true);
   avNudge(html,[{label:en?'Change password':'Mudar palavra-passe',fn:()=>{try{openChangePwModal();}catch(e){}}}],30000);
@@ -14930,7 +15062,7 @@ async function avBackupCheck(force){
   try{renderDriveSettings();}catch(e){}
   if(!ok){
     const en=avEn();if(typeof avBootSlot==='function')avBootSlot(true);
-    avNudge('⚠️ '+(en?'<b>The copy on Google Drive does not open</b> with your current master password — it may be damaged or saved with another password. Save the vault to send a fresh copy.'
+    avNudge((en?'<b>The copy on Google Drive does not open</b> with your current master password — it may be damaged or saved with another password. Save the vault to send a fresh copy.'
       :'<b>A cópia no Google Drive não abre</b> com a tua palavra-passe atual — pode estar danificada ou ter sido gravada com outra palavra-passe. Grava o cofre para enviar uma cópia nova.'),
       [{label:en?'Save now':'Gravar agora',fn:()=>{try{saveFile();}catch(e){}}}],30000);
   }
@@ -14940,8 +15072,8 @@ function avBackupLine(){
   const st=avBackupState();if(!st)return '';
   const en=avEn(),days=Math.floor((Date.now()-st.at)/864e5);
   const ago=days<1?(en?'today':'hoje'):days===1?(en?'yesterday':'ontem'):(en?days+' days ago':'há '+days+' dias');
-  return st.ok?(en?'✅ Drive copy checked '+ago+' — it opens with your password.':'✅ Cópia do Drive verificada '+ago+' — abre com a tua palavra-passe.')
-    :(en?'⚠️ Drive copy checked '+ago+' — it did NOT open.':'⚠️ Cópia do Drive verificada '+ago+' — NÃO abriu.');
+  return st.ok?(en?'Drive copy checked '+ago+' — it opens with your password.':'Cópia do Drive verificada '+ago+' — abre com a tua palavra-passe.')
+    :(en?'Drive copy checked '+ago+' — it did NOT open.':'Cópia do Drive verificada '+ago+' — NÃO abriu.');
 }
 (function(){
   avHook('unlock','after',()=>{
@@ -15109,8 +15241,8 @@ async function avPenRun(){
     if(vaultIn)try{avBkClean();}catch(e){}
     const d=new Date(),z=n=>String(n).padStart(2,'0');
     downloadBlob(blob,'aurora-vault-pen-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.zip');
-    toast(vaultIn?(en?'📦 Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')
-      :(en?'📦 Kit ready (app only). Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto (só a app). Extrai o ZIP para a pen (botão direito → Extrair Tudo).'));
+    toast(vaultIn?(en?'Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')
+      :(en?'Kit ready (app only). Extract the ZIP onto the stick (right-click → Extract All).':'Kit pronto (só a app). Extrai o ZIP para a pen (botão direito → Extrair Tudo).'));
     return 'ok';
   }catch(e){toast(en?'Could not make the kit — check the connection and try again.':'Não foi possível fazer o kit — verifica a ligação e tenta outra vez.');}
 }
@@ -15389,7 +15521,7 @@ function skMoreOpen(){
   let ov=document.getElementById('sk-more-overlay');
   if(!ov){ov=document.createElement('div');ov.id='sk-more-overlay';ov.className='modal-overlay sk-more';ov.dataset.act='skMoreClose';ov.setAttribute('data-self','');document.body.appendChild(ov);}
   const en=skEn(),cur=typeof avCurTab!=='undefined'?avCurTab:'';
-  const it=([t,ic,pt,e])=>`<button type="button" class="sk-more-it" data-act="skMoreGo" ${t==='subs'?'data-arg="openSubsScreen"':`data-arg="switchTab" data-arg2="${t}"`}${t===cur?' aria-current="page"':''}><span aria-hidden="true">${ic}</span>${en?e:pt}</button>`;
+  const it=([t,ic,pt,e])=>`<button type="button" class="sk-more-it" data-act="skMoreGo" ${t==='subs'?'data-arg="openSubsScreen"':`data-arg="switchTab" data-arg2="${t}"`}${t===cur?' aria-current="page"':''}><span aria-hidden="true">${avIco(ic)}</span>${en?e:pt}</button>`;
   ov.innerHTML=`<div class="modal sk-more-sheet" role="dialog" aria-modal="true" aria-label="${en?'More':'Mais'}"><div class="sk-more-h">${en?'More':'Mais'}</div>
     ${skMoreGroups().map(([g,l,leaves])=>`<section class="sk-more-sec" aria-label="${en?l[1]:l[0]}"><div class="sk-more-st">${en?l[1]:l[0]}</div><div class="sk-more-grid">${leaves.map(it).join('')}</div></section>`).join('')}
     <button type="button" class="btn btn-ghost sk-more-x" data-act="skMoreClose">${en?'Close':'Fechar'}</button></div>`;
@@ -15425,7 +15557,7 @@ try{localStorage.removeItem('av_recent');}catch(e){}
 function avnIcon(e){
   const userIcon=avEntryIcon(e);
   const brand=userIcon?null:(typeof getBrandIcon==='function'?getBrandIcon(e):null);
-  const svc=userIcon?userIcon:(brand?`<span class="brand-logo">${brand}</span>`:getServiceIcon(e.name));
+  const svc=userIcon?userIcon:(brand?`<span class="brand-logo">${brand}</span>`:null);
   return svc?`<span class="service-icon">${svc}</span>`:avMono(e.name);
 }
 function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'');}catch(e){return String(u||'');}}
@@ -15595,8 +15727,8 @@ function aurrNote(raw,P){
   notes.push(note);aurLog('add',title,'📝');aurDirty();
   AUR.last={type:'note',obj:note,name:title};
   const short=body.length>160?body.slice(0,160)+'…':body;
-  return aurSay(derived?aurL('📝 Guardei a nota: ','📝 Saved the note: ')+'<b>'+aurEsc(short)+'</b>'
-      :aurL('📝 Guardei a nota <b>','📝 Saved the note <b>')+aurEsc(title)+'</b>'+(body?':\n'+aurEsc(short):'.'),
+  return aurSay(derived?aurL('Guardei a nota: ','Saved the note: ')+'<b>'+aurEsc(short)+'</b>'
+      :aurL('Guardei a nota <b>','Saved the note <b>')+aurEsc(title)+'</b>'+(body?':\n'+aurEsc(short):'.'),
     [{label:aurL('Abrir nota','Open note'),fn:()=>aurOpenEnt({type:'note',obj:note,name:title},{raw,c:new Set()},true)}]);
 }
 
@@ -15655,7 +15787,7 @@ function aurrWifi(raw,P){
   AUR.pending={ok:()=>{
     const w={id:'w'+Date.now().toString(36),name,ssid:name,pw,sec:pw?'WPA':'nopass'};
     wifiNets.push(w);aurLog('add',name,'📶');aurDirty();
-    return aurSay(aurL('📶 Guardei a rede <b>','📶 Saved the network <b>')+aurEsc(name)+'</b>.');
+    return aurSay(aurL('Guardei a rede <b>','Saved the network <b>')+aurEsc(name)+'</b>.');
   }};
   return aurSay(aurL('Vou guardar esta rede Wi-Fi:\n','I’ll save this Wi-Fi network:\n')+aurrSayList([[aurL('Rede','Network'),name],[aurL('Palavra-passe','Password'),pw?aurrMask(pw):aurL('(aberta, sem palavra-passe)','(open, no password)')]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }
@@ -15669,7 +15801,7 @@ function aurrStore(raw,P){
   AUR.pending={ok:()=>{
     const s={id:Date.now().toString(36),name,number,color:'#c9a84c'};
     storeCards.push(s);aurLog('add',name,'🎟️');aurDirty();
-    return aurSay(aurL('🎟️ Guardei o cartão <b>','🎟️ Saved the card <b>')+aurEsc(name)+'</b>.');
+    return aurSay(aurL('Guardei o cartão <b>','Saved the card <b>')+aurEsc(name)+'</b>.');
   }};
   return aurSay(aurL('Vou guardar este cartão de loja:\n','I’ll save this store card:\n')+aurrSayList([[aurL('Loja','Store'),name],[aurL('Número','Number'),number]])+'\n'+aurL('Confirmas?','Confirm?'),aurConfirmChips());
 }
@@ -15838,7 +15970,7 @@ async function avAppSaveHref(href,name){
     const b=await (await fetch(href)).blob();
     const r=await waitLimit(avNative('saveDownload',{name,mime:(b.type||'').split(';')[0],data:await avBlobB64(b)}),120000);
     w.end();
-    toast('📥 '+(en?'Saved in ':'Guardado em ')+(r&&r.folder?r.folder.replace(/^Download\b/,en?'Downloads':'Transferências'):'Transferências')+' ✓');
+    toast((en?'Saved in ':'Guardado em ')+(r&&r.folder?r.folder.replace(/^Download\b/,en?'Downloads':'Transferências'):'Transferências')+' ✓');
   }catch(e){w.end();toast(en?'Could not save the file.':'Não foi possível guardar o ficheiro.');}
 }
 async function avAppOpenHref(href){
@@ -15856,7 +15988,7 @@ function avAppSheet(){
   let ov=document.getElementById('av-sheet-ov');if(ov)ov.remove();
   ov=document.createElement('div');ov.id='av-sheet-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   ov.innerHTML='<div class="av-sheet-bar"><button type="button" class="av-sheet-x">✕ '+(en?'Close':'Fechar')+'</button>'
-    +'<button type="button" class="av-sheet-p">🖨️ '+(en?'Print / save PDF':'Imprimir / guardar PDF')+'</button></div>'
+    +'<button type="button" class="av-sheet-p">'+(en?'Print / save PDF':'Imprimir / guardar PDF')+'</button></div>'
     +'<iframe class="av-sheet-fr" title="'+(en?'Document':'Documento')+'"></iframe>';
   document.body.appendChild(ov);
   const w=ov.querySelector('iframe').contentWindow;
@@ -15906,8 +16038,8 @@ async function avAfPush(force){
     if(e&&e.code==='nokey'&&avAfOn()){
       try{localStorage.setItem('av_af','0');}catch(_){}
       const en=avEn();if(typeof avBootSlot==='function')avBootSlot(true);
-      avNudge(en?'🔐 Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
-        :'🔐 As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',
+      avNudge(en?'Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
+        :'As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',
         [{label:en?'Settings':'Definições',fn:()=>{try{openSettings();switchSettingsTab('seguranca');}catch(_){}}}],20000);
       try{avAfRender();}catch(_){}
     }
@@ -15990,7 +16122,7 @@ async function avAfRender(){
   s('s-tile-lbl',en?'«Lock» button in quick settings':'Botão «Bloquear» nas definições rápidas');
   s('s-tile-desc',AV_APP.sdk>=33
     ?(en?'Pull down the top bar and lock the vault with one tap.':'Puxa a barra de cima e bloqueia o cofre num toque.')
-    :(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».'));
+    :(en?'Pull down the top bar → Edit → drag «Aurora Vault».':'Puxa a barra de cima → Editar → arrasta «Aurora Vault».'));
   const tb=document.getElementById('s-tile-add');if(tb){tb.hidden=AV_APP.sdk<33;tb.textContent=en?'Add':'Adicionar';}
 }
 // Diagnóstico: o último pedido que o Android fez ao Aurora Vault (que app e quantos campos reconheceu) — para perceber
@@ -16014,7 +16146,7 @@ async function avTileAdd(){
     toast(r&&r.result===1?(en?'The button is already in quick settings.':'O botão já está nas definições rápidas.')
       :r&&r.added?(en?'✓ Button added to quick settings.':'✓ Botão adicionado às definições rápidas.')
       :(en?'Not added.':'Não foi adicionado.'));
-  }catch(e){toast(en?'Pull down the top bar → ✏️ Edit → drag «Aurora Vault».':'Puxa a barra de cima → ✏️ Editar → arrasta «Aurora Vault».');}
+  }catch(e){toast(en?'Pull down the top bar → Edit → drag «Aurora Vault».':'Puxa a barra de cima → Editar → arrasta «Aurora Vault».');}
 }
 
 // ── IA do telemóvel (Gemini Nano, corre no aparelho): o teste (pergunta fixa) e o interruptor da Aurora com IA ──
@@ -16025,7 +16157,7 @@ function avNanoOn(){try{return localStorage.getItem('av_aur_nano')==='1';}catch(
 function avNanoSet(on){
   try{localStorage.setItem('av_aur_nano',on?'1':'0');}catch(e){}
   const en=avEn();
-  toast(on?(en?'✨ Aurora now uses the phone’s AI to understand your requests.':'✨ A Aurora passa a usar a IA do telemóvel para perceber os teus pedidos.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
+  toast(on?(en?'Aurora now uses the phone’s AI to understand your requests.':'A Aurora passa a usar a IA do telemóvel para perceber os teus pedidos.'):(en?'Aurora back to basics (no phone AI).':'A Aurora volta ao básico (sem a IA do telemóvel).'));
   avAiRender();
 }
 // estado do modelo sem fazer pergunta nenhuma (rápido); uma vez por sessão, ou quando se pede
@@ -16040,7 +16172,7 @@ function avAiStatus(force){
 function avAiRender(){
   if(!avIsApp()||!document.getElementById('s-ai-sec'))return;
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
-  s('s-ai-title',en?'✨ Phone AI':'✨ IA do telemóvel');
+  s('s-ai-title',en?'Phone AI':'IA do telemóvel');
   s('s-ai-lbl',en?'Test the phone’s AI':'Testar a IA do telemóvel');
   s('s-ai-desc',en?'Checks whether this phone lets Aurora Vault use the AI that runs inside it (Gemini Nano), with no internet. The test asks a fixed question — nothing from your vault is sent.'
     :'Vê se este telemóvel deixa o Aurora Vault usar a IA que corre dentro dele (Gemini Nano), sem internet. O teste faz uma pergunta fixa — nada do teu cofre é enviado.');
@@ -16061,24 +16193,24 @@ const avMB=b=>Math.max(0,Math.round((b||0)/1048576)).toLocaleString(avEn()?'en-G
 function avAiLines(r,en){
   const L=[];
   if(r.status==='available'){
-    L.push(en?'✅ Available — this phone lets Aurora Vault use its AI.':'✅ Disponível — este telemóvel deixa o Aurora Vault usar a IA dele.');
+    L.push(en?'Available — this phone lets Aurora Vault use its AI.':'Disponível — este telemóvel deixa o Aurora Vault usar a IA dele.');
     if(r.model)L.push((en?'Model: ':'Modelo: ')+r.model);
     if(AV_AI.size)L.push((en?'Model size: ':'Tamanho do modelo: ')+avMB(AV_AI.size)+' MB');
     if(r.answer!=null){
       L.push((en?'Answer in ':'Resposta em ')+(Math.round((r.ms||0)/100)/10).toLocaleString(en?'en-GB':'pt-PT')+' s: «'+r.answer+'»');
       L.push(r.right?(en?'✓ It understood the request.':'✓ Percebeu o pedido.'):(en?'✗ It did not understand the request.':'✗ Não percebeu o pedido.'));
     }
-  }else if(r.status==='downloadable')L.push(en?'⬇️ Supported, but the model is not on the phone yet. Android can download it (Wi‑Fi recommended).':'⬇️ Suportado, mas o modelo ainda não está no telemóvel. O Android pode descarregá-lo (de preferência em Wi‑Fi).');
-  else if(r.status==='downloading')L.push(en?'⏳ Android is downloading the model. Test again in a few minutes.':'⏳ O Android está a descarregar o modelo. Volta a testar daqui a uns minutos.');
-  else if(r.status==='unavailable')L.push(en?'❌ This phone does not let other apps use its AI (or Android AICore needs an update in the Play Store).':'❌ Este telemóvel não deixa outras apps usarem a IA dele (ou o Android AICore precisa de ser atualizado na Play Store).');
-  else L.push((en?'⚠️ The test failed.':'⚠️ O teste falhou.'));
+  }else if(r.status==='downloadable')L.push(en?'Supported, but the model is not on the phone yet. Android can download it (Wi‑Fi recommended).':'Suportado, mas o modelo ainda não está no telemóvel. O Android pode descarregá-lo (de preferência em Wi‑Fi).');
+  else if(r.status==='downloading')L.push(en?'Android is downloading the model. Test again in a few minutes.':'O Android está a descarregar o modelo. Volta a testar daqui a uns minutos.');
+  else if(r.status==='unavailable')L.push(en?'This phone does not let other apps use its AI (or Android AICore needs an update in the Play Store).':'Este telemóvel não deixa outras apps usarem a IA dele (ou o Android AICore precisa de ser atualizado na Play Store).');
+  else L.push((en?'The test failed.':'O teste falhou.'));
   if(r.err)L.push((en?'Detail: ':'Detalhe: ')+r.err);
   return L;
 }
 function avAiDlMsg(en){
   const d=AV_AI.dl||{},t=d.total||0,n=d.done||0;
   const prog=t>0?' '+avMB(n)+(en?' of ':' de ')+avMB(t)+' MB ('+Math.min(100,Math.floor(n*100/t))+' %)':n>0?' '+avMB(n)+' MB':'';
-  return (en?'⏳ Android is downloading the model…':'⏳ O Android está a descarregar o modelo…')+prog+'\n'
+  return (en?'Android is downloading the model…':'O Android está a descarregar o modelo…')+prog+'\n'
     +(en?'You can keep using the app; the test runs by itself at the end (and you get a notice if the app is in the background).':'Podes continuar a usar a app; no fim o teste corre sozinho (e recebes um aviso se a app estiver em segundo plano).');
 }
 function avAiShow(r){
@@ -16268,9 +16400,9 @@ async function avAfInboxImport(){
     try{all.forEach(e=>logActivity(added.includes(e)?'add':'edit',e.name,'🔐'));}catch(e){}
     markUnsaved();renderAll();
     const nm=e=>'<b>'+esc(e.name)+'</b>';
-    const msg=added.length===1&&!updated.length?(en?'Saved the new account '+nm(added[0])+' 🔐':'Guardei a conta nova '+nm(added[0])+' 🔐')
-      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history) 🔐':'Atualizei a palavra-passe de '+nm(updated[0])+' (a anterior fica no histórico) 🔐')
-      :(en?'Saved '+all.length+' accounts from autofill 🔐':'Guardei '+all.length+' contas do preenchimento automático 🔐');
+    const msg=added.length===1&&!updated.length?(en?'Saved the new account '+nm(added[0])+'':'Guardei a conta nova '+nm(added[0])+'')
+      :updated.length===1&&!added.length?(en?'Updated the password of '+nm(updated[0])+' (the old one stays in the history)':'Atualizei a palavra-passe de '+nm(updated[0])+' (a anterior fica no histórico)')
+      :(en?'Saved '+all.length+' accounts from autofill':'Guardei '+all.length+' contas do preenchimento automático');
     setTimeout(()=>avNudge(msg,[{label:en?'View':'Ver',fn:()=>{try{switchTab('vault');editEntry(all[0].id);}catch(e){}}}],15000),400);
   }finally{AV_AF.importing=false;}
 }
@@ -16400,7 +16532,7 @@ function avAppAskNotifs(){
     try{localStorage.setItem('av_notif_ask',JSON.stringify({n:(a.n||0)+1,at:Date.now()}));}catch(e){}
     avNudge(en?'Want reminders on your phone when a document, card or subscription is about to expire? They work even with the app closed.'
       :'Queres avisos no telemóvel quando um documento, cartão ou subscrição estiver a expirar? Funcionam mesmo com a app fechada.',
-      [{label:en?'🔔 Turn on':'🔔 Ativar avisos',fn:()=>{if(!notifsOn)toggleNotifs();}},{label:en?'Not now':'Agora não',fn:()=>{}}],20000);
+      [{label:en?'Turn on':'Ativar avisos',fn:()=>{if(!notifsOn)toggleNotifs();}},{label:en?'Not now':'Agora não',fn:()=>{}}],20000);
   },5000);
 }
 
@@ -16444,7 +16576,7 @@ function avAppGen(){
   openPwGen();
   const formOpen=document.getElementById('modal-overlay')?.classList.contains('open');
   AV_APP.genAlone=!formOpen;
-  const b=document.getElementById('pwgen-use-btn');if(b&&AV_APP.genAlone)b.textContent=avEn()?'📋 Copy':'📋 Copiar';
+  const b=document.getElementById('pwgen-use-btn');if(b&&AV_APP.genAlone)b.textContent=avEn()?'Copy':'Copiar';
 }
 
 (function(){
@@ -16683,7 +16815,7 @@ function aurNanoHint(){
   // telemóvel compatível com a opção desligada: a Aurora diz uma vez por sessão que pode perceber melhor
   if(AUR_NANO.hinted||typeof avIsApp!=='function'||!avIsApp()||avNanoOn()||typeof AV_AI==='undefined'||AV_AI.status!=='available')return;
   AUR_NANO.hinted=true;
-  aurSay('<span class="a-dim">💡 '+aurL('Neste telemóvel posso usar a IA do próprio aparelho para perceber melhor pedidos como este — sem enviar nada do cofre.','On this phone I can use the device’s own AI to understand requests like this one better — without sending anything from your vault.')+'</span>',
+  aurSay('<span class="a-dim">'+aurL('Neste telemóvel posso usar a IA do próprio aparelho para perceber melhor pedidos como este — sem enviar nada do cofre.','On this phone I can use the device’s own AI to understand requests like this one better — without sending anything from your vault.')+'</span>',
     [{label:aurL('Ligar em Definições','Turn on in Settings'),fn:()=>{aurClose();if(typeof openSettings==='function'){openSettings();switchSettingsTab('sobre');}}}]);
 }
 // texto da IA numa conversa: só texto simples, curto, sem marcas
@@ -16717,7 +16849,7 @@ function aurNanoAsk(raw){
     // a ação da IA não deu em nada: a Aurora tenta com a frase original
     if(AUR_NANO_WEAK.has(second.trace))return plain();
     AUR.lang=lang;
-    aurSay('<span class="a-dim">✨ '+aurL('Percebi: «','I understood: «')+aurEsc(phrase)+'»</span>');
+    aurSay('<span class="a-dim">'+aurL('Percebi: «','I understood: «')+aurEsc(phrase)+'»</span>');
     AUR.trace='nano:'+act.id+'>'+second.trace;
     return second.flush();
   },()=>{done();AUR_NANO.last={raw,err:'bridge'};return my===AUR_NANO.seq?plain():true;});
@@ -17033,7 +17165,9 @@ avHook('lock','before',avSheetDrop);
    nas outras o «＋» esconde-se ao descer */
 function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
 {let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
-  avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}
+  avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));
+  // e sempre que o conteúdo muda de altura: os cartões acabam de se arrumar depois de a página aparecer, e a conta saía errada
+  if(typeof ResizeObserver==='function'){const o=new ResizeObserver(q);document.querySelectorAll('#app .content').forEach(c=>o.observe(c));}}
 /* ══ BARRA DO COFRE NO TELEMÓVEL ══
    Antes havia quatro faixas por cima da lista (Cofre/2FA, categorias, segurança e botões) e só cabia uma conta no ecrã.
    Agora é uma linha: o que se está a ver, a ordem e «⋯»; cada uma abre uma folha que sobe de baixo.
@@ -17059,13 +17193,13 @@ function cvRows(k){
     const v=vaultView(),S=(id)=>{const s=document.querySelector('#'+id+' svg');return s?s.outerHTML:'';};
     return '<div class="av-seg cv-view" role="group" aria-label="'+(en?'How to show the accounts':'Como mostrar as contas')+'">'+[['compact','Lista','List'],['normal','Quadrados','Grid']].map(([x,p,e])=>'<button type="button" class="'+(v===x?'on':'')+'" aria-pressed="'+(v===x)+'" data-act="cvDo" data-arg="view" data-arg2="'+x+'">'+(en?e:p)+'</button>').join('')+'</div>'
       +row(0,'select','',S('vault-select-btn'),en?'Select several accounts':'Selecionar várias contas')+row(0,'folder','',S('vault-newfolder-btn'),en?'New folder':'Nova pasta')
-      +row(0,'sec','','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',en?'Vault security':'Segurança do cofre')+row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an entry’s QR code':'Ler o QR de uma entrada')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
+      +row(0,'sec','','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',en?'Vault security':'Segurança do cofre')+row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an account’s QR code':'Ler o QR de uma conta')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
   }
   const act=vault.filter(e=>!e.archived),cnt={};act.forEach(e=>{cnt[e.cat]=(cnt[e.cat]||0)+1;});
   const tags=[...new Set(act.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b));
   return row(currentCat==='all'&&!currentTag,'cat','all',avSafeIcon(CATS.all.icon),en?'All':'Todas',act.length)
     +allEntryCats().filter(c=>cnt[c.key]||c.key===currentCat||customCats.some(x=>x.key===c.key)).map(c=>row(currentCat===c.key&&!currentTag,'cat',c.key,avSafeIcon(c.icon),c.label,cnt[c.key]||0)).join('')
-    +(tags.length?'<div class="cv-t">'+t('sbTags')+'</div>'+tags.map(x=>row(currentTag===x,'tag',x,'🏷️',x,act.filter(e=>(e.tags||[]).includes(x)).length)).join(''):'');
+    +(tags.length?'<div class="cv-t">'+t('sbTags')+'</div>'+tags.map(x=>row(currentTag===x,'tag',x,avIco('🏷️'),x,act.filter(e=>(e.tags||[]).includes(x)).length)).join(''):'');
 }
 function cvOpen(k){
   const en=currentLang==='en';

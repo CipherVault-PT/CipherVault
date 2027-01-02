@@ -9,7 +9,7 @@ try{localStorage.removeItem('av_recent');}catch(e){}
 function avnIcon(e){
   const userIcon=avEntryIcon(e);
   const brand=userIcon?null:(typeof getBrandIcon==='function'?getBrandIcon(e):null);
-  const svc=userIcon?userIcon:(brand?`<span class="brand-logo">${brand}</span>`:getServiceIcon(e.name));
+  const svc=userIcon?userIcon:(brand?`<span class="brand-logo">${brand}</span>`:null);
   return svc?`<span class="service-icon">${svc}</span>`:avMono(e.name);
 }
 function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'');}catch(e){return String(u||'');}}

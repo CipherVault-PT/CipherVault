@@ -150,7 +150,7 @@ test('«Pesquisar em tudo» encontra tudo, e não mostra dados escondidos', asyn
   await page.evaluate(ALL);
   const run = q => page.evaluate(q => { document.getElementById('search-input').value = q; gsRun(); return [...document.querySelectorAll('.gs-more')].map(x => x.textContent.trim()); }, q);
   const r = await run('zebra'); expect(r).toHaveLength(5); expect(r.join('|')).not.toContain('segredo77');
-  expect(await run('segredo77')).toEqual(['Nº da zebra🆔 Ana']);
+  expect(await run('segredo77')).toEqual(['Nº da zebraAna']);
   await run('zebra carro'); await page.locator('.gs-more').click(); await expect(page.locator('#tab-vehicle')).toHaveClass(/active/);
   await expect(page.locator('#global-search-results')).toBeHidden();
   await run('zebra tv'); await page.locator('.gs-more').focus(); await page.keyboard.press('Enter'); await expect(page.locator('#subsscreen-overlay')).toHaveClass(/open/);

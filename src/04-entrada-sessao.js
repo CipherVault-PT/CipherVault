@@ -274,7 +274,7 @@ function avLwTick(){
   const pw=document.getElementById('master-pw'),aw=document.getElementById('attempts-warn'),en=currentLang==='en';
   if(left>0){
     lockedOut=true;if(pw)pw.disabled=true;
-    if(aw)aw.textContent='⏳ '+(en?'Too many wrong attempts. Try again in ':'Demasiadas tentativas erradas. Tenta outra vez daqui a ')+avLwFmt(left)+'.';
+    if(aw)aw.textContent=(en?'Too many wrong attempts. Try again in ':'Demasiadas tentativas erradas. Tenta outra vez daqui a ')+avLwFmt(left)+'.';
     AV_LW.tm=setTimeout(avLwTick,1000);return;
   }
   if(lockedOut){lockedOut=false;if(pw)pw.disabled=false;if(aw)aw.textContent=en?'You can try again.':'Já podes tentar outra vez.';}
@@ -286,7 +286,7 @@ function handleFailedAttempt(){
   if(o.n>=MAX_ATTEMPTS){o.until=Date.now()+avLwSecs(o.n)*1000;avLwSet(o);setLockError(t('lockErrTooMany'));avLwTick();return;}
   avLwSet(o);
   setLockError(t('lockErr'));
-  document.getElementById('attempts-warn').textContent='⚠️ '+avLwRem(MAX_ATTEMPTS-o.n);
+  document.getElementById('attempts-warn').textContent=avLwRem(MAX_ATTEMPTS-o.n);
 }
 // v13.11: o erro fica até voltares a escrever (antes desaparecia ao fim de 4 s) e é anunciado (role="alert")
 function setLockError(msg){const el=document.getElementById('lock-error');if(el)el.textContent=msg;}
@@ -370,7 +370,7 @@ function lockReady(){
     if(!lockOnPwStep()){
       lockShowPwStep();
       const fn=document.getElementById('l-file-name'),en=currentLang==='en';
-      if(fn&&!fn.textContent)fn.textContent=vaultFileHandle&&vaultFileHandle.name?vaultFileHandle.name:!FSA_OK?(en?'📱 Vault stored on this device':'📱 Cofre guardado neste dispositivo'):'';
+      if(fn&&!fn.textContent)fn.textContent=vaultFileHandle&&vaultFileHandle.name?vaultFileHandle.name:!FSA_OK?(en?'Vault stored on this device':'Cofre guardado neste dispositivo'):'';
     }
     lockSwipeNeed=true;lockSwipeRetry=false;refreshQuickUnlock(false);return;
   }

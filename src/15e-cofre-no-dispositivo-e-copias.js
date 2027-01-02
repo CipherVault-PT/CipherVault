@@ -7,7 +7,7 @@ async function avDevInit(migr){
   if(!loc||!loc.json||pendingVaultFile||pendingVaultText)return false;
   pendingVaultText=loc.json;lockSwipeNeed=true;lockSwipeRetry=false;lockShowPwStep();AV_MIGR=!!migr;
   if(!FSA_OK){try{localStorage.setItem('av_dev_mode','1');}catch(e){}}
-  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'📱 Copy on this device (most recent)':'📱 Cópia deste dispositivo (a mais recente)'):(driveOn()?(currentLang==='en'?'Vault on this device, synced with Drive':'Cofre neste dispositivo, sincronizado com o Drive'):(currentLang==='en'?'Vault stored on this device':'Cofre guardado neste dispositivo'));
+  const fn=document.getElementById('l-file-name');if(fn)fn.textContent=migr?(currentLang==='en'?'Copy on this device (most recent)':'Cópia deste dispositivo (a mais recente)'):(driveOn()?(currentLang==='en'?'Vault on this device, synced with Drive':'Cofre neste dispositivo, sincronizado com o Drive'):(currentLang==='en'?'Vault stored on this device':'Cofre guardado neste dispositivo'));
   const fm=document.getElementById('l-file-meta');if(fm)fm.style.display='none';
   await refreshQuickUnlock(true);
   return true;
@@ -56,7 +56,7 @@ async function avExportVault(){
   downloadVault(JSON.parse(l.json),'ciphervault_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.vault');
   try{localStorage.setItem('av_last_export',String(Date.now()));}catch(e){}
   avBkClean();
-  toast(en?'📤 Copy exported (encrypted) — keep it somewhere safe.':'📤 Cópia exportada (encriptada) — guarda-a num sítio seguro.');
+  toast(en?'Copy exported (encrypted) — keep it somewhere safe.':'Cópia exportada (encriptada) — guarda-a num sítio seguro.');
   try{aurAlertsRender();}catch(e){}
 }
 function avBrowser(){
@@ -73,7 +73,7 @@ function avBrowser(){
 }
 async function avRenderDiag(){
   const el=document.getElementById('av-diag');if(!el)return;const en=avEn();
-  const ttl=document.getElementById('s-diag-title');if(ttl)ttl.textContent=en?'🩺 Diagnostics':'🩺 Diagnóstico';
+  const ttl=document.getElementById('s-diag-title');if(ttl)ttl.textContent=en?'Diagnostics':'Diagnóstico';
   const ua=navigator.userAgent||'',br=avBrowser();
   const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'?';
   let persisted=null;try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted();}catch(e){}
@@ -82,17 +82,17 @@ async function avRenderDiag(){
   const where=FSA_OK?(vaultFileHandle?(en?'file «':'ficheiro «')+esc(vaultFileHandle.name)+'»':(en?'file (chosen when opening)':'ficheiro (escolhido ao abrir)')):(en?'app storage on this device':'armazenamento da app neste dispositivo');
   const rows=[
     [en?'Browser':'Browser',avIsApp()?(en?'Android app (APK)':'App Android (APK)'):esc(br.n)+(br.v?' '+br.v:'')+' · '+os+(inst?(en?' · installed app':' · app instalada'):'')],
-    [en?'Direct file access':'Acesso direto a ficheiros',FSA_OK?'✅ '+Y:'❌ '+N],
+    [en?'Direct file access':'Acesso direto a ficheiros',FSA_OK?Y:N],
     [en?'Where the vault lives':'Onde está o cofre',where],
-    [en?'Persistent storage':'Armazenamento persistente',persisted===null?'—':(persisted?'✅ '+Y:'⚠️ '+N)],
-    ['Google Drive',(typeof driveOn==='function'&&driveOn())?(en?'✅ connected':'✅ ligado'):(en?'off':'desligado')],
+    [en?'Persistent storage':'Armazenamento persistente',persisted===null?'—':(persisted?Y:N)],
+    ['Google Drive',(typeof driveOn==='function'&&driveOn())?(en?'connected':'ligado'):(en?'off':'desligado')],
     [en?'App version':'Versão da app','v'+(typeof APP_VERSION!=='undefined'?APP_VERSION:'?')]
   ];
   let tip='';
   if(!FSA_OK){
-    if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'💡 Update Chrome to version 132 or later so the app can use the vault file directly.':'💡 Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
-    else if(avIsApp())tip=en?'💡 The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
-    else tip=en?'💡 This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (⋯ → Export).':'💡 Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
+    if(br.n==='Chrome'&&br.v&&br.v<132&&os==='Android')tip=en?'Update Chrome to version 132 or later so the app can use the vault file directly.':'Atualiza o Chrome para a versão 132 ou mais recente para a app poder usar o ficheiro do cofre diretamente.';
+    else if(avIsApp())tip=en?'The vault is kept (encrypted) inside the app on this phone. Connect Google Drive or export a copy regularly (⋯ → Export).':'O cofre fica guardado (encriptado) dentro da app, neste telemóvel. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
+    else tip=en?'This browser can’t open files directly, so the vault is kept (encrypted) in the app on this device. Connect Google Drive or export a copy regularly (⋯ → Export).':'Este browser não abre ficheiros diretamente, por isso o cofre fica guardado (encriptado) na app, neste dispositivo. Liga o Google Drive ou exporta uma cópia de vez em quando (⋯ → Exportar).';
   }
   el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:3px 0"><span>'+r[0]+'</span><b style="color:var(--text);font-weight:500;text-align:right">'+r[1]+'</b></div>').join('')+(tip?'<div style="margin-top:8px;line-height:1.6">'+tip+'</div>':'');
 }
@@ -128,7 +128,7 @@ async function avAutoBackupMaybe(){
   downloadVault(JSON.parse(l.json),'ciphervault_backup_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.vault');
   try{localStorage.setItem('av_wk_last',String(Date.now()));localStorage.setItem('av_last_export',String(Date.now()));}catch(e){}
   const en=avEn();
-  toast(en?'📦 Backup copy saved to Downloads (encrypted). You can delete older copies.':'📦 Cópia de segurança guardada nas Transferências (encriptada). Podes apagar as antigas.');
+  toast(en?'Backup copy saved to Downloads (encrypted). You can delete older copies.':'Cópia de segurança guardada nas Transferências (encriptada). Podes apagar as antigas.');
   return true;
 }
 function avDevHint(show){
@@ -136,8 +136,8 @@ function avDevHint(show){
   if(!show){if(el)el.style.display='none';return;}
   if(!el){const init=document.getElementById('login-state-initial');if(!init)return;el=document.createElement('div');el.id='l-dev-hint';el.style.cssText='margin-top:14px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(var(--accent-rgb),.45);font-size:.66rem;line-height:1.6;color:var(--text-muted);text-align:left';init.appendChild(el);}
   const en=avEn();el.style.display='block';
-  if(avIsApp()){el.innerHTML=en?'💡 The vault is kept inside the app on this phone. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in <i>Downloads/Aurora Vault</i>.':'💡 O cofre fica guardado dentro da app neste telemóvel. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente em <i>Transferências/Aurora Vault</i>.';return;}
-  el.innerHTML=en?'💡 In this browser the vault is kept inside the app. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in Downloads (<i>ciphervault_backup_YYYY-MM-DD.vault</i>).':'💡 Neste browser o cofre fica guardado na app. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente nas Transferências (<i>ciphervault_backup_AAAA-MM-DD.vault</i>).';
+  if(avIsApp()){el.innerHTML=en?'The vault is kept inside the app on this phone. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in <i>Downloads/Aurora Vault</i>.':'O cofre fica guardado dentro da app neste telemóvel. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente em <i>Transferências/Aurora Vault</i>.';return;}
+  el.innerHTML=en?'In this browser the vault is kept inside the app. <b>Lost access?</b> Tap <b>Load vault</b> and choose the most recent copy in Downloads (<i>ciphervault_backup_YYYY-MM-DD.vault</i>).':'Neste browser o cofre fica guardado na app. <b>Perdeste o acesso?</b> Toca em <b>Carregar cofre</b> e escolhe a cópia mais recente nas Transferências (<i>ciphervault_backup_AAAA-MM-DD.vault</i>).';
 }
 (function(){
   avHook('unlock','after',()=>{

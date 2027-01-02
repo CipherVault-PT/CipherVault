@@ -1,10 +1,15 @@
 # Ponto de situação
 
-**Última versão publicada: 13.34** (2 de janeiro de 2027).
+**Última versão publicada: 13.35** (2 de janeiro de 2027).
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.35 (falta o dono confirmar no telemóvel)
+- **Vistoria à app toda:** 67 ecrãs em 8 configurações, entrada e telemóvel deitado; cada erro corrigido tem teste em `tests/vistoria-1335.spec.mjs`. O que se repete aparece no calendário em todos os meses; datas já passadas dos veículos à vista; «145.300» km e «1.299» € bem lidos; o CSV da Aurora volta a entrar sem mexer na palavra-passe; cortes, larguras das janelas, cantos, botões pequenos e contraste; topo numa linha com o telemóvel deitado; cadeado em vez de impressão digital no computador.
+- **Sem emojis:** ícones de linha em `00-icones` (`avIco`). No cofre continua guardado o emoji escolhido (pastas, categorias, contas); só muda o desenho. Um teste percorre a app em PT e EN e falha se aparecer algum.
+- **Sempre «conta»**, nunca «entrada». O calendário começa à segunda-feira. A pasta escolhe o ícone numa grelha, como as categorias.
 
 ## Novo na 13.34 (falta o dono confirmar no telemóvel)
 - Pesquisa do topo em balão, no telemóvel: igual ao «Search expand» do vídeo do dono: a lupa vira bola, a cápsula estende-se com ela parada, e só depois ela desliza para a esquerda e o texto aparece. Os resultados ficam lá dentro e a página não se mexe (`findOpen`/`findClose`/`findEnd` em `38-efeitos`). No computador ficou igual.

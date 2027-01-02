@@ -23,13 +23,13 @@ function cvRows(k){
     const v=vaultView(),S=(id)=>{const s=document.querySelector('#'+id+' svg');return s?s.outerHTML:'';};
     return '<div class="av-seg cv-view" role="group" aria-label="'+(en?'How to show the accounts':'Como mostrar as contas')+'">'+[['compact','Lista','List'],['normal','Quadrados','Grid']].map(([x,p,e])=>'<button type="button" class="'+(v===x?'on':'')+'" aria-pressed="'+(v===x)+'" data-act="cvDo" data-arg="view" data-arg2="'+x+'">'+(en?e:p)+'</button>').join('')+'</div>'
       +row(0,'select','',S('vault-select-btn'),en?'Select several accounts':'Selecionar várias contas')+row(0,'folder','',S('vault-newfolder-btn'),en?'New folder':'Nova pasta')
-      +row(0,'sec','','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',en?'Vault security':'Segurança do cofre')+row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an entry’s QR code':'Ler o QR de uma entrada')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
+      +row(0,'sec','','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',en?'Vault security':'Segurança do cofre')+row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an account’s QR code':'Ler o QR de uma conta')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
   }
   const act=vault.filter(e=>!e.archived),cnt={};act.forEach(e=>{cnt[e.cat]=(cnt[e.cat]||0)+1;});
   const tags=[...new Set(act.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b));
   return row(currentCat==='all'&&!currentTag,'cat','all',avSafeIcon(CATS.all.icon),en?'All':'Todas',act.length)
     +allEntryCats().filter(c=>cnt[c.key]||c.key===currentCat||customCats.some(x=>x.key===c.key)).map(c=>row(currentCat===c.key&&!currentTag,'cat',c.key,avSafeIcon(c.icon),c.label,cnt[c.key]||0)).join('')
-    +(tags.length?'<div class="cv-t">'+t('sbTags')+'</div>'+tags.map(x=>row(currentTag===x,'tag',x,'🏷️',x,act.filter(e=>(e.tags||[]).includes(x)).length)).join(''):'');
+    +(tags.length?'<div class="cv-t">'+t('sbTags')+'</div>'+tags.map(x=>row(currentTag===x,'tag',x,avIco('🏷️'),x,act.filter(e=>(e.tags||[]).includes(x)).length)).join(''):'');
 }
 function cvOpen(k){
   const en=currentLang==='en';
