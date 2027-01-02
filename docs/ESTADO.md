@@ -33,7 +33,8 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
   «Avisos: Ligados/Desligados», também no próprio dia.
 
 ## Por afinar
-Nada em aberto.
+- **13.29 (pedido pelo dono):** os menus de escolha (`cbx-menu` e o menu de `avxClose`, em `23-aspeto-acoes`) abrem com efeito mas fecham de repente.
+  Devem sair como entraram, com as regras do `35-movimento` (nada ao bloquear nem com o movimento desligado).
 
 ## O que funciona
 | Área | O que faz |
