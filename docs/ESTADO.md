@@ -1,12 +1,12 @@
 # Ponto de situação
 
-**Última versão publicada: 13.31** (2 de janeiro de 2027). **Em curso: 13.32** (ramo `claude/correcoes-13-32`), só se publica quando o dono disser.
+**Última versão publicada: 13.32** (2 de janeiro de 2027).
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
 
-## Em curso: 13.32 (por publicar; o dono ainda está a juntar pedidos)
+## Novo na 13.32 (falta o dono confirmar no telemóvel)
 Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
 - Notas: o que se escreve fica guardado sozinho (perdia-se ao abrir outra nota ou ao bloquear). «Guardar nota» continua lá.
 - Reciclagem: restaurar com a pasta já apagada põe o item na raiz (ficava no cofre, mas fora das listas).
