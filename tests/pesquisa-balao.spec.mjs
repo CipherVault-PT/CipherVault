@@ -55,7 +55,7 @@ test('em dois tempos: a cápsula estende-se com a lupa parada; só depois a lupa
     return [0, .18, .35, .5, .62, .8, 1].map(t => {
       FIND.an.forEach(a => { a.currentTime = Math.min(FIND_MS * t, FIND_MS - .01); });
       const b = FIND.box, q = b.getBoundingClientRect(), c = getComputedStyle(b).clipPath.match(/inset\(([^)]*?) round/)[1].split(' ').map(parseFloat), i = b.querySelector('svg').getBoundingClientRect();
-      return { larg: q.width - c[1] * (c.length > 1) - (c[3] ?? c[1] ?? 0), lupa: i.left + i.width / 2 - c0, texto: +getComputedStyle(b.querySelector('input')).opacity };
+      return { larg: q.width - (c[1] ?? c[0]) - (c[3] ?? c[1] ?? c[0]), lupa: i.left + i.width / 2 - c0, texto: +getComputedStyle(b.querySelector('input')).opacity };
     });
   });
   const [botao, bola, meio, quase, cheia, desliza, fim] = L;

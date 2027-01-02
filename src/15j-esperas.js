@@ -66,7 +66,7 @@ function waitBar(host,o){
       if(float&&el.isConnected&&!skStill()&&!avCut()){el.classList.add('out');el.inert=true;setTimeout(()=>el.remove(),200);}else el.remove();
       if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
     // correu bem e falta um passo fora da app: diz qual é durante uns segundos
-    done(t,ms){if(over)return;clearTimeout(timer);fxBarEnd(src);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
+    done(t,ms){if(over)return;clearTimeout(timer);fxBarEnd(src);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');{const sp=el.querySelector('.av-spin');if(sp)fxCheck(sp);}tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
     fail(t,retry){
       if(over)return;clearTimeout(timer);fxBarEnd(src);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
       ctl.say(t);over=true;el.setAttribute('role','alert');

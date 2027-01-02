@@ -41,7 +41,7 @@ function avnOpen(id){
   const act=(fn,label)=>`<button type="button" class="avn-a" data-act="avnDo" data-arg="${fn}" data-arg2="${esc(x.id)}">${label}</button>`;
   const weak=x.pw&&getPwScore(x.pw)<2;
   // a estrela enche-se como um copo ao marcar, e esvazia ao tirar
-  const S='M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z',star=`<svg class="fx-star${x.fav?' on':''}${AVN.fav===id?' go':''}" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fx-st"><path d="${S}"/></clipPath><g clip-path="url(#fx-st)"><path class="fx-w" d="M-24 3q6-3.4 12 0t12 0 12 0 12 0 12 0V34H-24z"/></g><path class="fx-o" d="${S}"/></svg>`;
+  const S='M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z',star=`<svg class="fx-star${x.fav?' on':''}${AVN.fav===id?' go':''}" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fx-st"><path d="${S}"/></clipPath><g clip-path="url(#fx-st)"><path class="fx-w b" d="M-24 3q6-3.4 12 0t12 0 12 0 12 0 12 0V34H-24z"/><path class="fx-w" d="M-24 3q6-3.4 12 0t12 0 12 0 12 0 12 0V34H-24z"/></g><path class="fx-o" d="${S}"/></svg>`;
   AVN.fav=null;
   ov.innerHTML=`<div class="modal avn-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.name)}">
     <div class="avn-grab" aria-hidden="true"></div>

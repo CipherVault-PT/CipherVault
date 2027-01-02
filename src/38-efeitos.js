@@ -4,10 +4,11 @@
    fxBub     o número por cima de uma barra de arrastar balança com a velocidade do dedo
    fxBar     o botão em que se tocou passa a barra de progresso e volta a botão no fim
    findOpen  no telemóvel a lupa estica-se e torna-se o balão da pesquisa
-   fxTheme   o modo claro ou escuro alastra a partir do botão
+   fxTheme   o modo claro ou escuro alastra como tinta a partir do botão
    fxNum     os números do Início rolam quando mudam
    fxDecode  a palavra-passe forma-se letra a letra quando se mostra
-   fxGone    a linha apagada fecha-se no sítio dela
+   fxGone    a linha apagada dobra-se no sítio dela
+   fxCheck   o círculo desenha-se, depois o visto, e solta-se um anel
    Interruptores, menus, estrela e linhas de espera são só CSS (fim do styles.css). Nada disto atrasa a ação. */
 const FX={mag:null,bub:new WeakMap(),pos:{},ro:null,num:{},vt:null};
 
@@ -45,19 +46,24 @@ document.querySelectorAll('.av-seg.sw').forEach(s=>{
 /* ── botão magnético ── */
 function fxMagOff(){
   const b=FX.mag;FX.mag=null;if(!b)return;
-  b.classList.add('off');b.style.translate=b.style.rotate='';
-  setTimeout(()=>{if(FX.mag!==b)b.classList.remove('fx-mag','off');},460);
+  b.classList.add('off');b.style.translate=b.style.rotate='';const t=b.querySelector(':scope>.fx-in');if(t)t.style.translate='';
+  setTimeout(()=>{if(FX.mag!==b){b.classList.remove('fx-mag','off');fxMagOut(b);}},460);
 }
+// o conteúdo do botão entra num invólucro só enquanto dura o efeito; sai antes de qualquer ação lhe mexer
+function fxMagIn(b){let t=b.querySelector(':scope>.fx-in');if(!t){t=document.createElement('span');t.className='fx-in';t.append(...b.childNodes);b.append(t);}return t;}
+function fxMagOut(b){const t=b&&b.querySelector(':scope>.fx-in');if(t)t.replaceWith(...t.childNodes);}
 function fxMag(e){
   const touch=e.pointerType!=='mouse';
   if(touch&&e.type==='pointermove'&&!FX.mag)return;
   const b=e.target.closest&&e.target.closest('.btn-gold,.lk-enter');
   if(FX.mag&&(b!==FX.mag||b.disabled))fxMagOff();
-  if(!b||b.disabled||b.matches('.av-busy,.fx-bar,[data-hold]')||skStill())return;
+  if(!b||b.disabled||b.matches('.av-busy,.av-ok,.fx-bar,[data-hold]')||skStill())return;
   const r=b.getBoundingClientRect(),cl=v=>Math.max(-1,Math.min(1,v)),x=cl((e.clientX-r.left)/r.width*2-1),y=cl((e.clientY-r.top)/r.height*2-1);
   FX.mag=b;b.classList.remove('off');b.classList.add('fx-mag');
-  b.style.translate=(x*4).toFixed(1)+'px '+(y*3).toFixed(1)+'px';b.style.rotate=(x*Math.min(3,420/r.width)).toFixed(2)+'deg';
+  b.style.translate=(x*6).toFixed(1)+'px '+(y*4).toFixed(1)+'px';b.style.rotate=(x*Math.min(4.5,620/r.width)).toFixed(2)+'deg';
+  if(touch)fxMagIn(b).style.translate=(x*5).toFixed(1)+'px '+(y*3).toFixed(1)+'px';
 }
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fx-mag');if(b)fxMagOut(b);},true);
 document.addEventListener('pointerdown',fxMag,{passive:true});
 document.addEventListener('pointermove',fxMag,{passive:true});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,fxMagOff,{passive:true}));
@@ -70,7 +76,7 @@ document.addEventListener('input',e=>{
   if(!o){const el=document.createElement('span');el.className='fx-bub';el.setAttribute('aria-hidden','true');s.parentElement.classList.add('fx-rng');s.after(el);o={el,x:null,t:0};FX.bub.set(s,o);}
   const f=(s.value-s.min)/((s.max-s.min)||1),x=s.offsetLeft+8+f*(s.offsetWidth-16),now=performance.now();
   o.el.textContent=s.value;o.el.style.left=x+'px';o.el.style.top=s.offsetTop+'px';o.el.classList.add('on');
-  if(o.x!==null&&!skStill()){const v=(x-o.x)/Math.max(8,now-o.t);o.el.classList.remove('rest');o.el.style.rotate=Math.max(-28,Math.min(28,-v*26)).toFixed(1)+'deg';}
+  if(o.x!==null&&!skStill()){const v=(x-o.x)/Math.max(8,now-o.t);o.el.classList.remove('rest');o.el.style.rotate=Math.max(-38,Math.min(38,-v*34)).toFixed(1)+'deg';}
   o.x=x;o.t=now;clearTimeout(o.r);clearTimeout(o.h);
   o.r=setTimeout(()=>{o.el.classList.add('rest');o.el.style.rotate='0deg';},70);
   o.h=setTimeout(()=>{o.el.classList.remove('on');o.x=null;},900);
@@ -175,50 +181,96 @@ avHook('lock','before',()=>{fxMagOff();document.querySelectorAll('.fx-bar').forE
 function fxTheme(run){
   const b=AVM.tap;
   if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
-  const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.documentElement;
-  h.style.setProperty('--vx',x+'px');h.style.setProperty('--vy',y+'px');h.style.setProperty('--vr',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+'px');
+  const r=b.getBoundingClientRect(),h=document.documentElement;
   h.classList.add('fx-wipe');
-  const t=FX.vt=document.startViewTransition(run);t.ready.catch(()=>{});
-  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');['--vx','--vy','--vr'].forEach(k=>h.style.removeProperty(k));});
+  const t=FX.vt=document.startViewTransition(run);
+  t.ready.then(()=>h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
+}
+// mancha de tinta: uma nódoa de bordo irregular que cresce, com salpicos que saem à frente e são engolidos por ela.
+// Todas as imagens têm os mesmos pontos pela mesma ordem, para o browser poder ligar umas às outras
+function fxInk(x,y,W,H){
+  const N=20,B=26,D=18,M=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))*1.16,R=Math.random,f=n=>n.toFixed(1),K=.5523;
+  const slow=[R()*6,R()*6],bump=Array.from({length:B},(_,i)=>({a:(i+R()*.7)/B*6.283,d:.9+R()*.1,s:.55+R()*.7})),
+    drop=Array.from({length:D},(_,i)=>({a:(i+R()*.8)/D*6.283,d:.16+R()*.72,s:5+R()*13,t:R()*.16}));
+  const blob=p=>{   // curva fechada e suave pelos N pontos
+    let s='M'+f(p[0][0])+' '+f(p[0][1]);
+    for(let i=0;i<N;i++){const a=p[(i+N-1)%N],b=p[i],c=p[(i+1)%N],d=p[(i+2)%N];s+='C'+[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]].map(f).join(' ');}
+    return s+'Z';
+  };
+  const ball=(cx,cy,r)=>{const k=r*K;return'M'+f(cx+r)+' '+f(cy)+'C'+[cx+r,cy+k,cx+k,cy+r,cx,cy+r].map(f).join(' ')+'C'+[cx-k,cy+r,cx-r,cy+k,cx-r,cy].map(f).join(' ')+'C'+[cx-r,cy-k,cx-k,cy-r,cx,cy-r].map(f).join(' ')+'C'+[cx+k,cy-r,cx+r,cy-k,cx+r,cy].map(f).join(' ')+'Z';};
+  const F=16,out=[];
+  for(let q=0;q<=F;q++){
+    const t=q/F,g=t*t*(1.9-.9*t),r=M*g,wave=a=>r*(.95+.06*Math.sin(3*a+slow[0])+.045*Math.sin(5*a+slow[1]));
+    const p=Array.from({length:N},(_,i)=>{const a=i/N*6.283,w=wave(a);return[x+Math.cos(a)*w,y+Math.sin(a)*w];});
+    const edge=bump.map((b,i)=>{const w=wave(b.a)*b.d;return ball(x+Math.cos(b.a)*w,y+Math.sin(b.a)*w,Math.min(r*.2,44)*b.s*(.85+.15*Math.sin(8*t+i)));}).join('');
+    out.push({clipPath:"path('"+blob(p)+edge+drop.map(d=>{const u=Math.max(0,Math.min(1,(t-d.t)/.42)),o=1-(1-u)**3,z=d.s*Math.min(1,u*2.2)*(1+t);return ball(x+Math.cos(d.a)*d.d*M*.82*o,y+Math.sin(d.a)*d.d*M*.82*o,z);}).join('')+"')"});
+  }
+  return out;
 }
 function skModeTap(mode){if((currentTheme==='light')===(mode==='light'))return;fxTheme(()=>setSkinMode(mode));}
 avAllow('skModeTap');
 
 /* ── números que rolam ── (o texto do elemento é sempre o valor certo; o antigo só se vê a sair) */
-const FX_NUM=700;
+const FX_NUM=1150;
 function fxNum(el,key,v){
   const now=performance.now(),p=FX.num[key];
   if(!p||p.v!==v)FX.num[key]={v,old:p?p.v:'',t:now};
   const n=FX.num[key],gone=now-n.t;if(gone>FX_NUM||skStill()||!/\d/.test(v))return;
-  const o=n.old.replace(/\D/g,''),d=v.replace(/\D/g,'');let i=0;
+  // cada algarismo passa por todos os que estão pelo meio; os da direita dão mais voltas e param por último, como num conta-quilómetros
+  const o=n.old.replace(/\D/g,''),d=v.replace(/\D/g,''),up=+d>=+(o||0)?1:-1;let i=0,go=o.length===d.length?0:1;
   el.innerHTML=[...v].map(c=>{
     if(!/\d/.test(c))return esc(c);
-    const q=o[o.length-d.length+i]||'0',k=i++;
-    return q===c?c:'<span class="fx-d" data-o="'+q+'" style="animation-delay:'+Math.round(k*45-gone)+'ms">'+c+'</span>';
+    const q=+(o[o.length-d.length+i]||0),k=i++;if(q!==+c)go=1;if(!go)return c;   // antes do primeiro que muda, ficam quietos
+    const steps=((+c-q)*up+10)%10+(k>1?10:0);if(!steps)return c;
+    const s=Array.from({length:steps+1},(_,j)=>((q+up*j)%10+10)%10);if(up<0)s.reverse();
+    return '<span class="fx-d'+(up<0?' dn':'')+'" data-o="'+s.join('\n')+'" style="--n:'+steps+';--dl:'+Math.round(k*55-gone)+'ms;--du:'+(620+Math.min(k,4)*80)+'ms">'+c+'</span>';
   }).join('');
+  clearTimeout(n.c);n.c=setTimeout(()=>{if(el.isConnected&&el.textContent===v&&el.querySelector('.fx-d'))el.textContent=v;},FX_NUM-gone+20);
 }
 
 /* ── palavra-passe que se forma ── para logo se o campo mudar (voltar a esconder, bloquear) */
 function fxDecode(el,txt){
   if(skStill()||avCut()||document.hidden||!txt||txt.length>80)return;
-  const A='#%&*+=?@$<>/0123456789',t0=performance.now(),ms=Math.min(460,160+txt.length*16),c=[...txt];let last=txt;
+  // símbolos na cor de destaque, mais apagados à direita; as letras certas assentam da esquerda para a direita e escurecem
+  const A='#%&*+=?@$<>/0123456789',c=[...txt],n=c.length,ms=Math.min(820,280+n*34),t0=performance.now(),rnd=()=>A[Math.floor(Math.random()*A.length)];
+  const s=c.map(x=>{const e=document.createElement('span');e.className='fx-c';e.textContent=x===' '?x:rnd();return e;});
+  el.replaceChildren(...s);let turn=0;
   const step=now=>{
-    if(!el.isConnected||el.textContent!==last)return;
-    const k=Math.floor((now-t0)/ms*c.length);
-    last=k>=c.length?txt:c.map((x,i)=>i<k||x===' '?x:A[Math.floor(Math.random()*A.length)]).join('');
-    el.textContent=last;if(k<c.length)requestAnimationFrame(step);
+    if(s[0].parentNode!==el)return;   // o campo mudou (esconder, bloquear): acabou
+    const t=(now-t0)/ms,k=Math.floor((t-.12)/.88*n),swap=now-turn>42;if(swap)turn=now;
+    s.forEach((e,i)=>{
+      if(i<k){if(!e.ok){e.ok=1;e.textContent=c[i];e.classList.add('ok');e.style.opacity='';}return;}
+      if(swap&&c[i]!==' ')e.textContent=rnd();
+      e.style.opacity=Math.max(.15,Math.min(1,t*6)*(1-(i-Math.max(k,0))/n*.75)).toFixed(2);
+    });
+    if(k<n)requestAnimationFrame(step);else setTimeout(()=>{if(s[0].parentNode===el)el.textContent=txt;},260);
   };
-  requestAnimationFrame(step);
+  step(t0);requestAnimationFrame(step);
 }
 
-/* ── linha que se fecha ── */
+/* ── linha que se dobra ── como papel, para cima; as de baixo sobem com ela */
+const FX_FOLD=400;
 function fxGone(L,left){
   if(!L.length||L.length>3)return;   // muitas de uma vez é outra lista, não um apagar
   L.forEach(w=>{
     const g=w.e.cloneNode(true);g.classList.add('fx-gone');g.inert=true;g.setAttribute('aria-hidden','true');
     [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-k');});
-    g.style.cssText='left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px'+(w.over?';z-index:210':'');
-    document.body.appendChild(g);setTimeout(()=>g.remove(),240);
+    g.style.cssText='position:fixed;margin:0;overflow:hidden;transform-origin:50% 0;left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px'+(w.over?';z-index:210':'');
+    const f=document.createElement('i');f.className='fx-fold';f.style.setProperty('display','block','important');g.appendChild(f);   // a sombra da dobra
+    // fica na lista de onde saiu, para manter o aspeto dela; se algum antepassado deslocar o «fixed», acerta-se
+    (w.p&&w.p.isConnected?w.p:document.body).appendChild(g);
+    const r=g.getBoundingClientRect();if(Math.abs(r.left-w.x)>1||Math.abs(r.top-w.y)>1){g.style.left=2*w.x-r.left+'px';g.style.top=2*w.y-r.top+'px';}
+    // pelo JS e não em CSS: as linhas das listas têm as animações de CSS desligadas, e a dobra não chegava a acontecer
+    const P='perspective(620px) rotateX(';
+    g.animate([{transform:P+'0deg)',opacity:1},{transform:P+'0deg)',opacity:1,offset:.12,easing:'cubic-bezier(.45,0,.3,1)'},{transform:P+'-80deg)',opacity:1,offset:.93},{transform:P+'-89deg)',opacity:0}],{duration:FX_FOLD,fill:'forwards'});
+    f.animate([{opacity:.3},{opacity:1}],{duration:FX_FOLD,easing:'ease-in',fill:'both'});
+    setTimeout(()=>g.remove(),FX_FOLD+20);
   });
 }
 avHook('lock','before',()=>{FX.num={};if(FX.vt)try{FX.vt.skipTransition();}catch(e){}document.querySelectorAll('.fx-gone').forEach(g=>g.remove());});
+
+/* ── visto ── */
+const FX_CK='<svg class="fx-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="h" cx="12" cy="12" r="9.5"/><circle class="t" cx="12" cy="12" r="9.5"/><circle class="c" cx="12" cy="12" r="9.5" pathLength="1"/><path d="M7.6 12.4l3 3 5.8-6.2" pathLength="1"/></svg>';
+function fxCheck(el){fxUncheck(el);el.insertAdjacentHTML('beforeend',FX_CK);}
+function fxUncheck(el){el.querySelectorAll(':scope>.fx-ck').forEach(x=>x.remove());}

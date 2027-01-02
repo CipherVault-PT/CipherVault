@@ -93,3 +93,5 @@
 - **Num ecrã de toque, `:hover` fica colado ao último botão tocado.** Regras de rato só em `@media(hover:hover)`, com teste.
 - **Testes que passam aqui e falham no GitHub (máquina mais lenta):** o modo claro/escuro passou a mudar dentro de uma transição, um instante depois do clique, e o «Instalar app» aparece aos 2,5 s. Esperar pelo acontecimento, nunca medir logo a seguir ao clique; para provar a causa, atrasar de propósito.
 - **Uma animação pedida a partir de um vídeo copia-se do vídeo, imagem a imagem** (ordem dos movimentos, o que fica parado, tempos), não da ideia geral: a pesquisa foi refeita duas vezes por se mexer tudo ao mesmo tempo.
+- **Uma animação em CSS pode estar desligada por outra regra e ninguém dar por isso** (`.entry-card{animation:none!important}` no telemóvel: a linha apagada da 13.33 nunca se fechou). Parar o efeito a meio e fotografá-lo; testar que o elemento tem mesmo uma animação a correr.
+- **Medir linhas acabadas de desenhar com `content-visibility:auto` dá alturas provisórias:** as contas de «de onde vem, para onde vai» saíam erradas. `avShift` liga `av-meas` durante a medição.

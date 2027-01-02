@@ -479,14 +479,20 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
 .avn-acts2 .avn-a{color:var(--text-muted);border-style:dashed}
 /* manter premido para apagar: a barra enche em 0,9 s (HOLD_MS); ao largar volta atrás depressa */
 [data-hold]{position:relative;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-[data-hold]::before{content:'';position:absolute;inset:0;background:rgba(var(--red-500-rgb),.38);transform:scaleX(0);transform-origin:left;transition:transform .22s ease-out}
-[data-hold].holding::before{transform:scaleX(1);transition:transform .9s linear}
+[data-hold]::before{content:'';position:absolute;inset:0;background:rgba(var(--red-500-rgb),.38);transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out,background-color .1s}
+[data-hold]{transition:scale .18s ease,background-color .12s,color .12s}
+[data-hold].holding{scale:.97}
+[data-hold].holding::before{transform:scaleX(1);transition:transform .82s linear}
+[data-hold].lit.lit{color:var(--white)}
+[data-hold].lit.lit::before{background:var(--red-500)}
 [data-hold]>:is(span,svg){position:relative}
 .hold-veil{position:fixed;z-index:5;pointer-events:none;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(var(--red-500-rgb),.7);transition:opacity .18s}
 .hold-veil.over{z-index:210}
-.hold-veil::before{content:'';position:absolute;inset:0;background:rgba(var(--red-500-rgb),.34);transform-origin:left;animation:holdFill .9s linear both}
-.hold-veil.out{opacity:0}
-@keyframes holdFill{from{transform:scaleX(0)}}
+.hold-veil::before{content:'';position:absolute;inset:0;background:rgba(var(--red-500-rgb),.34);transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out,background-color .1s}
+.hold-veil.on::before{transform:scaleX(1);transition:transform .82s linear,background-color .1s}
+.hold-veil.lit::before{background:rgba(var(--red-500-rgb),.82)}
+.hold-veil.out::before{transform:scaleX(0);transition:transform .3s ease-out}
+.hold-veil.out{opacity:0;transition:opacity .3s ease-in}
 .avn-acts:not(.avn-acts2){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}   /* sem site são dois: ocupam a linha toda */
 .avn-del{display:block;width:100%;margin-top:16px;color:var(--danger-ink);border-color:rgba(var(--red-500-rgb),.45)}
 /* v13.12 — formulário «Nova entrada»: ✕ no cabeçalho, o essencial primeiro, o resto em «Mais opções», Guardar sempre à vista */
