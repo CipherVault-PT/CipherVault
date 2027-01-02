@@ -45,11 +45,11 @@ test('tema claro: texto em destaque legível e barra de topo clara', async ({ pa
   expect(r.topLum).toBeGreaterThan(0.5);
 });
 
-test('barra de segurança sem espaços vazios quando não há resultados de fugas', async ({ page }) => {
+test('janela de segurança sem espaços vazios quando não há resultados de fugas', async ({ page }) => {
   await openApp(page);
   await createVault(page);
   const hidden = await page.evaluate(() => {
-    switchTab('vault');
+    openHealthCheck();
     return ['breach-status', 'breach-results'].map(id => getComputedStyle(document.getElementById(id)).display);
   });
   expect(hidden).toEqual(['none', 'none']);

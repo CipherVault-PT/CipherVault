@@ -824,7 +824,7 @@ function syncReport(rep){
   if(!rep.conflicts.length)return;
   const lines=rep.conflicts.slice(0,12).map(c=>{const L=SYNC_KEY_LBL[c.key];return '• '+(L?(en?L[1]:L[0]):c.key)+(c.name?' — <b>'+esc(c.name)+'</b>':'');}).join('<br>');
   syncModal((en?'Edited on both devices':'Editado nos dois dispositivos'),
-    (en?'These items were changed here and on another device at the same time. I kept <b>this device\'s version</b>; the other one is in the Drive history (Settings → Data → Version history).':'Estes itens foram alterados aqui e noutro dispositivo ao mesmo tempo. Ficou a <b>versão deste dispositivo</b>; a outra está no histórico do Drive (Definições → Dados → Histórico de versões).')+'<div style="margin-top:12px;line-height:1.9">'+lines+'</div>');
+    (en?'These items were changed here and on another device at the same time. I kept <b>this device\'s version</b>; the other one is in the Drive history (Settings → Google Drive and backups → Version history).':'Estes itens foram alterados aqui e noutro dispositivo ao mesmo tempo. Ficou a <b>versão deste dispositivo</b>; a outra está no histórico do Drive (Definições → Google Drive e cópias → Histórico de versões).')+'<div style="margin-top:12px;line-height:1.9">'+lines+'</div>');
 }
 function syncModal(title,html,extra){
   let ov=document.getElementById('sync-modal');
@@ -999,14 +999,14 @@ function renderDriveSettingsCore(){
   const cid=dCfg('cid'),fid=dCfg('fid');
   const inp=document.getElementById('drive-cid');if(inp&&!inp.value)inp.value=cid;
   let s;
-  if(!cid)s=en?'Not configured — paste your Google credential above.':'Por configurar — cola a tua credencial da Google acima.';
-  else if(!fid)s=en?'Credential saved. Now upload the current vault to Drive.':'Credencial guardada. Falta enviar o cofre atual para o Drive.';
-  else if(driveOn())s=(en?'Active. File on Drive: ':'Ativo. Ficheiro no Drive: ')+DRIVE_NAME+(dCfg('mtime')?(en?' · last sync ':' · última sync ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT'):'');
-  else s=en?'Configured but switched off.':'Configurado mas desligado.';
+  if(!cid)s=en?'Not connected yet':'Ainda por ligar';
+  else if(!fid)s=en?'Almost: send the vault to Drive':'Falta enviar o cofre para o Drive';
+  else if(driveOn())s=dCfg('mtime')?(en?'Last sync: ':'Última sincronização: ')+new Date(dCfg('mtime')).toLocaleString(en?'en-GB':'pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):en?'Connected':'Ligado';
+  else s=en?'Paused. Changes stay on this device.':'Em pausa. As alterações ficam neste dispositivo.';
   box.textContent=s;
-  const hb=document.getElementById('drive-hist-btn');if(hb){hb.style.display=fid?'':'none';hb.textContent=en?'Version history on Drive':'Histórico de versões no Drive';}
   const b=document.getElementById('drive-toggle-btn');
-  if(b)b.textContent=driveOn()?(en?'Turn off sync':'Desligar sincronização'):(en?'Turn on sync':'Ligar sincronização');
+  if(b){b.classList.toggle('on',driveOn());b.setAttribute('aria-checked',String(driveOn()));}
+  const n=document.getElementById('drive-now-btn');if(n)n.style.display=driveOn()?'':'none';
   renderDriveChip();
 }
 function saveDriveCid(){

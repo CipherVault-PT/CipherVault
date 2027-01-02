@@ -59,7 +59,7 @@ try{localStorage.removeItem('av_swipe_style');}catch(e){}
 function avSwGroups(){return Object.keys(TAB_GROUPS).filter(g=>{const b=document.getElementById('grp-btn-'+g);return b&&getComputedStyle(b).display!=='none';});}
 function avSwBlocked(t){
   if(!avAppOpen()||presentationMode||avIsDesk())return true;
-  if(document.querySelector('.modal-overlay.open,[id$="-overlay"].open,#av-add-pop.open,#av-tabs-pop.open,#av-auth.open,#tb-more-menu.open,#avt-root,#av-scan'))return true;
+  if(document.querySelector('.modal-overlay.open,[id$="-overlay"].open,#av-add-pop.open,#av-tabs-pop.open,#av-auth.open,#avt-root,#av-scan'))return true;
   const ap=document.getElementById('aurora-panel');if(ap&&ap.classList.contains('open')&&!ap.classList.contains('min'))return true;
   for(let el=t;el&&el!==document.body;el=el.parentElement){
     // campos de texto e barras deslizantes: o arrasto horizontal tem outro significado (mover o cursor, mudar o valor)

@@ -137,8 +137,9 @@ test('procurar ficheiros no Drive: falha com botão para repetir', async ({ page
 });
 
 test('cópias antigas: mostra quantas já foram e dá para parar', async ({ page }) => {
-  const D = await ligado(page); D.lento = 250;
-  D.responde = u => /files\?/.test(u) && { files: Array.from({ length: 8 }, (_, i) => ({ id: 'c' + i, createdTime: '2026-12-01T10:00:00Z', size: '10' })) };
+  const D = await ligado(page); await page.evaluate(() => { DRV.ms = DRV.stall = 60000; });
+  // o Drive a fingir demora à terceira cópia: «2 de 8» fica à vista o tempo de se ler, seja o computador rápido ou lento
+  D.responde = (u, m) => { D.lento = m === 'PATCH' && D.pedidos.filter(p => p.startsWith('PATCH')).length >= 2 ? 5000 : 0; return /files\?/.test(u) && { files: Array.from({ length: 8 }, (_, i) => ({ id: 'c' + i, createdTime: '2026-12-01T10:00:00Z', size: '10' })) }; };
   await page.evaluate(() => { driveHistOfferPurge(); });
   await expect(faixa(page).locator('[role="progressbar"]')).toHaveAttribute('aria-valuetext', '2 de 8');
   await faixa(page).locator('.av-wait-btn').click();
@@ -155,10 +156,10 @@ test('componentes: percentagem só quando há total, botão do mesmo tamanho e s
     w.set(1048576, 4 * 1048576); o.comTotal = [tr.hidden, tr.getAttribute('aria-valuenow'), w.el.querySelector('.av-wait-n').textContent];
     w.end();
     await document.fonts.ready; await new Promise(r => setTimeout(r, 500));
-    const b = document.getElementById('drive-upload-btn'), a = b.offsetWidth + 'x' + b.offsetHeight; let n = 0, go;
+    const b = document.getElementById('drive-upload-btn'); b.style.display = ''; const a = b.offsetWidth + 'x' + b.offsetHeight; let n = 0, go;
     const p = waitBtn(b, () => { n++; return new Promise(r => { go = r; }); }, { delay: 0 }); waitBtn(b, () => { n++; });
     await new Promise(r => setTimeout(r, 60));
-    b.textContent = b.textContent;   // mudar o texto a meio não apaga a rodinha
+    { const t = document.getElementById('drive-upload-t'); t.textContent = t.textContent; }   // mudar o texto a meio não apaga a rodinha
     const roda = () => { const s = getComputedStyle(b, '::after'); return [s.animationName, s.content]; };
     o.botao = [n, a, b.offsetWidth + 'x' + b.offsetHeight, b.getAttribute('aria-busy')]; o.anim = roda();
     document.documentElement.dataset.motion = 'desligado'; o.parado = roda();

@@ -47,6 +47,7 @@
 - Simular falhas do Drive (lento, a falhar, app fechada a meio): há exemplos em `tests/gravar-drive.spec.mjs`.
 
 ## CI e emulador
+- **Mudar um ecrã de sítio mexe também em `tests/android/smoke.mjs`** (13.36): só corre no emulador do CI, por isso a bateria local não avisa. Procurar lá os nomes que mudaram antes de enviar.
 - **O emulador do GitHub morre ou bloqueia em ~1 de cada 4 vezes**, sem culpa da app. `tests/android/run-smoke.mjs` já arranca outro
   (até 5) e corta um teste calado 180 s. Com o emulador vivo, uma verificação falhada («✘») é a sério.
 - **É o emulador ou a versão nova?** Comparar as duas versões lado a lado, várias vezes, num ramo temporário com `workflow_dispatch`, e só concluir com a

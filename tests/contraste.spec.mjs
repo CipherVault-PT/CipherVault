@@ -10,7 +10,7 @@ const COMBOS = [
   ['onix', 'dark', null], ['nordico', 'dark', null],
 ];
 const SCREENS = ['switchTab("dashboard")', 'switchTab("vault")', 'switchTab("docs")', 'openSettings();switchSettingsTab("aspeto")',
-  'openSettings();switchSettingsTab("seguranca")', 'openSubModal()', 'openWifiManager()'];
+  'openSettings();switchSettingsTab("entrar")', 'openSubModal()', 'openWifiManager()'];
 
 for (const [skin, theme, preset] of COMBOS) {
   test(`contraste legível: ${skin} ${theme}${preset ? ' ' + preset : ''}`, async ({ page }) => {

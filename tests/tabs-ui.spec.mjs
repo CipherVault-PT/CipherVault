@@ -91,7 +91,7 @@ test.describe('Separadores e painel', () => {
 
   test('documentos, 2FA, dados pessoais e cartões com cliques', async ({ page }) => {
     await page.evaluate(() => switchTab('docs'));
-    await page.locator('#tab-docs [data-act="openDocModal"][data-arg="d1"]').first().click();
+    await page.locator('#tab-docs .doc-card[data-arg="d1"]').click(); await page.locator('#avn-sheet [data-arg="openDocModal"]').click(); await expect(page.locator('#doc-overlay')).toHaveClass(/open/);
     await expect(page.locator('.modal-overlay.open')).toHaveCount(1);
     await page.evaluate(() => document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')));
 

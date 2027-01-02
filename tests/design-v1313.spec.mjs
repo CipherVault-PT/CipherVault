@@ -16,7 +16,7 @@ test.describe('v13.13 — design', () => {
 
   test('nenhum texto visível com menos de 11 px nos ecrãs principais', async ({ page }) => {
     await page.evaluate(() => { vault.push({ id: 'a', name: 'Banco', pw: 'benfica', cat: 'banco', fav: true }); renderAll(); });
-    for (const go of ["switchTab('dashboard')", "switchTab('vault')", "switchTab('docs')", "switchTab('totp')", "openSettings();switchSettingsTab('seguranca')"]) {
+    for (const go of ["switchTab('dashboard')", "switchTab('vault')", "switchTab('docs')", "switchTab('totp')", "openSettings();switchSettingsTab('entrar')"]) {
       await page.evaluate(go);
       const small = await page.evaluate(() => [...document.querySelectorAll('#app *, .modal-overlay.open *')].filter(el => {
         if (!el.offsetParent || !el.childNodes.length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
@@ -29,22 +29,25 @@ test.describe('v13.13 — design', () => {
     }
   });
 
-  test('documentos: as duas filas de filtros dizem «Tipo» e «Validade»', async ({ page }) => {
-    await page.evaluate(() => { documents.push({ id: 'd1', title: 'CC', cat: 'pessoal', expiry: '2030-01-01' }); switchTab('docs'); renderDocs(); });
-    await expect(page.locator('#docs-filter-row .filter-lbl')).toHaveText('Tipo');
-    await expect(page.locator('#vf-lbl')).toHaveText('Validade');
+  test('documentos: um só filtro com tudo, que conta o que está dentro das pastas', async ({ page }) => {
+    await page.evaluate(() => { docFolders.push({ id: 'p', name: 'Casa', icon: '📁', parentId: null }); documents.push({ id: 'd1', title: 'Cartão', cat: 'pessoal', expiry: '2030-01-01', folderId: 'p' }, { id: 'd2', title: 'Passe', cat: 'outro', expiry: '2020-01-01', folderId: 'p' }); switchTab('docs'); renderDocs(); });
+    await expect(page.locator('#dc-bar button')).toHaveCount(3); await expect(page.locator('#dc-bar')).toContainText('Todos'); await expect(page.locator('#dc-bar')).toContainText('2');
+    await expect(page.locator('.folder-card')).toContainText('2 docs'); await expect(page.locator('.folder-card button')).toHaveCount(0);   // mudar o nome e apagar: dentro da pasta
+    await page.locator('#dc-bar button').first().click(); await page.locator('.cv-r', { hasText: 'Expirados' }).click();
+    await expect(page.locator('.doc-card')).toHaveCount(1); await expect(page.locator('.doc-card')).toContainText('Passe'); await expect(page.locator('.doc-card')).toContainText('Casa');
+    await page.evaluate(() => { docPick('all'); openFolder('p'); }); await expect(page.locator('#docs-breadcrumb [data-act="openFolderModal"]')).toBeVisible();
   });
 
-  test('«∞ Nunca» bloquear em segundo plano pede confirmação; cancelar mantém o que estava', async ({ page }) => {
-    await page.evaluate(() => { window.__avAskManual = true; localStorage.setItem('av_bg_lock', '15'); openSettings(); switchSettingsTab('seguranca'); avSetBgLock(-1); });
+  test('«Nunca» bloquear em segundo plano pede confirmação; cancelar mantém o que estava', async ({ page }) => {
+    await page.evaluate(() => { window.__avAskManual = true; localStorage.setItem('av_bg_lock', '15'); openSettings(); switchSettingsTab('entrar'); avSetBgLock(-1); });
     await expect(page.locator('#av-ask.open')).toContainText('Nunca bloquear em segundo plano?');
     await page.locator('#av-ask-no').click();
     expect(await page.evaluate(() => localStorage.getItem('av_bg_lock'))).toBe('15');
   });
 
-  test('ícones desenhados (não emojis) nas abas das Definições e na barra do Cofre; sem «🏠 Cofre» na raiz', async ({ page }) => {
+  test('ícones desenhados (não emojis) na lista das Definições e na barra do Cofre; sem «🏠 Cofre» na raiz', async ({ page }) => {
     await page.evaluate(() => { switchTab('vault'); openSettings(); });
-    await expect(page.locator('.settings-nav-btn svg.snav-ic')).toHaveCount(5);
+    expect(await page.evaluate(() => [...document.querySelectorAll('#s-list .hm-r')].every(r => r.querySelector('svg.av-ic')))).toBe(true);
     await page.evaluate(() => document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')));
     await expect(page.locator('#vault-newfolder-btn svg')).toHaveCount(1);
     await expect(page.locator('#vault-breadcrumb')).toBeHidden();

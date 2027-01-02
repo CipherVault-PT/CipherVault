@@ -23,14 +23,14 @@ test('desligada de início: abrir o cofre não envia nada', async ({ page }) => 
   expect(await page.evaluate(() => leakAutoOn())).toBe(false);
   expect(await correr(page)).toBe(false);
   expect(rede.pedidos).toEqual([]);
-  await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+  await page.evaluate(() => { openSettings(); switchSettingsTab('fugas'); });
   await expect(page.locator('#s-leak-off')).toHaveClass(/\bon\b/);
   await expect(page.locator('#s-leak-desc')).toContainText('5 caracteres');
 });
 
 test('ligar verifica logo, avisa no Início e só envia 5 caracteres de cada palavra-passe', async ({ page }) => {
   const rede = await preparar(page);
-  await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+  await page.evaluate(() => { openSettings(); switchSettingsTab('fugas'); });
   await page.locator('#s-leak-on').click();
   await expect(page.locator('#s-leak-state')).toContainText('2 por mudar');
   expect(rede.pedidos.length).toBe(2);   // as repetidas contam uma vez; as arquivadas não vão
@@ -41,7 +41,7 @@ test('ligar verifica logo, avisa no Início e só envia 5 caracteres de cada pal
   await expect(page.locator('.hc-issue.leak')).toBeInViewport();   // «Ver» leva às contas, não só ao topo da auditoria
   await expect(page.locator('.hc-issue').first()).toContainText('2 palavras-passe em fugas conhecidas');
   await page.evaluate(() => { closeHealthCheck(); switchTab('dashboard'); aurAlertsRender(); });
-  await expect(page.locator('#aur-alerts .avw-row').first()).toContainText('em fugas conhecidas');
+  await expect(page.locator('#aur-alerts .hm-r').first()).toContainText('em fugas conhecidas');
 });
 
 test('o resultado fica no cofre cifrado, nunca à vista no armazenamento do browser', async ({ page }) => {
@@ -114,7 +114,7 @@ test('dois dispositivos: vale a verificação mais recente, sem conflito', async
 
 test('a verificação à mão oferece a mensal, e a oferta desaparece depois de aceite', async ({ page }) => {
   await preparar(page);
-  await page.evaluate(async () => { switchTab('vault'); await checkBreaches(); });
+  await page.evaluate(async () => { openHealthCheck(); await checkBreaches(); });
   await page.locator('.leak-offer').click();
   expect(await page.evaluate(() => leakAutoOn())).toBe(true);
   await expect(page.locator('.leak-offer')).toHaveCount(0);

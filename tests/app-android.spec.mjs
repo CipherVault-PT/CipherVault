@@ -116,21 +116,20 @@ test.describe('App Android (ponte nativa simulada)', () => {
   test('Definições: na app instalada os textos da gravação e das cópias não falam em browser nem em autorização', async ({ page }) => {
     await openApp(page); await createVault(page);
     for (const lang of ['pt', 'en']) {
-      await page.evaluate(l => { setLang(l); openSettings(); switchSettingsTab('geral'); }, lang);
+      await page.evaluate(l => { setLang(l); openSettings(); switchSettingsTab('copias'); }, lang);
       const save = page.locator('#s-autosave-desc'), copy = page.locator('#s-bk-desc');
       await expect(save).toContainText(lang === 'pt' ? 'dentro da app' : 'inside the app');
       await expect(save).toContainText('Google Drive');
       await expect(copy).toContainText(lang === 'pt' ? 'Transferências/Aurora Vault' : 'Downloads/Aurora Vault');
       for (const t of [save, copy]) await expect(t).not.toContainText(/browser|autorização|permission|ficheiro|file/i);
-      await expect(page.locator('#s-bk-row .av-seg')).toBeVisible();
-      await expect(page.locator('#notif-state')).toHaveText(lang === 'pt' ? 'Desligados' : 'Off');
+      await expect(page.locator('#s-bk-row .s-seg')).toBeVisible();
       await expect(page.locator('#s-notif-desc')).toContainText(lang === 'pt' ? 'no próprio dia' : 'on the day itself');
       // com o Drive ligado (em «Dados») a cópia não é feita: ficam a explicação e nenhum botão; ao desligar, voltam
-      await page.evaluate(() => { switchSettingsTab('dados'); dCfg('cid', 'teste'); dCfg('on', '1'); switchSettingsTab('geral'); });
+      await page.evaluate(() => { dCfg('cid', 'teste'); dCfg('on', '1'); switchSettingsTab('copias'); });
       await expect(copy).toContainText(lang === 'pt' ? 'não é feita' : 'is not made');
-      await expect(page.locator('#s-bk-row .av-seg')).toBeHidden();
-      await page.evaluate(() => { switchSettingsTab('dados'); dCfg('on', null); switchSettingsTab('geral'); });
-      await expect(page.locator('#s-bk-row .av-seg')).toBeVisible();
+      await expect(page.locator('#s-bk-row .s-seg')).toBeHidden();
+      await page.evaluate(() => { dCfg('on', null); switchSettingsTab('copias'); });
+      await expect(page.locator('#s-bk-row .s-seg')).toBeVisible();
       await page.evaluate(() => switchSettingsTab('sobre'));
       await expect(page.locator('#av-diag')).toContainText('Google Drive');
       await expect(page.locator('#av-diag')).not.toContainText(/este browser|this browser/i);
@@ -149,7 +148,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     expect(r.sw).toBe(0);
     expect(r.install).not.toBe('inline-flex');
     await createVault(page);
-    await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+    await page.evaluate(() => { openSettings(); switchSettingsTab('entrar'); });
     await expect(page.locator('#s-secure-on')).toBeVisible();
     await expect(page.locator('#s-secure-on')).toHaveClass(/\bon\b/);
     // desligar pede que confirmes quem és: cancelar deixa tudo como estava
@@ -330,7 +329,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
         { id: 'v1', name: 'Sem nada', user: '', pw: '' },
         { id: 'b1', name: 'Banco', user: '123', pw: '456', url: 'cgd.pt', fields: [{ k: 'Site 2', v: 'https://www.caixadirecta.cgd.pt' }, { k: 'PIN', v: '1234' }] },
       );
-      openSettings(); switchSettingsTab('seguranca');
+      openSettings(); switchSettingsTab('preencher');
     });
     await expect(page.locator('#s-af-row')).toBeVisible();
     await expect(page.locator('#s-af-off')).toHaveClass(/\bon\b/);
@@ -382,7 +381,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     // ligar outra vez (pede a impressão digital no telemóvel): a chave e o índice voltam
     await page.evaluate(() => avAfSet(true));
     await expect.poll(() => page.evaluate(() => !!window.__nat.afKey && window.__nat.afIdx.e.length)).toBe(3);
-    await page.evaluate(() => { document.getElementById('av-nudge')?.remove(); openSettings(); switchSettingsTab('seguranca'); return avAfRender(); });
+    await page.evaluate(() => { document.getElementById('av-nudge')?.remove(); openSettings(); switchSettingsTab('preencher'); return avAfRender(); });
     await page.locator('#s-af-off').click();
     await expect.poll(async () => (await calls(page, 'afDisable')).length).toBe(1);
     await expect(page.locator('#s-af-more')).toBeHidden();
@@ -396,7 +395,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
   test('preenchimento automático sem impressão digital no telemóvel: explica e não liga', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { window.__nat.afBio = false; openSettings(); switchSettingsTab('seguranca'); });
+    await page.evaluate(() => { window.__nat.afBio = false; openSettings(); switchSettingsTab('preencher'); });
     await page.locator('#s-af-on').click();
     await expect(page.locator('#toast')).toContainText('impressão digital');
     expect((await calls(page, 'afEnable')).length).toBe(0);
@@ -477,7 +476,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); window.__nat.share = { title: 'Receita', text: 'Bolo de laranja', files: [] }; avNativeGo(); });
     await expect.poll(() => page.evaluate(() => notes.some(n => n.title === 'Receita' && n.body === 'Bolo de laranja'))).toBe(true);
     // botão das definições rápidas
-    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); openSettings(); switchSettingsTab('seguranca'); });
+    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); openSettings(); switchSettingsTab('entrar'); });
     await page.locator('#s-tile-add').click();
     await expect(page.locator('#toast')).toContainText('definições rápidas');
     // bloquear avisa o Android (o botão rápido passa a «Bloqueado»); um atalho com o cofre fechado fica à espera
@@ -490,7 +489,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
   test('caixa de entrada: um toque em «Guardar» e a conta entra sozinha no cofre', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { vault.push({ id: 'p1', name: 'PayPal', user: 'ana@x.pt', pw: 'velha', url: 'https://www.paypal.com' }); openSettings(); switchSettingsTab('seguranca'); });
+    await page.evaluate(() => { vault.push({ id: 'p1', name: 'PayPal', user: 'ana@x.pt', pw: 'velha', url: 'https://www.paypal.com' }); openSettings(); switchSettingsTab('preencher'); });
     await page.locator('#s-af-on').click();
     // a chave privada fica dentro do cofre; a pública só vai para o telemóvel depois de o cofre estar gravado
     await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub && payloadExtras.afInbox.priv))).toBe(true);
@@ -589,7 +588,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
       const mk = (id, name, user, url, x) => vault.push(Object.assign({ id, name, user, pw: 'velha-' + id, url }, x));
       mk('mc', 'SeguroTeste', 'ana@x.pt', ''); mk('g1', 'Google', 'ana@gmail.com', 'https://google.com'); mk('g2', 'Google trabalho', 'trab@gmail.com', 'https://google.com');
       mk('arq', 'SeguroTeste antiga', 'x', '', { archived: true });
-      openSettings(); switchSettingsTab('seguranca');
+      openSettings(); switchSettingsTab('preencher');
     });
     await page.locator('#s-af-on').click();
     await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub))).toBe(true);
@@ -658,7 +657,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
   test('palavra-passe forte: apagar tem «Desfazer», já guardada não pergunta, bloquear fecha a pergunta (v13.22)', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { window.__avAskManual = true; vault.push({ id: 'a', name: 'Loja', user: 'u', pw: 'Ja-Guardada', url: 'https://loja.pt' }); openSettings(); switchSettingsTab('seguranca'); });
+    await page.evaluate(() => { window.__avAskManual = true; vault.push({ id: 'a', name: 'Loja', user: 'u', pw: 'Ja-Guardada', url: 'https://loja.pt' }); openSettings(); switchSettingsTab('preencher'); });
     await page.locator('#s-af-on').click();
     await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub))).toBe(true);
     const pub = await page.evaluate(() => { hasUnsaved = false; markSaved(); closeSettings(); document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); return payloadExtras.afInbox.pub; });
@@ -717,7 +716,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
   test('caixa de entrada: app fechada antes de o telemóvel apagar a cópia — a conta não entra outra vez (v13.23)', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+    await page.evaluate(() => { openSettings(); switchSettingsTab('preencher'); });
     await page.locator('#s-af-on').click();
     await expect.poll(() => page.evaluate(() => !!(payloadExtras.afInbox && payloadExtras.afInbox.pub))).toBe(true);
     const pub = await page.evaluate(() => { hasUnsaved = false; markSaved(); closeSettings(); return payloadExtras.afInbox.pub; });
@@ -788,7 +787,7 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.evaluate(() => { openSettings(); switchSettingsTab('dados'); });
     expect(await page.evaluate(() => dCfg('cid'))).toBe(await page.evaluate(() => AV_BUILTIN_CID));
     await expect(page.locator('#dq-go')).toBeVisible();                 // «Ligar a minha Google Drive»
-    await expect(page.locator('#drive-quick .dq-guide')).toBeHidden();  // sem guia de credencial própria
+    await expect(page.locator('#drive-adv .dq-guide')).toBeHidden();  // sem guia de credencial própria
     await expect(page.locator('#drive-cid')).toBeHidden();
     await expect(page.locator('#drive-forget-btn')).toBeHidden();
     await page.evaluate(() => driveOpenLinkPicker());
@@ -951,11 +950,11 @@ test.describe('App Android: ecrã de entrada com a impressão digital, no telem�
 test('no browser nada disto aparece (opção de capturas escondida, sem ponte)', async ({ page }) => {
   await openApp(page);
   await createVault(page);
-  await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+  await page.evaluate(() => { openSettings(); switchSettingsTab('preencher'); });
   await expect(page.locator('#s-secure-on')).toBeHidden();
   await expect(page.locator('#s-af-row')).toBeHidden();
   await expect(page.locator('#s-tile-add')).toBeHidden();
-  await page.evaluate(() => switchSettingsTab('sobre'));
+  await page.evaluate(() => switchSettingsTab('aurora'));
   await expect(page.locator('#s-ai-sec')).toBeHidden();
   expect(await page.evaluate(() => ({ app: avIsApp(), cls: document.documentElement.classList.contains('av-app') }))).toEqual({ app: false, cls: false });
 });
@@ -996,7 +995,7 @@ test.describe('App Android: IA do telemóvel', () => {
     await page.evaluate(() => {
       vault.push({ id: 'x', name: 'Banco secreto', user: 'eu', pw: 'NaoSaiDaqui!9' }); renderAll();
       window.__nat.ai = { status: 'downloadable' };
-      openSettings(); switchSettingsTab('sobre');
+      openSettings(); switchSettingsTab('aurora');
     });
     await expect(page.locator('#s-ai-sec')).toBeVisible();
     await expect(page.locator('#s-ai-out')).toBeHidden();
@@ -1040,7 +1039,7 @@ test.describe('App Android: IA do telemóvel', () => {
   test('durante o download (minutos) «Testar» continua a funcionar e o estado sobrevive ao bloqueio', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { window.avConfirm = () => Promise.resolve(true); Object.assign(window.__nat, { ai: { status: 'downloadable' }, aiHold: true }); openSettings(); switchSettingsTab('sobre'); });
+    await page.evaluate(() => { window.avConfirm = () => Promise.resolve(true); Object.assign(window.__nat, { ai: { status: 'downloadable' }, aiHold: true }); openSettings(); switchSettingsTab('aurora'); });
     await page.locator('#s-ai-test').click();
     await page.locator('#s-ai-dl').click();
     await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
@@ -1055,7 +1054,7 @@ test.describe('App Android: IA do telemóvel', () => {
     await expect.poll(async () => (await calls(page, 'aiProbe')).filter(o => o.ask).length).toBe(2);
     await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
     // o cofre bloqueia e volta a abrir: continua a mostrar que está a descarregar
-    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); openSettings(); switchSettingsTab('sobre'); });
+    await page.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); openSettings(); switchSettingsTab('aurora'); });
     await expect(page.locator('#s-ai-out')).toContainText('O Android está a descarregar o modelo');
     // acaba: o teste corre sozinho
     await page.evaluate(() => window.__nat.aiRelease());
@@ -1084,7 +1083,7 @@ test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
   test('interruptor: desligado de início, só aparece com o modelo pronto', async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; openSettings(); switchSettingsTab('sobre'); });
+    await page.evaluate(() => { window.__nat.ai = { status: 'available' }; openSettings(); switchSettingsTab('aurora'); });
     await expect(page.locator('#s-ainano-row')).toBeVisible();
     await expect(page.locator('#s-ainano-off')).toHaveClass(/on/);
     await page.locator('#s-ainano-on').click();
@@ -1218,7 +1217,7 @@ test.describe('Aurora com IA do telemóvel (Gemini Nano)', () => {
     await page.evaluate(() => {
       window.avConfirm = () => Promise.resolve(true);
       Object.assign(window.__nat, { ai: { status: 'downloading' }, aiHold: true, dlTotal: 1468006400, dlState: { active: true, total: 1468006400, done: 734003200 } });
-      openSettings(); switchSettingsTab('sobre');
+      openSettings(); switchSettingsTab('aurora');
     });
     // o Android já estava a descarregar (app fechada e aberta): «Testar» passa a acompanhar, sem perguntar outra vez
     await page.locator('#s-ai-test').click();

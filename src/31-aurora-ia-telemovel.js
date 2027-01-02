@@ -89,7 +89,7 @@ function aurNanoHint(){
   if(AUR_NANO.hinted||typeof avIsApp!=='function'||!avIsApp()||avNanoOn()||typeof AV_AI==='undefined'||AV_AI.status!=='available')return;
   AUR_NANO.hinted=true;
   aurSay('<span class="a-dim">'+aurL('Neste telemóvel posso usar a IA do próprio aparelho para perceber melhor pedidos como este — sem enviar nada do cofre.','On this phone I can use the device’s own AI to understand requests like this one better — without sending anything from your vault.')+'</span>',
-    [{label:aurL('Ligar em Definições','Turn on in Settings'),fn:()=>{aurClose();if(typeof openSettings==='function'){openSettings();switchSettingsTab('sobre');}}}]);
+    [{label:aurL('Ligar em Definições','Turn on in Settings'),fn:()=>{aurClose();if(typeof openSettings==='function'){openSettings();switchSettingsTab('aurora');}}}]);
 }
 // texto da IA numa conversa: só texto simples, curto, sem marcas
 function aurNanoChatText(s){

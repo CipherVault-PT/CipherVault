@@ -210,7 +210,7 @@ function skIntro(){
     if(typeof avBootSlot==='function'&&!avBootSlot())return;   // já houve outra mensagem: fica para a próxima
     const en=skEn(),t2=document.getElementById('toast');if(!t2||t2.classList.contains('show'))return;
     skSet('av_skin_moved','0');
-    t2.textContent=en?'The app now has two styles: Ónix & Ouro and Nordic. Choose in Settings → Appearance.':'A app tem agora dois estilos: Ónix & Ouro e Nórdico. Escolhe em Definições → Aspeto.';
+    t2.textContent=en?'The app now has two styles: Ónix & Ouro and Nordic. Choose in Settings → Appearance and language.':'A app tem agora dois estilos: Ónix & Ouro e Nórdico. Escolhe em Definições → Aspeto e idioma.';
     t2.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t2.classList.remove('show'),7000);}catch(e){}},1800);
 }
 avHook('unlock','before',()=>{skSaveSig();skIntro();skGemOpen();});

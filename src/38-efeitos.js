@@ -5,7 +5,7 @@
    fxBar     o botão em que se tocou passa a barra de progresso e volta a botão no fim
    findOpen  no telemóvel a lupa estica-se e torna-se o balão da pesquisa
    fxTheme   o modo claro ou escuro alastra como tinta a partir do botão
-   fxNum     os números do Início rolam quando mudam
+   fxNum     os totais das subscrições rolam quando mudam
    fxDecode  a palavra-passe forma-se letra a letra quando se mostra
    fxGone    a linha apagada dobra-se no sítio dela
    fxCheck   o círculo desenha-se, depois o visto, e solta-se um anel
@@ -32,7 +32,7 @@ function fxPillKeep(box,key){
   if(FX.ro)FX.ro.observe(box);
 }
 {
-  const boxes=document.querySelectorAll('#settings-overlay .av-seg:not(.sw),.settings-nav,.pwgen-mode-tabs');
+  const boxes=document.querySelectorAll('#settings-overlay .s-seg,.pwgen-mode-tabs');
   const mo=new MutationObserver(ms=>new Set(ms.map(m=>m.target.parentElement).filter(b=>b&&b.classList.contains('fx'))).forEach(b=>fxPill(b)));
   const ro=FX.ro=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{if(e.target.isConnected)fxPill(e.target,true);else FX.ro.unobserve(e.target);})):null;
   boxes.forEach(b=>{fxPill(b,true);[...b.children].forEach(c=>{if(c.tagName==='BUTTON')mo.observe(c,{attributes:true,attributeFilter:['class']});});if(ro){ro.observe(b);}});

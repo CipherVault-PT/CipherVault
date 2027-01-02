@@ -42,7 +42,7 @@ test('com o teclado (sem poder manter premido) pergunta antes', async ({ page })
 // tudo o que se apaga funciona da mesma maneira: um toque curto nunca apaga nada
 const TUDO = [
   ['cartão bancário', 'deleteCard', "bankCards.push({id:'x',bank:'Banco',number:'4111111111111111'});switchTab('cards');renderBankCards()", 'bankCards'],
-  ['documento', 'deleteDoc', "documents.push({id:'x',title:'Papel',type:'outro'});switchTab('docs');renderDocs()", 'documents'],
+  ['documento', 'deleteDoc', "documents.push({id:'x',title:'Papel',type:'outro'});switchTab('docs');openDocPreview('x')", 'documents'],
   ['código 2FA', 'deleteTotp', "totp.push({id:'x',name:'Dois',secret:'JBSWY3DPEHPK3PXP'});switchTab('totp');renderTotp()", 'totp'],
   ['subscrição', 'deleteSub', "subscriptions.push({id:'x',name:'Filmes',amount:'5',cycle:'monthly',day:'3'});openSubsScreen()", 'subscriptions'],
   ['bem', 'deleteAsset', "assets.push({id:'x',kind:'warranty',name:'Forno'});switchTab('warranty');renderAssets('warranty')", 'assets'],
@@ -55,13 +55,13 @@ for (const [nome, act, montar, lista] of TUDO) test(`apagar ${nome}: o toque cur
   await page.setViewportSize({ width: 384, height: 780 }); await openApp(page); await createVault(page);
   await page.evaluate(m => (0, eval)(m), montar); await page.waitForTimeout(400);
   const n = () => page.evaluate(l => (0, eval)(l).length, lista);
-  let b = page.locator(`[data-act="${act}"]:visible`);
-  if (!await b.count()) { await page.locator('.cbx-more:visible').click(); b = page.locator(`.cbx-menu [data-act="${act}"]:visible`); }
+  const folha = act === 'deleteDoc', b = page.locator(folha ? '[data-act="avnDo"][data-arg="deleteDoc"]' : `[data-act="${act}"]:visible`);
   await b.click(); await page.waitForTimeout(150); expect(await n()).toBe(1);
   await b.hover(); await page.mouse.down(); await page.waitForTimeout(400);
-  await expect(page.locator('.hold-veil:not(.out)')).toHaveCount(1); expect(await n()).toBe(1);
+  if (folha) await expect(b).toHaveClass(/holding/); else await expect(page.locator('.hold-veil:not(.out)')).toHaveCount(1);   // na folha enche-se o próprio botão
+  expect(await n()).toBe(1);
   await expect.poll(n).toBe(0); await page.mouse.up();
-  await expect(page.locator('.hold-veil, .fx-gone')).toHaveCount(0); await expect(page.locator('.cbx-menu:visible')).toHaveCount(0);
+  await expect(page.locator('.hold-veil, .fx-gone')).toHaveCount(0);
   await page.locator('#av-snack .av-snack-b').click(); await expect.poll(n).toBe(1);
 });
 

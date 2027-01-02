@@ -16,13 +16,13 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.35">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.35' -->
+<meta name="app-version" content="13.36">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.36' -->
 <!-- Estilo escolhido (Ónix & Ouro ou Nórdico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.35"></script>
-<link rel="stylesheet" href="styles.css?v=13.35">
-<link rel="stylesheet" href="skin.css?v=13.35">
-<link rel="stylesheet" href="utilities.css?v=13.35">
+<script src="js/skin-boot.js?v=13.36"></script>
+<link rel="stylesheet" href="styles.css?v=13.36">
+<link rel="stylesheet" href="skin.css?v=13.36">
+<link rel="stylesheet" href="utilities.css?v=13.36">
 </head>
 <body>
 <div id="drop-overlay">
@@ -292,7 +292,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.35</span>
+      <span>Aurora Vault © 2026 · v13.36</span>
     </div>
   </div>
 </div>
@@ -334,8 +334,7 @@
         <button class="lang-btn active" id="lang-pt" data-act="setLang" data-arg="pt">PT</button>
         <button class="lang-btn" id="lang-en" data-act="setLang" data-arg="en">ENG</button>
       </div>
-      <button class="tb-m-only" id="tb-more-btn" title="Definições e opções" aria-label="Definições e opções" aria-expanded="false" data-act="tbToggleMore" data-ev><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <div class="tb-more-menu" id="tb-more-menu"></div>
+      <button class="tb-m-only" id="tb-more-btn" title="Definições" aria-label="Definições" data-act="openSettings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </div>
 
@@ -507,27 +506,10 @@
     <div class="content u-w-100p u-oy-auto">
       <div class="content-header">
         <div class="content-title" role="heading" aria-level="2" id="docs-title">Documentos</div>
-        <div class="u-gap-7px u-ai-center u-fwrap-wrap" style="display:flex">
-        <button class="u-ff-f-body u-ls-1px u-bd-1px-solid-border u-bg-transparent u-c-text u-cur-pointer u-ws-nowrap u-tr-015s" id="docs-newfolder-btn" data-act="openFolderModal" data-hoverline style="font-size:0.724rem;padding:9px 13px"><span data-ic="pasta"></span> <span id="docs-newfolder-txt">Nova pasta</span></button>
-        <select class="sort-select" id="doc-sort" data-change="setDocSort" data-value aria-label="Ordenar"></select>
-        <button class="u-ff-f-body u-ls-08px u-tt-uppercase u-bd-1px-solid-accent-dim u-bg-transparent u-c-accent-ink u-cur-pointer u-ai-center u-gap-6px u-tr-015s" style="display:flex;font-size:0.736rem;padding:9px 16px" id="docs-add-btn" data-act="openDocModal">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span id="docs-add-txt">Adicionar documento</span>
-        </button>
-        </div>
+        <button class="btn btn-ghost" id="docs-add-btn" data-act="openDocModal">＋ <span id="docs-add-txt">Adicionar documento</span></button>
       </div>
-      <!-- FILTER TABS -->
+      <div class="cv-bar dc-bar" id="dc-bar"></div>
       <div class="u-gap-4px u-ai-center u-fwrap-wrap u-mt-12px" id="docs-breadcrumb" style="display:flex"></div>
-      <div class="u-gap-6px u-fwrap-wrap u-ai-center u-mt-10px" style="display:flex" id="docs-filter-row" role="group" aria-label="Tipo"></div>
-      <!-- VALIDITY QUICK FILTER -->
-      <div class="u-gap-6px u-fwrap-wrap u-ai-center u-mt-8px" style="display:flex" id="docs-validity-row" role="group" aria-label="Validade">
-        <span class="filter-lbl" id="vf-lbl" aria-hidden="true">Validade</span>
-        <button class="doc-filter-btn active" id="vf-all" data-act="setDocValidityFilter" data-arg="all"><span id="vf-all-txt">Todos</span></button>
-        <button class="doc-filter-btn" id="vf-expiring" data-act="setDocValidityFilter" data-arg="expiring"><span id="vf-expiring-txt">A expirar</span></button>
-        <button class="doc-filter-btn" id="vf-expired" data-act="setDocValidityFilter" data-arg="expired"><span id="vf-expired-txt">Expirados</span></button>
-        <button class="doc-filter-btn" id="vf-ok" data-act="setDocValidityFilter" data-arg="ok"><span id="vf-ok-txt">Válidos</span></button>
-        <button class="doc-filter-btn" id="vf-noexpiry" data-act="setDocValidityFilter" data-arg="noexpiry"><span id="vf-noexpiry-txt">Sem validade</span></button>
-      </div>
       <!-- DOCS GRID -->
       <div class="u-gtc-18f96b u-gap-12px u-mt-14px" id="docs-grid" style="display:grid"></div>
     </div>
@@ -818,23 +800,15 @@
 <!-- SETTINGS MODAL -->
 <div class="modal-overlay" id="settings-overlay" data-act="closeSettings" data-self>
   <div class="modal u-maxw-520px u-maxh-92vh u-oy-auto">
-    <div class="f-head"><div class="modal-title" id="settings-title">Definições</div><button type="button" class="f-x" id="settings-x" data-act="closeSettings" aria-label="Fechar">✕</button>
-    <!-- NAV DAS ABAS -->
-    <div class="settings-nav" id="settings-nav">
-      <button class="settings-nav-btn active" data-stab="geral" data-act="switchSettingsTab" data-arg="geral"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="snav-geral">Geral</span></button>
-      <button class="settings-nav-btn" data-stab="aspeto" data-act="switchSettingsTab" data-arg="aspeto"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1-.2-2.2 1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span id="snav-aspeto">Aspeto</span></button>
-      <button class="settings-nav-btn" data-stab="seguranca" data-act="switchSettingsTab" data-arg="seguranca"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="snav-seguranca">Segurança</span></button>
-      <button class="settings-nav-btn" data-stab="dados" data-act="switchSettingsTab" data-arg="dados"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="snav-dados">Dados</span></button>
-      <button class="settings-nav-btn" data-stab="sobre" data-act="switchSettingsTab" data-arg="sobre"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span id="snav-sobre">Sobre</span></button>
-    </div>
+    <div class="f-head"><button type="button" class="f-x s-back" id="s-back" data-act="setHome" aria-label="Voltar às Definições" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><div class="modal-title" id="settings-title">Definições</div><button type="button" class="f-x" id="settings-x" data-act="closeSettings" aria-label="Fechar">✕</button>
     </div>
 
-    <!-- ═══ ABA GERAL ═══ -->
-    <div class="settings-pane active" data-spane="geral">
+    <!-- LISTA: cada linha abre só o seu assunto (39-definicoes) -->
+    <div id="s-list" class="s-list"></div>
 
-    <button type="button" class="s-wifi" id="s-wifi" data-act="openWifiManager"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.2 12.6a10.3 10.3 0 0 1 13.6 0"/><path d="M8.6 16.3a5.2 5.2 0 0 1 6.8 0"/><circle cx="12" cy="19.9" r="1.35" fill="currentColor" stroke="none"/></svg><span id="s-wifi-txt">Partilhar Wi-Fi</span><i aria-hidden="true">›</i></button>
 
-    <div class="settings-section">
+
+    <div data-sec="nome" class="settings-section">
       <div class="settings-title" id="s-name-title">O teu nome</div>
       <div id="s-name-desc" class="s-help mb12">Usado para te saudar no ecrã inicial. Guardado só no teu cofre.</div>
       <div class="s-row8">
@@ -843,188 +817,167 @@
       </div>
     </div>
 
-    <div class="settings-section">
+    <div data-sec="gravar" class="settings-section">
       <div class="settings-title" id="s-use-title">Utilização</div>
+      <div class="hm-l">
       <div class="av-set-row"><div><b id="s-autosave-lbl">Gravação automática</b><small id="s-autosave-desc">Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-autosave-lbl"><button id="s-autosave-on" data-act="avSetAutosave" data-args='[true]'>Ligada</button><button id="s-autosave-off" data-act="avSetAutosave" data-args='[false]'>Desligada</button></div></div>
-      <div class="av-set-row" id="s-bk-row" style="display:none"><div><b id="s-bk-lbl">Cópia automática para as Transferências</b><small id="s-bk-desc">Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências, só quando há alterações.</small></div><div class="av-seg"><button id="s-bk-weekly" data-act="avSetBkFreq" data-arg="weekly">Semanal</button><button id="s-bk-daily" data-act="avSetBkFreq" data-arg="daily">Diária</button><button id="s-bk-off" data-act="avSetBkFreq" data-arg="off">Desligada</button></div></div>
+      <div class="s-ch" id="s-bk-row" style="display:none"><b id="s-bk-lbl">Cópia automática para as Transferências</b><small id="s-bk-desc">Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências, só quando há alterações.</small><div class="sk-seg s-seg" role="group" aria-labelledby="s-bk-lbl"><button id="s-bk-weekly" data-act="avSetBkFreq" data-arg="weekly">Semanal</button><button id="s-bk-daily" data-act="avSetBkFreq" data-arg="daily">Diária</button><button id="s-bk-off" data-act="avSetBkFreq" data-arg="off">Desligada</button></div></div>
+      </div>
+    </div>
+
+    <div data-sec="sugestoes" class="settings-section">
+      <div class="hm-l">
       <div class="av-set-row"><div><b id="s-nudge-lbl">Sugestões da Aurora</b><small id="s-nudge-desc">Pequenas sugestões depois de gravares (ex.: guardar o código 2FA, ler a validade de uma foto).</small></div><div class="av-seg sw" role="group" aria-labelledby="s-nudge-lbl"><button id="s-nudge-on" data-act="avSetNudges" data-args='[true]'>Ligadas</button><button id="s-nudge-off" data-act="avSetNudges" data-args='[false]'>Desligadas</button></div></div>
+      </div>
     </div>
 
-    <div class="settings-section">
+    <div data-sec="avisos" class="settings-section">
       <div class="settings-title" id="s-notif-title">Avisos de validades</div>
-      <div id="s-notif-desc" class="s-help mb12">Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).</div>
-      <div class="av-set-row"><div><b id="s-notif-btn-txt">Avisos</b><small id="notif-state">Desligados</small></div><div class="av-seg sw" role="group" aria-labelledby="s-notif-btn-txt"><button id="s-notif-on" data-act="toggleNotifs">Ligados</button><button id="s-notif-off" class="on" data-act="toggleNotifs">Desligados</button></div></div>
+      <div class="hm-l">
+      <div class="av-set-row"><div><b id="s-notif-btn-txt">Avisos</b><small id="s-notif-desc">Documentos, cartões e subscrições: 30, 7 e 2 dias antes, e no próprio dia.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-notif-btn-txt"><button id="s-notif-on" data-act="toggleNotifs">Ligados</button><button id="s-notif-off" class="on" data-act="toggleNotifs">Desligados</button></div></div>
+      </div>
     </div>
 
-    </div><!-- /pane geral -->
 
-    <!-- ═══ ABA ASPETO ═══ -->
-    <div class="settings-pane" data-spane="aspeto">
 
-    <div class="settings-section sk-settings" id="sk-settings"></div>
+    <div data-sec="aspeto" class="settings-section sk-settings" id="sk-settings"></div>
 
-    </div><!-- /pane aspeto -->
-
-    <!-- ═══ ABA SEGURANÇA ═══ -->
-    <div class="settings-pane" data-spane="seguranca">
-
-    <div class="settings-section">
-      <div class="settings-title" id="s-changepw-title">Palavra-passe mestra</div>
-      <div id="s-changepw-desc" class="s-help mb12">Muda a palavra-passe que protege todo o cofre.</div>
-      <button class="btn btn-ghost u-w-100p u-p-11px" data-act="openChangePwModal"><span id="s-changepw-btn-txt">Alterar palavra-passe</span></button>
+    <div data-sec="idioma" class="settings-section sk-settings">
+      <div class="sk-lbl" id="s-lang-lbl">Idioma</div>
+      <div class="sk-seg" role="group" aria-labelledby="s-lang-lbl"><button type="button" id="s-lang-pt" data-act="setLang" data-arg="pt">Português</button><button type="button" id="s-lang-en" data-act="setLang" data-arg="en">English</button></div>
     </div>
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-quick-title">Desbloqueio Rápido</div>
-      <div id="quick-status" class="s-help mb12"></div>
-      <div class="s-row8 s-wrap">
-        <button class="btn btn-ghost u-flex-1 u-minw-150px u-p-11px" id="pin-cfg-btn" data-act="openPinSetup"><span id="pin-cfg-txt">Configurar PIN</span></button>
-        <button class="btn btn-ghost u-flex-1 u-minw-150px u-p-11px" id="bio-cfg-btn" data-act="doBioSetup"><span id="bio-cfg-txt">Ativar biometria</span></button>
+
+
+
+    <div data-sec="entrar" class="settings-section">
+      <div class="settings-title" id="s-quick-title">Entrar sem a palavra-passe</div>
+      <div class="hm-l">
+        <div class="av-set-row"><div><b id="pin-cfg-txt">PIN</b><small id="s-pin-st">&nbsp;</small></div><button type="button" class="av-sw s-sw" id="pin-cfg-btn" role="switch" aria-checked="false" aria-labelledby="pin-cfg-txt" data-act="setPinSwitch"></button></div>
+        <div class="av-set-row" id="pin-dur-row" style="display:none"><div><b id="pin-dur-lbl">Validade do PIN</b></div><select id="pin-dur" class="sort-select" aria-labelledby="pin-dur-lbl" data-change="setPinDuration" data-value></select></div>
+        <button type="button" class="hm-r" id="pin-new-btn" data-act="openPinSetup" style="display:none"><span><b id="pin-new-txt">Mudar o PIN</b></span><i aria-hidden="true">›</i></button>
+        <div class="av-set-row"><div><b id="bio-cfg-txt">Impressão digital</b><small id="s-bio-st">&nbsp;</small></div><button type="button" class="av-sw s-sw" id="bio-cfg-btn" role="switch" aria-checked="false" aria-labelledby="bio-cfg-txt" data-act="doBioSetup"></button></div>
       </div>
-      <div class="u-ai-center u-gap-10px u-mt-12px" id="pin-dur-row" style="display:flex">
-        <span class="u-fs-074rem u-c-text u-ws-nowrap" id="pin-dur-lbl">Validade do PIN</span>
-        <select id="pin-dur" class="sort-select u-flex-1 u-minw-140px" data-change="setPinDuration" data-value></select>
-      </div>
-      <div class="u-fs-0724rem u-c-text-muted u-mt-10px u-lh-16" id="quick-note"></div>
+      <details class="s-more"><summary id="s-quick-more">Como funciona</summary><p id="quick-note"></p></details>
     </div>
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-timeout-title">Bloqueio automático</div>
-      <div class="u-fs-0744rem u-c-text u-mb-8px"><span id="s-lockhide-lbl">Ao sair da app (segundo plano), bloquear:</span></div>
-      <div class="timeout-btns u-mb-6px">
-        <button class="timeout-btn" id="bg-0" data-act="avSetBgLock" data-args='[0]'>Logo</button>
-        <button class="timeout-btn" id="bg-15" data-act="avSetBgLock" data-args='[15]'>15 s</button>
-        <button class="timeout-btn" id="bg-60" data-act="avSetBgLock" data-args='[60]'>1 min</button>
-        <button class="timeout-btn" id="bg-300" data-act="avSetBgLock" data-args='[300]'>5 min</button>
-        <button class="timeout-btn" id="bg--1" data-act="avSetBgLock" data-args='[-1]'>∞ Nunca</button>
+    <div data-sec="bloqueio" class="settings-section">
+      <div class="settings-title" id="s-timeout-title">Bloquear sozinho</div>
+      <div class="hm-l">
+        <div class="s-ch"><b id="s-lockhide-lbl">Ao sair da app</b><small id="s-bglock-hint">Dá-te tempo para colares uma palavra-passe noutra app.</small><div class="sk-seg s-seg" role="group" aria-labelledby="s-lockhide-lbl"><button type="button" class="timeout-btn" id="bg-0" data-act="avSetBgLock" data-args='[0]'>Logo</button><button type="button" class="timeout-btn" id="bg-15" data-act="avSetBgLock" data-args='[15]'>15 s</button><button type="button" class="timeout-btn" id="bg-60" data-act="avSetBgLock" data-args='[60]'>1 min</button><button type="button" class="timeout-btn" id="bg-300" data-act="avSetBgLock" data-args='[300]'>5 min</button><button type="button" class="timeout-btn" id="bg--1" data-act="avSetBgLock" data-args='[-1]'>Nunca</button></div></div>
+        <div class="s-ch"><b id="s-idlelock-lbl">Com a app aberta e parada</b><div class="sk-seg s-seg" role="group" aria-labelledby="s-idlelock-lbl"><button type="button" class="timeout-btn" id="to-1" data-act="setTimeout2" data-args='[1]'>1 min</button><button type="button" class="timeout-btn active" id="to-5" data-act="setTimeout2" data-args='[5]'>5 min</button><button type="button" class="timeout-btn" id="to-10" data-act="setTimeout2" data-args='[10]'>10 min</button><button type="button" class="timeout-btn" id="to-30" data-act="setTimeout2" data-args='[30]'>30 min</button><button type="button" class="timeout-btn" id="to-0" data-act="setTimeout2" data-args='[0]'>Nunca</button></div></div>
       </div>
-      <div class="u-fs-0724rem u-c-text-muted u-lh-16 u-mb-14px" id="s-bglock-hint">Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.</div>
-      <div class="u-fs-0744rem u-c-text u-mb-8px"><span id="s-idlelock-lbl">Sem mexer na app, bloquear depois de:</span></div>
-      <div class="timeout-btns">
-        <button class="timeout-btn" id="to-1" data-act="setTimeout2" data-args='[1]'>1 min</button>
-        <button class="timeout-btn active" id="to-5" data-act="setTimeout2" data-args='[5]'>5 min</button>
-        <button class="timeout-btn" id="to-10" data-act="setTimeout2" data-args='[10]'>10 min</button>
-        <button class="timeout-btn" id="to-30" data-act="setTimeout2" data-args='[30]'>30 min</button>
-        <button class="timeout-btn" id="to-0" data-act="setTimeout2" data-args='[0]'>∞ Nunca</button>
+      <div class="hm-l s-gap av-app-only">
+        <div class="av-set-row av-app-only"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém fotografa o ecrã do cofre, e a app fica em branco nas recentes. Desligar pede que confirmes quem és.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-secure-lbl"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
+        <div class="av-set-row av-app-only"><div><b id="s-tile-lbl">Botão «Bloquear» nas definições rápidas</b><small id="s-tile-desc">Puxa a barra de cima e bloqueia o cofre num toque.</small></div><button class="btn btn-ghost av-set-btn" id="s-tile-add" data-act="avTileAdd">Adicionar</button></div>
       </div>
-      <div class="av-set-row av-app-only u-mt-14px"><div><b id="s-secure-lbl">Bloquear capturas de ecrã</b><small id="s-secure-desc">Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe, e fica desligado até o voltares a ligar.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-secure-lbl"><button id="s-secure-on" data-act="avSetSecure" data-args='[true]'>Ligado</button><button id="s-secure-off" data-act="avSetSecure" data-args='[false]'>Desligado</button></div></div>
-      <div class="av-set-row av-app-only" id="s-af-row"><div><b id="s-af-lbl">Preenchimento automático</b><small id="s-af-desc">As tuas contas noutras apps e no browser: toca na tua conta por baixo do campo de entrada (ou no teclado) e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas e quando redefines uma.</small><small id="s-af-state" class="av-af-state" hidden></small></div><div class="av-seg sw" role="group" aria-labelledby="s-af-lbl"><button id="s-af-on" data-act="avAfSet" data-args='[true]'>Ligado</button><button id="s-af-off" data-act="avAfSet" data-args='[false]'>Desligado</button></div></div>
+    </div>
+
+    <div data-sec="preencher" class="settings-section">
+      <div class="hm-l av-app-only">
+      <div class="av-set-row av-app-only" id="s-af-row"><div><b id="s-af-lbl">Preenchimento automático</b><small id="s-af-desc">Noutras apps e no browser: toca na tua conta junto ao campo de entrada e confirma com a impressão digital. Também sugere palavras-passe fortes.</small><small id="s-af-state" class="av-af-state" hidden></small></div><div class="av-seg sw" role="group" aria-labelledby="s-af-lbl"><button id="s-af-on" data-act="avAfSet" data-args='[true]'>Ligado</button><button id="s-af-off" data-act="avAfSet" data-args='[false]'>Desligado</button></div></div>
+      </div>
       <div class="av-af-more av-app-only" id="s-af-more" hidden>
         <button class="btn btn-gold av-af-pick" id="s-af-pick" data-act="avAfPick" hidden><span id="s-af-pick-txt">Escolher o Aurora Vault no Android</span></button>
-        <div class="av-set-row"><div><b id="s-afsave-lbl">Oferecer para guardar contas novas</b><small id="s-afsave-desc">Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar — um toque e ela entra no cofre.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-afsave-lbl"><button id="s-afsave-on" data-act="avAfSaveSet" data-args='[true]'>Ligado</button><button id="s-afsave-off" data-act="avAfSaveSet" data-args='[false]'>Desligado</button></div></div>
-        <div class="av-set-row"><div><b id="s-afnames-lbl">Mostrar as contas nas sugestões</b><small id="s-afnames-desc">Ao tocar num campo de entrada aparece logo o nome e o utilizador da conta desse site ou app; depois da impressão digital fica preenchido. Quem tiver o telemóvel desbloqueado na mão pode ver esse nome — nunca a palavra-passe.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-afnames-lbl"><button id="s-afnames-on" data-act="avAfNamesSet" data-args='[true]'>Ligado</button><button id="s-afnames-off" data-act="avAfNamesSet" data-args='[false]'>Desligado</button></div></div>
-        <small class="av-af-tip av-af-diag" id="s-af-diag"></small>
-        <small class="av-af-tip" id="s-af-chrome">Chrome: Definições → Serviços de preenchimento automático → «Preencher com outro serviço». O Firefox funciona logo. O Samsung Internet só preenche com gestores aprovados pela Samsung (o Aurora Vault ainda não está): aí, copia a palavra-passe na app.</small>
+        <div class="hm-l s-gap">
+        <div class="av-set-row"><div><b id="s-afsave-lbl">Oferecer para guardar contas novas</b><small id="s-afsave-desc">Se o cofre ainda não tem a conta, o Android pergunta se a queres guardar.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-afsave-lbl"><button id="s-afsave-on" data-act="avAfSaveSet" data-args='[true]'>Ligado</button><button id="s-afsave-off" data-act="avAfSaveSet" data-args='[false]'>Desligado</button></div></div>
+        <div class="av-set-row"><div><b id="s-afnames-lbl">Mostrar as contas nas sugestões</b><small id="s-afnames-desc">Mostra logo o nome e o utilizador. Quem tiver o telemóvel desbloqueado na mão pode vê-los — nunca a palavra-passe.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-afnames-lbl"><button id="s-afnames-on" data-act="avAfNamesSet" data-args='[true]'>Ligado</button><button id="s-afnames-off" data-act="avAfNamesSet" data-args='[false]'>Desligado</button></div></div>
+        
+        </div>
+        <details class="s-more"><summary id="s-af-more-t">Não aparece numa app?</summary><small class="av-af-tip" id="s-af-chrome"></small><small class="av-af-tip av-af-diag" id="s-af-diag"></small></details>
       </div>
-      <div class="av-set-row av-app-only"><div><b id="s-tile-lbl">Botão «Bloquear» nas definições rápidas</b><small id="s-tile-desc">Puxa a barra de cima e bloqueia o cofre num toque.</small></div><button class="btn btn-ghost av-set-btn" id="s-tile-add" data-act="avTileAdd">Adicionar</button></div>
     </div>
 
-    <div class="settings-section">
+    <div data-sec="fugas" class="settings-section">
       <div class="settings-title" id="s-leak-title">Fugas de palavras-passe</div>
-      <div class="av-set-row"><div><b id="s-leak-lbl">Verificar uma vez por mês</b><small id="s-leak-desc"></small><small id="s-leak-state" role="status"></small></div><div class="av-seg sw" role="group" aria-labelledby="s-leak-lbl"><button id="s-leak-on" data-act="avLeakAuto" data-args='[true]'>Ligada</button><button id="s-leak-off" data-act="avLeakAuto" data-args='[false]'>Desligada</button></div></div>
+      <div class="hm-l">
+      <div class="av-set-row"><div><b id="s-leak-lbl">Verificar uma vez por mês</b><small id="s-leak-state" role="status"></small></div><div class="av-seg sw" role="group" aria-labelledby="s-leak-lbl"><button id="s-leak-on" data-act="avLeakAuto" data-args='[true]'>Ligada</button><button id="s-leak-off" data-act="avLeakAuto" data-args='[false]'>Desligada</button></div></div>
+        <button type="button" class="hm-r" id="s-leak-now" data-act="setSafe"><span><b id="s-leak-now-t">Ver a segurança do cofre</b><small id="s-leak-now-d">O que falta tratar, e verificar as fugas agora.</small></span><i aria-hidden="true">›</i></button>
+      </div>
+      <details class="s-more"><summary id="s-leak-more">Como funciona</summary><p id="s-leak-desc"></p></details>
     </div>
 
-    <div class="settings-section">
+    <div data-sec="heranca" class="settings-section">
       <div class="settings-title" id="s-heranca-title">Herança Digital</div>
-      <div id="s-heranca-desc" class="s-help mb14">Um documento para a tua família aceder às tuas contas e ao que é importante, caso te aconteça alguma coisa. Preenche os dados e gera um PDF para guardar em segurança.</div>
-      <button class="btn btn-ghost u-w-100p u-p-12px" data-act="openLegacyModal"><span id="s-heranca-btn-txt">Abrir Herança Digital</span></button>
-      <div class="u-fs-0736rem u-c-text-muted u-lh-17 u-m-14px-0-8px" id="s-pen-desc">Para guardar com os papéis: uma pasta com a app e uma cópia encriptada do cofre, que abre num computador sem internet.</div>
-      <button class="btn btn-ghost u-w-100p u-p-12px" id="s-pen-btn" data-act="avPenDownload"><span id="s-pen-btn-txt">Descarregar a app para uma pen</span></button>
+      <div class="hm-l">
+        <button type="button" class="hm-r" id="s-heranca-btn" data-act="openLegacyModal"><span><b id="s-heranca-btn-txt">Folha para a família</b><small id="s-heranca-desc"></small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="s-pen-btn" data-act="avPenDownload"><span><b id="s-pen-btn-txt">Descarregar a app para uma pen</b><small id="s-pen-desc"></small></span><i aria-hidden="true">›</i></button>
+      </div>
     </div>
 
-    </div><!-- /pane seguranca -->
 
-    <!-- ═══ ABA DADOS ═══ -->
-    <div class="settings-pane" data-spane="dados">
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-drive-title">Sincronizar com a Google Drive</div>
-      <div id="s-drive-desc" class="s-help mb12">Mantém o mesmo cofre no computador e no telemóvel. O que vai para a Drive é o ficheiro já encriptado — a Google nunca vê o conteúdo. Sem rede, a app usa a cópia guardada por dentro e envia as alterações quando voltares a ter ligação.</div>
-      <div class="form-group">
-        <div id="drive-quick"></div>
-        <label id="s-drive-cid-lbl">Credencial da Google (Client ID)</label>
+    <div data-sec="drive" class="settings-section">
+      <div class="settings-title" id="s-drive-title">Google Drive</div>
+      <div id="drive-quick"></div>
+      <div class="hm-l" id="drive-rows">
+        <div class="av-set-row"><div><b id="s-drive-sw-lbl">Sincronizar</b><small id="drive-state"></small></div><button type="button" class="av-sw s-sw" id="drive-toggle-btn" role="switch" aria-checked="false" aria-labelledby="s-drive-sw-lbl" data-act="driveToggle"></button></div>
+        <button type="button" class="hm-r" id="drive-now-btn" data-act="driveSyncNow" style="display:none"><span><b id="drive-now-t">Sincronizar agora</b></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="drive-upload-btn" data-act="driveFirstUpload"><span><b id="drive-upload-t">Enviar o cofre atual para o Drive</b></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="drive-link-btn" data-act="driveOpenLinkPicker"><span><b id="drive-link-t">Já tenho o cofre no Drive</b><small id="drive-link-d">Usa o ficheiro que lá está, em vez de criar outro.</small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="drive-hist-btn" data-act="openSyncHistory"><span><b id="drive-hist-t">Versões anteriores</b><small id="drive-hist-d">Voltar a uma versão guardada no Drive.</small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r s-dgr" id="drive-forget-btn" data-act="driveForget"><span><b id="drive-forget-t">Desligar e esquecer</b><small id="drive-forget-d">Este dispositivo deixa de conhecer o Drive. O ficheiro fica lá.</small></span><i aria-hidden="true">›</i></button>
+      </div>
+      <div id="drive-wait"></div>
+      <details class="s-more"><summary id="s-drive-more">Como funciona</summary><p id="s-drive-desc"></p></details>
+      <div id="drive-adv"></div>
+      <div class="form-group s-cid">
+        <label id="s-drive-cid-lbl" for="drive-cid">Credencial da Google (Client ID)</label>
         <input type="text" id="drive-cid" placeholder="000000000000-xxxxxxxx.apps.googleusercontent.com" style="font-size:0.732rem">
       </div>
       <button class="btn btn-ghost u-w-100p u-p-10px u-mb-7px" id="drive-save-cid-btn" data-act="saveDriveCid">Guardar credencial</button>
-      <button class="btn btn-gold u-w-100p u-p-10px u-mb-7px" id="drive-upload-btn" data-act="driveFirstUpload">Enviar o cofre atual para o Drive</button>
-      <button class="btn btn-ghost u-w-100p u-p-10px u-mb-7px" id="drive-link-btn" data-act="driveOpenLinkPicker">Usar um ficheiro já existente na Drive</button>
-      <button class="btn btn-ghost u-w-100p u-p-10px u-mb-7px" id="drive-toggle-btn" data-act="driveToggle">Ligar sincronização</button>
-      <button class="btn btn-ghost u-w-100p u-p-10px u-mb-7px" id="drive-hist-btn" data-act="openSyncHistory">Histórico de versões no Drive</button>
-      <button class="btn btn-ghost u-w-100p u-p-10px" id="drive-forget-btn" data-act="driveForget">Desligar e esquecer</button>
-      <div id="drive-wait"></div>
-      <div class="u-fs-0736rem u-c-text-muted u-lh-16 u-mt-11px" id="drive-state"></div>
     </div>
 
-    <div class="settings-section">
+    <div data-sec="copias" class="settings-section">
       <div class="settings-title" id="s-snap-title">Cópias de Segurança</div>
-      <div id="snap-desc" class="s-help mb12"></div>
-      <button class="btn btn-ghost u-w-100p u-p-11px" id="snap-open-btn" data-act="openSnapshotModal"><span id="snap-open-txt">Ver e restaurar cópias</span></button>
-      <button class="btn btn-ghost u-w-100p u-p-11px ct-open" id="copytest-open-btn" data-act="openCopyTest">Testar a minha cópia</button>
-      <div class="s-help" id="copytest-open-desc">Confirma que um ficheiro .vault abre com a tua palavra-passe. O teu cofre não é tocado.</div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-title" id="s-csv-title">Importar / Exportar</div>
-      <div id="s-csv-desc" class="s-help mb12">Importa ou exporta as tuas contas em CSV, ou gera um PDF do cofre.</div>
-      <div class="u-gtc-1fr-1fr u-gap-8px" style="display:grid">
-        <button class="btn btn-ghost u-p-11px" data-click="csv-input-app"><span id="s-csv-import-txt">Importar CSV</span></button>
-        <button class="btn btn-ghost u-p-11px" data-act="exportCSV"><span id="s-csv-export-txt">Exportar CSV</span></button>
-        <button class="btn btn-ghost u-p-11px u-gcol-1-1" data-act="exportPDF"><span id="s-pdf-export-txt">Exportar PDF</span></button>
+      <div class="hm-l">
+        <button type="button" class="hm-r" id="s-ja-btn" data-act="setExport"><span><b id="s-ja-t">Exportar cópia do cofre</b><small id="s-ja-desc"></small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="snap-open-btn" data-act="openSnapshotModal"><span><b id="snap-open-txt">Ver e restaurar cópias</b><small id="snap-desc"></small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="copytest-open-btn" data-act="openCopyTest"><span><b id="copytest-open-t">Testar a minha cópia</b><small id="copytest-open-desc"></small></span><i aria-hidden="true">›</i></button>
       </div>
     </div>
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-export-title">Partilhar contas selecionadas</div>
-      <div id="export-desc" class="s-help mb12"></div>
-      <button class="btn btn-ghost u-w-100p u-p-11px" id="export-open-btn" data-act="openSelectiveExport"><span id="export-open-txt">Escolher e exportar</span></button>
+
+    <div data-sec="csv" class="settings-section">
+      <div class="hm-l">
+        <button type="button" class="hm-r" id="s-csv-import-btn" data-click="csv-input-app"><span><b id="s-csv-import-txt">Importar CSV</b><small id="s-csv-import-d"></small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="s-csv-export-btn" data-act="exportCSV"><span><b id="s-csv-export-txt">Exportar CSV</b><small id="s-csv-export-d"></small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="s-pdf-export-btn" data-act="exportPDF"><span><b id="s-pdf-export-txt">Exportar PDF</b><small id="s-pdf-export-d"></small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="export-open-btn" data-act="openSelectiveExport"><span><b id="export-open-txt">Partilhar só algumas contas</b><small id="export-desc"></small></span><i aria-hidden="true">›</i></button>
+      </div>
     </div>
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-act-title">Atividade recente</div>
-      <div id="dash-activity-list" class="s-act"></div>
+
+
+
+    <div data-sec="ajuda" class="settings-section" id="s-help-sec">
+      <div class="hm-l">
+        <button type="button" class="hm-r" id="s-help-tour" data-act="avHelpTour"><span><b id="s-help-title">Visita guiada</b><small id="s-help-desc"></small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="hm-r" id="s-legal-btn" data-act="openPrivacy"><span><b id="s-legal-title">Privacidade</b><small id="s-legal-desc"></small></span><i aria-hidden="true">›</i></button>
+        <details class="s-dt"><summary class="hm-r"><span><b id="s-vaultinfo-title">O cofre em números</b></span><i aria-hidden="true">›</i></summary><div class="vinfo-grid" id="vault-info-grid"></div></details>
+        <details class="s-dt"><summary class="hm-r"><span><b id="s-act-title">Atividade recente</b></span><i aria-hidden="true">›</i></summary><div id="dash-activity-list" class="s-act"></div></details>
+        <details class="s-dt"><summary class="hm-r"><span><b id="s-diag-title">Diagnóstico</b></span><i aria-hidden="true">›</i></summary><div class="s-help" id="av-diag"></div></details>
+      </div>
     </div>
 
-    </div><!-- /pane dados -->
-
-    <!-- ═══ ABA SOBRE ═══ -->
-    <div class="settings-pane" data-spane="sobre">
-    <div class="settings-section" id="s-help-sec">
-      <div class="settings-title" id="s-help-title">Ajuda</div>
-      <div class="s-help mb12" id="s-help-desc">Uma visita guiada de um minuto mostra onde está cada coisa. Também podes perguntar à Aurora «como faço…».</div>
-      <button class="btn btn-ghost u-w-100p" id="s-help-tour" data-act="avHelpTour">Começar a visita guiada</button>
-    </div>
-
-    <div class="settings-section av-app-only" id="s-ai-sec">
+    <div data-sec="ia" class="settings-section av-app-only" id="s-ai-sec">
       <div class="settings-title" id="s-ai-title">IA do telemóvel</div>
+      <div class="hm-l">
       <div class="av-set-row"><div><b id="s-ai-lbl">Testar a IA do telemóvel</b><small id="s-ai-desc">Vê se este telemóvel deixa o Aurora Vault usar a IA que corre dentro dele (Gemini Nano), sem internet. O teste faz uma pergunta fixa — nada do teu cofre é enviado.</small></div><button class="btn btn-ghost av-set-btn" id="s-ai-test" data-act="avAiTest">Testar</button></div>
+      <div class="av-set-row" id="s-ainano-row" hidden><div><b id="s-ainano-lbl">Aurora com IA do telemóvel</b><small id="s-ainano-desc">A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com palavras-passe, emails ou números. A IA não consegue apagar nem alterar nada.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-ainano-lbl"><button id="s-ainano-on" data-act="avNanoSet" data-args='[true]'>Ligado</button><button id="s-ainano-off" data-act="avNanoSet" data-args='[false]'>Desligado</button></div></div>
+      </div>
       <div class="av-ai-out" id="s-ai-out" role="status" hidden></div>
       <div class="av-ai-btns"><button class="btn btn-gold av-set-btn" id="s-ai-dl" data-act="avAiDownload" hidden>Descarregar o modelo</button><button class="btn btn-ghost av-set-btn" id="s-ai-copy" data-act="avAiCopy" hidden>Copiar resultado</button></div>
-      <div class="av-set-row" id="s-ainano-row" hidden><div><b id="s-ainano-lbl">Aurora com IA do telemóvel</b><small id="s-ainano-desc">A IA do telemóvel lê primeiro os teus pedidos (e conversa contigo) e a Aurora responde com os dados do cofre. Só a frase que escreves vai para a IA — nunca dados do cofre, nem frases com palavras-passe, emails ou números. A IA não consegue apagar nem alterar nada.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-ainano-lbl"><button id="s-ainano-on" data-act="avNanoSet" data-args='[true]'>Ligado</button><button id="s-ainano-off" data-act="avNanoSet" data-args='[false]'>Desligado</button></div></div>
     </div>
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-diag-title">Diagnóstico</div>
-      <div class="u-fs-074rem u-lh-195 u-c-text-muted" id="av-diag"></div>
+
+
+    <div data-sec="legal" class="settings-section s-legal">
+      <div class="s-help" id="s-legal-rights">© 2026 Carlos Silva. Todos os direitos reservados.</div>
+      <div class="s-help s-foot"><span id="footer-encrypt-txt">Encriptado · só neste dispositivo</span><br><span class="made-by-w">Feito por</span> Carlos Silva · Aurora Vault © 2026 · v13.36</div>
     </div>
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-vaultinfo-title">Info do Cofre</div>
-      <div class="vinfo-grid" id="vault-info-grid"></div>
-    </div>
 
-    <div class="settings-section">
-      <div class="settings-title" id="s-legal-title">Privacidade e direitos</div>
-      <div class="s-help mb12" id="s-legal-desc">O que a app guarda, onde fica e o que sai do teu dispositivo.</div>
-      <button class="btn btn-ghost u-w-100p u-p-11px" id="s-legal-btn" data-act="openPrivacy">Ler a política de privacidade</button>
-      <div class="s-help u-mt-10px" id="s-legal-rights">© 2026 Carlos Silva. Todos os direitos reservados.</div>
-      <div class="s-help s-foot"><span id="footer-encrypt-txt">Encriptado · só neste dispositivo</span><br><span class="made-by-w">Feito por</span> Carlos Silva · Aurora Vault © 2026 · v13.35</div>
-    </div>
-
-    </div><!-- /pane sobre -->
-
-    <div class="modal-actions">
-      <button class="btn btn-gold" id="s-close-btn" data-act="closeSettings">Fechar</button>
-    </div>
   </div>
 </div>
 
@@ -1176,7 +1129,7 @@
 <div class="modal-overlay" id="healthcheck-overlay" data-act="closeHealthCheck" data-self>
   <div class="modal u-maxw-520px u-w-94vw">
     <div class="u-ai-center u-jc-space-between u-gap-12px u-mb-18px" style="display:flex">
-      <div class="modal-title u-m-0" id="hc-title">Auditoria de Segurança</div>
+      <div class="modal-title u-m-0" id="hc-title">Segurança do cofre</div>
       <button class="docview-close" title="Fechar" data-act="closeHealthCheck">✕</button>
     </div>
     <div class="hc-scorewrap">
@@ -1187,6 +1140,13 @@
       </div>
     </div>
     <div id="hc-body"></div>
+    <section class="hc-leak" aria-labelledby="hc-leak-t">
+      <div class="hc-leak-h"><span data-ic="escudo"></span><div><b id="hc-leak-t">Fugas de palavras-passe</b><small id="hc-leak-s"></small></div></div>
+      <button class="btn btn-ghost u-w-100p" id="breach-btn" data-act="checkBreaches"><span id="breach-btn-t">Verificar agora</span></button>
+      <div id="breach-status" class="hc-leak-st"></div>
+      <div id="breach-results"></div>
+    </section>
+    <div id="hc-more"></div>
   </div>
 </div>
 
@@ -1378,14 +1338,6 @@
     <div id="cv-rows"></div>
   </div>
 </div>
-<div class="modal-overlay avn-sheet-ov" id="cv-sec" data-act="cvClose" data-self>
-  <div class="modal avn-sheet" role="dialog" aria-modal="true" aria-labelledby="cv-sec-title">
-    <div class="avn-grab" aria-hidden="true"></div>
-    <div class="avn-sh-head"><div class="avn-sh-t"><b id="cv-sec-title"></b></div><button type="button" class="avn-x" data-act="cvClose" aria-label="Fechar">✕</button></div>
-    <div id="cv-sec-body"></div>
-  </div>
-</div>
-
 <!-- PRÉ-VISUALIZAÇÃO DE DOCUMENTO -->
 <div class="modal-overlay" id="docview-overlay" data-act="closeDocPreview" data-self>
   <div class="modal u-maxw-820px u-w-94vw u-p-0 u-ov-hidden">
@@ -1792,8 +1744,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.35"></script>
-<script src="js/crypto.js?v=13.35"></script>
-<script src="app.min.js?v=13.35"></script>
+<script src="js/actions.js?v=13.36"></script>
+<script src="js/crypto.js?v=13.36"></script>
+<script src="app.min.js?v=13.36"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ async function seed(page) {
 }
 
 test.describe('Disposição Nova', () => {
-  test('Início: saudação e Aurora, quatro quadrados e favoritas — sem cartão grande nem outras contas', async ({ page }) => {
+  test('Início: saudação e Aurora, a joia e favoritas — sem cartão grande nem outras contas', async ({ page }) => {
     await nova(page);
     await openApp(page);
     await createVault(page);
@@ -23,7 +23,7 @@ test.describe('Disposição Nova', () => {
     // sem o cartão grande de boas-vindas: a saudação é simples e só a Aurora tem as cores
     await expect(page.locator('#avn-home, .avn-hero')).toHaveCount(0);
     await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
-    await expect(page.locator('.hm-t')).toHaveCount(4); await expect(page.locator('.hm-t').nth(1)).toContainText('Cartão de Cidadão');
+    await expect(page.locator('#hm-j .sk-gem')).toBeVisible(); await expect(page.locator('#aur-alerts')).toContainText('Cartão de Cidadão');
     // as contas ficam no Cofre: o Início só mostra o nome das favoritas, nunca utilizadores
     const home = await page.evaluate(() => ['dash-greeting', 'dash-home'].map(id => document.getElementById(id).innerText).join(' '));
     for (const s of ['Steam', 'jogador_um', 'ana@gmail.com']) expect(home).not.toContain(s);
@@ -38,7 +38,7 @@ test.describe('Disposição Nova', () => {
       expect(a.x, side).toBeGreaterThanOrEqual(g.x + g.width);
       expect(Math.abs((a.y + a.height / 2) - (g.y + g.height / 2)), side).toBeLessThan(40);
       if (s.x >= a.x + a.width) expect(s.y, side).toBeLessThan(a.y + a.height);
-      else { expect(s.y, side).toBeGreaterThanOrEqual(a.y + a.height - 1); expect(s.width, side).toBeGreaterThan(row.width * 0.9); }
+      else { expect(s.y, side).toBeGreaterThanOrEqual(a.y + a.height - 1); expect(s.width, side).toBeGreaterThan(Math.min(700, row.width * 0.9)); }
     }
     // já não se guarda um histórico das contas usadas
     await page.evaluate(() => { switchTab('vault'); avnOpen('n2'); avCopyPw('n2'); });
@@ -93,7 +93,7 @@ test.describe('Disposição Nova', () => {
     await seed(page);
     expect(await page.evaluate(() => localStorage.getItem('av_layout'))).toBeNull();
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
-    await expect(page.locator('[data-spane="aspeto"]')).not.toContainText('Disposição');
+    await expect(page.locator('[data-sec="aspeto"]')).not.toContainText('Disposição');
     await page.evaluate(() => { closeSettings(); switchTab('vault'); });
     await page.locator('#card-n2 .card-name').click();
     await expect(page.locator('#avn-sheet.open')).toHaveCount(1);

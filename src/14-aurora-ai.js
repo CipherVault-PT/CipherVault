@@ -490,7 +490,7 @@ function aurCoreCore(raw){
   if(c.has('CLOSE')&&!F.hasDomain){aurSay(aurL('Até já!','See you soon!'));aurClose(true);return true;}
   for(const it of AUR_INTENTS){const r=it.fn(F);if(r!==AUR_PASS){AUR.trace=it.name;return r;}}
   AUR.trace='core';
-  if(c.has('D_MASTER'))return aurSettings('seguranca',aurL('A palavra-passe mestra, o PIN, a biometria e o auto-bloqueio mudam-se em Definições → Segurança — por segurança não os altero pela conversa. Abri-te lá.','The master password, PIN, biometrics and auto-lock are changed in Settings → Security — for safety I don’t change them through chat. I opened it for you.'));
+  if(c.has('D_MASTER'))return aurSettings('seguranca',aurL('A palavra-passe mestra, o PIN, a biometria e o auto-bloqueio mudam-se em Definições → Entrar e bloquear — por segurança não os altero pela conversa. Abri-te lá.','The master password, PIN, biometrics and auto-lock are changed in Settings → Unlock and lock — for safety I don’t change them through chat. I opened it for you.'));
   if(c.has('D_2FA')||c.has('D_2FAW')){const r=aur2fa(F);if(r!==AUR_PASS)return r;}
   if(c.has('D_EXPIRY')&&!(c.has('SCHEDULE')&&F.date)&&!(c.has('D_PW')&&!/expir|caduc|venc|validade|valid/.test(F.n)))return aurExpiry(F);
   if(c.has('D_SUMMARY'))return aurSummary();
@@ -517,7 +517,7 @@ function aurCoreCore(raw){
   if(c.has('D_LANG'))return aurLang(F);
   if(c.has('LOCK')){aurSay(aurL('Cofre bloqueado.','Vault locked.'));if(typeof lockApp==='function'){aurClose();lockSafe();}return true;}
   if(c.has('SYNC')){if(typeof driveSyncNow==='function'){driveSyncNow();return aurSay(aurL('A sincronizar com o Google Drive…','Syncing with Google Drive…'));}return aurSay(aurL('A sincronização com o Drive não está disponível.','Drive sync isn’t available.'));}
-  if(c.has('D_BACKUP')){if(typeof downloadBackupNow==='function'){downloadBackupNow();return aurSay(aurL('Descarreguei uma cópia de segurança do cofre (encriptada).','I downloaded an (encrypted) backup of your vault.'));}return aurSettings('dados');}
+  if(c.has('D_BACKUP')){if(typeof downloadBackupNow==='function'){downloadBackupNow();return aurSay(aurL('Descarreguei uma cópia de segurança do cofre (encriptada).','I downloaded an (encrypted) backup of your vault.'));}return aurSettings('copias');}
   if(c.has('EXPORT'))return aurExport(F);
   if(c.has('SAVE')){if(typeof saveFile==='function'){saveFile();return aurSay(aurL('A gravar o cofre…','Saving your vault…'));}return aurSay(aurL('Não consegui gravar.','I couldn’t save.'));}
   if(c.has('D_HERITAGE'))return aurSettings('heranca');
@@ -1070,8 +1070,8 @@ function aurLang(F){
 }
 function aurSettings(tab,msg){
   if(typeof openSettings==='function'){aurClose();openSettings();if(tab&&typeof switchSettingsTab==='function')switchSettingsTab(tab);}
-  const L={aspeto:['Aspeto','Appearance'],seguranca:['Segurança','Security'],dados:['Dados','Data'],heranca:['Herança Digital','Digital legacy'],sobre:['Sobre','About']};
-  return aurSay(msg||(aurL('Abri as Definições','Opened Settings')+(tab&&L[tab]?' → '+aurL(L[tab][0],L[tab][1]):'')+'.'));
+  const P=SET_PG[Object.hasOwn(SET_OLD,tab)?SET_OLD[tab]:tab];
+  return aurSay(msg||(aurL('Abri as Definições','Opened Settings')+(P?' → '+aurL(P.t[0],P.t[1]):'')+'.'));
 }
 function aurExport(F){
   if(F.c.has('D_PDF')&&typeof exportPDF==='function'){exportPDF();return aurSay(aurL('A exportar para PDF…','Exporting to PDF…'));}

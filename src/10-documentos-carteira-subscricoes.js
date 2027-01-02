@@ -472,26 +472,13 @@ function getExpiryStatus(expiry){
 }
 
 function renderDocs(){
-  // Filter buttons
-  const filterRow=document.getElementById('docs-filter-row');
-  const semDocs=!documents.some(d=>!d.archived);   // sem documentos não há nada para filtrar
-  for(const id of ['docs-filter-row','docs-validity-row'])document.getElementById(id).style.display=semDocs?'none':'flex';
-  const allCats=['all',...Object.keys(DOC_CATS)];
-  const scope=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
-  const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
-  // v13.13: as duas filas de filtros dizem o que filtram («Tipo» e «Validade»; antes «Todas» por cima de «Todos»)
-  filterRow.innerHTML='<span class="filter-lbl" aria-hidden="true">'+(currentLang==='en'?'Type':'Tipo')+'</span>'+allCats.map(cat=>{
-    const count=cat==='all'?scope.length:(catCount[cat]||0);
-    if(cat!=='all'&&count===0)return '';
-    const label=cat==='all'?(currentLang==='en'?'All':'Todas'):getDocCatLabel(cat);
-    return `<button class="doc-filter-btn${currentDocFilter===cat?' active':''}" data-act="setDocFilter" data-arg="${esc(cat)}">${label} (${count})</button>`;
-  }).join('');
-
+  docBar();
   // Breadcrumb
   const en=currentLang==='en';
   const bc=document.getElementById('docs-breadcrumb');
   if(bc){
     const path=folderPath(currentFolderId);
+    bc.style.display=currentFolderId&&docPicked()==='all'?'flex':'none';   // na raiz não repete «Documentos»
     let html=`<button class="crumb${currentFolderId?'':' current'}" ${currentFolderId?'data-act="goToFolder" data-null':''}>${en?'Documents':'Documentos'}</button>`;
     path.forEach((f,i)=>{
       const isLast=i===path.length-1;
@@ -506,32 +493,10 @@ function renderDocs(){
     }
     bc.innerHTML=html;
   }
-  const nfTxt=document.getElementById('docs-newfolder-txt');
-  if(nfTxt)nfTxt.textContent=en?'New folder':'Nova pasta';
-
   const grid=document.getElementById('docs-grid');
-  const inFolder=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
-  const filtered2=currentDocFilter==='all'?inFolder:inFolder.filter(d=>d.cat===currentDocFilter);
-  const filtered=filtered2.filter(d=>{
-    if(currentDocValidityFilter==='all')return true;
-    const status=getExpiryStatus(d.expiry);
-    if(currentDocValidityFilter==='expired')return status?.cls==='expired';
-    if(currentDocValidityFilter==='expiring')return status?.cls==='soon';
-    if(currentDocValidityFilter==='ok')return status?.cls==='ok';
-    if(currentDocValidityFilter==='noexpiry')return !d.expiry;
-    return true;
-  });
-  const sortSel=document.getElementById('doc-sort');
-  if(sortSel){
-    const opts=[
-      ['added',currentLang==='en'?'Recent':'Recentes'],
-      ['name',currentLang==='en'?'Name A-Z':'Nome A-Z'],
-      ['date',currentLang==='en'?'Doc date':'Data doc'],
-      ['expiry',currentLang==='en'?'Expiry first':'Validade']
-    ];
-    sortSel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
-    sortSel.value=currentDocSort;
-  }
+  const pick=docPicked(),all=pick==='all';
+  // com um filtro procura-se em todas as pastas: quase tudo costuma estar dentro de alguma
+  const filtered=documents.filter(d=>!d.archived&&(all?avFolderOf(d.folderId,docFolders)===(currentFolderId||null):docMatch(d,pick)));
   filtered.sort((a,b)=>{
     if(currentDocSort==='name')return (a.title||'').localeCompare(b.title||'');
     if(currentDocSort==='date')return (b.date||'').localeCompare(a.date||'');
@@ -545,7 +510,7 @@ function renderDocs(){
   });
 
   // Subpastas da pasta atual
-  const subFolders=docFolders.filter(f=>avFolderOf(f.parentId,docFolders)===(currentFolderId||null))
+  const subFolders=!all?[]:docFolders.filter(f=>avFolderOf(f.parentId,docFolders)===(currentFolderId||null))
     .sort((a,b)=>a.name.localeCompare(b.name));
   const foldersHtml=subFolders.map(f=>{
     const cnt=folderDirectCounts(f.id,docFolders,documents);
@@ -558,67 +523,54 @@ function renderDocs(){
         <div class="folder-name">${esc(f.name)}</div>
         <div class="folder-count">${parts.join(' · ')}</div>
       </div>
-      <div class="folder-menu">
-        <button class="card-btn" data-act="openFolderModal" data-arg="${esc(f.id)}" data-stop title="${en?'Rename':'Renomear'}" aria-label="${en?'Rename':'Renomear'}">${AV_IC_EDIT}</button>
-        <button class="card-btn danger" data-act="deleteFolder" data-arg="${esc(f.id)}" data-stop title="${en?'Delete':'Apagar'}" aria-label="${en?'Delete':'Apagar'}">${AV_IC_DEL}</button>
-      </div>
+      <span class="folder-go" aria-hidden="true">›</span>
     </div>`;
   }).join('');
 
   if(!filtered.length&&!subFolders.length){
     grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="40" height="40"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      <p>${currentFolderId
+      <p>${!all?(en?'No documents here with this filter.':'Não há documentos com este filtro.'):currentFolderId
         ?(en?'This folder is empty. Add documents or create a subfolder.':'Esta pasta está vazia. Adiciona documentos ou cria uma subpasta.')
         :(en?'No documents yet.':'Ainda não tens documentos.')}</p>
     </div>`;
     return;
   }
 
+  // uma linha por documento, como no Cofre: tocar abre a folha com tudo o que se pode fazer (28-interior)
   grid.innerHTML=foldersHtml+filtered.map(doc=>{
-    const expStatus=getExpiryStatus(doc.expiry);
-    const catInfo=DOC_CATS[doc.cat]||{icon:'📋'};
-    const fileIcon=getDocAutoIcon(doc);
-    return `<div class="doc-card" data-k="${esc(doc.id)}">
-      <div class="doc-card-top">
-        <div class="doc-file-icon">${avIco(fileIcon)}</div>
-        <div class="doc-card-info">
-          <div class="doc-card-title">${esc(doc.title)}</div>
-          <div class="doc-card-cat">${avIco(catInfo.icon)} ${getDocCatLabel(doc.cat)}</div>
-          ${doc.desc?`<div class="doc-card-desc">${esc(doc.desc)}</div>`:''}
-        </div>
-      </div>
-      <div class="doc-card-meta">
-        ${doc.date?`<span>${esc(avDateTxt(doc.date))}</span>`:''}
-        ${doc.file?`<span>${esc(doc.file.name)}${(z=>z?` (${z})`:'')(formatFileSize(docFileBytes(doc.file)))}</span>`:`<span style="color:var(--text-muted);font-style:italic">${currentLang==='en'?'No file':'Sem ficheiro'}</span>`}
-        ${expStatus?`<span class="doc-expiry-badge ${expStatus.cls}">${expStatus.label}</span>`:''}
-      </div>
-      <div class="card-actions">
-        ${doc.file?`<button class="card-btn" data-act="previewDoc" data-arg="${esc(doc.id)}" data-stop>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          ${currentLang==='en'?'View':'Ver'}
-        </button>
-        <button class="card-btn" data-act="downloadDoc" data-arg="${esc(doc.id)}" data-stop>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          ${currentLang==='en'?'Download':'Transferir'}
-        </button>`:''}
-        <button class="card-btn" data-act="openMoveModal" data-arg="${esc(doc.id)}" data-stop>
-          ${currentLang==='en'?'Move':'Mover'}
-        </button>
-        <button class="card-btn" data-act="openDocModal" data-arg="${esc(doc.id)}" data-stop>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          ${t('btnEdit')}
-        </button>
-        <button class="card-btn" data-act="archiveDoc" data-arg="${esc(doc.id)}" data-stop><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg> ${t('btnArchive')}</button>
-        <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(doc.id)}" data-stop>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-          ${t('btnDel')}
-        </button>
-      </div>
-    </div>`;
+    const x=getExpiryStatus(doc.expiry),late=x&&x.cls!=='ok';
+    return `<button type="button" class="doc-card" data-k="${esc(doc.id)}" data-act="openDocPreview" data-arg="${esc(doc.id)}">
+      <span class="doc-file-icon">${avIco(getDocAutoIcon(doc))}</span>
+      <span class="doc-card-info"><b class="doc-card-title">${esc(doc.title)}</b><small class="doc-card-cat">${getDocCatLabel(doc.cat)}${!all&&doc.folderId?' · '+esc(folderPathLabel(doc.folderId)):''}</small></span>
+      ${late?`<span class="doc-expiry-badge ${x.cls}">${x.label}</span>`:''}
+    </button>`;
   }).join('');
 }
-function setDocFilter(cat){currentDocFilter=cat;renderDocs();}
+// ── a linha por cima dos documentos: o que se vê e por que ordem (as folhas são as do Cofre, 36-cofre-barra)
+function docPicked(){return currentDocValidityFilter!=='all'?'v:'+currentDocValidityFilter:currentDocFilter!=='all'?'c:'+currentDocFilter:'all';}
+function docMatch(d,p){
+  if(p.startsWith('c:'))return d.cat===p.slice(2);
+  const c=getExpiryStatus(d.expiry)?.cls;return{'v:expiring':c==='soon','v:expired':c==='expired','v:ok':c==='ok','v:noexpiry':!d.expiry}[p];
+}
+function docFilters(){
+  const en=currentLang==='en',D=documents.filter(d=>!d.archived),n=p=>D.filter(d=>docMatch(d,p)).length,out=[['all',en?'All':'Todos',D.length]];
+  [['v:expiring','A expirar','Expiring'],['v:expired','Expirados','Expired'],['v:ok','Válidos','Valid'],['v:noexpiry','Sem validade','No expiry date']].forEach(([v,p,e])=>{const c=n(v);if(c||v===docPicked())out.push([v,en?e:p,c]);});
+  const cats=Object.keys(DOC_CATS).map(k=>['c:'+k,getDocCatLabel(k),n('c:'+k)]).filter(x=>x[2]||x[0]===docPicked());
+  if(cats.length>1||cats.some(x=>x[0]===docPicked())){cats[0].push(en?'Type':'Tipo');out.push(...cats);}
+  return out;
+}
+function docSorts(){const en=currentLang==='en';return[['added',en?'Recent':'Recentes'],['name',en?'Name A→Z':'Nome A→Z'],['date',en?'Document date':'Data do documento'],['expiry',en?'Expiry first':'Validade primeiro']];}
+function docPick(p){currentDocFilter=p.startsWith('c:')?p.slice(2):'all';currentDocValidityFilter=p.startsWith('v:')?p.slice(2):'all';if(p!=='all')currentFolderId=null;renderDocs();}
+function setDocFilter(c){docPick(c==='all'?'all':'c:'+c);}
+function setDocValidityFilter(v){docPick(v==='all'?'all':'v:'+v);}
+function docBar(){
+  const b=document.getElementById('dc-bar');if(!b)return;const en=currentLang==='en',p=docPicked(),has=documents.some(d=>!d.archived);
+  const D='<svg class="cv-d" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',f=docFilters().find(x=>x[0]===p)||['all',en?'All':'Todos',0],s=docSorts().find(x=>x[0]===currentDocSort)||docSorts()[0];
+  b.innerHTML=(has?'<button type="button" class="cv-p'+(p==='all'?'':' on')+'" id="dc-fil" data-act="cvOpen" data-arg="dfil" aria-haspopup="dialog" aria-label="'+esc((en?'Showing: ':'A mostrar: ')+f[1]+', '+f[2])+'"><b>'+esc(f[1])+'</b><small>'+f[2]+'</small>'+D+'</button>'
+    +'<button type="button" class="cv-p" id="dc-sort" data-act="cvOpen" data-arg="dsort" aria-haspopup="dialog" aria-label="'+esc((en?'Sort: ':'Ordenar: ')+s[1])+'"><b>'+esc(s[1])+'</b>'+D+'</button>':'')
+    +'<button type="button" class="cv-p dc-new" id="docs-newfolder-btn" data-act="openFolderModal">'+avIco('pasta')+'<b>'+(en?'New folder':'Nova pasta')+'</b></button>';
+}
 
 // ══ CARTÕES DE LOJA ══
 const STORE_PRESETS=['Continente','Pingo Doce','Recheio','Auchan','Lidl','Intermarché','Worten','FNAC','Farmácia','El Corte Inglés','IKEA','Decathlon'];
@@ -775,37 +727,7 @@ function renderGreetingCore(){
     </div>`;
 }
 // ══ BARRA COMPACTA NO TELEMÓVEL (v9.62) ══
-function tbToggleSearch(){tbCloseMore();if(findOn())findClose();else findOpen();}
-// Opção do menu «⋯»: fecha o menu e só depois faz a ação; o clique não segue (senão outro menu que a ação abra fechava logo)
-function tbMenuAttrs(call){
-  const m=/^(\w+)\((.*)\)$/.exec(call),args=m[2]?[m[2].replace(/^'|'$/g,'')]:[];
-  return 'data-act="tbMenuRun" data-stop data-args=\''+esc(JSON.stringify([m[1],...args]))+'\'';
-}
-function tbMenuRun(name,...args){tbCloseMore();const fn=avFn(name);if(fn)fn(...args);}
-function tbCloseMore(){const m=document.getElementById('tb-more-menu'),b=document.getElementById('tb-more-btn');if(m)m.classList.remove('open');if(b){b.classList.remove('on');b.setAttribute('aria-expanded','false');}}
-function tbToggleMore(ev){
-  if(ev)ev.stopPropagation();
-  const m=document.getElementById('tb-more-menu'),b=document.getElementById('tb-more-btn');if(!m)return;
-  if(m.classList.contains('open'))return tbCloseMore();
-  const en=currentLang==='en';
-  const I=(p)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
-  const item=(fn,ico,lbl,sub)=>'<button class="tbm-item" role="menuitem" '+tbMenuAttrs(fn)+'>'+ico+'<span>'+lbl+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
-  let driveOnNow=false;try{driveOnNow=typeof driveOn==='function'&&driveOn();}catch(e){}
-  const chip=document.getElementById('drive-chip');const chipTxt=chip&&chip.textContent?chip.textContent.trim():'';
-  // v13.19: o calendário passou a ícone na barra; a Aurora já está no centro da barra de baixo; a visita guiada vive aqui
-  let h=avMoreTop(item,I,en);
-  if(driveOnNow)h+=item('driveSyncNow()',I('<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>'),en?'Sync now':'Sincronizar agora',chipTxt||'Google Drive');
-  h+=avMoreMid(item,I,en);
-  h+=item('openSettings()',I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),en?'Settings':'Definições','');
-  h+=item('avHelpTour()',I('<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),en?'Guided tour':'Visita guiada',en?'2 minutes with Aurora':'2 minutos com a Aurora');
-  if(typeof auroraOpen==='function'&&!avBnavOn())h+=item('auroraOpen()',I('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'),'Aurora AI',en?'Your offline assistant':'A tua assistente offline');
-  h+='<div class="tbm-sep"></div><div class="tbm-lang"><span>'+(en?'Language':'Idioma')+'</span><div class="tbm-seg"><button class="'+(en?'':'on')+'" '+tbMenuAttrs("setLang('pt')")+'>PT</button><button class="'+(en?'on':'')+'" '+tbMenuAttrs("setLang('en')")+'>ENG</button></div></div>';
-  m.innerHTML=h;m.classList.add('open');if(b){b.classList.add('on');b.setAttribute('aria-expanded','true');}
-}
-// fecha ao clicar fora do menu (ou numa das opções); cliques no espaço vazio do menu não o fecham
-document.addEventListener('click',e=>{const m=document.getElementById('tb-more-menu');if(m&&m.contains(e.target)&&!(e.target.closest&&e.target.closest('button')))return;tbCloseMore();});
-(function(){const m=document.getElementById('tb-more-menu'),tb=document.querySelector('.topbar');if(m&&tb&&m.parentElement!==tb)tb.appendChild(m);})();
-document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
+function tbToggleSearch(){if(findOn())findClose();else findOpen();}
 function openSubsScreen(){
   const en=currentLang==='en';
   document.getElementById('subsscreen-title').textContent=en?'Subscriptions':'Subscrições';
@@ -886,6 +808,7 @@ function renderSubs(){
     </div>`;
   }).join('')+`</div>`;
   box.innerHTML=html;
+  [totalM,totalY].forEach((v,k)=>{const e=document.querySelectorAll('#subsscreen-overlay .subs-total-num')[k];if(e)fxNum(e,'sub'+k,fmtMoney(v));});
 }
 function openSubModal(){
   editingSubId=null;

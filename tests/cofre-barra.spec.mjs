@@ -40,14 +40,10 @@ test('ordenar pela folha muda a ordem', async ({ page }) => {
   expect(await page.locator('#cards-grid .card-name').allTextContents()).toEqual(['EDP', 'Google', 'Netflix', 'SeguroTeste']);
 });
 
-test('segurança: abre-se pelo «⋯»; a auditoria abre-se por cima e a folha sai', async ({ page }) => {
+test('segurança: o «⋯» abre logo a janela, sem outra pelo meio', async ({ page }) => {
   await start(page); await expect(page.locator('#vault-securebar')).toBeHidden();
   await page.locator('#cv-more').click(); await page.locator('.cv-r', { hasText: 'Segurança do cofre' }).click();
-  await expect(page.locator('#cv-sec #vault-securebar')).toBeVisible(); await expect(page.locator('#cv-sec #breach-btn')).toBeVisible();
-  // números sem se sobreporem e ações como linhas, sem brilho
-  const st = await page.evaluate(() => ({ n: [...document.querySelectorAll('#cv-sec .vsb-stat')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }), a: [...document.querySelectorAll('#cv-sec .breach-cta')].map(e => [getComputedStyle(e).boxShadow, getComputedStyle(e).textTransform]) }));
-  expect(st.n).toHaveLength(4); for (let i = 1; i < 4; i++) expect(st.n[i][0]).toBeGreaterThanOrEqual(st.n[i - 1][1]); expect(st.a).toEqual([['none', 'none'], ['none', 'none']]);
-  await page.locator('#hc-btn').click(); await expect(page.locator('#cv-sec')).not.toHaveClass(/open/); await expect(page.locator('.modal-overlay.open')).toHaveCount(1);
+  await expect(page.locator('#healthcheck-overlay')).toHaveClass(/open/); await expect(page.locator('#breach-btn')).toBeVisible(); await expect(page.locator('.modal-overlay.open')).toHaveCount(1);
 });
 
 test('a folha fecha com «×», «voltar», Escape, arrastando e ao bloquear; e não fica lá nada do cofre', async ({ page }) => {
@@ -61,11 +57,11 @@ test('a folha fecha com «×», «voltar», Escape, arrastando e ao bloquear; e 
   expect(await page.evaluate(() => [document.querySelectorAll('.modal-overlay.open').length, document.getElementById('cv-rows').innerHTML, document.getElementById('cv-bar').innerHTML])).toEqual([0, '', '']);
 });
 
-test('no PC ficam as categorias ao lado, os botões e o cartão de segurança; ao rodar ou redimensionar o cartão muda de sítio', async ({ page }) => {
+test('no PC ficam as categorias ao lado, os botões e o cartão de segurança; no telemóvel o cartão de segurança não aparece', async ({ page }) => {
   await start(page, 1200);
   await expect(page.locator('#cv-bar')).toBeHidden();
   for (const s of ['.sidebar', '#vault-securebar', '#sort-select', '#vault-select-btn']) await expect(page.locator('#tab-vault ' + s)).toBeVisible();
-  await page.setViewportSize({ width: 384, height: 780 }); await expect(page.locator('#cv-bar')).toBeVisible(); await expect(page.locator('#cv-sec #vault-securebar')).toHaveCount(1);
+  await page.setViewportSize({ width: 384, height: 780 }); await expect(page.locator('#cv-bar')).toBeVisible(); await expect(page.locator('#vault-securebar')).toBeHidden();
   await page.setViewportSize({ width: 1200, height: 780 }); await expect(page.locator('#tab-vault .content>#vault-securebar')).toBeVisible();
 });
 

@@ -2,7 +2,6 @@
    Janelas, perguntas e menus: só CSS (fim do styles.css). Aqui fica o que o CSS não faz sozinho:
    avOk      «✓» no botão, só depois de ter corrido mesmo bem
    avShift   as linhas de uma lista deslizam para o sítio novo quando uma sai, entra ou muda de lugar
-   avGhost   imagem de um menu a sair, quando o menu verdadeiro já voltou para o sítio dele
    avEmpty   esvazia uma janela só depois de ela sair
    Nada disto atrasa um toque: o trabalho já está feito quando o efeito começa. Ao bloquear, nada fica a desaparecer. */
 const AVM={tap:null,tapT:0,ok:new WeakMap(),cutT:0};
@@ -23,13 +22,6 @@ function avEmpty(ov){
 }
 avHook('lock','before',()=>{['av-ask','av-auth','avn-sheet'].forEach(id=>{const o=document.getElementById(id);if(o&&!o.classList.contains('open'))o.innerHTML='';});});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="button"],[data-act]');if(b&&!b.closest('#av-auth,#av-ask')){AVM.tap=b;AVM.tapT=performance.now();}},true);
-function avGhost(el){
-  if(skStill()||avCut()||document.hidden||!el.isConnected)return;
-  const g=el.cloneNode(true);g.classList.add('out');g.inert=true;g.setAttribute('aria-hidden','true');g.removeAttribute('role');
-  [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');});
-  document.body.appendChild(g);setTimeout(()=>g.remove(),150);
-}
-avHook('lock','before',()=>document.querySelectorAll('body>.cbx-menu.out').forEach(g=>g.remove()));
 function avOk(btn){
   if(typeof btn==='string')btn=document.getElementById(btn);
   if(!btn||!btn.isConnected||btn.classList.contains('av-busy'))return;

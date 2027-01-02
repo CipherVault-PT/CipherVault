@@ -1,33 +1,64 @@
 import { test, expect, openApp, createVault } from './fixtures.mjs';
 
-// Definições simplificadas: 5 separadores, categorias no Cofre, sem personalização do ícone da app
+// Definições: a roda dentada abre uma lista; cada linha abre só o seu assunto
 test.describe('Definições organizadas', () => {
   test.beforeEach(async ({ page }) => { await openApp(page); await createVault(page); });
 
-  test('cinco separadores, a abrir em «Geral»; a Herança está em Segurança', async ({ page }) => {
-    await page.evaluate(() => openSettings());
-    await expect(page.locator('.settings-nav-btn')).toHaveText([/Geral/, /Aspeto/, /Segurança/, /Dados/, /Sobre/]);
-    await expect(page.locator('.settings-pane.active')).toHaveAttribute('data-spane', 'geral');
-    await page.evaluate(() => switchSettingsTab('heranca'));
-    await expect(page.locator('.settings-pane.active')).toHaveAttribute('data-spane', 'seguranca');
-    await expect(page.locator('.settings-pane.active #s-heranca-title')).toBeVisible();
+  const secs = page => page.evaluate(() => [...document.querySelectorAll('#settings-overlay [data-sec]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.dataset.sec));
+  const PAGS = { entrar: ['entrar', 'bloqueio'], fugas: ['fugas'], copias: ['drive', 'copias', 'gravar'], avisos: ['avisos'], ficheiros: ['csv'], heranca: ['heranca'], aspeto: ['aspeto', 'idioma'], nome: ['nome'], aurora: ['sugestoes', 'ia'], sobre: ['ajuda', 'legal'] };
+
+  test('a roda dentada abre logo a lista, sem menu pelo meio; não há assuntos à vista nem outra roda', async ({ page }) => {
+    await page.locator('[data-act="openSettings"]:visible').first().click();
+    await expect(page.locator('#settings-overlay')).toHaveClass(/open/); await expect(page.locator('#s-list .hm-r').first()).toBeVisible();
+    await expect(page.locator('#tb-more-menu')).toHaveCount(0); await expect(page.locator('#s-back')).toBeHidden(); expect(await secs(page)).toEqual([]);
   });
 
-  test('no telemóvel os cinco separadores cabem no ecrã', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 780 });
+  test('cada linha abre só o seu assunto, pela ordem certa, e a seta volta à lista', async ({ page }) => {
     await page.evaluate(() => openSettings());
-    const r = await page.evaluate(() => { const nav = document.getElementById('settings-nav').getBoundingClientRect();
-      return [...document.querySelectorAll('.settings-nav-btn')].every(b => { const x = b.getBoundingClientRect(); return x.left >= nav.left - 1 && x.right <= nav.right + 1; }); });
-    expect(r).toBe(true);
+    for (const [k, v] of Object.entries(PAGS)) {
+      const linha = page.locator(`#s-list [data-arg="${k}"]`), nome = (await linha.locator('b').textContent()).trim(); await linha.click();
+      await expect(page.locator('#settings-title')).toHaveText(nome); await expect(page.locator('#s-list')).toBeHidden();
+      const vistas = await secs(page); expect(vistas.every(x => v.includes(x)), k + ': ' + vistas).toBe(true); expect(vistas).toContain(v[0]);
+      const topo = await page.evaluate(() => [...document.querySelectorAll('#settings-overlay [data-sec].on')].filter(e => e.getClientRects().length).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].dataset.sec); expect(topo).toBe(v[0]);
+      await page.locator('#s-back').click(); await expect(page.locator('#s-list')).toBeVisible();
+    }
   });
 
-  test('cada secção está no separador certo', async ({ page }) => {
-    const where = await page.evaluate(() => Object.fromEntries(['s-name-title', 's-use-title', 's-notif-title',
-      's-changepw-title', 's-quick-title', 's-timeout-title', 's-leak-title', 's-heranca-title', 's-drive-title', 's-snap-title', 's-csv-title', 's-export-title', 's-diag-title']
-      .map(id => [id, document.getElementById(id).closest('.settings-pane').dataset.spane])));
-    expect(where).toEqual({ 's-name-title': 'geral', 's-use-title': 'geral', 's-notif-title': 'geral',
-      's-changepw-title': 'seguranca', 's-quick-title': 'seguranca', 's-timeout-title': 'seguranca', 's-leak-title': 'seguranca', 's-heranca-title': 'seguranca',
-      's-drive-title': 'dados', 's-snap-title': 'dados', 's-csv-title': 'dados', 's-export-title': 'dados', 's-diag-title': 'sobre' });
+  test('todas as secções têm uma linha que as abre: nada ficou perdido', async ({ page }) => {
+    const r = await page.evaluate(() => { const L = Object.values(SET_PG).flatMap(p => p.s || []), S = [...document.querySelectorAll('#settings-overlay [data-sec]')].map(e => e.dataset.sec); return { semLinha: S.filter(x => !L.includes(x)), semSecao: L.filter(x => !S.includes(x)), lista: Object.keys(SET_PG).filter(k => !SET_GRP.some(g => g[1].includes(k))) }; });
+    expect(r).toEqual({ semLinha: [], semSecao: [], lista: [] });
+  });
+
+  test('o «voltar» do telemóvel: primeiro a lista, depois fecha; aberta por um aviso, fecha logo', async ({ page }) => {
+    const ov = page.locator('#settings-overlay');
+    await page.evaluate(() => { openSettings(); setOpen('aspeto'); }); await page.evaluate(() => avBackHandle()); await expect(page.locator('#s-list')).toBeVisible(); await expect(ov).toHaveClass(/open/);
+    await page.evaluate(() => avBackHandle()); await expect(ov).not.toHaveClass(/open/);
+    await page.evaluate(() => { openSettings(); switchSettingsTab('copias'); }); await page.evaluate(() => avBackHandle()); await expect(ov).not.toHaveClass(/open/);
+  });
+
+  test('a lista diz como está cada coisa e muda logo com ela', async ({ page }) => {
+    await page.evaluate(() => { localStorage.setItem('av_bg_lock', '60'); openSettings(); });
+    await expect(page.locator('#s-d-entrar')).toHaveText('Só a palavra-passe · bloqueia ao fim de 1 min');
+    await page.evaluate(() => { setOpen('aspeto'); setLang('en'); }); await expect(page.locator('#settings-title')).toHaveText('Appearance and language');
+    await page.locator('#s-back').click(); await expect(page.locator('#s-d-entrar')).toHaveText('Password only · locks after 1 min');
+  });
+
+  test('PIN: ligar define um, desligar pergunta e apaga-o; as linhas dele só aparecem ligado', async ({ page }) => {
+    await page.evaluate(() => { window.__avAskManual = true; openSettings(); switchSettingsTab('entrar'); }); const sw = page.locator('#pin-cfg-btn');
+    await expect(sw).toHaveAttribute('aria-checked', 'false'); await expect(page.locator('#pin-new-btn')).toBeHidden(); await expect(page.locator('#pin-dur-row')).toBeHidden();
+    await sw.click(); await expect(page.locator('#pinsetup-overlay')).toHaveClass(/open/); await page.evaluate(async () => { closePinSetup(); await savePinUnlock('482915'); await renderQuickSettings(); });
+    await expect(sw).toHaveAttribute('aria-checked', 'true'); await expect(page.locator('#s-pin-st')).toContainText('Expira daqui a'); await expect(page.locator('#pin-new-btn')).toBeVisible();
+    await sw.click(); await page.locator('#av-ask-no').click(); expect(await page.evaluate(async () => !!await getPinRec())).toBe(true);
+    await sw.click(); await page.locator('#av-ask-ok').click(); await expect(sw).toHaveAttribute('aria-checked', 'false'); expect(await page.evaluate(async () => !!await getPinRec())).toBe(false);
+  });
+
+  test('os interruptores ficam à direita e alinhados; as explicações compridas estão em «Como funciona»', async ({ page }) => {
+    await page.setViewportSize({ width: 384, height: 780 }); await page.evaluate(() => openSettings());
+    for (const k of ['entrar', 'copias', 'fugas', 'avisos', 'aurora']) {
+      const r = await page.evaluate(k => { switchSettingsTab(k); return [...document.querySelectorAll('#settings-overlay :is(.s-sw,.av-seg.sw)')].filter(e => e.getClientRects().length).map(e => Math.round(e.closest('.hm-l').getBoundingClientRect().right - e.getBoundingClientRect().right)); }, k);
+      if (k !== 'copias') expect(r.length, k).toBeGreaterThan(0); expect(new Set(r).size, k).toBeLessThanOrEqual(1); for (const x of r) expect(x, k).toBeLessThan(24);
+    }
+    await page.evaluate(() => switchSettingsTab('entrar')); await expect(page.locator('#quick-note')).toBeHidden(); await page.locator('#s-quick-more').click(); await expect(page.locator('#quick-note')).toContainText('encriptado');
   });
 
   test('ícone da app: sempre o oficial (a personalização antiga é ignorada)', async ({ page }) => {
@@ -37,7 +68,7 @@ test.describe('Definições organizadas', () => {
   });
 
   test('gravação automática: interruptor Ligada/Desligada', async ({ page }) => {
-    await page.evaluate(() => openSettings());
+    await page.evaluate(() => { openSettings(); switchSettingsTab('copias'); });
     const on = () => page.evaluate(() => autoSaveOn());
     const start = await on();
     await page.locator(start ? '#s-autosave-off' : '#s-autosave-on').click();
@@ -78,21 +109,17 @@ test.describe('Categorias no Cofre', () => {
 });
 
 for (const [nome, width, height] of [['telemóvel', 384, 780], ['computador', 1280, 900]])
-  test(`Definições (${nome}): a janela tem a mesma altura em todas as abas, e as abas ficam à vista ao descer`, async ({ page }) => {
+  test(`Definições (${nome}): a janela tem a mesma altura na lista e em todos os assuntos, e o título fica à vista ao descer`, async ({ page }) => {
     await page.setViewportSize({ width, height }); await openApp(page); await createVault(page);
     await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     await page.evaluate(() => openSettings());
     const vistas = new Set();
-    for (const aba of ['geral', 'aspeto', 'seguranca', 'dados', 'sobre']) {
-      await page.locator(`.settings-nav-btn[data-stab="${aba}"]`).click();
-      vistas.add(await page.evaluate(() => {
-        const q = s => document.querySelector(s).getBoundingClientRect(), m = document.querySelector('#settings-overlay .modal');
-        const a = q('#settings-overlay .modal'), antes = q('#settings-nav').top; m.scrollTop = 9999;
-        const cortadas = [...document.querySelectorAll('.settings-nav-btn span')].filter(e => e.scrollWidth > e.clientWidth).length;
-        return JSON.stringify({ topo: Math.round(a.top), altura: Math.round(a.height), anda: Math.round(q('#settings-nav').top - antes), cortadas });
-      }));
-    }
-    expect([...vistas]).toHaveLength(1); expect(JSON.parse([...vistas][0])).toMatchObject({ anda: 0, cortadas: 0 });
+    for (const k of ['', 'entrar', 'copias', 'aspeto', 'nome', 'sobre']) vistas.add(await page.evaluate(k => {
+      switchSettingsTab(k); const m = document.querySelector('#settings-overlay .modal'), a = m.getBoundingClientRect(); m.scrollTop = 9999;
+      const t = document.getElementById('settings-title').getBoundingClientRect();
+      return JSON.stringify({ topo: Math.round(a.top), altura: Math.round(a.height), titulo: t.top >= a.top && t.bottom < a.top + 110 });
+    }, k));
+    expect([...vistas]).toHaveLength(1); expect(JSON.parse([...vistas][0]).titulo).toBe(true);
   });
 
 test('tocar num botão não pinta um quadrado azul por cima', async ({ page }) => {

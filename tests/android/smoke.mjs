@@ -144,7 +144,7 @@ await device.shell('input keyevent 4');
 await sleep(800);
 check('«voltar» volta ao início', (await page.evaluate(() => avCurTab)) === 'dashboard');
 
-await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); });
+await page.evaluate(() => { openSettings(); switchSettingsTab('entrar'); });
 await sleep(600);
 const sec = await page.evaluate(() => { const b = document.getElementById('s-secure-on'); return !!b && b.offsetParent !== null && b.classList.contains('on'); });
 check('opção «Bloquear capturas» visível e ligada', sec);
@@ -226,14 +226,14 @@ check('na app o cofre não vive num ficheiro .vault', await page.evaluate(() => 
 await closeAll();
 
 // definições: preenchimento automático e botão rápido
-await page.evaluate(() => { openSettings(); switchSettingsTab('seguranca'); document.getElementById('s-af-row')?.scrollIntoView({ block: 'center' }); });
+await page.evaluate(() => { openSettings(); switchSettingsTab('preencher'); document.getElementById('s-af-row')?.scrollIntoView({ block: 'center' }); });
 await sleep(800);
 check('opção do preenchimento automático visível', await page.evaluate(() => { const r = document.getElementById('s-af-row'); return !!r && r.offsetParent !== null; }));
 await shot('08-preenchimento');
 await closeAll();
 
 // IA do telemóvel: o emulador não tem Gemini Nano — o teste tem de responder com um estado, sem rebentar a app
-await page.evaluate(() => { openSettings(); switchSettingsTab('sobre'); document.getElementById('s-ai-sec')?.scrollIntoView({ block: 'center' }); avAiTest(); });
+await page.evaluate(() => { openSettings(); switchSettingsTab('aurora'); document.getElementById('s-ai-sec')?.scrollIntoView({ block: 'center' }); avAiTest(); });
 let aiOut = '';
 for (let i = 0; i < 40; i++) {
   await sleep(1000);

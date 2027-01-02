@@ -104,8 +104,8 @@ async function avSetSecure(on){
 function avAppRenderSecure(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-secure-lbl',en?'Block screenshots':'Bloquear capturas de ecrã');
-  s('s-secure-desc',en?'No one (not even other apps) can capture the vault’s screen, and the app shows blank in the recent apps list. Turning it off asks for your fingerprint or password, and it stays off until you turn it back on.'
-    :'Ninguém (nem outras apps) consegue fotografar o ecrã do cofre, e a app aparece em branco na lista de apps recentes. Desligar pede a impressão digital ou a palavra-passe, e fica desligado até o voltares a ligar.');
+  s('s-secure-desc',en?'No one can capture the vault’s screen, and the app shows blank in recent apps. Turning it off asks you to confirm it’s you.'
+    :'Ninguém fotografa o ecrã do cofre, e a app fica em branco nas recentes. Desligar pede que confirmes quem és.');
   const a=document.getElementById('s-secure-on'),b=document.getElementById('s-secure-off');
   if(a){a.textContent=en?'On':'Ligado';a.classList.toggle('on',AV_APP.secure);}
   if(b){b.textContent=en?'Off':'Desligado';b.classList.toggle('on',!AV_APP.secure);}
@@ -190,9 +190,9 @@ async function avAfPush(force){
     if(e&&e.code==='nokey'&&avAfOn()){
       try{localStorage.setItem('av_af','0');}catch(_){}
       const en=avEn();if(typeof avBootSlot==='function')avBootSlot(true);
-      avNudge(en?'Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Security (your fingerprint will be asked).'
-        :'As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Segurança (pede a tua impressão digital).',
-        [{label:en?'Settings':'Definições',fn:()=>{try{openSettings();switchSettingsTab('seguranca');}catch(_){}}}],20000);
+      avNudge(en?'Your phone’s fingerprints changed, so autofill was turned off. Turn it on again in Settings → Autofill (your fingerprint will be asked).'
+        :'As impressões digitais do telemóvel mudaram e o preenchimento automático foi desligado. Liga-o outra vez em Definições → Preenchimento automático (pede a tua impressão digital).',
+        [{label:en?'Settings':'Definições',fn:()=>{try{openSettings();switchSettingsTab('preencher');}catch(_){}}}],20000);
       try{avAfRender();}catch(_){}
     }
   }
@@ -240,8 +240,8 @@ async function avAfRender(){
   const en=avEn(),st=(await avAfStatus())||{},on=avAfOn();
   const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   s('s-af-lbl',en?'Autofill':'Preenchimento automático');
-  s('s-af-desc',en?'Your accounts in other apps and in the browser: tap your account under the login field (or on the keyboard) and confirm with your fingerprint. Strong passwords for new accounts and resets, too.'
-    :'As tuas contas noutras apps e no browser: toca na tua conta por baixo do campo de entrada (ou no teclado) e confirma com a impressão digital. Também sugere palavras-passe fortes nas contas novas e quando redefines uma.');
+  s('s-af-desc',en?'In other apps and the browser: tap your account by the login field and confirm with your fingerprint. It suggests strong passwords too.'
+    :'Noutras apps e no browser: toca na tua conta junto ao campo de entrada e confirma com a impressão digital. Também sugere palavras-passe fortes.');
   let txt='',cls='';
   if(st.supported===false)txt=en?'Not available on this phone.':'Indisponível neste telemóvel.';
   else if(on&&st.ready&&st.selected){txt=en?'✓ On':'✓ Ativo';cls='ok';}
@@ -256,14 +256,14 @@ async function avAfRender(){
   const pick=document.getElementById('s-af-pick');if(pick)pick.hidden=!(on&&st.supported!==false&&!st.selected);
   s('s-af-pick-txt',en?'Choose Aurora Vault in Android':'Escolher o Aurora Vault no Android');
   s('s-afsave-lbl',en?'Offer to save new accounts':'Oferecer para guardar contas novas');
-  s('s-afsave-desc',en?'When you create or sign in to an account the vault doesn’t have, Android asks if it should be saved here — one tap and it goes into the vault.'
-    :'Quando crias ou entras numa conta que o cofre não tem, o Android pergunta se a queres guardar — um toque e ela entra no cofre.');
+  s('s-afsave-desc',en?'If the vault doesn’t have the account yet, Android asks if you want to save it.'
+    :'Se o cofre ainda não tem a conta, o Android pergunta se a queres guardar.');
   const c=document.getElementById('s-afsave-on'),d=document.getElementById('s-afsave-off');
   if(c){c.textContent=en?'On':'Ligado';c.classList.toggle('on',st.save!==false);}
   if(d){d.textContent=en?'Off':'Desligado';d.classList.toggle('on',st.save===false);}
   s('s-afnames-lbl',en?'Show accounts in the suggestions':'Mostrar as contas nas sugestões');
-  s('s-afnames-desc',en?'Tapping a login field shows the name and username of that site or app’s account straight away; after your fingerprint it’s filled in. Someone holding your unlocked phone can see that name — never the password.'
-    :'Ao tocar num campo de entrada aparece logo o nome e o utilizador da conta desse site ou app; depois da impressão digital fica preenchido. Quem tiver o telemóvel desbloqueado na mão pode ver esse nome — nunca a palavra-passe.');
+  s('s-afnames-desc',en?'Shows the name and username right away. Someone holding your unlocked phone can see them — never the password.'
+    :'Mostra logo o nome e o utilizador. Quem tiver o telemóvel desbloqueado na mão pode vê-los — nunca a palavra-passe.');
   const f=document.getElementById('s-afnames-on'),g=document.getElementById('s-afnames-off');
   if(f){f.textContent=en?'On':'Ligado';f.classList.toggle('on',st.names!==false);}
   if(g){g.textContent=en?'Off':'Desligado';g.classList.toggle('on',st.names===false);}

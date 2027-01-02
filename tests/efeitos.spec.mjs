@@ -17,7 +17,7 @@ async function open(page) {
 test.describe('Efeitos', () => {
   test('interruptor: um toque muda, a bolinha estica-se a meio e fica redonda no fim', async ({ page }) => {
     await open(page);
-    await page.evaluate(() => openSettings());
+    await page.evaluate(() => { openSettings(); switchSettingsTab('aurora'); });
     const knob = () => { const s = document.querySelector('.sw:has(#s-nudge-on)'), c = getComputedStyle(s, '::after'), l = parseFloat(c.getPropertyValue('--a')), r = parseFloat(c.getPropertyValue('--b')); return { w: s.clientWidth - l - r, h: s.clientHeight - 6, l }; };
     await page.locator('#s-nudge-on').scrollIntoViewIfNeeded();
     const a = await page.evaluate(knob); expect(a.w).toBe(a.h);
@@ -35,25 +35,26 @@ test.describe('Efeitos', () => {
     expect(await page.evaluate(() => avNudgesOn())).toBe(was);
   });
 
-  test('abas das Definições: a marca estica-se até à nova e assenta nela, para a frente e para trás', async ({ page }) => {
+  test('tempos de bloqueio: a marca estica-se até à escolha nova e assenta nela, para a frente e para trás', async ({ page }) => {
     await open(page);
-    await page.evaluate(() => openSettings());
-    const pos = () => { const p = document.querySelector('.settings-nav>.fx-pill'), c = getComputedStyle(p), i = p.getBoundingClientRect(), l = parseFloat(c.getPropertyValue('--a')), a = document.querySelector('.settings-nav-btn.active').getBoundingClientRect(); return { w: i.width - l - parseFloat(c.getPropertyValue('--b')), aw: a.width, dx: Math.abs(i.left + l - a.left) }; };
+    await page.evaluate(() => { openSettings(); switchSettingsTab('entrar'); });
+    const pos = () => { const s = document.querySelector('[data-sec="bloqueio"] .s-seg'), c = getComputedStyle(s.querySelector('.fx-pill')), a = s.querySelector('button.active'), l = parseFloat(c.getPropertyValue('--a')); return { w: s.clientWidth - l - parseFloat(c.getPropertyValue('--b')), aw: a.offsetWidth, dx: Math.abs(l - a.offsetLeft) }; };
     await expect.poll(async () => (await page.evaluate(pos)).dx).toBeLessThan(1);
-    for (const tab of ['dados', 'aspeto']) {
-      await page.locator(`.settings-nav-btn[data-stab="${tab}"]`).click();
+    for (const id of ['bg-300', 'bg-0']) {
+      await page.locator('#' + id).click();
       const m = await half(page, 120, pos); expect(m.w).toBeGreaterThan(m.aw * 1.2);
       const f = await page.evaluate(pos); expect(f.dx).toBeLessThan(1); expect(Math.abs(f.w - f.aw)).toBeLessThan(1);
     }
+    await page.locator('#to-10').click(); await expect(page.locator('#bg-0')).toHaveClass(/active/);   // escolher um não apaga o outro
   });
 
   test('Aspeto: a marca do modo parte de onde estava, mesmo com o painel redesenhado', async ({ page }) => {
     await open(page);
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
-    const pos = () => { const s = document.querySelector('.sk-seg'), c = getComputedStyle(s.querySelector('.fx-pill')), a = s.querySelector('.on'); return { w: s.clientWidth - parseFloat(c.getPropertyValue('--a')) - parseFloat(c.getPropertyValue('--b')), aw: a.offsetWidth, dx: Math.abs(parseFloat(c.getPropertyValue('--a')) - a.offsetLeft) }; };
+    const pos = () => { const s = document.querySelector('#sk-settings .sk-seg'), c = getComputedStyle(s.querySelector('.fx-pill')), a = s.querySelector('.on'); return { w: s.clientWidth - parseFloat(c.getPropertyValue('--a')) - parseFloat(c.getPropertyValue('--b')), aw: a.offsetWidth, dx: Math.abs(parseFloat(c.getPropertyValue('--a')) - a.offsetLeft) }; };
     await expect.poll(async () => (await page.evaluate(pos)).dx).toBeLessThan(1);
     // o modo muda um instante depois do toque (alastra a partir do botão): mede-se no momento em que o painel é redesenhado, não logo a seguir ao clique
-    await page.evaluate(() => { window.__novo = new Promise(ok => new MutationObserver((_, o) => { o.disconnect(); document.getAnimations(); const L = document.querySelector('.sk-seg .fx-pill').getAnimations(); L.forEach(a => a.pause()); ok(L.length); }).observe(document.getElementById('sk-settings'), { childList: true })); });
+    await page.evaluate(() => { window.__novo = new Promise(ok => new MutationObserver((_, o) => { o.disconnect(); document.getAnimations(); const L = document.querySelector('#sk-settings .sk-seg .fx-pill').getAnimations(); L.forEach(a => a.pause()); ok(L.length); }).observe(document.getElementById('sk-settings'), { childList: true })); });
     await page.locator('.sk-seg [data-arg="light"]').click();
     expect(await page.evaluate(() => window.__novo)).toBeGreaterThan(0);
     const m = await half(page, 120, pos); expect(m.w).toBeGreaterThan(m.aw * 1.2);
@@ -62,13 +63,13 @@ test.describe('Efeitos', () => {
 
   test('avisos de validades: é um interruptor e só liga depois de o aparelho autorizar', async ({ page }) => {
     await open(page);
-    await page.evaluate(() => { Notification.requestPermission = async () => window.RESP; Object.defineProperty(Notification, 'permission', { get: () => 'default' }); window.RESP = 'denied'; openSettings(); });
+    await page.evaluate(() => { Notification.requestPermission = async () => window.RESP; Object.defineProperty(Notification, 'permission', { get: () => 'default' }); window.RESP = 'denied'; openSettings(); switchSettingsTab('avisos'); });
     await page.locator('#s-notif-on').click();
     await expect(page.locator('#toast')).toContainText('Permissão negada'); await expect(page.locator('#s-notif-off')).toHaveClass(/\bon\b/);
     await page.evaluate(() => { window.RESP = 'granted'; });
     await page.locator('#s-notif-on').click();
-    await expect(page.locator('#s-notif-on')).toHaveClass(/\bon\b/); await expect(page.locator('#notif-state')).toHaveText('Ligados');
-    await page.locator('#s-notif-off').click(); await expect(page.locator('#notif-state')).toHaveText('Desligados');
+    await expect(page.locator('#s-notif-on')).toHaveClass(/\bon\b/);
+    await page.locator('#s-notif-off').click(); await expect(page.locator('#s-notif-off')).toHaveClass(/\bon\b/);
   });
 
   test('gerador: o número segue a barra, inclina-se com a velocidade e endireita-se', async ({ page }) => {
@@ -178,14 +179,14 @@ test.describe('Efeitos do segundo vídeo', () => {
     expect(await page.evaluate(() => document.documentElement.classList.contains('fx-wipe'))).toBe(false);
   });
 
-  test('números do Início: rolam ao mudar, o texto é sempre o certo, e sem mudança ficam quietos', async ({ page }) => {
+  test('totais das subscrições: rolam ao mudar, o texto é sempre o certo, e sem mudança ficam quietos', async ({ page }) => {
     await open(page);
-    await page.waitForTimeout(900);
-    const subs = page.locator('#dash-home [data-arg="subs"] b');
-    await page.evaluate(() => { subscriptions.push({ id: 's', name: 'X', amount: 12.5, cycle: 'monthly', renewDay: '1' }); homeRender(); });
-    expect(await subs.textContent()).toBe('€12,50'); expect(await subs.locator('.fx-d').count()).toBeGreaterThan(0);
-    await page.evaluate(() => homeRender()); expect(await subs.textContent()).toBe('€12,50');   // redesenhar a meio não estraga nada
-    await page.waitForTimeout(900); await page.evaluate(() => homeRender()); await expect(subs.locator('.fx-d')).toHaveCount(0);
+    await page.evaluate(() => { subscriptions.push({ id: 'r', name: 'Y', amount: 1, cycle: 'monthly', renewDay: '1' }); openSubsScreen(); }); await page.waitForTimeout(1300);
+    const mes = page.locator('#subsscreen-overlay .subs-total-num').first();
+    await page.evaluate(() => { subscriptions.push({ id: 's', name: 'X', amount: 11.5, cycle: 'monthly', renewDay: '1' }); renderSubs(); });
+    expect(await mes.textContent()).toBe('€12,50'); expect(await mes.locator('.fx-d').count()).toBeGreaterThan(0);
+    await page.evaluate(() => renderSubs()); expect(await mes.textContent()).toBe('€12,50');   // redesenhar a meio não estraga nada
+    await page.waitForTimeout(1300); await page.evaluate(() => renderSubs()); await expect(mes.locator('.fx-d')).toHaveCount(0);
     await page.evaluate(() => lockApp()); expect(await page.evaluate(() => Object.keys(FX.num).length)).toBe(0);
   });
 

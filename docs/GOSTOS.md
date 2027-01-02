@@ -67,6 +67,8 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Simples, mas sem esconder o que é dele:** uma área vazia não aparece; com alguma coisa lá dentro, aparece sozinha. Nunca é preciso uma opção para isso.
 - **Um sinal de estado diz a verdade toda:** verde é mesmo tudo feito, incluindo o envio; enquanto falta alguma coisa, amarelo.
 - **Discreto.** Ações de vez em quando são linhas de menu, não botões grandes a brilhar.
+- **Definições em linhas** (13.36): uma lista curta e cada linha abre um só assunto; sim/não é interruptor, o resto é linha com «›». Uma frase por linha; a explicação comprida vai para «Como funciona», nunca se perde. Nada de menus que abrem outros menus.
+- **Início sem quadrados nem caixa de pesquisa** (a lupa já está em cima): a joia é o centro. As subscrições segue-as pelas notificações. Não repetir na página o nome que o separador já diz.
 - **A lista primeiro.** Filtros, estatísticas e botões não empurram o conteúdo para fora do ecrã: uma linha curta, e o resto numa folha que sobe de baixo.
 - **Informação verdadeira, mas curta.** Um número e uma linha; o pormenor fica a um toque. Nada se diz duas vezes no mesmo ecrã.
 - **O Início é para o que se vê todos os dias.** O que só se usa de vez em quando (partilhar o Wi-Fi) vive nas Definições.

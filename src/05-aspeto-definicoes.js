@@ -125,66 +125,18 @@ async function exportCSV(){
     ?`${pwFx} password(s) start with = + - or @ and got a ' in front, so a spreadsheet does not run them as a formula. If you import this file into another password manager, remove that ' from those passwords.`
     :`${pwFx} palavra-passe(s) começam por = + - ou @ e levaram um ' à frente, para uma folha de cálculo não as correr como fórmula. Se importares este ficheiro noutro gestor de palavras-passe, tira esse ' dessas palavras-passe.`),400);
 }
-// ══ SETTINGS ══
-let currentSettingsTab='aspeto';
-function switchSettingsTab(){return avHooked('switchSettingsTab',switchSettingsTabCore,this,arguments);}   // v13.15: extensível por avHook('switchSettingsTab',…)
-function switchSettingsTabCore(tab){
-  const alias={heranca:'seguranca'};const want=tab;tab=alias[tab]||tab;
-  currentSettingsTab=tab;
-  document.querySelectorAll('.settings-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.stab===tab));
-  document.querySelectorAll('.settings-pane').forEach(p=>p.classList.toggle('active',p.dataset.spane===tab));
-  // Scroll para o topo do modal ao trocar de aba
-  const modal=document.querySelector('#settings-overlay .modal');
-  if(modal)modal.scrollTop=0;
-  if(want==='heranca'){const h=document.getElementById('s-heranca-title');if(h&&modal)setTimeout(()=>h.scrollIntoView({block:'start'}),60);}
-}
-function openSettings(){return avHooked('openSettings',openSettingsCore,this,arguments);}
-function openSettingsCore(){
-  try{setTimeout(()=>renderDriveSettings(),60);}catch(e){}
-  applySettingsLang();
-  switchSettingsTab('geral');
-  const ni=document.getElementById('s-name-input');if(ni)ni.value=vaultName||'';
-  document.getElementById('s-tab-dark')?.classList.toggle('active',currentTheme==='dark');
-  document.getElementById('s-tab-light')?.classList.toggle('active',currentTheme==='light');
-  renderQuickSettings();
-  renderSnapshotSettings();
-  renderExportSettings();
-  renderVaultInfo();
-  renderCatManager();
-  const lh=document.getElementById('s-lockhide');if(lh)lh.checked=lockHideOn;
-  document.getElementById('settings-overlay').classList.add('open');
-}
+// ══ SETTINGS ══ (a lista e as páginas estão em 39-definicoes)
 function closeSettings(){document.getElementById('settings-overlay').classList.remove('open');}
 function applySettingsLang(){
   const s=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
   s('settings-title',t('settingsTitle'));
   s('s-dark-label',currentLang==='en'?'Dark':'Escuro');
   s('s-light-label',currentLang==='en'?'Light':'Claro');
-  s('s-vaultinfo-title',currentLang==='en'?'Vault Info':'Info do Cofre');
-  s('s-lockhide-lbl',currentLang==='en'?'Lock when minimised / switching apps':'Bloquear ao minimizar / mudar de app');
   const en_s=currentLang==='en';
-  // Nav das abas
-  s('snav-geral',en_s?'General':'Geral');s('snav-aspeto',en_s?'Appearance':'Aspeto');
-  s('snav-seguranca',en_s?'Security':'Segurança');
-  s('snav-dados',en_s?'Data':'Dados');
-  s('snav-sobre',en_s?'About':'Sobre');
-  // Aba Dados
-  s('s-csv-title',en_s?'Import / Export':'Importar / Exportar');
-  const cd=document.getElementById('s-csv-desc');if(cd)cd.textContent=en_s?'Import or export your accounts as CSV, or generate a PDF of the vault.':'Importa ou exporta as tuas contas em CSV, ou gera um PDF do cofre.';
   s('s-csv-import-txt',en_s?'Import CSV':'Importar CSV');
   s('s-csv-export-txt',en_s?'Export CSV':'Exportar CSV');
   s('s-pdf-export-txt',en_s?'Export PDF':'Exportar PDF');
-  s('s-timeout-title',en_s?'Automatic lock':'Bloqueio automático');
-  // Aba Segurança
-  s('s-changepw-title',en_s?'Master password':'Palavra-passe mestra');
-  const cpd=document.getElementById('s-changepw-desc');if(cpd)cpd.textContent=en_s?'Change the password that protects the whole vault.':'Muda a palavra-passe que protege todo o cofre.';
-  s('s-changepw-btn-txt',en_s?'Change password':'Alterar palavra-passe');
-  // Aba Herança
   s('s-heranca-title',en_s?'Digital Legacy':'Herança Digital');
-  const hd=document.getElementById('s-heranca-desc');if(hd)hd.textContent=en_s?'A document for your family to access your accounts and what matters, should something happen to you. Fill in the details and generate a PDF to keep safe.':'Um documento para a tua família aceder às tuas contas e ao que é importante, caso te aconteça alguma coisa. Preenche os dados e gera um PDF para guardar em segurança.';
-  s('s-heranca-btn-txt',en_s?'Open Digital Legacy':'Abrir Herança Digital');
-  s('s-pen-btn-txt',en_s?'Download the app for a USB stick':'Descarregar a app para uma pen');
-  s('s-pen-desc',en_s?'To keep with the papers: a folder with the app and an encrypted copy of the vault, which opens on a computer with no internet.':'Para guardar com os papéis: uma pasta com a app e uma cópia encriptada do cofre, que abre num computador sem internet.');
   const pgd=document.getElementById('pgm-desc');if(pgd)pgd.textContent=en_s?'Easy-to-remember words, separated with a number. Strong and memorable.':'Palavras fáceis de decorar, separadas e com número. Fortes e memoráveis.';
   s('pgm-random-lbl',en_s?'Random':'Aleatória');
   s('pgm-memorable-lbl',en_s?'Memorable':'Memorável');
@@ -199,12 +151,6 @@ function applySettingsLang(){
   const setTxt=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
   setTxt('docs-title',en2?'Documents':'Documentos');
   setTxt('docs-add-txt',en2?'Add document':'Adicionar documento');
-  setTxt('docs-newfolder-txt',en2?'New folder':'Nova pasta');
-  setTxt('vf-all-txt',en2?'All':'Todos');
-  setTxt('vf-expiring-txt',en2?'Expiring':'A expirar');
-  setTxt('vf-expired-txt',en2?'Expired':'Expirados');
-  setTxt('vf-ok-txt',en2?'Valid':'Válidos');
-  setTxt('vf-noexpiry-txt',en2?'No expiry':'Sem validade');
   setTxt('doc-title-lbl',en2?'Title':'Título');
   setTxt('doc-cat-lbl',en2?'Category':'Categoria');
   setTxt('doc-date-lbl',en2?'Document date':'Data do documento');
@@ -265,7 +211,6 @@ function applySettingsLang(){
   setTxt('tb-cal-txt',en2?'Calendar':'Calendário');
   setTxt('tb-privacy-txt',en2?'Privacy mode':'Modo de privacidade');
   setTxt('tb-theme-txt',en2?'Light / dark theme':'Tema claro/escuro');
-  const tbm=document.getElementById('tb-more');if(tbm)tbm.title=en2?'More options':'Mais opções';
   renderWifiBar();
   try{renderQuickSettings();}catch(e){}
   const trl=document.getElementById('tf-recovery-lbl');if(trl)trl.innerHTML=(currentLang==='en'?'Recovery codes':'Códigos de recuperação')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
@@ -273,7 +218,6 @@ function applySettingsLang(){
   const ffl=document.getElementById('f-fields-lbl');if(ffl)ffl.innerHTML=(currentLang==='en'?'Extra fields':'Campos extra')+' <span style="font-size:0.7rem;color:var(--text-muted)">('+(currentLang==='en'?'optional':'opcional')+')</span>';
   const ffa=document.getElementById('f-fields-add');if(ffa)ffa.textContent=(currentLang==='en'?'＋ Add field':'＋ Adicionar campo');
   s('s-cats-title',currentLang==='en'?'Categories':'Categorias');
-  s('s-close-btn',t('sClose'));
   s('to-0',t('toNever'));
 }
 
