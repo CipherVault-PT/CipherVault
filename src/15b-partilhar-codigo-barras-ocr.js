@@ -75,10 +75,13 @@ async function avScanStore(){
   o.style.cssText='position:fixed;inset:0;z-index:400;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center';
   o.innerHTML='<video playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:8%;right:8%;top:38%;height:24%;border:2px solid rgba(201,168,76,.9);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)"></div><div style="position:absolute;top:calc(var(--sa-top) + 18px);left:0;right:0;text-align:center;color:#fff;font:600 .9rem system-ui;text-shadow:0 1px 6px #000">'+(en?'Point the camera at the card’s barcode':'Aponta a câmara ao código de barras do cartão')+'</div><button type="button" data-act="avScanClose" style="position:absolute;bottom:calc(var(--sa-bottom) + 26px);padding:12px 26px;border-radius:30px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font:600 .9rem system-ui">'+(en?'Cancel':'Cancelar')+'</button>';
   document.body.appendChild(o);
+  const sw=document.createElement('div');sw.className='av-scan-wait';sw.setAttribute('role','status');sw.innerHTML='<i class="av-spin" aria-hidden="true"></i> '+(en?'Starting the camera…':'A iniciar a câmara…');o.appendChild(sw);
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});}
   catch(e){avScanClose();toast(en?'Camera not allowed — you can type the number.':'Sem autorização da câmara — podes escrever o número.');return;}
+  if(!o.isConnected){stream.getTracks().forEach(x=>x.stop());return;}   // fechado enquanto a câmara abria: não fica ligada
   const v=o.querySelector('video');v.srcObject=stream;try{await v.play();}catch(e){}
+  sw.remove();
   _avScan={stream,stop:false};const me=_avScan;
   const tick=async()=>{
     if(me.stop)return;
@@ -142,27 +145,58 @@ function avFindExpiry(text){
   const d=out[0].dt,z=n=>String(n).padStart(2,'0');
   return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
 }
+// O leitor descarrega-se uma vez (depois vem da memória). Os tamanhos são os dos ficheiros de vendor/: há um teste que os confirma
+const AV_OCR_SIZE={'tesseract.min.js':66695,'worker.min.js':123724,'tesseract-core-simd-lstm.js':124396,'tesseract-core-simd-lstm.wasm':2859709,'tesseract-core-lstm.js':124391,'tesseract-core-lstm.wasm':2859424,'por.traineddata.gz':1392239,'eng.traineddata.gz':2952873};
+async function avOcrFetch(w){
+  const core=avWasmSimd()?'tesseract-core-simd-lstm':'tesseract-core-lstm',list=['tesseract.min.js','worker.min.js',core+'.js',core+'.wasm','por.traineddata.gz','eng.traineddata.gz'];
+  const total=list.reduce((s,f)=>s+AV_OCR_SIZE[f],0);let base=0;
+  for(const f of list){
+    const r=await dDown({signal:w.signal,set:n=>w.set(Math.min(base+n,total),total)})(AV_OCR_DIR+f,{});
+    if(!r.ok)throw new Error('load');
+    await r.arrayBuffer();base+=AV_OCR_SIZE[f];
+  }
+}
+// lê uma foto com o progresso à vista; cancelar para mesmo o leitor
+async function avOcrRead(data,w){
+  const en=avEn();let worker=null;
+  const stop=new Promise((_,rej)=>{const f=()=>rej(new Error('cancelado'));if(w.signal.aborted)f();else w.signal.addEventListener('abort',f,{once:true});});stop.catch(()=>{});
+  try{
+    w.say(en?'Getting the reader (downloaded only once)…':'A preparar o leitor (só se descarrega uma vez)…');
+    try{await avOcrFetch(w);}catch(e){if(w.cancelled)throw e;if(!navigator.onLine&&!window.Tesseract)throw new Error('load');}   // já guardado de outra forma: o leitor ainda pode abrir
+    w.set(0,0);w.say(en?'Opening the reader…':'A abrir o leitor…');
+    const making=avOcrWorker(m=>{if(m&&m.status==='recognizing text')w.set(m.progress||0,1,'%');});
+    making.then(x=>{if(w.cancelled)x.terminate();}).catch(()=>{});
+    worker=await Promise.race([waitLimit(making,60000),stop]);
+    w.say(en?'Reading the photo…':'A ler a foto…');
+    const r=await Promise.race([waitLimit(worker.recognize(data),90000),stop]);
+    return (r&&r.data&&r.data.text)||'';
+  }finally{if(worker)try{worker.terminate();}catch(e){}}
+}
+function avOcrErr(e){
+  const en=avEn(),m=e&&e.message;
+  return !navigator.onLine||m==='load'?(en?'No Internet: the reader has to be downloaded once (about 7 MB).':'Sem internet: o leitor tem de ser descarregado uma vez (cerca de 7 MB).')
+    :m==='tempo'?(en?'The photo is taking too long to read.':'A foto está a demorar demasiado a ler.'):(en?'Couldn’t read the photo.':'Não consegui ler a foto.');
+}
+let _avOcrW=null;
 async function avOcrDoc(){
-  const en=avEn(),btn=document.getElementById('doc-ocr-btn'),st=document.getElementById('doc-ocr-status');
+  const en=avEn(),st=document.getElementById('doc-ocr-status');
   const f=typeof pendingDocFile!=='undefined'?pendingDocFile:null;
   if(!f||!/^image\//.test(f.type||'')||!f.data){toast(en?'Attach a photo of the document first (JPG/PNG).':'Junta primeiro uma foto do documento (JPG/PNG).');return;}
-  const say=m=>{if(st){st.style.display='block';st.textContent=m;}};
-  if(btn)btn.disabled=true;
-  say(en?'Preparing the reader… (the first time it downloads ~7 MB; after that it works offline)':'A preparar o leitor… (na 1.ª vez descarrega ~7 MB; depois funciona sem internet)');
-  let worker=null;
-  try{
-    worker=await avOcrWorker(m=>{if(m&&m.status==='recognizing text')say((en?'Reading… ':'A ler… ')+Math.round((m.progress||0)*100)+'%');});
-    say(en?'Reading the photo…':'A ler a foto…');
-    const res=await worker.recognize(f.data);
-    const d=avFindExpiry(res&&res.data&&res.data.text);
-    if(d){const inp=document.getElementById('doc-expiry');if(inp)inp.value=d;const p=d.split('-');say((en?'✓ Expiry found: ':'✓ Validade encontrada: ')+p[2]+'/'+p[1]+'/'+p[0]+(en?' — check it before saving.':' — confirma antes de gravar.'));}
-    else say(en?'I couldn’t find an expiry date in this photo — fill it in by hand.':'Não encontrei uma data de validade nesta foto — preenche à mão.');
-  }catch(e){
-    say(e&&e.message==='load'?(en?'No Internet: the reader must be downloaded once (about 10 MB).':'Sem internet: o leitor tem de ser descarregado uma vez (cerca de 10 MB).'):(en?'Couldn’t read the photo.':'Não consegui ler a foto.'));
-  }finally{if(worker){try{await worker.terminate();}catch(e){}}if(btn)btn.disabled=false;}
+  await waitBtn('doc-ocr-btn',async()=>{
+    st.textContent='';st.style.display='block';
+    const w=_avOcrW=waitBar(st,{text:en?'Getting ready…':'A preparar…',cancel:true}),here=()=>pendingDocFile===f;   // mudou de documento: o resultado já não é deste
+    const say=m=>{w.end();if(here())st.textContent=m;};
+    try{
+      const d=avFindExpiry(await avOcrRead(f.data,w));
+      if(!here()){w.end();return;}
+      if(d){const inp=document.getElementById('doc-expiry');if(inp)inp.value=d;const p=d.split('-');say((en?'✓ Expiry found: ':'✓ Validade encontrada: ')+p[2]+'/'+p[1]+'/'+p[0]+(en?' — check it before saving.':' — confirma antes de gravar.'));}
+      else say(en?'I couldn’t find an expiry date in this photo — fill it in by hand.':'Não encontrei uma data de validade nesta foto — preenche à mão.');
+    }catch(e){if(w.cancelled||!here())w.end();else w.fail(avOcrErr(e),()=>avOcrDoc());}
+  },{delay:0});
 }
 (function(){
   if(typeof openDocModal!=='function')return;
+  const stop=()=>{if(_avOcrW){_avOcrW.abort();_avOcrW=null;}};avHook('openDocModal','before',stop);avHook('lock','before',stop);
   avHook('openDocModal','after',()=>{const b=document.getElementById('doc-ocr-btn'),s=document.getElementById('doc-ocr-status');if(b)b.textContent=avEn()?'🔍 Read the expiry from the photo':'🔍 Ler a validade da foto';if(s){s.style.display='none';s.textContent='';}});
 })();
 

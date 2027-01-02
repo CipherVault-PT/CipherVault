@@ -250,11 +250,10 @@ function aurDocReadAll(F){
   if(!/\b(le|ler|leia|lê|analisa|analisar|indexa|indexar|processa|processar|read|scan|analy[sz]e|index)\b/.test(F.n)||!/\b(documentos?|documents?|ficheiros?|files?)\b/.test(F.n))return AUR_PASS;
   const todo=avDocsWithText().filter(d=>d.file&&d.file.data&&(!d.textAt||/\b(de novo|outra vez|todos de novo|again)\b/.test(F.n)));
   if(!todo.length)return aurSay(aurL('✓ Já li todos os teus documentos. Pergunta-me o que quiseres sobre eles.','✓ I’ve already read all your documents. Ask me anything about them.'));
-  const imgs=todo.filter(d=>/^image\//.test(d.file.type||'')).length;
-  aurSay(aurL('📖 A ler <b>'+todo.length+'</b> '+(todo.length===1?'documento':'documentos')+(imgs?' ('+imgs+(imgs===1?' foto':' fotos')+' — demora uns segundos cada)':'')+'… tudo no teu dispositivo.','📖 Reading <b>'+todo.length+'</b> '+(todo.length===1?'document':'documents')+(imgs?' ('+imgs+(imgs===1?' photo':' photos')+' — a few seconds each)':'')+'… all on your device.'));
-  let k=0;
-  avDocIndexLater(todo.map(d=>d.id),{force:true,progress:()=>{k++;}});
-  const wait=setInterval(()=>{if(AVDX.busy||AVDX.q.length)return;clearInterval(wait);
+  const bub=AUR.out('','ai'),w=waitBar(bub,{text:aurL('A ler os documentos no teu dispositivo…','Reading the documents on your device…'),cancel:()=>{AVDX.q=[];}});
+  let k=0;w.set(0,todo.length,'n');
+  avDocIndexLater(todo.map(d=>d.id),{force:true,progress:()=>{k++;w.set(Math.min(k,todo.length),todo.length,'n');}});
+  const wait=setInterval(()=>{if(AVDX.busy||AVDX.q.length)return;clearInterval(wait);w.end();if(bub)bub.remove();if(!masterKey)return;
     const withData=todo.filter(d=>d.facts&&Object.keys(d.facts).length).length;
     aurSay(aurL('✓ Li <b>'+k+'</b> '+(k===1?'documento':'documentos')+(withData?', '+withData+' com dados que já sei usar (valores, datas, apólices…)':'')+'. Experimenta: «quanto paguei na última fatura», «qual o nº da apólice do carro», «em que documentos aparece o meu IBAN».','✓ Read <b>'+k+'</b> '+(k===1?'document':'documents')+(withData?', '+withData+' with data I can use (amounts, dates, policies…)':'')+'. Try: “how much was my last bill”, “car insurance policy number”, “which documents contain my IBAN”.'));},400);
   return true;

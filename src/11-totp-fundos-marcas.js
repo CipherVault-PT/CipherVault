@@ -925,7 +925,8 @@ async function clearSnapshotsConfirm(){
   await renderSnapshotList();
   toast(en?'Snapshots deleted.':'Cópias apagadas.');
 }
-async function restoreSnapshot(idx){
+function restoreSnapshot(idx){return waitBtn(document.querySelector('[data-act="restoreSnapshot"][data-args="['+idx+']"]'),()=>restoreSnapshotRun(idx));}
+async function restoreSnapshotRun(idx){
   const en=currentLang==='en';
   const list=await getSnapshots();
   const snap=list[idx];
@@ -984,21 +985,25 @@ function renderBreachTip(){
 }
 async function checkBreaches(){
   const en=currentLang==='en';
-  const btn=document.getElementById('breach-btn');
-  const status=document.getElementById('breach-status');
-  const out=document.getElementById('breach-results');
+  if(LEAK.manual)return;
+  let status=document.getElementById('breach-status'),out=document.getElementById('breach-results');
   if(!navigator.onLine){
     status.textContent=en?'⚠️ No connection — this check needs the internet.':'⚠️ Sem ligação — esta verificação precisa de internet.';
     return;
   }
   const active=vault.filter(e=>!e.archived&&e.pw);
   if(!active.length){status.textContent=en?'No passwords to check.':'Sem palavras-passe para verificar.';return;}
-  btn.disabled=true;
-  out.innerHTML='';
+  LEAK.manual=true;const stop=waitOn('breach-btn',{delay:0});
+  out.innerHTML='';status.textContent='';
   const uniquePws=[...new Set(active.map(e=>e.pw))];
   const breached=[];
-  const scan=await leakScan(uniquePws,n=>{status.textContent=(en?'Checking… ':'A verificar… ')+`${n}/${uniquePws.length}`;});
-  btn.disabled=false;
+  const w=waitBar(status,{text:en?'Checking your passwords…':'A verificar as tuas palavras-passe…',cancel:true,inline:true});
+  const scan=await leakScan(uniquePws,n=>{
+    if(!w.el.isConnected){const s=document.getElementById('breach-status');if(s&&!w.cancelled)s.appendChild(w.el);}   // a lista foi redesenhada entretanto
+    w.set(n-1,uniquePws.length,'n');},5,w).catch(()=>null);
+  w.end();stop();LEAK.manual=false;
+  status=document.getElementById('breach-status')||status;out=document.getElementById('breach-results')||out;
+  if(scan&&scan.cancelled){status.textContent=en?'Check cancelled.':'Verificação cancelada.';return;}
   if(!scan){status.textContent='';return;}   // o cofre foi bloqueado a meio: não se escreve nada no ecrã
   const {count:pwCount,failed}=scan;
   leakSave(active,scan);
@@ -1014,9 +1019,10 @@ async function checkBreaches(){
     html+=`<div class="breach-summary dirty"><b>⚠️ ${breached.length} ${en?'password(s) found in known breaches':'palavra-passe(s) encontradas em fugas conhecidas'}</b><br>${en?'Change these as soon as you can — reusing them is risky.':'Muda estas assim que puderes — reutilizá-las é arriscado.'}</div>`;
     html+=breached.map(b=>`<div class="breach-row pwned"><span style="font-size:1.1rem">🚨</span><div class="breach-row-body"><div class="breach-row-name">${esc(b.name)}</div><div class="breach-row-meta">${en?'seen in':'vista em'} ${b.count.toLocaleString(en?'en':'pt')} ${en?'breaches':'fugas'}</div></div></div>`).join('');
   }else if(failed<uniquePws.length){
-    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of your ${active.length} passwords appear in known breaches.`:`Nenhuma das tuas ${active.length} palavras-passe aparece em fugas conhecidas.`}</div>`;
+    html+=`<div class="breach-summary clean"><b>✅ ${en?'No breaches found':'Nenhuma fuga encontrada'}</b><br>${en?`None of the ${okCount} passwords checked appear in known breaches.`:`Nenhuma das ${okCount} palavras-passe verificadas aparece em fugas conhecidas.`}</div>`;
   }
   if(failed>0)html+=`<div style="font-size:0.736rem;color:var(--text-muted);margin-top:6px">${failed} ${en?'password(s) could not be checked (connection issue).':'palavra-passe(s) não puderam ser verificadas (problema de ligação).'}</div>`;
+  if(failed>0)html+=`<button class="btn btn-ghost leak-retry" data-act="checkBreaches">${en?'Try again':'Tentar outra vez'}</button>`;
   if(!leakAutoOn())html+=`<button class="btn btn-ghost leak-offer" data-act="avLeakAuto" data-args="[true]">${en?'Check by itself every month':'Verificar sozinha todos os meses'}</button>`;
   out.innerHTML=html;
   status.textContent=en?`Done · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:`Concluído · ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`;

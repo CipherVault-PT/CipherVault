@@ -32,8 +32,8 @@ function avZip(entries){
 }
 function avB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
 async function avPenFetch(path,asText){
-  const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw new Error(path);
-  return asText?r.text():new Uint8Array(await r.arrayBuffer());
+  const r=await waitLimit(fetch(path,{cache:'no-cache'}),30000);if(!r.ok)throw new Error(path);
+  return waitLimit(asText?r.text():r.arrayBuffer().then(b=>new Uint8Array(b)),60000);
 }
 function avPenReadme(en,withVault){
   const d=new Date().toLocaleDateString(en?'en-GB':'pt-PT',{year:'numeric',month:'long',day:'numeric'});
@@ -109,8 +109,10 @@ async function avPenBuild(withVault){
 async function avPenDownload(){
   const en=avEn();
   if(location.protocol==='file:'){toast(en?'Open the online app to make a new kit.':'Abre a app online para fazer um kit novo.');return;}
-  const btn=document.getElementById('s-pen-btn');if(btn)btn.disabled=true;
-  toast(en?'Preparing the kit…':'A preparar o kit…');
+  return waitBtn('s-pen-btn',avPenRun,{label:en?'Preparing the kit…':'A preparar o kit…'});
+}
+async function avPenRun(){
+  const en=avEn();
   try{
     const {blob,vaultIn}=await avPenBuild(!!masterKey);
     if(vaultIn)try{avBkClean();}catch(e){}
@@ -119,5 +121,4 @@ async function avPenDownload(){
     toast(vaultIn?(en?'📦 Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')
       :(en?'📦 Kit ready (app only). Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto (só a app). Extrai o ZIP para a pen (botão direito → Extrair Tudo).'));
   }catch(e){toast(en?'Could not make the kit — check the connection and try again.':'Não foi possível fazer o kit — verifica a ligação e tenta outra vez.');}
-  if(btn)btn.disabled=false;
 }

@@ -67,7 +67,7 @@ async function submitOpenVault(pwArg,qk){
   const pw=quick?pwArg:document.getElementById('master-pw').value;
   if(!quick&&pw.length<4){setLockError(t('lockMinChars'));return;}
   if(_openBusy)return;
-  _openBusy=true;
+  _openBusy=true;const stop=waitOn('l-enter-btn',{delay:300,label:currentLang==='en'?'Opening the vault…':'A abrir o cofre…'});
   let text,salt,iter,key,data,fromFile=false,stage='file';
   try{
     fromFile=!((quick||!pendingVaultFile)&&pendingVaultText);
@@ -82,7 +82,7 @@ async function submitOpenVault(pwArg,qk){
     }
     if(!key){key=await deriveKey(pw,salt,iter);data=await decrypt(key,container.payload);}
   }catch{
-    _openBusy=false;
+    _openBusy=false;stop();
     // ficheiro que não é um cofre: não conta como palavra-passe errada
     if(stage==='file'){setLockError(t('lockErrFile'));return;}
     if(quick){
@@ -96,6 +96,7 @@ async function submitOpenVault(pwArg,qk){
     handleFailedAttempt();
     return;
   }
+  stop();
   if(fromFile&&!await avKeepOtherVault(vaultSaltOf(text))){_openBusy=false;return;}
   _openBusy=false;
   // Só depois de desencriptar com sucesso: com uma palavra-passe errada a chave ficava definida e um Ctrl+S
@@ -217,7 +218,8 @@ async function avKeepOtherVault(salt){   // false: a pessoa desistiu de abrir o 
   if(ok)await avExportLocal();
   return ok;
 }
-async function submitNewVault(){
+function submitNewVault(){return waitBtn('l-create-btn',submitNewVaultRun,{delay:300,label:currentLang==='en'?'Creating the vault…':'A criar o cofre…'});}
+async function submitNewVaultRun(){
   if(lockedOut)return;
   const p1=document.getElementById('new-pw1').value;
   const p2=document.getElementById('new-pw2').value;

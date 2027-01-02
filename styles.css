@@ -998,7 +998,7 @@ body.bg-blur #app,body.bg-blur .modal-overlay{filter:blur(16px);transition:filte
 .snap-item.latest{border-left:3px solid var(--accent);}
 .snap-body{flex:1;min-width:0;}
 .snap-when{font-size:.82rem;color:var(--text);}
-.leak-offer{width:100%;margin-top:10px;padding:11px}
+.leak-offer,.leak-retry{width:100%;margin-top:10px;padding:11px}
 #s-leak-title+.av-set-row{border-top:0;padding-top:0}
 #s-leak-state{margin-top:6px;color:var(--text)}
 #s-leak-state:empty{display:none}
@@ -2505,3 +2505,6 @@ html[data-motion="desligado"] .av-wait-tr>i{transition:none}
   .av-skel-r b,.av-skel-r em{animation:none}
   .av-wait-tr>i{transition:none}
 }
+.av-scan-wait{position:absolute;left:0;right:0;top:50%;text-align:center;color:var(--white);font:600 .9rem var(--f-body)}
+.att-wait{display:flex;align-items:center;gap:10px;padding:9px 2px;color:var(--text-muted);font-size:.85rem}
+#aurora-msgs .av-wait{margin:0;padding:0;border:0;background:none}

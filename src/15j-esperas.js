@@ -12,27 +12,36 @@ function waitSay(t){   // leitores de ecrã
 function waitSize(b){b=+b||0;const en=avEn(),l=en?'en-GB':'pt-PT';return b<1048576?Math.max(1,Math.round(b/1024)).toLocaleString(l)+' KB':(b/1048576).toLocaleString(l,{maximumFractionDigits:1,minimumFractionDigits:1})+' MB';}
 // corre fn com a rodinha no botão. Um segundo toque enquanto espera não faz nada (devolve undefined)
 async function waitBtn(btn,fn,o){
-  o=o||{};if(typeof btn==='string')btn=document.getElementById(btn);
+  if(typeof btn==='string')btn=document.getElementById(btn);
   if(!btn)return fn();
   if(WAIT.btns.has(btn))return;
+  const stop=waitOn(btn,o);
+  try{return await fn();}finally{stop();}
+}
+// o mesmo, quando a espera é só uma parte da função: liga a rodinha e devolve a função que a desliga
+function waitOn(btn,o){
+  o=o||{};if(typeof btn==='string')btn=document.getElementById(btn);
+  if(!btn||WAIT.btns.has(btn))return ()=>{};
   WAIT.btns.add(btn);btn.setAttribute('aria-busy','true');btn.setAttribute('aria-disabled','true');
   const t=setTimeout(()=>{
     btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-busy');   // a rodinha é desenhada em CSS: mudar o texto do botão não a apaga
     waitSay(o.label||(avEn()?'Please wait…':'Aguarda um momento…'));
   },o.delay==null?150:o.delay);
-  try{return await fn();}
-  finally{
+  return ()=>{
+    if(!WAIT.btns.has(btn))return;
     clearTimeout(t);WAIT.btns.delete(btn);btn.classList.remove('av-busy');btn.removeAttribute('aria-busy');btn.removeAttribute('aria-disabled');
     btn.style.removeProperty('--av-c');waitSay('');
-  }
+  };
 }
+// prazo para o que não tem um próprio: nada fica à espera para sempre
+function waitLimit(p,ms){let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('tempo')),ms);})]).finally(()=>clearTimeout(t));}
 // deixa o ecrã desenhar antes de um trabalho pesado que o prende
 function waitPaint(){return new Promise(r=>{const t=setTimeout(r,120);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(t);r();},0));});}
-/* waitBar(sítio,{text,cancel,keep,delay}) — sítio: elemento, id, ou null para a faixa por cima da barra de baixo.
-   Devolve set(feito,total[,'n']), say(texto), end(), fail(texto,repetir), noCancel(), signal e cancelled. */
+/* waitBar(sítio,{text,cancel,keep,delay,inline}) — sítio: elemento, id, ou null para a faixa por cima da barra de baixo.
+   Devolve set(feito,total[,'n'|'%']), say(texto), end(), fail(texto,repetir), noCancel(), signal e cancelled. */
 function waitBar(host,o){
   o=o||{};if(typeof host==='string')host=document.getElementById(host);
-  if(host&&!host.getClientRects().length&&!host.parentElement?.getClientRects().length)host=null;   // o ecrã já fechou
+  if(host&&!o.inline&&!host.getClientRects().length&&!host.parentElement?.getClientRects().length)host=null;   // o ecrã já fechou
   const en=avEn(),ac=new AbortController(),float=!host;
   if(float&&WAIT.float)WAIT.float.end();
   const el=document.createElement('div');el.className='av-wait'+(float?' float':'');
@@ -47,7 +56,7 @@ function waitBar(host,o){
       if(over)return;done=Math.max(0,+done||0);total=+total||0;
       const f=unit==='n'?String:waitSize,ok=total>0&&done<=total;
       el.classList.toggle('bar',ok);tr.hidden=!ok;
-      n.textContent=ok?(unit==='n'?f(done):f(done))+(en?' of ':' de ')+f(total):done?f(done):'';
+      n.textContent=unit==='%'?(ok?Math.floor(done*100/total)+' %':''):ok?f(done)+(en?' of ':' de ')+f(total):done?f(done):'';
       if(ok){const p=Math.floor(done*100/total);tr.setAttribute('aria-valuenow',p);tr.setAttribute('aria-valuetext',n.textContent);tr.firstElementChild.style.transform='scaleX('+done/total+')';}
     },
     noCancel(){bx.innerHTML='';},

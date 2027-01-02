@@ -319,7 +319,8 @@ async function on2faPinInput(){
   if(el.value.length<t2PinLen)return;
   const pin=el.value.slice(0,t2PinLen);el.value='';
   const en=currentLang==='en';
-  const res=await open2faWithPin(pin);
+  const slow=setTimeout(()=>t2Err(en?'Opening…':'A abrir…'),300);
+  const res=await open2faWithPin(pin);clearTimeout(slow);t2Err('');
   if(res.ok){_t2PinUpgradeDue=res.len<PIN_LEN;after2faUnlock();return;}
   if(res.blocked){t2Err(en?'Too many attempts. Use the recovery code.':'Demasiadas tentativas. Usa o código de recuperação.');t2Mode='rec';render2faUnlockPanel(false);return;}
   if(res.gone){t2Mode='rec';render2faUnlockPanel(true);return;}
@@ -355,7 +356,8 @@ function on2faRecInput(){
   const raw=rcNormalize(el.value).slice(0,20);
   el.value=raw.length?raw.match(/.{1,4}/g).join('-'):'';
 }
-async function do2faRecoveryUnlock(){
+function do2faRecoveryUnlock(){return waitBtn('t2-rec-btn',do2faRecoveryUnlockRun);}
+async function do2faRecoveryUnlockRun(){
   const en=currentLang==='en';
   const code=document.getElementById('t2-rec-input').value;
   if(!rcValid(code)){t2Err(en?'The code must have 20 characters.':'O código tem de ter 20 caracteres.');return;}
@@ -424,7 +426,8 @@ function open2faSetup(isDeviceOnly){
   avFocusSoon('t2s-pin1',100);
 }
 function close2faSetup(){document.getElementById('t2setup-overlay').classList.remove('open');t2SetupMode='new';}
-async function confirm2faSetup(){
+function confirm2faSetup(){return waitBtn('t2s-ok-btn',confirm2faSetupRun);}
+async function confirm2faSetupRun(){
   const en=currentLang==='en';
   const p1=document.getElementById('t2s-pin1').value.replace(/\D/g,'');
   const p2=document.getElementById('t2s-pin2').value.replace(/\D/g,'');

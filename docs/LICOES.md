@@ -24,6 +24,8 @@
 - **ML Kit** traz envio de estatísticas para a Google. Está cortado no manifesto e o CI falha se voltar.
 
 ## Ecrã e toque
+- **Anexo perdido:** a leitura do ficheiro acaba depois de se tocar em «Guardar», ou já com outra conta aberta. → `ATT`: guardar espera, e cada
+  janela tem o seu número. Vale para tudo o que chega tarde a uma janela (câmara, fotos, Drive): confirmar que ela ainda é a mesma.
 - **Esperas:** usar `waitBtn`, `waitBar` e `waitSkel` (`15j-esperas`), nunca um «A carregar…» solto. Rodinha dentro do botão é CSS: várias
   funções reescrevem o texto dos botões e apagavam-na.
 - **Toque fantasma:** agir em `pointerup` mudava o ecrã e o mesmo toque caía no botão que aparecia por baixo.

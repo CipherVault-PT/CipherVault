@@ -116,19 +116,22 @@ function avBlobB64(b){
 }
 const AV_EXT={'application/pdf':'.pdf','image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp','image/gif':'.gif','text/plain':'.txt','text/html':'.html','text/calendar':'.ics','text/csv':'.csv'};
 async function avAppSaveHref(href,name){
-  const en=avEn();
+  const en=avEn(),w=waitBar(null,{text:en?'Saving the file to Downloads…':'A guardar o ficheiro nas Transferências…',delay:300});
   try{
     const b=await (await fetch(href)).blob();
-    const r=await avNative('saveDownload',{name,mime:(b.type||'').split(';')[0],data:await avBlobB64(b)});
+    const r=await waitLimit(avNative('saveDownload',{name,mime:(b.type||'').split(';')[0],data:await avBlobB64(b)}),120000);
+    w.end();
     toast('📥 '+(en?'Saved in ':'Guardado em ')+(r&&r.folder?r.folder.replace(/^Download\b/,en?'Downloads':'Transferências'):'Transferências')+' ✓');
-  }catch(e){toast(en?'Could not save the file.':'Não foi possível guardar o ficheiro.');}
+  }catch(e){w.end();toast(en?'Could not save the file.':'Não foi possível guardar o ficheiro.');}
 }
 async function avAppOpenHref(href){
+  const w=waitBar(null,{text:avEn()?'Opening the file…':'A abrir o ficheiro…',delay:300});
   try{
     const b=await (await fetch(href)).blob(),mime=(b.type||'application/octet-stream').split(';')[0];
     avMarkExternal(10*60e3);
-    await avNative('openFile',{name:'anexo'+(AV_EXT[mime]||''),mime,data:await avBlobB64(b)});
-  }catch(e){toast(e&&e.code==='noapp'?(avEn()?'No app on this phone can open this file.':'Nenhuma app deste telemóvel abre este ficheiro.'):(avEn()?'Could not open the file.':'Não foi possível abrir o ficheiro.'));}
+    await waitLimit(avNative('openFile',{name:'anexo'+(AV_EXT[mime]||''),mime,data:await avBlobB64(b)}),60000);
+    w.end();
+  }catch(e){w.end();toast(e&&e.code==='noapp'?(avEn()?'No app on this phone can open this file.':'Nenhuma app deste telemóvel abre este ficheiro.'):(avEn()?'Could not open the file.':'Não foi possível abrir o ficheiro.'));}
 }
 // Folha para imprimir / guardar em PDF (a app abria-a numa janela nova do browser)
 function avAppSheet(){
