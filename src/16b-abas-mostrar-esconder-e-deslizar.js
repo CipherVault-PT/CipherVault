@@ -54,11 +54,8 @@ document.addEventListener('click',e=>{const p=document.getElementById('av-tabs-p
   setTimeout(avApplyHidden,0);
 })();
 
-/* ══ v9.84 — DESLIZAR ENTRE ABAS (telemóvel): Parallax · Cartões em pilha · Revelação Aurora · Deslize suave ══ */
-function avSwStyle(){try{const v=localStorage.getItem('av_swipe_style');return ['parallax','stack','reveal','fade','off'].includes(v)?v:'stack';}catch(e){return 'stack';}}
-function avSetSwStyle(v){try{localStorage.setItem('av_swipe_style',v);}catch(e){}avRenderSettings();}
-const AV_SW={cand:false,on:false,lock:null,sx:0,sy:0,t0:0,dir:0,p:0,out:null,inn:null,tg:null,fx:0,fy:0,top:0,reduce:false,anim:0};
-const AV_SW_PROPS=['position','left','right','top','bottom','zIndex','overflow','background','animation','willChange','transform','filter','opacity','borderRadius','boxShadow','clipPath','transformOrigin','transition'];
+/* ══ DESLIZAR ENTRE SEPARADORES (telemóvel): um só efeito, sem opção nas Definições (pedido do dono) ══ */
+try{localStorage.removeItem('av_swipe_style');}catch(e){}
 function avSwGroups(){return Object.keys(TAB_GROUPS).filter(g=>{const b=document.getElementById('grp-btn-'+g);return b&&getComputedStyle(b).display!=='none';});}
 function avSwBlocked(t){
   if(!avAppOpen()||presentationMode||avIsDesk())return true;
@@ -73,13 +70,6 @@ function avSwBlocked(t){
   }
   return false;
 }
-function avSwCleanup(done){
-  const {out,inn}=AV_SW;
-  (AV_SW.outEls||[]).concat([inn]).forEach(el=>{if(el)AV_SW_PROPS.concat(['width','margin','boxSizing']).forEach(k=>{if(k==='animation'&&(el===out||el===inn))return;el.style[k]='';});});
-  if(inn&&!done){inn.classList.remove('av-sw-still');if(inn!==out)inn.classList.remove('active');}
-  (AV_SW.clones||[]).forEach(c=>c.remove());AV_SW.clones=[];
-  const ring=document.getElementById('av-sw-ring');if(ring)ring.style.opacity=0;const dim=document.getElementById('av-sw-dim');if(dim)dim.style.display='none';
-}
 /* ── deslizar (v9.89): a página acompanha um pouco o dedo; ao largar, o browser anima fotografias exatas das duas páginas ── */
 const AV_G={cand:false,lock:null,sx:0,sy:0,t0:0,dx:0,dir:0,el:null,raf:0,busy:false};
 function avGestTarget(dir){const gs=avSwGroups(),i=gs.indexOf(currentGroup),j=i+dir;return (i<0||j<0||j>=gs.length)?null:gs[j];}
@@ -87,28 +77,23 @@ function avGestPeek(){AV_G.raf=0;if(!AV_G.els||!AV_G.els.length)return;const W=i
   if(has){const lim=W*0.42;x=d*0.6;if(Math.abs(x)>lim)x=Math.sign(x)*(lim+(Math.abs(x)-lim)*0.15);}else x=Math.sign(d)*Math.min(48,Math.abs(d)*0.12);
   AV_G.els.forEach(el=>el.style.transform='translateX('+x.toFixed(1)+'px)');}
 function avGestReset(anim){const els=AV_G.els||[];els.forEach(el=>{if(anim){el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.style.transition='';el.style.willChange='';},220);}else{el.style.transition='';el.style.transform='';el.style.willChange='';}});AV_G.els=[];AV_G.el=null;}
-function avVTok(){return !!document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&avSwStyle()!=='off';}
-function avVTRun(run,dir,kind,fx,fy){
-  const root=document.documentElement,st=kind==='tap'?'tap':avSwStyle();
+function avVTok(){return !!document.startViewTransition&&!skStill();}
+function avVTRun(run,dir,tap){
+  const root=document.documentElement;
   if(!avVTok()){run();return;}
   const tok=(AV_G.tok=(AV_G.tok||0)+1);AV_G.busy=true;
   root.style.setProperty('--avd',String(dir));
-  fx=fx||innerWidth*(dir>0?0.8:0.2);fy=fy||innerHeight*0.6;
-  root.style.setProperty('--avx',Math.round(fx)+'px');root.style.setProperty('--avy',Math.round(fy)+'px');
-  root.style.setProperty('--avr',Math.ceil(Math.hypot(Math.max(fx,innerWidth-fx),Math.max(fy,innerHeight-fy))*1.05)+'px');
-  root.classList.remove('av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');root.classList.add('av-vt','av-vt-'+st);
-  let ring=null;
+  root.classList.toggle('av-vt-tap',!!tap);root.classList.toggle('av-vt-fade',!tap);root.classList.add('av-vt');
   const vt=document.startViewTransition(()=>{run();
     try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}
-    {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */
-    if(st==='reveal'){const R=parseFloat(root.style.getPropertyValue('--avr'))||600;ring=document.createElement('div');ring.className='av-vt-ring';Object.assign(ring.style,{left:(fx-R)+'px',top:(fy-R)+'px',width:(2*R)+'px',height:(2*R)+'px'});document.body.appendChild(ring);}});
+    {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */});
   AV_G.vt=vt;
-  const done=()=>{if(ring)ring.remove();if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
+  const done=()=>{if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
 }
 function avGestGo(dir){
   const tg=avGestTarget(dir);if(!tg){avGestReset(true);return;}
-  avVTRun(()=>{avGestReset(false);switchGroup(tg);try{window.scrollTo(0,0);}catch(e){}},dir,'swipe',AV_G.fx,AV_G.fy);
+  avVTRun(()=>{avGestReset(false);switchGroup(tg);try{window.scrollTo(0,0);}catch(e){}},dir);
 }
 /* toques nas abas e sub-abas (telemóvel): o mesmo sem piscar, com um deslize curto na direção certa */
 document.addEventListener('click',e=>{
@@ -117,32 +102,29 @@ document.addEventListener('click',e=>{
   let run,dir;
   if(b.id.indexOf('grp-btn-')===0){const g=b.id.slice(8);if(g===currentGroup)return;const gs=Object.keys(TAB_GROUPS);dir=gs.indexOf(g)>gs.indexOf(currentGroup)?1:-1;run=()=>switchGroup(g);}
   else{const leaf=b.id.slice(8);if(leaf===avCurTab||!TAB_GROUPS[currentGroup])return;const lv=TAB_GROUPS[currentGroup];dir=lv.indexOf(leaf)>lv.indexOf(avCurTab)?1:-1;run=()=>switchTab(leaf);}
-  e.preventDefault();e.stopImmediatePropagation();avVTRun(run,dir,'tap');
+  e.preventDefault();e.stopImmediatePropagation();avVTRun(run,dir,true);
 },true);
 /* ── v9.93: O DEDO CONTROLA A TRANSIÇÃO — a aba nova entra/revela-se ao ritmo do dedo (fotografias exatas: nada estica nem pisca);
-      ao largar completa-se ou volta atrás. Na Revelação Aurora o círculo nasce onde tocaste. ── */
-const AV_S={on:false,vt:null,anims:null,ring:null,p:0,want:null,intent:null,from:null,sy:0,tg:null,dir:0,tok:0,tw:0};
+      ao largar completa-se ou volta atrás.  ── */
+const AV_S={on:false,vt:null,anims:null,p:0,want:null,intent:null,from:null,sy:0,tg:null,dir:0,tok:0,tw:0};
 const AV_SCR_W=0.85;   // fração da largura do ecrã que corresponde à transição completa
 function avScrubSet(p){AV_S.p=Math.max(0,Math.min(1,p));if(!AV_S.anims)return;
   AV_S.anims.forEach(a=>{try{const tm=a.effect.getTiming();a.currentTime=(tm.delay||0)+AV_S.p*(tm.duration||0);}catch(e){}});}
 function avScrubStart(dir){
   const tg=avGestTarget(dir);if(!tg||!avVTok())return false;
-  const st=avSwStyle(),root=document.documentElement,fx=AV_G.sx,fy=AV_G.sy;
-  const tok=++AV_S.tok;Object.assign(AV_S,{on:true,vt:null,anims:null,ring:null,p:0,want:null,intent:null,from:{g:currentGroup,t:avCurTab},sy:window.scrollY||0,tg,dir});
+  const root=document.documentElement;
+  const tok=++AV_S.tok;Object.assign(AV_S,{on:true,vt:null,anims:null,p:0,want:null,intent:null,from:{g:currentGroup,t:avCurTab},sy:window.scrollY||0,tg,dir});
   AV_G.busy=true;
-  root.style.setProperty('--avd',String(dir));root.style.setProperty('--avx',Math.round(fx)+'px');root.style.setProperty('--avy',Math.round(fy)+'px');
-  root.style.setProperty('--avr',Math.ceil(Math.hypot(Math.max(fx,innerWidth-fx),Math.max(fy,innerHeight-fy))*1.05)+'px');
-  root.classList.remove('av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');root.classList.add('av-vt','av-vt-'+st,'av-vt-scrub');
+  root.style.setProperty('--avd',String(dir));root.classList.remove('av-vt-tap');root.classList.add('av-vt','av-vt-fade','av-vt-scrub');
   const vt=document.startViewTransition(()=>{
     switchGroup(tg);const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';try{window.scrollTo(0,0);}catch(e){}
-    try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}
-    if(st==='reveal'){const R=parseFloat(root.style.getPropertyValue('--avr'))||600;const ring=document.createElement('div');ring.className='av-vt-ring';Object.assign(ring.style,{left:(fx-R)+'px',top:(fy-R)+'px',width:(2*R)+'px',height:(2*R)+'px'});document.body.appendChild(ring);AV_S.ring=ring;}});
+    try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}});
   AV_S.vt=vt;
   vt.ready.then(()=>{if(AV_S.tok!==tok)return;
     AV_S.anims=document.getAnimations().filter(a=>a.effect&&/::view-transition/.test(a.effect.pseudoElement||''));
     AV_S.anims.forEach(a=>a.pause());avScrubSet(AV_S.p);if(AV_S.want!==null)avScrubRelease(AV_S.want);}).catch(()=>{});
-  const done=()=>{if(AV_S.ring&&AV_S.tok===tok){AV_S.ring.remove();AV_S.ring=null;}if(AV_S.tok!==tok)return;
-    root.classList.remove('av-vt','av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap','av-vt-scrub');
+  const done=()=>{if(AV_S.tok!==tok)return;
+    root.classList.remove('av-vt','av-vt-fade','av-vt-tap','av-vt-scrub');
     AV_S.on=false;AV_S.vt=null;AV_S.anims=null;AV_G.busy=false;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
   return true;
@@ -167,7 +149,7 @@ function avScrubFinish(commit){
   }
   try{AV_S.vt.skipTransition();}catch(e){}
 }
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1||avSwStyle()==='off'){AV_G.cand=false;return;}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){AV_G.cand=false;return;}
   if(AV_S.on){const c=AV_S.intent!=null?AV_S.intent:AV_S.p>=0.5;avScrubSet(c?1:0);avScrubFinish(c);}      // gesto novo a meio: termina o anterior já
   else if(AV_G.busy&&AV_G.vt){try{AV_G.vt.skipTransition();}catch(err){}AV_G.busy=false;}
   const t=e.touches[0];AV_G.cand=!avSwBlocked(e.target);AV_G.lock=null;AV_G.mode=null;AV_G.sx=t.clientX;AV_G.sy=t.clientY;AV_G.t0=performance.now();AV_G.dx=0;AV_G.p=0;AV_G.fx=t.clientX;AV_G.fy=t.clientY;

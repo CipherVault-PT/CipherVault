@@ -52,6 +52,10 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
   descrição e respeita-se.
 - **Um só pedido de cada vez:** se o Android já pergunta (impressão digital), a app não mostra a sua janela por baixo.
 - **Arquivar é dar por tratado:** o que está arquivado não conta nem avisa em lado nenhum; só volta se for restaurado.
+- **Não andar a instalar versões.** As mudanças juntam-se numa só; o APK sai quando ele disser.
+- **Opções só quando fazem falta.** Escolhas que nenhuma app dá (efeito das transições, tema automático) não entram: escolhe-se bem uma vez.
+- **Discreto.** Ações de vez em quando são linhas de menu, não botões grandes a brilhar.
+- **A lista primeiro.** Filtros, estatísticas e botões não empurram o conteúdo para fora do ecrã: uma linha curta, e o resto numa folha que sobe de baixo.
 - **O Início é para o que se vê todos os dias.** O que só se usa de vez em quando (partilhar o Wi-Fi) vive nas Definições.
 - **O que se escreve não se perde:** ou fica guardado sozinho (notas), ou a app pergunta antes de o deitar fora.
 - **Não perguntar duas vezes** nem fazer escrever duas vezes a mesma coisa. Se foi guardado, tem de se ver que foi.

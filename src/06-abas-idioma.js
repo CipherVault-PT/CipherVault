@@ -46,7 +46,7 @@ function renderTabNavCore(tab){
   }
   const leaves=TAB_GROUPS[g];
   const bar=document.getElementById('subtabs');
-  if(bar)bar.style.display=leaves.length>1?'flex':'none';
+  if(bar){bar.style.display=leaves.length>1?'':'none';bar.classList.toggle('in-nav',g==='cofre');}   // «in-nav»: Cofre e 2FA já estão na barra de baixo do telemóvel
   ['dashboard','vault','notes','cards','store','info','archive','docs','totp','trash','warranty','license','vehicle','dates'].forEach(id=>{
     const b=document.getElementById('tab-btn-'+id);
     if(b){b.style.display=leaves.includes(id)?'':'none';b.classList.toggle('active',id===tab);}

@@ -461,6 +461,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="search" id="vault-find" placeholder="Procurar no cofre" aria-label="Procurar no cofre" autocomplete="off" spellcheck="false" data-input="renderCards" data-esc="vaultFindClear">
         </div>
+        <div id="cv-bar" class="cv-bar"></div>
         <!-- BARRA DE SEGURANÇA DO COFRE (score + números + fugas) -->
         <div id="vault-securebar" class="vault-securebar"></div>
         <div class="content-header">
@@ -940,12 +941,6 @@
     <div class="settings-pane" data-spane="aspeto">
 
     <div class="settings-section sk-settings" id="sk-settings"></div>
-
-    <div class="settings-section">
-      <div class="settings-title" id="s-themes-title">🎨 Outras opções</div>
-      <div class="av-set-row u-mb-6px u-fwrap-wrap" id="s-sw-row"><div><b id="s-sw-lbl">Transições entre abas</b><small id="s-sw-desc">Ao deslizar o dedo para o lado, no telemóvel.</small><small id="s-sw-rm"></small></div><div class="av-seg u-fwrap-wrap"><button id="s-sw-parallax" data-act="avSetSwStyle" data-arg="parallax">Parallax</button><button id="s-sw-stack" data-act="avSetSwStyle" data-arg="stack">Cartões em pilha</button><button id="s-sw-reveal" data-act="avSetSwStyle" data-arg="reveal">Revelação Aurora</button><button id="s-sw-fade" data-act="avSetSwStyle" data-arg="fade">Deslize suave</button><button id="s-sw-off" data-act="avSetSwStyle" data-arg="off">Desligado</button></div></div>
-      <div class="av-set-row u-mb-10px" id="s-auto-row"><div><b id="s-auto-lbl">Tema automático</b><small id="s-auto-desc">Segue o modo claro/escuro do telemóvel ou computador.</small></div><div class="av-seg"><button id="s-auto-on" data-act="avSetThemeAuto" data-args='[true]'>Ligado</button><button id="s-auto-off" data-act="avSetThemeAuto" data-args='[false]'>Desligado</button></div></div>
-    </div>
 
     </div><!-- /pane aspeto -->
 
@@ -1444,6 +1439,22 @@
       <button class="btn btn-gold" id="im-save" data-act="saveInfo">Guardar</button>
       <button class="btn btn-ghost" id="im-cancel" data-act="closeInfoModal">Cancelar</button>
     </div>
+  </div>
+</div>
+
+<!-- COFRE NO TELEMÓVEL: folhas da barra (36-cofre-barra.js) -->
+<div class="modal-overlay avn-sheet-ov" id="cv-sheet" data-act="cvClose" data-self>
+  <div class="modal avn-sheet" role="dialog" aria-modal="true" aria-labelledby="cv-title">
+    <div class="avn-grab" aria-hidden="true"></div>
+    <div class="avn-sh-head"><div class="avn-sh-t"><b id="cv-title"></b></div><button type="button" class="avn-x" data-act="cvClose" aria-label="Fechar">✕</button></div>
+    <div id="cv-rows"></div>
+  </div>
+</div>
+<div class="modal-overlay avn-sheet-ov" id="cv-sec" data-act="cvClose" data-self>
+  <div class="modal avn-sheet" role="dialog" aria-modal="true" aria-labelledby="cv-sec-title">
+    <div class="avn-grab" aria-hidden="true"></div>
+    <div class="avn-sh-head"><div class="avn-sh-t"><b id="cv-sec-title"></b></div><button type="button" class="avn-x" data-act="cvClose" aria-label="Fechar">✕</button></div>
+    <div id="cv-sec-body"></div>
   </div>
 </div>
 

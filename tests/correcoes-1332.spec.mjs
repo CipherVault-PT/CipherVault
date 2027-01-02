@@ -168,3 +168,23 @@ for (const width of [320, 384, 1200]) test(`Wi-Fi (${width}px): sai do Início e
   await page.getByRole('button', { name: 'Mostrar QR' }).click(); await expect(page.locator('#qr-overlay')).toContainText('Casa');
   await page.evaluate(() => { closeQrModal(); closeWifiManager(); closeSettings(); setLang('en'); openSettings(); }); await expect(page.locator('#s-wifi')).toHaveText(/Share Wi-Fi/);
 });
+
+test('Aspeto: sem transições para escolher nem tema automático; quem o tinha ligado fica no modo em que estava', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('av_theme_auto', '1'); localStorage.setItem('av_swipe_style', 'reveal'); } });
+  await abrir(page);
+  expect(await page.evaluate(() => [currentTheme, document.documentElement.dataset.theme, localStorage.getItem('av_theme_auto'), localStorage.getItem('av_swipe_style')])).toEqual(['light', 'light', null, null]);
+  await page.emulateMedia({ colorScheme: 'dark' }); await page.reload(); expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');   // já não muda sozinho
+  const aspeto = await page.evaluate(() => document.querySelector('[data-spane="aspeto"]').textContent); expect(aspeto).not.toMatch(/Transições|automático/i);
+});
+
+test('Definições: ao descer, o título fica inteiro no cimo e o fim da página fica acima dos botões do Android', async ({ page }) => {
+  await page.setViewportSize({ width: 384, height: 780 }); await abrir(page);
+  await page.evaluate(() => { document.documentElement.style.setProperty('--safe-area-inset-bottom', '48px'); openSettings(); });
+  const r = await page.locator('#settings-overlay .modal').evaluate(async m => {
+    m.scrollTop = m.scrollHeight; await new Promise(f => setTimeout(f, 400));
+    const a = m.getBoundingClientRect(), t = document.getElementById('settings-title').getBoundingClientRect(), b = [...m.querySelectorAll('button')].filter(x => x.getClientRects().length).pop().getBoundingClientRect();
+    return { cima: t.top - a.top, baixo: innerHeight - b.bottom };
+  });
+  expect(r.cima).toBeGreaterThanOrEqual(8); expect(r.baixo).toBeGreaterThanOrEqual(48);
+});

@@ -3,7 +3,7 @@
    à cópia local (que, nos browsers sem acesso a ficheiros, é o próprio cofre). */
 /* (a fila de envios para o Drive está agora em driveSafeUpload, em 09-gravar-bens-drive.js) */
 /* limpa o animation:none deixado por um gesto cancelado, para a animação de entrada normal das abas funcionar */
-avHook('tab','before',()=>{if(!(typeof AV_SW!=='undefined'&&AV_SW.on))document.querySelectorAll('.av-sw-still').forEach(el=>el.classList.remove('av-sw-still'));document.querySelectorAll('[id^="tab-"]').forEach(el=>{if(el.style.animationName==='none'&&!(typeof AV_SW!=='undefined'&&AV_SW.on))el.style.animation='';});});
+avHook('tab','before',()=>{document.querySelectorAll('[id^="tab-"]').forEach(el=>{if(el.style.animationName==='none')el.style.animation='';});});
 
 
 /* ══ v9.89 — abas: só redesenhar se algo mudou (dados, idioma, pasta, filtros, modo privado) ══ */

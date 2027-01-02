@@ -1,12 +1,12 @@
 # Ponto de situação
 
-**Última versão publicada: 13.32** (2 de janeiro de 2027). 543 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.31** (2 de janeiro de 2027). **Em curso: 13.32** (ramo `claude/correcoes-13-32`), só se publica quando o dono disser.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
 
-## Novo na 13.32 (falta o dono confirmar no telemóvel)
+## Em curso: 13.32 (por publicar; o dono ainda está a juntar pedidos)
 Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
 - Notas: o que se escreve fica guardado sozinho (perdia-se ao abrir outra nota ou ao bloquear). «Guardar nota» continua lá.
 - Reciclagem: restaurar com a pasta já apagada põe o item na raiz (ficava no cofre, mas fora das listas).
@@ -14,6 +14,9 @@ Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
 - Datas: «hoje» no próprio dia no verão, sem dia a mais na mudança da hora, certas nos Açores (`avDay`, `avIsoDay`).
 - Calendário sem eventos repetidos; cartões com o nome do banco nas Renovações; tocar numa renovação ou aviso abre o documento na pasta dele.
 - «Ver» um PDF no telemóvel abria em branco: agora é a app que o desenha (`15k-ver-pdf`), com páginas e zoom. O nome comprido já não passa por baixo de «Transferir».
+- Cofre no telemóvel: uma linha (categoria, ordem, nota de segurança, «⋯») em vez de quatro faixas; cada botão abre uma folha (`36-cofre-barra`). No PC ficou igual.
+- Auditoria e fugas: linhas discretas, sem brilho. Transições entre separadores: só o «Deslize suave», sem opção. «Tema automático» saiu.
+- Definições: título inteiro ao descer; o fim das janelas fica acima dos botões do Android.
 - Wi-Fi: saiu do Início; está em Definições → «Partilhar Wi-Fi» (pedido do dono).
 - Nota aberta no telemóvel: «Guardar nota» numa linha só dela (os botões estavam cortados).
 - Mudar de separador fecha a pesquisa. Validade 13/30, cobrança no dia 45 e anual sem data já não se guardam.

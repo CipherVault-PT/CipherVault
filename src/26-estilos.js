@@ -31,7 +31,7 @@ function setMotion(m){
   skArtBuild();skRenderSettings();
 }
 // escolher à mão desliga o «Tema automático» (como no botão do tema)
-function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;try{if(typeof avThemeAuto==='function'&&avThemeAuto()){localStorage.setItem('av_theme_auto','0');if(typeof avRenderSettings==='function')avRenderSettings();}}catch(e){}setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
+function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
 avAllow('setSkin','setMotion','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
 
 function skRenderSettings(){

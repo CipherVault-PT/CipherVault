@@ -761,13 +761,13 @@ body.bg-blur #app,body.bg-blur .modal-overlay{filter:blur(16px);transition:filte
 .vsb-score-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-size:1.05rem;}
 .vsb-score-lbl{font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:600;flex-shrink:0;}
 .vsb-divider{width:1px;align-self:stretch;background:var(--border);}
-.vsb-stats{display:flex;gap:16px;flex-wrap:wrap;flex:1;}
+.vsb-stats{display:flex;gap:16px;flex:1 1 330px;justify-content:space-between;}
 .vsb-stat{display:flex;flex-direction:column;align-items:center;min-width:44px;}
 .vsb-num{font-family:var(--f-body);font-size:1.05rem;color:var(--text);line-height:1;}
 .vsb-stat.warn .vsb-num{color:var(--red);}
 .vsb-lbl{font-size:0.708rem;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);margin-top:3px;}
 .vsb-breach{display:flex;align-items:center;gap:8px;flex-shrink:1;flex-wrap:wrap;justify-content:flex-end;min-width:0;}
-.vsb-breach .breach-cta{flex:0 1 auto;min-width:0;white-space:nowrap;}
+.vsb-breach .breach-cta{flex:0 1 auto;min-width:0;white-space:nowrap;padding:9px 14px;font-size:0.716rem;background:transparent;border:1px solid var(--border);box-shadow:none;}
 /* sem resultados de fugas: as linhas vazias deixavam um buraco na barra (no telemóvel, entre a pontuação e os números) */
 #vault-securebar>#breach-status:empty,#vault-securebar>#breach-results:empty{display:none;}
 #vault-securebar>#breach-status,#vault-securebar>#breach-results{order:5;}
@@ -776,7 +776,7 @@ body.bg-blur #app,body.bg-blur .modal-overlay{filter:blur(16px);transition:filte
   .vsb-divider{display:none;}
   .vsb-stats{gap:11px;order:3;width:100%;justify-content:space-between;}
   .vsb-breach{order:4;width:100%;justify-content:stretch;gap:7px;}
-  .vsb-breach .breach-cta{flex:1 1 0;justify-content:center;padding:11px 8px!important;font-size:0.712rem!important;}
+  .vsb-breach .breach-cta{flex:1 1 0;justify-content:center;padding:11px 8px;font-size:0.712rem;}
   .vsb-breach .breach-help{flex:0 0 auto;}
 }
 @media(max-width:420px){
@@ -980,11 +980,11 @@ body.bg-blur #app,body.bg-blur .modal-overlay{filter:blur(16px);transition:filte
 .snap-restore:hover{background:rgba(var(--accent-rgb),.15);}
 
 /* ══ VERIFICAÇÃO DE FUGAS ══ */
-.breach-cta{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;font-family:var(--f-body);font-size:0.732rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--accent-ink);background:linear-gradient(135deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06));border:1px solid var(--accent);border-radius:26px;cursor:pointer;white-space:nowrap;transition:transform .18s,box-shadow .18s,background .18s;animation:breachGlow 2.6s ease-in-out 3;}
-.breach-cta:hover{transform:translateY(-2px);background:linear-gradient(135deg,rgba(var(--accent-rgb),.26),rgba(var(--accent-rgb),.12));box-shadow:0 10px 30px -8px rgba(var(--accent-rgb),.6);animation:none;}
-.breach-cta:active{transform:translateY(0);}
-.breach-cta:disabled{opacity:.6;cursor:default;animation:none;}
-@keyframes breachGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.35);}50%{box-shadow:0 0 0 8px rgba(var(--accent-rgb),0);}}
+/* discretos: são ações de vez em quando (pedido do dono) */
+.breach-cta{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-body);color:var(--text);border-radius:var(--sk-r,10px);cursor:pointer;transition:border-color .18s,background .18s;}
+.breach-cta svg{color:var(--accent-ink);flex:none;}
+.breach-cta:hover{border-color:var(--accent);}
+.breach-cta:disabled{opacity:.6;cursor:default;}
 .breach-help{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;min-width:20px;height:20px;border-radius:50%;border:1px solid var(--border);color:var(--text-muted);font-size:.75rem;font-weight:600;cursor:help;flex-shrink:0;transition:.15s;transition-property:var(--tp);line-height:1;}
 .breach-help:hover,.breach-help:focus{border-color:var(--accent);color:var(--accent-ink);outline:none;}
 .breach-tip{position:fixed;top:-9999px;left:-9999px;width:min(330px,92vw);background:var(--panel);border:1px solid var(--accent-dim);border-radius:8px;padding:13px 15px;font-size:0.736rem;line-height:1.65;color:var(--text);text-align:left;letter-spacing:0;text-transform:none;box-shadow:0 14px 40px rgba(var(--black-rgb),.6);opacity:0;visibility:hidden;transition:opacity .18s;z-index:400;pointer-events:none;}
@@ -1444,7 +1444,7 @@ body::after{bottom:-32vmax;right:-24vmax;
   /* MODALS — sobem de baixo */
   .modal-overlay{align-items:flex-end;}
   .modal{width:100%;max-width:100%;max-height:92vh;border-radius:14px 14px 0 0;
-    padding:22px 16px 36px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+    padding:22px 16px max(36px,calc(18px + var(--sa-bottom)));overflow-y:auto;-webkit-overflow-scrolling:touch;}   /* o fim fica acima dos botões do Android */
   .modal-title{font-size:1rem;margin-bottom:16px;}
   .form-row{grid-template-columns:1fr;}
   .form-group{margin-bottom:12px;}
@@ -1952,15 +1952,11 @@ html[data-theme="light"] .av-auth-err{color:var(--red-55)}
 .av-sw.lock{opacity:.45}
 .av-tp-note{margin:8px 6px 4px;padding:10px 12px;border-radius:11px;border:1px dashed rgba(var(--aurora-blue-rgb),.4);background:rgba(var(--aurora-blue-rgb),.07);font-size:0.744rem;line-height:1.5;color:var(--text-muted)}
 .av-tp-note b{color:var(--text)}
-body.av-sw-done [id^="tab-"].active{animation:none!important}
-.av-sw-ring{position:fixed;border-radius:50%;pointer-events:none;z-index:61;box-shadow:0 0 0 3px rgba(var(--aurora-green-rgb),.75),0 0 16px 5px rgba(var(--aurora-blue-rgb),.55),inset 0 0 14px 4px rgba(var(--aurora-violet-rgb),.45);opacity:0}
 
 /* v9.85 — deslizar sem bloquear o scroll: o browser trata do scroll vertical; o gesto horizontal é da app */
 @media(max-width:768px){#tab-dashboard,#tab-vault,#tab-notes,#tab-cards,#tab-store,#tab-info,#tab-archive,#tab-docs,#tab-totp,#tab-trash,#tab-warranty,#tab-license,#tab-vehicle,#tab-dates{touch-action:pan-y}}
 
 /* v9.88 — página que entra por gesto: já desenhada, sem animações de entrada */
-.av-sw-still,.av-sw-still *{animation:none!important}
-.av-sw-still .cards-grid>.entry-card:nth-child(-n+14),.av-sw-still #docs-grid>.doc-card:nth-child(-n+14){content-visibility:visible}
 
 /* ══ v9.89 — fluidez no telemóvel · sem piscar · rodapé no fundo · sem zoom · transições por View Transitions ══ */
 html{touch-action:pan-x pan-y}
@@ -1986,25 +1982,10 @@ html{touch-action:pan-x pan-y}
 ::view-transition-group(root){animation-duration:.28s}
 ::view-transition-group(av-tabs),::view-transition-group(av-top),::view-transition-group(av-fab),::view-transition-group(av-aur),::view-transition-group(av-bnav){animation-duration:.22s}
 html.av-vt::view-transition-old(root),html.av-vt::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.33,.65,.25,1);animation-fill-mode:both}
-html.av-vt-parallax::view-transition-old(root){animation-name:avVtParOut}
-html.av-vt-parallax::view-transition-new(root){animation-name:avVtParIn}
-@keyframes avVtParOut{to{transform:translateX(calc(var(--avd) * -30%));filter:brightness(.55)}}
-@keyframes avVtParIn{from{transform:translateX(calc(var(--avd) * 100%));box-shadow:0 0 34px rgba(var(--black-rgb),.6)}to{transform:none;box-shadow:0 0 34px rgba(var(--black-rgb),0)}}
-html.av-vt-stack::view-transition-old(root){animation-name:avVtStackOut}
-html.av-vt-stack::view-transition-new(root){animation-name:avVtParIn}
-@keyframes avVtStackOut{to{transform:translateX(calc(var(--avd) * -6%)) scale(.9);filter:brightness(.5);clip-path:inset(0 round 18px)}}
-html.av-vt-reveal::view-transition-old(root){animation-name:avVtDim;animation-duration:.36s}
-html.av-vt-reveal::view-transition-new(root){animation-name:avVtReveal;animation-duration:.36s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}
-@keyframes avVtDim{to{filter:brightness(.62)}}
-@keyframes avVtReveal{from{clip-path:circle(0 at var(--avx) var(--avy))}to{clip-path:circle(var(--avr) at var(--avx) var(--avy))}}
 html.av-vt-fade::view-transition-old(root){animation-name:avVtFadeOut}
 html.av-vt-fade::view-transition-new(root){animation-name:avVtFadeIn}
 @keyframes avVtFadeOut{to{opacity:0;transform:translateX(calc(var(--avd) * -46px))}}
 @keyframes avVtFadeIn{from{opacity:0;transform:translateX(calc(var(--avd) * 46px))}}
-::view-transition-new(av-ring){animation:avVtRing .36s cubic-bezier(.3,.7,.2,1) both}
-::view-transition-old(av-ring){display:none}
-@keyframes avVtRing{from{transform:scale(0);opacity:1}75%{opacity:1}to{transform:scale(1);opacity:0}}
-.av-vt-ring{position:fixed;border-radius:50%;pointer-events:none;z-index:1;view-transition-name:av-ring;box-shadow:0 0 0 3px rgba(var(--aurora-green-rgb),.8),0 0 18px 6px rgba(var(--aurora-blue-rgb),.55),inset 0 0 16px 4px rgba(var(--aurora-violet-rgb),.45)}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* v9.90 — toques nas abas também animados (deslize curto na direção certa); sem o desvanecer da aba por cima */
@@ -2012,7 +1993,6 @@ html.av-vt-tap::view-transition-old(root){animation:avVtTapOut .22s cubic-bezier
 html.av-vt-tap::view-transition-new(root){animation:avVtTapIn .22s cubic-bezier(.3,.6,.3,1) both}
 @keyframes avVtTapOut{to{opacity:0;transform:translateX(calc(var(--avd) * -28px))}}
 @keyframes avVtTapIn{from{opacity:0;transform:translateX(calc(var(--avd) * 28px))}}
-#s-sw-rm{display:none;margin-top:6px;font-size:0.732rem;line-height:1.5;color:var(--orange-74)}
 
 /* v9.93 — com o dedo a controlar, a animação acompanha-o de forma linear (o suavizar é feito ao largar) */
 html.av-vt-scrub::view-transition-old(*),html.av-vt-scrub::view-transition-new(*),html.av-vt-scrub::view-transition-group(*){animation-timing-function:linear!important}
@@ -2245,12 +2225,7 @@ html,body{overscroll-behavior-y:none}
 /* ══ v12 — fluidez ══
    Brilhos em ciclo passam para um anel próprio só com opacidade (trata-o a placa gráfica):
    com box-shadow, o browser recalculava estilos e redesenhava 60×/s — o «Verificar fugas» fazia-o ~8 s a cada desenho do Cofre. */
-.breach-cta{animation:none;position:relative;}
-.breach-cta::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 5px rgba(var(--accent-rgb),.3);opacity:0;pointer-events:none;animation:avRingPulse 2.6s ease-in-out 3;}
-.breach-cta:disabled::before{animation:none;}
-@keyframes avRingPulse{0%,100%{opacity:0;}45%{opacity:1;}}  /* só a opacidade: uma sombra fixa não mexe no tamanho do botão */
 .btn-save-file.has-changes{animation:none;}
-@media(prefers-reduced-motion:reduce){.breach-cta::before{animation:none;}}
 
 /* ══ v12.8 — app Android ══ */
 html:not(.av-app) .av-app-only{display:none!important}

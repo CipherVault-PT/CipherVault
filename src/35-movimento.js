@@ -64,7 +64,7 @@ function avShift(draw){
 /* ── Folhas que sobem de baixo: arrastam-se para baixo para fechar ──
    Só as que têm pega («+», separadores, detalhes da conta, «Mais»). As janelas com campos por preencher não: um gesto
    sem querer deitava fora o que se escreveu. Também vale arrastar no fundo escuro. */
-const AVM_SHEETS=[['#av-add-pop.sheet.open',()=>avAddClose()],['#av-tabs-pop.sheet.open',()=>avTabsClose()],['#avn-sheet.open>.avn-sheet',()=>avnClose()],['#sk-more-overlay.open>.modal',()=>skMoreClose()]];
+const AVM_SHEETS=[['#av-add-pop.sheet.open',()=>avAddClose()],['#av-tabs-pop.sheet.open',()=>avTabsClose()],['#avn-sheet.open>.avn-sheet',()=>avnClose()],['.avn-sheet-ov:is(#cv-sheet,#cv-sec).open>.avn-sheet',()=>cvClose()],['#sk-more-overlay.open>.modal',()=>skMoreClose()]];
 const AVM_D={el:null,close:null,y:0,x:0,dy:0,t:0,on:false};
 function avSheetDrop(){const e=AVM_D.el;AVM_D.el=null;AVM_D.on=false;if(e){e.style.transition='';e.style.transform='';}}
 document.addEventListener('touchstart',e=>{

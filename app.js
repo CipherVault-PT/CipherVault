@@ -2232,7 +2232,7 @@ function renderTabNavCore(tab){
   }
   const leaves=TAB_GROUPS[g];
   const bar=document.getElementById('subtabs');
-  if(bar)bar.style.display=leaves.length>1?'flex':'none';
+  if(bar){bar.style.display=leaves.length>1?'':'none';bar.classList.toggle('in-nav',g==='cofre');}   // «in-nav»: Cofre e 2FA já estão na barra de baixo do telemóvel
   ['dashboard','vault','notes','cards','store','info','archive','docs','totp','trash','warranty','license','vehicle','dates'].forEach(id=>{
     const b=document.getElementById('tab-btn-'+id);
     if(b){b.style.display=leaves.includes(id)?'':'none';b.classList.toggle('active',id===tab);}
@@ -2749,8 +2749,8 @@ function renderVaultSecureBar(){
       <div class="vsb-stat"><span class="vsb-num">${favs}</span><span class="vsb-lbl">${t('dashFavs')}</span></div>
     </div>
     <div class="vsb-breach">
-      <button class="breach-cta" id="hc-btn" data-act="openHealthCheck" style="padding:9px 14px;font-size:0.716rem;background:transparent;color:var(--accent-ink);border:1px solid var(--accent-dim)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg> <span id="hc-btn-txt">${en?'Health check':'Auditoria'}</span></button>
-      <button class="breach-cta" id="breach-btn" data-act="checkBreaches" title="${en?'Uses the internet: sends only 5 characters of a fingerprint of each password':'Usa a internet: envia só 5 caracteres de um resumo de cada palavra-passe'}" style="padding:9px 14px;font-size:0.716rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M9 11l2 2 4-4"/><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg> <span id="breach-btn-txt">${en?'Check leaks':'Verificar fugas'}</span></button>
+      <button class="breach-cta" id="hc-btn" data-act="openHealthCheck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg> <span id="hc-btn-txt">${en?'Health check':'Auditoria'}</span></button>
+      <button class="breach-cta" id="breach-btn" data-act="checkBreaches" title="${en?'Uses the internet: sends only 5 characters of a fingerprint of each password':'Usa a internet: envia só 5 caracteres de um resumo de cada palavra-passe'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M9 11l2 2 4-4"/><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg> <span id="breach-btn-txt">${en?'Check leaks':'Verificar fugas'}</span></button>
       <span class="breach-help" tabindex="0" data-hover="positionBreachTip">?<span class="breach-tip" id="breach-tip"></span></span>
     </div>
     <div id="breach-status" style="font-size:0.732rem;color:var(--text-muted);width:100%;text-align:center;margin-top:4px"></div>
@@ -2850,7 +2850,6 @@ function renderDashboardCore(){
   setT('cal-leg-card','Validade cartão','Card expiry');
   setT('cal-leg-holiday','Feriado','Holiday');
   setT('cal-ics-txt','Adicionar ao calendário do telemóvel','Add to phone calendar');
-  setT('s-themes-title','🎨 Outras opções','🎨 Other options');
   setT('dcard-favs-title','Favoritos','Favourites');
   setT('dcard-cats-title','Entradas por categoria','Entries by category');
   setT('dcard-oldest-title','Palavras-passe mais antigas','Oldest passwords');
@@ -11532,13 +11531,6 @@ function avRenderSettingsCore(){
   s('s-nudge-lbl',en?'Aurora suggestions':'Sugestões da Aurora');s('s-nudge-desc',en?'Small tips after you save (e.g. store the 2FA code, read an expiry date from a photo).':'Pequenas sugestões depois de gravares (ex.: guardar o código 2FA, ler a validade de uma foto).');
   s('s-nudge-on',en?'On':'Ligadas');s('s-nudge-off',en?'Off':'Desligadas');
   {const a=document.getElementById('s-nudge-on'),b=document.getElementById('s-nudge-off');if(a)a.classList.toggle('on',avNudgesOn());if(b)b.classList.toggle('on',!avNudgesOn());}
-  s('s-sw-lbl',en?'Tab transitions':'Transições entre abas');s('s-sw-desc',en?'When you swipe sideways, on the phone.':'Ao deslizar o dedo para o lado, no telemóvel.');
-  s('s-sw-parallax','Parallax');s('s-sw-stack',en?'Stacked cards':'Cartões em pilha');s('s-sw-reveal',en?'Aurora reveal':'Revelação Aurora');s('s-sw-fade',en?'Soft slide':'Deslize suave');s('s-sw-off',en?'Off':'Desligado');
-  ['parallax','stack','reveal','fade','off'].forEach(k=>{const b=document.getElementById('s-sw-'+k);if(b)b.classList.toggle('on',avSwStyle()===k);});
-  {const rm=document.getElementById('s-sw-rm'),red=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(rm){rm.style.display=red?'block':'none';rm.textContent=en?'⚠ Your phone has «Remove animations» turned on — transitions stay off (Accessibility settings).':'⚠ O teu telemóvel tem «Remover animações» ligado — as transições ficam desligadas (Definições do telemóvel → Acessibilidade).';}}
-  s('s-auto-lbl',en?'Automatic theme':'Tema automático');s('s-auto-desc',en?'Follows your phone or computer light/dark mode.':'Segue o modo claro/escuro do telemóvel ou computador.');
-  s('s-auto-on',en?'On':'Ligado');s('s-auto-off',en?'Off':'Desligado');
-  {const a=document.getElementById('s-auto-on'),b=document.getElementById('s-auto-off');if(a)a.classList.toggle('on',avThemeAuto());if(b)b.classList.toggle('on',!avThemeAuto());}
   const bkr=document.getElementById('s-bk-row');if(bkr){bkr.style.display=FSA_OK?'none':'';
     s('s-bk-lbl',en?'Automatic copy to Downloads':'Cópia automática para as Transferências');
     const drv=typeof driveOn==='function'&&driveOn(),sg=bkr.querySelector('.av-seg');if(sg)sg.style.display=drv?'none':'';   // com o Drive ligado a cópia não é feita: os botões não fariam nada
@@ -12350,15 +12342,6 @@ function avMono(name){
   let h=0;const n=String(name||'');for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;
   return '<span class="service-icon av-mono" style="background:linear-gradient(135deg,hsl('+h+',52%,46%),hsl('+((h+28)%360)+',58%,34%))" aria-hidden="true">'+esc(ini)+'</span>';
 }
-/* tema automático: segue o claro/escuro do sistema */
-function avThemeAuto(){try{return localStorage.getItem('av_theme_auto')==='1';}catch(e){return false;}}
-function avApplyAutoTheme(){if(!avThemeAuto()||!window.matchMedia||typeof setTheme!=='function')return;const want=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(typeof currentTheme==='undefined'||currentTheme!==want)setTheme(want);}
-function avSetThemeAuto(on){try{localStorage.setItem('av_theme_auto',on?'1':'0');}catch(e){}if(on)avApplyAutoTheme();avRenderSettings();toast(on?(avEn()?'Automatic theme on — follows your device.':'Tema automático ligado — segue o teu dispositivo.'):(avEn()?'Automatic theme off.':'Tema automático desligado.'));}
-(function(){
-  try{if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');(mq.addEventListener?mq.addEventListener('change',avApplyAutoTheme):mq.addListener(avApplyAutoTheme));}}catch(e){}
-  avHook('toggleTheme','before',()=>{if(avThemeAuto()){try{localStorage.setItem('av_theme_auto','0');}catch(e){}toast(avEn()?'Automatic theme turned off (you chose manually).':'Tema automático desligado (escolheste à mão).');}});
-  setTimeout(avApplyAutoTheme,50);
-})();
 
 /* ── calendário do telemóvel (.ics): só nomes e datas, nunca passwords ── */
 function avIcsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
@@ -13223,11 +13206,8 @@ document.addEventListener('click',e=>{const p=document.getElementById('av-tabs-p
   setTimeout(avApplyHidden,0);
 })();
 
-/* ══ v9.84 — DESLIZAR ENTRE ABAS (telemóvel): Parallax · Cartões em pilha · Revelação Aurora · Deslize suave ══ */
-function avSwStyle(){try{const v=localStorage.getItem('av_swipe_style');return ['parallax','stack','reveal','fade','off'].includes(v)?v:'stack';}catch(e){return 'stack';}}
-function avSetSwStyle(v){try{localStorage.setItem('av_swipe_style',v);}catch(e){}avRenderSettings();}
-const AV_SW={cand:false,on:false,lock:null,sx:0,sy:0,t0:0,dir:0,p:0,out:null,inn:null,tg:null,fx:0,fy:0,top:0,reduce:false,anim:0};
-const AV_SW_PROPS=['position','left','right','top','bottom','zIndex','overflow','background','animation','willChange','transform','filter','opacity','borderRadius','boxShadow','clipPath','transformOrigin','transition'];
+/* ══ DESLIZAR ENTRE SEPARADORES (telemóvel): um só efeito, sem opção nas Definições (pedido do dono) ══ */
+try{localStorage.removeItem('av_swipe_style');}catch(e){}
 function avSwGroups(){return Object.keys(TAB_GROUPS).filter(g=>{const b=document.getElementById('grp-btn-'+g);return b&&getComputedStyle(b).display!=='none';});}
 function avSwBlocked(t){
   if(!avAppOpen()||presentationMode||avIsDesk())return true;
@@ -13242,13 +13222,6 @@ function avSwBlocked(t){
   }
   return false;
 }
-function avSwCleanup(done){
-  const {out,inn}=AV_SW;
-  (AV_SW.outEls||[]).concat([inn]).forEach(el=>{if(el)AV_SW_PROPS.concat(['width','margin','boxSizing']).forEach(k=>{if(k==='animation'&&(el===out||el===inn))return;el.style[k]='';});});
-  if(inn&&!done){inn.classList.remove('av-sw-still');if(inn!==out)inn.classList.remove('active');}
-  (AV_SW.clones||[]).forEach(c=>c.remove());AV_SW.clones=[];
-  const ring=document.getElementById('av-sw-ring');if(ring)ring.style.opacity=0;const dim=document.getElementById('av-sw-dim');if(dim)dim.style.display='none';
-}
 /* ── deslizar (v9.89): a página acompanha um pouco o dedo; ao largar, o browser anima fotografias exatas das duas páginas ── */
 const AV_G={cand:false,lock:null,sx:0,sy:0,t0:0,dx:0,dir:0,el:null,raf:0,busy:false};
 function avGestTarget(dir){const gs=avSwGroups(),i=gs.indexOf(currentGroup),j=i+dir;return (i<0||j<0||j>=gs.length)?null:gs[j];}
@@ -13256,28 +13229,23 @@ function avGestPeek(){AV_G.raf=0;if(!AV_G.els||!AV_G.els.length)return;const W=i
   if(has){const lim=W*0.42;x=d*0.6;if(Math.abs(x)>lim)x=Math.sign(x)*(lim+(Math.abs(x)-lim)*0.15);}else x=Math.sign(d)*Math.min(48,Math.abs(d)*0.12);
   AV_G.els.forEach(el=>el.style.transform='translateX('+x.toFixed(1)+'px)');}
 function avGestReset(anim){const els=AV_G.els||[];els.forEach(el=>{if(anim){el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.style.transition='';el.style.willChange='';},220);}else{el.style.transition='';el.style.transform='';el.style.willChange='';}});AV_G.els=[];AV_G.el=null;}
-function avVTok(){return !!document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&avSwStyle()!=='off';}
-function avVTRun(run,dir,kind,fx,fy){
-  const root=document.documentElement,st=kind==='tap'?'tap':avSwStyle();
+function avVTok(){return !!document.startViewTransition&&!skStill();}
+function avVTRun(run,dir,tap){
+  const root=document.documentElement;
   if(!avVTok()){run();return;}
   const tok=(AV_G.tok=(AV_G.tok||0)+1);AV_G.busy=true;
   root.style.setProperty('--avd',String(dir));
-  fx=fx||innerWidth*(dir>0?0.8:0.2);fy=fy||innerHeight*0.6;
-  root.style.setProperty('--avx',Math.round(fx)+'px');root.style.setProperty('--avy',Math.round(fy)+'px');
-  root.style.setProperty('--avr',Math.ceil(Math.hypot(Math.max(fx,innerWidth-fx),Math.max(fy,innerHeight-fy))*1.05)+'px');
-  root.classList.remove('av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');root.classList.add('av-vt','av-vt-'+st);
-  let ring=null;
+  root.classList.toggle('av-vt-tap',!!tap);root.classList.toggle('av-vt-fade',!tap);root.classList.add('av-vt');
   const vt=document.startViewTransition(()=>{run();
     try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}
-    {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */
-    if(st==='reveal'){const R=parseFloat(root.style.getPropertyValue('--avr'))||600;ring=document.createElement('div');ring.className='av-vt-ring';Object.assign(ring.style,{left:(fx-R)+'px',top:(fy-R)+'px',width:(2*R)+'px',height:(2*R)+'px'});document.body.appendChild(ring);}});
+    {const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';}  /* sem animação de entrada nesta troca — limpa-se sozinha na troca seguinte */});
   AV_G.vt=vt;
-  const done=()=>{if(ring)ring.remove();if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
+  const done=()=>{if(AV_G.tok!==tok)return;root.classList.remove('av-vt','av-vt-fade','av-vt-tap');AV_G.busy=false;AV_G.vt=null;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
 }
 function avGestGo(dir){
   const tg=avGestTarget(dir);if(!tg){avGestReset(true);return;}
-  avVTRun(()=>{avGestReset(false);switchGroup(tg);try{window.scrollTo(0,0);}catch(e){}},dir,'swipe',AV_G.fx,AV_G.fy);
+  avVTRun(()=>{avGestReset(false);switchGroup(tg);try{window.scrollTo(0,0);}catch(e){}},dir);
 }
 /* toques nas abas e sub-abas (telemóvel): o mesmo sem piscar, com um deslize curto na direção certa */
 document.addEventListener('click',e=>{
@@ -13286,32 +13254,29 @@ document.addEventListener('click',e=>{
   let run,dir;
   if(b.id.indexOf('grp-btn-')===0){const g=b.id.slice(8);if(g===currentGroup)return;const gs=Object.keys(TAB_GROUPS);dir=gs.indexOf(g)>gs.indexOf(currentGroup)?1:-1;run=()=>switchGroup(g);}
   else{const leaf=b.id.slice(8);if(leaf===avCurTab||!TAB_GROUPS[currentGroup])return;const lv=TAB_GROUPS[currentGroup];dir=lv.indexOf(leaf)>lv.indexOf(avCurTab)?1:-1;run=()=>switchTab(leaf);}
-  e.preventDefault();e.stopImmediatePropagation();avVTRun(run,dir,'tap');
+  e.preventDefault();e.stopImmediatePropagation();avVTRun(run,dir,true);
 },true);
 /* ── v9.93: O DEDO CONTROLA A TRANSIÇÃO — a aba nova entra/revela-se ao ritmo do dedo (fotografias exatas: nada estica nem pisca);
-      ao largar completa-se ou volta atrás. Na Revelação Aurora o círculo nasce onde tocaste. ── */
-const AV_S={on:false,vt:null,anims:null,ring:null,p:0,want:null,intent:null,from:null,sy:0,tg:null,dir:0,tok:0,tw:0};
+      ao largar completa-se ou volta atrás.  ── */
+const AV_S={on:false,vt:null,anims:null,p:0,want:null,intent:null,from:null,sy:0,tg:null,dir:0,tok:0,tw:0};
 const AV_SCR_W=0.85;   // fração da largura do ecrã que corresponde à transição completa
 function avScrubSet(p){AV_S.p=Math.max(0,Math.min(1,p));if(!AV_S.anims)return;
   AV_S.anims.forEach(a=>{try{const tm=a.effect.getTiming();a.currentTime=(tm.delay||0)+AV_S.p*(tm.duration||0);}catch(e){}});}
 function avScrubStart(dir){
   const tg=avGestTarget(dir);if(!tg||!avVTok())return false;
-  const st=avSwStyle(),root=document.documentElement,fx=AV_G.sx,fy=AV_G.sy;
-  const tok=++AV_S.tok;Object.assign(AV_S,{on:true,vt:null,anims:null,ring:null,p:0,want:null,intent:null,from:{g:currentGroup,t:avCurTab},sy:window.scrollY||0,tg,dir});
+  const root=document.documentElement;
+  const tok=++AV_S.tok;Object.assign(AV_S,{on:true,vt:null,anims:null,p:0,want:null,intent:null,from:{g:currentGroup,t:avCurTab},sy:window.scrollY||0,tg,dir});
   AV_G.busy=true;
-  root.style.setProperty('--avd',String(dir));root.style.setProperty('--avx',Math.round(fx)+'px');root.style.setProperty('--avy',Math.round(fy)+'px');
-  root.style.setProperty('--avr',Math.ceil(Math.hypot(Math.max(fx,innerWidth-fx),Math.max(fy,innerHeight-fy))*1.05)+'px');
-  root.classList.remove('av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap');root.classList.add('av-vt','av-vt-'+st,'av-vt-scrub');
+  root.style.setProperty('--avd',String(dir));root.classList.remove('av-vt-tap');root.classList.add('av-vt','av-vt-fade','av-vt-scrub');
   const vt=document.startViewTransition(()=>{
     switchGroup(tg);const nt=document.getElementById('tab-'+avCurTab);if(nt)nt.style.animation='none';try{window.scrollTo(0,0);}catch(e){}
-    try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}
-    if(st==='reveal'){const R=parseFloat(root.style.getPropertyValue('--avr'))||600;const ring=document.createElement('div');ring.className='av-vt-ring';Object.assign(ring.style,{left:(fx-R)+'px',top:(fy-R)+'px',width:(2*R)+'px',height:(2*R)+'px'});document.body.appendChild(ring);AV_S.ring=ring;}});
+    try{window.__aurFabRaw&&window.__aurFabRaw();}catch(e){}});
   AV_S.vt=vt;
   vt.ready.then(()=>{if(AV_S.tok!==tok)return;
     AV_S.anims=document.getAnimations().filter(a=>a.effect&&/::view-transition/.test(a.effect.pseudoElement||''));
     AV_S.anims.forEach(a=>a.pause());avScrubSet(AV_S.p);if(AV_S.want!==null)avScrubRelease(AV_S.want);}).catch(()=>{});
-  const done=()=>{if(AV_S.ring&&AV_S.tok===tok){AV_S.ring.remove();AV_S.ring=null;}if(AV_S.tok!==tok)return;
-    root.classList.remove('av-vt','av-vt-parallax','av-vt-stack','av-vt-reveal','av-vt-fade','av-vt-tap','av-vt-scrub');
+  const done=()=>{if(AV_S.tok!==tok)return;
+    root.classList.remove('av-vt','av-vt-fade','av-vt-tap','av-vt-scrub');
     AV_S.on=false;AV_S.vt=null;AV_S.anims=null;AV_G.busy=false;AV_G.lock=null;try{aurFab();}catch(e){}};
   vt.finished.then(done,done);
   return true;
@@ -13336,7 +13301,7 @@ function avScrubFinish(commit){
   }
   try{AV_S.vt.skipTransition();}catch(e){}
 }
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1||avSwStyle()==='off'){AV_G.cand=false;return;}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){AV_G.cand=false;return;}
   if(AV_S.on){const c=AV_S.intent!=null?AV_S.intent:AV_S.p>=0.5;avScrubSet(c?1:0);avScrubFinish(c);}      // gesto novo a meio: termina o anterior já
   else if(AV_G.busy&&AV_G.vt){try{AV_G.vt.skipTransition();}catch(err){}AV_G.busy=false;}
   const t=e.touches[0];AV_G.cand=!avSwBlocked(e.target);AV_G.lock=null;AV_G.mode=null;AV_G.sx=t.clientX;AV_G.sy=t.clientY;AV_G.t0=performance.now();AV_G.dx=0;AV_G.p=0;AV_G.fx=t.clientX;AV_G.fy=t.clientY;
@@ -13367,7 +13332,7 @@ document.addEventListener('touchcancel',()=>{if(!AV_G.cand)return;AV_G.cand=fals
    à cópia local (que, nos browsers sem acesso a ficheiros, é o próprio cofre). */
 /* (a fila de envios para o Drive está agora em driveSafeUpload, em 09-gravar-bens-drive.js) */
 /* limpa o animation:none deixado por um gesto cancelado, para a animação de entrada normal das abas funcionar */
-avHook('tab','before',()=>{if(!(typeof AV_SW!=='undefined'&&AV_SW.on))document.querySelectorAll('.av-sw-still').forEach(el=>el.classList.remove('av-sw-still'));document.querySelectorAll('[id^="tab-"]').forEach(el=>{if(el.style.animationName==='none'&&!(typeof AV_SW!=='undefined'&&AV_SW.on))el.style.animation='';});});
+avHook('tab','before',()=>{document.querySelectorAll('[id^="tab-"]').forEach(el=>{if(el.style.animationName==='none')el.style.animation='';});});
 
 
 /* ══ v9.89 — abas: só redesenhar se algo mudou (dados, idioma, pasta, filtros, modo privado) ══ */
@@ -15279,7 +15244,7 @@ function avBackupLine(){
    edição (com a password), o editor de notas, o titular do cartão e as renovações — e a palavra-passe mestra nos
    campos do ecrã de criação durante toda a sessão. Quem abrisse as ferramentas do browser lia tudo. */
 const AV_WIPE_KEEP=new Set(['drive-cid']);   // configuração, não dados do cofre
-const AV_WIPE_HTML=['read-content','read-actions','dash-renewals','docview-body','docview-title','docview-sub'];
+const AV_WIPE_HTML=['read-content','read-actions','dash-renewals','docview-body','docview-title','docview-sub','cv-rows','cv-bar'];
 function avWipeInputs(root){
   (root||document).querySelectorAll('input,textarea').forEach(el=>{
     const t=(el.type||'').toLowerCase();
@@ -15470,7 +15435,7 @@ function setMotion(m){
   skArtBuild();skRenderSettings();
 }
 // escolher à mão desliga o «Tema automático» (como no botão do tema)
-function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;try{if(typeof avThemeAuto==='function'&&avThemeAuto()){localStorage.setItem('av_theme_auto','0');if(typeof avRenderSettings==='function')avRenderSettings();}}catch(e){}setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
+function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
 avAllow('setSkin','setMotion','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
 
 function skRenderSettings(){
@@ -17200,7 +17165,8 @@ function selPaint(){
   bar.querySelector('.selbar-n').textContent=n?(en?n+' selected':(n===1?'1 selecionada':n+' selecionadas')):(en?'Tap the accounts you want to move, archive or delete':'Toca nas contas que queres mover, arquivar ou apagar');
   bar.querySelectorAll('[data-need]').forEach(b=>b.disabled=!n);
 }
-function selToggleMode(on){
+function selToggleMode(){return avHooked('selToggleMode',selToggleModeCore,this,arguments);}
+function selToggleModeCore(on){
   AV_SEL.on=typeof on==='boolean'?on:!AV_SEL.on;AV_SEL.ids.clear();
   document.body.classList.toggle('av-sel',AV_SEL.on);
   const en=currentLang==='en';
@@ -17333,7 +17299,7 @@ function avShift(draw){
 /* ── Folhas que sobem de baixo: arrastam-se para baixo para fechar ──
    Só as que têm pega («+», separadores, detalhes da conta, «Mais»). As janelas com campos por preencher não: um gesto
    sem querer deitava fora o que se escreveu. Também vale arrastar no fundo escuro. */
-const AVM_SHEETS=[['#av-add-pop.sheet.open',()=>avAddClose()],['#av-tabs-pop.sheet.open',()=>avTabsClose()],['#avn-sheet.open>.avn-sheet',()=>avnClose()],['#sk-more-overlay.open>.modal',()=>skMoreClose()]];
+const AVM_SHEETS=[['#av-add-pop.sheet.open',()=>avAddClose()],['#av-tabs-pop.sheet.open',()=>avTabsClose()],['#avn-sheet.open>.avn-sheet',()=>avnClose()],['.avn-sheet-ov:is(#cv-sheet,#cv-sec).open>.avn-sheet',()=>cvClose()],['#sk-more-overlay.open>.modal',()=>skMoreClose()]];
 const AVM_D={el:null,close:null,y:0,x:0,dy:0,t:0,on:false};
 function avSheetDrop(){const e=AVM_D.el;AVM_D.el=null;AVM_D.on=false;if(e){e.style.transition='';e.style.transform='';}}
 document.addEventListener('touchstart',e=>{
@@ -17368,3 +17334,71 @@ avHook('lock','before',avSheetDrop);
 function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
 {let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
   avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}
+/* ══ BARRA DO COFRE NO TELEMÓVEL ══
+   Antes havia quatro faixas por cima da lista (Cofre/2FA, categorias, segurança e botões) e só cabia uma conta no ecrã.
+   Agora é uma linha: o que se está a ver, a ordem, a nota de segurança e «⋯»; cada uma abre uma folha que sobe de baixo.
+   No PC há espaço: continuam as categorias ao lado e o cartão de segurança à vista. */
+const CV_SORT={fav:['Favoritas','Favourites'],name:['A→Z','A→Z'],date:['Recentes','Recent'],cat:['Categoria','Category']};
+const cvMq=window.matchMedia?matchMedia('(max-width:768px)'):null;
+function cvBar(){
+  const bar=document.getElementById('cv-bar');if(!bar)return;
+  if(!masterKey&&!presentationMode){bar.innerHTML='';return;}   // bloqueado: não fica aqui nada do cofre
+  const en=currentLang==='en',D='<svg class="cv-d" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  if(AV_SEL.on){bar.innerHTML='<button type="button" class="cv-p on" id="cv-cancel" data-act="selToggleMode">✕ '+(en?'Cancel the selection':'Cancelar a seleção')+'</button>';return;}
+  const act=vault.filter(e=>!e.archived),all=currentCat==='all'&&!currentTag,n=currentTag?act.filter(e=>(e.tags||[]).includes(currentTag)).length:currentCat==='all'?act.length:act.filter(e=>e.cat===currentCat).length;
+  const cat=currentCat==='all'?null:allEntryCats().find(c=>c.key===currentCat),name=currentTag||(cat?cat.label:en?'All':'Todas'),ico=currentTag?'🏷️':cat?cat.icon:'';
+  const sort=CV_SORT[document.getElementById('sort-select').value]||CV_SORT.fav,score=act.length?calcSecurityScore():null;
+  const col=score>=80?'var(--green)':score>=50?'var(--accent-ink)':'var(--red)';
+  bar.innerHTML='<button type="button" class="cv-p cv-cat'+(all?'':' on')+'" id="cv-cat" data-act="cvOpen" data-arg="cat" aria-haspopup="dialog" aria-label="'+esc((en?'Category: ':'Categoria: ')+name+', '+n)+'">'+(ico?'<span aria-hidden="true">'+avSafeIcon(ico)+'</span>':'')+'<b>'+esc(name)+'</b><small>'+n+'</small>'+D+'</button>'
+    +'<button type="button" class="cv-p cv-sort" id="cv-sort" data-act="cvOpen" data-arg="sort" aria-haspopup="dialog" aria-label="'+(en?'Sort: ':'Ordenar: ')+sort[en?1:0]+'"><b>'+sort[en?1:0]+'</b>'+D+'</button>'
+    +(score===null?'':'<button type="button" class="cv-p cv-score" id="cv-score" data-act="cvOpen" data-arg="sec" aria-haspopup="dialog" aria-label="'+(en?'Security: '+score+' out of 100':'Segurança: '+score+' em 100')+'" style="color:'+col+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><b>'+score+'</b></button>')
+    +'<button type="button" class="cv-p cv-more" id="cv-more" data-act="cvOpen" data-arg="more" aria-haspopup="dialog" aria-label="'+(en?'More vault options':'Mais opções do cofre')+'">⋯</button>';
+}
+function cvRows(k){
+  const en=currentLang==='en',row=(on,fn,arg,ico,txt,n)=>'<button type="button" class="cv-r'+(on?' on':'')+'"'+(k==='more'?'':' aria-pressed="'+!!on+'"')+' data-act="cvDo" data-arg="'+fn+'" data-arg2="'+esc(arg)+'">'+(ico?'<span class="cv-i" aria-hidden="true">'+ico+'</span>':'')+'<b>'+esc(txt)+'</b>'+(n==null?'':'<small>'+n+'</small>')+'<i aria-hidden="true">'+(on?'✓':'')+'</i></button>';
+  if(k==='sort'){const v=document.getElementById('sort-select').value;return [...document.getElementById('sort-select').options].map(o=>row(o.value===v,'sort',o.value,'',o.textContent)).join('');}
+  if(k==='more'){
+    const v=vaultView(),S=(id)=>{const s=document.querySelector('#'+id+' svg');return s?s.outerHTML:'';};
+    return '<div class="av-seg cv-view" role="group" aria-label="'+(en?'How to show the accounts':'Como mostrar as contas')+'">'+[['compact','Lista','List'],['normal','Quadrados','Grid']].map(([x,p,e])=>'<button type="button" class="'+(v===x?'on':'')+'" aria-pressed="'+(v===x)+'" data-act="cvDo" data-arg="view" data-arg2="'+x+'">'+(en?e:p)+'</button>').join('')+'</div>'
+      +row(0,'select','',S('vault-select-btn'),en?'Select several accounts':'Selecionar várias contas')+row(0,'folder','',S('vault-newfolder-btn'),en?'New folder':'Nova pasta')
+      +row(0,'qr','',S('tb-qrimport-btn'),en?'Scan an entry’s QR code':'Ler o QR de uma entrada')+row(0,'cats','',S('view-compact'),en?'Manage categories':'Gerir categorias');
+  }
+  const act=vault.filter(e=>!e.archived),cnt={};act.forEach(e=>{cnt[e.cat]=(cnt[e.cat]||0)+1;});
+  const tags=[...new Set(act.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b));
+  return row(currentCat==='all'&&!currentTag,'cat','all',avSafeIcon(CATS.all.icon),en?'All':'Todas',act.length)
+    +allEntryCats().filter(c=>cnt[c.key]||c.key===currentCat||customCats.some(x=>x.key===c.key)).map(c=>row(currentCat===c.key&&!currentTag,'cat',c.key,avSafeIcon(c.icon),c.label,cnt[c.key]||0)).join('')
+    +(tags.length?'<div class="cv-t">'+t('sbTags')+'</div>'+tags.map(x=>row(currentTag===x,'tag',x,'🏷️',x,act.filter(e=>(e.tags||[]).includes(x)).length)).join(''):'');
+}
+function cvOpen(k){
+  const en=currentLang==='en';
+  if(k!=='sec'){
+    document.getElementById('cv-title').textContent={cat:en?'Show':'Mostrar',sort:en?'Sort by':'Ordenar por',more:en?'Vault options':'Opções do cofre'}[k];
+    document.getElementById('cv-rows').innerHTML=cvRows(k);
+  }else document.getElementById('cv-sec-title').textContent=en?'Vault security':'Segurança do cofre';
+  document.querySelectorAll('#cv-sheet .avn-x,#cv-sec .avn-x').forEach(b=>b.setAttribute('aria-label',en?'Close':'Fechar'));
+  const ov=document.getElementById(k==='sec'?'cv-sec':'cv-sheet');ov.classList.add('open');ov.dataset.k=k;
+  setTimeout(()=>{const s=ov.querySelector('.avn-sheet'),on=ov.querySelector('.cv-r.on');if(!ov.classList.contains('open'))return;s.tabIndex=-1;s.focus({preventScroll:true});if(on)on.scrollIntoView({block:'nearest'});},60);
+}
+function cvClose(){
+  document.querySelectorAll('#cv-sheet.open,#cv-sec.open').forEach(ov=>{
+    const inside=ov.contains(document.activeElement);ov.classList.remove('open');
+    const b=document.getElementById({cat:'cv-cat',sort:'cv-sort',sec:'cv-score',more:'cv-more'}[ov.dataset.k]);if(inside&&b)b.focus({preventScroll:true});
+  });
+}
+const CV_DO={cat:a=>selectCat(a),tag:a=>selectTag(a),sort:a=>{document.getElementById('sort-select').value=a;avShift(renderCards);},view:a=>setView(a),select:()=>selToggleMode(true),
+  folder:()=>openFolderModal(null,'vault'),qr:()=>openQrScanner('share'),cats:()=>openCatManager()};
+function cvDo(k,a){if(!Object.hasOwn(CV_DO,k))return;cvClose();CV_DO[k](a);cvBar();}
+avAllow('cvOpen','cvClose','cvDo');
+// no telemóvel o cartão de segurança vive dentro da folha; no PC volta ao sítio dele
+function cvPlace(){
+  const card=document.getElementById('vault-securebar'),home=document.querySelector('#tab-vault .content-header'),inSheet=document.getElementById('cv-sec-body');
+  if(cvMq&&cvMq.matches){if(card.parentElement!==inSheet)inSheet.appendChild(card);}
+  else{if(card.nextElementSibling!==home)home.before(card);cvClose();}
+}
+cvPlace();if(cvMq&&cvMq.addEventListener)cvMq.addEventListener('change',cvPlace);
+avHook('renderCards','after',cvBar);
+avHook('tab','before',cvClose);avHook('lock','before',cvClose);
+avHook('selToggleMode','after',cvBar);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cvClose();});
+// a auditoria abre a sua janela: a folha sai da frente
+document.getElementById('cv-sec').addEventListener('click',e=>{if(e.target.closest('[data-act="openHealthCheck"]'))cvClose();},true);

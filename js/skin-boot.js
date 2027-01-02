@@ -20,7 +20,11 @@
   var motion = get('av_motion', 'suave');
   if (!/^(completo|suave|desligado)$/.test(motion)) motion = 'suave';
   var mode = get('cv_theme_mode', 'dark');
-  if (get('av_theme_auto', '0') === '1' && window.matchMedia) mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // o «Tema automático» saiu (v13.32): quem o tinha ligado fica com o modo em que estava
+  if (get('av_theme_auto', '')) try {
+    if (get('av_theme_auto', '') === '1' && window.matchMedia) localStorage.setItem('cv_theme_mode', mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    localStorage.removeItem('av_theme_auto');
+  } catch (e) {}
   d.setAttribute('data-skin', skin);
   d.classList.add('sk-new');
   d.setAttribute('data-motion', motion);

@@ -81,7 +81,7 @@ function avBackupLine(){
    edição (com a password), o editor de notas, o titular do cartão e as renovações — e a palavra-passe mestra nos
    campos do ecrã de criação durante toda a sessão. Quem abrisse as ferramentas do browser lia tudo. */
 const AV_WIPE_KEEP=new Set(['drive-cid']);   // configuração, não dados do cofre
-const AV_WIPE_HTML=['read-content','read-actions','dash-renewals','docview-body','docview-title','docview-sub'];
+const AV_WIPE_HTML=['read-content','read-actions','dash-renewals','docview-body','docview-title','docview-sub','cv-rows','cv-bar'];
 function avWipeInputs(root){
   (root||document).querySelectorAll('input,textarea').forEach(el=>{
     const t=(el.type||'').toLowerCase();
