@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.31';
+const APP_VERSION='13.32';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -45,6 +45,10 @@ function avHooked(name,core,self,args){
     return ctx.result;
   }finally{if(h)for(const k of h.finally.slice())if(k.n>cut)avRunHook(name,'finally',k.f,ctx);}   // «no fim», mesmo com erro
 }
+/* «2027-07-10» é esse dia, aqui. new Date('2027-07-10') é meia-noite em Londres: no verão dava mais uma hora (e «amanhã» no
+   próprio dia), nos Açores dava o dia anterior. */
+function avDay(v){const s=String(v||'');return new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T00:00:00':s);}
+function avIsoDay(d){const x=d?new Date(d):new Date(),z=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
 let trash=[];

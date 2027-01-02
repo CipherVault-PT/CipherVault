@@ -2297,6 +2297,7 @@ html.av-app #drive-quick :is(.dq-guide,.dq-ok,.dq-warn){display:none!important}
 .vault-find{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:0 14px;min-height:46px;border:1px solid var(--border);border-radius:14px;background:rgba(var(--white-rgb),.03);color:var(--text-muted)}
 .vault-find:focus-within{border-color:var(--accent-dim);color:var(--accent-ink)}
 .vault-find input{flex:1;min-width:0;border:none;background:none;color:var(--text);font-size:.92rem;padding:12px 0;outline:none}
+#search-input::-webkit-search-cancel-button{display:none}   /* já há um «×» da app */
 .vault-find input::-webkit-search-cancel-button{cursor:pointer}
 .gs-totp-copy{margin-top:10px}
 .av-flash{animation:avFlash 1.6s ease}

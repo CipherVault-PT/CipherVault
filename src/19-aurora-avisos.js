@@ -14,7 +14,7 @@ function auriStore(){
 function auriSnoozed(){const o=auriStore(),now=Date.now();Object.keys(o).forEach(k=>{if(o[k]<now)delete o[k];});return o;}
 function auriSnooze(id,days){const o=auriSnoozed();o[id]=Date.now()+days*864e5;if(typeof markUnsaved==='function')markUnsaved();auriBadge();}
 function auriDays(d){const x=new Date(d);x.setHours(0,0,0,0);return Math.round((x-aurToday())/864e5);}
-function auriIso(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function auriIso(d){return avIsoDay(d);}
 function auriWhen(n){return n<0?aurL('há '+(-n)+(n===-1?' dia':' dias'),(-n)+(n===-1?' day':' days')+' ago'):n===0?aurL('hoje','today'):n===1?aurL('amanhã','tomorrow'):aurL('em '+n+' dias','in '+n+' days');}
 
 // lista de avisos: {id, sev (3 urgente · 2 importante · 1 dica), icon, text, chips}

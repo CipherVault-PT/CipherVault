@@ -56,7 +56,7 @@ let totpQrParams=null;
 const totpB32Norm=s=>String(s||'').toUpperCase().replace(/[\s\-=]/g,'');
 function openTotpModal(id=null){
   totpQrParams=null;
-  setTimeout(()=>{const r=document.getElementById('tf-recovery');if(r){const e=id?totp.find(x=>x.id===id):null;r.value=e&&e.recovery?e.recovery:'';}},0);
+  {const r=document.getElementById('tf-recovery');if(r){const e=id?totp.find(x=>x.id===id):null;r.value=e&&e.recovery?e.recovery:'';}}
   editingTotpId=id;
   const isEdit=!!id;
   document.getElementById('totp-modal-title').textContent=isEdit
@@ -82,10 +82,10 @@ function openTotpModal(id=null){
   if(scanBtn)scanBtn.style.display='flex';
   const scanTxt=document.getElementById('tf-scan-txt');
   if(scanTxt)scanTxt.textContent=currentLang==='en'?'Scan QR':'Ler QR';
-  document.getElementById('totp-overlay').classList.add('open');
+  document.getElementById('totp-overlay').classList.add('open');formOpen('totp-overlay');
   avFocusSoon('tf-name',100);
 }
-function closeTotpModal(){const o=document.getElementById('totp-overlay');if(o)o.classList.remove('open');editingTotpId=null;}
+function closeTotpModal(force){if(force!==true&&formHold('totp-overlay',closeTotpModal))return false;const o=document.getElementById('totp-overlay');if(o)o.classList.remove('open');editingTotpId=null;}
 function saveTotp(){
   if(totpRecWrap&&!totpUnlocked){toast(currentLang==='en'?'Unlock the 2FA vault first.':'Desbloqueia primeiro o cofre 2FA.');return;}
   let name=document.getElementById('tf-name').value.trim();
@@ -122,7 +122,7 @@ function saveTotp(){
   const idx=prev?totp.indexOf(prev):-1;
   if(idx>=0)totp[idx]=entry;else totp.push(entry);
   logActivity(prev?'edit':'add',name,'🔢');
-  closeTotpModal();avShift(renderTotp);
+  closeTotpModal(true);avShift(renderTotp);
   toast(prev?(currentLang==='en'?'2FA updated!':'2FA atualizado!'):(currentLang==='en'?'2FA added!':'2FA adicionado!'));
   markUnsaved();
 }

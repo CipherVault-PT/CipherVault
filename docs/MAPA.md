@@ -12,7 +12,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `05-aspeto-definicoes` | temas e cores, Definições, exportar CSV |
 | `06-abas-idioma` | separadores (`switchTab`), `renderAll`, idioma |
 | `07-painel-cofre-calendario` | Início, lista do Cofre e vistas, `markUnsaved`, `esc`, calendário, avisos |
-| `08-entradas-notas-cartoes` | janela da entrada, anexos, gerador, notas, cartões, mudar a palavra-passe mestra |
+| `08-entradas-notas-cartoes` | janela da entrada, anexos, gerador, notas, cartões, perguntar antes de descartar (`formHold`), mudar a palavra-passe mestra |
 | `09-gravar-bens-drive` | **gravar** (`saveFile`, `localVaultSave`), bens, **Google Drive** (envio, junção em 3 vias, histórico) |
 | `10-documentos-carteira-subscricoes` | importar CSV, PDF, documentos, cartões de loja, subscrições, dados pessoais |
 | `11-totp-fundos-marcas` | códigos 2FA, fundos animados, ícones de marcas, cópias locais, fugas (`checkBreaches`), modo privado |

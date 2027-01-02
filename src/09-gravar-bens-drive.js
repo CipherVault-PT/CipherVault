@@ -37,9 +37,9 @@ const ASSET_SCHEMA={
 function assetDates(a){
   const en=currentLang==='en';
   const out=[];
-  const mk=(v,sub)=>{if(!v)return;const d=new Date(v);if(!isNaN(d))out.push({date:d,sub});};
+  const mk=(v,sub)=>{if(!v)return;const d=avDay(v);if(!isNaN(d))out.push({date:d,sub});};
   if(a.kind==='warranty'&&a.buyDate&&a.years){
-    const d=new Date(a.buyDate);
+    const d=avDay(a.buyDate);
     if(!isNaN(d)){d.setFullYear(d.getFullYear()+(parseInt(a.years)||0));out.push({date:d,sub:en?'warranty ends':'fim da garantia'});}
   }
   if(a.kind==='license')mk(a.expiry,en?'license expires':'licença expira');
@@ -49,7 +49,7 @@ function assetDates(a){
     mk(a.service,en?'service':'revisão');
   }
   if(a.kind==='dates'&&a.date){
-    const d=new Date(a.date);
+    const d=avDay(a.date);
     if(!isNaN(d)){
       if(a.yearly){
         const t=new Date();t.setHours(0,0,0,0);
@@ -156,9 +156,9 @@ function openAssetModal(kind,id){
   renderAttachList('asset');
   document.getElementById('asset-cancel-btn').textContent=en?'Cancel':'Cancelar';
   document.getElementById('asset-save-btn').textContent=en?'Save':'Guardar';
-  document.getElementById('asset-overlay').classList.add('open');
+  document.getElementById('asset-overlay').classList.add('open');formOpen('asset-overlay');
 }
-function closeAssetModal(){document.getElementById('asset-overlay').classList.remove('open');attReset('asset');editingAssetId=null;assetAttachments=[];}
+function closeAssetModal(force){if(force!==true&&formHold('asset-overlay',closeAssetModal))return false;document.getElementById('asset-overlay').classList.remove('open');attReset('asset');editingAssetId=null;assetAttachments=[];}
 
 function saveAsset(){
   if(attBusy('asset'))return attThen('asset','asset-save-btn',saveAsset);
@@ -176,7 +176,7 @@ function saveAsset(){
   obj.attachments=assetAttachments;
   if(editingAssetId){const i=assets.findIndex(x=>x.id===editingAssetId);if(i>=0)assets[i]=obj;logActivity('edit',obj.name,sch.icon);}
   else{assets.push(obj);logActivity('add',obj.name,sch.icon);}
-  closeAssetModal();renderAssets(kind);markUnsaved();
+  closeAssetModal(true);renderAssets(kind);markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
 
@@ -198,7 +198,7 @@ function openFuelModal(vid){
   const v=(assets||[]).find(x=>x.id===vid);if(!v)return;
   const en=currentLang==='en';
   document.getElementById('fuel-modal-title').textContent='⛽ '+(en?'Refuelling — ':'Abastecimentos — ')+(v.name||'');
-  document.getElementById('fuel-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('fuel-date').value=avIsoDay();
   ['fuel-liters','fuel-euros','fuel-km'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   document.getElementById('fuel-lbl-date').textContent=en?'Date':'Data';
   document.getElementById('fuel-lbl-liters').textContent=en?'Litres':'Litros';
@@ -259,7 +259,7 @@ function renderFuel(){
   const consOf={};st.rows.forEach(r=>consOf[r.id]=r.cons);
   const sorted=list.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
   box.innerHTML=sorted.map(f=>{
-    const d=new Date(f.date);
+    const d=avDay(f.date);
     const ds=isNaN(d)?'':d.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'2-digit',year:'2-digit'});
     const c=consOf[f.id];
     return '<div class="fuel-row">'+

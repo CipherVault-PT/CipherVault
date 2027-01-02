@@ -257,10 +257,10 @@ function openDocModalCore(id=null){
     populateFolderSelect(currentFolderId||'');
     clearDocFile();
   }
-  document.getElementById('doc-overlay').classList.add('open');
+  document.getElementById('doc-overlay').classList.add('open');formOpen('doc-overlay');
   avFocusSoon('doc-title-input',100);
 }
-function closeDocModal(){document.getElementById('doc-overlay').classList.remove('open');attReset('doc');editingDocId=null;pendingDocFile=null;}
+function closeDocModal(force){if(force!==true&&formHold('doc-overlay',closeDocModal))return false;document.getElementById('doc-overlay').classList.remove('open');attReset('doc');editingDocId=null;pendingDocFile=null;}
 
 function handleDocFileSelect(e){
   const file=e.target.files[0];if(!file)return;
@@ -320,7 +320,7 @@ function saveDocCore(){
   const idx=prev?documents.indexOf(prev):-1;
   if(idx>=0)documents[idx]=doc;else documents.push(doc);
   logActivity(wasEditing?'edit':'add',title,'📁');
-  closeDocModal();
+  closeDocModal(true);
   setTimeout(()=>{
     avShift(renderDocs);
     toast(wasEditing?(currentLang==='en'?'Document updated!':'Documento atualizado!'):(currentLang==='en'?'Document added!':'Documento adicionado!'));
@@ -428,8 +428,8 @@ function renderRenewals(){
     const st=getExpiryStatus(d.expiry);
     if(!st)return;
     items.push({name:d.title||(en?'Document':'Documento'),icon:d.icon||'📄',
-      kind:en?'Document':'Documento',date:new Date(d.expiry),iso:d.expiry,status:st,
-      go:()=>{switchTab('docs');}});
+      kind:en?'Document':'Documento',date:avDay(d.expiry),iso:d.expiry,status:st,
+      go:()=>docGo(d.id)});
   });
   bankCards.forEach(cd=>{
     if(cd.archived)return;
@@ -438,9 +438,9 @@ function renderRenewals(){
     const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');   // data local (toISOString podia recuar um dia no verão)
     const st=getExpiryStatus(iso);
     if(!st)return;
-    items.push({name:cd.name||(en?'Card':'Cartão'),icon:'💳',
+    items.push({name:cd.name||cd.bank||(en?'Card':'Cartão'),icon:'💳',
       kind:en?'Bank card':'Cartão bancário',date:dt,iso,status:st,
-      go:()=>{switchTab('cards');}});
+      go:()=>cardGo(cd.id)});
   });
   // Nada com validade em lado nenhum → esconde a secção por completo
   if(!items.length){wrap.style.display='none';return;}
@@ -491,6 +491,17 @@ function renderRenewals(){
     </div>`).join('');
   window._renewalItems=soon;
 }
+// abre o documento na pasta dele, sem filtros que o escondam
+function docGo(id){
+  const d=documents.find(x=>x.id===id);if(!d)return;
+  currentDocFilter='all';currentFolderId=avFolderOf(d.folderId,docFolders);
+  switchTab('docs');setDocValidityFilter('all');openDocPreview(id);
+}
+function cardGo(id){
+  switchTab('cards');
+  setTimeout(()=>{const c=document.getElementById('cc-'+id);if(!c)return;
+    c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('av-flash');setTimeout(()=>c.classList.remove('av-flash'),1600);},120);
+}
 function _renewalGo(idx){
   const it=(window._renewalItems||[])[idx];
   if(it&&it.go)it.go();
@@ -512,7 +523,7 @@ function renderDocs(){
   // Filter buttons
   const filterRow=document.getElementById('docs-filter-row');
   const allCats=['all',...Object.keys(DOC_CATS)];
-  const scope=documents.filter(d=>!d.archived&&(d.folderId||null)===(currentFolderId||null));
+  const scope=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
   const catCount={};scope.forEach(d=>{catCount[d.cat]=(catCount[d.cat]||0)+1;});
   // v13.13: as duas filas de filtros dizem o que filtram («Tipo» e «Validade»; antes «Todas» por cima de «Todos»)
   filterRow.innerHTML='<span class="filter-lbl" aria-hidden="true">'+(currentLang==='en'?'Type':'Tipo')+'</span>'+allCats.map(cat=>{
@@ -545,7 +556,7 @@ function renderDocs(){
   if(nfTxt)nfTxt.textContent=en?'New folder':'Nova pasta';
 
   const grid=document.getElementById('docs-grid');
-  const inFolder=documents.filter(d=>!d.archived&&(d.folderId||null)===(currentFolderId||null));
+  const inFolder=documents.filter(d=>!d.archived&&avFolderOf(d.folderId,docFolders)===(currentFolderId||null));
   const filtered2=currentDocFilter==='all'?inFolder:inFolder.filter(d=>d.cat===currentDocFilter);
   const filtered=filtered2.filter(d=>{
     if(currentDocValidityFilter==='all')return true;
@@ -580,7 +591,7 @@ function renderDocs(){
   });
 
   // Subpastas da pasta atual
-  const subFolders=docFolders.filter(f=>(f.parentId||null)===(currentFolderId||null))
+  const subFolders=docFolders.filter(f=>avFolderOf(f.parentId,docFolders)===(currentFolderId||null))
     .sort((a,b)=>a.name.localeCompare(b.name));
   const foldersHtml=subFolders.map(f=>{
     const cnt=folderDirectCounts(f.id,docFolders,documents);
@@ -722,7 +733,7 @@ function openStoreModalCore(){
   document.getElementById('sc-number').value='';
   selectedStoreColor='#c9a84c';
   renderStorePresets();renderStoreColors();
-  document.getElementById('store-overlay').classList.add('open');
+  document.getElementById('store-overlay').classList.add('open');formOpen('store-overlay');
   avFocusSoon('sc-name',50);
 }
 function editStoreCard(id){
@@ -734,7 +745,7 @@ function editStoreCard(id){
   document.getElementById('sc-number').value=sc.number||'';
   selectedStoreColor=avSafeColor(sc.color,'#c9a84c');
   renderStorePresets();renderStoreColors();
-  document.getElementById('store-overlay').classList.add('open');
+  document.getElementById('store-overlay').classList.add('open');formOpen('store-overlay');
 }
 function renderStorePresets(){
   const box=document.getElementById('sc-presets');
@@ -755,10 +766,10 @@ function saveStoreCard(){
   const obj={id:editingStoreId||Date.now().toString(36),name,number,color:selectedStoreColor};
   if(editingStoreId){const i=storeCards.findIndex(x=>x.id===editingStoreId);if(i>=0)storeCards[i]=obj;logActivity('edit',name,'🎟️');}
   else{storeCards.push(obj);logActivity('add',name,'🎟️');}
-  closeStoreModal();renderStoreCards();updateWalletTiles();markUnsaved();
+  closeStoreModal(true);renderStoreCards();updateWalletTiles();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
-function closeStoreModal(){document.getElementById('store-overlay').classList.remove('open');}
+function closeStoreModal(force){if(force!==true&&formHold('store-overlay',closeStoreModal))return false;document.getElementById('store-overlay').classList.remove('open');}
 async function deleteStoreCard(id){
   const en=currentLang==='en';
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
@@ -837,7 +848,7 @@ function renderSubsSection(){
   const chips=withNext.map(({s,next})=>{
     const m=subMonthly(s);
     const nextTxt=next?next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short'}):'—';
-    const daysLeft=next?Math.ceil((next-new Date().setHours(0,0,0,0))/86400000):null;
+    const daysLeft=next?calDaysUntil(next):null;
     const soon=daysLeft!==null&&daysLeft<=7;
     return `<button class="sub-chip" data-act="openSubsScreen" title="${esc(s.name)} · ${fmtMoney(m)}${en?'/mo':'/mês'}">
       <span class="sub-chip-dot" style="background:${avSafeColor(s.color,'var(--accent)')}"></span>
@@ -848,7 +859,7 @@ function renderSubsSection(){
   }).join('');
   const open=subsSectionOpen();
   const nxt=withNext.find(x=>x.next);
-  const nxtDays=nxt?Math.ceil((nxt.next-new Date().setHours(0,0,0,0))/86400000):null;
+  const nxtDays=nxt?calDaysUntil(nxt.next):null;
   const nxtSoon=nxtDays!==null&&nxtDays<=7;
   const nxtRel=nxt?(nxtDays<=0?(en?'today':'hoje'):nxtDays===1?(en?'tomorrow':'amanhã'):(en?'in '+nxtDays+' days':'em '+nxtDays+' dias')):'';
   box.innerHTML=`
@@ -941,7 +952,7 @@ function subNextCharge(s){
   const now=new Date();now.setHours(0,0,0,0);
   if(s.cycle==='yearly'){
     if(!s.renewDate)return null;
-    let d=new Date(s.renewDate);
+    let d=avDay(s.renewDate);if(isNaN(d))return null;
     while(d<now)d.setFullYear(d.getFullYear()+1);
     return d;
   }else{
@@ -982,7 +993,7 @@ function renderSubs(){
     const m=subMonthly(s);
     const nextTxt=next?next.toLocaleDateString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short'}):'—';
     const cycleTxt=s.cycle==='yearly'?(en?'yearly':'anual'):(en?'monthly':'mensal');
-    const daysLeft=next?Math.ceil((next-new Date().setHours(0,0,0,0))/86400000):null;
+    const daysLeft=next?calDaysUntil(next):null;
     const soon=daysLeft!==null&&daysLeft<=7;
     return `<div class="sub-row">
       <div class="sub-color" style="background:${avSafeColor(s.color,'var(--accent)')}"></div>
@@ -1010,7 +1021,7 @@ function openSubModal(){
   document.getElementById('sub-renew-date').value='';
   selectedSubColor='#c9a84c';
   renderSubPresets();renderSubColors();updateSubCycleUI();
-  document.getElementById('sub-overlay').classList.add('open');
+  document.getElementById('sub-overlay').classList.add('open');formOpen('sub-overlay');
   avFocusSoon('sub-name',50);
 }
 function editSub(id){
@@ -1025,7 +1036,7 @@ function editSub(id){
   document.getElementById('sub-renew-date').value=s.renewDate||'';
   selectedSubColor=avSafeColor(s.color,'#c9a84c');
   renderSubPresets();renderSubColors();updateSubCycleUI();
-  document.getElementById('sub-overlay').classList.add('open');
+  document.getElementById('sub-overlay').classList.add('open');formOpen('sub-overlay');
 }
 function updateSubCycleUI(){
   const cycle=document.getElementById('sub-cycle').value;
@@ -1048,7 +1059,9 @@ function saveSub(){
   const amount=parseFloat(document.getElementById('sub-amount').value);
   if(!name){toast(en?'Name it!':'Dá-lhe um nome!');return;}
   if(isNaN(amount)||amount<0){toast(en?'Enter a valid amount!':'Valor inválido!');return;}
-  const cycle=document.getElementById('sub-cycle').value;
+  const cycle=document.getElementById('sub-cycle').value,day=Number(document.getElementById('sub-renew-day').value);
+  if(cycle==='monthly'&&!(Number.isInteger(day)&&day>=1&&day<=31)){avFieldErr('sub-renew-day',en?'Choose a day from 1 to 31.':'Escolhe um dia de 1 a 31.');return;}
+  if(cycle==='yearly'&&!document.getElementById('sub-renew-date').value){avFieldErr('sub-renew-date',en?'Choose the renewal date.':'Escolhe a data de renovação.');return;}
   const obj={
     id:editingSubId||Date.now().toString(36),
     name,amount,cycle,color:selectedSubColor,
@@ -1057,10 +1070,10 @@ function saveSub(){
   };
   if(editingSubId){const i=subscriptions.findIndex(x=>x.id===editingSubId);if(i>=0)subscriptions[i]=obj;logActivity('edit',name,'💸');}
   else{subscriptions.push(obj);logActivity('add',name,'💸');}
-  closeSubModal();renderSubs();renderSubsSection();renderRenewals();markUnsaved();
+  closeSubModal(true);renderSubs();renderSubsSection();renderRenewals();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
-function closeSubModal(){document.getElementById('sub-overlay').classList.remove('open');}
+function closeSubModal(force){if(force!==true&&formHold('sub-overlay',closeSubModal))return false;document.getElementById('sub-overlay').classList.remove('open');}
 async function deleteSub(id){
   const en=currentLang==='en';
   const s=subscriptions.find(x=>x.id===id);if(!s)return;
@@ -1185,7 +1198,7 @@ function openInfoModal(personId){
   document.getElementById('im-value').value='';
   document.getElementById('im-sensitive').checked=false;
   renderInfoPresets();
-  document.getElementById('info-overlay').classList.add('open');
+  document.getElementById('info-overlay').classList.add('open');formOpen('info-overlay');
   avFocusSoon('im-label',50);
 }
 function editInfoField(personId,fieldId){
@@ -1198,7 +1211,7 @@ function editInfoField(personId,fieldId){
   document.getElementById('im-value').value=f.value||'';
   document.getElementById('im-sensitive').checked=!!f.sensitive;
   renderInfoPresets();
-  document.getElementById('info-overlay').classList.add('open');
+  document.getElementById('info-overlay').classList.add('open');formOpen('info-overlay');
 }
 function renderInfoPresets(){
   const en=currentLang==='en';
@@ -1206,7 +1219,7 @@ function renderInfoPresets(){
   const box=document.getElementById('im-presets');
   if(box)box.innerHTML=presets.map(p=>`<button type="button" class="im-preset" data-act="fillField" data-arg="im-label" data-arg2="${esc(p)}">${p}</button>`).join('');
 }
-function closeInfoModal(){document.getElementById('info-overlay').classList.remove('open');}
+function closeInfoModal(force){if(force!==true&&formHold('info-overlay',closeInfoModal))return false;document.getElementById('info-overlay').classList.remove('open');}
 function saveInfo(){
   const en=currentLang==='en';
   const label=document.getElementById('im-label').value.trim();
@@ -1215,7 +1228,7 @@ function saveInfo(){
   if(!value){toast(en?'Fill in the value!':'Preenche o valor!');return;}
   const sensitive=document.getElementById('im-sensitive').checked;
   const p=personalInfo.find(x=>x.id===editingPersonId);
-  if(!p){closeInfoModal();return;}
+  if(!p){closeInfoModal(true);return;}
   if(!Array.isArray(p.fields))p.fields=[];
   if(editingInfoFieldId){
     const idx=p.fields.findIndex(f=>f.id===editingInfoFieldId);
@@ -1225,7 +1238,7 @@ function saveInfo(){
     p.fields.push({id:Date.now().toString(36),label,value,sensitive});
     logActivity('add',label,'🆔');
   }
-  closeInfoModal();renderInfo();markUnsaved();
+  closeInfoModal(true);renderInfo();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
 async function deleteInfoField(personId,fieldId){

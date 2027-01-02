@@ -1,10 +1,19 @@
 # Ponto de situação
 
-**Última versão publicada: 13.31** (2 de janeiro de 2027). 507 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.32** (2 de janeiro de 2027). 529 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.32 (falta o dono confirmar no telemóvel)
+Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
+- Notas: o que se escreve fica guardado sozinho (perdia-se ao abrir outra nota ou ao bloquear). «Guardar nota» continua lá.
+- Reciclagem: restaurar com a pasta já apagada põe o item na raiz (ficava no cofre, mas fora das listas).
+- Cartões, documentos, subscrições, bens, 2FA, cartões de loja e dados pessoais: fechar com algo escrito pergunta antes (`formOpen`/`formHold`).
+- Datas: «hoje» no próprio dia no verão, sem dia a mais na mudança da hora, certas nos Açores (`avDay`, `avIsoDay`).
+- Calendário sem eventos repetidos; cartões com o nome do banco nas Renovações; tocar numa renovação ou aviso abre o documento na pasta dele.
+- Mudar de separador fecha a pesquisa. Validade 13/30, cobrança no dia 45 e anual sem data já não se guardam.
 
 ## Novo na 13.31 (falta o dono confirmar no telemóvel)
 - Saíram a Safira & Platina, o Clássico, as entradas Lanterna, Constelação, Voz da Aurora e Surpreende-me, os fundos animados, os temas de cores e as cores

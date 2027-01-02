@@ -210,7 +210,7 @@ const AUR_EV_ICON={renew:'🔁',doc:'📄',card:'💳',warranty:'🧾',license:'
 /* ── datas e dinheiro ── */
 function aurToday(){const d=new Date();d.setHours(0,0,0,0);return d;}
 function aurAddDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
-function aurAddMonths(d,n){const x=new Date(d);x.setMonth(x.getMonth()+n);return x;}
+function aurAddMonths(d,n){const x=new Date(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x;}
 function aurDate(d){return new Date(d).toLocaleDateString(AUR.lang==='en'?'en-GB':'pt-PT');}
 function aurRel(d){const x=new Date(d);x.setHours(0,0,0,0);const n=Math.round((x-aurToday())/864e5);
   if(AUR.lang==='en')return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n>0?'in '+n+' days':(-n)+' days ago';
@@ -1204,7 +1204,7 @@ function aurGreetExamples(){
     ['🎓 '+L('Mostra-me como funciona','Show me how it works'),L('mostra-me como funciona','show me around')]]};
   const tt=T.find(x=>String(x.issuer||x.name||x.label||'').trim()),tn=tt?String(tt.issuer||tt.name||tt.label).trim():'';
   if(tt)out.push(['🔢 '+L('Código 2FA · ','2FA code · ')+tn,L('código de '+tn,tn+' code'),()=>aurShowCode(tt)]);
-  try{const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=now.toISOString().slice(0,10);
+  try{const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=avIsoDay(now);
     const t0=new Date(now);t0.setHours(0,0,0,0);
     if(aurEvents().some(ev=>{const v=ev.date;let dt=v instanceof Date?new Date(v.getTime()):(/^\d{4}-\d\d-\d\d/.test(String(v))?new Date(String(v).slice(0,10)+'T00:00:00'):new Date(v));if(isNaN(dt))return false;dt.setHours(0,0,0,0);return dt>=t0&&dt.getFullYear()===y&&dt.getMonth()===m;}))out.push(['⏳ '+L('O que expira este mês','What expires this month'),L('o que expira este mês','what expires this month')]);}catch(e){}
   try{const P=typeof personalInfo!=='undefined'?personalInfo:[];if(P.some(p=>(p.fields||[]).some(f=>f&&f.value&&/\b(nif|contribuinte|tax)\b/i.test(aurNorm(f.label||'')))))out.push(['🪪 '+L('Qual o meu NIF','What’s my tax number'),L('qual o meu nif','what is my tax number')]);}catch(e){}

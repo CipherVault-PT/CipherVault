@@ -52,6 +52,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
   descrição e respeita-se.
 - **Um só pedido de cada vez:** se o Android já pergunta (impressão digital), a app não mostra a sua janela por baixo.
 - **Arquivar é dar por tratado:** o que está arquivado não conta nem avisa em lado nenhum; só volta se for restaurado.
+- **O que se escreve não se perde:** ou fica guardado sozinho (notas), ou a app pergunta antes de o deitar fora.
 - **Não perguntar duas vezes** nem fazer escrever duas vezes a mesma coisa. Se foi guardado, tem de se ver que foi.
 - **Fazer sozinho o que puder** (guardar contas, gravar, avisar de validades), sempre com possibilidade de desligar.
 - **Nada sai do telemóvel sem se saber.** Em cada novidade, dizer o que é enviado, para onde, e que funciona sem internet.

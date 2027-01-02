@@ -215,7 +215,7 @@ aurPre('subs.acoes',290,F=>{
     const cycle=/\b(por ano|anual|ao ano|a year|per year|yearly|annual)\b/.test(n)?'yearly':'monthly';
     let name=F.raw.replace(/^.*?\b(?:subscri[cç][aã]o|assinatura|subscription)\b\s*(?:d[aoe]s?\s+|of\s+|for\s+)?/i,'').replace(/\s*(?:por|a|de|for|at|with)?\s*\d+(?:[.,]\d{1,2})?\s*(?:€|eur|euros?)?.*$/i,'').trim();
     name=name.replace(/^(?:o|a|the)\s+/i,'');name=(name.length<=4?name.toUpperCase():aurCap(name))||'Subscrição';
-    const t=new Date(),o={id:Date.now().toString(36),name,amount,cycle,color:'#5b8def',renewDay:cycle==='monthly'?String(t.getDate()):null,renewDate:cycle==='yearly'?t.toISOString().slice(0,10):null};
+    const t=new Date(),o={id:Date.now().toString(36),name,amount,cycle,color:'#5b8def',renewDay:cycle==='monthly'?String(t.getDate()):null,renewDate:cycle==='yearly'?avIsoDay(t):null};
     AUR.pending={ok:()=>{subscriptions.push(o);aurLog('add',name,'💸');aurDirty();return aurSay(aurL('✓ Subscrição <b>','✓ Subscription <b>')+aurEsc(name)+'</b> '+aurL('adicionada','added')+': '+aurMoney(amount)+(cycle==='yearly'?aurL('/ano','/year'):aurL('/mês','/month'))+'.');}};
     return aurSay(aurL('Vou adicionar a subscrição <b>','I’ll add the subscription <b>')+aurEsc(name)+'</b>: '+aurMoney(amount)+(cycle==='yearly'?aurL(' por ano',' a year'):aurL(' por mês',' a month'))+aurL(', a renovar a partir de hoje. Confirmas?',', renewing from today. Confirm?'),aurConfirmChips());
   }

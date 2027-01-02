@@ -447,7 +447,7 @@ function renderCardsCore(){
     const matchCat=currentCat==='all'||e.cat===currentCat;
     const matchTag=!currentTag||(e.tags||[]).includes(currentTag);
     const matchQ=!q||[e.name,e.user,e.url,...(e.tags||[])].some(x=>x&&aurNorm(x).includes(q));
-    const matchFolder=vFilterActive||(e.folderId||null)===(currentVaultFolderId||null);
+    const matchFolder=vFilterActive||avFolderOf(e.folderId,vaultFolders)===(currentVaultFolderId||null);
     return matchCat&&matchTag&&matchQ&&matchFolder;
   });
   renderVaultBreadcrumb(vFilterActive);
@@ -462,7 +462,7 @@ function renderCardsCore(){
   applyVaultView();
   const enV=currentLang==='en';
   const activeAll=vault.filter(e=>!e.archived);
-  const vSubFolders=vFilterActive?[]:vaultFolders.filter(f=>(f.parentId||null)===(currentVaultFolderId||null)).sort((a,b)=>a.name.localeCompare(b.name));
+  const vSubFolders=vFilterActive?[]:vaultFolders.filter(f=>avFolderOf(f.parentId,vaultFolders)===(currentVaultFolderId||null)).sort((a,b)=>a.name.localeCompare(b.name));
   const vFoldersHtml=vSubFolders.map(f=>{
     const cnt=folderDirectCounts(f.id,vaultFolders,activeAll);
     const parts=[];
@@ -682,6 +682,12 @@ function closeGlobalSearch(){
   window.scrollTo({top:0,behavior:'instant'});
 }
 
+// mudar de separador com uma pesquisa aberta fecha-a: os resultados ficavam por cima da página nova
+avHook('tab','before',()=>{
+  const r=document.getElementById('global-search-results'),tb=document.querySelector('.topbar.m-search');
+  if(r&&r.style.display!=='none'&&r.innerHTML)closeGlobalSearch();else return;
+  if(tb){tb.classList.remove('m-search');const b=document.getElementById('tb-search-btn');if(b)b.classList.remove('on');}
+});
 // ══ ACTIVITY LOG ══
 
 // ══ CALENDÁRIO DE RENOVAÇÕES, VALIDADES E FERIADOS ══
@@ -721,10 +727,10 @@ function calCollectEvents(){
   });
   // o que está arquivado já foi tratado: não avisa em lado nenhum (calendário, Aurora, avisos do telemóvel)
   (documents||[]).forEach(dc=>{
-    if(!dc.archived&&dc.expiry){const d=new Date(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
+    if(!dc.archived&&dc.expiry){const d=avDay(dc.expiry);if(!isNaN(d))events.push({date:d,type:'doc',label:dc.name||dc.title||'Documento',color:'#4c8caf'});}
   });
   (bankCards||[]).forEach(bc=>{
-    if(!bc.archived&&bc.expiry&&/^\d{2}\/\d{2}$/.test(bc.expiry)){const[mm,aa]=bc.expiry.split('/');const d=new Date(2000+parseInt(aa),parseInt(mm),0);if(!isNaN(d))events.push({date:d,type:'card',label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
+    const d=bc.archived?null:cardExpiryToDate(bc.expiry);if(d){events.push({date:d,type:'card',label:bc.name||bc.bank||'Cartão',color:'#e05270'});}
   });
   (assets||[]).forEach(as=>{
     const kindType={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'date'}[as.kind];
@@ -741,6 +747,8 @@ function calAllEvents(y){
   calHolidays(y).forEach(h=>ev.push({date:h.d,type:'holiday',label:h.n,color:'#9d7bd8'}));
   return ev;
 }
+// O que vem a seguir, deste ano e do próximo. Só os feriados dependem do ano: juntar calAllEvents dos dois repetia tudo o resto.
+function calComing(y){return calAllEvents(y).concat(calHolidays(y+1).map(h=>({date:h.d,type:'holiday',label:h.n,color:'#9d7bd8'})));}
 function calDaysUntil(date){
   const t=new Date();t.setHours(0,0,0,0);
   const d=new Date(date);d.setHours(0,0,0,0);
@@ -826,7 +834,7 @@ function exportCalendarIcs(){
   const en=currentLang==='en';
   const today=new Date();today.setHours(0,0,0,0);
   const y=today.getFullYear();
-  let all=calAllEvents(y).concat(calAllEvents(y+1));
+  let all=calComing(y);
   all=all.filter(e=>{const d=new Date(e.date);d.setHours(0,0,0,0);return d>=today&&e.type!=='holiday';});
   if(!all.length){toast(en?'No events to export.':'Não há eventos para exportar.');return;}
   const pad=n=>String(n).padStart(2,'0');
@@ -892,7 +900,7 @@ function checkNotifs(){
   const today=new Date();today.setHours(0,0,0,0);
   const y=today.getFullYear();
   let all=[];
-  try{all=calAllEvents(y).concat(calAllEvents(y+1));}catch(e){return;}
+  try{all=calComing(y);}catch(e){return;}
   let seen={};try{seen=JSON.parse(localStorage.getItem('av_notif_seen')||'{}')||{};}catch(e){}
   const todayKey=today.toISOString().slice(0,10);
   // esquece avisos com mais de 60 dias (antes o registo crescia para sempre)
@@ -926,7 +934,7 @@ function renderUpcoming(){
   const en=currentLang==='en';
   const today=new Date();today.setHours(0,0,0,0);
   const y=today.getFullYear();
-  let all=calAllEvents(y).concat(calAllEvents(y+1));
+  let all=calComing(y);
   all=all.filter(e=>{const d=new Date(e.date);d.setHours(0,0,0,0);return d>=today;}).sort((a,b)=>a.date-b.date).slice(0,6);
   const months=en?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   let inner='<div class="cal-up-title">'+(en?'Upcoming':'Próximos eventos')+'</div>';

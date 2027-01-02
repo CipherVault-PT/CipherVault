@@ -81,8 +81,8 @@ function deleteNoteById(id){
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 function restoreDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('restore',d.title,'♻️');delete d.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
-function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name,'📦');cd.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
-function restoreCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('restore',cd.name,'♻️');delete cd.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
+function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name||cd.bank,'📦');cd.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
+function restoreCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('restore',cd.name||cd.bank,'♻️');delete cd.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveNote(id){const n=notes.find(x=>x.id===id);if(n){logActivity('archive',n.title||'Nota','📦');n.archived=true;if(editingNoteId===id){editingNoteId=null;hideNoteEditor();}renderAll();toast(t('toastArchived'));markUnsaved();}}
 function archiveCurrentNote(){if(editingNoteId)archiveNote(editingNoteId);}
 function restoreNote(id){const n=notes.find(x=>x.id===id);if(n){logActivity('restore',n.title||'Nota','♻️');delete n.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
@@ -206,6 +206,26 @@ function deleteEntry(id){
   vault=vault.filter(v=>v.id!==id);avShift(renderAll);
   if(rec)avUndoSnack(currentLang==='en'?'«'+e.name+'» moved to the recycle bin':'«'+e.name+'» movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
+
+/* As outras janelas com campos também perguntam antes de deitar fora o que se escreveu (a da conta já o fazia).
+   formOpen: fotografia dos campos ao abrir · formHold: true se há alterações e ficou a perguntar. */
+const FORMS=new Map();
+function formSnap(id){
+  const o=document.getElementById(id);
+  return JSON.stringify([[...o.querySelectorAll('input:not([type=file]),select,textarea')].map(e=>e.type==='checkbox'?e.checked:e.value),
+    {'card-overlay':()=>selectedCardColor,'sub-overlay':()=>selectedSubColor,'store-overlay':()=>selectedStoreColor,'asset-overlay':()=>[assetAttachments.map(a=>a.id),attBusy('asset')],
+      'doc-overlay':()=>[pendingDocFile&&[pendingDocFile.name,pendingDocFile.size],attBusy('doc')]}[id]?.()]);
+}
+function formOpen(id){FORMS.set(id,formSnap(id));}
+function formHold(id,close){
+  const o=document.getElementById(id);
+  if(!o.classList.contains('open')||!FORMS.has(id)||formSnap(id)===FORMS.get(id)){FORMS.delete(id);return false;}
+  const en=currentLang==='en';
+  avAsk({title:en?'Discard changes?':'Descartar alterações?',text:en?'What you wrote here will be lost.':'O que escreveste aqui vai perder-se.',
+    cancel:en?'Keep editing':'Continuar a editar',ok:en?'Discard':'Descartar',danger:true}).then(ok=>{if(ok){FORMS.delete(id);close(true);}});
+  return true;
+}
+avHook('lock','before',()=>FORMS.clear());
 
 // ══ TAGS ══
 function renderTagPills(){
@@ -384,7 +404,7 @@ function goToEntry(id){
   const e=vault.find(v=>v.id===id);
   if(!e)return;
   if(e.archived){delete e.archived;markUnsaved();}
-  currentVaultFolderId=e.folderId||null;
+  currentVaultFolderId=avFolderOf(e.folderId,vaultFolders);
   switchTab('vault');
   setTimeout(()=>{
     avFlushChunks();
@@ -640,6 +660,14 @@ function saveNote(){
   note.body=document.getElementById('ne-body').value;
   renderNotesList();toast(t('toastNoteSaved'));markUnsaved();
 }
+// O que se escreve fica logo na nota e segue na gravação automática: antes perdia-se ao abrir outra nota ou ao bloquear
+document.addEventListener('input',e=>{
+  const k={'ne-title':'title','ne-body':'body'}[e.target&&e.target.id],note=k&&notes.find(n=>n.id===editingNoteId);
+  if(!note||note[k]===e.target.value)return;
+  note[k]=e.target.value;markUnsaved();
+  const row=document.querySelector('#notes-list-items .note-item.active');if(!row)return;
+  row.querySelector('.note-item-title').textContent=note.title||'...';row.querySelector('.note-item-preview').textContent=(note.body||'').slice(0,40);
+});
 function deleteCurrentNote(){
   if(!editingNoteId)return;
   const n=notes.find(nn=>nn.id===editingNoteId);let rec=null;
@@ -675,10 +703,10 @@ async function openCardModalCore(id=null){
     document.getElementById('card-type').value='debito';
   }
   document.querySelectorAll('.card-color-swatch').forEach(s=>{s.classList.toggle('active',s.dataset.color===selectedCardColor);});
-  document.getElementById('card-overlay').classList.add('open');
+  document.getElementById('card-overlay').classList.add('open');formOpen('card-overlay');
   avFocusSoon('card-bank',100);
 }
-function closeCardModal(){document.getElementById('card-overlay').classList.remove('open');editingCardId=null;}
+function closeCardModal(force){if(force!==true&&formHold('card-overlay',closeCardModal))return false;document.getElementById('card-overlay').classList.remove('open');editingCardId=null;}
 function selectCardColor(color){
   selectedCardColor=color;
   document.querySelectorAll('.card-color-swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===color));
@@ -696,12 +724,14 @@ function saveCard(){
   const bank=document.getElementById('card-bank').value.trim();
   if(!bank){avFieldErr('card-bank',t('cardRequired'));return;}
   const existing=editingCardId?bankCards.find(c=>c.id===editingCardId):null;
+  const expiry=document.getElementById('card-expiry').value.trim();
+  if(expiry&&!cardExpiryToDate(expiry)&&!(existing&&existing.expiry===expiry)){avFieldErr('card-expiry',currentLang==='en'?'Use month/year, like 08/29.':'Usa mês/ano, como 08/29.');return;}
   const card={
     ...(existing||{}),
     id:editingCardId||Date.now().toString(36),
     bank,holder:document.getElementById('card-holder').value.trim(),
     number:document.getElementById('card-number').value.trim(),
-    expiry:document.getElementById('card-expiry').value.trim(),
+    expiry,
     type:document.getElementById('card-type').value,
     pin:document.getElementById('card-pin').value,
     cvv:(document.getElementById('card-cvv')||{}).value||'',
@@ -710,7 +740,7 @@ function saveCard(){
   };
   const idx=existing?bankCards.indexOf(existing):-1;
   if(idx>=0)bankCards[idx]=card;else bankCards.push(card);
-  closeCardModal();avShift(renderBankCards);
+  closeCardModal(true);avShift(renderBankCards);
   toast(existing?t('cardUpdated'):t('cardAdded'));markUnsaved();
 }
 function deleteCard(id){
