@@ -1294,6 +1294,8 @@ body::after{bottom:-32vmax;right:-24vmax;
 .read-card-title{font-family:var(--f-display);font-size:2.2rem;color:var(--text);margin-bottom:6px;}
 .read-card-cat{font-size:0.72rem;letter-spacing:1.05px;text-transform:uppercase;color:var(--accent-ink);margin-bottom:28px;display:block;}
 .read-field{margin-bottom:20px;}
+.read-old{display:flex;align-items:center;gap:8px;min-height:44px;font-family:var(--f-mono);}
+.read-old>span{flex:1;min-width:0;overflow-wrap:anywhere;}
 .read-field-label{font-size:0.712rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;display:block;}
 .read-field-value{font-size:1.1rem;color:var(--text);font-family:var(--f-mono);word-break:break-all;line-height:1.6;}
 .read-field-value.masked{letter-spacing:2.8px;font-size:1.4rem;}

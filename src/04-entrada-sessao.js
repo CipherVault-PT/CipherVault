@@ -132,6 +132,8 @@ function pickSubColor(c){selectedSubColor=c;renderSubColors();}
 function fillField(id,v){const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}}
 function hcGoEntry(id){closeHealthCheck();goToEntry(id);}
 function readShare(id){closeReadMode();openShareModal(id);}
+function readReviewed(id){toggleReviewed(id);openReadMode(id);}
+avAllow('readReviewed');
 function readEdit(id){closeReadMode();editEntry(id);}
 function avAddAurora(){avAddClose();if(typeof auroraOpen==='function')auroraOpen();}
 // Chamada escrita como texto («fn('x')») → atributos data-act/data-args (para geradores que recebem a ação em texto)
@@ -144,7 +146,7 @@ function t2mgrSetup(){close2faManager();open2faSetup();}
 function openSettingsTab(t){openSettings();if(typeof switchSettingsTab==='function')switchSettingsTab(t);}
 function auroraOpenSafe(){if(typeof auroraOpen==='function')auroraOpen();}
 // v13.11: na disposição nova abre a folha da conta (copiar/mostrar), não o formulário de edição
-function gsOpenEntry(id){closeGlobalSearch();if(typeof avnOn==='function'&&avnOn()&&typeof avnOpen==='function'){switchTab('vault');setTimeout(()=>avnOpen(id),60);}else editEntry(id);}
+function gsOpenEntry(id){closeGlobalSearch();switchTab('vault');setTimeout(()=>avnOpen(id),60);}
 function gsOpen2fa(id){
   closeGlobalSearch();switchTab('totp');
   setTimeout(()=>{const c=document.getElementById('totp-code-'+id),card=c&&c.closest('.totp-card');if(!card)return;

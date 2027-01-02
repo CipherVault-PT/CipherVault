@@ -1598,6 +1598,8 @@ function pickSubColor(c){selectedSubColor=c;renderSubColors();}
 function fillField(id,v){const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}}
 function hcGoEntry(id){closeHealthCheck();goToEntry(id);}
 function readShare(id){closeReadMode();openShareModal(id);}
+function readReviewed(id){toggleReviewed(id);openReadMode(id);}
+avAllow('readReviewed');
 function readEdit(id){closeReadMode();editEntry(id);}
 function avAddAurora(){avAddClose();if(typeof auroraOpen==='function')auroraOpen();}
 // Chamada escrita como texto («fn('x')») → atributos data-act/data-args (para geradores que recebem a ação em texto)
@@ -1610,7 +1612,7 @@ function t2mgrSetup(){close2faManager();open2faSetup();}
 function openSettingsTab(t){openSettings();if(typeof switchSettingsTab==='function')switchSettingsTab(t);}
 function auroraOpenSafe(){if(typeof auroraOpen==='function')auroraOpen();}
 // v13.11: na disposição nova abre a folha da conta (copiar/mostrar), não o formulário de edição
-function gsOpenEntry(id){closeGlobalSearch();if(typeof avnOn==='function'&&avnOn()&&typeof avnOpen==='function'){switchTab('vault');setTimeout(()=>avnOpen(id),60);}else editEntry(id);}
+function gsOpenEntry(id){closeGlobalSearch();switchTab('vault');setTimeout(()=>avnOpen(id),60);}
 function gsOpen2fa(id){
   closeGlobalSearch();switchTab('totp');
   setTimeout(()=>{const c=document.getElementById('totp-code-'+id),card=c&&c.closest('.totp-card');if(!card)return;
@@ -2982,9 +2984,8 @@ function selectCat(cat){currentCat=cat;currentTag='';document.getElementById('co
 function selectTag(tag){currentTag=tag;currentCat='all';document.getElementById('content-title').textContent=tag||t('allEntries');renderSidebar();renderCards();}
 
 // ══ VIEW TOGGLE ══
-// «Lista» (compact) ou «Quadrados» (normal); fica lembrado neste dispositivo. Sem escolha: lista na disposição Nova,
-// cartões na Anterior. v13.23: na Nova os botões não mudavam nada
-function vaultView(){let v='';try{v=localStorage.getItem('av_vault_view')||'';}catch(e){}return v==='normal'||v==='compact'?v:(typeof avnOn==='function'&&avnOn()?'compact':'normal');}
+// «Lista» (compact) ou «Quadrados» (normal); fica lembrado neste dispositivo. Sem escolha: lista
+function vaultView(){let v='';try{v=localStorage.getItem('av_vault_view')||'';}catch(e){}return v==='normal'||v==='compact'?v:'compact';}
 function setView(view){
   try{localStorage.setItem('av_vault_view',view);}catch(e){}
   applyVaultView();
@@ -3048,13 +3049,7 @@ function renderCardsCore(){
   const __cards=filtered.map(entry=>{
     const __L=sortVal==='name'?(String(entry.name||'').trim().charAt(0).toLocaleUpperCase('pt')||'#'):'';
     const __first=__L&&__L!==__lastL;if(__L)__lastL=__L;
-    const bc=`badge-${entry.cat}`,cl=getCatLabel(entry.cat);
-    const isOld=entry.pwUpdated&&(now-entry.pwUpdated)>180*86400000;
-    const isRecent=entry.pwUpdated&&(now-entry.pwUpdated)<30*86400000;
-    const ageBadge=isOld?`<span class="pw-age-badge old">${t('pwOld')}</span>`:isRecent?`<span class="pw-age-badge recent">${t('pwRecent')}</span>`:'';
     const isWeak=entry.pw&&getPwScore(entry.pw)<2;
-    const weakBadge=isWeak?`<span class="pw-age-badge weak" title="${currentLang==='en'?'Weak password':'Palavra-passe fraca'}">⚠️ ${currentLang==='en'?'Weak':'Fraca'}</span>`:'';
-    const tagsHtml=(entry.tags||[]).map(tag=>`<span class="card-tag">${esc(tag)}</span>`).join('');
     const userIcon=avEntryIcon(entry);
     const brandSvg=userIcon?null:getBrandIcon(entry);
     const svcIcon=userIcon?userIcon:(brandSvg?`<span class="brand-logo">${brandSvg}</span>`:getServiceIcon(entry.name));
@@ -3062,34 +3057,9 @@ function renderCardsCore(){
     return `<div class="entry-card cat-${esc(entry.cat)}${entry.fav?' is-fav':''}" id="card-${esc(entry.id)}"${ci.custom?` style="border-left:3px solid ${esc(ci.color)}"`:''}${__first?` data-l="${esc(__L)}"`:''} draggable="true" data-dnd="vault" data-arg="${esc(entry.id)}">
       <div class="avn-sub">${esc(entry.user||'')}${isWeak?`<span class="avn-weak">${currentLang==='en'?'weak':'fraca'}</span>`:''}</div>
       ${entry.pw?`<button class="avn-copy" data-act="avCopyPw" data-arg="${esc(entry.id)}" title="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}" aria-label="${currentLang==='en'?'Copy password':'Copiar palavra-passe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:''}
-      <div class="card-top">
-        <div class="card-badge-row">
-          ${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}
-          <span class="card-cat-badge" style="background:${ci.color}26;color:${ci.color}">${ci.icon} ${esc(ci.label)}</span>
-          ${tagsHtml}
-        </div>
-        <button class="fav-btn${entry.fav?' active':''}" data-act="toggleFav" data-arg="${esc(entry.id)}" title="${entry.fav?t('favRemove'):t('favAdd')}">${entry.fav?'⭐':'☆'}</button>
-      </div>
-      <div class="card-name">${entry.flag?`<span class="entry-flag-dot" style="background:${(ENTRY_FLAGS.find(f=>f.id===entry.flag)||{}).color||'transparent'}"></span>`:''}${esc(entry.name)}</div><div class="pw-badges">${weakBadge}${ageBadge}</div>
+      <div class="card-top"><div class="card-badge-row">${svcIcon?`<span class="service-icon">${svcIcon}</span>`:avMono(entry.name)}</div></div>
+      <div class="card-name">${entry.flag?`<span class="entry-flag-dot" style="background:${(ENTRY_FLAGS.find(f=>f.id===entry.flag)||{}).color||'transparent'}"></span>`:''}${esc(entry.name)}</div>
       ${vFilterActive&&entry.folderId?`<div class="doc-loc">📍 ${esc(scopePathLabel(entry.folderId,'vault'))}</div>`:''}
-      ${(()=>{const ats=normalizeAttachments(entry);const im=ats.find(x=>(x.type||'').startsWith('image/'));return im?`<img class="card-attachment" src="${esc(im.data)}" alt="anexo">`:'';})()}
-      ${entry.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(entry.user)}</span><button class="card-btn" data-act="copyText" data-arg="${esc(entry.user)}" data-arg2="${esc(t('userCopied'))}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div>`:''}
-      ${entry.pw?`<div class="card-field"><span class="card-field-label">${t('cardPw')}</span><div class="card-field-inner"><span class="card-field-value masked" id="pw-${esc(entry.id)}">••••••••</span><button class="card-btn" data-act="togglePw" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="card-btn" data-act="avCopyPw" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div>`:''}
-      ${entry.url?`<div class="card-field"><span class="card-field-label">${t('cardUrl')}</span><div class="card-field-inner"><a${siteHref(entry.url)?` href="${esc(siteHref(entry.url))}"`:''} target="_blank" rel="noopener noreferrer" class="card-field-value" style="color:var(--accent-dim);text-decoration:none;font-size:0.74rem">${esc(entry.url)}</a></div></div>`:''}
-      ${(entry.fields||[]).map(f=>`<div class="card-field"><span class="card-field-label">${esc(f.k)}</span><div class="card-field-inner"><span class="card-field-value">${esc(f.v)}</span><button class="card-btn" data-act="copyText" data-arg="${esc(f.v)}" data-arg2="✓"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div>`).join('')}
-      ${entry.notes?`<div class="card-field"><span class="card-field-label">${t('cardNotes')}</span><div class="card-field-inner"><span class="card-field-value" style="white-space:normal;font-size:0.73rem;color:var(--text-muted)">${esc(entry.notes)}</span></div></div>`:''}
-      ${entry.pwHistory&&entry.pwHistory.length?`<div class="card-field"><span class="card-field-label" style="cursor:pointer" data-act="toggleHistory" data-arg="${esc(entry.id)}">🕒 ${t('pwHistory')} (${entry.pwHistory.length})</span><div id="hist-${esc(entry.id)}" style="display:none;margin-top:4px;display:flex;flex-direction:column;gap:3px;display:none">${entry.pwHistory.map((p,i)=>`<div style="display:flex;align-items:center;gap:6px;font-size:0.73rem;color:var(--text-muted)"><span style="width:14px;opacity:.5">${i+1}.</span><span class="card-field-value masked" id="hist-pw-${esc(entry.id)}-${i}">••••••••</span><button class="card-btn" data-act="toggleHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="card-btn" data-act="avCopyHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>`).join('')}</div></div>`:''}
-      ${attachChips(entry,'vault')}
-      <div class="card-actions">
-        ${entry.url?`<button class="card-btn" data-act="avGoSite" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> ${t('btnGoSite')}</button>`:''}
-        ${isWifiEntry(entry)?`<button class="card-btn" data-act="openWifiQR" data-arg="${esc(entry.id)}">📶 QR</button>`:''}
-        <button class="card-btn" data-act="openReadMode" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> ${t('btnRead')}</button>
-        <button class="card-btn" data-act="editEntry" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ${t('btnEdit')}</button>
-        <button class="card-btn${entry.reviewedAt?' reviewed':''}" data-act="toggleReviewed" data-arg="${esc(entry.id)}" title="${entry.reviewedAt?reviewedLabel(entry.reviewedAt):(currentLang==='en'?'Mark as reviewed':'Marcar como revista')}">${entry.reviewedAt?'✅':'☑️'} ${entry.reviewedAt?(currentLang==='en'?'Reviewed':'Revista'):(currentLang==='en'?'Review':'Rever')}</button>
-        <button class="card-btn" data-act="openMoveModal" data-arg="${esc(entry.id)}" data-arg2="vault">📂 ${currentLang==='en'?'Move':'Mover'}</button>
-        <button class="card-btn" data-act="archiveEntry" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg> ${t('btnArchive')}</button>
-        <button class="card-btn danger" data-act="deleteEntry" data-arg="${esc(entry.id)}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg> ${t('btnDel')}</button>
-      </div>
     </div>`;
   });
   avChunkRender(grid,vFoldersHtml,__cards);
@@ -3121,7 +3091,6 @@ function dragDrop(targetId){
 }
 function dragEnd(){dragSrcId=null;_dragOverEl=null;document.querySelectorAll('.entry-card.dragging,.entry-card.drag-over').forEach(c=>{c.classList.remove('dragging');c.classList.remove('drag-over');});}
 
-function toggleHistory(id){const el=document.getElementById('hist-'+id);if(el)el.style.display=el.style.display==='none'?'flex':'none';}
 // As passwords antigas já não vão escritas no HTML dos botões: são lidas do cofre quando precisas
 function histPwOf(entryId,idx){const e=vault.find(x=>x.id===entryId);return e&&e.pwHistory?e.pwHistory[idx]||'':'';}
 function toggleHistPw(entryId,idx){const el=document.getElementById(`hist-pw-${entryId}-${idx}`);if(!el)return;
@@ -3129,11 +3098,6 @@ function toggleHistPw(entryId,idx){const el=document.getElementById(`hist-pw-${e
   if(el.classList.contains('masked'))avPwGate(()=>{el.classList.remove('masked');avPwReveal(el,histPwOf(entryId,idx),hide);});
   else{avPwForget(el);hide();}}
 function avCopyHistPw(entryId,idx){const pw=histPwOf(entryId,idx);if(pw)copyText(pw,t('pwCopied'));}
-
-function togglePw(id,pw){if(pw===undefined){const e=vault.find(x=>x.id===id);pw=e?e.pw:'';}const el=document.getElementById('pw-'+id);if(!el)return;
-  const hide=()=>{el.textContent='••••••••';el.classList.add('masked');};
-  if(el.classList.contains('masked'))avPwGate(()=>{el.classList.remove('masked');avPwReveal(el,pw,hide);});
-  else{avPwForget(el);hide();}}
 
 // ══ SERVICE ICONS ══
 const SERVICE_ICONS={
@@ -9464,7 +9428,11 @@ function openReadMode(id){
   if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-dim)">${esc(entry.url)}</div></div>`;
   if(entry.notes)html+=`<div class="read-field"><span class="read-field-label">${t('cardNotes')}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted)">${esc(entry.notes)}</div></div>`;
   if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">Tags</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
-  (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-field-value">${esc(f.v)}</div></div>`;});
+  (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-old"><span class="read-field-value">${esc(f.v)}</span>${f.v?`<button class="card-btn" data-act="copyText" data-arg="${esc(f.v)}" data-arg2="${currentLang==='en'?'Copied!':'Copiado!'}">${currentLang==='en'?'Copy':'Copiar'}</button>`:''}</div></div>`;});
+  // anexos e palavras-passe anteriores: só apareciam nos cartões da disposição antiga
+  const en=currentLang==='en',ats=normalizeAttachments(entry),old=entry.pwHistory||[];
+  if(ats.length)html+=`<div class="read-field"><span class="read-field-label">${en?'Attachments':'Anexos'}</span>${attachChips(entry,'vault')}</div>`;
+  if(old.length)html+=`<div class="read-field"><span class="read-field-label">${en?'Previous passwords':'Palavras-passe anteriores'}</span>${old.map((_,i)=>`<div class="read-old"><span class="read-field-value masked" id="hist-pw-${esc(entry.id)}-${i}">••••••••</span><button class="card-btn" data-act="toggleHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}">${en?'Show':'Mostrar'}</button><button class="card-btn" data-act="avCopyHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}">${en?'Copy':'Copiar'}</button></div>`).join('')}</div>`;
   content.innerHTML=html;
   const actions=document.getElementById('read-actions');
   let actHtml='';
@@ -9473,6 +9441,7 @@ function openReadMode(id){
   if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">📶 ${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">🔗 ${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
+  actHtml+=`<button class="btn btn-ghost" data-act="readReviewed" data-arg="${esc(entry.id)}">${entry.reviewedAt?'✓ '+reviewedLabel(entry.reviewedAt):(en?'Mark as reviewed':'Marcar como revista')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readEdit" data-arg="${esc(entry.id)}">${t('btnEdit')}</button>`;
   actions.innerHTML=actHtml;
   document.getElementById('read-modal').classList.add('open');
@@ -15091,7 +15060,8 @@ function avxClose(focus){
   // junta só os cartões que entraram (antes procurava-se na página inteira a cada lote)
   const add=n=>{if(n.nodeType!==1)return;const q=AVX.q||(AVX.q=new Set());if(n.matches('.card-actions'))q.add(n);n.querySelectorAll('.card-actions:not([data-avx])').forEach(b=>q.add(b));};
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)add(n);if(AVX.q&&AVX.q.size)go();else AVX.q=null;}).observe(document.documentElement,{childList:true,subtree:true});go();
-  document.addEventListener('click',e=>{if(AVX.menu&&!(AVX.btn&&AVX.btn.contains(e.target)))avxClose();});
+  // à ida (capture): os botões dos documentos travam o clique (data-stop) e o menu ficava aberto depois de Arquivar ou Apagar
+  document.addEventListener('click',e=>{const m=AVX.menu;if(m&&!(AVX.btn&&AVX.btn.contains(e.target)))setTimeout(()=>{if(AVX.menu===m)avxClose();},0);},true);
   document.addEventListener('keydown',e=>{
     if(!AVX.menu)return;
     if(e.key==='Escape'){e.stopPropagation();avxClose(true);return;}
@@ -15450,9 +15420,6 @@ function skRenderSettings(){
   </div>
   <div class="sk-lbl">${en?'Mode':'Modo'}</div>
   ${seg('setSkinMode',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}
-  <div class="sk-lbl">${en?'Layout':'Disposição'}</div>
-  ${seg('setLayout',[['nova',en?'New':'Nova'],['atual',en?'Previous':'Anterior']],document.documentElement.getAttribute('data-layout')==='atual'?'atual':'nova')}
-  <small class="sk-note">${en?'New: the vault as a list (tap an account to see it) and what is expiring on the home screen. Previous: the cards from before.':'Nova: Cofre em lista (toca numa conta para a ver) e o que está a expirar no Início. Anterior: os cartões de antes.'}</small>
   <div class="sk-lbl">${en?'Motion':'Movimento'}</div>
   ${seg('setMotion',[['completo',en?'Full':'Completo'],['suave',en?'Gentle':'Suave'],['desligado',en?'Off':'Desligado']],m)}
   <small class="sk-note">${m==='desligado'?(en?'No animations — the lightest on the battery.':'Sem animações — o mais leve para a bateria.')
@@ -15710,18 +15677,10 @@ function avTabsClear(){
 avHook('lock','before',ctx=>{ctx.demo=typeof presentationMode!=='undefined'&&presentationMode;});
 avHook('lock','after',ctx=>{if(!ctx.demo)avTabsClear();});
 
-/* ══ INTERIOR (v12.4) — disposição «Nova»: Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
-   A disposição «Anterior» continua em Definições → Aspeto.
+/* ══ INTERIOR (v12.4) — Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
    O Início não mostra contas (essas estão no Cofre). */
 const AVN={sheet:null,pwT:0,ret:null};
-function avnOn(){return document.documentElement.getAttribute('data-layout')!=='atual';}
-function setLayout(l){
-  if(l!=='nova'&&l!=='atual')return;
-  skSet('av_layout',l);document.documentElement.setAttribute('data-layout',l);
-  try{avnClose();renderAll();}catch(e){}
-  skRenderSettings();
-}
-avAllow('setLayout','avnOpen','avnClose','avnPw','avnDo');
+avAllow('avnOpen','avnClose','avnPw','avnDo');
 
 // a v12.4 guardava aqui as contas usadas recentemente; já não são usadas
 try{localStorage.removeItem('av_recent');}catch(e){}
@@ -15738,7 +15697,6 @@ function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).h
 function avnHome(){
   let box2=document.getElementById('avn-home2');
   const old=document.getElementById('avn-home');if(old)old.remove();
-  if(!avnOn()){if(box2)box2.innerHTML='';return;}
   const greet=document.getElementById('dash-greeting');if(!greet)return;
   // a seguir à saudação e aos primeiros passos (se ainda houver)
   if(!box2){box2=document.createElement('div');box2.id='avn-home2';}
@@ -15756,7 +15714,6 @@ avHook('renderDashboard','after',()=>avnHome());
 
 // ── Cofre: tocar numa conta abre a folha com os detalhes e as ações ──
 document.addEventListener('click',e=>{
-  if(!avnOn())return;
   const card=e.target.closest&&e.target.closest('#cards-grid .entry-card');
   if(!card||e.target.closest('button,a,input,select,textarea,label'))return;
   const id=card.dataset.arg||card.id.replace(/^card-/,'');
@@ -15764,9 +15721,9 @@ document.addEventListener('click',e=>{
 });
 // teclado: o nome de cada conta recebe foco e abre a folha com Enter ou espaço.
 // (era a linha inteira, mas a linha tem lá dentro o botão de copiar — um botão dentro de outro os leitores de ecrã não alcançam)
-avHook('renderCards','after',()=>{if(avnOn()){const en=currentLang==='en';document.querySelectorAll('#cards-grid .entry-card .card-name').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(en?'Open ':'Abrir ')+n.textContent.trim());});}});
+avHook('renderCards','after',()=>{const en=currentLang==='en';document.querySelectorAll('#cards-grid .entry-card .card-name').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(en?'Open ':'Abrir ')+n.textContent.trim());});});
 document.addEventListener('keydown',e=>{
-  if((e.key!=='Enter'&&e.key!==' ')||!avnOn()||!e.target.matches||!e.target.matches('#cards-grid .entry-card .card-name'))return;
+  if((e.key!=='Enter'&&e.key!==' ')||!e.target.matches||!e.target.matches('#cards-grid .entry-card .card-name'))return;
   const card=e.target.closest('.entry-card');if(!card)return;
   e.preventDefault();avnOpen(card.dataset.arg||card.id.replace(/^card-/,''));
 });
@@ -15791,7 +15748,7 @@ function avnOpen(id){
     ${x.pw?`<button type="button" class="btn btn-gold avn-main" data-act="avCopyPw" data-arg="${esc(x.id)}">${en?'Copy password':'Copiar palavra-passe'}</button>`:''}
     <div class="avn-acts">${x.url?act('avGoSite',en?'Open site':'Abrir site'):''}${act('openReadMode',en?'View':'Ver')}${act('editEntry',en?'Edit':'Editar')}</div>
     <div class="avn-acts avn-acts2">${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}</div>
-    <button type="button" class="avn-a avn-del" data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}">${en?'Delete':'Apagar'}</button>
+    <button type="button" class="avn-a avn-del" data-hold data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}"><span aria-live="polite">${en?'Delete':'Apagar'}</span></button>
   </div>`;
   if(ov.classList.contains('open'))ov.firstElementChild.classList.add('no-in');   // só mudou um dado (favorito): não volta a entrar
   AVN.sheet=id;ov.classList.add('open');
@@ -17142,10 +17099,7 @@ function dqFind(){
   if(typeof tbToggleSearch==='function'&&window.matchMedia&&matchMedia('(max-width:768px)').matches&&!document.querySelector('.topbar.m-search'))tbToggleSearch();
   const si=document.getElementById('search-input');if(si)setTimeout(()=>{try{si.focus();}catch(e){}},30);
 }
-function dqOpen(id){
-  if(typeof avnOn==='function'&&avnOn()&&typeof avnOpen==='function'){avnOpen(id);return;}
-  switchTab('vault');setTimeout(()=>{const c=document.getElementById('card-'+id);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('av-flash');setTimeout(()=>c.classList.remove('av-flash'),1600);}},120);
-}
+function dqOpen(id){avnOpen(id);}
 avAllow('dqFind','dqOpen');
 avHook('renderAll','after',()=>{try{dqRender();}catch(e){}});
 avHook('lock','before',()=>{const b=document.getElementById('dash-quick');if(b)b.innerHTML='';});
@@ -17402,3 +17356,31 @@ avHook('selToggleMode','after',cvBar);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cvClose();});
 // a auditoria abre a sua janela: a folha sai da frente
 document.getElementById('cv-sec').addEventListener('click',e=>{if(e.target.closest('[data-act="openHealthCheck"]'))cvClose();},true);
+/* ══ MANTER PREMIDO ══
+   Botões com data-hold só agem depois de premidos HOLD_MS: a barra enche e, se se larga antes, volta atrás. Um toque curto
+   explica-se. Com o teclado ou um leitor de ecrã não se consegue manter premido: aí pergunta-se. */
+const HOLD_MS=900,HOLD={b:null,t:0,x:0,y:0,seen:0};
+function holdStop(){const b=HOLD.b;clearTimeout(HOLD.t);HOLD.b=null;if(b)b.classList.remove('holding');return b;}
+function holdRun(b){if(b&&b.isConnected)avCall(b.dataset.act,b);}
+function holdTip(b){
+  const en=currentLang==='en',s=b.querySelector('span');if(!s||b.dataset.tip)return;
+  const was=s.textContent;b.dataset.tip='1';s.textContent=en?'Press and hold to delete':'Mantém premido para apagar';
+  setTimeout(()=>{s.textContent=was;delete b.dataset.tip;},1800);
+}
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('[data-hold]');holdStop();if(!b||e.button||!e.isPrimary)return;
+  Object.assign(HOLD,{b,x:e.clientX,y:e.clientY,seen:Date.now()});b.classList.add('holding');
+  HOLD.t=setTimeout(()=>{holdStop();HOLD.seen=Date.now();try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}holdRun(b);},HOLD_MS);
+},true);
+// arrastar o dedo (fechar a folha, percorrer a lista) não conta como premir
+document.addEventListener('pointermove',e=>{if(HOLD.b&&Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>14)holdStop();},true);
+document.addEventListener('pointerup',()=>{const b=holdStop();HOLD.seen=Date.now();if(b)holdTip(b);},true);
+document.addEventListener('pointercancel',holdStop,true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-hold]'))e.preventDefault();});
+window.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-hold]');if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(Date.now()-HOLD.seen<700)return;   // o clique do próprio dedo: já foi tratado
+  const en=currentLang==='en';avConfirm(en?'Delete this account? It goes to the recycle bin.':'Apagar esta conta? Vai para a reciclagem.',{ok:en?'Delete':'Apagar',danger:true}).then(ok=>{if(ok)holdRun(b);});
+},true);
+avHook('lock','before',holdStop);

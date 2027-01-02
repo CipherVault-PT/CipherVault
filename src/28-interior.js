@@ -1,16 +1,8 @@
 
-/* ══ INTERIOR (v12.4) — disposição «Nova»: Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
-   A disposição «Anterior» continua em Definições → Aspeto.
+/* ══ INTERIOR (v12.4) — Início com a saudação e a Aurora e o que expira; Cofre em lista com folha de detalhes ══
    O Início não mostra contas (essas estão no Cofre). */
 const AVN={sheet:null,pwT:0,ret:null};
-function avnOn(){return document.documentElement.getAttribute('data-layout')!=='atual';}
-function setLayout(l){
-  if(l!=='nova'&&l!=='atual')return;
-  skSet('av_layout',l);document.documentElement.setAttribute('data-layout',l);
-  try{avnClose();renderAll();}catch(e){}
-  skRenderSettings();
-}
-avAllow('setLayout','avnOpen','avnClose','avnPw','avnDo');
+avAllow('avnOpen','avnClose','avnPw','avnDo');
 
 // a v12.4 guardava aqui as contas usadas recentemente; já não são usadas
 try{localStorage.removeItem('av_recent');}catch(e){}
@@ -27,7 +19,6 @@ function avnHost(u){try{return new URL(/^[a-z]+:\/\//i.test(u)?u:'https://'+u).h
 function avnHome(){
   let box2=document.getElementById('avn-home2');
   const old=document.getElementById('avn-home');if(old)old.remove();
-  if(!avnOn()){if(box2)box2.innerHTML='';return;}
   const greet=document.getElementById('dash-greeting');if(!greet)return;
   // a seguir à saudação e aos primeiros passos (se ainda houver)
   if(!box2){box2=document.createElement('div');box2.id='avn-home2';}
@@ -45,7 +36,6 @@ avHook('renderDashboard','after',()=>avnHome());
 
 // ── Cofre: tocar numa conta abre a folha com os detalhes e as ações ──
 document.addEventListener('click',e=>{
-  if(!avnOn())return;
   const card=e.target.closest&&e.target.closest('#cards-grid .entry-card');
   if(!card||e.target.closest('button,a,input,select,textarea,label'))return;
   const id=card.dataset.arg||card.id.replace(/^card-/,'');
@@ -53,9 +43,9 @@ document.addEventListener('click',e=>{
 });
 // teclado: o nome de cada conta recebe foco e abre a folha com Enter ou espaço.
 // (era a linha inteira, mas a linha tem lá dentro o botão de copiar — um botão dentro de outro os leitores de ecrã não alcançam)
-avHook('renderCards','after',()=>{if(avnOn()){const en=currentLang==='en';document.querySelectorAll('#cards-grid .entry-card .card-name').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(en?'Open ':'Abrir ')+n.textContent.trim());});}});
+avHook('renderCards','after',()=>{const en=currentLang==='en';document.querySelectorAll('#cards-grid .entry-card .card-name').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',(en?'Open ':'Abrir ')+n.textContent.trim());});});
 document.addEventListener('keydown',e=>{
-  if((e.key!=='Enter'&&e.key!==' ')||!avnOn()||!e.target.matches||!e.target.matches('#cards-grid .entry-card .card-name'))return;
+  if((e.key!=='Enter'&&e.key!==' ')||!e.target.matches||!e.target.matches('#cards-grid .entry-card .card-name'))return;
   const card=e.target.closest('.entry-card');if(!card)return;
   e.preventDefault();avnOpen(card.dataset.arg||card.id.replace(/^card-/,''));
 });
@@ -80,7 +70,7 @@ function avnOpen(id){
     ${x.pw?`<button type="button" class="btn btn-gold avn-main" data-act="avCopyPw" data-arg="${esc(x.id)}">${en?'Copy password':'Copiar palavra-passe'}</button>`:''}
     <div class="avn-acts">${x.url?act('avGoSite',en?'Open site':'Abrir site'):''}${act('openReadMode',en?'View':'Ver')}${act('editEntry',en?'Edit':'Editar')}</div>
     <div class="avn-acts avn-acts2">${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}</div>
-    <button type="button" class="avn-a avn-del" data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}">${en?'Delete':'Apagar'}</button>
+    <button type="button" class="avn-a avn-del" data-hold data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}"><span aria-live="polite">${en?'Delete':'Apagar'}</span></button>
   </div>`;
   if(ov.classList.contains('open'))ov.firstElementChild.classList.add('no-in');   // só mudou um dado (favorito): não volta a entrar
   AVN.sheet=id;ov.classList.add('open');

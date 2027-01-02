@@ -48,7 +48,7 @@ saveCard saveDoc saveDriveCid saveEntry saveFile saveFolder saveInfo saveNote sa
 saveTotp saveVaultName saveWifiNet scanQrFromFile selectCardColor selectCat selectTag setDocSort setDocValidityFilter
 setLang setLegacyLang setPinDuration setPwGenMode setTimeout2 setUnlockMode setView startNewVault startOpenVault
 submitNewVault submitOpenVault switchGroup switchSettingsTab switchTab tbToggleMore tbToggleSearch toggleDashCard
-toggleEmojiPicker toggleFav toggleField toggleHistPw toggleHistory toggleNotifs togglePrivacy togglePw toggleReviewed
+toggleEmojiPicker toggleFav toggleField toggleHistPw toggleNotifs togglePrivacy toggleReviewed
 totpOpenGaImport updateNoteCharCount updatePwGen updateSubCycleUI usePwGen
 `.trim().split(/\s+/));
 AV_ACTS.add('tbMenuRun');['avAddMenu','togglePrivacy','saveFile','avExportVault','switchGroup','auroraOpen','driveSyncNow','openCalendar','openSettings','setLang'].forEach(n=>AV_ACTS.add(n));

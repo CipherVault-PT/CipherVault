@@ -17,6 +17,9 @@ Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
 - Cofre no telemóvel: uma linha (categoria, ordem, nota de segurança, «⋯») em vez de quatro faixas; cada botão abre uma folha (`36-cofre-barra`). No PC ficou igual.
 - Auditoria e fugas: linhas discretas, sem brilho. Transições entre separadores: só o «Deslize suave», sem opção. «Tema automático» saiu.
 - Definições: título inteiro ao descer; o fim das janelas fica acima dos botões do Android.
+- «Disposição» saiu (fica a lista); os cartões antigos e os botões escondidos deles também. O «Ver» passou a ter anexos, palavras-passe anteriores, copiar campos e «Marcar como revista».
+- «Apagar» na folha da conta: manter premido até a barra encher (`37-manter-premido`, atributo `data-hold`).
+- Menu «⋯» dos documentos: fechava-se só ao tocar fora; agora fecha ao escolher.
 - Wi-Fi: saiu do Início; está em Definições → «Partilhar Wi-Fi» (pedido do dono).
 - Nota aberta no telemóvel: «Guardar nota» numa linha só dela (os botões estavam cortados).
 - Mudar de separador fecha a pesquisa. Validade 13/30, cobrança no dia 45 e anual sem data já não se guardam.

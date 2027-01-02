@@ -33,6 +33,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `30-app-android` | tudo o que só existe no APK (`avIsApp()`): preenchimento, caixa de entrada, avisos, atualizações |
 | `31-aurora-ia-telemovel` | Gemini Nano: só escolhe uma ação de uma lista, nunca vê segredos |
 | `32`–`34` | acessibilidade das janelas · Início rápido · selecionar várias contas |
+| `37-manter-premido` | botões `data-hold`: só agem depois de premidos (apagar uma conta) |
 | `36-cofre-barra` | barra do Cofre no telemóvel e as folhas dela (`cvOpen`, `cvDo`); o cartão de segurança muda de sítio (`cvPlace`) |
 | `35-movimento` | efeitos com ida e volta: `avOk` («✓» no botão), `avShift` (linhas que deslizam ao apagar/juntar), `avEmpty`; janelas no fim do `styles.css` |
 

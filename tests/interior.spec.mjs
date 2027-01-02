@@ -90,41 +90,17 @@ test.describe('Disposição Nova', () => {
     expect(await page.inputValue('#f-name')).toBe('Steam');
   });
 
-  test('Definições → Aspeto: trocar para a Anterior volta aos cartões e fica guardado', async ({ page }) => {
-    await nova(page);
+  test('já não há disposição para escolher: quem tinha a «Anterior» fica com a lista', async ({ page }) => {
+    await page.addInitScript(() => { if (!sessionStorage.getItem('__x')) { sessionStorage.setItem('__x', '1'); localStorage.setItem('av_layout', 'atual'); } });
     await openApp(page);
     await createVault(page);
     await seed(page);
-    await page.evaluate(() => setLayout('atual'));
-    expect(await page.evaluate(() => [document.documentElement.dataset.layout, localStorage.getItem('av_layout')])).toEqual(['atual', 'atual']);
-    await expect(page.locator('#avn-home2')).toBeHidden();
-    await page.evaluate(() => switchTab('vault'));
-    await expect(page.locator('#card-n2 .card-actions')).toBeVisible();
-    await expect(page.locator('#card-n2 .avn-sub')).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('av_layout'))).toBeNull();
+    await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
+    await expect(page.locator('[data-spane="aspeto"]')).not.toContainText('Disposição');
+    await page.evaluate(() => { closeSettings(); switchTab('vault'); });
     await page.locator('#card-n2 .card-name').click();
-    await expect(page.locator('#avn-sheet.open')).toHaveCount(0);
-    await page.reload();
-    await page.waitForFunction(() => typeof submitOpenVault === 'function');
-    expect(await page.evaluate(() => document.documentElement.dataset.layout)).toBe('atual');
-  });
-
-  test('mudar de disposição com o cofre aberto não mistura as duas (e voltar repõe a nova)', async ({ page }) => {
-    await nova(page);
-    await openApp(page);
-    await createVault(page);
-    await seed(page);
-    await expect(page.locator('#avn-home2 .avn-exp')).toBeVisible();
-    await page.evaluate(() => setLayout('atual'));
-    await expect(page.locator('#avn-home2')).toBeHidden();
-    await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
-    await page.evaluate(() => switchTab('vault'));
-    await expect(page.locator('#card-n2 .card-actions')).toBeVisible();
-    await expect(page.locator('#card-n2 .avn-sub')).toBeHidden();
-    await page.locator('#card-n2 .card-name').click();
-    await expect(page.locator('#avn-sheet.open')).toHaveCount(0);
-    await page.evaluate(() => { setLayout('nova'); switchTab('dashboard'); });
-    await expect(page.locator('#avn-home2 .avn-exp')).toBeVisible();
-    await expect(page.locator('#dash-greeting .dash-greet-left')).toBeVisible();
+    await expect(page.locator('#avn-sheet.open')).toHaveCount(1);
   });
 
   test('o botão «•••» no fundo da barra lateral abre as abas visíveis dentro do ecrã', async ({ page }, testInfo) => {

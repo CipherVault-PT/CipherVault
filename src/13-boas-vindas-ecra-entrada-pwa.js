@@ -76,7 +76,11 @@ function openReadMode(id){
   if(entry.url)html+=`<div class="read-field"><span class="read-field-label">${t('cardUrl')}</span><div class="read-field-value" style="font-size:.9rem;color:var(--accent-dim)">${esc(entry.url)}</div></div>`;
   if(entry.notes)html+=`<div class="read-field"><span class="read-field-label">${t('cardNotes')}</span><div class="read-field-value" style="font-size:.95rem;font-family:inherit;color:var(--text-muted)">${esc(entry.notes)}</div></div>`;
   if((entry.tags||[]).length)html+=`<div class="read-field"><span class="read-field-label">Tags</span><div style="display:flex;gap:6px;flex-wrap:wrap">${entry.tags.map(tag=>`<span class="card-tag" style="font-size:0.736rem;padding:4px 10px">${esc(tag)}</span>`).join('')}</div></div>`;
-  (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-field-value">${esc(f.v)}</div></div>`;});
+  (entry.fields||[]).forEach(f=>{html+=`<div class="read-field"><span class="read-field-label">${esc(f.k)}</span><div class="read-old"><span class="read-field-value">${esc(f.v)}</span>${f.v?`<button class="card-btn" data-act="copyText" data-arg="${esc(f.v)}" data-arg2="${currentLang==='en'?'Copied!':'Copiado!'}">${currentLang==='en'?'Copy':'Copiar'}</button>`:''}</div></div>`;});
+  // anexos e palavras-passe anteriores: só apareciam nos cartões da disposição antiga
+  const en=currentLang==='en',ats=normalizeAttachments(entry),old=entry.pwHistory||[];
+  if(ats.length)html+=`<div class="read-field"><span class="read-field-label">${en?'Attachments':'Anexos'}</span>${attachChips(entry,'vault')}</div>`;
+  if(old.length)html+=`<div class="read-field"><span class="read-field-label">${en?'Previous passwords':'Palavras-passe anteriores'}</span>${old.map((_,i)=>`<div class="read-old"><span class="read-field-value masked" id="hist-pw-${esc(entry.id)}-${i}">••••••••</span><button class="card-btn" data-act="toggleHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}">${en?'Show':'Mostrar'}</button><button class="card-btn" data-act="avCopyHistPw" data-arg="${esc(entry.id)}" data-arg2="${i}">${en?'Copy':'Copiar'}</button></div>`).join('')}</div>`;
   content.innerHTML=html;
   const actions=document.getElementById('read-actions');
   let actHtml='';
@@ -85,6 +89,7 @@ function openReadMode(id){
   if(isWifiEntry(entry))actHtml+=`<button class="btn btn-ghost" data-act="openWifiQR" data-arg="${esc(entry.id)}">📶 ${currentLang==='en'?'WiFi QR':'QR WiFi'}</button>`;
   if(entry.url)actHtml+=`<button class="btn btn-ghost" data-act="avGoSite" data-arg="${esc(entry.id)}">${t('btnGoSite')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readShare" data-arg="${esc(entry.id)}">🔗 ${currentLang==='en'?'Share QR':'Partilhar QR'}</button>`;
+  actHtml+=`<button class="btn btn-ghost" data-act="readReviewed" data-arg="${esc(entry.id)}">${entry.reviewedAt?'✓ '+reviewedLabel(entry.reviewedAt):(en?'Mark as reviewed':'Marcar como revista')}</button>`;
   actHtml+=`<button class="btn btn-ghost" data-act="readEdit" data-arg="${esc(entry.id)}">${t('btnEdit')}</button>`;
   actions.innerHTML=actHtml;
   document.getElementById('read-modal').classList.add('open');

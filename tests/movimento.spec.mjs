@@ -84,7 +84,8 @@ test('ao confirmar quem és, o que se escreveu sai logo do campo, antes de a jan
 });
 
 test('o menu «⋯» sai com efeito, mas só em imagem: o verdadeiro já está no sítio', async ({ page }) => {
-  await comCofre(page); const mais = page.locator('#cards-grid .cbx-more').first();
+  await comCofre(page); await page.evaluate(() => { documents.push({ id: 'd', title: 'Recibo', cat: 'outro', file: { name: 'r.txt', type: 'text/plain', data: 'data:text/plain;base64,YQ==' } }); renderAll(); switchTab('docs'); });
+  const mais = page.locator('#docs-grid .cbx-more').first();
   await expect(mais).toBeVisible(); await mais.click(); await expect(page.locator('body>.cbx-menu')).toBeVisible(); await page.waitForTimeout(250);
   expect(await page.evaluate(() => { avxClose(); const g = [...document.querySelectorAll('body>.cbx-menu')]; return [g.length, g.every(x => x.inert && !x.querySelector('[data-act],[id]')), !!AVX.menu]; })).toEqual([1, true, false]);
   await expect(page.locator('body>.cbx-menu')).toHaveCount(0);

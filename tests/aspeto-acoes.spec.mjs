@@ -14,11 +14,12 @@ test.describe('Aspeto: ações dos cartões', () => {
     });
   });
 
-  test('cartão do cofre: uma linha com a ação principal, ícones e o menu «⋯»', async ({ page }) => {
-    const card = page.locator('.entry-card', { hasText: 'Gmail' }).first();
+  test('cartão de documento: uma linha com a ação principal, ícones e o menu «⋯»', async ({ page }) => {
+    await page.evaluate(() => switchTab('docs'));
+    const card = page.locator('.doc-card', { hasText: 'Recibo' }).first();
     const row = card.locator('.card-actions.cbx');
     await expect(row).toBeVisible();
-    await expect(row.locator('.cbx-main')).toHaveText('Ir para o site');
+    await expect(row.locator('.cbx-main')).toHaveText('Ver');
     await expect(row.locator(':scope > .card-btn')).toHaveCount(4);
     const box = await row.boundingBox(), first = await row.locator('.cbx-main').boundingBox(), more = await row.locator('.cbx-more').boundingBox();
     expect(Math.abs(first.y - more.y)).toBeLessThan(2);
@@ -28,11 +29,11 @@ test.describe('Aspeto: ações dos cartões', () => {
       if (!(await menu.count())) await row.locator('.cbx-more').click();
       await expect(menu).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 30_000 });
-    await expect(menu.locator('.card-btn')).toHaveText(['Rever', 'Mover', 'Arquivar', 'Apagar']);
+    await expect(menu.locator('.card-btn')).toContainText(['Mover', 'Arquivar', 'Apagar']);
     await expect(row.locator('.cbx-more')).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
-    const archived = () => page.evaluate(() => !!vault.find(v => v.id === 'a1').archived);
+    const archived = () => page.evaluate(() => !!documents.find(v => v.id === 'd1').archived);
     await expect(async () => {
       if (!(await archived())) {
         await row.locator('.cbx-more').click();
@@ -40,7 +41,7 @@ test.describe('Aspeto: ações dos cartões', () => {
       }
       expect(await archived()).toBe(true);
     }).toPass({ timeout: 30_000 });
-    await expect.poll(() => page.evaluate(() => vault.find(v => v.id === 'a1').archived)).toBe(true);
+    await expect.poll(() => page.evaluate(() => documents.find(v => v.id === 'd1').archived)).toBe(true);
     await expect(page.locator('body > .cbx-menu')).toHaveCount(0);
   });
 
@@ -82,7 +83,7 @@ test.describe('Aspeto: topo e privacidade', () => {
 
   test('«Verificar fugas de passwords» cabe no botão com letra maior (Android com texto aumentado)', async ({ page }) => {
     await page.setViewportSize({ width: 450, height: 900 });
-    await page.evaluate(() => { document.documentElement.style.fontSize = '125%'; switchTab('vault'); });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '125%'; switchTab('vault'); cvOpen('sec'); });
     const cta = page.locator('.vsb-breach .breach-cta').last();
     await expect(cta).toBeVisible();
     expect(await cta.evaluate(b => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(1);

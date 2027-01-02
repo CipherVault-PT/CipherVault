@@ -18,10 +18,7 @@ function dqFind(){
   if(typeof tbToggleSearch==='function'&&window.matchMedia&&matchMedia('(max-width:768px)').matches&&!document.querySelector('.topbar.m-search'))tbToggleSearch();
   const si=document.getElementById('search-input');if(si)setTimeout(()=>{try{si.focus();}catch(e){}},30);
 }
-function dqOpen(id){
-  if(typeof avnOn==='function'&&avnOn()&&typeof avnOpen==='function'){avnOpen(id);return;}
-  switchTab('vault');setTimeout(()=>{const c=document.getElementById('card-'+id);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('av-flash');setTimeout(()=>c.classList.remove('av-flash'),1600);}},120);
-}
+function dqOpen(id){avnOpen(id);}
 avAllow('dqFind','dqOpen');
 avHook('renderAll','after',()=>{try{dqRender();}catch(e){}});
 avHook('lock','before',()=>{const b=document.getElementById('dash-quick');if(b)b.innerHTML='';});

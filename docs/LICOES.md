@@ -67,6 +67,7 @@
   no verão «hoje» passava a «amanhã». Dias que faltam: sempre `calDaysUntil`, nunca `Math.ceil` de milissegundos. Testar no verão e nos Açores.
 - **O WebView do Android não mostra PDFs** num `iframe` (fica branco, sem erro). Os testes correm no Chromium do PC, que também não avisa: o que depende
   de o browser saber mostrar um ficheiro tem de ser desenhado pela app.
+- **Antes de tirar um ecrã antigo, ver o que só existia nele.** Os anexos e as palavras-passe anteriores de uma conta só apareciam nos cartões da disposição «Anterior».
 - **Um item pode apontar para uma pasta que já não existe** (reciclagem, outro aparelho): comparar com `avFolderOf`, senão desaparece das listas.
 - **Janela nova com campos:** `formOpen` ao abrir, `formHold` ao fechar, e `fechar(true)` depois de guardar. Um campo que só grava com um botão perde-se.
 - **Apagar tem de mudar o separador que está à vista,** não só o do tipo apagado: usar `avRedraw`.

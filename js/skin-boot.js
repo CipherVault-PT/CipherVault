@@ -28,8 +28,7 @@
   d.setAttribute('data-skin', skin);
   d.classList.add('sk-new');
   d.setAttribute('data-motion', motion);
-  var layout = get('av_layout', 'nova');
-  d.setAttribute('data-layout', layout === 'atual' ? 'atual' : 'nova');
+  try { localStorage.removeItem('av_layout'); } catch (e) {} // a disposição «Anterior» saiu (v13.32)
   d.setAttribute('data-theme', mode === 'light' ? 'light' : 'dark');
   var fonts = skin === 'onix' ? ['inter-latin-400-normal', 'bodoni-moda-latin-500-normal'] : ['manrope-latin-400-normal', 'fraunces-latin-400-normal'];
   if (location.protocol !== 'file:') fonts.forEach(function (f) { // no kit da pen as fontes já vão dentro do ficheiro
