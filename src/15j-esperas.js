@@ -11,12 +11,13 @@ function waitSay(t){   // leitores de ecrã
 }
 function waitSize(b){b=+b||0;const en=avEn(),l=en?'en-GB':'pt-PT';return b<1048576?Math.max(1,Math.round(b/1024)).toLocaleString(l)+' KB':(b/1048576).toLocaleString(l,{maximumFractionDigits:1,minimumFractionDigits:1})+' MB';}
 // corre fn com a rodinha no botão. Um segundo toque enquanto espera não faz nada (devolve undefined)
+// se fn devolver 'ok', o botão confirma com um «✓» curto
 async function waitBtn(btn,fn,o){
   if(typeof btn==='string')btn=document.getElementById(btn);
   if(!btn)return fn();
   if(WAIT.btns.has(btn))return;
   const stop=waitOn(btn,o);
-  try{return await fn();}finally{stop();}
+  try{const r=await fn();stop(r==='ok');return r;}finally{stop();}
 }
 // o mesmo, quando a espera é só uma parte da função: liga a rodinha e devolve a função que a desliga
 function waitOn(btn,o){
@@ -27,10 +28,10 @@ function waitOn(btn,o){
     btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-busy');   // a rodinha é desenhada em CSS: mudar o texto do botão não a apaga
     waitSay(o.label||(avEn()?'Please wait…':'Aguarda um momento…'));
   },o.delay==null?150:o.delay);
-  return ()=>{
+  return ok=>{
     if(!WAIT.btns.has(btn))return;
     clearTimeout(t);WAIT.btns.delete(btn);btn.classList.remove('av-busy');btn.removeAttribute('aria-busy');btn.removeAttribute('aria-disabled');
-    btn.style.removeProperty('--av-c');waitSay('');
+    btn.style.removeProperty('--av-c');waitSay('');if(ok)avOk(btn);
   };
 }
 // prazo para o que não tem um próprio: nada fica à espera para sempre
@@ -38,12 +39,12 @@ function waitLimit(p,ms){let t;return Promise.race([p,new Promise((_,rej)=>{t=se
 // deixa o ecrã desenhar antes de um trabalho pesado que o prende
 function waitPaint(){return new Promise(r=>{const t=setTimeout(r,120);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(t);r();},0));});}
 /* waitBar(sítio,{text,cancel,keep,delay,inline}) — sítio: elemento, id, ou null para a faixa por cima da barra de baixo.
-   Devolve set(feito,total[,'n'|'%']), say(texto), end(), fail(texto,repetir), noCancel(), signal e cancelled. */
+   Devolve set(feito,total[,'n'|'%']), say(texto), end(), done(texto), fail(texto,repetir), noCancel(), signal e cancelled. */
 function waitBar(host,o){
   o=o||{};if(typeof host==='string')host=document.getElementById(host);
   if(host&&!o.inline&&!host.getClientRects().length&&!host.parentElement?.getClientRects().length)host=null;   // o ecrã já fechou
   const en=avEn(),ac=new AbortController(),float=!host;
-  if(float&&WAIT.float)WAIT.float.end();
+  if(float){if(WAIT.float)WAIT.float.end();document.querySelectorAll('.av-wait.float.out').forEach(x=>x.remove());}
   const el=document.createElement('div');el.className='av-wait'+(float?' float':'');
   el.innerHTML='<div class="av-wait-top"><i class="av-spin" aria-hidden="true"></i><span class="av-wait-tx"></span><span class="av-wait-n"></span></div>'
     +'<div class="av-wait-tr" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div><div class="av-wait-b"></div>';
@@ -56,12 +57,16 @@ function waitBar(host,o){
       if(over)return;done=Math.max(0,+done||0);total=+total||0;
       const f=unit==='n'?String:waitSize,ok=total>0&&done<=total;
       el.classList.toggle('bar',ok);tr.hidden=!ok;
-      n.textContent=unit==='%'?(ok?Math.floor(done*100/total)+' %':''):ok?f(done)+(en?' of ':' de ')+f(total):done?f(done):'';
+      n.textContent=unit==='%'?(ok?Math.floor(done*100/total)+' %':''):ok?(unit==='n'?'':Math.floor(done*100/total)+' % · ')+f(done)+(en?' of ':' de ')+f(total):done?f(done):'';
       if(ok){const p=Math.floor(done*100/total);tr.setAttribute('aria-valuenow',p);tr.setAttribute('aria-valuetext',n.textContent);tr.firstElementChild.style.transform='scaleX('+done/total+')';}
     },
     noCancel(){bx.innerHTML='';},
     abort(){if(!over&&!ctl.cancelled){ctl.cancelled=true;ac.abort();}ctl.end();},
-    end(){if(gone)return;gone=over=true;clearTimeout(timer);el.remove();waitSay('');if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
+    end(){if(gone)return;gone=over=true;clearTimeout(timer);waitSay('');
+      if(float&&el.isConnected&&!skStill()&&!avCut()){el.classList.add('out');el.inert=true;setTimeout(()=>el.remove(),200);}else el.remove();
+      if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
+    // correu bem e falta um passo fora da app: diz qual é durante uns segundos
+    done(t,ms){if(over)return;clearTimeout(timer);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
     fail(t,retry){
       if(over)return;clearTimeout(timer);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
       ctl.say(t);over=true;el.setAttribute('role','alert');

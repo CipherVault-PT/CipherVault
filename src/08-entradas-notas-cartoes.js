@@ -79,9 +79,9 @@ function deleteNoteById(id){
   renderAll();if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
-function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 function restoreDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('restore',d.title,'♻️');delete d.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
-function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name,'📦');cd.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name,'📦');cd.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 function restoreCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('restore',cd.name,'♻️');delete cd.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveNote(id){const n=notes.find(x=>x.id===id);if(n){logActivity('archive',n.title||'Nota','📦');n.archived=true;if(editingNoteId===id){editingNoteId=null;hideNoteEditor();}renderAll();toast(t('toastArchived'));markUnsaved();}}
 function archiveCurrentNote(){if(editingNoteId)archiveNote(editingNoteId);}
@@ -198,12 +198,12 @@ function saveEntryCore(){
   const idx=wasEditing?vault.indexOf(existing):-1;
   if(idx>=0)vault[idx]=entry;else vault.push(entry);
   logActivity(wasEditing?'edit':'add', name, entryEmoji||'📝');
-  closeModal(true);renderAll();toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
+  closeModal(true);avShift(renderAll);toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
 }
 function deleteEntry(id){
   const e=vault.find(v=>v.id===id);let rec=null;
   if(e){logActivity('delete',e.name,'🗑️');rec={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(rec);}
-  vault=vault.filter(v=>v.id!==id);renderAll();
+  vault=vault.filter(v=>v.id!==id);avShift(renderAll);
   if(rec)avUndoSnack(currentLang==='en'?'«'+e.name+'» moved to the recycle bin':'«'+e.name+'» movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 
@@ -599,7 +599,7 @@ function renderNotesList(){
     const div=document.createElement('div');
     div.className=`note-item${editingNoteId===note.id?' active':''}`;
     div.innerHTML=`<div class="note-item-title">${esc(note.title||'...')}</div><div class="note-item-preview">${esc((note.body||'').slice(0,40))}</div>`;
-    div.onclick=()=>selectNote(note.id);
+    div.dataset.k=note.id;div.onclick=()=>selectNote(note.id);
     el.appendChild(div);
   });
 }
@@ -646,7 +646,7 @@ function deleteCurrentNote(){
   if(n){logActivity('delete',n.title||'...','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);
     setTimeout(()=>avUndoSnack(currentLang==='en'?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec)),0);}
   notes=notes.filter(nn=>nn.id!==editingNoteId);
-  editingNoteId=null;renderNotesList();hideNoteEditor();
+  editingNoteId=null;avShift(renderNotesList);hideNoteEditor();
   toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movida para a reciclagem 🗑️');markUnsaved();
 }
 
@@ -710,13 +710,13 @@ function saveCard(){
   };
   const idx=existing?bankCards.indexOf(existing):-1;
   if(idx>=0)bankCards[idx]=card;else bankCards.push(card);
-  closeCardModal();renderBankCards();
+  closeCardModal();avShift(renderBankCards);
   toast(existing?t('cardUpdated'):t('cardAdded'));markUnsaved();
 }
 function deleteCard(id){
   const cd=bankCards.find(cc=>cc.id===id);let rec=null;
   if(cd){logActivity('delete',cd.bank,'🗑️');rec={type:'card',data:cd,deletedAt:Date.now()};trash.unshift(rec);}
-  bankCards=bankCards.filter(cc=>cc.id!==id);renderBankCards();
+  bankCards=bankCards.filter(cc=>cc.id!==id);avShift(renderBankCards);
   if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 /* renderBankCards: definida em 15g-cartoes-bancarios.js (v13.15 — antes era substituída lá ao arrancar) */

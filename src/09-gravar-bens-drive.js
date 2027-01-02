@@ -970,6 +970,7 @@ async function driveSyncNow(){
     if(err||DRV.state==='off'||DRV.state==='pend'){w.fail(driveErrText(err||DRV.err)+(DRV.state==='pend'?(en?' Your changes are kept here and will be sent later.':' As tuas alterações ficam guardadas aqui e seguem mais tarde.'):''),()=>driveSyncNow());return;}
     w.end();
     if(!loaded&&DRV.state==='ok')toast(en?'Already up to date ✓':'Já estava atualizado ✓');
+    return DRV.state==='ok'?'ok':'';
   });
 }
 

@@ -1376,7 +1376,7 @@ function avUndoSnack(msg,undo){
   el.classList.add('show');
   AV_SNACK.t=setTimeout(()=>el.classList.remove('show'),6000);
 }
-function avTrashUndo(rec){const i=trash.indexOf(rec);if(i>=0)restoreTrashItem(i);}
+function avTrashUndo(rec){const i=trash.indexOf(rec);if(i>=0)avShift(()=>restoreTrashItem(i));}
 avHook('lock','before',()=>{const el=document.getElementById('av-snack');if(el)el.classList.remove('show');clearTimeout(AV_SNACK.t);});
 // v13.12: erro junto ao campo (em vez de um alert()): fica por baixo dele, é anunciado e sai quando voltas a escrever
 function avFieldErr(id,msg){
@@ -1395,7 +1395,7 @@ function avAskOpen(){const ov=document.getElementById('av-ask');return !!(ov&&ov
 function avAskClose(v){
   const ov=document.getElementById('av-ask'),r=AV_ASK.res;AV_ASK.res=null;
   if(ov&&ov.classList.contains('open')){
-    ov.classList.remove('open');ov.innerHTML='';
+    ov.classList.remove('open');avEmpty(ov);
     const back=AV_ASK.ret;AV_ASK.ret=null;if(back&&back.isConnected&&back!==document.body)try{back.focus({preventScroll:true});}catch(e){}
   }
   if(r)r(v==='extra'?v:!!v);

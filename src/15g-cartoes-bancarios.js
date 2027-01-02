@@ -81,7 +81,7 @@ function avAuth(sub,opt){
     const en=avEn();let hasPin=false,hasBio=false;
     if(!onlyMaster){try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}}
     let ov=document.getElementById('av-auth');if(!ov){ov=document.createElement('div');ov.id='av-auth';document.body.appendChild(ov);}
-    let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');ov.innerHTML='';if(ok)AV_CC.authAt=Date.now();resolve(ok);};
+    let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');avEmpty(ov);if(ok)AV_CC.authAt=Date.now();resolve(ok);};
     const same=pw=>!masterPwRaw||pw===masterPwRaw;
     const FP='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11c0 3.5-1 6.5-3 9M8.5 7.5A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.5 9.5A8 8 0 0 1 12 4a8 8 0 0 1 8 8c0 1.5-.2 3-.5 4.3M12 15c-.3 2-1 4-2 5.5M15 13.5c0 2.5-.5 5-1.5 7"/></svg>';
     const show=mode=>{

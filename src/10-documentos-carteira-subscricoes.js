@@ -322,7 +322,7 @@ function saveDocCore(){
   logActivity(wasEditing?'edit':'add',title,'📁');
   closeDocModal();
   setTimeout(()=>{
-    renderDocs();
+    avShift(renderDocs);
     toast(wasEditing?(currentLang==='en'?'Document updated!':'Documento atualizado!'):(currentLang==='en'?'Document added!':'Documento adicionado!'));
     markUnsaved();
   },50);
@@ -331,7 +331,7 @@ function deleteDoc(id){
   const d=documents.find(doc=>doc.id===id);let rec=null;
   if(d){logActivity('delete',d.title,'🗑️');rec={type:'doc',data:d,deletedAt:Date.now()};trash.unshift(rec);}
   documents=documents.filter(doc=>doc.id!==id);
-  renderDocs();if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
+  avShift(renderDocs);if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 let docPreviewId=null;
 function previewDoc(id){
@@ -613,7 +613,7 @@ function renderDocs(){
     const expStatus=getExpiryStatus(doc.expiry);
     const catInfo=DOC_CATS[doc.cat]||{icon:'📋'};
     const fileIcon=getDocAutoIcon(doc);
-    return `<div class="doc-card">
+    return `<div class="doc-card" data-k="${esc(doc.id)}">
       <div class="doc-card-top">
         <div class="doc-file-icon">${fileIcon}</div>
         <div class="doc-card-info">

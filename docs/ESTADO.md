@@ -1,6 +1,6 @@
 # Ponto de situação
 
-**Última versão publicada: 13.28** (2 de janeiro de 2027). 493 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.28** (2 de janeiro de 2027). 502 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
@@ -10,6 +10,9 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 - Mais esperas à vista: ler a validade de fotos, ficheiros na Aurora, fugas à mão (com «Cancelar»), anexos «A preparar…», rodinha nos botões curtos.
 - Guardar uma conta ou documento espera pelo ficheiro que ainda está a ser lido (antes perdia-se sem aviso).
 - Câmara fechada enquanto abria já não fica ligada.
+- Efeitos com ida e volta: janelas, perguntas e menu de cima saem como entraram; «✓» no botão depois de copiar ou sincronizar; as linhas deslizam ao
+  apagar, arquivar ou desfazer. Nada disto com «Movimento: Desligado» nem ao bloquear (aí some tudo na hora).
+- Descargas com percentagem e MB; no fim a app avisa que falta confirmar a instalação no ecrã do Android (esse passo é do sistema, sem percentagem).
 
 ## Novo na 13.27 (falta o dono confirmar no telemóvel)
 - Esperas com progresso verdadeiro: atualizar a app (MB e «Cancelar»), enviar/descarregar/restaurar no Google Drive, histórico com linhas de espera.

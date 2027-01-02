@@ -2508,3 +2508,42 @@ html[data-motion="desligado"] .av-wait-tr>i{transition:none}
 .av-scan-wait{position:absolute;left:0;right:0;top:50%;text-align:center;color:var(--white);font:600 .9rem var(--f-body)}
 .att-wait{display:flex;align-items:center;gap:10px;padding:9px 2px;color:var(--text-muted);font-size:.85rem}
 #aurora-msgs .av-wait{margin:0;padding:0;border:0;background:none}
+/* ══ Movimento (35): o que entra a deslizar sai a deslizar. «av-cut» (ao bloquear) corta tudo na hora ══ */
+html.av-cut :is(.modal-overlay,#av-ask,#av-auth,.modal-overlay>.modal,.av-auth-box,.tb-more-menu){transition:none}
+.avn-sheet.no-in{animation:none}
+.av-wait.good .av-spin{width:auto;height:auto;border:0;animation:none}
+.av-wait.good .av-spin::before{content:'✓';font-style:normal;font-weight:700;color:var(--green)}
+html .av-ok.av-ok.av-ok{position:relative;color:transparent}
+.av-ok>*{visibility:hidden}
+html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;width:auto;height:auto;border:0;background:none;color:var(--av-c);font:700 1.1rem/1 system-ui;opacity:1;transform:none}
+@keyframes avIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes avSheetIn{from{transform:translateY(100%)}}
+@keyframes avFloatIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes avPopIn{from{opacity:0;scale:.5}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth){opacity:0;pointer-events:none;transition:opacity .2s ease,display .2s allow-discrete}
+  html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth).open{opacity:1;pointer-events:auto}
+  @starting-style{html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth).open{opacity:0}}
+  html:not(.av-cut) :is(.modal-overlay>.modal,.av-auth-box){transition:transform .2s cubic-bezier(.4,0,.8,.6)}
+  html:not(.av-cut) :is(.modal-overlay:not(.open)>.modal,:is(#av-ask,#av-auth):not(.open)>.av-auth-box){transform:translateY(16px) scale(.975)}
+  .av-wait{animation:avIn .2s ease-out}
+  .av-wait.float{animation:avFloatIn .24s cubic-bezier(.2,.8,.2,1)}
+  .av-wait.float.out{opacity:0;transform:translate(-50%,16px);transition:opacity .18s ease,transform .18s ease}
+  html .av-ok.av-ok.av-ok::after{animation:avPopIn .2s cubic-bezier(.2,.8,.2,1)}
+  .av-seg button{transition:background-color .18s ease,color .18s ease}
+  .av-field-err:not(:empty),.att-wait{animation:avIn .2s ease-out}
+  :is(.f-more,.s-adv,.dq-guide)::details-content{opacity:0;transition:opacity .18s ease,content-visibility .18s allow-discrete}
+  :is(.f-more,.s-adv,.dq-guide)[open]::details-content{opacity:1}
+  @starting-style{:is(.f-more,.s-adv,.dq-guide)[open]::details-content{opacity:0}}
+}
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){
+  :is(.modal-overlay>.modal,.av-auth-box){animation:avSheetIn .28s cubic-bezier(.2,.8,.2,1)}
+  html:not(.av-cut) :is(.modal-overlay:not(.open)>.modal,:is(#av-ask,#av-auth):not(.open)>.av-auth-box){transform:translateY(100%)}
+  /* a folha desce inteira e só o fundo clareia: se ficasse transparente, o texto dela misturava-se com o de trás */
+  html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth){transition:background-color .24s ease,display .24s allow-discrete}
+  html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth):not(.open){opacity:1;background-color:transparent}
+  @starting-style{html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth).open{opacity:1;background-color:transparent}}
+  .modal-overlay>.avn-sheet.no-in{animation:none}
+  html:not(.av-cut) .tb-more-menu{opacity:0;scale:.94;pointer-events:none;transition:opacity .15s ease,scale .15s ease,display .15s allow-discrete}
+  html:not(.av-cut) .tb-more-menu.open{opacity:1;scale:1;pointer-events:auto}
+}

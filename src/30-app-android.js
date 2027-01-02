@@ -77,7 +77,7 @@ async function avAppUpdInstall(){
     w.set(d.done,d.total);}catch(e){}},400);
   try{
     const r=await avNative('installUpdate',{url:i.url});
-    w.end();
+    if(r&&r.started)w.done(en?'Downloaded. Confirm the installation on the Android screen.':'Descarregada. Confirma a instalação no ecrã do Android.',8000);else w.end();
     if(r&&r.needsPermission){
       AV_APPUPD.retry=true;
       toast(en?'Allow «Install unknown apps» for Aurora Vault, then come back.':'Autoriza «Instalar apps desconhecidas» para o Aurora Vault e volta à app.');

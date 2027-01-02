@@ -3837,7 +3837,7 @@ function goToSiteEntry(url,pw){
   if(pw)copyText(pw,t('pwCopied'));
   const h=siteHref(url);if(h)window.open(h,'_blank','noopener');
 }
-function toggleFav(id){const e=vault.find(v=>v.id===id);if(e){e.fav=!e.fav;renderCards();renderSidebar();renderDashboard();markUnsaved();}}
+function toggleFav(id){const e=vault.find(v=>v.id===id);if(e){e.fav=!e.fav;avShift(renderCards);renderSidebar();renderDashboard();markUnsaved();}}
 function toggleReviewed(id){
   const e=vault.find(v=>v.id===id);
   if(e){
@@ -3858,12 +3858,12 @@ function reviewedLabel(ts){
   const years=Math.floor(days/365);
   return en?`Reviewed ${years} year${years>1?'s':''} ago`:`Revista há ${years} ano${years>1?'s':''}`;
 }
-function archiveEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('archive',e.name,'📦');e.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('archive',e.name,'📦');e.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 let clipboardTimerInterval=null,clipClearAt=0,clipClearPending=false;
 // Tudo o que sai do cofre é sensível (passwords, cartões, CVV, códigos 2FA, chaves): apaga-se sempre ao fim de 30 s
 function copyText(text,msg){
   navigator.clipboard.writeText(text).then(()=>{
-    toast(msg);
+    toast(msg);avOkCopy();
     startClipboardTimer();
   }).catch(()=>toast(currentLang==='en'?'Could not copy — try again.':'Não foi possível copiar — tenta outra vez.'));
 }
@@ -4030,9 +4030,9 @@ function deleteNoteById(id){
   renderAll();if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
-function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 function restoreDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('restore',d.title,'♻️');delete d.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
-function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name,'📦');cd.archived=true;renderAll();toast(t('toastArchived'));markUnsaved();}}
+function archiveCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('archive',cd.name,'📦');cd.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
 function restoreCard(id){const cd=bankCards.find(x=>x.id===id);if(cd){logActivity('restore',cd.name,'♻️');delete cd.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveNote(id){const n=notes.find(x=>x.id===id);if(n){logActivity('archive',n.title||'Nota','📦');n.archived=true;if(editingNoteId===id){editingNoteId=null;hideNoteEditor();}renderAll();toast(t('toastArchived'));markUnsaved();}}
 function archiveCurrentNote(){if(editingNoteId)archiveNote(editingNoteId);}
@@ -4149,12 +4149,12 @@ function saveEntryCore(){
   const idx=wasEditing?vault.indexOf(existing):-1;
   if(idx>=0)vault[idx]=entry;else vault.push(entry);
   logActivity(wasEditing?'edit':'add', name, entryEmoji||'📝');
-  closeModal(true);renderAll();toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
+  closeModal(true);avShift(renderAll);toast(wasEditing?t('toastUpdated'):t('toastAdded'));markUnsaved();
 }
 function deleteEntry(id){
   const e=vault.find(v=>v.id===id);let rec=null;
   if(e){logActivity('delete',e.name,'🗑️');rec={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(rec);}
-  vault=vault.filter(v=>v.id!==id);renderAll();
+  vault=vault.filter(v=>v.id!==id);avShift(renderAll);
   if(rec)avUndoSnack(currentLang==='en'?'«'+e.name+'» moved to the recycle bin':'«'+e.name+'» movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 
@@ -4550,7 +4550,7 @@ function renderNotesList(){
     const div=document.createElement('div');
     div.className=`note-item${editingNoteId===note.id?' active':''}`;
     div.innerHTML=`<div class="note-item-title">${esc(note.title||'...')}</div><div class="note-item-preview">${esc((note.body||'').slice(0,40))}</div>`;
-    div.onclick=()=>selectNote(note.id);
+    div.dataset.k=note.id;div.onclick=()=>selectNote(note.id);
     el.appendChild(div);
   });
 }
@@ -4597,7 +4597,7 @@ function deleteCurrentNote(){
   if(n){logActivity('delete',n.title||'...','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);
     setTimeout(()=>avUndoSnack(currentLang==='en'?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec)),0);}
   notes=notes.filter(nn=>nn.id!==editingNoteId);
-  editingNoteId=null;renderNotesList();hideNoteEditor();
+  editingNoteId=null;avShift(renderNotesList);hideNoteEditor();
   toast(currentLang==='en'?'Moved to recycle bin 🗑️':'Movida para a reciclagem 🗑️');markUnsaved();
 }
 
@@ -4661,13 +4661,13 @@ function saveCard(){
   };
   const idx=existing?bankCards.indexOf(existing):-1;
   if(idx>=0)bankCards[idx]=card;else bankCards.push(card);
-  closeCardModal();renderBankCards();
+  closeCardModal();avShift(renderBankCards);
   toast(existing?t('cardUpdated'):t('cardAdded'));markUnsaved();
 }
 function deleteCard(id){
   const cd=bankCards.find(cc=>cc.id===id);let rec=null;
   if(cd){logActivity('delete',cd.bank,'🗑️');rec={type:'card',data:cd,deletedAt:Date.now()};trash.unshift(rec);}
-  bankCards=bankCards.filter(cc=>cc.id!==id);renderBankCards();
+  bankCards=bankCards.filter(cc=>cc.id!==id);avShift(renderBankCards);
   if(rec)avUndoSnack(currentLang==='en'?'Card moved to the recycle bin':'Cartão movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 /* renderBankCards: definida em 15g-cartoes-bancarios.js (v13.15 — antes era substituída lá ao arrancar) */
@@ -5678,6 +5678,7 @@ async function driveSyncNow(){
     if(err||DRV.state==='off'||DRV.state==='pend'){w.fail(driveErrText(err||DRV.err)+(DRV.state==='pend'?(en?' Your changes are kept here and will be sent later.':' As tuas alterações ficam guardadas aqui e seguem mais tarde.'):''),()=>driveSyncNow());return;}
     w.end();
     if(!loaded&&DRV.state==='ok')toast(en?'Already up to date ✓':'Já estava atualizado ✓');
+    return DRV.state==='ok'?'ok':'';
   });
 }
 
@@ -6331,7 +6332,7 @@ function saveDocCore(){
   logActivity(wasEditing?'edit':'add',title,'📁');
   closeDocModal();
   setTimeout(()=>{
-    renderDocs();
+    avShift(renderDocs);
     toast(wasEditing?(currentLang==='en'?'Document updated!':'Documento atualizado!'):(currentLang==='en'?'Document added!':'Documento adicionado!'));
     markUnsaved();
   },50);
@@ -6340,7 +6341,7 @@ function deleteDoc(id){
   const d=documents.find(doc=>doc.id===id);let rec=null;
   if(d){logActivity('delete',d.title,'🗑️');rec={type:'doc',data:d,deletedAt:Date.now()};trash.unshift(rec);}
   documents=documents.filter(doc=>doc.id!==id);
-  renderDocs();if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
+  avShift(renderDocs);if(rec)avUndoSnack(currentLang==='en'?'Document moved to the recycle bin':'Documento movido para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 let docPreviewId=null;
 function previewDoc(id){
@@ -6622,7 +6623,7 @@ function renderDocs(){
     const expStatus=getExpiryStatus(doc.expiry);
     const catInfo=DOC_CATS[doc.cat]||{icon:'📋'};
     const fileIcon=getDocAutoIcon(doc);
-    return `<div class="doc-card">
+    return `<div class="doc-card" data-k="${esc(doc.id)}">
       <div class="doc-card-top">
         <div class="doc-file-icon">${fileIcon}</div>
         <div class="doc-card-info">
@@ -7371,7 +7372,7 @@ function saveTotp(){
   const idx=prev?totp.indexOf(prev):-1;
   if(idx>=0)totp[idx]=entry;else totp.push(entry);
   logActivity(prev?'edit':'add',name,'🔢');
-  closeTotpModal();renderTotp();
+  closeTotpModal();avShift(renderTotp);
   toast(prev?(currentLang==='en'?'2FA updated!':'2FA atualizado!'):(currentLang==='en'?'2FA added!':'2FA adicionado!'));
   markUnsaved();
 }
@@ -7381,7 +7382,7 @@ function deleteTotp(id){
     const rec=trash.find(it=>it.type==='totp'&&it.data&&it.data.id===t2.id);
     if(rec)avUndoSnack(currentLang==='en'?'2FA code moved to the recycle bin':'Código 2FA movido para a reciclagem',()=>avTrashUndo(rec));}).catch(()=>{});}
   totp=totp.filter(x=>x.id!==id);
-  renderTotp();
+  avShift(renderTotp);
   markUnsaved();
 }
 function fmtTotpCode(code,digits){
@@ -7427,7 +7428,7 @@ function renderTotpCore(){
     return;
   }
   grid.innerHTML=totp.map(t2=>`
-    <div class="totp-card">
+    <div class="totp-card" data-k="${esc(t2.id)}">
       <div class="totp-name">${esc(t2.name)}</div>
       ${t2.account?`<div class="totp-account">${esc(t2.account)}</div>`:''}
       ${t2.recovery?`<div class="totp-recovery"><span class="totp-recovery-toggle" data-act="toggleTotpRecovery" data-arg="${esc(t2.id)}">🔑 ${currentLang==='en'?'Recovery codes':'Códigos de recuperação'} ▾</span><div class="totp-recovery-body" id="totp-rec-${t2.id}" style="display:none"><pre class="totp-recovery-pre">${esc(t2.recovery)}</pre><button class="card-btn" data-act="copyText" data-arg="${esc(t2.recovery)}" data-arg2="${currentLang==='en'?'Copied':'Copiado'}">📋 ${currentLang==='en'?'Copy all':'Copiar tudo'}</button></div></div>`:''}
@@ -9871,7 +9872,7 @@ function avUndoSnack(msg,undo){
   el.classList.add('show');
   AV_SNACK.t=setTimeout(()=>el.classList.remove('show'),6000);
 }
-function avTrashUndo(rec){const i=trash.indexOf(rec);if(i>=0)restoreTrashItem(i);}
+function avTrashUndo(rec){const i=trash.indexOf(rec);if(i>=0)avShift(()=>restoreTrashItem(i));}
 avHook('lock','before',()=>{const el=document.getElementById('av-snack');if(el)el.classList.remove('show');clearTimeout(AV_SNACK.t);});
 // v13.12: erro junto ao campo (em vez de um alert()): fica por baixo dele, é anunciado e sai quando voltas a escrever
 function avFieldErr(id,msg){
@@ -9890,7 +9891,7 @@ function avAskOpen(){const ov=document.getElementById('av-ask');return !!(ov&&ov
 function avAskClose(v){
   const ov=document.getElementById('av-ask'),r=AV_ASK.res;AV_ASK.res=null;
   if(ov&&ov.classList.contains('open')){
-    ov.classList.remove('open');ov.innerHTML='';
+    ov.classList.remove('open');avEmpty(ov);
     const back=AV_ASK.ret;AV_ASK.ret=null;if(back&&back.isConnected&&back!==document.body)try{back.focus({preventScroll:true});}catch(e){}
   }
   if(r)r(v==='extra'?v:!!v);
@@ -13340,7 +13341,7 @@ function avAuth(sub,opt){
     const en=avEn();let hasPin=false,hasBio=false;
     if(!onlyMaster){try{hasPin=!!(await getPinRec());}catch(e){}try{hasBio=!!(await idbGet('qu_bio'));}catch(e){}}
     let ov=document.getElementById('av-auth');if(!ov){ov=document.createElement('div');ov.id='av-auth';document.body.appendChild(ov);}
-    let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');ov.innerHTML='';if(ok)AV_CC.authAt=Date.now();resolve(ok);};
+    let done=false;const finish=ok=>{if(done)return;done=true;ov.classList.remove('open');avEmpty(ov);if(ok)AV_CC.authAt=Date.now();resolve(ok);};
     const same=pw=>!masterPwRaw||pw===masterPwRaw;
     const FP='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11c0 3.5-1 6.5-3 9M8.5 7.5A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.5 9.5A8 8 0 0 1 12 4a8 8 0 0 1 8 8c0 1.5-.2 3-.5 4.3M12 15c-.3 2-1 4-2 5.5M15 13.5c0 2.5-.5 5-1.5 7"/></svg>';
     const show=mode=>{
@@ -13594,12 +13595,13 @@ function waitSay(t){   // leitores de ecrã
 }
 function waitSize(b){b=+b||0;const en=avEn(),l=en?'en-GB':'pt-PT';return b<1048576?Math.max(1,Math.round(b/1024)).toLocaleString(l)+' KB':(b/1048576).toLocaleString(l,{maximumFractionDigits:1,minimumFractionDigits:1})+' MB';}
 // corre fn com a rodinha no botão. Um segundo toque enquanto espera não faz nada (devolve undefined)
+// se fn devolver 'ok', o botão confirma com um «✓» curto
 async function waitBtn(btn,fn,o){
   if(typeof btn==='string')btn=document.getElementById(btn);
   if(!btn)return fn();
   if(WAIT.btns.has(btn))return;
   const stop=waitOn(btn,o);
-  try{return await fn();}finally{stop();}
+  try{const r=await fn();stop(r==='ok');return r;}finally{stop();}
 }
 // o mesmo, quando a espera é só uma parte da função: liga a rodinha e devolve a função que a desliga
 function waitOn(btn,o){
@@ -13610,10 +13612,10 @@ function waitOn(btn,o){
     btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-busy');   // a rodinha é desenhada em CSS: mudar o texto do botão não a apaga
     waitSay(o.label||(avEn()?'Please wait…':'Aguarda um momento…'));
   },o.delay==null?150:o.delay);
-  return ()=>{
+  return ok=>{
     if(!WAIT.btns.has(btn))return;
     clearTimeout(t);WAIT.btns.delete(btn);btn.classList.remove('av-busy');btn.removeAttribute('aria-busy');btn.removeAttribute('aria-disabled');
-    btn.style.removeProperty('--av-c');waitSay('');
+    btn.style.removeProperty('--av-c');waitSay('');if(ok)avOk(btn);
   };
 }
 // prazo para o que não tem um próprio: nada fica à espera para sempre
@@ -13621,12 +13623,12 @@ function waitLimit(p,ms){let t;return Promise.race([p,new Promise((_,rej)=>{t=se
 // deixa o ecrã desenhar antes de um trabalho pesado que o prende
 function waitPaint(){return new Promise(r=>{const t=setTimeout(r,120);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(t);r();},0));});}
 /* waitBar(sítio,{text,cancel,keep,delay,inline}) — sítio: elemento, id, ou null para a faixa por cima da barra de baixo.
-   Devolve set(feito,total[,'n'|'%']), say(texto), end(), fail(texto,repetir), noCancel(), signal e cancelled. */
+   Devolve set(feito,total[,'n'|'%']), say(texto), end(), done(texto), fail(texto,repetir), noCancel(), signal e cancelled. */
 function waitBar(host,o){
   o=o||{};if(typeof host==='string')host=document.getElementById(host);
   if(host&&!o.inline&&!host.getClientRects().length&&!host.parentElement?.getClientRects().length)host=null;   // o ecrã já fechou
   const en=avEn(),ac=new AbortController(),float=!host;
-  if(float&&WAIT.float)WAIT.float.end();
+  if(float){if(WAIT.float)WAIT.float.end();document.querySelectorAll('.av-wait.float.out').forEach(x=>x.remove());}
   const el=document.createElement('div');el.className='av-wait'+(float?' float':'');
   el.innerHTML='<div class="av-wait-top"><i class="av-spin" aria-hidden="true"></i><span class="av-wait-tx"></span><span class="av-wait-n"></span></div>'
     +'<div class="av-wait-tr" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div><div class="av-wait-b"></div>';
@@ -13639,12 +13641,16 @@ function waitBar(host,o){
       if(over)return;done=Math.max(0,+done||0);total=+total||0;
       const f=unit==='n'?String:waitSize,ok=total>0&&done<=total;
       el.classList.toggle('bar',ok);tr.hidden=!ok;
-      n.textContent=unit==='%'?(ok?Math.floor(done*100/total)+' %':''):ok?f(done)+(en?' of ':' de ')+f(total):done?f(done):'';
+      n.textContent=unit==='%'?(ok?Math.floor(done*100/total)+' %':''):ok?(unit==='n'?'':Math.floor(done*100/total)+' % · ')+f(done)+(en?' of ':' de ')+f(total):done?f(done):'';
       if(ok){const p=Math.floor(done*100/total);tr.setAttribute('aria-valuenow',p);tr.setAttribute('aria-valuetext',n.textContent);tr.firstElementChild.style.transform='scaleX('+done/total+')';}
     },
     noCancel(){bx.innerHTML='';},
     abort(){if(!over&&!ctl.cancelled){ctl.cancelled=true;ac.abort();}ctl.end();},
-    end(){if(gone)return;gone=over=true;clearTimeout(timer);el.remove();waitSay('');if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
+    end(){if(gone)return;gone=over=true;clearTimeout(timer);waitSay('');
+      if(float&&el.isConnected&&!skStill()&&!avCut()){el.classList.add('out');el.inert=true;setTimeout(()=>el.remove(),200);}else el.remove();
+      if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
+    // correu bem e falta um passo fora da app: diz qual é durante uns segundos
+    done(t,ms){if(over)return;clearTimeout(timer);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
     fail(t,retry){
       if(over)return;clearTimeout(timer);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
       ctl.say(t);over=true;el.setAttribute('role','alert');
@@ -16059,6 +16065,7 @@ async function avPenRun(){
     downloadBlob(blob,'aurora-vault-pen-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.zip');
     toast(vaultIn?(en?'📦 Kit ready: app + encrypted copy of the vault. Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto: app + cópia encriptada do cofre. Extrai o ZIP para a pen (botão direito → Extrair Tudo).')
       :(en?'📦 Kit ready (app only). Extract the ZIP onto the stick (right-click → Extract All).':'📦 Kit pronto (só a app). Extrai o ZIP para a pen (botão direito → Extrair Tudo).'));
+    return 'ok';
   }catch(e){toast(en?'Could not make the kit — check the connection and try again.':'Não foi possível fazer o kit — verifica a ligação e tenta outra vez.');}
 }
 
@@ -16572,12 +16579,13 @@ function avnOpen(id){
     <div class="avn-acts avn-acts2">${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}</div>
     <button type="button" class="avn-a avn-del" data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}">${en?'Delete':'Apagar'}</button>
   </div>`;
+  if(ov.classList.contains('open'))ov.firstElementChild.classList.add('no-in');   // só mudou um dado (favorito): não volta a entrar
   AVN.sheet=id;ov.classList.add('open');
   setTimeout(()=>{const d=ov.querySelector('.avn-sheet');if(d){d.tabIndex=-1;d.focus({preventScroll:true});}},60);
 }
 function avnClose(){
   const ov=document.getElementById('avn-sheet');if(!ov||!ov.classList.contains('open'))return;
-  ov.classList.remove('open');ov.innerHTML='';AVN.sheet=null;clearInterval(AVN.pwT);
+  ov.classList.remove('open');avEmpty(ov);AVN.sheet=null;clearInterval(AVN.pwT);
   // o foco volta à linha ou ao botão que abriu a folha
   const r=AVN.ret;AVN.ret=null;if(r&&r.isConnected&&r!==document.body)try{r.focus({preventScroll:true});}catch(e){}
 }
@@ -16893,7 +16901,7 @@ async function avAppUpdInstall(){
     w.set(d.done,d.total);}catch(e){}},400);
   try{
     const r=await avNative('installUpdate',{url:i.url});
-    w.end();
+    if(r&&r.started)w.done(en?'Downloaded. Confirm the installation on the Android screen.':'Descarregada. Confirma a instalação no ecrã do Android.',8000);else w.end();
     if(r&&r.needsPermission){
       AV_APPUPD.retry=true;
       toast(en?'Allow «Install unknown apps» for Aurora Vault, then come back.':'Autoriza «Instalar apps desconhecidas» para o Aurora Vault e volta à app.');
@@ -17871,6 +17879,7 @@ function avDlgClosed(ov){
   const f=document.activeElement;
   if(f&&f!==document.body&&!ov.contains(f))return;               // o foco já foi para outro lado de propósito
   const r=rec.ret;if(r&&r.isConnected&&avDlgVisible(r))try{r.focus({preventScroll:true});}catch(e){}
+  if(ov.contains(document.activeElement))document.activeElement.blur();   // a janela ainda está a sair: um Enter não volta a carregar no botão
 }
 function avDlgTopOpen(){
   for(let i=AV_DLG.stack.length-1;i>=0;i--){const r=AV_DLG.stack[i];if(r.ov.isConnected&&avDlgIsOpen(r.ov))return r.ov;}
@@ -17968,15 +17977,15 @@ function selDelete(){
   const L=selChosen();if(!L.length)return;const en=currentLang==='en',recs=[];
   L.forEach(e=>{logActivity('delete',e.name,'🗑️');const r={type:'vault',data:e,deletedAt:Date.now()};trash.unshift(r);recs.push(r);});
   const ids=new Set(L.map(e=>e.id));vault=vault.filter(v=>!ids.has(v.id));
-  selToggleMode(false);renderAll();markUnsaved();
+  selToggleMode(false);avShift(renderAll);markUnsaved();
   avUndoSnack(en?L.length+' moved to the recycle bin':(L.length===1?'1 conta movida':L.length+' contas movidas')+' para a reciclagem',()=>{
-    recs.slice().reverse().forEach(r=>{const i=trash.indexOf(r);if(i>=0){trash.splice(i,1);vault.push(r.data);}});renderAll();markUnsaved();});
+    recs.slice().reverse().forEach(r=>{const i=trash.indexOf(r);if(i>=0){trash.splice(i,1);vault.push(r.data);}});avShift(renderAll);markUnsaved();});
 }
 function selArchive(){
   const L=selChosen();if(!L.length)return;const en=currentLang==='en';
   L.forEach(e=>{e.archived=true;logActivity('archive',e.name,'📦');});
-  selToggleMode(false);renderAll();markUnsaved();
-  avUndoSnack(en?L.length+' archived':(L.length===1?'1 conta arquivada':L.length+' contas arquivadas'),()=>{L.forEach(e=>{delete e.archived;});renderAll();markUnsaved();});
+  selToggleMode(false);avShift(renderAll);markUnsaved();
+  avUndoSnack(en?L.length+' archived':(L.length===1?'1 conta arquivada':L.length+' contas arquivadas'),()=>{L.forEach(e=>{delete e.archived;});avShift(renderAll);markUnsaved();});
 }
 function selMove(){
   const L=selChosen();if(!L.length)return;
@@ -18010,3 +18019,56 @@ avHook('closeMoveModal','before',()=>{AV_SEL.moving=null;});
 
 // v13.15: último ficheiro — a partir daqui todas as partes da app estão carregadas (ver renderBankCards/aurAlertsRender)
 window.AV_LOADED=true;
+/* ══ MOVIMENTO — o mesmo gesto curto em toda a app, sempre com ida e volta ══
+   Janelas, perguntas e menus: só CSS (fim do styles.css). Aqui fica o que o CSS não faz sozinho:
+   avOk      «✓» no botão, só depois de ter corrido mesmo bem
+   avShift   as linhas de uma lista deslizam para o sítio novo quando uma sai, entra ou muda de lugar
+   avEmpty   esvazia uma janela só depois de ela sair
+   Nada disto atrasa um toque: o trabalho já está feito quando o efeito começa. Ao bloquear, nada fica a desaparecer. */
+const AVM={tap:null,ok:new WeakMap(),cutT:0};
+// fica em último para este gancho correr antes de todos os outros (os «before» correm do fim para o princípio)
+avHook('lock','before',()=>{const h=document.documentElement;h.classList.add('av-cut');clearTimeout(AVM.cutT);AVM.cutT=setTimeout(()=>h.classList.remove('av-cut'),400);});
+function avCut(){return document.documentElement.classList.contains('av-cut');}
+function avEmpty(ov){
+  if(skStill()||avCut()){ov.innerHTML='';return;}
+  const box=ov.firstElementChild;   // se entretanto abriu outra pergunta, o conteúdo já é dela
+  if(box){
+    // enquanto sai é só imagem: não recebe teclas, e a palavra-passe escrita não espera pelo fim do efeito
+    if(box.contains(document.activeElement))document.activeElement.blur();
+    box.inert=true;
+    if(ov.id==='av-auth')box.querySelectorAll('input').forEach(i=>{i.value='';});
+    if(ov.id!=='avn-sheet')box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));   // a pergunta seguinte tem campos com os mesmos nomes
+  }
+  setTimeout(()=>{if(box&&box.parentNode===ov&&!ov.classList.contains('open'))ov.innerHTML='';},240);
+}
+avHook('lock','before',()=>{['av-ask','av-auth','avn-sheet'].forEach(id=>{const o=document.getElementById(id);if(o&&!o.classList.contains('open'))o.innerHTML='';});});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="button"],[data-act]');if(b&&!b.closest('#av-auth,#av-ask'))AVM.tap=b;},true);
+function avOk(btn){
+  if(typeof btn==='string')btn=document.getElementById(btn);
+  if(!btn||!btn.isConnected||btn.classList.contains('av-busy'))return;
+  clearTimeout(AVM.ok.get(btn));
+  if(!btn.classList.contains('av-ok')){btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-ok');}
+  AVM.ok.set(btn,setTimeout(()=>{btn.classList.remove('av-ok');if(!btn.classList.contains('av-busy'))btn.style.removeProperty('--av-c');},1100));
+}
+// o botão «Copiar» em que se tocou (copiar também acontece por atalhos e pela Aurora: aí não há botão para marcar)
+function avOkCopy(){
+  const b=AVM.tap;AVM.tap=null;
+  if(b&&b.tagName==='BUTTON'&&/cop(y|i)/i.test([b.dataset.act,b.title,b.getAttribute('aria-label'),b.textContent].join(' ')))avOk(b);
+}
+const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k]';
+function avRows(){
+  const m=new Map(),l=document.querySelectorAll(AVM_ROWS);if(l.length>400)return m;
+  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top});});
+  return m;
+}
+function avShift(draw){
+  if(skStill()||avCut()||document.hidden)return draw();
+  const was=avRows(),out=draw();if(!was.size)return out;
+  const o={duration:220,easing:'cubic-bezier(.2,.8,.2,1)'};
+  avRows().forEach((n,k)=>{
+    const w=was.get(k);if(w&&w.e===n.e&&w.x===n.x&&w.y===n.y)return;
+    if(!w)n.e.animate([{opacity:0},{opacity:1}],o);
+    else if(w.x!==n.x||w.y!==n.y)n.e.animate([{transform:'translate('+(w.x-n.x)+'px,'+(w.y-n.y)+'px)'},{transform:'none'}],o);
+  });
+  return out;
+}
