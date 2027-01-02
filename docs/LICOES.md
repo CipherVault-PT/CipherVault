@@ -84,3 +84,4 @@
 - **Entrada e saída do mesmo tipo:** as duas por `transition` (a entrada com `@starting-style`). Com a entrada em `@keyframes`, fechar nos primeiros 300 ms
   não fazia efeito nenhum (um teste falhava 1 em 10 vezes por isso).
 - **Antes de dizer que algo está feito, ver a fotografia:** a descarga mostrava MB e barra, mas não o número da percentagem.
+- **O emulador do CI caía sempre com o Ónix & Ouro:** não era a app nem as letras, era a forma de o emulador desenhar (`-gpu swiftshader_indirect`). Com `swangle_indirect`, a mesma app passou 3 em 3. Quando o emulador **inteiro** morre sem nenhuma verificação falhada, mudar primeiro o emulador com a app intacta, e só depois andar à procura na app.

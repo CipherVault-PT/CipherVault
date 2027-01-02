@@ -148,7 +148,8 @@ jobs:
     timeout-minutes: 45
     env:
       # também usadas por run-smoke.mjs, quando o emulador morre e é preciso arrancar outro
-      EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+      # swangle: com swiftshader_indirect o emulador inteiro caía ao desenhar o ecrã de entrada (0 em 3; assim, 3 em 3)
+      EMU_OPTS: -no-window -no-snapshot -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
       AV_APKS: out/AuroraVault-debug.apk out/LojaDeTeste.apk
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
