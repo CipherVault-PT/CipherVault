@@ -28,7 +28,7 @@
 html{-webkit-tap-highlight-color:transparent}
 button,[role="button"],summary,label,[data-act]:not([data-self],input,textarea){-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}   /* no iPhone, um campo que herde «none» não deixa escrever */
-@media(hover:none){:is(button,[role="button"],summary):not(.btn,[data-hold],.sk-gem-btn,.lk-swipe,:disabled):active{opacity:.65}}
+@media(hover:none){:is(button,[role="button"],summary,.folder-card):not(.btn,[data-hold],.sk-gem-btn,.lk-swipe,:disabled,:has(button:active)):active{opacity:.65}}
 
 /* Paleta base (v13.14): todas as cores da app vêm daqui ou dos tokens do tema (--bg, --text, --accent…).
    São constantes: o que muda com o tema claro/escuro está nos tokens do tema e nos semânticos mais abaixo.

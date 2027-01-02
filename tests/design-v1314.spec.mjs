@@ -19,7 +19,9 @@ test.describe('v13.14 — seleção de várias contas', () => {
     await page.locator('#card-c').click();
     await expect(page.locator('#av-selbar .selbar-n')).toHaveText('2 selecionadas');
     await expect(page.locator('#modal-overlay')).not.toHaveClass(/open/);          // não abriu a conta
-    await page.locator('#av-selbar .selbar-del').click();
+    await page.locator('#av-selbar .selbar-del').click();   // um toque curto não apaga
+    expect(await page.evaluate(() => vault.length)).toBe(3);
+    await page.locator('#av-selbar .selbar-del').click({ delay: 1000 });
     expect(await page.evaluate(() => vault.map(v => v.id))).toEqual(['b']);
     await expect(page.locator('#av-selbar')).not.toHaveClass(/show/);
     await page.locator('#av-snack .av-snack-b').click();
