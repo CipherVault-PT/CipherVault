@@ -636,6 +636,7 @@ async function refreshQuickUnlock(auto){
     const pf=(typeof _avUserMode!=='undefined')?_avUserMode:null;
     unlockMode=(pf&&(pf==='master'||(pf==='pin'&&quickAvail.pin)||(pf==='bio'&&quickAvail.bio)))?pf:(quickAvail.bio?'bio':(quickAvail.pin?'pin':'master'));}
   applyUnlockMode(auto===true);
+  setTimeout(lockAuto,250);   // depois de o ecrã estar desenhado
 }
 function applyUnlockMode(){return avHooked('applyUnlockMode',applyUnlockModeCore,this,arguments);}   // v13.15: extensível por avHook('applyUnlockMode',…)
 function applyUnlockModeCore(autoBio){
@@ -1845,6 +1846,7 @@ function lockAppCore(){
    (o texto encriptado é atualizado a cada gravação). Antes ficava no ecrã por onde se tinha entrado («Criar cofre»,
    «Carregar cofre») e pedia o ficheiro outra vez. Tudo síncrono: nada em segundo plano a trocar o cofre escolhido. */
 function lockReady(){
+  lockAutoOk=document.hidden;
   if(pendingVaultFile||pendingVaultText){
     if(!lockOnPwStep()){
       lockShowPwStep();
@@ -9419,6 +9421,19 @@ function lockBioStart(){
     lockSwipeNeed=true;lockSwipeRetry=true;applyUnlockMode(false);
   },()=>{lockBioPrompting=false;lockSwipeNeed=true;lockSwipeRetry=true;applyUnlockMode(false);});
 }
+/* Abrir a app (ou voltar a ela depois de bloqueada por estar fora) pede logo a forma de entrar escolhida, sem gesto nenhum.
+   Uma vez só: se se cancela, ou se foi a pessoa que bloqueou, fica o convite a deslizar — senão o pedido voltava no segundo a seguir.
+   No browser a impressão digital precisa de um gesto; aí só o PIN e a palavra-passe aparecem logo. */
+var lockAutoOk=true;
+function lockAuto(){
+  if(!lockAutoOk||document.hidden||masterKey||lockedOut||lockBioPrompting||lockMoreOn||!lockSwipeNeed||!lockOnPwStep())return;
+  if(unlockMode==='bio'&&!avIsApp())return;
+  lockAutoOk=false;lockSwipeGo();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(!lockBioPrompting)lockAutoOk=true;}   // o pedido do Android pode esconder a página: não conta como sair
+  else setTimeout(lockAuto,250);
+});
 function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
@@ -12772,7 +12787,7 @@ async function avBgLockNow(){
   try{if(_avFlushP||_avUpN)await Promise.race([Promise.resolve(_avFlushP).then(()=>_avDQ),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // e o envio para o Drive, se estiver a meio
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro…
   try{avCardHideAll(true);}catch(e){}
-  if(masterKey)lockApp();                                                                                       // …bloqueia depois
+  if(masterKey){lockApp();lockAutoOk=true;}   // …bloqueia depois; quem volta à app tem logo o pedido para entrar
 }
 document.addEventListener('visibilitychange',()=>{
   const secs=avBgLockSecs();
@@ -17016,8 +17031,8 @@ document.addEventListener('touchend',()=>{
 document.addEventListener('touchcancel',avSheetDrop,{passive:true});
 avHook('lock','before',avSheetDrop);
 
-/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e o rodapé tem de passar por cima dele;
-   nas outras o «＋» esconde-se ao descer e o rodapé encosta à barra (havia um vazio de ~180 px no fim) */
+/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e a última linha tem de acabar acima dele;
+   nas outras o «＋» esconde-se ao descer */
 function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
 {let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
   avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}
@@ -17242,7 +17257,7 @@ function fxBarEnd(b){
 /* ── pesquisa em balão (telemóvel) ── a lupa estica-se e torna-se o balão, por cima da barra do topo: a página de trás não
    se mexe. O campo e os resultados são os mesmos do computador: mudam-se para o balão ao abrir e voltam ao fechar. */
 const FIND={box:null,dim:null,home:null,an:[],gr:null,t:0,h:0,out:false};
-const FIND_MS=820,FIND_H=54,findOn=()=>!!FIND.box&&!FIND.out;
+const FIND_MS=500,FIND_H=54,findOn=()=>!!FIND.box&&!FIND.out;
 // as formas por que a cápsula passa, medidas a partir da lupa: botão → bola à volta dela → cápsula inteira → balão com resultados
 function findGeo(){
   const b=FIND.box,w=b.querySelector('.search-wrap'),r=document.getElementById('tb-search-btn').getBoundingClientRect(),q=b.getBoundingClientRect(),ic=w.querySelector('svg'),c=r.left+r.width/2-q.left,R=FIND_H/2,low=Math.max(0,q.height-FIND_H);
@@ -17275,7 +17290,7 @@ function findOpen(){
     // em dois tempos: a lupa vira bola e a cápsula estende-se com a lupa parada; só depois ela desliza para a esquerda e o texto aparece atrás dela
     const g=findGeo(),o={duration:FIND_MS,fill:'backwards'},slide='cubic-bezier(.5,0,.15,1)',L=.5;
     FIND.an=[...findClip([{...g.btn,offset:0,easing:'cubic-bezier(.3,0,.3,1)'},{...g.ball,offset:.18,easing:'cubic-bezier(.45,0,.15,1)'},{...g.full,offset:.62},{...g.full,offset:1}],o),
-      d.animate([{opacity:0},{opacity:1}],{duration:420}),
+      d.animate([{opacity:0},{opacity:1}],{duration:300}),
       g.ic.animate([{translate:g.dx+'px '+g.dy+'px'},{translate:g.dx+'px 0',offset:.18},{translate:g.dx+'px 0',offset:L,easing:slide},{translate:'0 0'}],o),
       g.inp.animate([{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0},{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0,offset:L,easing:slide},{clipPath:'inset(0)',opacity:1}],o),
       g.x.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],o)];
@@ -17291,7 +17306,7 @@ function findClose(){
   if(skStill()||avCut()||document.hidden)return findEnd();
   if(!btn.getClientRects().length)return findEnd();
   // o caminho inverso, mais depressa: os resultados sobem, a lupa volta ao sítio e a cápsula fecha-se nela
-  const g=findGeo(),tall=b.offsetHeight>70,ms=tall?430:330,o={duration:ms,fill:'both'},e='cubic-bezier(.45,0,.2,1)';
+  const g=findGeo(),tall=b.offsetHeight>70,ms=tall?330:250,o={duration:ms,fill:'both'},e='cubic-bezier(.45,0,.2,1)';
   FIND.an.forEach(a=>a.cancel());if(FIND.gr)FIND.gr.cancel();
   FIND.an=[...findClip([{...g.all,offset:0,easing:e},...(tall?[{...g.full,offset:.3,easing:e}]:[]),{...g.ball,offset:.85,easing:'ease-out'},{...g.btn,offset:1}],o),d.animate([{opacity:1},{opacity:0}],o),
     g.ic.animate([{translate:'0 0',easing:e},{translate:g.dx+'px 0',offset:.75},{translate:g.dx+'px 0',offset:.85},{translate:g.dx+'px '+g.dy+'px'}],o),

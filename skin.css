@@ -449,9 +449,8 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
    própria acima da barra (o ＋ sobe enquanto ela está); o ＋ esconde-se ao deslizar para baixo */
 @media(max-width:768px){
   body.av-app-on #app{padding-bottom:calc(96px + var(--sa-bottom))}
-  html.sk-new body.av-app-on #app{padding-bottom:calc(70px + var(--sa-bottom))}   /* só a barra de baixo: o rodapé encosta a ela */
-  html.sk-new body.av-app-on #app>.app-footer{padding-bottom:12px}
-  html.sk-new body.av-app-on.av-short #av-fab-add{bottom:calc(var(--sa-bottom) + 142px)}   /* página sem scroll: o rodapé está à vista e o ＋ fica por cima dele */
+  html.sk-new body.av-app-on #app{padding-bottom:calc(70px + var(--sa-bottom))}   /* só a barra de baixo */
+  html.sk-new body.av-app-on.av-short #app{padding-bottom:calc(150px + var(--sa-bottom))}   /* página que mal desliza: o ＋ não se esconde e não pode tapar a última linha */
   html.sk-new .toast{top:calc(var(--sa-top) + 10px);bottom:auto;left:12px;right:12px;margin:0 auto;transform:translateY(-10px)}
   html.sk-new .toast.show{transform:translateY(0)}
   html.sk-new .clipboard-toast{left:0;right:0;bottom:calc(var(--sa-bottom) + 70px);border-radius:0;border-left:0;border-right:0;text-align:center;font-size:.78rem;letter-spacing:.3px;padding:9px 16px}
@@ -666,3 +665,7 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
   html.sk-new #lock-screen.sk-bio .lc-right:has(.lk-opts:not([hidden])) .lk-swipe{opacity:0;visibility:hidden}   /* a escolher outra forma: o convite dá lugar à lista */
 }
 @media(prefers-reduced-motion:reduce){html.sk-new #lock-screen.sk-bio :is(.lk-swipe,.sk-art,#lk-more){transition:none}html.sk-new #lock-screen.sk-bio .sk-art{translate:none;scale:none}}
+/* autoria e versão: discretas, só na entrada e em «Sobre» */
+html.sk-new #lock-screen .lock-footer{opacity:.62}
+html.sk-new #lock-screen .lock-footer strong{color:inherit;font-weight:600}
+.s-foot{margin-top:18px;text-align:center;opacity:.75}

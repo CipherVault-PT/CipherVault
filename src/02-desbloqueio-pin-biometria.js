@@ -379,6 +379,7 @@ async function refreshQuickUnlock(auto){
     const pf=(typeof _avUserMode!=='undefined')?_avUserMode:null;
     unlockMode=(pf&&(pf==='master'||(pf==='pin'&&quickAvail.pin)||(pf==='bio'&&quickAvail.bio)))?pf:(quickAvail.bio?'bio':(quickAvail.pin?'pin':'master'));}
   applyUnlockMode(auto===true);
+  setTimeout(lockAuto,250);   // depois de o ecrã estar desenhado
 }
 function applyUnlockMode(){return avHooked('applyUnlockMode',applyUnlockModeCore,this,arguments);}   // v13.15: extensível por avHook('applyUnlockMode',…)
 function applyUnlockModeCore(autoBio){

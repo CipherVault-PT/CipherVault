@@ -365,6 +365,7 @@ function lockAppCore(){
    (o texto encriptado é atualizado a cada gravação). Antes ficava no ecrã por onde se tinha entrado («Criar cofre»,
    «Carregar cofre») e pedia o ficheiro outra vez. Tudo síncrono: nada em segundo plano a trocar o cofre escolhido. */
 function lockReady(){
+  lockAutoOk=document.hidden;
   if(pendingVaultFile||pendingVaultText){
     if(!lockOnPwStep()){
       lockShowPwStep();

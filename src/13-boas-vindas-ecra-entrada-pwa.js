@@ -364,6 +364,19 @@ function lockBioStart(){
     lockSwipeNeed=true;lockSwipeRetry=true;applyUnlockMode(false);
   },()=>{lockBioPrompting=false;lockSwipeNeed=true;lockSwipeRetry=true;applyUnlockMode(false);});
 }
+/* Abrir a app (ou voltar a ela depois de bloqueada por estar fora) pede logo a forma de entrar escolhida, sem gesto nenhum.
+   Uma vez só: se se cancela, ou se foi a pessoa que bloqueou, fica o convite a deslizar — senão o pedido voltava no segundo a seguir.
+   No browser a impressão digital precisa de um gesto; aí só o PIN e a palavra-passe aparecem logo. */
+var lockAutoOk=true;
+function lockAuto(){
+  if(!lockAutoOk||document.hidden||masterKey||lockedOut||lockBioPrompting||lockMoreOn||!lockSwipeNeed||!lockOnPwStep())return;
+  if(unlockMode==='bio'&&!avIsApp())return;
+  lockAutoOk=false;lockSwipeGo();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(!lockBioPrompting)lockAutoOk=true;}   // o pedido do Android pode esconder a página: não conta como sair
+  else setTimeout(lockAuto,250);
+});
 function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');

@@ -86,6 +86,7 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await openApp(page);
     await page.evaluate(new Function(`return (async () => { startNewVault(); document.getElementById('new-pw1').value = document.getElementById('new-pw2').value = 'rightpass-123';
       await submitNewVault(); await saveFile({ auto: true }); ${extra} })()`));
+    await page.addInitScript(() => { addEventListener('DOMContentLoaded', () => { if (!window.__auto) window.lockAutoOk = false; }); });   // como depois de bloquear à mão: fica o convite a deslizar
     await page.reload();
     await page.waitForFunction(() => typeof lockSwipeNeed !== 'undefined' && lockOnPwStep());
   };
@@ -170,6 +171,29 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await expect(page.locator('#lk-swipe-txt')).toHaveText('Tentar outra vez');
     await expect(page.locator('#lk-swipe-hint')).toHaveText('Desliza para tentar outra vez');
     await expect.poll(async () => Math.abs((await c.boundingBox()).y - b.y)).toBeLessThan(3);
+  });
+
+  for (const modo of ['bio', 'pin', 'master']) test(`abrir a app pede logo (${modo}); cancelar ou bloquear à mão deixa o convite a deslizar; sair e voltar pede outra vez`, async ({ page }) => {
+    await page.setViewportSize({ width: 384, height: 780 });
+    await page.addInitScript(() => { window.__auto = true; window.__esc = false; Object.defineProperty(document, 'hidden', { get: () => window.__esc }); });
+    await remembered(page, modo === 'master' ? '' : `await savePinUnlock('482915');`);
+    const campo = page.locator(modo === 'pin' ? '#pin-input' : '#master-pw'), convite = page.locator('#lk-swipe-hint'), vai = h => page.evaluate(h => { window.__esc = h; document.dispatchEvent(new Event('visibilitychange')); }, h);
+    if (modo === 'bio') {
+      await expect(page.locator('#pin-input')).toBeFocused();   // no browser, sem gesto, não há impressão digital: aqui finge-se a app
+      await page.evaluate(async () => {
+        window.__bio = 0; avIsApp = () => true; bioSupported = async () => true; doBioUnlock = () => { window.__bio++; return new Promise(r => { window.__larga = r; }); };
+        await idbSet('qu_bio', { credId: new Uint8Array(8), salt: new Uint8Array(16), iv: new Uint8Array(12), wrapped: new Uint8Array(32) }); lockAutoOk = true; lockSwipeNeed = true; await refreshQuickUnlock(true);
+      });
+      await expect.poll(() => page.evaluate(() => window.__bio)).toBe(1);
+      await vai(true); await vai(false); await page.evaluate(() => window.__larga('cancelled'));   // o próprio pedido do Android esconde a página
+      await expect(convite).toHaveText('Desliza para tentar outra vez'); await page.waitForTimeout(600); expect(await page.evaluate(() => window.__bio)).toBe(1);
+      await vai(true); await vai(false); await expect.poll(() => page.evaluate(() => window.__bio)).toBe(2); await page.evaluate(() => window.__larga('cancelled')); await expect(convite).toBeVisible();
+    } else await expect(campo).toBeFocused();
+    await page.evaluate(async () => { await submitOpenVault('rightpass-123'); }); await page.waitForFunction(() => !!masterKey);
+    await page.evaluate(() => lockApp()); await expect(convite).toBeVisible(); await page.waitForTimeout(700); await expect(convite).toBeVisible();   // bloqueado à mão
+    await page.evaluate(async () => { await submitOpenVault('rightpass-123'); }); await page.waitForFunction(() => !!masterKey);
+    await page.evaluate(() => avBgLockNow());   // bloqueado por ter estado fora
+    if (modo === 'bio') await expect.poll(() => page.evaluate(() => window.__bio)).toBe(3); else await expect(campo).toBeFocused();
   });
 
   for (const modo of ['bio', 'pin', 'master']) test(`telemóvel, ${modo}: desliza-se em qualquer sítio livre; a joia acompanha o dedo, e largar cedo volta atrás`, async ({ page }) => {

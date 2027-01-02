@@ -99,7 +99,7 @@ function fxBarEnd(b){
 /* ── pesquisa em balão (telemóvel) ── a lupa estica-se e torna-se o balão, por cima da barra do topo: a página de trás não
    se mexe. O campo e os resultados são os mesmos do computador: mudam-se para o balão ao abrir e voltam ao fechar. */
 const FIND={box:null,dim:null,home:null,an:[],gr:null,t:0,h:0,out:false};
-const FIND_MS=820,FIND_H=54,findOn=()=>!!FIND.box&&!FIND.out;
+const FIND_MS=500,FIND_H=54,findOn=()=>!!FIND.box&&!FIND.out;
 // as formas por que a cápsula passa, medidas a partir da lupa: botão → bola à volta dela → cápsula inteira → balão com resultados
 function findGeo(){
   const b=FIND.box,w=b.querySelector('.search-wrap'),r=document.getElementById('tb-search-btn').getBoundingClientRect(),q=b.getBoundingClientRect(),ic=w.querySelector('svg'),c=r.left+r.width/2-q.left,R=FIND_H/2,low=Math.max(0,q.height-FIND_H);
@@ -132,7 +132,7 @@ function findOpen(){
     // em dois tempos: a lupa vira bola e a cápsula estende-se com a lupa parada; só depois ela desliza para a esquerda e o texto aparece atrás dela
     const g=findGeo(),o={duration:FIND_MS,fill:'backwards'},slide='cubic-bezier(.5,0,.15,1)',L=.5;
     FIND.an=[...findClip([{...g.btn,offset:0,easing:'cubic-bezier(.3,0,.3,1)'},{...g.ball,offset:.18,easing:'cubic-bezier(.45,0,.15,1)'},{...g.full,offset:.62},{...g.full,offset:1}],o),
-      d.animate([{opacity:0},{opacity:1}],{duration:420}),
+      d.animate([{opacity:0},{opacity:1}],{duration:300}),
       g.ic.animate([{translate:g.dx+'px '+g.dy+'px'},{translate:g.dx+'px 0',offset:.18},{translate:g.dx+'px 0',offset:L,easing:slide},{translate:'0 0'}],o),
       g.inp.animate([{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0},{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0,offset:L,easing:slide},{clipPath:'inset(0)',opacity:1}],o),
       g.x.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],o)];
@@ -148,7 +148,7 @@ function findClose(){
   if(skStill()||avCut()||document.hidden)return findEnd();
   if(!btn.getClientRects().length)return findEnd();
   // o caminho inverso, mais depressa: os resultados sobem, a lupa volta ao sítio e a cápsula fecha-se nela
-  const g=findGeo(),tall=b.offsetHeight>70,ms=tall?430:330,o={duration:ms,fill:'both'},e='cubic-bezier(.45,0,.2,1)';
+  const g=findGeo(),tall=b.offsetHeight>70,ms=tall?330:250,o={duration:ms,fill:'both'},e='cubic-bezier(.45,0,.2,1)';
   FIND.an.forEach(a=>a.cancel());if(FIND.gr)FIND.gr.cancel();
   FIND.an=[...findClip([{...g.all,offset:0,easing:e},...(tall?[{...g.full,offset:.3,easing:e}]:[]),{...g.ball,offset:.85,easing:'ease-out'},{...g.btn,offset:1}],o),d.animate([{opacity:1},{opacity:0}],o),
     g.ic.animate([{translate:'0 0',easing:e},{translate:g.dx+'px 0',offset:.75},{translate:g.dx+'px 0',offset:.85},{translate:g.dx+'px '+g.dy+'px'}],o),

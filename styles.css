@@ -1850,10 +1850,6 @@ html{touch-action:pan-x pan-y}
 /* cartões, pastas e documentos: sem animação de entrada a cada troca de aba (era o «piscar») */
 .entry-card,.doc-card,.folder-card,.totp-card,.trash-card,.av-cc,.bank-card-wrap,.store-card{animation:none!important}
 /* rodapé sempre no fundo do ecrã em páginas curtas (deixa de «saltar» para o meio) */
-#app>.app-footer{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 10px;font-size:min(.72rem,3.15vw);line-height:1.5;color:var(--text-muted);text-align:center}
-.app-footer>div:first-child{display:flex;align-items:center;gap:6px}
-.app-footer svg{width:12px;height:12px;flex:none;color:var(--accent-ink)}
-.app-footer strong{color:var(--accent-ink);font-weight:600}
 @media(max-width:768px){
   .topbar{backdrop-filter:none;-webkit-backdrop-filter:none!important;background:var(--panel)!important} /* sólido e da cor do tema (era sempre escuro, também no tema claro) */
   /* definições: nada sai da largura do ecrã */
@@ -1969,7 +1965,7 @@ html.av-vt-scrub::view-transition-old(*),html.av-vt-scrub::view-transition-new(*
   #tab-vault .header-controls .view-toggle{grid-column:span 3;display:flex}
   #tab-vault .header-controls .view-btn{flex:1 1 auto;min-height:42px;padding:5px 6px}
   /* o conteúdo acaba acima dos botões flutuantes (+ e Aurora) em vez de ficar tapado por eles */
-  .content{padding-bottom:calc(150px + var(--sa-bottom))}
+  .content{padding-bottom:28px}
 }
 /* tema claro: o logótipo dourado sobre fundo claro quase não se lia */
 [data-theme="light"] .topbar-logo{background-image:linear-gradient(100deg,var(--accent-ink) 42%,var(--accent) 50%,var(--accent-ink) 58%)}
@@ -2051,7 +2047,7 @@ html.av-still *,html.av-still *::before,html.av-still *::after,html.av-still bod
 @media(prefers-reduced-motion:reduce){.cbx-menu{animation:none}}
 /* abas com o mesmo recuo no telemóvel; botões do topo lado a lado, arredondados */
 @media(max-width:768px){
-  #tab-info.active,#tab-warranty.active,#tab-license.active,#tab-vehicle.active,#tab-dates.active,#tab-store.active{padding:10px 10px 150px}
+  #tab-info.active,#tab-warranty.active,#tab-license.active,#tab-vehicle.active,#tab-dates.active,#tab-store.active{padding:10px 10px 28px}
   .content-header{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}
   .content-header>.content-title,.content-header>.header-controls{flex:1 0 100%}
   .content-header>.btn{flex:0 0 auto;border-radius:18px;padding:10px 16px}
@@ -2478,3 +2474,5 @@ html.fx-wipe::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .tb-find .entry-card .card-name{margin:0;font:500 .98rem/1.35 var(--f-body)}
 .tb-find .entry-card:active{opacity:.6}
 .tb-find .empty-state{padding:26px 10px 20px}
+/* escolher várias contas: a barra de baixo não pode tapar a última, seja qual for o ecrã */
+body.av-sel .content.content{padding-bottom:150px}
