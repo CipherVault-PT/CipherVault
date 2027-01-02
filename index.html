@@ -16,13 +16,13 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.36">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.36' -->
+<meta name="app-version" content="13.37">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.37' -->
 <!-- Estilo escolhido (Ónix & Ouro ou Nórdico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.36"></script>
-<link rel="stylesheet" href="styles.css?v=13.36">
-<link rel="stylesheet" href="skin.css?v=13.36">
-<link rel="stylesheet" href="utilities.css?v=13.36">
+<script src="js/skin-boot.js?v=13.37"></script>
+<link rel="stylesheet" href="styles.css?v=13.37">
+<link rel="stylesheet" href="skin.css?v=13.37">
+<link rel="stylesheet" href="utilities.css?v=13.37">
 </head>
 <body>
 <div id="drop-overlay">
@@ -292,7 +292,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.36</span>
+      <span>Aurora Vault © 2026 · v13.37</span>
     </div>
   </div>
 </div>
@@ -854,7 +854,7 @@
       <div class="settings-title" id="s-quick-title">Entrar sem a palavra-passe</div>
       <div class="hm-l">
         <div class="av-set-row"><div><b id="pin-cfg-txt">PIN</b><small id="s-pin-st">&nbsp;</small></div><button type="button" class="av-sw s-sw" id="pin-cfg-btn" role="switch" aria-checked="false" aria-labelledby="pin-cfg-txt" data-act="setPinSwitch"></button></div>
-        <div class="av-set-row" id="pin-dur-row" style="display:none"><div><b id="pin-dur-lbl">Validade do PIN</b></div><select id="pin-dur" class="sort-select" aria-labelledby="pin-dur-lbl" data-change="setPinDuration" data-value></select></div>
+        <div class="s-ch" id="pin-dur-row" style="display:none"><b id="pin-dur-lbl">O PIN expira</b><div class="sk-seg s-seg" role="group" aria-labelledby="pin-dur-lbl"><button type="button" id="pd-1" data-act="setPinDuration" data-arg="1"></button><button type="button" id="pd-7" data-act="setPinDuration" data-arg="7"></button><button type="button" id="pd-30" data-act="setPinDuration" data-arg="30"></button><button type="button" id="pd-never" data-act="setPinDuration" data-arg="never"></button></div></div>
         <button type="button" class="hm-r" id="pin-new-btn" data-act="openPinSetup" style="display:none"><span><b id="pin-new-txt">Mudar o PIN</b></span><i aria-hidden="true">›</i></button>
         <div class="av-set-row"><div><b id="bio-cfg-txt">Impressão digital</b><small id="s-bio-st">&nbsp;</small></div><button type="button" class="av-sw s-sw" id="bio-cfg-btn" role="switch" aria-checked="false" aria-labelledby="bio-cfg-txt" data-act="doBioSetup"></button></div>
       </div>
@@ -974,7 +974,7 @@
 
     <div data-sec="legal" class="settings-section s-legal">
       <div class="s-help" id="s-legal-rights">© 2026 Carlos Silva. Todos os direitos reservados.</div>
-      <div class="s-help s-foot"><span id="footer-encrypt-txt">Encriptado · só neste dispositivo</span><br><span class="made-by-w">Feito por</span> Carlos Silva · Aurora Vault © 2026 · v13.36</div>
+      <div class="s-help s-foot"><span id="footer-encrypt-txt">Encriptado · só neste dispositivo</span><br><span class="made-by-w">Feito por</span> Carlos Silva · Aurora Vault © 2026 · v13.37</div>
     </div>
 
 
@@ -1744,8 +1744,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.36"></script>
-<script src="js/crypto.js?v=13.36"></script>
-<script src="app.min.js?v=13.36"></script>
+<script src="js/actions.js?v=13.37"></script>
+<script src="js/crypto.js?v=13.37"></script>
+<script src="app.min.js?v=13.37"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         current = new WeakReference<>(this);
 
-        // Sem capturas de ecrã e conteúdo escondido na lista de apps recentes (desligável em Definições → Segurança)
+        // Sem capturas de ecrã e conteúdo escondido na lista de apps recentes (desligável em Definições → Entrar e bloquear)
         applySecure(this, getSharedPreferences(AuroraNativePlugin.PREFS, MODE_PRIVATE).getBoolean("secure", true));
 
         // «Voltar» do Android: a app decide (fecha a janela aberta, volta ao separador anterior, pede 2.º toque para sair…)

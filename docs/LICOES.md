@@ -24,6 +24,8 @@
 - **ML Kit** traz envio de estatísticas para a Google. Está cortado no manifesto e o CI falha se voltar.
 
 ## Ecrã e toque
+- **Uma animação fotografa-se a meio, não só no princípio e no fim** (13.37): a marca das escolhas era redonda parada e quadrada a deslizar; as fotografias e o teste só viam as pontas.
+- **Ao tirar um menu, procurar as mensagens que mandam lá** (13.37): «usa … no menu ⋯» ficou na gravação automática depois de o menu sair.
 - **Anexo perdido:** a leitura do ficheiro acaba depois de se tocar em «Guardar», ou já com outra conta aberta. → `ATT`: guardar espera, e cada
   janela tem o seu número. Vale para tudo o que chega tarde a uma janela (câmara, fotos, Drive): confirmar que ela ainda é a mesma.
 - **Esperas:** usar `waitBtn`, `waitBar` e `waitSkel` (`15j-esperas`), nunca um «A carregar…» solto. Rodinha dentro do botão é CSS: várias

@@ -1,10 +1,15 @@
 # Ponto de situação
 
-**Última versão publicada: 13.36** (2 de janeiro de 2027).
+**Última versão publicada: 13.37** (2 de janeiro de 2027).
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.37 (falta o dono confirmar no telemóvel)
+- A marca que desliza nas escolhas (tempos, modo, idioma) fica redonda do princípio ao fim. A validade do PIN escolhe-se na mesma barra, sem a lista cinzenta do Android.
+- Drive: um envio que falha volta a tentar sozinho (`driveRetry`: 1, 3 e 10 minutos), e a linha «Sincronizar» diz quando ficou por enviar e o que fazer.
+- Textos que ainda mandavam para o menu antigo ou para «Segurança» e «Dados»; um teste compara-os com os nomes da lista das Definições.
 
 ## Novo na 13.36 (falta o dono confirmar no telemóvel)
 Arrumar e simplificar, a pedido do dono:

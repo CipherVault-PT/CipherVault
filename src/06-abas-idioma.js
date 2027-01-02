@@ -252,7 +252,7 @@ function applyLangStatic(){
     ['hc-score-cap','Pontuação de segurança','Security score',0],
     ['l-pin-label','PIN rápido','Quick PIN',0],
     ['pgm-words-lbl','Número de palavras:','Number of words:',0],
-    ['pin-dur-lbl','Validade do PIN','PIN validity',0],
+    ['pin-dur-lbl','O PIN expira','The PIN expires',0],
     ['s-snap-title','Cópias de Segurança','Backups',0],
     ['snap-title','Cópias de Segurança','Backups',0],
     ['snap-open-txt','Ver e restaurar cópias','View and restore backups',0],

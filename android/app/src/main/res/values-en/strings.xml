@@ -21,7 +21,7 @@
     <string name="af_all">All accounts</string>
     <string name="af_no_results">Nothing found.</string>
     <string name="af_none">There are no accounts to fill in yet. Open Aurora Vault and unlock the vault once.</string>
-    <string name="af_not_ready">Autofill isn’t on yet. Open Aurora Vault → Settings → Security → Autofill.</string>
+    <string name="af_not_ready">Autofill isn’t on yet. Open Aurora Vault → Settings → Autofill.</string>
     <string name="af_changed">Your phone’s fingerprints changed. For safety, open Aurora Vault to turn autofill on again.</string>
     <string name="af_error">Could not open the accounts. Open Aurora Vault and try again.</string>
     <string name="af_lockout">Too many fingerprint attempts. Try again in a moment.</string>

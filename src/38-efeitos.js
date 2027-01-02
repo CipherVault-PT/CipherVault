@@ -32,7 +32,7 @@ function fxPillKeep(box,key){
   if(FX.ro)FX.ro.observe(box);
 }
 {
-  const boxes=document.querySelectorAll('#settings-overlay .s-seg,.pwgen-mode-tabs');
+  const boxes=document.querySelectorAll('#settings-overlay .s-seg,[data-sec="idioma"] .sk-seg,.pwgen-mode-tabs');
   const mo=new MutationObserver(ms=>new Set(ms.map(m=>m.target.parentElement).filter(b=>b&&b.classList.contains('fx'))).forEach(b=>fxPill(b)));
   const ro=FX.ro=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{if(e.target.isConnected)fxPill(e.target,true);else FX.ro.unobserve(e.target);})):null;
   boxes.forEach(b=>{fxPill(b,true);[...b.children].forEach(c=>{if(c.tagName==='BUTTON')mo.observe(c,{attributes:true,attributeFilter:['class']});});if(ro){ro.observe(b);}});

@@ -30,7 +30,7 @@ import org.json.JSONObject;
  * · af_index.bin — as contas (nome, utilizador, password, sites), num envelope que só abre com a impressão digital
  *   (chave RSA no chip, invalidada se registares uma impressão digital nova);
  * · af_names.bin — só nomes, utilizadores e sites (sem passwords), selado com a chave do chip: para as sugestões já
- *   trazerem o nome da conta antes da impressão digital. Desliga-se em Definições → Segurança;
+ *   trazerem o nome da conta antes da impressão digital. Desliga-se em Definições → Preenchimento automático;
  * · af_links.bin — «esta app / este site → esta conta», selado com a chave do chip (sem passwords).
  * Tudo em noBackupFilesDir: fica fora de cópias de segurança e transferências para outro telemóvel.
  */
@@ -58,7 +58,7 @@ final class AutofillVault {
         }
     }
 
-    /** «Oferecer para guardar contas novas» (Definições → Segurança no Aurora Vault). */
+    /** «Oferecer para guardar contas novas» (Definições → Preenchimento automático no Aurora Vault). */
     static boolean offerSave(Context c) {
         return c.getSharedPreferences(AuroraNativePlugin.PREFS, Context.MODE_PRIVATE).getBoolean("af_save", true);
     }
@@ -96,7 +96,7 @@ final class AutofillVault {
 
     // ── nomes das contas nas sugestões ──
 
-    /** «Mostrar as contas nas sugestões» (Definições → Segurança no Aurora Vault). */
+    /** «Mostrar as contas nas sugestões» (Definições → Preenchimento automático no Aurora Vault). */
     static boolean showNames(Context c) {
         return c.getSharedPreferences(AuroraNativePlugin.PREFS, Context.MODE_PRIVATE).getBoolean("af_names", true);
     }

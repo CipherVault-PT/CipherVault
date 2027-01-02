@@ -206,7 +206,7 @@ public class AuroraAutofillService extends AutofillService {
     }
 
     /**
-     * Diagnóstico (Definições → Segurança): só o último pedido — que app, se veio pelo modo de compatibilidade e
+     * Diagnóstico (Definições → Preenchimento automático): só o último pedido — que app, se veio pelo modo de compatibilidade e
      * quantos campos se reconheceram. Sem o site, sem o conteúdo dos campos.
      */
     private void diag(AutofillForm f, boolean compat) {

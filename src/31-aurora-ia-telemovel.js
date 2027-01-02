@@ -1,5 +1,5 @@
 /* ═══════════ AURORA + IA DO TELEMÓVEL (Gemini Nano, corre no aparelho) ═══════════
-   Só no APK, com «Aurora com IA do telemóvel» ligado (Definições → Sobre).
+   Só no APK, com «Aurora com IA do telemóvel» ligado (Definições → Aurora).
    1. Filtro: frases com ar de segredo (password, email, número longo), pedidos que mudam dados (registar, mudar,
       apagar, exportar…) e respostas a uma pergunta da Aurora vão só para a Aurora — nunca para a IA.
    2. Nas outras, a IA lê a frase primeiro e escolhe uma ação de AUR_NANO_ACTS; a Aurora confere-a com o que ela própria

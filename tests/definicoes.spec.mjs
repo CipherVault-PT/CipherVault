@@ -52,6 +52,25 @@ test.describe('Definições organizadas', () => {
     await sw.click(); await page.locator('#av-ask-ok').click(); await expect(sw).toHaveAttribute('aria-checked', 'false'); expect(await page.evaluate(async () => !!await getPinRec())).toBe(false);
   });
 
+  test('validade do PIN: escolhe-se na própria página, sem a lista do Android; valer mais tempo pede para confirmares quem és', async ({ page }) => {
+    await page.evaluate(async () => { await savePinUnlock('482915'); openSettings(); switchSettingsTab('entrar'); await renderQuickSettings(); });
+    await expect(page.locator('#settings-overlay select')).toHaveCount(0); await expect(page.locator('#pd-30')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#pd-7').click(); await expect(page.locator('#pd-7')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#s-pin-st')).toContainText(/6 dias|7 dias/);
+    const r = await page.evaluate(async () => { avAuthMaster = async () => false; await setPinDuration('never'); return localStorage.getItem('cv_pin_days'); });
+    expect(r).toBe('7'); await expect(page.locator('#pd-7')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('os textos que mandam às Definições dizem nomes que lá estão, e nenhum fala do menu antigo', async ({ page }) => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const nomes = await page.evaluate(() => Object.values(SET_PG).flatMap(p => p.t)), R = 'android/app/src/main/';
+    const fontes = [...readdirSync('src').map(f => 'src/' + f), R + 'res/values/strings.xml', R + 'res/values-en/strings.xml'], maus = [];
+    for (const f of fontes) readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
+      if (/menu (⋯|···)|⋯ menu/.test(l)) maus.push(f + ':' + (i + 1) + ' menu antigo');
+      for (const m of l.matchAll(/(.{0,12})(?:Definições|Settings) → ([^<«»"'`]{0,60})/g)) if (!/Chrome: $/.test(m[1]) && !nomes.some(n => m[2].toLowerCase().startsWith(n.toLowerCase()))) maus.push(f + ':' + (i + 1) + ' ' + m[2]);
+    });
+    expect(maus).toEqual([]);
+  });
+
   test('os interruptores ficam à direita e alinhados; as explicações compridas estão em «Como funciona»', async ({ page }) => {
     await page.setViewportSize({ width: 384, height: 780 }); await page.evaluate(() => openSettings());
     for (const k of ['entrar', 'copias', 'fugas', 'avisos', 'aurora']) {
