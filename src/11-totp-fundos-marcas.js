@@ -1136,7 +1136,7 @@ function renderVaultInfo(){
 function setDocSort(v){currentDocSort=v;renderDocs();}
 
 // ══ SUB2 CÍCLICO + INSTALAR PWA ══
-const SUB2_ITEMS={pt:['Passwords','Documentos','Notas','Cartões','2FA'],en:['Passwords','Documents','Notes','Cards','2FA']};
+const SUB2_ITEMS={pt:['Palavras-passe','Documentos','Notas','Cartões','2FA'],en:['Passwords','Documents','Notes','Cards','2FA']};
 let sub2Idx=0;
 function renderSub2(){
   const el=document.getElementById('l-sub2');if(!el)return;
