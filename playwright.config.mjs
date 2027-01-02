@@ -27,7 +27,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], ...chromium } },
-    { name: 'mobile', use: { ...devices['Pixel 7'], ...chromium }, testMatch: ['layout.spec.mjs', 'smoke.spec.mjs', 'aspeto-acoes.spec.mjs', 'qr-2fa.spec.mjs', 'estilos.spec.mjs', 'interior.spec.mjs', 'seguranca-auditoria.spec.mjs', 'idioma-layout.spec.mjs', 'navegacao-mais.spec.mjs', 'joia-dedo.spec.mjs', 'efeitos.spec.mjs'] },
+    { name: 'mobile', use: { ...devices['Pixel 7'], ...chromium }, testMatch: ['layout.spec.mjs', 'smoke.spec.mjs', 'aspeto-acoes.spec.mjs', 'qr-2fa.spec.mjs', 'estilos.spec.mjs', 'interior.spec.mjs', 'seguranca-auditoria.spec.mjs', 'idioma-layout.spec.mjs', 'navegacao-mais.spec.mjs', 'joia-dedo.spec.mjs', 'efeitos.spec.mjs', 'vault-ui.spec.mjs'] },
     // Safari do iPhone (motor WebKit): só no GitHub, onde o browser é instalado (PW_WEBKIT=1 para correr noutro sítio)
     ...(process.env.CI || process.env.PW_WEBKIT ? [{
       name: 'iphone', use: { ...devices['iPhone 14'] },

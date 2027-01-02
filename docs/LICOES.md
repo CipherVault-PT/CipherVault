@@ -86,3 +86,4 @@
 - **Antes de dizer que algo está feito, ver a fotografia:** a descarga mostrava MB e barra, mas não o número da percentagem.
 - **O emulador do CI caía sempre com o Ónix & Ouro:** não era a app nem as letras, era a forma de o emulador desenhar (`-gpu swiftshader_indirect`). Com `swangle_indirect`, a mesma app passou 3 em 3. Quando o emulador **inteiro** morre sem nenhuma verificação falhada, mudar primeiro o emulador com a app intacta, e só depois andar à procura na app.
 - **O CI cortou os testes aos 20 minutos** sem nenhum ter falhado: tinham crescido até ao limite. Correm agora em três partes (`--shard`). «cancelled» num check não é «falhou»: ver as anotações do job.
+- **O formato iPhone só corre no GitHub:** um teste que usava a barra do PC no tamanho de telemóvel só falhou lá. Um teste que mexe na barra do Cofre corre também no formato `mobile`, aqui.

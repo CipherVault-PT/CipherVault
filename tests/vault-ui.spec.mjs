@@ -48,17 +48,19 @@ test.describe('Cofre de passwords', () => {
   });
 
   test('categorias, etiquetas, pastas e vista', async ({ page }) => {
-    await page.locator('.sidebar [data-act="selectCat"][data-arg="banco"]').click();
+    // no PC há a barra ao lado; no telemóvel é a linha por cima da lista, que abre uma folha
+    const phone = (page.viewportSize()?.width ?? 1280) <= 768;
+    const pick = async (btn, fn, arg, desk) => { if (!phone) return desk.click(); await page.locator(btn).click(); await page.locator(`#cv-sheet [data-arg="${fn}"][data-arg2="${arg}"]`).click(); await expect(page.locator('#cv-sheet')).toBeHidden(); };
+    const side = (act, arg) => page.locator(`.sidebar [data-act="${act}"][data-arg="${arg}"]`);
+    await pick('#cv-cat', 'cat', 'banco', side('selectCat', 'banco'));
     expect(await page.evaluate(() => currentCat)).toBe('banco');
     await expect(page.locator('#card-b2')).toBeVisible();
     await expect(page.locator('#card-a1')).toHaveCount(0);
-    // no telemóvel as etiquetas não aparecem na barra (só as categorias, em fila)
-    if ((page.viewportSize()?.width ?? 1280) > 768) {
-      await page.locator('.sidebar [data-act="selectTag"][data-arg="it\'s"]').click();
-      expect(await page.evaluate(() => currentTag)).toBe("it's");
-      await page.locator('.sidebar [data-act="selectTag"][data-arg=""]').click();
-    }
-    await page.locator('.sidebar [data-act="selectCat"][data-arg="all"]').click();
+    await pick('#cv-cat', 'tag', "it's", side('selectTag', "it's"));
+    expect(await page.evaluate(() => currentTag)).toBe("it's");
+    if (!phone) await side('selectTag', '').click();
+    await pick('#cv-cat', 'cat', 'all', side('selectCat', 'all'));
+    expect(await page.evaluate(() => [currentCat, currentTag])).toEqual(['all', '']);
 
     await page.locator('.folder-card[data-act="openVaultFolder"]').click();
     expect(await page.evaluate(() => currentVaultFolderId)).toBe('f1');
@@ -66,10 +68,10 @@ test.describe('Cofre de passwords', () => {
     await page.locator('#vault-breadcrumb [data-act="goToVaultFolder"][data-null]').click();
     expect(await page.evaluate(() => currentVaultFolderId)).toBeNull();
 
-    await page.locator('#view-compact').click();
+    await pick('#cv-more', 'view', 'compact', page.locator('#view-compact'));
     await expect(page.locator('#view-compact')).toHaveClass(/active/);
-    await page.locator('#view-normal').click();
-    await page.locator('#sort-select').selectOption('name');
+    await pick('#cv-more', 'view', 'normal', page.locator('#view-normal'));
+    if (phone) await pick('#cv-sort', 'sort', 'name'); else await page.locator('#sort-select').selectOption('name');
     expect(await page.evaluate(() => [...document.querySelectorAll('#cards-grid .entry-card')].map(c => c.id))).toEqual(['card-b2', 'card-a1']);
   });
 
