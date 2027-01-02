@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.28';
+const APP_VERSION='13.29';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -15740,12 +15740,13 @@ function avxPlace(){
   const m=AVX.menu,b=AVX.btn;if(!m||!b)return;
   const r=b.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
   if(r.bottom<0||r.top>vh){avxClose();return;}
-  let top=r.bottom+6;if(top+mh>vh-8)top=Math.max(8,r.top-mh-6);
+  let top=r.bottom+6;const up=top+mh>vh-8;if(up)top=Math.max(8,r.top-mh-6);
+  m.style.transformOrigin=(up?'bottom':'top')+' right';   // abre e fecha a partir do botão
   m.style.left=Math.max(8,Math.min(vw-mw-8,r.right-mw))+'px';m.style.top=top+'px';
 }
 function avxClose(focus){
   const m=AVX.menu,b=AVX.btn;if(!m)return;
-  m.hidden=true;if(AVX.home&&AVX.home.isConnected)AVX.home.appendChild(m);else m.remove();
+  avGhost(m);m.hidden=true;if(AVX.home&&AVX.home.isConnected)AVX.home.appendChild(m);else m.remove();
   if(b){b.setAttribute('aria-expanded','false');if(focus&&b.isConnected)b.focus({preventScroll:true});}
   AVX.menu=AVX.btn=AVX.home=null;
 }
@@ -15767,6 +15768,7 @@ function avxClose(focus){
   },true);
   window.addEventListener('scroll',()=>avxPlace(),true);
   window.addEventListener('resize',()=>avxClose());
+  avHook('lock','before',()=>avxClose());
 })();
 
 /* ══ v10.27 — categorias do cofre: geridas a partir do próprio Cofre, com ícone escolhido num toque ══ */
@@ -18023,6 +18025,7 @@ window.AV_LOADED=true;
    Janelas, perguntas e menus: só CSS (fim do styles.css). Aqui fica o que o CSS não faz sozinho:
    avOk      «✓» no botão, só depois de ter corrido mesmo bem
    avShift   as linhas de uma lista deslizam para o sítio novo quando uma sai, entra ou muda de lugar
+   avGhost   imagem de um menu a sair, quando o menu verdadeiro já voltou para o sítio dele
    avEmpty   esvazia uma janela só depois de ela sair
    Nada disto atrasa um toque: o trabalho já está feito quando o efeito começa. Ao bloquear, nada fica a desaparecer. */
 const AVM={tap:null,ok:new WeakMap(),cutT:0};
@@ -18043,6 +18046,13 @@ function avEmpty(ov){
 }
 avHook('lock','before',()=>{['av-ask','av-auth','avn-sheet'].forEach(id=>{const o=document.getElementById(id);if(o&&!o.classList.contains('open'))o.innerHTML='';});});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="button"],[data-act]');if(b&&!b.closest('#av-auth,#av-ask'))AVM.tap=b;},true);
+function avGhost(el){
+  if(skStill()||avCut()||document.hidden||!el.isConnected)return;
+  const g=el.cloneNode(true);g.classList.add('out');g.inert=true;g.setAttribute('aria-hidden','true');g.removeAttribute('role');
+  [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');});
+  document.body.appendChild(g);setTimeout(()=>g.remove(),150);
+}
+avHook('lock','before',()=>document.querySelectorAll('body>.cbx-menu.out').forEach(g=>g.remove()));
 function avOk(btn){
   if(typeof btn==='string')btn=document.getElementById(btn);
   if(!btn||!btn.isConnected||btn.classList.contains('av-busy'))return;

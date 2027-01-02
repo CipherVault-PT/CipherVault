@@ -82,3 +82,23 @@ test('ao confirmar quem és, o que se escreveu sai logo do campo, antes de a jan
   const v = await page.evaluate(() => { const o = document.createElement('div'); o.id = 'av-auth'; o.innerHTML = '<div class="av-auth-box"><input id="av-auth-in" type="password" value="segredo"></div>'; document.body.appendChild(o); o.querySelector('input').focus(); avEmpty(o); return [o.children.length, o.querySelector('input').value, !!document.getElementById('av-auth-in'), o.contains(document.activeElement)]; });
   expect(v).toEqual([1, '', false, false]); await expect(page.locator('#av-auth')).toBeEmpty();
 });
+
+test('o menu «⋯» sai com efeito, mas só em imagem: o verdadeiro já está no sítio', async ({ page }) => {
+  await comCofre(page); const mais = page.locator('#cards-grid .cbx-more').first();
+  await expect(mais).toBeVisible(); await mais.click(); await expect(page.locator('body>.cbx-menu')).toBeVisible(); await page.waitForTimeout(250);
+  expect(await page.evaluate(() => { avxClose(); const g = [...document.querySelectorAll('body>.cbx-menu')]; return [g.length, g.every(x => x.inert && !x.querySelector('[data-act],[id]')), !!AVX.menu]; })).toEqual([1, true, false]);
+  await expect(page.locator('body>.cbx-menu')).toHaveCount(0);
+  await mais.click(); await expect(page.locator('body>.cbx-menu')).toBeVisible();   // volta a abrir
+  expect(await page.evaluate(() => { lockApp(); return document.querySelectorAll('body>.cbx-menu').length; })).toBe(0);
+});
+
+for (const tel of [false, true]) test('o painel do «+» ' + (tel ? 'desce como subiu (telemóvel)' : 'encolhe como abriu (PC)') + ' e ao bloquear some na hora', async ({ page }) => {
+  if (tel) await page.setViewportSize({ width: 384, height: 780 });
+  await comCofre(page);
+  const ver = () => page.evaluate(() => { const c = getComputedStyle(document.getElementById('av-add-pop')); return [c.display, c.pointerEvents]; });
+  await page.evaluate(() => avAddMenu()); await page.waitForTimeout(400); expect(await ver()).toEqual(['block', 'auto']);
+  expect(await page.evaluate(() => { avAddClose(); const c = getComputedStyle(document.getElementById('av-add-pop')); return [c.display, c.pointerEvents]; })).toEqual(['block', 'none']);
+  await expect(page.locator('#av-add-pop')).toBeHidden(); await expect(page.locator('#av-add-dim')).toBeHidden();
+  await page.evaluate(() => avAddMenu()); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => { avAddClose(); lockApp(); return getComputedStyle(document.getElementById('av-add-pop')).display; })).toBe('none');
+});

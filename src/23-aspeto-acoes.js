@@ -55,12 +55,13 @@ function avxPlace(){
   const m=AVX.menu,b=AVX.btn;if(!m||!b)return;
   const r=b.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
   if(r.bottom<0||r.top>vh){avxClose();return;}
-  let top=r.bottom+6;if(top+mh>vh-8)top=Math.max(8,r.top-mh-6);
+  let top=r.bottom+6;const up=top+mh>vh-8;if(up)top=Math.max(8,r.top-mh-6);
+  m.style.transformOrigin=(up?'bottom':'top')+' right';   // abre e fecha a partir do botão
   m.style.left=Math.max(8,Math.min(vw-mw-8,r.right-mw))+'px';m.style.top=top+'px';
 }
 function avxClose(focus){
   const m=AVX.menu,b=AVX.btn;if(!m)return;
-  m.hidden=true;if(AVX.home&&AVX.home.isConnected)AVX.home.appendChild(m);else m.remove();
+  avGhost(m);m.hidden=true;if(AVX.home&&AVX.home.isConnected)AVX.home.appendChild(m);else m.remove();
   if(b){b.setAttribute('aria-expanded','false');if(focus&&b.isConnected)b.focus({preventScroll:true});}
   AVX.menu=AVX.btn=AVX.home=null;
 }
@@ -82,6 +83,7 @@ function avxClose(focus){
   },true);
   window.addEventListener('scroll',()=>avxPlace(),true);
   window.addEventListener('resize',()=>avxClose());
+  avHook('lock','before',()=>avxClose());
 })();
 
 /* ══ v10.27 — categorias do cofre: geridas a partir do próprio Cofre, com ícone escolhido num toque ══ */
