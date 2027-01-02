@@ -155,7 +155,7 @@ test.describe('Joia', () => {
     await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointermove', { clientX: innerWidth - 10, clientY: innerHeight - 10, bubbles: true })));
     await expect.poll(() => fills(page)).not.toBe(b);
     // arrastar o dedo na joia move a luz (o browser não usa esse arrastar para deslizar o ecrã)
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.sk-joia')).touchAction)).toBe('none');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#sk-seal')).touchAction)).toBe('none');
     const c = await fills(page);
     await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { clientX: 12, clientY: 12, bubbles: true })));
     await expect.poll(() => fills(page)).not.toBe(c);

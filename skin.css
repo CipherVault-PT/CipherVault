@@ -154,12 +154,12 @@ html[data-skin="nordico"] .sk-brand span{letter-spacing:3px;font-weight:600}
 /* Voz da Aurora */
 
 /* Joia: pedra lapidada (as cores das faces são postas pelo JS conforme a luz), raios déco e um brilho por trás */
-.sk-joia{width:min(380px,82vw);aspect-ratio:1;--g:63,100,240;touch-action:none} /* arrastar o dedo na joia move a luz (não desliza o ecrã) */
+.sk-joia{width:min(380px,82vw);aspect-ratio:1;--g:63,100,240}
 html[data-skin="onix"] .sk-joia{--g:201,150,60}
 html[data-skin="nordico"] .sk-joia{--g:60,200,150}
 .sk-joia::before{content:'';position:absolute;inset:-7%;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(var(--accent-rgb),.3) 0 .5deg,transparent .5deg 7.5deg);-webkit-mask:radial-gradient(circle,transparent 46.5%,#000 47%,transparent 70%);mask:radial-gradient(circle,transparent 46.5%,#000 47%,transparent 70%)}
 .sk-joia::after{content:'';position:absolute;inset:-4%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(var(--g),.34),rgba(var(--g),.1) 46%,transparent 66%)}
-.sk-gem-btn{position:absolute;inset:0;z-index:1;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sk-gem-btn{position:absolute;inset:0;z-index:1;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent} /* arrastar o dedo na joia move a luz (não desliza o ecrã) */
 .sk-gem-btn:active .sk-gem{transform:scale(.985)}
 .sk-gem-btn.bio::after{content:'';position:absolute;inset:6%;border-radius:50%;border:1px solid var(--accent);opacity:0;animation:skPing 2.4s ease-out infinite}
 .sk-gem{position:relative;display:block;width:100%;height:100%;transition:transform .2s ease}

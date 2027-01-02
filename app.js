@@ -15141,10 +15141,19 @@ function skGemPaint(){
 }
 function skGemQueue(){if(!SKG.raf)SKG.raf=requestAnimationFrame(()=>{SKG.raf=0;skGemPaint();});}
 function skGemLive(){const art=document.getElementById('sk-art'),ls=document.getElementById('lock-screen');return !!art&&!SKG.open&&!!ls&&ls.style.display!=='none'&&skMotion()!=='desligado';}
-// a luz segue o rato e o dedo (ao tocar e ao arrastar: a joia não deixa o browser usar o arrastar para deslizar o ecrã)
-function skGemPointer(e){if(!skGemLive())return;SKG.px=e.clientX;SKG.py=e.clientY;SKG.ptr=true;SKG.hand=performance.now()+4000;skGemQueue();}
+// a luz segue o rato em todo o ecrã; o dedo só quando começa em cima da pedra (fora dela, arrastar é para deslizar o ecrã)
+function skGemTouch(e){
+  if(e.type==='pointerdown'){
+    const g=document.querySelector('#sk-art .sk-gem'),r=g&&g.getBoundingClientRect();
+    if(r&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<=r.width*.42)SKG.fin=e.pointerId;
+    else if(e.isPrimary)SKG.fin=null;
+  }
+  return SKG.fin!=null&&SKG.fin===e.pointerId;
+}
+function skGemPointer(e){if(!skGemLive()||((e.pointerType==='touch'||e.pointerType==='pen')&&!skGemTouch(e)))return;SKG.px=e.clientX;SKG.py=e.clientY;SKG.ptr=true;SKG.hand=performance.now()+4000;skGemQueue();}
 document.addEventListener('pointermove',skGemPointer,{passive:true});
 document.addEventListener('pointerdown',skGemPointer,{passive:true});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(e.pointerId===SKG.fin)SKG.fin=null;},{passive:true}));
 function skGemTilt(e){
   if(e.gamma==null||e.beta==null||!skGemLive())return;
   const now=performance.now();if(now<SKG.hand)return;

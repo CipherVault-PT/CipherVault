@@ -41,6 +41,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **O brilho RGB é só da Aurora.** O resto fica sóbrio, sem saudações gigantes.
 - **Os estilos são mesmo diferentes** (disposição, não só cores), aplicam-se logo e nunca se misturam. **São só dois (Ónix & Ouro e Nórdico) e uma entrada, a Joia:**
   quis a app simples (jan. 2027). Não propor voltar a juntar temas, fundos ou cores personalizadas.
+- **Um toque tem de ter sempre o mesmo efeito:** se arrastar só funciona em cima da joia, tocar fora dela não pode mexer-lhe. Nada de reações a meias.
 - **Emojis:** fora das mensagens da app. Na conversa, um de vez em quando, a acompanhar o tom.
 
 ## Funcionamento
