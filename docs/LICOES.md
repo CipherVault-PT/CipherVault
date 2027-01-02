@@ -107,3 +107,4 @@
 - **Números escritos à portuguesa:** «145.300» são milhares. Nunca `parseInt`/`type=number` num campo onde a pessoa pode pôr o ponto dos milhares.
 - **Nada aparece atrasado no ecrã de entrada** (13.35): «Instalar como app» surgia 2,5 s depois e empurrava a joia 21 px (e fazia falhar, às vezes, o teste de deslizar no iPhone).
 - **Ao tirar um emoji, ver se era ele que dizia o estado** (13.35): na lista de versões do Drive, só a estrela distinguia a versão atual. Trocar por texto («Atual»).
+- **O espaço no fim da página mede-se depois de tudo se arrumar** (13.35): `avFoot` corria antes de os cartões encolherem e, num ecrã do tamanho do iPhone, o «+» tapava o «⋯» do último documento. Agora segue o tamanho do conteúdo.

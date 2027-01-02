@@ -197,3 +197,14 @@ test('calendário: a semana começa à segunda-feira', async ({ page }) => {
   // 1 de janeiro de 2027 é uma sexta: quinta casa da primeira fila
   expect(await page.evaluate(() => [...document.querySelectorAll('#cal-grid .cal-day')].findIndex(c => c.textContent.trim() === '1'))).toBe(4);
 });
+
+test('documentos no tamanho do iPhone: ao descer, o «⋯» do último cartão fica livre do «+» e abre', async ({ page }) => {
+  await openApp(page); await createVault(page); await page.setViewportSize({ width: 390, height: 664 });
+  await page.evaluate(() => { document.body.classList.add('av-app-on'); documents.push({ id: 'd1', title: 'Contrato', cat: 'outro', file: { name: 'c.pdf', type: 'application/pdf', size: 10, data: 'data:application/pdf;base64,JVBERi0=' } }); documents.push(...[2, 3].map(i => ({ id: 'd' + i, title: 'Outro ' + i, cat: 'pessoal' }))); renderAll(); switchTab('docs'); });
+  await page.waitForTimeout(500); await expect(page.locator('body')).not.toHaveClass(/av-short/);
+  await page.evaluate(() => setDocFilter('outro'));   // filtrar encurta a página sem mudar de separador
+  await expect(page.locator('.cbx-more')).toBeAttached(); await expect(page.locator('body')).toHaveClass(/av-short/);
+  await page.evaluate(() => window.scrollTo(0, 9999)); await page.waitForTimeout(400);
+  const r = await page.evaluate(() => { document.body.classList.remove('av-fab-off'); const a = document.querySelector('.cbx-more').getBoundingClientRect(), b = document.getElementById('av-fab-add').getBoundingClientRect(); return b.top - a.bottom; });
+  expect(r).toBeGreaterThanOrEqual(0);
+});
