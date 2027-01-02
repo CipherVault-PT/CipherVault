@@ -34,8 +34,8 @@ function avOk(btn){
   if(typeof btn==='string')btn=document.getElementById(btn);
   if(!btn||!btn.isConnected||btn.classList.contains('av-busy'))return;
   clearTimeout(AVM.ok.get(btn));
-  if(!btn.classList.contains('av-ok')){btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-ok');}
-  AVM.ok.set(btn,setTimeout(()=>{btn.classList.remove('av-ok');if(!btn.classList.contains('av-busy'))btn.style.removeProperty('--av-c');},1100));
+  if(!btn.classList.contains('av-ok')){btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-ok');fxMagOut(btn);fxCheck(btn);}
+  AVM.ok.set(btn,setTimeout(()=>{btn.classList.remove('av-ok');fxUncheck(btn);if(!btn.classList.contains('av-busy'))btn.style.removeProperty('--av-c');},1100));
 }
 // o botão «Copiar» em que se tocou (copiar também acontece por atalhos e pela Aurora: aí não há botão para marcar)
 function avOkCopy(){
@@ -45,17 +45,20 @@ function avOkCopy(){
 const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k],:is(.sub-row,.info-person,.asset-card,.wifi-row)[data-k]';
 function avRows(){
   const m=new Map(),l=document.querySelectorAll(AVM_ROWS);if(l.length>400)return m;
-  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height,over:!!e.closest('.modal-overlay')});});
+  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height,over:!!e.closest('.modal-overlay'),p:e.parentElement});});
   return m;
 }
 // apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
 function avRedraw(tab,draw){avShift(()=>{draw();if(avActiveTab()!==tab)renderAll();});}
 function avShift(draw){
   if(skStill()||avCut()||document.hidden)return draw();
-  const was=avRows(),out=draw();if(!was.size)return out;
+  // linhas acabadas de desenhar têm uma altura provisória (content-visibility): medidas assim, partiam todas do sítio errado
+  const was=avRows(),h=document.documentElement;if(was.size){h.classList.add('av-meas');requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('av-meas')));}
+  const out=draw();if(!was.size)return out;
   const o={duration:220,easing:'cubic-bezier(.2,.8,.2,1)'};
-  const now=avRows();
-  fxGone([...was].filter(([k,w])=>!now.has(k)&&!w.e.isConnected).map(x=>x[1]),now.size);
+  const now=avRows(),gone=[...was].filter(([k,w])=>!now.has(k)&&!w.e.isConnected).map(x=>x[1]);
+  if(gone.length&&gone.length<4)Object.assign(o,{duration:FX_FOLD-60,delay:60,easing:'cubic-bezier(.45,0,.25,1)',fill:'backwards'});   // ao ritmo da dobra
+  fxGone(gone,now.size);
   now.forEach((n,k)=>{
     const w=was.get(k);if(w&&w.e===n.e&&w.x===n.x&&w.y===n.y)return;
     if(!w)n.e.animate([{opacity:0},{opacity:1}],o);
@@ -99,8 +102,8 @@ document.addEventListener('touchend',()=>{
 document.addEventListener('touchcancel',avSheetDrop,{passive:true});
 avHook('lock','before',avSheetDrop);
 
-/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e o rodapé tem de passar por cima dele;
-   nas outras o «＋» esconde-se ao descer e o rodapé encosta à barra (havia um vazio de ~180 px no fim) */
+/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e a última linha tem de acabar acima dele;
+   nas outras o «＋» esconde-se ao descer */
 function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
 {let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
   avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}

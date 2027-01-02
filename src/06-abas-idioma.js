@@ -373,6 +373,6 @@ function avSeal(){
 }
 function avSealRefresh(){
   const sl=avSeal();
-  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
+  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','short']]
     .forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.textContent=sl[k];});
 }

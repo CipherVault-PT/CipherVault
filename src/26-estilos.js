@@ -20,8 +20,6 @@ function setSkinCore(s){
   try{applyThemeColors(currentTheme);buildManifest();}catch(e){}
   skDecorate();skArtBuild();skRenderSettings();
   try{positionTabIndicator();}catch(e){}
-  const n={onix:'Ónix & Ouro',nordico:skEn()?'Nordic':'Nórdico'}[s];
-  toast((skEn()?'Style: ':'Estilo: ')+n);
 }
 function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
 avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
@@ -29,7 +27,7 @@ avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo
 function skRenderSettings(){
   const box=document.getElementById('sk-settings');if(!box)return;
   const en=skEn(),s=avSkin(),dark=currentTheme!=='light';
-  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="setSkin" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
+  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="skSkinTap" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
   const seg=(act,items,cur)=>`<div class="sk-seg" role="group">${items.map(([v,l])=>`<button type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
   box.innerHTML=`<div class="sk-lbl">${en?'Style':'Estilo'}</div>
   <div class="sk-opts">${opt('onix','Ónix &amp; Ouro')}${opt('nordico',en?'Nordic':'Nórdico')}</div>
@@ -169,7 +167,7 @@ function skArtBuild(){
 }
 function skHint(bio){
   const en=skEn(),touch=(typeof avIsApp==='function'&&avIsApp())||!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  if(bio)return'';   // o círculo da impressão digital fala por si
+  if(bio)return'';   // o convite a deslizar fala por si
   // onde se escreve um segredo fica o aviso contra páginas falsas: a joia só existe neste aparelho
   if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return en?'If you don’t recognise the jewel, don’t type anything.':'Se não reconheceres a joia, não escrevas nada.';
   return touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')
@@ -181,7 +179,7 @@ function skSealState(){
   const en=skEn(),bio=typeof lockOnPwStep==='function'&&lockOnPwStep()&&typeof unlockMode!=='undefined'&&unlockMode==='bio'&&!lockedOut;
   b.setAttribute('aria-label',bio?(en?'Unlock with fingerprint':'Entrar com a impressão digital'):(en?'Type the master password':'Escrever a palavra-passe mestra'));
   b.classList.toggle('bio',!!bio);
-  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',!!bio);
+  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',typeof lockIsSwipe==='function'&&lockIsSwipe());
   const h=document.getElementById('sk-hint');
   if(h)h.innerHTML=skHint(bio);
 }

@@ -1,24 +1,61 @@
 import { test, expect, openApp, createVault } from './fixtures.mjs';
 test.use({ viewport: { width: 384, height: 780 }, hasTouch: true, isMobile: true });
 
-// Telemóvel: no fim da página o rodapé encosta à barra de baixo (havia um vazio de ~180 px) e o «＋» não tapa nada
-for (const estilo of ['onix', 'nordico']) test('fim da página sem vazio e sem nada tapado: ' + estilo, async ({ page }) => {
+// «Encriptado…», «Feito por…» e a versão vivem no ecrã de entrada e em Definições → Sobre; dentro da app não se repetem
+test('dentro da app não há rodapé; está no ecrã de entrada', async ({ page }) => {
+  await openApp(page); await expect(page.locator('.lock-footer')).toContainText('Feito por'); await expect(page.locator('#lnav-offline')).toBeVisible();
+  await createVault(page);
+  for (const aba of ['dashboard', 'vault', 'docs', 'notes']) { await page.evaluate(t => switchTab(t), aba); expect(await page.evaluate(() => document.getElementById('app').innerText), aba).not.toMatch(/Feito por|Encriptado ·|© 2026/); }
+});
+
+// Telemóvel: no fim da página a última linha fica acima da barra de baixo, sem um vazio grande, e o «＋» não a tapa
+for (const estilo of ['onix', 'nordico']) for (const quantas of [14, 8, 7, 6]) test(`fim da página sem vazio e sem nada tapado: ${estilo}, ${quantas} contas`, async ({ page }) => {
   await page.addInitScript(e => { localStorage.setItem('av_skin', e); localStorage.setItem('av_layout', 'nova'); }, estilo);
   await openApp(page); await createVault(page);
-  await page.evaluate(() => { for (let i = 0; i < 14; i++) vault.push({ id: 'p' + i, name: 'Conta ' + i, cat: 'outro', user: 'ana', pw: 'Abc-9xQ!' + i, url: '', notes: '', tags: [], createdAt: 1, order: i }); renderAll(); avNudgeClose(); });
-  const ver = () => page.evaluate(() => {
-    const f = document.querySelector('.app-footer'), r = f.getBoundingClientRect(), b = document.getElementById('sk-bnav').getBoundingClientRect().top, t = [...f.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.trim()).map(e => e.getBoundingClientRect());
-    const fab = document.getElementById('av-fab-add'), v = fab && getComputedStyle(fab).visibility !== 'hidden' ? fab.getBoundingClientRect() : null, fim = Math.max(...t.map(x => x.bottom));
-    return { junto: Math.abs(r.bottom - b), vazio: b - fim, tapa: !!v && v.height > 0 && t.some(x => x.right > v.left && x.left < v.right && x.bottom > v.top && x.top < v.bottom), tapado: fim > b };
+  await page.evaluate(n => { for (let i = 0; i < n; i++) vault.push({ id: 'p' + i, name: 'Conta ' + i, cat: 'outro', user: 'ana', pw: 'Abc-9xQ!' + i, url: '', notes: '', tags: [], createdAt: 1, order: i }); renderAll(); avNudgeClose(); switchTab('vault'); }, quantas); await page.waitForTimeout(600);
+  await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 120) { scrollTo(0, y); await new Promise(r => requestAnimationFrame(r)); } scrollTo(0, 99999); }); await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const u = [...document.querySelectorAll('#cards-grid .entry-card')].at(-1).getBoundingClientRect(), b = document.getElementById('sk-bnav').getBoundingClientRect().top, f = document.getElementById('av-fab-add'), v = getComputedStyle(f).visibility !== 'hidden' ? f.getBoundingClientRect() : null;
+    return { tapado: u.bottom > b, tapa: !!v && u.bottom > v.top && u.top < v.bottom, vazio: !document.body.classList.contains('av-short') ? b - u.bottom : 0 };
   });
-  // páginas compridas: descer até ao fim, como com o dedo
-  for (const aba of ['dashboard', 'vault']) {
-    await page.evaluate(t => switchTab(t), aba); await page.waitForTimeout(500);
-    await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 120) { scrollTo(0, y); await new Promise(r => requestAnimationFrame(r)); } scrollTo(0, 99999); }); await page.waitForTimeout(400);
-    const r = await ver(); expect(r.junto, aba).toBeLessThanOrEqual(2); expect(r.vazio, aba).toBeLessThan(40); expect(r, aba).toMatchObject({ tapa: false, tapado: false });
+  expect(r).toMatchObject({ tapado: false, tapa: false }); expect(r.vazio).toBeLessThan(60);
+});
+
+test('uma aba que cabe no ecrã não desliza nem um bocadinho', async ({ page }) => {
+  await openApp(page); await createVault(page);
+  for (const aba of ['vault', 'notes', 'info', 'cards', 'store', 'archive', 'docs', 'trash']) {
+    await page.evaluate(t => switchTab(t), aba); await page.waitForTimeout(250);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), aba).toBeLessThanOrEqual(0);
   }
-  // página curta: o «＋» está à vista e o rodapé passa-lhe por cima
-  await page.evaluate(() => { scrollTo(0, 0); switchTab('notes'); }); await page.waitForTimeout(600);
-  await page.evaluate(() => scrollTo(0, 99999)); await page.waitForTimeout(300);
-  expect(await ver()).toMatchObject({ tapa: false, tapado: false });
+});
+
+test('interruptores: com o dedo em cima não aparece o botão escondido nem o texto «Ligado»/«Desligado»', async ({ page }) => {
+  await openApp(page); await createVault(page); await page.evaluate(() => openSettings()); await page.waitForTimeout(500);
+  const sw = page.locator('.sw:has(#s-nudge-on)'); await sw.scrollIntoViewIfNeeded(); const b = await sw.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
+  expect(await page.evaluate(() => document.querySelectorAll('.sw button:active').length)).toBe(1);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.sw>button')].every(x => getComputedStyle(x).opacity === '0'))).toBe(true);
+  // nenhuma resposta ao toque pode mexer na transparência: é o que esconde estes botões
+  const mas = await page.evaluate(() => { const L = []; const ver = r => { for (const x of r) { if (/:active/.test(x.selectorText || '') && x.style.opacity && !/::|privacy/.test(x.selectorText)) L.push(x.selectorText); if (x.cssRules) ver(x.cssRules); } }; for (const f of document.styleSheets) ver(f.cssRules); return L; });
+  expect(mas).toEqual([]); await page.mouse.up();
+});
+
+test('trocar de estilo (Ónix ↔ Nórdico) alastra como o claro/escuro', async ({ page }) => {
+  await openApp(page); await createVault(page); await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
+  for (const s of ['nordico', 'onix']) {
+    await page.locator(`.sk-opt[data-arg="${s}"]`).click();
+    if (await page.evaluate(() => !!document.startViewTransition)) await expect.poll(() => page.evaluate(() => document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-new(root)' && /path/.test(a.effect.getKeyframes()[3]?.clipPath || '')))).toBe(true);
+    await expect.poll(() => page.evaluate(() => [avSkin(), document.documentElement.classList.contains('fx-wipe')])).toEqual([s, false]);
+    await expect(page.locator(`.sk-opt[data-arg="${s}"]`)).toHaveAttribute('aria-pressed', 'true');
+  }
+});
+
+test('a barra de deslizar não mexe a janela: no telemóvel não ocupa espaço, no computador tem o lugar guardado', async ({ page, browser }) => {
+  await openApp(page); await createVault(page); await page.evaluate(() => openSettings());
+  expect(await page.evaluate(() => [...new Set([document.documentElement, ...document.querySelectorAll('.modal')].map(e => getComputedStyle(e).scrollbarWidth))])).toEqual(['none']);
+  const c = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false }), pc = await c.newPage();
+  await openApp(pc); await createVault(pc); await pc.evaluate(() => openSettings()); await pc.waitForTimeout(600);
+  const larguras = new Set(); for (const a of ['geral', 'aspeto', 'seguranca', 'sobre']) larguras.add(await pc.evaluate(a => { switchSettingsTab(a); return document.querySelectorAll('.settings-nav-btn')[3].getBoundingClientRect().left; }, a));
+  expect(larguras.size).toBe(1); expect(await pc.evaluate(() => [...new Set([document.documentElement, ...document.querySelectorAll('.modal')].map(e => getComputedStyle(e).scrollbarGutter))])).toEqual(['stable']);
+  await c.close();
 });

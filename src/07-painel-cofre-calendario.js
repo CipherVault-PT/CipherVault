@@ -435,7 +435,8 @@ function onSearchInput(){
   if(vault.length+notes.length+documents.length>300){_gsT=setTimeout(gsRun,150);const si=document.getElementById('search-input'),clr=document.getElementById('search-clear');if(clr&&si)clr.style.display=si.value?'block':'none';return;}
   gsRun();
 }
-function gsRun(){
+function gsRun(){gsDraw();findGrow();}
+function gsDraw(){
   const si=document.getElementById('search-input');
   // v13.11: sem acentos nem maiúsculas em tudo (antes só os documentos ignoravam acentos)
   const q=aurNorm(si.value),N=x=>x?aurNorm(x).includes(q):false;
@@ -443,8 +444,9 @@ function gsRun(){
   if(clr)clr.style.display=si.value?'block':'none';
   const resultsEl=document.getElementById('global-search-results');
   const mainEl=document.querySelector('.main');
-  if(!q){resultsEl.style.display='none';if(mainEl)mainEl.style.display='';return;}
-  if(mainEl)mainEl.style.display='none';
+  const bal=findOn();   // no balão a página fica à vista, por trás
+  if(!q){resultsEl.style.display='none';if(bal)resultsEl.innerHTML='';if(mainEl)mainEl.style.display='';return;}
+  if(mainEl)mainEl.style.display=bal?'':'none';
   const vaultMatches=vault.filter(e=>!e.archived&&(
     N(e.name)||N(e.user)||N(e.url)||N(e.notes)||(e.tags||[]).some(N)||(e.fields||[]).some(f=>N(f.k)||N(f.v))
   ));
@@ -497,6 +499,8 @@ function gsRun(){
 function gsGo(k,a){closeGlobalSearch();if(k==='sub')openSubsScreen();else if(k==='wifi')openWifiManager();else switchTab(k==='asset'?a:k);}
 avAllow('gsGo');
 function closeGlobalSearch(){
+  if(FIND.box)return findClose();
+  const was=document.getElementById('global-search-results').style.display!=='none';
   clearTimeout(_gsT);
   const si=document.getElementById('search-input');
   if(si){si.value='';si.blur();}
@@ -506,14 +510,13 @@ function closeGlobalSearch(){
   if(resEl){resEl.style.display='none';resEl.innerHTML='';}
   const mainEl=document.querySelector('.main');
   if(mainEl)mainEl.style.display='';
-  window.scrollTo({top:0,behavior:'instant'});
+  if(was&&!FIND.quiet)window.scrollTo({top:0,behavior:'instant'});
 }
 
 // mudar de separador com uma pesquisa aberta fecha-a: os resultados ficavam por cima da página nova
 avHook('tab','before',()=>{
-  const r=document.getElementById('global-search-results'),tb=document.querySelector('.topbar.m-search');
-  if(r&&r.style.display!=='none'&&r.innerHTML)closeGlobalSearch();else return;
-  if(tb)fxFind(tb,false);
+  const r=document.getElementById('global-search-results'),bal=findOn();
+  if(bal||(r&&r.style.display!=='none'&&r.innerHTML))closeGlobalSearch();
 });
 // ══ ACTIVITY LOG ══
 

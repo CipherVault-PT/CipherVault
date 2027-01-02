@@ -16,13 +16,13 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.33">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.33' -->
+<meta name="app-version" content="13.34">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.34' -->
 <!-- Estilo escolhido (Ónix & Ouro ou Nórdico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.33"></script>
-<link rel="stylesheet" href="styles.css?v=13.33">
-<link rel="stylesheet" href="skin.css?v=13.33">
-<link rel="stylesheet" href="utilities.css?v=13.33">
+<script src="js/skin-boot.js?v=13.34"></script>
+<link rel="stylesheet" href="styles.css?v=13.34">
+<link rel="stylesheet" href="skin.css?v=13.34">
+<link rel="stylesheet" href="utilities.css?v=13.34">
 </head>
 <body>
 <div id="drop-overlay">
@@ -143,7 +143,7 @@
         <div class="u-fs-0724rem u-c-text-muted u-lh-19" id="l-file-meta" style="display:none;margin-bottom:18px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:4px"></div>
         <div id="lk-swipe" class="lk-swipe" role="button" tabindex="0" aria-label="Desliza para cima para desbloquear" data-enter="lockSwipeGo" style="display:none">
           <div class="lk-swipe-arrows" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>
-          <div class="lk-swipe-txt" id="lk-swipe-txt">Entrar com a impressão digital</div>
+          <div class="lk-swipe-txt" id="lk-swipe-txt">Entrar com a impressão digital</div><div class="lk-swipe-hint" id="lk-swipe-hint" aria-hidden="true">Desliza para cima</div>
         </div>
         <div class="u-mb-18px" id="quick-unlock" style="display:none">
           <button class="btn btn-gold u-w-100p u-p-14px u-fs-0736rem" id="bio-btn" data-act="doBioUnlock" style="display:none">👆 <span id="bio-btn-txt">Desbloquear com biometria</span></button>
@@ -292,7 +292,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.33</span>
+      <span>Aurora Vault © 2026 · v13.34</span>
     </div>
   </div>
 </div>
@@ -643,17 +643,6 @@
     </div>
   </div>
 
-  <div class="app-footer u-fdir-column u-ai-center u-gap-8px u-p-14px u-fs-0716rem u-ls-1px u-c-text-muted u-bdt-1px-solid-border u-bg-panel" style="display:flex">
-    <div class="u-ai-center u-gap-8px u-bg-rgbaaccent-rgb-008 u-bd-1px-solid-accent-dim u-r-20px u-p-5px-14px" style="display:flex">
-      <span style="font-size:.85rem">🔒</span>
-      <span class="u-ls-1px u-c-accent-ink" id="footer-encrypt-txt" style="font-size:0.712rem">Encriptado — os teus dados ficam neste dispositivo</span>
-    </div>
-    <div class="u-ai-center u-gap-10px" style="display:flex">
-      <span><span class="made-by-w">Feito por</span> <strong class="u-c-accent-ink">Carlos Silva</strong></span>
-      <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.33</span>
-    </div>
-  </div>
   </div>
 </div>
 
@@ -1028,6 +1017,7 @@
       <div class="s-help mb12" id="s-legal-desc">O que a app guarda, onde fica e o que sai do teu dispositivo.</div>
       <button class="btn btn-ghost u-w-100p u-p-11px" id="s-legal-btn" data-act="openPrivacy">Ler a política de privacidade</button>
       <div class="s-help u-mt-10px" id="s-legal-rights">© 2026 Carlos Silva. Todos os direitos reservados.</div>
+      <div class="s-help s-foot"><span id="footer-encrypt-txt">Encriptado · só neste dispositivo</span><br><span class="made-by-w">Feito por</span> Carlos Silva · Aurora Vault © 2026 · v13.34</div>
     </div>
 
     </div><!-- /pane sobre -->
@@ -1801,8 +1791,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.33"></script>
-<script src="js/crypto.js?v=13.33"></script>
-<script src="app.min.js?v=13.33"></script>
+<script src="js/actions.js?v=13.34"></script>
+<script src="js/crypto.js?v=13.34"></script>
+<script src="app.min.js?v=13.34"></script>
 </body>
 </html>

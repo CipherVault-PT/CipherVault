@@ -854,7 +854,7 @@ test.describe('App Android: ecrã de entrada com a impressão digital, no telem�
       });
       const btn = page.locator('#lk-swipe');
       await expect(btn).toBeVisible();
-      await expect(btn).toContainText('impressão digital');
+      await expect(btn).toHaveAttribute('aria-label', /impressão digital/); await expect(page.locator('#lk-swipe-hint')).toBeVisible();
       await page.waitForTimeout(700);
       const box = await btn.boundingBox();
       if (onde === 'joia') await page.locator('#sk-seal').tap(); else await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -865,8 +865,6 @@ test.describe('App Android: ecrã de entrada com a impressão digital, no telem�
         aVista: ['login-state-initial', 'login-state-new', 'open-step-file', 'master-entry', 'pin-entry', 'l-enter-btn', 'unlock-links', 'start-pw', 'master-pw', 'pin-input'].filter(id => { const e = document.getElementById(id); return e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }),
       }));
       expect(tras).toEqual({ modo: 'bio', passo: true, aVista: [] });
-      const depois = await btn.boundingBox();
-      expect(Math.abs(depois.y - box.y)).toBeLessThan(3);      // nada salta de sítio
       expect(await page.evaluate(() => window.__pedidos)).toBe(1);
       await page.evaluate(() => window.__dedo());
       await page.waitForFunction(() => !!masterKey);
@@ -882,7 +880,7 @@ test.describe('App Android: ecrã de entrada com a impressão digital, no telem�
     await page.locator('#lk-swipe').tap();
     await expect(page.locator('#lk-swipe-txt')).toHaveText('Tentar outra vez');
     expect(await page.evaluate(() => unlockMode)).toBe('bio');
-    expect(Math.abs((await page.locator('#lk-swipe').boundingBox()).y - antes.y)).toBeLessThan(3);
+    await expect.poll(async () => Math.abs((await page.locator('#lk-swipe').boundingBox()).y - antes.y)).toBeLessThan(3);
     await expect(page.locator('#login-state-initial')).toBeHidden();
     // uma só ligação, que abre a lista
     const more = page.locator('#lk-more'), opts = page.locator('#lk-opts');

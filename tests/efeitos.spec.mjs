@@ -135,18 +135,6 @@ test.describe('Efeitos', () => {
     await expect(star).not.toHaveClass(/\bgo\b/);
   });
 
-  test('pesquisa: estica-se a partir da lupa e volta para ela', async ({ page, isMobile }) => {
-    await open(page);
-    if (!await page.locator('#tb-search-btn').isVisible()) { await expect(page.locator('#search-input')).toBeVisible(); return; }   // no computador o campo está sempre à vista
-    await page.locator('#tb-search-btn').click();
-    const clip = () => getComputedStyle(document.querySelector('.topbar .search-wrap')).clipPath;
-    await expect(page.locator('#search-input')).toBeVisible();
-    await page.evaluate(() => tbToggleSearch());
-    expect(await half(page, 120, clip)).toMatch(/^inset\(0px \d/);
-    await expect(page.locator('.topbar')).not.toHaveClass(/m-(out|search)/);
-    await expect(page.locator('#search-input')).toBeHidden();
-  });
-
   test('menos animações pedidas ao aparelho: tudo funciona e nada se mexe', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
@@ -157,14 +145,14 @@ test.describe('Efeitos', () => {
     await page.evaluate(() => { document.getElementById('pwgen-overlay').classList.remove('open'); openSettings(); switchSettingsTab('dados'); });
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     await page.evaluate(() => { closeSettings(); tbToggleSearch(); tbToggleSearch(); });
-    await expect(page.locator('.topbar')).not.toHaveClass(/m-out/);
+    await expect(page.locator('.tb-find')).toHaveCount(0);
   });
 
   test('bloquear a meio de um efeito: nada fica pendurado', async ({ page }) => {
     await open(page);
     await page.evaluate(() => { tbToggleSearch(); tbToggleSearch(); lockApp(); });
     await expect(page.locator('#lock-screen')).toBeVisible();
-    await expect(page.locator('.topbar')).not.toHaveClass(/m-(out|search)/);
+    await expect(page.locator('.tb-find, .tb-find-dim')).toHaveCount(0);
   });
 });
 
@@ -225,5 +213,54 @@ test.describe('Efeitos do segundo vídeo', () => {
     await open(page);
     const r = await page.evaluate(() => { avPwGate = f => f(); avnOpen('f1'); avnPw('f1'); const a = document.getElementById('avn-pw').textContent; skModeTap('light'); switchTab('vault'); deleteEntry('f1'); return [a, document.documentElement.dataset.theme, document.querySelectorAll('.fx-gone,.fx-d').length]; });
     expect(r).toEqual(['Abc#12345xyz', 'light', 0]);
+  });
+});
+
+test.describe('Efeitos ao pormenor (13.34)', () => {
+  test('apagar uma conta: a linha dobra-se no aspeto dela e as de baixo partem do sítio onde estavam', async ({ page }) => {
+    await open(page); await page.setViewportSize({ width: 384, height: 780 });
+    await page.evaluate(() => { ['g2', 'g3', 'g4'].forEach((id, i) => vault.push({ id, name: 'Conta ' + i, pw: 'x' + id, cat: 'outro', created: 1 })); renderAll(); switchTab('vault'); }); await page.waitForTimeout(600);
+    const r = await page.evaluate(() => {
+      const top = id => document.getElementById('card-' + id).getBoundingClientRect(), a = top('g2'), b = top('g3'); deleteEntry('g2');
+      const g = document.querySelector('.fx-gone'), q = g.getBoundingClientRect(), anda = document.getElementById('card-g3').getAnimations().length, dobra = g.getAnimations().flatMap(x => x.effect.getKeyframes()).some(k => /rotateX/.test(k.transform));
+      return { fantasma: Math.abs(q.top - a.top) + Math.abs(q.height - a.height), salto: Math.abs(top('g3').top - b.top), anda, dobra };
+    });
+    expect(r.fantasma).toBeLessThan(2); expect(r.salto).toBeLessThan(2); expect(r.anda).toBeGreaterThan(0); expect(r.dobra).toBe(true);
+    await expect(page.locator('.fx-gone')).toHaveCount(0);
+  });
+
+  test('números: passam por todos os algarismos do meio e, a descer, andam ao contrário', async ({ page }) => {
+    await open(page);
+    const r = await page.evaluate(async () => {
+      const b = document.createElement('b'), faz = v => { b.textContent = v; fxNum(b, 'zz', v); return [b.textContent, [...b.querySelectorAll('.fx-d')].map(x => x.dataset.o.split('\n').join('')), !!b.querySelector('.dn')]; }; document.body.append(b);
+      faz('5'); const sobe = faz('8'), desce = faz('6'); await new Promise(r => setTimeout(r, 1300)); return [sobe, desce, b.innerHTML];
+    });
+    expect(r).toEqual([['8', ['5678'], false], ['6', ['678'], true], '6']);
+  });
+
+  test('visto ao copiar: círculo e visto desenhados, e o botão fica como estava', async ({ page }) => {
+    await open(page); await page.evaluate(() => switchTab('vault'));
+    const b = page.locator('#cards-grid .entry-card button').first(), antes = await b.innerHTML();
+    await b.evaluate(e => { avOk(e); avOk(e); }); await expect(b.locator('.fx-ck')).toHaveCount(1); await expect(b.locator('.fx-ck')).toBeVisible();
+    await expect(b.locator('.fx-ck')).toHaveCount(0); expect(await b.innerHTML()).toBe(antes);
+  });
+
+  test('tinta: todas as imagens têm os mesmos pontos (senão o browser não as liga) e a última tapa o ecrã todo', async ({ page }) => {
+    await open(page);
+    const r = await page.evaluate(() => {
+      const k = fxInk(60, 300, 384, 780).map(x => x.clipPath), c = document.createElement('canvas').getContext('2d'), p = new Path2D(k.at(-1).slice(6, -2));
+      return { formas: new Set(k.map(x => x.replace(/[^MCZ]/g, ''))).size, erros: k.some(x => /NaN|Infinity/.test(x)), cantos: [[1, 1], [383, 1], [1, 779], [383, 779], [192, 390]].map(([x, y]) => c.isPointInPath(p, x, y)) };
+    });
+    expect(r).toEqual({ formas: 1, erros: false, cantos: [true, true, true, true, true] });
+  });
+
+  test('botão que segue o dedo: o conteúdo volta ao que era antes de qualquer ação lhe mexer', async ({ page }) => {
+    await open(page); await page.evaluate(() => openPwGen());
+    const r = await page.evaluate(() => {
+      const b = document.querySelector('#pwgen-overlay .btn-gold'), h = b.innerHTML, q = b.getBoundingClientRect(), o = { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: q.right - 8, clientY: q.top + 8 };
+      b.dispatchEvent(new PointerEvent('pointerdown', o)); const meio = [!!b.querySelector('.fx-in'), b.textContent]; b.dispatchEvent(new PointerEvent('pointerup', o));
+      let visto; b.addEventListener('click', e => { visto = b.innerHTML; e.stopImmediatePropagation(); }, { capture: true, once: true }); b.dispatchEvent(new MouseEvent('click', { bubbles: true })); return [meio[0], meio[1] === b.textContent, visto === h];
+    });
+    expect(r).toEqual([true, true, true]);
   });
 });

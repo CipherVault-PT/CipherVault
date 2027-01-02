@@ -31,7 +31,7 @@ async function avBgLockNow(){
   try{if(_avFlushP||_avUpN)await Promise.race([Promise.resolve(_avFlushP).then(()=>_avDQ),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // e o envio para o Drive, se estiver a meio
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro…
   try{avCardHideAll(true);}catch(e){}
-  if(masterKey)lockApp();                                                                                       // …bloqueia depois
+  if(masterKey){lockApp();lockAutoOk=true;}   // …bloqueia depois; quem volta à app tem logo o pedido para entrar
 }
 document.addEventListener('visibilitychange',()=>{
   const secs=avBgLockSecs();

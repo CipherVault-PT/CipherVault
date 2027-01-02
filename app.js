@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.33';
+const APP_VERSION='13.34';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -636,6 +636,7 @@ async function refreshQuickUnlock(auto){
     const pf=(typeof _avUserMode!=='undefined')?_avUserMode:null;
     unlockMode=(pf&&(pf==='master'||(pf==='pin'&&quickAvail.pin)||(pf==='bio'&&quickAvail.bio)))?pf:(quickAvail.bio?'bio':(quickAvail.pin?'pin':'master'));}
   applyUnlockMode(auto===true);
+  setTimeout(lockAuto,250);   // depois de o ecrã estar desenhado
 }
 function applyUnlockMode(){return avHooked('applyUnlockMode',applyUnlockModeCore,this,arguments);}   // v13.15: extensível por avHook('applyUnlockMode',…)
 function applyUnlockModeCore(autoBio){
@@ -1845,6 +1846,7 @@ function lockAppCore(){
    (o texto encriptado é atualizado a cada gravação). Antes ficava no ecrã por onde se tinha entrado («Criar cofre»,
    «Carregar cofre») e pedia o ficheiro outra vez. Tudo síncrono: nada em segundo plano a trocar o cofre escolhido. */
 function lockReady(){
+  lockAutoOk=document.hidden;
   if(pendingVaultFile||pendingVaultText){
     if(!lockOnPwStep()){
       lockShowPwStep();
@@ -2574,7 +2576,7 @@ function avSeal(){
 }
 function avSealRefresh(){
   const sl=avSeal();
-  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
+  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','short']]
     .forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.textContent=sl[k];});
 }
 // ══ DASHBOARD ══
@@ -3014,7 +3016,8 @@ function onSearchInput(){
   if(vault.length+notes.length+documents.length>300){_gsT=setTimeout(gsRun,150);const si=document.getElementById('search-input'),clr=document.getElementById('search-clear');if(clr&&si)clr.style.display=si.value?'block':'none';return;}
   gsRun();
 }
-function gsRun(){
+function gsRun(){gsDraw();findGrow();}
+function gsDraw(){
   const si=document.getElementById('search-input');
   // v13.11: sem acentos nem maiúsculas em tudo (antes só os documentos ignoravam acentos)
   const q=aurNorm(si.value),N=x=>x?aurNorm(x).includes(q):false;
@@ -3022,8 +3025,9 @@ function gsRun(){
   if(clr)clr.style.display=si.value?'block':'none';
   const resultsEl=document.getElementById('global-search-results');
   const mainEl=document.querySelector('.main');
-  if(!q){resultsEl.style.display='none';if(mainEl)mainEl.style.display='';return;}
-  if(mainEl)mainEl.style.display='none';
+  const bal=findOn();   // no balão a página fica à vista, por trás
+  if(!q){resultsEl.style.display='none';if(bal)resultsEl.innerHTML='';if(mainEl)mainEl.style.display='';return;}
+  if(mainEl)mainEl.style.display=bal?'':'none';
   const vaultMatches=vault.filter(e=>!e.archived&&(
     N(e.name)||N(e.user)||N(e.url)||N(e.notes)||(e.tags||[]).some(N)||(e.fields||[]).some(f=>N(f.k)||N(f.v))
   ));
@@ -3076,6 +3080,8 @@ function gsRun(){
 function gsGo(k,a){closeGlobalSearch();if(k==='sub')openSubsScreen();else if(k==='wifi')openWifiManager();else switchTab(k==='asset'?a:k);}
 avAllow('gsGo');
 function closeGlobalSearch(){
+  if(FIND.box)return findClose();
+  const was=document.getElementById('global-search-results').style.display!=='none';
   clearTimeout(_gsT);
   const si=document.getElementById('search-input');
   if(si){si.value='';si.blur();}
@@ -3085,14 +3091,13 @@ function closeGlobalSearch(){
   if(resEl){resEl.style.display='none';resEl.innerHTML='';}
   const mainEl=document.querySelector('.main');
   if(mainEl)mainEl.style.display='';
-  window.scrollTo({top:0,behavior:'instant'});
+  if(was&&!FIND.quiet)window.scrollTo({top:0,behavior:'instant'});
 }
 
 // mudar de separador com uma pesquisa aberta fecha-a: os resultados ficavam por cima da página nova
 avHook('tab','before',()=>{
-  const r=document.getElementById('global-search-results'),tb=document.querySelector('.topbar.m-search');
-  if(r&&r.style.display!=='none'&&r.innerHTML)closeGlobalSearch();else return;
-  if(tb)fxFind(tb,false);
+  const r=document.getElementById('global-search-results'),bal=findOn();
+  if(bal||(r&&r.style.display!=='none'&&r.innerHTML))closeGlobalSearch();
 });
 // ══ ACTIVITY LOG ══
 
@@ -6387,13 +6392,7 @@ function renderGreetingCore(){
     </div>`;
 }
 // ══ BARRA COMPACTA NO TELEMÓVEL (v9.62) ══
-function tbToggleSearch(){
-  const tb=document.querySelector('.topbar');if(!tb)return;
-  const on=!tb.classList.contains('m-search');
-  if(!on&&typeof closeGlobalSearch==='function')closeGlobalSearch();
-  fxFind(tb,on);
-  if(on){tbCloseMore();setTimeout(()=>{const i=document.getElementById('search-input');if(i)i.focus();},60);}
-}
+function tbToggleSearch(){tbCloseMore();if(findOn())findClose();else findOpen();}
 // Opção do menu «⋯»: fecha o menu e só depois faz a ação; o clique não segue (senão outro menu que a ação abra fechava logo)
 function tbMenuAttrs(call){
   const m=/^(\w+)\((.*)\)$/.exec(call),args=m[2]?[m[2].replace(/^'|'$/g,'')]:[];
@@ -6424,7 +6423,6 @@ function tbToggleMore(ev){
 document.addEventListener('click',e=>{const m=document.getElementById('tb-more-menu');if(m&&m.contains(e.target)&&!(e.target.closest&&e.target.closest('button')))return;tbCloseMore();});
 (function(){const m=document.getElementById('tb-more-menu'),tb=document.querySelector('.topbar');if(m&&tb&&m.parentElement!==tb)tb.appendChild(m);})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
-(function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim())fxFind(tb,false);},180));})();
 function openSubsScreen(){
   const en=currentLang==='en';
   document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
@@ -9423,12 +9421,28 @@ function lockBioStart(){
     lockSwipeNeed=true;lockSwipeRetry=true;applyUnlockMode(false);
   },()=>{lockBioPrompting=false;lockSwipeNeed=true;lockSwipeRetry=true;applyUnlockMode(false);});
 }
+/* Abrir a app (ou voltar a ela depois de bloqueada por estar fora) pede logo a forma de entrar escolhida, sem gesto nenhum.
+   Uma vez só: se se cancela, ou se foi a pessoa que bloqueou, fica o convite a deslizar — senão o pedido voltava no segundo a seguir.
+   No browser a impressão digital precisa de um gesto; aí só o PIN e a palavra-passe aparecem logo. */
+var lockAutoOk=true;
+function lockAuto(){
+  if(!lockAutoOk||document.hidden||masterKey||lockedOut||lockBioPrompting||lockMoreOn||!lockSwipeNeed||!lockOnPwStep())return;
+  if(unlockMode==='bio'&&!avIsApp())return;
+  lockAutoOk=false;lockSwipeGo();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(!lockBioPrompting)lockAutoOk=true;}   // o pedido do Android pode esconder a página: não conta como sair
+  else setTimeout(lockAuto,250);
+});
 function lockSwipeText(){
   const en=currentLang==='en',touch=!window.matchMedia||matchMedia('(pointer:coarse)').matches;
   const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
   const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);}
+  const h=document.getElementById('lk-swipe-hint');if(h)h.textContent=lockSwipeRetry?(en?'Swipe up to try again':'Desliza para tentar outra vez'):(en?'Swipe up to unlock':'Desliza para cima para entrar');
 }
+// no telemóvel, enquanto se espera pelo gesto (seja qual for a forma de entrar), o ecrã é só a joia e o convite a deslizar
+function lockIsSwipe(){return lockOnPwStep()&&!lockedOut&&(unlockMode==='bio'||lockSwipeNeed);}
 function lockSwipeApply(){
   const sw=document.getElementById('lk-swipe');if(!sw)return;
   // enquanto o Android espera pelo dedo fica tudo como está: sem links nem caixas a aparecer por trás do pedido (v13.23)
@@ -9437,6 +9451,8 @@ function lockSwipeApply(){
   ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on);});
   const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-wait',lockBioPrompting);   // à espera do dedo: escondido, sem mexer no resto
   if(on)lockSwipeText();
+  const ls=document.getElementById('lock-screen');
+  if(ls){ls.classList.toggle('sk-bio',lockIsSwipe());ls.classList.toggle('lk-go',lockBioPrompting&&unlockMode==='bio');ls.style.removeProperty('--up');}
 }
 function lockSwipeGo(){
   if(!lockSwipeNeed)return;
@@ -9444,30 +9460,40 @@ function lockSwipeGo(){
   const sw=document.getElementById('lk-swipe');
   if(sw)sw.classList.add('gone');
   if(unlockMode==='bio'){lockSwipeRetry=false;return lockBioStart();}
+  const ls=document.getElementById('lock-screen');if(ls)ls.classList.add('lk-go');
   setTimeout(()=>{
+    // o PIN ou a palavra-passe sobem de baixo, a continuar o gesto; a joia desliza até ao lugar novo
+    const calm=skStill()||avCut(),art=document.querySelector('#lock-screen .sk-art'),y=art?art.getBoundingClientRect().top:0;
     lockSwipeApply();
-    if(unlockMode==='bio')doBioUnlock(false);
-    else{const el=document.getElementById(unlockMode==='pin'?'pin-input':'master-pw');if(el)el.focus();}
+    const box=document.getElementById(unlockMode==='pin'?'quick-unlock':'master-entry'),el=document.getElementById(unlockMode==='pin'?'pin-input':'master-pw'),o={duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'};
+    if(!calm){
+      if(art)art.animate([{translate:'0 '+(y-art.getBoundingClientRect().top)+'px'},{translate:'0 0'}],o);
+      [box,document.getElementById('l-enter-btn'),document.getElementById('unlock-links')].forEach((e,i)=>{if(e&&e.getClientRects().length)e.animate([{opacity:0,translate:'0 90px'},{opacity:1,translate:'0 0'}],{...o,delay:i*45});});
+    }
+    if(el)el.focus({preventScroll:true});
   },sw?180:0);
 }
 (function(){
   const sw=typeof document!=='undefined'&&document.getElementById('lk-swipe');if(!sw)return;
-  let y0=null,dy=0;
-  // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»). Só no «click»: ao levantar o
-  // dedo o botão saía do sítio e o mesmo toque acertava no link que lá aparecia («Recuperar acesso», «Outro cofre»)
+  let y0=null,dy=0,t0=0;const ls=document.getElementById('lock-screen');
+  // um toque também serve (rato, leitor de ecrã, quem não consegue deslizar). Só no «click»: ao levantar o dedo o botão saía
+  // do sítio e o mesmo toque acertava no que lá aparecia
   let swiped=0;   // com o rato, deslizar também acaba num «click»: conta uma vez só
-  sw.addEventListener('click',e=>{if(Date.now()-swiped>500)lockSwipeGo();});
+  sw.addEventListener('click',()=>{if(Date.now()-swiped>500)lockSwipeGo();});
+  const up=v=>{if(v)ls.style.setProperty('--up',v.toFixed(3));else ls.style.removeProperty('--up');};   // 0 parado, 1 chegou para entrar
   const end=e=>{
     if(y0===null)return;
-    const d=dy;y0=null;dy=0;sw.classList.remove('drag');
-    if(d<-60){swiped=Date.now();return lockSwipeGo();}
+    const d=dy,fast=d<-26&&-d/Math.max(1,e.timeStamp-t0)>.5;y0=null;dy=0;sw.classList.remove('drag');ls.classList.remove('lk-drag');up(0);
+    if(e.type==='pointerup'&&(d<-60||fast)){swiped=Date.now();return lockSwipeGo();}
     sw.style.removeProperty('--dy');
     if(d>-6)return;   // é um toque: trata-o o «click», a seguir
-    if(e.type==='pointerup'){sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
+    if(e.type==='pointerup'){swiped=Date.now();sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
   };
-  sw.addEventListener('pointerdown',e=>{if(!lockSwipeNeed)return;y0=e.clientY;dy=0;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId);}catch(_){}});
-  sw.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.min(0,e.clientY-y0);sw.style.setProperty('--dy',Math.max(dy,-140)+'px');});
-  sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',end);
+  // desliza-se em qualquer sítio livre do ecrã, não só em cima do convite; a joia fica de fora (arrastar nela mexe a luz)
+  const free=t=>t===sw||sw.contains(t)||(ls.classList.contains('sk-bio')&&!lockMoreOn&&!t.closest('button,a,input,[data-act],.login-modal'));
+  ls.addEventListener('pointerdown',e=>{if(!lockSwipeNeed||!e.isPrimary||e.button||!free(e.target))return;y0=e.clientY;dy=0;t0=e.timeStamp;sw.classList.add('drag');ls.classList.add('lk-drag');try{(sw.contains(e.target)?sw:ls).setPointerCapture(e.pointerId);}catch(_){}});
+  ls.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.min(0,e.clientY-y0);sw.style.setProperty('--dy',Math.max(dy,-140)+'px');up(Math.min(1,-dy/110));});
+  ls.addEventListener('pointerup',end);ls.addEventListener('pointercancel',end);
   sw.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();lockSwipeGo();}});
 })();
 // «voltar» do Android no ecrã de entrada: recua um passo, até ao meu cofre; só depois fecha a app
@@ -12616,7 +12642,7 @@ function waitBar(host,o){
       if(float&&el.isConnected&&!skStill()&&!avCut()){el.classList.add('out');el.inert=true;setTimeout(()=>el.remove(),200);}else el.remove();
       if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
     // correu bem e falta um passo fora da app: diz qual é durante uns segundos
-    done(t,ms){if(over)return;clearTimeout(timer);fxBarEnd(src);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
+    done(t,ms){if(over)return;clearTimeout(timer);fxBarEnd(src);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');{const sp=el.querySelector('.av-spin');if(sp)fxCheck(sp);}tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
     fail(t,retry){
       if(over)return;clearTimeout(timer);fxBarEnd(src);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
       ctl.say(t);over=true;el.setAttribute('role','alert');
@@ -12761,7 +12787,7 @@ async function avBgLockNow(){
   try{if(_avFlushP||_avUpN)await Promise.race([Promise.resolve(_avFlushP).then(()=>_avDQ),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // e o envio para o Drive, se estiver a meio
   try{if(hasUnsaved)await Promise.race([saveFile({auto:true}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}   // grava primeiro…
   try{avCardHideAll(true);}catch(e){}
-  if(masterKey)lockApp();                                                                                       // …bloqueia depois
+  if(masterKey){lockApp();lockAutoOk=true;}   // …bloqueia depois; quem volta à app tem logo o pedido para entrar
 }
 document.addEventListener('visibilitychange',()=>{
   const secs=avBgLockSecs();
@@ -15110,8 +15136,6 @@ function setSkinCore(s){
   try{applyThemeColors(currentTheme);buildManifest();}catch(e){}
   skDecorate();skArtBuild();skRenderSettings();
   try{positionTabIndicator();}catch(e){}
-  const n={onix:'Ónix & Ouro',nordico:skEn()?'Nordic':'Nórdico'}[s];
-  toast((skEn()?'Style: ':'Estilo: ')+n);
 }
 function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
 avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
@@ -15119,7 +15143,7 @@ avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo
 function skRenderSettings(){
   const box=document.getElementById('sk-settings');if(!box)return;
   const en=skEn(),s=avSkin(),dark=currentTheme!=='light';
-  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="setSkin" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
+  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="skSkinTap" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
   const seg=(act,items,cur)=>`<div class="sk-seg" role="group">${items.map(([v,l])=>`<button type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
   box.innerHTML=`<div class="sk-lbl">${en?'Style':'Estilo'}</div>
   <div class="sk-opts">${opt('onix','Ónix &amp; Ouro')}${opt('nordico',en?'Nordic':'Nórdico')}</div>
@@ -15259,7 +15283,7 @@ function skArtBuild(){
 }
 function skHint(bio){
   const en=skEn(),touch=(typeof avIsApp==='function'&&avIsApp())||!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  if(bio)return'';   // o círculo da impressão digital fala por si
+  if(bio)return'';   // o convite a deslizar fala por si
   // onde se escreve um segredo fica o aviso contra páginas falsas: a joia só existe neste aparelho
   if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return en?'If you don’t recognise the jewel, don’t type anything.':'Se não reconheceres a joia, não escrevas nada.';
   return touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')
@@ -15271,7 +15295,7 @@ function skSealState(){
   const en=skEn(),bio=typeof lockOnPwStep==='function'&&lockOnPwStep()&&typeof unlockMode!=='undefined'&&unlockMode==='bio'&&!lockedOut;
   b.setAttribute('aria-label',bio?(en?'Unlock with fingerprint':'Entrar com a impressão digital'):(en?'Type the master password':'Escrever a palavra-passe mestra'));
   b.classList.toggle('bio',!!bio);
-  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',!!bio);
+  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',typeof lockIsSwipe==='function'&&lockIsSwipe());
   const h=document.getElementById('sk-hint');
   if(h)h.innerHTML=skHint(bio);
 }
@@ -15433,7 +15457,7 @@ function avnOpen(id){
   const act=(fn,label)=>`<button type="button" class="avn-a" data-act="avnDo" data-arg="${fn}" data-arg2="${esc(x.id)}">${label}</button>`;
   const weak=x.pw&&getPwScore(x.pw)<2;
   // a estrela enche-se como um copo ao marcar, e esvazia ao tirar
-  const S='M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z',star=`<svg class="fx-star${x.fav?' on':''}${AVN.fav===id?' go':''}" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fx-st"><path d="${S}"/></clipPath><g clip-path="url(#fx-st)"><path class="fx-w" d="M-24 3q6-3.4 12 0t12 0 12 0 12 0 12 0V34H-24z"/></g><path class="fx-o" d="${S}"/></svg>`;
+  const S='M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z',star=`<svg class="fx-star${x.fav?' on':''}${AVN.fav===id?' go':''}" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fx-st"><path d="${S}"/></clipPath><g clip-path="url(#fx-st)"><path class="fx-w b" d="M-24 3q6-3.4 12 0t12 0 12 0 12 0 12 0V34H-24z"/><path class="fx-w" d="M-24 3q6-3.4 12 0t12 0 12 0 12 0 12 0V34H-24z"/></g><path class="fx-o" d="${S}"/></svg>`;
   AVN.fav=null;
   ov.innerHTML=`<div class="modal avn-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.name)}">
     <div class="avn-grab" aria-hidden="true"></div>
@@ -16937,8 +16961,8 @@ function avOk(btn){
   if(typeof btn==='string')btn=document.getElementById(btn);
   if(!btn||!btn.isConnected||btn.classList.contains('av-busy'))return;
   clearTimeout(AVM.ok.get(btn));
-  if(!btn.classList.contains('av-ok')){btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-ok');}
-  AVM.ok.set(btn,setTimeout(()=>{btn.classList.remove('av-ok');if(!btn.classList.contains('av-busy'))btn.style.removeProperty('--av-c');},1100));
+  if(!btn.classList.contains('av-ok')){btn.style.setProperty('--av-c',getComputedStyle(btn).color);btn.classList.add('av-ok');fxMagOut(btn);fxCheck(btn);}
+  AVM.ok.set(btn,setTimeout(()=>{btn.classList.remove('av-ok');fxUncheck(btn);if(!btn.classList.contains('av-busy'))btn.style.removeProperty('--av-c');},1100));
 }
 // o botão «Copiar» em que se tocou (copiar também acontece por atalhos e pela Aurora: aí não há botão para marcar)
 function avOkCopy(){
@@ -16948,17 +16972,20 @@ function avOkCopy(){
 const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k],:is(.sub-row,.info-person,.asset-card,.wifi-row)[data-k]';
 function avRows(){
   const m=new Map(),l=document.querySelectorAll(AVM_ROWS);if(l.length>400)return m;
-  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height,over:!!e.closest('.modal-overlay')});});
+  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height,over:!!e.closest('.modal-overlay'),p:e.parentElement});});
   return m;
 }
 // apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
 function avRedraw(tab,draw){avShift(()=>{draw();if(avActiveTab()!==tab)renderAll();});}
 function avShift(draw){
   if(skStill()||avCut()||document.hidden)return draw();
-  const was=avRows(),out=draw();if(!was.size)return out;
+  // linhas acabadas de desenhar têm uma altura provisória (content-visibility): medidas assim, partiam todas do sítio errado
+  const was=avRows(),h=document.documentElement;if(was.size){h.classList.add('av-meas');requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('av-meas')));}
+  const out=draw();if(!was.size)return out;
   const o={duration:220,easing:'cubic-bezier(.2,.8,.2,1)'};
-  const now=avRows();
-  fxGone([...was].filter(([k,w])=>!now.has(k)&&!w.e.isConnected).map(x=>x[1]),now.size);
+  const now=avRows(),gone=[...was].filter(([k,w])=>!now.has(k)&&!w.e.isConnected).map(x=>x[1]);
+  if(gone.length&&gone.length<4)Object.assign(o,{duration:FX_FOLD-60,delay:60,easing:'cubic-bezier(.45,0,.25,1)',fill:'backwards'});   // ao ritmo da dobra
+  fxGone(gone,now.size);
   now.forEach((n,k)=>{
     const w=was.get(k);if(w&&w.e===n.e&&w.x===n.x&&w.y===n.y)return;
     if(!w)n.e.animate([{opacity:0},{opacity:1}],o);
@@ -17002,8 +17029,8 @@ document.addEventListener('touchend',()=>{
 document.addEventListener('touchcancel',avSheetDrop,{passive:true});
 avHook('lock','before',avSheetDrop);
 
-/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e o rodapé tem de passar por cima dele;
-   nas outras o «＋» esconde-se ao descer e o rodapé encosta à barra (havia um vazio de ~180 px no fim) */
+/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e a última linha tem de acabar acima dele;
+   nas outras o «＋» esconde-se ao descer */
 function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
 {let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
   avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}
@@ -17076,7 +17103,7 @@ document.getElementById('cv-sec').addEventListener('click',e=>{if(e.target.close
 /* ══ MANTER PREMIDO ══
    Botões com data-hold só agem depois de premidos HOLD_MS: a barra enche e, se se larga antes, volta atrás. Um toque curto
    explica-se. É assim em tudo o que se apaga (o que não vai para a reciclagem pergunta). Com o teclado ou um leitor de ecrã não se consegue manter premido: aí pergunta-se. */
-const HOLD_MS=900,HOLD={b:null,t:0,x:0,y:0,seen:0,veil:null};
+const HOLD_MS=820,HOLD_LIT=120,HOLD={b:null,t:0,go:0,x:0,y:0,seen:0,veil:null};
 const HOLD_ROWS='.entry-card,.bank-card-wrap,.doc-card,.totp-card,.note-item,.sub-row,.info-field,.info-person,.asset-card,.store-card,.wifi-row,.fuel-row,.av-wc';
 // o que o botão apaga: um botão dentro do menu «⋯» pertence ao cartão de onde o menu saiu
 function holdRow(b){const r=b.closest('.cbx-menu')&&AVX.home?AVX.home.closest(HOLD_ROWS):b.closest(HOLD_ROWS);return r&&r.getClientRects().length?r:null;}
@@ -17084,19 +17111,19 @@ function holdRow(b){const r=b.closest('.cbx-menu')&&AVX.home?AVX.home.closest(HO
 function holdVeil(row){
   const cc=row.querySelector('.av-cc-scene')||row,r=cc.getBoundingClientRect(),v=document.createElement('div');v.className='hold-veil'+(row.closest('.modal-overlay')?' over':'');v.setAttribute('aria-hidden','true');
   v.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+getComputedStyle(row.querySelector('.av-cc-front')||row).borderRadius;
-  document.body.appendChild(v);return v;
+  document.body.appendChild(v);void v.offsetWidth;v.classList.add('on');return v;
 }
 function holdStop(){
   const b=HOLD.b,v=HOLD.veil;clearTimeout(HOLD.t);HOLD.b=HOLD.veil=null;if(b)b.classList.remove('holding');
-  if(v){v.classList.add('out');setTimeout(()=>v.remove(),200);}
+  if(v){v.classList.add('out');setTimeout(()=>v.remove(),320);}
   return b;
 }
 function holdRun(b){
   if(!b||!b.isConnected)return;
-  const row=holdRow(b),r=row&&row.getBoundingClientRect(),over=!!(row&&row.closest('.modal-overlay')),n=document.querySelectorAll('.fx-gone').length;
+  const row=holdRow(b),r=row&&row.getBoundingClientRect(),over=!!(row&&row.closest('.modal-overlay')),p=row&&row.parentElement,n=document.querySelectorAll('.fx-gone').length;
   avCall(b.dataset.act,b);if(AVX.menu)avxClose();
   // as listas que não animam sozinhas: a linha apagada também se fecha
-  if(row&&!row.isConnected&&!skStill()&&document.querySelectorAll('.fx-gone').length===n)fxGone([{e:row,x:r.left,y:r.top,w:r.width,h:r.height,over}]);
+  if(row&&!row.isConnected&&!skStill()&&document.querySelectorAll('.fx-gone').length===n)fxGone([{e:row,x:r.left,y:r.top,w:r.width,h:r.height,over,p}]);
 }
 function holdTip(b){
   const en=currentLang==='en',s=b.querySelector(':scope>[aria-live]'),tip=en?'Press and hold to delete':'Mantém premido para apagar';if(!s)return toast(tip);if(b.dataset.tip)return;
@@ -17107,7 +17134,12 @@ document.addEventListener('pointerdown',e=>{
   const b=e.target.closest&&e.target.closest('[data-hold]');holdStop();if(!b||e.button||!e.isPrimary)return;
   Object.assign(HOLD,{b,x:e.clientX,y:e.clientY,seen:Date.now()});b.classList.add('holding');
   {const row=holdRow(b);if(row)HOLD.veil=holdVeil(row);}
-  HOLD.t=setTimeout(()=>{holdStop();HOLD.seen=Date.now();try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}holdRun(b);},HOLD_MS);
+  HOLD.t=setTimeout(()=>{
+    // cheio: acende por um instante (já não se volta atrás) e só então apaga
+    const v=HOLD.veil;HOLD.b=HOLD.veil=null;HOLD.seen=Date.now();b.classList.add('lit');if(v)v.classList.add('lit');
+    try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}
+    HOLD.go=setTimeout(()=>{HOLD.seen=Date.now();b.classList.remove('holding','lit');if(v)v.remove();holdRun(b);},skStill()?0:HOLD_LIT);
+  },HOLD_MS);
 },true);
 // arrastar o dedo (fechar a folha, percorrer a lista) não conta como premir
 document.addEventListener('pointermove',e=>{if(HOLD.b&&Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>14)holdStop();},true);
@@ -17121,19 +17153,20 @@ window.addEventListener('click',e=>{
   const en=currentLang==='en',gone=b.dataset.act==='deleteFuel';
   avConfirm(gone?(en?'Delete this refuel? It cannot be recovered.':'Apagar este abastecimento? Não dá para recuperar.'):(en?'Delete? It goes to the recycle bin.':'Apagar? Vai para a reciclagem.'),{ok:en?'Delete':'Apagar',danger:true}).then(ok=>{if(ok)holdRun(b);});
 },true);
-avHook('lock','before',holdStop);
+avHook('lock','before',()=>{clearTimeout(HOLD.go);holdStop();document.querySelectorAll('.hold-veil').forEach(v=>v.remove());});
 /* ══ EFEITOS — resposta ao toque ══
    fxPill    a marca do escolhido estica-se até ao novo e só depois larga o antigo (abas e escolhas de duas ou três)
    fxMag     o botão principal inclina-se para o dedo enquanto está premido (ou para o rato, por cima)
    fxBub     o número por cima de uma barra de arrastar balança com a velocidade do dedo
    fxBar     o botão em que se tocou passa a barra de progresso e volta a botão no fim
-   fxFind    a pesquisa do topo estica-se a partir da lupa e volta para ela
-   fxTheme   o modo claro ou escuro alastra a partir do botão
+   findOpen  no telemóvel a lupa estica-se e torna-se o balão da pesquisa
+   fxTheme   o modo claro ou escuro alastra como tinta a partir do botão
    fxNum     os números do Início rolam quando mudam
    fxDecode  a palavra-passe forma-se letra a letra quando se mostra
-   fxGone    a linha apagada fecha-se no sítio dela
+   fxGone    a linha apagada dobra-se no sítio dela
+   fxCheck   o círculo desenha-se, depois o visto, e solta-se um anel
    Interruptores, menus, estrela e linhas de espera são só CSS (fim do styles.css). Nada disto atrasa a ação. */
-const FX={mag:null,bub:new WeakMap(),findT:0,pos:{},ro:null,num:{},vt:null};
+const FX={mag:null,bub:new WeakMap(),pos:{},ro:null,num:{},vt:null};
 
 /* ── marca que desliza ── */
 function fxPill(box,jump){
@@ -17169,19 +17202,24 @@ document.querySelectorAll('.av-seg.sw').forEach(s=>{
 /* ── botão magnético ── */
 function fxMagOff(){
   const b=FX.mag;FX.mag=null;if(!b)return;
-  b.classList.add('off');b.style.translate=b.style.rotate='';
-  setTimeout(()=>{if(FX.mag!==b)b.classList.remove('fx-mag','off');},460);
+  b.classList.add('off');b.style.translate=b.style.rotate='';const t=b.querySelector(':scope>.fx-in');if(t)t.style.translate='';
+  setTimeout(()=>{if(FX.mag!==b){b.classList.remove('fx-mag','off');fxMagOut(b);}},460);
 }
+// o conteúdo do botão entra num invólucro só enquanto dura o efeito; sai antes de qualquer ação lhe mexer
+function fxMagIn(b){let t=b.querySelector(':scope>.fx-in');if(!t){t=document.createElement('span');t.className='fx-in';t.append(...b.childNodes);b.append(t);}return t;}
+function fxMagOut(b){const t=b&&b.querySelector(':scope>.fx-in');if(t)t.replaceWith(...t.childNodes);}
 function fxMag(e){
   const touch=e.pointerType!=='mouse';
   if(touch&&e.type==='pointermove'&&!FX.mag)return;
   const b=e.target.closest&&e.target.closest('.btn-gold,.lk-enter');
   if(FX.mag&&(b!==FX.mag||b.disabled))fxMagOff();
-  if(!b||b.disabled||b.matches('.av-busy,.fx-bar,[data-hold]')||skStill())return;
+  if(!b||b.disabled||b.matches('.av-busy,.av-ok,.fx-bar,[data-hold]')||skStill())return;
   const r=b.getBoundingClientRect(),cl=v=>Math.max(-1,Math.min(1,v)),x=cl((e.clientX-r.left)/r.width*2-1),y=cl((e.clientY-r.top)/r.height*2-1);
   FX.mag=b;b.classList.remove('off');b.classList.add('fx-mag');
-  b.style.translate=(x*4).toFixed(1)+'px '+(y*3).toFixed(1)+'px';b.style.rotate=(x*Math.min(3,420/r.width)).toFixed(2)+'deg';
+  b.style.translate=(x*6).toFixed(1)+'px '+(y*4).toFixed(1)+'px';b.style.rotate=(x*Math.min(4.5,620/r.width)).toFixed(2)+'deg';
+  if(touch)fxMagIn(b).style.translate=(x*5).toFixed(1)+'px '+(y*3).toFixed(1)+'px';
 }
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fx-mag');if(b)fxMagOut(b);},true);
 document.addEventListener('pointerdown',fxMag,{passive:true});
 document.addEventListener('pointermove',fxMag,{passive:true});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,fxMagOff,{passive:true}));
@@ -17194,7 +17232,7 @@ document.addEventListener('input',e=>{
   if(!o){const el=document.createElement('span');el.className='fx-bub';el.setAttribute('aria-hidden','true');s.parentElement.classList.add('fx-rng');s.after(el);o={el,x:null,t:0};FX.bub.set(s,o);}
   const f=(s.value-s.min)/((s.max-s.min)||1),x=s.offsetLeft+8+f*(s.offsetWidth-16),now=performance.now();
   o.el.textContent=s.value;o.el.style.left=x+'px';o.el.style.top=s.offsetTop+'px';o.el.classList.add('on');
-  if(o.x!==null&&!skStill()){const v=(x-o.x)/Math.max(8,now-o.t);o.el.classList.remove('rest');o.el.style.rotate=Math.max(-28,Math.min(28,-v*26)).toFixed(1)+'deg';}
+  if(o.x!==null&&!skStill()){const v=(x-o.x)/Math.max(8,now-o.t);o.el.classList.remove('rest');o.el.style.rotate=Math.max(-38,Math.min(38,-v*34)).toFixed(1)+'deg';}
   o.x=x;o.t=now;clearTimeout(o.r);clearTimeout(o.h);
   o.r=setTimeout(()=>{o.el.classList.add('rest');o.el.style.rotate='0deg';},70);
   o.h=setTimeout(()=>{o.el.classList.remove('on');o.x=null;},900);
@@ -17214,67 +17252,185 @@ function fxBarEnd(b){
   setTimeout(()=>{b.classList.remove('fx-unbar');if(!b.classList.contains('fx-bar'))b.style.removeProperty('--p');},320);
 }
 
-/* ── pesquisa a partir da lupa ── */
-function fxFind(tb,on){
-  clearTimeout(FX.findT);tb.classList.remove('m-out');
-  const b=document.getElementById('tb-search-btn'),w=tb.querySelector('.search-wrap'),was=tb.classList.contains('m-search');
-  tb.classList.toggle('m-search',on);if(b)b.classList.toggle('on',on);
-  if(on===was||!b||!w||skStill()||avCut())return;
-  if(!on)tb.classList.add('m-out');
-  const r=b.getBoundingClientRect(),q=w.getBoundingClientRect();if(!q.width){tb.classList.remove('m-out');return;}
-  w.style.setProperty('--fl',Math.max(0,r.left-q.left)+'px');w.style.setProperty('--fr',Math.max(0,q.right-r.right)+'px');
-  if(!on)FX.findT=setTimeout(()=>tb.classList.remove('m-out'),190);
+/* ── pesquisa em balão (telemóvel) ── a lupa estica-se e torna-se o balão, por cima da barra do topo: a página de trás não
+   se mexe. O campo e os resultados são os mesmos do computador: mudam-se para o balão ao abrir e voltam ao fechar. */
+const FIND={box:null,dim:null,home:null,an:[],gr:null,t:0,h:0,out:false};
+const FIND_MS=500,FIND_H=54,findOn=()=>!!FIND.box&&!FIND.out;
+// as formas por que a cápsula passa, medidas a partir da lupa: botão → bola à volta dela → cápsula inteira → balão com resultados
+function findGeo(){
+  const b=FIND.box,w=b.querySelector('.search-wrap'),r=document.getElementById('tb-search-btn').getBoundingClientRect(),q=b.getBoundingClientRect(),ic=w.querySelector('svg'),c=r.left+r.width/2-q.left,R=FIND_H/2,low=Math.max(0,q.height-FIND_H);
+  return{ic,inp:w.querySelector('input'),x:w.querySelector('button'),dx:c-FIND_H/2,dy:r.top+r.height/2-q.top-FIND_H/2,cut:c,
+    btn:{c:[r.top-q.top,q.right-r.right,q.bottom-r.bottom,r.left-q.left],r:11},ball:{c:[0,Math.max(0,q.width-c-R),low,Math.max(0,c-R)],r:R},full:{c:[0,0,low,0],r:R},all:{c:[0,0,0,0],r:R}};
 }
-avHook('lock','before',()=>{fxMagOff();clearTimeout(FX.findT);document.querySelectorAll('.topbar.m-out').forEach(t=>t.classList.remove('m-out'));document.querySelectorAll('.fx-bar').forEach(fxBarEnd);});
+// o contorno acompanha a forma: o balão é da cor do contorno e o fundo, por dentro, é recortado um ponto mais apertado
+function findClip(K,o){
+  const k=n=>K.map(({c,r,...x})=>({...x,clipPath:'inset('+c.map(v=>v+n+'px').join(' ')+' round '+(r-n)+'px)'}));
+  return[FIND.box.animate(k(0),o),FIND.box.animate(k(1),{...o,pseudoElement:'::before'})];
+}
+function findSize(){
+  const b=FIND.box;if(!b)return;
+  const v=window.visualViewport,h=v?v.height+v.offsetTop:innerHeight;
+  b.style.setProperty('--fm',Math.max(120,h-b.getBoundingClientRect().top-12)+'px');   // acaba sempre acima do teclado
+}
+function findOpen(){
+  if(FIND.box){if(!FIND.out)return;findEnd();}
+  const btn=document.getElementById('tb-search-btn'),tb=document.querySelector('.topbar'),w=document.querySelector('.search-wrap'),res=document.getElementById('global-search-results');
+  if(!btn||!tb||!w||!res)return;
+  const r=btn.getBoundingClientRect(),b=document.createElement('div'),d=document.createElement('div'),en=currentLang==='en';
+  d.className='tb-find-dim';d.dataset.act='findClose';
+  b.className='tb-find';b.setAttribute('role','dialog');b.setAttribute('aria-label',en?'Search':'Pesquisar');
+  FIND.home=[w.nextSibling,res.nextSibling,w.parentNode,res.parentNode];
+  b.style.top=Math.max(6,r.top+r.height/2-27)+'px';b.append(w,res);document.body.append(d,b);
+  Object.assign(FIND,{box:b,dim:d,out:false});tb.classList.add('m-search');btn.classList.add('on');btn.setAttribute('aria-expanded','true');
+  findSize();FIND.h=b.offsetHeight;
+  const still=skStill()||avCut();
+  if(!still){
+    // em dois tempos: a lupa vira bola e a cápsula estende-se com a lupa parada; só depois ela desliza para a esquerda e o texto aparece atrás dela
+    const g=findGeo(),o={duration:FIND_MS,fill:'backwards'},slide='cubic-bezier(.5,0,.15,1)',L=.5;
+    FIND.an=[...findClip([{...g.btn,offset:0,easing:'cubic-bezier(.3,0,.3,1)'},{...g.ball,offset:.18,easing:'cubic-bezier(.45,0,.15,1)'},{...g.full,offset:.62},{...g.full,offset:1}],o),
+      d.animate([{opacity:0},{opacity:1}],{duration:300}),
+      g.ic.animate([{translate:g.dx+'px '+g.dy+'px'},{translate:g.dx+'px 0',offset:.18},{translate:g.dx+'px 0',offset:L,easing:slide},{translate:'0 0'}],o),
+      g.inp.animate([{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0},{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0,offset:L,easing:slide},{clipPath:'inset(0)',opacity:1}],o),
+      g.x.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],o)];
+  }
+  // o teclado sobe só depois: ao mesmo tempo, a página a encolher engasgava a animação
+  clearTimeout(FIND.t);FIND.t=setTimeout(()=>{if(findOn())document.getElementById('search-input').focus({preventScroll:true});},still?0:FIND_MS+20);
+}
+function findClose(){
+  if(!findOn())return;
+  const b=FIND.box,d=FIND.dim,si=document.getElementById('search-input'),btn=document.getElementById('tb-search-btn');
+  FIND.out=true;clearTimeout(FIND.t);clearTimeout(_gsT);b.inert=true;si.blur();
+  document.querySelector('.topbar').classList.remove('m-search');btn.classList.remove('on');btn.setAttribute('aria-expanded','false');
+  if(skStill()||avCut()||document.hidden)return findEnd();
+  if(!btn.getClientRects().length)return findEnd();
+  // o caminho inverso, mais depressa: os resultados sobem, a lupa volta ao sítio e a cápsula fecha-se nela
+  const g=findGeo(),tall=b.offsetHeight>70,ms=tall?330:250,o={duration:ms,fill:'both'},e='cubic-bezier(.45,0,.2,1)';
+  FIND.an.forEach(a=>a.cancel());if(FIND.gr)FIND.gr.cancel();
+  FIND.an=[...findClip([{...g.all,offset:0,easing:e},...(tall?[{...g.full,offset:.3,easing:e}]:[]),{...g.ball,offset:.85,easing:'ease-out'},{...g.btn,offset:1}],o),d.animate([{opacity:1},{opacity:0}],o),
+    g.ic.animate([{translate:'0 0',easing:e},{translate:g.dx+'px 0',offset:.75},{translate:g.dx+'px 0',offset:.85},{translate:g.dx+'px '+g.dy+'px'}],o),
+    g.inp.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0}],o),g.x.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0}],o)];
+  FIND.t=setTimeout(findEnd,ms);
+}
+// arruma tudo de uma vez (fim da animação, bloquear, ecrã que passou a largo): o que se escreveu e os resultados não ficam na página
+function findEnd(){
+  const b=FIND.box;if(!b)return;clearTimeout(FIND.t);
+  const [w0,r0,wp,rp]=FIND.home,w=b.querySelector('.search-wrap'),res=document.getElementById('global-search-results');
+  FIND.an.forEach(a=>a.cancel());wp.insertBefore(w,w0);rp.insertBefore(res,r0);b.remove();FIND.dim.remove();
+  document.querySelector('.topbar').classList.remove('m-search');document.getElementById('tb-search-btn').classList.remove('on');
+  Object.assign(FIND,{box:null,dim:null,home:null,an:[],out:false,quiet:true});closeGlobalSearch();FIND.quiet=false;
+}
+// os resultados mudaram: o balão cresce ou encolhe até ao tamanho novo (o tamanho muda logo; o que se anima é só o recorte)
+function findGrow(){
+  const b=FIND.box;if(!findOn())return;
+  const was=FIND.h;b.style.minHeight='';const now=FIND.h=b.offsetHeight;if(Math.abs(was-now)<2||skStill()||avCut())return;
+  if(FIND.gr)FIND.gr.cancel();if(now<was)b.style.minHeight=was+'px';
+  const k=h=>({c:[0,0,Math.max(0,h),0],r:FIND_H/2}),[a,z]=findClip([k(now-was),k(was-now)],{duration:240,easing:'cubic-bezier(.22,.9,.24,1)'});FIND.gr={cancel(){a.cancel();z.cancel();}};const me=FIND.gr;
+  a.onfinish=()=>{if(FIND.gr===me){FIND.gr=null;b.style.minHeight='';}};
+}
+avAllow('findClose');
+if(window.visualViewport)visualViewport.addEventListener('resize',findSize);
+window.addEventListener('resize',()=>{if(FIND.box&&!document.getElementById('tb-search-btn').getClientRects().length)findEnd();});
+avHook('lock','before',findEnd);
+avHook('lock','before',()=>{fxMagOff();document.querySelectorAll('.fx-bar').forEach(fxBarEnd);});
 
 /* ── modo que alastra ── */
 function fxTheme(run){
   const b=AVM.tap;
   if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
-  const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.documentElement;
-  h.style.setProperty('--vx',x+'px');h.style.setProperty('--vy',y+'px');h.style.setProperty('--vr',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+'px');
+  const r=b.getBoundingClientRect(),h=document.documentElement;
   h.classList.add('fx-wipe');
-  const t=FX.vt=document.startViewTransition(run);t.ready.catch(()=>{});
-  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');['--vx','--vy','--vr'].forEach(k=>h.style.removeProperty(k));});
+  const t=FX.vt=document.startViewTransition(async()=>{
+    run();void document.body.offsetWidth;   // cada estilo tem as suas letras: espera por elas, senão a tinta mostrava umas e trocava a seguir
+    if(document.fonts&&document.fonts.status==='loading')await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,300))]);
+  });
+  t.ready.then(()=>h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
+}
+// mancha de tinta: uma nódoa de bordo irregular que cresce, com salpicos que saem à frente e são engolidos por ela.
+// Todas as imagens têm os mesmos pontos pela mesma ordem, para o browser poder ligar umas às outras
+function fxInk(x,y,W,H){
+  const N=20,B=26,D=18,M=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))*1.16,R=Math.random,f=n=>n.toFixed(1),K=.5523;
+  const slow=[R()*6,R()*6],bump=Array.from({length:B},(_,i)=>({a:(i+R()*.7)/B*6.283,d:.9+R()*.1,s:.55+R()*.7})),
+    drop=Array.from({length:D},(_,i)=>({a:(i+R()*.8)/D*6.283,d:.16+R()*.72,s:5+R()*13,t:R()*.16}));
+  const blob=p=>{   // curva fechada e suave pelos N pontos
+    let s='M'+f(p[0][0])+' '+f(p[0][1]);
+    for(let i=0;i<N;i++){const a=p[(i+N-1)%N],b=p[i],c=p[(i+1)%N],d=p[(i+2)%N];s+='C'+[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]].map(f).join(' ');}
+    return s+'Z';
+  };
+  const ball=(cx,cy,r)=>{const k=r*K;return'M'+f(cx+r)+' '+f(cy)+'C'+[cx+r,cy+k,cx+k,cy+r,cx,cy+r].map(f).join(' ')+'C'+[cx-k,cy+r,cx-r,cy+k,cx-r,cy].map(f).join(' ')+'C'+[cx-r,cy-k,cx-k,cy-r,cx,cy-r].map(f).join(' ')+'C'+[cx+k,cy-r,cx+r,cy-k,cx+r,cy].map(f).join(' ')+'Z';};
+  const F=16,out=[];
+  for(let q=0;q<=F;q++){
+    const t=q/F,g=t*t*(1.9-.9*t),r=M*g,wave=a=>r*(.95+.06*Math.sin(3*a+slow[0])+.045*Math.sin(5*a+slow[1]));
+    const p=Array.from({length:N},(_,i)=>{const a=i/N*6.283,w=wave(a);return[x+Math.cos(a)*w,y+Math.sin(a)*w];});
+    const edge=bump.map((b,i)=>{const w=wave(b.a)*b.d;return ball(x+Math.cos(b.a)*w,y+Math.sin(b.a)*w,Math.min(r*.2,44)*b.s*(.85+.15*Math.sin(8*t+i)));}).join('');
+    out.push({clipPath:"path('"+blob(p)+edge+drop.map(d=>{const u=Math.max(0,Math.min(1,(t-d.t)/.42)),o=1-(1-u)**3,z=d.s*Math.min(1,u*2.2)*(1+t);return ball(x+Math.cos(d.a)*d.d*M*.82*o,y+Math.sin(d.a)*d.d*M*.82*o,z);}).join('')+"')"});
+  }
+  return out;
 }
 function skModeTap(mode){if((currentTheme==='light')===(mode==='light'))return;fxTheme(()=>setSkinMode(mode));}
-avAllow('skModeTap');
+function skSkinTap(s){if(s===avSkin())return;fxTheme(()=>setSkin(s));}
+avAllow('skModeTap','skSkinTap');
 
 /* ── números que rolam ── (o texto do elemento é sempre o valor certo; o antigo só se vê a sair) */
-const FX_NUM=700;
+const FX_NUM=1150;
 function fxNum(el,key,v){
   const now=performance.now(),p=FX.num[key];
   if(!p||p.v!==v)FX.num[key]={v,old:p?p.v:'',t:now};
   const n=FX.num[key],gone=now-n.t;if(gone>FX_NUM||skStill()||!/\d/.test(v))return;
-  const o=n.old.replace(/\D/g,''),d=v.replace(/\D/g,'');let i=0;
+  // cada algarismo passa por todos os que estão pelo meio; os da direita dão mais voltas e param por último, como num conta-quilómetros
+  const o=n.old.replace(/\D/g,''),d=v.replace(/\D/g,''),up=+d>=+(o||0)?1:-1;let i=0,go=o.length===d.length?0:1;
   el.innerHTML=[...v].map(c=>{
     if(!/\d/.test(c))return esc(c);
-    const q=o[o.length-d.length+i]||'0',k=i++;
-    return q===c?c:'<span class="fx-d" data-o="'+q+'" style="animation-delay:'+Math.round(k*45-gone)+'ms">'+c+'</span>';
+    const q=+(o[o.length-d.length+i]||0),k=i++;if(q!==+c)go=1;if(!go)return c;   // antes do primeiro que muda, ficam quietos
+    const steps=((+c-q)*up+10)%10+(k>1?10:0);if(!steps)return c;
+    const s=Array.from({length:steps+1},(_,j)=>((q+up*j)%10+10)%10);if(up<0)s.reverse();
+    return '<span class="fx-d'+(up<0?' dn':'')+'" data-o="'+s.join('\n')+'" style="--n:'+steps+';--dl:'+Math.round(k*55-gone)+'ms;--du:'+(620+Math.min(k,4)*80)+'ms">'+c+'</span>';
   }).join('');
+  clearTimeout(n.c);n.c=setTimeout(()=>{if(el.isConnected&&el.textContent===v&&el.querySelector('.fx-d'))el.textContent=v;},FX_NUM-gone+20);
 }
 
 /* ── palavra-passe que se forma ── para logo se o campo mudar (voltar a esconder, bloquear) */
 function fxDecode(el,txt){
   if(skStill()||avCut()||document.hidden||!txt||txt.length>80)return;
-  const A='#%&*+=?@$<>/0123456789',t0=performance.now(),ms=Math.min(460,160+txt.length*16),c=[...txt];let last=txt;
+  // símbolos na cor de destaque, mais apagados à direita; as letras certas assentam da esquerda para a direita e escurecem
+  const A='#%&*+=?@$<>/0123456789',c=[...txt],n=c.length,ms=Math.min(820,280+n*34),t0=performance.now(),rnd=()=>A[Math.floor(Math.random()*A.length)];
+  const s=c.map(x=>{const e=document.createElement('span');e.className='fx-c';e.textContent=x===' '?x:rnd();return e;});
+  el.replaceChildren(...s);let turn=0;
   const step=now=>{
-    if(!el.isConnected||el.textContent!==last)return;
-    const k=Math.floor((now-t0)/ms*c.length);
-    last=k>=c.length?txt:c.map((x,i)=>i<k||x===' '?x:A[Math.floor(Math.random()*A.length)]).join('');
-    el.textContent=last;if(k<c.length)requestAnimationFrame(step);
+    if(s[0].parentNode!==el)return;   // o campo mudou (esconder, bloquear): acabou
+    const t=(now-t0)/ms,k=Math.floor((t-.12)/.88*n),swap=now-turn>42;if(swap)turn=now;
+    s.forEach((e,i)=>{
+      if(i<k){if(!e.ok){e.ok=1;e.textContent=c[i];e.classList.add('ok');e.style.opacity='';}return;}
+      if(swap&&c[i]!==' ')e.textContent=rnd();
+      e.style.opacity=Math.max(.15,Math.min(1,t*6)*(1-(i-Math.max(k,0))/n*.75)).toFixed(2);
+    });
+    if(k<n)requestAnimationFrame(step);else setTimeout(()=>{if(s[0].parentNode===el)el.textContent=txt;},260);
   };
-  requestAnimationFrame(step);
+  step(t0);requestAnimationFrame(step);
 }
 
-/* ── linha que se fecha ── */
+/* ── linha que se dobra ── como papel, para cima; as de baixo sobem com ela */
+const FX_FOLD=400;
 function fxGone(L,left){
   if(!L.length||L.length>3)return;   // muitas de uma vez é outra lista, não um apagar
   L.forEach(w=>{
     const g=w.e.cloneNode(true);g.classList.add('fx-gone');g.inert=true;g.setAttribute('aria-hidden','true');
     [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-k');});
-    g.style.cssText='left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px'+(w.over?';z-index:210':'');
-    document.body.appendChild(g);setTimeout(()=>g.remove(),240);
+    g.style.cssText='position:fixed;margin:0;overflow:hidden;transform-origin:50% 0;left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px'+(w.over?';z-index:210':'');
+    const f=document.createElement('i');f.className='fx-fold';f.style.setProperty('display','block','important');g.appendChild(f);   // a sombra da dobra
+    // fica na lista de onde saiu, para manter o aspeto dela; se algum antepassado deslocar o «fixed», acerta-se
+    (w.p&&w.p.isConnected?w.p:document.body).appendChild(g);
+    const r=g.getBoundingClientRect();if(Math.abs(r.left-w.x)>1||Math.abs(r.top-w.y)>1){g.style.left=2*w.x-r.left+'px';g.style.top=2*w.y-r.top+'px';}
+    // pelo JS e não em CSS: as linhas das listas têm as animações de CSS desligadas, e a dobra não chegava a acontecer
+    const P='perspective(620px) rotateX(';
+    g.animate([{transform:P+'0deg)',opacity:1},{transform:P+'0deg)',opacity:1,offset:.12,easing:'cubic-bezier(.45,0,.3,1)'},{transform:P+'-80deg)',opacity:1,offset:.93},{transform:P+'-89deg)',opacity:0}],{duration:FX_FOLD,fill:'forwards'});
+    f.animate([{opacity:.3},{opacity:1}],{duration:FX_FOLD,easing:'ease-in',fill:'both'});
+    setTimeout(()=>g.remove(),FX_FOLD+20);
   });
 }
 avHook('lock','before',()=>{FX.num={};if(FX.vt)try{FX.vt.skipTransition();}catch(e){}document.querySelectorAll('.fx-gone').forEach(g=>g.remove());});
+
+/* ── visto ── */
+const FX_CK='<svg class="fx-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="h" cx="12" cy="12" r="9.5"/><circle class="t" cx="12" cy="12" r="9.5"/><circle class="c" cx="12" cy="12" r="9.5" pathLength="1"/><path d="M7.6 12.4l3 3 5.8-6.2" pathLength="1"/></svg>';
+function fxCheck(el){fxUncheck(el);el.insertAdjacentHTML('beforeend',FX_CK);}
+function fxUncheck(el){el.querySelectorAll(':scope>.fx-ck').forEach(x=>x.remove());}

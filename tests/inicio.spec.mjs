@@ -49,5 +49,5 @@ for (const width of [320, 384, 1200]) for (const lang of ['pt', 'en']) test(`cab
   await abrir(page, width);
   await page.evaluate(([l, d]) => { setLang(l); vaultName = 'Nome Mesmo Muito Comprido'; for (let i = 0; i < 8; i++) vault.push({ id: 'f' + i, name: 'Conta com nome comprido ' + i, pw: '123', cat: 'outro', tags: [], fav: true }); documents.push({ id: 'd', title: 'Documento com um título muito comprido mesmo', cat: 'outro', expiry: d }); subscriptions.push({ id: 's', name: 'S', amount: 12345.67, cycle: 'monthly', renewDay: '' }); renderAll(); }, [lang, dia(9)]);
   const r = await page.evaluate(() => ({ w: document.documentElement.scrollWidth - innerWidth, fora: [...document.querySelectorAll('.hm-t,.hm-fav')].filter(e => { const x = e.getBoundingClientRect(); return x.left < 0 || x.right > innerWidth || e.scrollWidth > e.clientWidth + 1; }).length }));
-  expect(r).toEqual({ w: 0, fora: 0 });
+  expect(r.w).toBeLessThanOrEqual(0); expect(r.fora).toBe(0);   // negativo: é o lugar guardado para a barra de deslizar, no computador
 });

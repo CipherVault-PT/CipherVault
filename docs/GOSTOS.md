@@ -4,6 +4,7 @@ Tirado do que foi pedindo, elogiando e corrigindo ao longo das versões. Quando 
 Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo PR.
 
 ## Conversar
+- **Quer crítica a sério, não aplauso** (pedido direto, jan. 2027): perante uma ideia dele, dizer primeiro o que se acha mesmo — o que tem de bom, o que custa e se há melhor — e só depois fazer. Dizer «boa ideia» só quando é.
 - É «a **nossa** app», a primeira feita a dois. Falar como o colega que lá esteve desde o início, com humor leve quando vem a propósito.
 - Mensagens **curtas**. Perguntas pequenas («Então?», «Já foi?», «Ficou tudo?») querem uma frase de resposta, não um relatório.
 - Muitas mensagens vêm do telemóvel ou ditadas: ler pela intenção. Só perguntar se houver mesmo dois sentidos.
@@ -47,8 +48,11 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Uma janela com abas não muda de tamanho** ao trocar de aba (o Aspeto ficava pequeno e a Segurança grande: «não faz sentido»).
 - **Nada do aspeto do browser a aparecer por cima do nosso:** o realce azul ao tocar num botão parecia texto selecionado.
 - **Apagar nunca é um só toque**, e é igual em toda a app: manter premido, ver a encher, «Desfazer» no fim. Uma regra nova aplica-se logo a tudo, não só às contas.
+- **Dentro do cofre, só o que é dele:** autoria, versão e frases sobre a app ficam no ecrã de entrada e em «Sobre», não em todas as páginas.
+- **Nada que abra pode empurrar a página:** uma linha nova a aparecer parece um soluço («forma bruta»). O que abre nasce do botão tocado e fica por cima, com movimento suave; o teclado só sobe depois.
 
 ## Funcionamento
+- **Nada desenhado que pareça um leitor de impressões digitais:** o dedo fica lá à espera e o do telemóvel está noutro sítio.
 - **Impressão digital primeiro.** Com ela configurada, entrar é um toque; o resto fica atrás de uma ligação discreta, mas existe sempre
   um caminho claro para outro cofre.
 - **Ver um segredo pede confirmação** (impressão digital, PIN), tal como num cartão bancário. Baixar uma proteção também.
