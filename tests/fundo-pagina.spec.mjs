@@ -17,8 +17,10 @@ for (const estilo of ['onix', 'nordico']) test('fim da página sem vazio e sem n
     await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 120) { scrollTo(0, y); await new Promise(r => requestAnimationFrame(r)); } scrollTo(0, 99999); }); await page.waitForTimeout(400);
     const r = await ver(); expect(r.junto, aba).toBeLessThanOrEqual(2); expect(r.vazio, aba).toBeLessThan(40); expect(r, aba).toMatchObject({ tapa: false, tapado: false });
   }
-  // página curta: o «＋» está à vista e o rodapé passa-lhe por cima
+  // página curta: o «＋» está à vista, inteiro por cima do rodapé, e o rodapé é uma tira fina encostada à barra
   await page.evaluate(() => { scrollTo(0, 0); switchTab('notes'); }); await page.waitForTimeout(600);
   await page.evaluate(() => scrollTo(0, 99999)); await page.waitForTimeout(300);
   expect(await ver()).toMatchObject({ tapa: false, tapado: false });
+  const alt = await page.evaluate(() => { const r = document.querySelector('.app-footer').getBoundingClientRect(), v = document.getElementById('av-fab-add').getBoundingClientRect(); return { altura: r.height, folga: r.top - v.bottom }; });
+  expect(alt.altura).toBeLessThan(70); expect(alt.folga).toBeGreaterThanOrEqual(0); expect((await ver()).junto).toBeLessThanOrEqual(2);
 });

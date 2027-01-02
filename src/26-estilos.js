@@ -169,7 +169,7 @@ function skArtBuild(){
 }
 function skHint(bio){
   const en=skEn(),touch=(typeof avIsApp==='function'&&avIsApp())||!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  if(bio)return'';   // o círculo da impressão digital fala por si
+  if(bio)return'';   // o convite a deslizar fala por si
   // onde se escreve um segredo fica o aviso contra páginas falsas: a joia só existe neste aparelho
   if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return en?'If you don’t recognise the jewel, don’t type anything.':'Se não reconheceres a joia, não escrevas nada.';
   return touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')
@@ -181,7 +181,7 @@ function skSealState(){
   const en=skEn(),bio=typeof lockOnPwStep==='function'&&lockOnPwStep()&&typeof unlockMode!=='undefined'&&unlockMode==='bio'&&!lockedOut;
   b.setAttribute('aria-label',bio?(en?'Unlock with fingerprint':'Entrar com a impressão digital'):(en?'Type the master password':'Escrever a palavra-passe mestra'));
   b.classList.toggle('bio',!!bio);
-  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',!!bio);
+  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',typeof lockIsSwipe==='function'&&lockIsSwipe());
   const h=document.getElementById('sk-hint');
   if(h)h.innerHTML=skHint(bio);
 }

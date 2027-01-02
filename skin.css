@@ -450,8 +450,8 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
 @media(max-width:768px){
   body.av-app-on #app{padding-bottom:calc(96px + var(--sa-bottom))}
   html.sk-new body.av-app-on #app{padding-bottom:calc(70px + var(--sa-bottom))}   /* só a barra de baixo: o rodapé encosta a ela */
-  html.sk-new body.av-app-on #app>.app-footer{padding-bottom:18px}
-  html.sk-new body.av-app-on.av-short #app>.app-footer{padding-bottom:78px}   /* página sem scroll: o ＋ está à vista e não pode tapar o rodapé */
+  html.sk-new body.av-app-on #app>.app-footer{padding-bottom:12px}
+  html.sk-new body.av-app-on.av-short #av-fab-add{bottom:calc(var(--sa-bottom) + 142px)}   /* página sem scroll: o rodapé está à vista e o ＋ fica por cima dele */
   html.sk-new .toast{top:calc(var(--sa-top) + 10px);bottom:auto;left:12px;right:12px;margin:0 auto;transform:translateY(-10px)}
   html.sk-new .toast.show{transform:translateY(0)}
   html.sk-new .clipboard-toast{left:0;right:0;bottom:calc(var(--sa-bottom) + 70px);border-radius:0;border-left:0;border-right:0;text-align:center;font-size:.78rem;letter-spacing:.3px;padding:9px 16px}
@@ -616,7 +616,7 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
 .hm-all{display:block;min-height:44px;margin:6px auto 0;padding:0 18px;border:0;background:none;color:var(--accent-ink);font:600 .84rem var(--f-body);cursor:pointer}
 .hm-e{margin:22px 2px 0;color:var(--text-muted);font-size:.84rem;line-height:1.5}
 .cal-up-item[data-act]{cursor:pointer}
-/* ── Entrada com impressão digital no telemóvel: um círculo em baixo, ao centro, como no ecrã de bloqueio; as outras formas ficam por cima ── */
+/* ── Entrada no telemóvel: a joia, as outras formas e o convite a deslizar. Sem desenho de impressão digital: parecia um leitor e o dedo ficava lá à espera ── */
 @media(max-width:768px){
   /* a joia fica ao centro do espaço livre; as outras formas, o círculo e o rodapé assentam em baixo */
   html.sk-new #lock-screen.sk-bio .login-stage{flex:1 0 auto;align-items:stretch;padding-top:14px;padding-bottom:0}
@@ -626,14 +626,9 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
   html.sk-new #lock-screen.sk-bio .lc-right{justify-content:flex-end;padding:0 6px 8px}
   html.sk-new #lock-screen.sk-bio .lc-right:not(:has(.lk-opts:not([hidden]))){padding-bottom:clamp(112px,17vh,150px)}
   html.sk-new #lock-screen.sk-bio .lc-right::before,#lock-screen.sk-bio #l-file-name{display:none}   /* «só neste dispositivo» já está em cima */
-  #lock-screen.sk-bio .lc-right:has(.lk-opts:not([hidden])) .lk-swipe{opacity:0;visibility:hidden}   /* a escolher outra forma: o círculo dá lugar à lista */
   html.sk-new #lock-screen.sk-bio .lock-footer{margin-top:0}
-  html.sk-new #lock-screen.sk-bio .lock-footer>div{font-size:min(.7rem,3.1vw);letter-spacing:0;white-space:nowrap;gap:7px!important}
-  html.sk-new #lock-screen.sk-bio .lk-swipe{position:absolute;left:50%;bottom:clamp(30px,4.6vh,44px);width:76px;height:76px;margin:0 0 0 -38px;padding:0;gap:0;border-radius:50%;overflow:visible;transition:scale .18s ease,background-color .18s ease,opacity .18s ease}
-  html.sk-new #lock-screen.sk-bio .lk-swipe:active{scale:.92;background:rgba(var(--accent-rgb),.16)}
-  html.sk-new #lock-screen.sk-bio .lk-swipe::before{width:38px;height:38px}
-  #lock-screen.sk-bio .lk-swipe-txt{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;white-space:nowrap;opacity:0}   /* o nome fica para os leitores de ecrã; só se lê «Tentar outra vez» */
-  #lock-screen.sk-bio .lk-swipe.again .lk-swipe-txt{opacity:1}
+  html.sk-new #lock-screen .lock-footer>div{font-size:min(.7rem,3.1vw);letter-spacing:0;white-space:nowrap;gap:7px!important}
+  html.sk-new #lock-screen.sk-bio .lk-swipe{position:absolute;left:0;right:0;bottom:clamp(18px,3.4vh,34px);width:auto;height:84px;margin:0;padding:8px 0 0;gap:8px}
   html.sk-new #lock-screen.sk-bio #unlock-links{margin-top:0}
 }
 /* letra do telemóvel muito grande: o ecrã de entrada mede-se também pela largura, e nada sai para os lados */
@@ -642,7 +637,7 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
   html.sk-new #lock-screen .lnav-link{font-size:min(.8rem,3.5vw)}
   .sk-brand span{font-size:min(1.15rem,5.2vw)}
 }
-@media(max-width:768px),(orientation:landscape) and (max-height:480px){html.sk-new #lock-screen.sk-bio .lock-footer>div:first-child{display:none!important}}   /* «só neste dispositivo» já está em cima */
+@media(max-width:768px),(orientation:landscape) and (max-height:480px){html.sk-new #lock-screen .lock-footer>div:first-child{display:none!important}}   /* «só neste dispositivo» já está em cima */
 /* telemóvel deitado: a joia de um lado e as formas de entrar do outro, tudo à vista */
 @media(orientation:landscape) and (max-height:480px){
   html.sk-new #lock-screen.sk-bio .login-stage{flex:1 0 auto;align-items:stretch;padding-block:6px 0}
@@ -650,9 +645,24 @@ html.sk-new .dash-greeting-sub{margin:6px 0 0;letter-spacing:0;font-size:.82rem}
   html.sk-new #lock-screen.sk-bio .lc-left,html.sk-new #lock-screen.sk-bio .lc-right,html.sk-new #lock-screen.sk-bio .lc-right:not(:has(.lk-opts:not([hidden]))){padding:0 8px;border:0;justify-content:center}
   html.sk-new #lock-screen.sk-bio .sk-joia{width:min(40vh,170px)}
   html.sk-new #lock-screen.sk-bio .sk-art{gap:10px}
-  html.sk-new #lock-screen.sk-bio .lk-swipe{position:relative;left:auto;bottom:auto;width:76px;height:76px;margin:0 auto 22px;padding:0;gap:0;border-radius:50%;overflow:visible}
-  html.sk-new #lock-screen.sk-bio .lk-swipe::before{width:38px;height:38px}
-  #lock-screen.sk-bio .lk-swipe-txt{position:absolute;top:calc(100% + 4px);left:50%;translate:-50% 0;white-space:nowrap;opacity:0}
-  #lock-screen.sk-bio .lk-swipe.again .lk-swipe-txt{opacity:1}
+  html.sk-new #lock-screen.sk-bio .lk-swipe{position:relative;width:auto;height:74px;margin:0 auto 12px;padding:4px 0 0;gap:6px}
   html.sk-new #lock-screen.sk-bio .lc-right:has(.lk-opts:not([hidden])) .lk-swipe{display:none}
 }
+/* convite a deslizar: duas setas que sobem e uma frase. Com o dedo, a joia vem atrás e aproxima-se; ao passar do ponto, segue viagem */
+.lk-swipe-hint{display:none}
+@media(max-width:768px),(orientation:landscape) and (max-height:480px){
+  html.sk-new #lock-screen.sk-bio{--up:0;touch-action:pan-x pinch-zoom}
+  html.sk-new #lock-screen.sk-bio .lk-swipe{flex-direction:column;justify-content:flex-start;border:0;border-radius:18px;background:none;touch-action:none;opacity:calc(1 - var(--up)*.75);transition:transform .32s cubic-bezier(.2,.9,.25,1),opacity .24s ease}
+  html.sk-new #lock-screen.sk-bio .lk-swipe::before{display:none}
+  html.sk-new #lock-screen.sk-bio .lk-swipe-arrows{display:flex}
+  html.sk-new #lock-screen.sk-bio .lk-swipe-txt{display:none}
+  html.sk-new #lock-screen.sk-bio .lk-swipe-hint{display:block;font:500 .92rem/1.3 var(--f-body);color:var(--text);white-space:nowrap}
+  html.sk-new #lock-screen.sk-bio .sk-art{translate:0 calc(var(--up)*-26px);scale:calc(1 + var(--up)*.05);transition:translate .36s cubic-bezier(.2,.9,.25,1),scale .36s cubic-bezier(.2,.9,.25,1)}
+  html.sk-new #lock-screen.sk-bio #lk-more{opacity:calc(1 - var(--up));transition:opacity .2s ease}
+  html.sk-new #lock-screen.sk-bio.lk-drag :is(.lk-swipe,.sk-art,#lk-more){transition:none}
+  html.sk-new #lock-screen.sk-bio.lk-go .sk-art{translate:0 -34px;scale:1.07}
+  html.sk-new #lock-screen.sk-bio.lk-go .lk-swipe{transform:translateY(-90px);opacity:0;pointer-events:none}
+  html.sk-new #lock-screen.sk-bio.lk-go #lk-more{opacity:0}
+  html.sk-new #lock-screen.sk-bio .lc-right:has(.lk-opts:not([hidden])) .lk-swipe{opacity:0;visibility:hidden}   /* a escolher outra forma: o convite dá lugar à lista */
+}
+@media(prefers-reduced-motion:reduce){html.sk-new #lock-screen.sk-bio :is(.lk-swipe,.sk-art,#lk-more){transition:none}html.sk-new #lock-screen.sk-bio .sk-art{translate:none;scale:none}}

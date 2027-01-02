@@ -10,7 +10,6 @@
 .u-bg-cat-email{background:var(--cat-email)}
 .u-bg-eff8f5{background:linear-gradient(150deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.05)),var(--card)}
 .u-bg-none{background:none}
-.u-bg-panel{background:var(--panel)}
 .u-bg-red-60-2{background:var(--red-60-2)}
 .u-bg-rgbaaccent-rgb-008{background:rgba(var(--accent-rgb),.08)}
 .u-bg-transparent{background:transparent}
@@ -62,7 +61,6 @@
 .u-p-24px{padding:24px}
 .u-p-4px{padding:4px}
 .u-p-4px-8px{padding:4px 8px}
-.u-p-5px-14px{padding:5px 14px}
 .u-p-6px-14px{padding:6px 14px}
 .u-p-6px-16px{padding:6px 16px}
 .u-p-8px{padding:8px}

@@ -1406,8 +1406,6 @@ body::after{bottom:-32vmax;right:-24vmax;
   .clipboard-toast{bottom:54px;right:8px;left:8px;font-size:0.712rem;}
 
   /* APP FOOTER */
-  .app-footer{padding:10px 8px;font-size:0.7rem;}
-  .app-footer>div:first-child span{font-size:0.704rem;}
 
   /* GLOBAL SEARCH */
   #global-search-results .cards-grid{grid-template-columns:1fr;}
@@ -1852,7 +1850,10 @@ html{touch-action:pan-x pan-y}
 /* cartões, pastas e documentos: sem animação de entrada a cada troca de aba (era o «piscar») */
 .entry-card,.doc-card,.folder-card,.totp-card,.trash-card,.av-cc,.bank-card-wrap,.store-card{animation:none!important}
 /* rodapé sempre no fundo do ecrã em páginas curtas (deixa de «saltar» para o meio) */
-#app>.app-footer{margin-top:auto}
+#app>.app-footer{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 10px;font-size:min(.72rem,3.15vw);line-height:1.5;color:var(--text-muted);text-align:center}
+.app-footer>div:first-child{display:flex;align-items:center;gap:6px}
+.app-footer svg{width:12px;height:12px;flex:none;color:var(--accent-ink)}
+.app-footer strong{color:var(--accent-ink);font-weight:600}
 @media(max-width:768px){
   .topbar{backdrop-filter:none;-webkit-backdrop-filter:none!important;background:var(--panel)!important} /* sólido e da cor do tema (era sempre escuro, também no tema claro) */
   /* definições: nada sai da largura do ecrã */
@@ -2145,7 +2146,6 @@ html.sk-new .tb-add{border-radius:var(--sk-pill)}
 #f-icon-preview{height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 #f-icon-btn{height:48px;padding:0 18px;align-self:center}
 /* telemóvel: espaço no fim da página para o botão «＋» não tapar o rodapé nem o último item das listas */
-@media(max-width:768px){body.av-app-on #app>.app-footer{padding-bottom:92px}}
 /* cartão de avisos nos temas claros (todos os estilos; antes só os novos): rosa-claro sobre rosa-claro tinha ~2:1 */
 html[data-theme="light"] :is(.avw-h b,.avw-chips span){color:color-mix(in srgb,var(--red) 80%,var(--black));background:color-mix(in srgb,var(--red) 9%,transparent)}
 html[data-theme="light"] .avw-ok{color:var(--green)}

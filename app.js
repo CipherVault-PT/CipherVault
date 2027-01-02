@@ -2574,7 +2574,7 @@ function avSeal(){
 }
 function avSealRefresh(){
   const sl=avSeal();
-  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','long']]
+  [['lnav-offline','badge'],['lock-encrypt-short','short'],['lock-encrypt-txt','long'],['footer-encrypt-txt','short']]
     .forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.textContent=sl[k];});
 }
 // ══ DASHBOARD ══
@@ -9424,7 +9424,10 @@ function lockSwipeText(){
   const tk=lockSwipeRetry?(en?'Try again':'Tentar outra vez'):unlockMode==='pin'?(en?'Unlock with the PIN':'Entrar com o PIN'):unlockMode==='master'?(en?'Unlock with the password':'Entrar com a palavra-passe'):touch?(en?'Unlock with your fingerprint':'Entrar com a impressão digital'):(en?'Unlock with biometrics':'Entrar com a biometria');
   const el=document.getElementById('lk-swipe-txt');if(el)el.textContent=tk;
   const sw=document.getElementById('lk-swipe');if(sw){sw.setAttribute('aria-label',tk);sw.classList.toggle('again',lockSwipeRetry);}
+  const h=document.getElementById('lk-swipe-hint');if(h)h.textContent=lockSwipeRetry?(en?'Swipe up to try again':'Desliza para tentar outra vez'):(en?'Swipe up to unlock':'Desliza para cima para entrar');
 }
+// no telemóvel, enquanto se espera pelo gesto (seja qual for a forma de entrar), o ecrã é só a joia e o convite a deslizar
+function lockIsSwipe(){return lockOnPwStep()&&!lockedOut&&(unlockMode==='bio'||lockSwipeNeed);}
 function lockSwipeApply(){
   const sw=document.getElementById('lk-swipe');if(!sw)return;
   // enquanto o Android espera pelo dedo fica tudo como está: sem links nem caixas a aparecer por trás do pedido (v13.23)
@@ -9433,6 +9436,8 @@ function lockSwipeApply(){
   ['quick-unlock','master-entry','l-enter-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('lk-hide',on);});
   const ln=document.getElementById('unlock-links');if(ln)ln.classList.toggle('lk-wait',lockBioPrompting);   // à espera do dedo: escondido, sem mexer no resto
   if(on)lockSwipeText();
+  const ls=document.getElementById('lock-screen');
+  if(ls){ls.classList.toggle('sk-bio',lockIsSwipe());ls.classList.toggle('lk-go',lockBioPrompting&&unlockMode==='bio');ls.style.removeProperty('--up');}
 }
 function lockSwipeGo(){
   if(!lockSwipeNeed)return;
@@ -9440,30 +9445,40 @@ function lockSwipeGo(){
   const sw=document.getElementById('lk-swipe');
   if(sw)sw.classList.add('gone');
   if(unlockMode==='bio'){lockSwipeRetry=false;return lockBioStart();}
+  const ls=document.getElementById('lock-screen');if(ls)ls.classList.add('lk-go');
   setTimeout(()=>{
+    // o PIN ou a palavra-passe sobem de baixo, a continuar o gesto; a joia desliza até ao lugar novo
+    const calm=skStill()||avCut(),art=document.querySelector('#lock-screen .sk-art'),y=art?art.getBoundingClientRect().top:0;
     lockSwipeApply();
-    if(unlockMode==='bio')doBioUnlock(false);
-    else{const el=document.getElementById(unlockMode==='pin'?'pin-input':'master-pw');if(el)el.focus();}
+    const box=document.getElementById(unlockMode==='pin'?'quick-unlock':'master-entry'),el=document.getElementById(unlockMode==='pin'?'pin-input':'master-pw'),o={duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'};
+    if(!calm){
+      if(art)art.animate([{translate:'0 '+(y-art.getBoundingClientRect().top)+'px'},{translate:'0 0'}],o);
+      [box,document.getElementById('l-enter-btn'),document.getElementById('unlock-links')].forEach((e,i)=>{if(e&&e.getClientRects().length)e.animate([{opacity:0,translate:'0 90px'},{opacity:1,translate:'0 0'}],{...o,delay:i*45});});
+    }
+    if(el)el.focus({preventScroll:true});
   },sw?180:0);
 }
 (function(){
   const sw=typeof document!=='undefined'&&document.getElementById('lk-swipe');if(!sw)return;
-  let y0=null,dy=0;
-  // estilos novos: um toque chega (o botão diz «Toca para entrar com a impressão digital»). Só no «click»: ao levantar o
-  // dedo o botão saía do sítio e o mesmo toque acertava no link que lá aparecia («Recuperar acesso», «Outro cofre»)
+  let y0=null,dy=0,t0=0;const ls=document.getElementById('lock-screen');
+  // um toque também serve (rato, leitor de ecrã, quem não consegue deslizar). Só no «click»: ao levantar o dedo o botão saía
+  // do sítio e o mesmo toque acertava no que lá aparecia
   let swiped=0;   // com o rato, deslizar também acaba num «click»: conta uma vez só
-  sw.addEventListener('click',e=>{if(Date.now()-swiped>500)lockSwipeGo();});
+  sw.addEventListener('click',()=>{if(Date.now()-swiped>500)lockSwipeGo();});
+  const up=v=>{if(v)ls.style.setProperty('--up',v.toFixed(3));else ls.style.removeProperty('--up');};   // 0 parado, 1 chegou para entrar
   const end=e=>{
     if(y0===null)return;
-    const d=dy;y0=null;dy=0;sw.classList.remove('drag');
-    if(d<-60){swiped=Date.now();return lockSwipeGo();}
+    const d=dy,fast=d<-26&&-d/Math.max(1,e.timeStamp-t0)>.5;y0=null;dy=0;sw.classList.remove('drag');ls.classList.remove('lk-drag');up(0);
+    if(e.type==='pointerup'&&(d<-60||fast)){swiped=Date.now();return lockSwipeGo();}
     sw.style.removeProperty('--dy');
     if(d>-6)return;   // é um toque: trata-o o «click», a seguir
-    if(e.type==='pointerup'){sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
+    if(e.type==='pointerup'){swiped=Date.now();sw.classList.remove('nudge');void sw.offsetWidth;sw.classList.add('nudge');}
   };
-  sw.addEventListener('pointerdown',e=>{if(!lockSwipeNeed)return;y0=e.clientY;dy=0;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId);}catch(_){}});
-  sw.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.min(0,e.clientY-y0);sw.style.setProperty('--dy',Math.max(dy,-140)+'px');});
-  sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',end);
+  // desliza-se em qualquer sítio livre do ecrã, não só em cima do convite; a joia fica de fora (arrastar nela mexe a luz)
+  const free=t=>t===sw||sw.contains(t)||(ls.classList.contains('sk-bio')&&!lockMoreOn&&!t.closest('button,a,input,[data-act],.login-modal'));
+  ls.addEventListener('pointerdown',e=>{if(!lockSwipeNeed||!e.isPrimary||e.button||!free(e.target))return;y0=e.clientY;dy=0;t0=e.timeStamp;sw.classList.add('drag');ls.classList.add('lk-drag');try{(sw.contains(e.target)?sw:ls).setPointerCapture(e.pointerId);}catch(_){}});
+  ls.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.min(0,e.clientY-y0);sw.style.setProperty('--dy',Math.max(dy,-140)+'px');up(Math.min(1,-dy/110));});
+  ls.addEventListener('pointerup',end);ls.addEventListener('pointercancel',end);
   sw.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();lockSwipeGo();}});
 })();
 // «voltar» do Android no ecrã de entrada: recua um passo, até ao meu cofre; só depois fecha a app
@@ -15255,7 +15270,7 @@ function skArtBuild(){
 }
 function skHint(bio){
   const en=skEn(),touch=(typeof avIsApp==='function'&&avIsApp())||!window.matchMedia||matchMedia('(pointer:coarse)').matches;
-  if(bio)return'';   // o círculo da impressão digital fala por si
+  if(bio)return'';   // o convite a deslizar fala por si
   // onde se escreve um segredo fica o aviso contra páginas falsas: a joia só existe neste aparelho
   if(/^[0-9a-f]{32}$/.test(skGet('av_sig','')))return en?'If you don’t recognise the jewel, don’t type anything.':'Se não reconheceres a joia, não escrevas nada.';
   return touch&&SKG.can&&!skStill()?(en?'Tilt your phone: the jewel catches the light.':'Inclina o telemóvel: a joia apanha a luz.')
@@ -15267,7 +15282,7 @@ function skSealState(){
   const en=skEn(),bio=typeof lockOnPwStep==='function'&&lockOnPwStep()&&typeof unlockMode!=='undefined'&&unlockMode==='bio'&&!lockedOut;
   b.setAttribute('aria-label',bio?(en?'Unlock with fingerprint':'Entrar com a impressão digital'):(en?'Type the master password':'Escrever a palavra-passe mestra'));
   b.classList.toggle('bio',!!bio);
-  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',!!bio);
+  const ls=document.getElementById('lock-screen');if(ls)ls.classList.toggle('sk-bio',typeof lockIsSwipe==='function'&&lockIsSwipe());
   const h=document.getElementById('sk-hint');
   if(h)h.innerHTML=skHint(bio);
 }

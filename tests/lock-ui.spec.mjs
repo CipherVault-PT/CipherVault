@@ -120,7 +120,7 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await page.waitForFunction(() => !!masterKey);
   });
 
-  for (const [w, h] of [[360, 780], [412, 915], [320, 568], [360, 640]]) test(`impressão digital no telemóvel (${w}×${h}): um círculo em baixo, ao centro, com as outras formas por cima`, async ({ page }) => {
+  for (const [w, h] of [[360, 780], [412, 915], [320, 568], [360, 640]]) test(`impressão digital no telemóvel (${w}×${h}): o convite a deslizar em baixo, ao centro, sem desenho que pareça um leitor`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await remembered(page, `await savePinUnlock('482915');`);
     await page.evaluate(async () => {
@@ -133,7 +133,8 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await expect(page.locator('#sk-hint')).toBeHidden();
     await page.waitForTimeout(600);
     const b = await c.boundingBox(), m = await more.boundingBox();
-    expect(Math.abs(b.width - b.height)).toBeLessThan(1); expect(b.width).toBeLessThan(90);
+    await expect(page.locator('#lk-swipe-hint')).toHaveText('Desliza para cima para entrar'); await expect(page.locator('#lk-swipe-hint')).toBeVisible();
+    expect(await c.evaluate(e => getComputedStyle(e, '::before').display)).toBe('none');   // parecia o leitor do telemóvel e o dedo ficava lá à espera
     expect(Math.abs(b.x + b.width / 2 - w / 2)).toBeLessThan(2);
     expect((b.y + b.height / 2) / h).toBeGreaterThan(.7); expect(b.y + b.height).toBeLessThan(h);
     expect(m.y + m.height).toBeLessThanOrEqual(b.y);
@@ -167,8 +168,27 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     await expect(page.locator('.lk-opts.out')).toHaveCount(0);
     await c.click(); await expect.poll(() => page.evaluate(() => window.__bio)).toBe(1);
     await expect(page.locator('#lk-swipe-txt')).toHaveText('Tentar outra vez');
-    expect(await page.evaluate(() => getComputedStyle(document.getElementById('lk-swipe-txt')).opacity)).toBe('1');
-    expect(Math.abs((await c.boundingBox()).y - b.y)).toBeLessThan(3);
+    await expect(page.locator('#lk-swipe-hint')).toHaveText('Desliza para tentar outra vez');
+    await expect.poll(async () => Math.abs((await c.boundingBox()).y - b.y)).toBeLessThan(3);
+  });
+
+  for (const modo of ['bio', 'pin', 'master']) test(`telemóvel, ${modo}: desliza-se em qualquer sítio livre; a joia acompanha o dedo, e largar cedo volta atrás`, async ({ page }) => {
+    await page.setViewportSize({ width: 384, height: 780 });
+    await remembered(page, modo === 'master' ? '' : `await savePinUnlock('482915');`);
+    if (modo === 'bio') await page.evaluate(async () => {
+      window.__bio = 0; bioSupported = async () => true; doBioUnlock = () => { window.__bio++; return new Promise(r => { window.__larga = r; }); };
+      await idbSet('qu_bio', { credId: new Uint8Array(8), salt: new Uint8Array(16), iv: new Uint8Array(12), wrapped: new Uint8Array(32) }); await refreshQuickUnlock(true);
+    });
+    await expect(page.locator('#lock-screen')).toHaveClass(/sk-bio/); await expect(page.locator('#lk-swipe-hint')).toBeVisible(); await page.waitForTimeout(500);
+    const topo = () => page.evaluate(() => document.querySelector('.sk-brand').getBoundingClientRect().top), y0 = await topo(), x = 20, y = 640;
+    const arrasta = async ate => { await page.mouse.move(x, y); await page.mouse.down(); for (let d = 8; d <= ate; d += 8) { await page.mouse.move(x, y - d); await page.waitForTimeout(25); } };
+    await arrasta(40); expect(await topo()).toBeLessThan(y0 - 3); await page.mouse.up();   // curto e devagar: volta
+    await expect.poll(async () => Math.abs(await topo() - y0)).toBeLessThan(1); expect(await page.evaluate(() => lockSwipeNeed)).toBe(true);
+    await arrasta(96); await page.mouse.up();
+    if (modo === 'bio') {
+      await expect.poll(() => page.evaluate(() => window.__bio)).toBe(1); await expect(page.locator('#lock-screen')).toHaveClass(/lk-go/);
+      await page.evaluate(() => window.__larga('cancelled')); await expect(page.locator('#lk-swipe-hint')).toHaveText('Desliza para tentar outra vez'); await expect(page.locator('#lock-screen')).not.toHaveClass(/lk-go/);
+    } else { await expect(page.locator(modo === 'pin' ? '#pin-input' : '#master-pw')).toBeFocused(); await expect(page.locator('#lk-swipe')).toBeHidden(); await expect(page.locator('#lock-screen')).not.toHaveClass(/sk-bio|lk-go/); }
   });
 
   test('com impressão digital: só a pede depois de deslizar; ao bloquear volta a pedir para deslizar', async ({ page }) => {

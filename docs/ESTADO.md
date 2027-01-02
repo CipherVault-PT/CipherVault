@@ -9,6 +9,8 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 ## Em curso: 13.34 (por publicar)
 - Pesquisa do topo em balão, no telemóvel: igual ao «Search expand» do vídeo do dono: a lupa vira bola, a cápsula estende-se com ela parada, e só depois ela desliza para a esquerda e o texto aparece. Os resultados ficam lá dentro e a página não se mexe (`findOpen`/`findClose`/`findEnd` em `38-efeitos`). No computador ficou igual.
 - Animações dos dois vídeos revistas imagem a imagem (`38-efeitos`): tinta com salpicos no claro/escuro (`fxInk`), números tipo conta-quilómetros (`fxNum`), palavra-passe que se decifra (`fxDecode`), linha que se dobra (`fxGone`), visto com círculo e anel (`fxCheck`), menus que nascem do botão, «premir para apagar» que acende no fim, texto do botão que segue o dedo, uma só luz nas linhas de espera.
+- Entrada no telemóvel: **deslizar para cima** em qualquer sítio livre, seja impressão digital, PIN ou palavra-passe (`lockIsSwipe`, `--up`, `lk-go`). Saiu o círculo com a impressão digital: parecia um leitor e o dedo ficava lá, com o leitor verdadeiro noutro sítio. Um toque continua a servir (acessibilidade). No PC ficou igual.
+- Rodapé: tira fina de duas linhas encostada à barra de baixo, com o «＋» por cima.
 
 ## Novo na 13.33 (falta o dono confirmar no telemóvel)
 - **Um só modo:** saiu «Modo da app». «Bens e datas» (garantias, licenças, veículos, datas) aparece sozinho quando tem alguma coisa (`avBensHas`), e cria-se sempre pelo «+». Não esconder uma área com coisas lá dentro.
