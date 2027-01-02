@@ -410,9 +410,7 @@ html[data-layout="atual"] #avn-home2,html[data-layout="atual"] #avn-sheet{displa
 /* com a barra lateral sobra menos largura: até ~1560 px os avisos e o Wi-Fi passam para uma linha própria, lado a lado,
    em vez de caírem estreitos para baixo da saudação */
 @media(min-width:769px) and (max-width:1559px){
-  html.sk-new #tab-dashboard #dash-greeting>:is(#av-side,.aur-alerts){flex:1 1 100%;max-width:none;width:100%;margin-top:14px}
-  html.sk-new #tab-dashboard #av-side{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
-  html.sk-new #tab-dashboard #av-side>*{flex:1 1 300px;max-width:none;margin-top:0;box-sizing:border-box}
+  html.sk-new #tab-dashboard #dash-greeting>.aur-alerts{flex:1 1 100%;max-width:none;width:100%;margin-top:14px}
 }
 .avn-sheet:focus{outline:none}
 
@@ -504,8 +502,7 @@ html.sk-new #f-icon-preview{border-radius:var(--sk-pill)}
 #totp-setup.t2-later #t2-setup-btn{margin-top:0!important;width:auto!important;padding:10px 16px!important}
 /* v13.11 — telemóvel: os avisos e o Wi-Fi ocupam a largura toda (antes ficavam a ~80% com um vazio à direita) */
 @media(max-width:768px){
-  html.sk-new #tab-dashboard #dash-greeting>:is(#av-side,.aur-alerts){flex:1 1 100%;max-width:none;width:100%;box-sizing:border-box}
-  html.sk-new #tab-dashboard #av-side>*{max-width:none;width:100%;box-sizing:border-box}
+  html.sk-new #tab-dashboard #dash-greeting>.aur-alerts{flex:1 1 100%;max-width:none;width:100%;box-sizing:border-box}
 }
 /* v13.12 — folha da conta: principal em cima, secundárias numa 2.ª fila mais leve e «Apagar» à parte, a vermelho */
 .avn-acts2{margin-top:8px}

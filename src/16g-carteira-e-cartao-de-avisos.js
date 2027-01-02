@@ -62,9 +62,7 @@ function aurAlertsRender(){
   const list=avAlertsModel();AV_AL_RUN=list;
   if(!box){box=document.createElement('div');box.id='aur-alerts';}
   box.className='aur-alerts avw';
-  const side=document.getElementById('av-side');
-  if(side&&side.previousElementSibling===launch){if(box.parentElement!==side)side.insertBefore(box,side.firstChild);}
-  else if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);
+  if(box.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',box);
   const en=avEn(),shown=AV_AL_ALL?list:list.slice(0,4);
   box.innerHTML='<div class="avw-h"><span>✨ '+(en?'Heads-up':'Avisos')+'</span>'+(list.length?'<b>'+list.length+'</b>':'')+'</div>'
    +(list.length?shown.map((a,i)=>'<div class="avw-row s'+a.sev+'" tabindex="0" data-act="avAlGo" data-enter="avAlGo" data-args="['+(i)+']"><span class="avw-ic">'+a.ic+'</span><span class="avw-tx"><b>'+a.t+'</b>'+(a.s?'<i>'+esc(a.s)+'</i>':'')+(a.chips&&a.chips.length?'<span class="avw-chips">'+a.chips.map(c=>'<span>'+esc(c)+'</span>').join('')+'</span>':'')+'</span><button class="avw-x" data-act="avAlX" data-args="['+i+']" data-ev-last title="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'" aria-label="'+(en?'Hide until tomorrow':'Esconder até amanhã')+'">✕</button></div>').join('')

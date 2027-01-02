@@ -265,7 +265,7 @@ function applyLangStatic(){
     ['tbm-cal','Calendário','Calendar',0],
     ['tbm-set','Ajustes','Settings',0],
     ['tbm-lock','Bloquear','Lock',0],
-    ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],
+    ['s-notif-title','🔔 Avisos de validades','🔔 Expiry alerts',0],['s-wifi-txt','Partilhar Wi-Fi','Share Wi-Fi',0],
     ['s-notif-desc','Recebe um aviso quando um documento, cartão ou subscrição está prestes a expirar ou renovar (30, 7 e 2 dias antes, e no próprio dia).','Get an alert when a document, card or subscription is about to expire or renew (30, 7 and 2 days ahead, and on the day itself).',0],
     ['s-notif-btn-txt','Avisos','Alerts',0],
     ['s-legal-title','📄 Privacidade e direitos','📄 Privacy and rights',0],

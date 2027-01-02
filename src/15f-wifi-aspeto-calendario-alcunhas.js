@@ -1,26 +1,6 @@
-/* ══ v9.77 — WI-FI NO DASHBOARD (com o símbolo de Wi-Fi a sério) ══ */
+/* ══ símbolo de Wi-Fi a sério (menu «+», Definições e lista das redes) ══ */
 function avWifiIcon(sz){sz=sz||16;return '<svg class="av-wico" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.2 12.6a10.3 10.3 0 0 1 13.6 0"/><path d="M8.6 16.3a5.2 5.2 0 0 1 6.8 0"/><circle cx="12" cy="19.9" r="1.35" fill="currentColor" stroke="none"/></svg>';}
 (function(){const w=AV_ADD_MORE.find(x=>x.k==='wifi');if(w)w.ic=avWifiIcon(14);})();
-function avWifiCard(){
-  const launch=document.querySelector('.aur-launch');let card=document.getElementById('av-wifi-card');
-  const nets=(typeof wifiNets!=='undefined'?wifiNets:[]);
-  if(!launch||!nets.length||presentationMode){if(card)card.remove();return;}
-  if(!card){card=document.createElement('div');card.id='av-wifi-card';card.className='av-wifi';}
-  let side=document.getElementById('av-side');
-  if(!side){side=document.createElement('div');side.id='av-side';}
-  if(side.previousElementSibling!==launch)launch.insertAdjacentElement('afterend',side);
-  const al=document.getElementById('aur-alerts');if(al&&al.parentElement!==side)side.insertBefore(al,side.firstChild);
-  if(card.parentElement!==side)side.appendChild(card);
-  const en=avEn();
-  card.innerHTML='<div class="av-wifi-h"><span>'+avWifiIcon(13)+' Wi-Fi</span><button data-act="openWifiManager" title="'+(en?'Manage Wi-Fi networks':'Gerir redes Wi-Fi')+'">⚙ '+(en?'Manage':'Gerir')+'</button></div>'
-   +nets.slice(0,4).map(n=>'<button class="av-wifi-n" data-act="openWifiNetQR" data-arg="'+esc(n.id)+'" title="'+(en?'Show QR code and password':'Mostrar QR code e palavra-passe')+'">'+avWifiIcon(17)+'<b>'+esc(n.name||n.ssid)+'</b><i>'+(en?'Show QR ›':'Mostrar QR ›')+'</i></button>').join('')
-   +(nets.length>4?'<button class="av-wifi-n" data-act="openWifiManager"><b style="font-weight:500;color:var(--text-muted)">+'+(nets.length-4)+(en?' more':' mais')+'</b></button>':'');
-}
-(function(){
-  avHook('renderGreeting','after',()=>avWifiCard());
-  avHook('renderWifiBar','after',()=>avWifiCard());
-})();
-
 
 /* ══ v9.81 — ASPETO (iniciais · OLED · automático) · CALENDÁRIO DO TELEMÓVEL · AURORA (alcunhas · sugestões · resumo semanal · limpeza guiada) ══ */
 function avHash(s){let h=5381;s=String(s||'');for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}

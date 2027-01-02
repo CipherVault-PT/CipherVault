@@ -34,21 +34,15 @@ test.describe('Disposição Nova', () => {
     await expect(page.locator('#dash-quick .dq-fav')).toHaveCount(1);                 // só as favoritas (Gmail), com copiar
     await expect(page.locator('#dash-quick .dq-fav')).toContainText('Gmail');
     await expect(page.locator('#dash-quick .dq-copy')).toHaveCount(1);
-    // no computador: a Aurora na mesma linha da saudação; avisos (e Wi-Fi) à direita ou, com pouca largura, numa linha própria a toda a largura
+    // no computador: a Aurora na mesma linha da saudação; avisos à direita ou, com pouca largura, numa linha própria a toda a largura
     const aur = page.locator('#dash-greeting .aur-launch');
     if (await aur.isVisible()) {
-      for (const side of ['#aur-alerts', '#av-side']) {
-        if (side === '#av-side') await page.evaluate(() => { wifiNets.push({ id: 'w1', name: 'Casa', ssid: 'Casa', pw: 'x', sec: 'WPA' }); renderAll(); switchTab('dashboard'); });
-        const [g, a, s, row] = await Promise.all(['#dash-greeting .dash-greet-left', '#dash-greeting .aur-launch', side, '#dash-greeting'].map(q => page.locator(q).boundingBox()));
-        expect(a.x, side).toBeGreaterThanOrEqual(g.x + g.width);
-        expect(Math.abs((a.y + a.height / 2) - (g.y + g.height / 2)), side).toBeLessThan(40);
-        if (s.x >= a.x + a.width) expect(s.y, side).toBeLessThan(a.y + a.height);
-        else { expect(s.y, side).toBeGreaterThanOrEqual(a.y + a.height - 1); expect(s.width, side).toBeGreaterThan(row.width * 0.9); }
-      }
-      if (await page.locator('#av-side #av-wifi-card').isVisible()) {
-        const [al, wf] = await Promise.all(['#av-side #aur-alerts', '#av-side #av-wifi-card'].map(q => page.locator(q).boundingBox()));
-        if (wf.x > al.x) expect(Math.abs(wf.y - al.y)).toBeLessThan(4);
-      }
+      const side = '#aur-alerts';
+      const [g, a, s, row] = await Promise.all(['#dash-greeting .dash-greet-left', '#dash-greeting .aur-launch', side, '#dash-greeting'].map(q => page.locator(q).boundingBox()));
+      expect(a.x, side).toBeGreaterThanOrEqual(g.x + g.width);
+      expect(Math.abs((a.y + a.height / 2) - (g.y + g.height / 2)), side).toBeLessThan(40);
+      if (s.x >= a.x + a.width) expect(s.y, side).toBeLessThan(a.y + a.height);
+      else { expect(s.y, side).toBeGreaterThanOrEqual(a.y + a.height - 1); expect(s.width, side).toBeGreaterThan(row.width * 0.9); }
     }
     // já não se guarda um histórico das contas usadas
     await page.evaluate(() => { switchTab('vault'); avnOpen('n2'); avCopyPw('n2'); });

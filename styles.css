@@ -1827,19 +1827,10 @@ body.av-simple #grp-btn-bens,body.av-simple #grp-btn-archive,body.av-simple #tab
 
 /* ══ v9.77 — Wi-Fi no Dashboard (sai da barra das abas) ══ */
 #tabs-wifi{display:none!important}
-#av-side{display:flex;flex-direction:column;gap:12px;align-self:flex-start;min-width:0}
-#av-side:empty{display:none}
-.av-wifi{min-width:230px;max-width:340px;border:1px solid var(--border);border-radius:14px;background:var(--panel);padding:12px 14px}
-.av-wifi-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.av-wifi-h span{display:flex;align-items:center;gap:7px;font:500 0.712rem var(--f-body);letter-spacing:0.88px;color:var(--accent-ink);text-transform:uppercase}
-.av-wifi-h button{background:none;border:none;color:var(--text-muted);font-size:0.732rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px}
-.av-wifi-h button:hover{color:var(--text)}
-.av-wifi-n{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;margin-top:6px;border-radius:10px;border:1px solid var(--border);background:rgba(var(--white-rgb),.03);color:var(--text);font-family:inherit;font-size:.8rem;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
-.av-wifi-n:hover{border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.07)}
-.av-wifi-n svg{color:var(--accent-ink);flex-shrink:0}
-.av-wifi-n b{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.av-wifi-n i{font-style:normal;font-size:0.732rem;color:var(--text-muted);white-space:nowrap}
-@media(max-width:768px){#av-side{width:100%;margin-top:12px}.av-wifi{max-width:none;width:100%;box-sizing:border-box}}
+.s-wifi{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text);font:500 .82rem var(--f-body);cursor:pointer;text-align:left;}
+.s-wifi svg{color:var(--accent-ink);flex:none;}
+.s-wifi i{margin-left:auto;font-style:normal;color:var(--text-muted);}
+.s-wifi:hover{border-color:var(--accent);}
 .av-wico{display:inline-block;vertical-align:-2px}
 
 /* v9.78 — modo privado: o botão mostra o estado; ligado = olho riscado a dourado */

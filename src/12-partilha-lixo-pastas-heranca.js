@@ -1092,7 +1092,7 @@ function renderWifiBarCore(){
 }
 function openWifiManager(){
   const en=currentLang==='en';
-  document.getElementById('wifimgr-title').textContent=en?'📶 WiFi Networks':'📶 Redes WiFi';
+  document.getElementById('wifimgr-title').textContent=en?'Share Wi-Fi':'Partilhar Wi-Fi';
   document.getElementById('wifimgr-intro').textContent=en
     ?'Stored separately from your passwords. Tap a network to generate the QR your guests scan with their camera.'
     :'Guardadas à parte das tuas palavras-passe. Clica numa rede para gerar o QR que as visitas leem com a câmara.';
@@ -1114,12 +1114,11 @@ function renderWifiList(){
     return;
   }
   list.innerHTML=wifiNets.map(n=>`<div class="wifi-row">
-    <span style="font-size:1.1rem">📶</span>
     <div class="wifi-row-name">
       <div class="wifi-row-title">${esc(n.name||n.ssid)}</div>
       <div class="wifi-row-ssid">${esc(n.ssid)}${n.sec==='nopass'?' · '+(en?'open':'aberta'):''}</div>
     </div>
-    <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="QR">📷</button>
+    <button class="card-btn" data-act="openWifiNetQR" data-arg="${esc(n.id)}" title="${en?'Show QR code':'Mostrar QR code'}">${en?'Show QR':'Mostrar QR'}</button>
     <button class="card-btn" data-act="editWifiNet" data-arg="${esc(n.id)}" title="${en?'Edit':'Editar'}">✏️</button>
     <button class="card-btn danger" data-act="deleteWifiNet" data-arg="${esc(n.id)}" title="${en?'Delete':'Apagar'}">🗑️</button>
   </div>`).join('');
