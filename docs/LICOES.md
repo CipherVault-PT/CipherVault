@@ -95,3 +95,4 @@
 - **Uma animação pedida a partir de um vídeo copia-se do vídeo, imagem a imagem** (ordem dos movimentos, o que fica parado, tempos), não da ideia geral: a pesquisa foi refeita duas vezes por se mexer tudo ao mesmo tempo.
 - **Uma animação em CSS pode estar desligada por outra regra e ninguém dar por isso** (`.entry-card{animation:none!important}` no telemóvel: a linha apagada da 13.33 nunca se fechou). Parar o efeito a meio e fotografá-lo; testar que o elemento tem mesmo uma animação a correr.
 - **Medir linhas acabadas de desenhar com `content-visibility:auto` dá alturas provisórias:** as contas de «de onde vem, para onde vai» saíam erradas. `avShift` liga `av-meas` durante a medição.
+- **Resposta ao toque com `opacity` mostra o que estava escondido com `opacity:0`:** os botões transparentes dos interruptores apareciam com «Ligado/Desligado» (erro da 13.33, visto num vídeo do dono). Usar `filter:opacity()`, que se soma ao que lá está.

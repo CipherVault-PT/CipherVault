@@ -28,3 +28,24 @@ test('uma aba que cabe no ecrã não desliza nem um bocadinho', async ({ page })
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), aba).toBeLessThanOrEqual(0);
   }
 });
+
+test('interruptores: com o dedo em cima não aparece o botão escondido nem o texto «Ligado»/«Desligado»', async ({ page }) => {
+  await openApp(page); await createVault(page); await page.evaluate(() => openSettings()); await page.waitForTimeout(500);
+  const sw = page.locator('.sw:has(#s-nudge-on)'); await sw.scrollIntoViewIfNeeded(); const b = await sw.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
+  expect(await page.evaluate(() => document.querySelectorAll('.sw button:active').length)).toBe(1);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.sw>button')].every(x => getComputedStyle(x).opacity === '0'))).toBe(true);
+  // nenhuma resposta ao toque pode mexer na transparência: é o que esconde estes botões
+  const mas = await page.evaluate(() => { const L = []; const ver = r => { for (const x of r) { if (/:active/.test(x.selectorText || '') && x.style.opacity && !/::|privacy/.test(x.selectorText)) L.push(x.selectorText); if (x.cssRules) ver(x.cssRules); } }; for (const f of document.styleSheets) ver(f.cssRules); return L; });
+  expect(mas).toEqual([]); await page.mouse.up();
+});
+
+test('trocar de estilo (Ónix ↔ Nórdico) alastra como o claro/escuro', async ({ page }) => {
+  await openApp(page); await createVault(page); await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
+  for (const s of ['nordico', 'onix']) {
+    await page.locator(`.sk-opt[data-arg="${s}"]`).click();
+    if (await page.evaluate(() => !!document.startViewTransition)) await expect.poll(() => page.evaluate(() => document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-new(root)' && /path/.test(a.effect.getKeyframes()[3]?.clipPath || '')))).toBe(true);
+    await expect.poll(() => page.evaluate(() => [avSkin(), document.documentElement.classList.contains('fx-wipe')])).toEqual([s, false]);
+    await expect(page.locator(`.sk-opt[data-arg="${s}"]`)).toHaveAttribute('aria-pressed', 'true');
+  }
+});

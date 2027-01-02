@@ -217,6 +217,11 @@ public class AuroraNativePlugin extends Plugin {
         final String subtitle = call.getString("subtitle", "");
         final String cancel = call.getString("cancel", "Cancelar");
         getActivity().runOnUiThread(() -> {
+            // app a ir para segundo plano: o BiometricPrompt ignorava o pedido sem responder e o ecrã de entrada ficava à espera para sempre
+            if (getActivity().getSupportFragmentManager().isStateSaved()) {
+                call.reject("App em segundo plano", "cancelled");
+                return;
+            }
             BiometricPrompt.PromptInfo.Builder info = new BiometricPrompt.PromptInfo.Builder()
                 .setTitle(title)
                 .setNegativeButtonText(cancel)

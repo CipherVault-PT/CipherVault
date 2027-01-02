@@ -24,12 +24,13 @@ test.describe('Estilos', () => {
     await openApp(page);
     await createVault(page);
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
-    expect(await page.locator('#sk-settings [data-act="setSkin"]').evaluateAll(b => b.map(x => x.dataset.arg))).toEqual(['onix', 'nordico']);
-    await expect(page.locator('#sk-settings [data-act="setSkin"][data-arg="onix"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.locator('#sk-settings [data-act="skSkinTap"]').evaluateAll(b => b.map(x => x.dataset.arg))).toEqual(['onix', 'nordico']);
+    await expect(page.locator('#sk-settings [data-act="skSkinTap"][data-arg="onix"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-spane="aspeto"]')).not.toContainText(/Safira|Clássico|Lanterna|Constelação|Voz da Aurora|Surpreende|Fundo Animado|Cores personalizadas|Ecrã de entrada/i);
-    await page.locator('#sk-settings [data-act="setSkin"][data-arg="nordico"]').click();
+    await page.locator('#sk-settings [data-act="skSkinTap"][data-arg="nordico"]').click();
     // só estilo e modo, sem imagens nem descrições; o movimento deixou de ser uma opção
     await expect(page.locator('#sk-settings button')).toHaveText(['Ónix & Ouro', 'Nórdico', 'Escuro', 'Claro']);
+    await expect.poll(() => page.evaluate(() => [avSkin(), document.documentElement.classList.contains('fx-wipe')])).toEqual(['nordico', false]);   // o estilo novo alastra a partir do botão
     expect((await page.locator('#sk-settings .sk-opt').first().boundingBox()).height).toBeLessThan(52);
     const r = await page.evaluate(() => ({ skin: localStorage.getItem('av_skin'), motion: document.documentElement.dataset.motion, attr: document.documentElement.dataset.skin, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() }));
     expect(r).toEqual({ skin: 'nordico', motion: 'completo', attr: 'nordico', bg: '#0e1a17' });

@@ -15136,8 +15136,6 @@ function setSkinCore(s){
   try{applyThemeColors(currentTheme);buildManifest();}catch(e){}
   skDecorate();skArtBuild();skRenderSettings();
   try{positionTabIndicator();}catch(e){}
-  const n={onix:'Ónix & Ouro',nordico:skEn()?'Nordic':'Nórdico'}[s];
-  toast((skEn()?'Style: ':'Estilo: ')+n);
 }
 function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
 avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
@@ -15145,7 +15143,7 @@ avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo
 function skRenderSettings(){
   const box=document.getElementById('sk-settings');if(!box)return;
   const en=skEn(),s=avSkin(),dark=currentTheme!=='light';
-  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="setSkin" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
+  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="skSkinTap" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
   const seg=(act,items,cur)=>`<div class="sk-seg" role="group">${items.map(([v,l])=>`<button type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
   box.innerHTML=`<div class="sk-lbl">${en?'Style':'Estilo'}</div>
   <div class="sk-opts">${opt('onix','Ónix &amp; Ouro')}${opt('nordico',en?'Nordic':'Nórdico')}</div>
@@ -17341,7 +17339,10 @@ function fxTheme(run){
   if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
   const r=b.getBoundingClientRect(),h=document.documentElement;
   h.classList.add('fx-wipe');
-  const t=FX.vt=document.startViewTransition(run);
+  const t=FX.vt=document.startViewTransition(async()=>{
+    run();void document.body.offsetWidth;   // cada estilo tem as suas letras: espera por elas, senão a tinta mostrava umas e trocava a seguir
+    if(document.fonts&&document.fonts.status==='loading')await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,300))]);
+  });
   t.ready.then(()=>h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
   t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
 }
@@ -17367,7 +17368,8 @@ function fxInk(x,y,W,H){
   return out;
 }
 function skModeTap(mode){if((currentTheme==='light')===(mode==='light'))return;fxTheme(()=>setSkinMode(mode));}
-avAllow('skModeTap');
+function skSkinTap(s){if(s===avSkin())return;fxTheme(()=>setSkin(s));}
+avAllow('skModeTap','skSkinTap');
 
 /* ── números que rolam ── (o texto do elemento é sempre o valor certo; o antigo só se vê a sair) */
 const FX_NUM=1150;

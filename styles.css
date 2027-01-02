@@ -28,7 +28,7 @@
 html{-webkit-tap-highlight-color:transparent}
 button,[role="button"],summary,label,[data-act]:not([data-self],input,textarea){-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}   /* no iPhone, um campo que herde «none» não deixa escrever */
-@media(hover:none){:is(button,[role="button"],summary,.folder-card):not(.btn,[data-hold],.sk-gem-btn,.lk-swipe,:disabled,:has(button:active)):active{opacity:.65}}
+@media(hover:none){:is(button,[role="button"],summary,.folder-card):not(.btn,[data-hold],.sk-gem-btn,.lk-swipe,:disabled,:has(button:active)):active{filter:opacity(.65)}}   /* «filter» e não «opacity»: esta última tornava visíveis os botões transparentes dos interruptores */
 
 /* Paleta base (v13.14): todas as cores da app vêm daqui ou dos tokens do tema (--bg, --text, --accent…).
    São constantes: o que muda com o tema claro/escuro está nos tokens do tema e nos semânticos mais abaixo.
@@ -2472,7 +2472,7 @@ html.fx-wipe::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .tb-find.tb-find.tb-find .entry-card:last-child{border-bottom:0}
 .tb-find .entry-card::before,.tb-find .entry-card::after,.tb-find .card-top{display:none}
 .tb-find .entry-card .card-name{margin:0;font:500 .98rem/1.35 var(--f-body)}
-.tb-find .entry-card:active{opacity:.6}
+.tb-find .entry-card:active{filter:opacity(.6)}
 .tb-find .empty-state{padding:26px 10px 20px}
 /* escolher várias contas: a barra de baixo não pode tapar a última, seja qual for o ecrã */
 body.av-sel .content.content{padding-bottom:150px}

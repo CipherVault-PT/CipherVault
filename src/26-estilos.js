@@ -20,8 +20,6 @@ function setSkinCore(s){
   try{applyThemeColors(currentTheme);buildManifest();}catch(e){}
   skDecorate();skArtBuild();skRenderSettings();
   try{positionTabIndicator();}catch(e){}
-  const n={onix:'Ónix & Ouro',nordico:skEn()?'Nordic':'Nórdico'}[s];
-  toast((skEn()?'Style: ':'Estilo: ')+n);
 }
 function setSkinMode(mode){if(mode!=='dark'&&mode!=='light')return;setTheme(mode);try{buildManifest();}catch(e){}skRenderSettings();}
 avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo');
@@ -29,7 +27,7 @@ avAllow('setSkin','setSkinMode','skSealTap','skMoreOpen','skMoreClose','skMoreGo
 function skRenderSettings(){
   const box=document.getElementById('sk-settings');if(!box)return;
   const en=skEn(),s=avSkin(),dark=currentTheme!=='light';
-  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="setSkin" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
+  const opt=(id,name)=>`<button type="button" class="sk-opt${s===id?' on':''}" data-act="skSkinTap" data-arg="${id}" aria-pressed="${s===id}"><i class="sk-dot sk-dot-${id}" aria-hidden="true"></i>${name}</button>`;
   const seg=(act,items,cur)=>`<div class="sk-seg" role="group">${items.map(([v,l])=>`<button type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
   box.innerHTML=`<div class="sk-lbl">${en?'Style':'Estilo'}</div>
   <div class="sk-opts">${opt('onix','Ónix &amp; Ouro')}${opt('nordico',en?'Nordic':'Nórdico')}</div>

@@ -11,6 +11,7 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 - Animações dos dois vídeos revistas imagem a imagem (`38-efeitos`): tinta com salpicos no claro/escuro (`fxInk`), números tipo conta-quilómetros (`fxNum`), palavra-passe que se decifra (`fxDecode`), linha que se dobra (`fxGone`), visto com círculo e anel (`fxCheck`), menus que nascem do botão, «premir para apagar» que acende no fim, texto do botão que segue o dedo, uma só luz nas linhas de espera.
 - Entrada no telemóvel: **deslizar para cima** em qualquer sítio livre, seja impressão digital, PIN ou palavra-passe (`lockIsSwipe`, `--up`, `lk-go`). Saiu o círculo com a impressão digital: parecia um leitor e o dedo ficava lá, com o leitor verdadeiro noutro sítio. Um toque continua a servir (acessibilidade). No PC ficou igual.
 - **Abrir a app pede logo** a impressão digital, o PIN ou a palavra-passe (`lockAuto`); o deslizar fica para quem cancela ou bloqueia à mão. Voltar à app depois de bloqueada por estar fora também pede logo.
+- Trocar entre Ónix e Nórdico alastra como o claro/escuro (`skSkinTap`).
 - Sem rodapé dentro da app: «Encriptado…», «Feito por…» e a versão só no ecrã de entrada (e em Definições → Sobre).
 
 ## Novo na 13.33 (falta o dono confirmar no telemóvel)

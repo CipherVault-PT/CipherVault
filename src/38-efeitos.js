@@ -183,7 +183,10 @@ function fxTheme(run){
   if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
   const r=b.getBoundingClientRect(),h=document.documentElement;
   h.classList.add('fx-wipe');
-  const t=FX.vt=document.startViewTransition(run);
+  const t=FX.vt=document.startViewTransition(async()=>{
+    run();void document.body.offsetWidth;   // cada estilo tem as suas letras: espera por elas, senão a tinta mostrava umas e trocava a seguir
+    if(document.fonts&&document.fonts.status==='loading')await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,300))]);
+  });
   t.ready.then(()=>h.animate(fxInk(r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight),{duration:900,fill:'both',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
   t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');});
 }
@@ -209,7 +212,8 @@ function fxInk(x,y,W,H){
   return out;
 }
 function skModeTap(mode){if((currentTheme==='light')===(mode==='light'))return;fxTheme(()=>setSkinMode(mode));}
-avAllow('skModeTap');
+function skSkinTap(s){if(s===avSkin())return;fxTheme(()=>setSkin(s));}
+avAllow('skModeTap','skSkinTap');
 
 /* ── números que rolam ── (o texto do elemento é sempre o valor certo; o antigo só se vê a sair) */
 const FX_NUM=1150;
