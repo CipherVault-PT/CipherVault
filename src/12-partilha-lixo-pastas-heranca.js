@@ -256,14 +256,26 @@ const TRASH_TYPE_META={
   card:{icon:'💳',label:{pt:'Cartão',en:'Card'}},
   doc:{icon:'📁',label:{pt:'Documento',en:'Document'}},
   totp:{icon:'🔢',label:{pt:'Código 2FA',en:'2FA Code'}},
+  sub:{icon:'🔁',label:{pt:'Subscrição',en:'Subscription'}},
+  store:{icon:'🎟️',label:{pt:'Cartão de loja',en:'Store card'}},
+  asset:{icon:'🏠',label:{pt:'Bem ou data',en:'Asset or date'}},
+  wifi:{icon:'📶',label:{pt:'Rede Wi-Fi',en:'Wi-Fi network'}},
+  person:{icon:'🆔',label:{pt:'Pessoa',en:'Person'}},
+  field:{icon:'🆔',label:{pt:'Dado pessoal',en:'Personal detail'}},
 };
+// apagar sem pergunta, com «Desfazer»: fica na reciclagem como tudo o resto
+function trashPut(type,data,name,icon,draw,extra){
+  const en=currentLang==='en',rec={type,data,deletedAt:Date.now(),...(extra||{})};
+  trash.unshift(rec);logActivity('delete',name,icon);draw();markUnsaved();
+  avUndoSnack(en?'«'+name+'» moved to the recycle bin':'«'+name+'» foi para a reciclagem',()=>{avTrashUndo(rec);draw();});
+}
 function trashItemName(it){
   if(it.type==='vault')return it.data.name||'...';
   if(it.type==='note')return it.data.title||'...';
   if(it.type==='card')return it.data.bank||'...';
   if(it.type==='doc')return it.data.title||'...';
-  if(it.type==='totp')return it.data.name||'...';
-  return '...';
+  if(it.type==='field')return it.data.label||'...';
+  return it.data.name||it.data.ssid||'...';
 }
 function cleanOldTrash(){
   trash=trash.filter(it=>Date.now()-it.deletedAt<TRASH_DAYS*86400000);
@@ -340,6 +352,16 @@ function restoreTrashItem(idx){
   else if(it.type==='card')bankCards.push(it.data);
   else if(it.type==='doc')documents.push(it.data);
   else if(it.type==='totp')totp.push(it.data);
+  else if(it.type==='sub')subscriptions.push(it.data);
+  else if(it.type==='store')storeCards.push(it.data);
+  else if(it.type==='asset')assets.push(it.data);
+  else if(it.type==='wifi')wifiNets.push(it.data);
+  else if(it.type==='person')personalInfo.push(it.data);
+  else if(it.type==='field'){
+    let p=personalInfo.find(x=>x.id===it.person);   // a pessoa também foi apagada: volta com este dado
+    if(!p)personalInfo.push(p={id:it.person||avUid(),name:it.personName||(en?'General':'Geral'),fields:[]});
+    (p.fields=Array.isArray(p.fields)?p.fields:[]).push(it.data);
+  }else{toast(en?'This item comes from a newer version of the app. Update it to restore.':'Este item vem de uma versão mais recente da app. Atualiza-a para o restaurar.');return false;}
   logActivity('restore',trashItemName(it),'♻️');
   trash.splice(idx,1);
   renderAll();
@@ -352,17 +374,21 @@ async function deleteTrashForever(idx){
   if(!await avConfirm(currentLang==='en'
     ?'Permanently delete? This CANNOT be undone!'
     :'Apagar permanentemente? Esta ação NÃO pode ser desfeita!'))return;
-  trash.splice(idx,1);
+  // a lista pode ter mudado com a pergunta aberta (sincronização): apaga-se o item que se viu, não o que está agora nessa posição
+  const sig=x=>x.type+'|'+x.deletedAt+'|'+(x.data&&x.data.id),at=trash.includes(it)?trash.indexOf(it):trash.findIndex(x=>sig(x)===sig(it));
+  if(at<0){renderTrash();return;}
+  trash.splice(at,1);
   renderTrash();
   toast(currentLang==='en'?'Permanently deleted.':'Apagado permanentemente.');
   markUnsaved();
 }
 async function emptyTrash(){
   if(!trash.length)return;
+  const sig=x=>x.type+'|'+x.deletedAt+'|'+(x.data&&x.data.id),shown=new Set(trash.map(sig));
   if(!await avConfirm(currentLang==='en'
     ?`Permanently delete all ${trash.length} items? This CANNOT be undone!`
     :`Apagar permanentemente os ${trash.length} itens? Esta ação NÃO pode ser desfeita!`))return;
-  trash=[];
+  trash=trash.filter(x=>!shown.has(sig(x)));   // só o que estava à vista quando se perguntou
   renderTrash();
   toast(currentLang==='en'?'Recycle bin emptied.':'Reciclagem esvaziada.');
   markUnsaved();
@@ -454,10 +480,10 @@ async function deleteFolder(id,scope='doc'){
   const f=folderById(id,arr);if(!f)return;
   const c2=folderDirectCounts(id,arr,items);
   const total=c2.docs+c2.folders+c2.arch,more=c2.arch?(en?` (+ ${c2.arch} archived)`:` (+ ${c2.arch} arquivado${c2.arch===1?'':'s'})`):'';
-  const parentLabel=scopePathLabel(f.parentId||null,scope);
+  const parentLabel=scopePathLabel(f.parentId||null,scope),n=(k,a,b)=>k+' '+(k===1?a:b);
+  const what=[c2.docs+c2.arch?(scope==='vault'?n(c2.docs,en?'account':'conta',en?'accounts':'contas'):n(c2.docs,en?'document':'documento',en?'documents':'documentos'))+more:'',c2.folders?n(c2.folders,en?'subfolder':'subpasta',en?'subfolders':'subpastas'):''].filter(Boolean).join(en?' and ':' e ');
   const msg=total
-    ?(en?`Delete "${f.name}"? Its ${c2.docs} document(s)${more} and ${c2.folders} subfolder(s) move up to ${parentLabel}.`
-        :`Apagar "${f.name}"? Os ${c2.docs} documento(s)${more} e ${c2.folders} subpasta(s) passam para ${parentLabel}.`)
+    ?(en?`Delete "${f.name}"? What is inside moves up to ${parentLabel}: ${what}.`:`Apagar "${f.name}"? O que lá está passa para ${parentLabel}: ${what}.`)
     :(en?`Delete folder "${f.name}"?`:`Apagar a pasta "${f.name}"?`);
   if(!await avConfirm(msg))return;
   items.forEach(d=>{if((d.folderId||null)===id)d.folderId=f.parentId||null;});
@@ -1169,13 +1195,9 @@ function saveWifiNet(){
 async function deleteWifiNet(id){
   const n=wifiNets.find(x=>x.id===id);if(!n)return;
   const en=currentLang==='en';
-  if(!await avConfirm(en?`Delete "${n.name||n.ssid}"?`:`Apagar "${n.name||n.ssid}"?`))return;
   wifiNets=wifiNets.filter(x=>x.id!==id);
-  logActivity('delete',n.name||n.ssid,'📶');
   if(editingWifiId===id)resetWifiForm();
-  renderWifiList();renderWifiBar();
-  toast(en?'Network deleted.':'Rede apagada.');
-  markUnsaved();
+  trashPut('wifi',n,n.name||n.ssid,'📶',()=>{renderWifiList();renderWifiBar();});
 }
 
 // ══ WIFI QR ══

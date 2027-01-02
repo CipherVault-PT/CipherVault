@@ -4,8 +4,12 @@
    fxBub     o número por cima de uma barra de arrastar balança com a velocidade do dedo
    fxBar     o botão em que se tocou passa a barra de progresso e volta a botão no fim
    fxFind    a pesquisa do topo estica-se a partir da lupa e volta para ela
+   fxTheme   o modo claro ou escuro alastra a partir do botão
+   fxNum     os números do Início rolam quando mudam
+   fxDecode  a palavra-passe forma-se letra a letra quando se mostra
+   fxGone    a linha apagada fecha-se no sítio dela
    Interruptores, menus, estrela e linhas de espera são só CSS (fim do styles.css). Nada disto atrasa a ação. */
-const FX={mag:null,bub:new WeakMap(),findT:0,pos:{},ro:null};
+const FX={mag:null,bub:new WeakMap(),findT:0,pos:{},ro:null,num:{},vt:null};
 
 /* ── marca que desliza ── */
 function fxPill(box,jump){
@@ -98,3 +102,55 @@ function fxFind(tb,on){
   if(!on)FX.findT=setTimeout(()=>tb.classList.remove('m-out'),190);
 }
 avHook('lock','before',()=>{fxMagOff();clearTimeout(FX.findT);document.querySelectorAll('.topbar.m-out').forEach(t=>t.classList.remove('m-out'));document.querySelectorAll('.fx-bar').forEach(fxBarEnd);});
+
+/* ── modo que alastra ── */
+function fxTheme(run){
+  const b=AVM.tap;
+  if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
+  const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.documentElement;
+  h.style.setProperty('--vx',x+'px');h.style.setProperty('--vy',y+'px');h.style.setProperty('--vr',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+'px');
+  h.classList.add('fx-wipe');
+  const t=FX.vt=document.startViewTransition(run);t.ready.catch(()=>{});
+  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');['--vx','--vy','--vr'].forEach(k=>h.style.removeProperty(k));});
+}
+function skModeTap(mode){if((currentTheme==='light')===(mode==='light'))return;fxTheme(()=>setSkinMode(mode));}
+avAllow('skModeTap');
+
+/* ── números que rolam ── (o texto do elemento é sempre o valor certo; o antigo só se vê a sair) */
+const FX_NUM=700;
+function fxNum(el,key,v){
+  const now=performance.now(),p=FX.num[key];
+  if(!p||p.v!==v)FX.num[key]={v,old:p?p.v:'',t:now};
+  const n=FX.num[key],gone=now-n.t;if(gone>FX_NUM||skStill()||!/\d/.test(v))return;
+  const o=n.old.replace(/\D/g,''),d=v.replace(/\D/g,'');let i=0;
+  el.innerHTML=[...v].map(c=>{
+    if(!/\d/.test(c))return esc(c);
+    const q=o[o.length-d.length+i]||'0',k=i++;
+    return q===c?c:'<span class="fx-d" data-o="'+q+'" style="animation-delay:'+Math.round(k*45-gone)+'ms">'+c+'</span>';
+  }).join('');
+}
+
+/* ── palavra-passe que se forma ── para logo se o campo mudar (voltar a esconder, bloquear) */
+function fxDecode(el,txt){
+  if(skStill()||avCut()||document.hidden||!txt||txt.length>80)return;
+  const A='#%&*+=?@$<>/0123456789',t0=performance.now(),ms=Math.min(460,160+txt.length*16),c=[...txt];let last=txt;
+  const step=now=>{
+    if(!el.isConnected||el.textContent!==last)return;
+    const k=Math.floor((now-t0)/ms*c.length);
+    last=k>=c.length?txt:c.map((x,i)=>i<k||x===' '?x:A[Math.floor(Math.random()*A.length)]).join('');
+    el.textContent=last;if(k<c.length)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ── linha que se fecha ── */
+function fxGone(L,left){
+  if(!L.length||L.length>3)return;   // muitas de uma vez é outra lista, não um apagar
+  L.forEach(w=>{
+    const g=w.e.cloneNode(true);g.classList.add('fx-gone');g.inert=true;g.setAttribute('aria-hidden','true');
+    [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-k');});
+    g.style.cssText='left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px';
+    document.body.appendChild(g);setTimeout(()=>g.remove(),240);
+  });
+}
+avHook('lock','before',()=>{FX.num={};if(FX.vt)try{FX.vt.skipTransition();}catch(e){}document.querySelectorAll('.fx-gone').forEach(g=>g.remove());});

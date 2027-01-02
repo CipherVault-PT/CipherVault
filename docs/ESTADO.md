@@ -14,6 +14,12 @@ impressão digital mais simples, barra do Cofre com nomes, botão «+», mensage
 - Início: «Ver as N» quando há mais de 8 favoritas. Categoria sem contas: di-lo e mostra «Ver todas».
 - Entrada com impressão digital: cabe com letra grande e com o telemóvel deitado (joia de um lado, entrar do outro).
 - «Mais» sem palavras partidas; perguntas da app na cor do estilo.
+- Etiquetas: não se conseguia pôr nenhuma (faltava o evento no campo). Enter, vírgula e o que ficou escrito ao guardar.
+- Contas repetidas: aconselha a mais recente e avisa se as palavras-passe são diferentes. «Pesquisar em tudo» pesquisa mesmo tudo (`gsGo`).
+- Subscrições, cartões de loja, bens, Wi-Fi e dados pessoais também vão para a reciclagem, com «Desfazer» (`trashPut`).
+- Notas vazias não ficam (`notePrune`); «Apagar já» apaga o item que se viu; cartões com 19 números.
+- Cinco efeitos de um segundo vídeo (`38-efeitos`): modo que alastra (`fxTheme`), números que rolam (`fxNum`), palavra-passe que se forma (`fxDecode`), «✓» desenhado, linha que se fecha (`fxGone`). Ficaram de fora: deslizar a linha (já muda de separador), arrastar para ordenar, avisos empilhados, carrossel e caras em leque.
+- Definições com a mesma altura em todas as abas, abas sempre à vista ao descer e «Segurança» por inteiro. Sem o quadrado azul do Android ao tocar nos botões.
 
 ## Novo na 13.32 (falta o dono confirmar no telemóvel)
 Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):

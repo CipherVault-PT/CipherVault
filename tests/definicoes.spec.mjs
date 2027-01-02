@@ -76,3 +76,27 @@ test.describe('Categorias no Cofre', () => {
     expect(await page.evaluate(() => !!document.getElementById('catmgr-list').closest('#settings-overlay'))).toBe(false);
   });
 });
+
+for (const [nome, width, height] of [['telemóvel', 384, 780], ['computador', 1280, 900]])
+  test(`Definições (${nome}): a janela tem a mesma altura em todas as abas, e as abas ficam à vista ao descer`, async ({ page }) => {
+    await page.setViewportSize({ width, height }); await openApp(page); await createVault(page);
+    await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+    await page.evaluate(() => openSettings());
+    const vistas = new Set();
+    for (const aba of ['geral', 'aspeto', 'seguranca', 'dados', 'sobre']) {
+      await page.locator(`.settings-nav-btn[data-stab="${aba}"]`).click();
+      vistas.add(await page.evaluate(() => {
+        const q = s => document.querySelector(s).getBoundingClientRect(), m = document.querySelector('#settings-overlay .modal');
+        const a = q('#settings-overlay .modal'), antes = q('#settings-nav').top; m.scrollTop = 9999;
+        const cortadas = [...document.querySelectorAll('.settings-nav-btn span')].filter(e => e.scrollWidth > e.clientWidth).length;
+        return JSON.stringify({ topo: Math.round(a.top), altura: Math.round(a.height), anda: Math.round(q('#settings-nav').top - antes), cortadas });
+      }));
+    }
+    expect([...vistas]).toHaveLength(1); expect(JSON.parse([...vistas][0])).toMatchObject({ anda: 0, cortadas: 0 });
+  });
+
+test('tocar num botão não pinta um quadrado azul por cima', async ({ page }) => {
+  await openApp(page); await createVault(page);
+  const cores = await page.evaluate(() => [...new Set([...document.querySelectorAll('button,a,[data-act],label,input,select,summary')].map(e => getComputedStyle(e).webkitTapHighlightColor).filter(Boolean))]);
+  expect(cores).toEqual(['rgba(0, 0, 0, 0)']);
+});

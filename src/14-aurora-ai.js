@@ -988,11 +988,10 @@ function aurDeleteEnt(e){
     const still=aurA(aurGlobal(d[1])).some(x=>x&&x.id===id);
     if(still)return aurSay(aurL('Ficou tudo como estava.','Nothing was changed.'));
     if(AUR.last&&AUR.last.obj===e.obj)AUR.last=null;
-    const inTrash=['vault','doc','note','bank'].includes(e.type);
-    const canUndo=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
-    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),canUndo?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
+    const inTrash=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
+    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),inTrash?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
   };
-  // Wi-Fi, bens e subscrições perguntam antes de apagar: a Aurora responde depois da resposta (antes dizia logo «ficou tudo como estava»)
+  // o que pergunta antes de apagar: a Aurora responde depois da resposta
   return r&&typeof r.then==='function'?r.then(after,after):after();
 }
 // «Desfazer»: recupera o próprio item pela identificação — o nome nunca volta a ser lido como um pedido (v13.21)

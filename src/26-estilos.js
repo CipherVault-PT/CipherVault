@@ -34,7 +34,7 @@ function skRenderSettings(){
   box.innerHTML=`<div class="sk-lbl">${en?'Style':'Estilo'}</div>
   <div class="sk-opts">${opt('onix','Ónix &amp; Ouro')}${opt('nordico',en?'Nordic':'Nórdico')}</div>
   <div class="sk-lbl">${en?'Mode':'Modo'}</div>
-  ${seg('setSkinMode',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}`;
+  ${seg('skModeTap',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}`;
   box.querySelectorAll('.sk-seg').forEach(b=>fxPillKeep(b,b.firstElementChild.dataset.act));
 }
 avHook('openSettings','after',()=>skRenderSettings());

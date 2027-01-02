@@ -116,3 +116,105 @@ for (const w of [320, 360, 412]) test('«Mais»: nenhuma palavra partida ao meio
   // cada palavra cabe numa linha: o retângulo dela não pode ter duas
   expect(await page.evaluate(() => [...document.querySelectorAll('.sk-more-it')].flatMap(b => { const t = b.lastChild, out = []; for (const m of t.data.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (r.getClientRects().length > 1) out.push(m[0]); } return out; }))).toEqual([]);
 });
+
+test('etiquetas: Enter, vírgula (também nos teclados do Android) e o que ficou escrito ao guardar', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => { openModal(); document.querySelectorAll('#modal-overlay details').forEach(d => { d.open = true; }); });
+  await page.locator('#f-name').fill('Loja');
+  await page.locator('#tag-input').click(); await page.keyboard.type('casa'); await page.keyboard.press('Enter'); await page.keyboard.type('obra,');
+  await page.evaluate(() => { const i = document.getElementById('tag-input'); i.value = 'férias,'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified', keyCode: 229, bubbles: true })); i.dispatchEvent(new InputEvent('input', { bubbles: true })); });
+  await expect(page.locator('#tag-pills .tag-pill')).toHaveText([/casa/, /obra/, /férias/]);
+  await page.locator('#tag-input').fill('casa'); await page.evaluate(() => saveEntry());
+  expect(await page.evaluate(() => vault[0].tags)).toEqual(['casa', 'obra', 'férias']);
+  await page.evaluate(() => { editEntry(vault[0].id); document.getElementById('tag-input').value = 'nova'; saveEntry(); });
+  expect(await page.evaluate(() => vault[0].tags)).toEqual(['casa', 'obra', 'férias', 'nova']);
+});
+
+test('contas repetidas: aconselha a manter a mais recente, avisa se as palavras-passe são diferentes e deixa escolher', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => { vault.push({ id: 'velha', name: 'Loja', user: 'ana', pw: 'ANTIGA', cat: 'outro', pwUpdated: 1e12 }, { id: 'nova', name: 'loja', user: 'Ana', pw: 'NOVA', cat: 'outro', pwUpdated: 1.7e12 }); openDedupeModal(); });
+  const rows = page.locator('#dedupe-list .dedupe-entry');
+  await expect(rows.first()).toContainText('a mais recente'); await expect(rows.first()).toContainText('2023'); await expect(page.locator('#dedupe-list')).toContainText('são diferentes');
+  expect(await page.locator('#dedupe-list [data-act="removeDuplicate"]').evaluateAll(b => b.map(x => x.dataset.arg))).toEqual(['nova', 'velha']);
+  await page.locator('#dedupe-list [data-arg="velha"]').click();
+  expect(await page.evaluate(() => [vault.map(v => v.pw), trash.map(t => t.data.pw)])).toEqual([['NOVA'], ['ANTIGA']]);
+});
+
+const ALL = () => {
+  subscriptions.push({ id: '1', name: 'Zebra TV', amount: 1, cycle: 'monthly', renewDay: '1' }); storeCards.push({ id: '2', name: 'Zebra Loja', number: '1' });
+  personalInfo.push({ id: '3', name: 'Ana', fields: [{ id: '4', label: 'Nº da zebra', value: 'segredo77', sensitive: true }] });
+  assets.push({ id: '5', kind: 'vehicle', name: 'Zebra carro', fuel: [{ id: 'z', date: '2027-01-01', liters: '4', euros: '5' }] }); wifiNets.push({ id: '6', ssid: 'Zebra wifi', name: 'Zebra', pw: 'x' });
+};
+test('«Pesquisar em tudo» encontra tudo, e não mostra dados escondidos', async ({ page }) => {
+  await start(page);
+  await page.evaluate(ALL);
+  const run = q => page.evaluate(q => { document.getElementById('search-input').value = q; gsRun(); return [...document.querySelectorAll('.gs-more')].map(x => x.textContent.trim()); }, q);
+  const r = await run('zebra'); expect(r).toHaveLength(5); expect(r.join('|')).not.toContain('segredo77');
+  expect(await run('segredo77')).toEqual(['Nº da zebra🆔 Ana']);
+  await run('zebra carro'); await page.locator('.gs-more').click(); await expect(page.locator('#tab-vehicle')).toHaveClass(/active/);
+  await expect(page.locator('#global-search-results')).toBeHidden();
+  await run('zebra tv'); await page.locator('.gs-more').focus(); await page.keyboard.press('Enter'); await expect(page.locator('#subsscreen-overlay')).toHaveClass(/open/);
+});
+
+test('apagar subscrições, cartões de loja, bens, Wi-Fi e dados pessoais: vai para a reciclagem, com «Desfazer» e volta igual', async ({ page }) => {
+  await start(page);
+  await page.evaluate(ALL);
+  const all = () => page.evaluate(() => JSON.stringify([subscriptions, storeCards, personalInfo, assets, wifiNets]));
+  const before = await all(), del = ["deleteSub('1')", "deleteStoreCard('2')", "deleteInfoField('3','4')", "deleteAsset('5')", "deleteWifiNet('6')"];
+  for (const d of del) { await page.evaluate(d => (0, eval)(d), d); await page.locator('#av-snack .av-snack-b').click(); expect(await all(), d).toBe(before); expect(await page.evaluate(() => trash.length)).toBe(0); }
+  await page.evaluate(d => { d.forEach(x => (0, eval)(x)); deletePerson('3'); switchTab('trash'); }, del);
+  await expect(page.locator('#trash-grid .trash-card')).toHaveCount(6);
+  for (const n of ['Zebra TV', 'Zebra Loja', 'Nº da zebra', 'Zebra carro', 'Zebra', 'Ana']) await expect(page.locator('#trash-grid')).toContainText(n);
+  // o dado volta mesmo com a pessoa apagada; ao restaurar tudo nada se perde
+  await page.evaluate(() => { const i = trash.findIndex(x => x.type === 'field'); restoreTrashItem(i); });
+  expect(await page.evaluate(() => personalInfo.map(p => [p.name, p.fields.length]))).toEqual([['Ana', 1]]);
+  await page.evaluate(() => { while (trash.length) restoreTrashItem(0); });
+  expect(await page.evaluate(() => [subscriptions.length, storeCards.length, assets[0].fuel.length, wifiNets.length])).toEqual([1, 1, 1, 1]);
+  // um tipo que esta versão não conhece não se perde ao tentar restaurar
+  expect(await page.evaluate(() => { trash.push({ type: 'futuro', data: { id: 'q' }, deletedAt: Date.now() }); return [restoreTrashItem(0), trash.length]; })).toEqual([false, 1]);
+});
+
+test('notas: uma nota em que nada se escreveu não fica', async ({ page }) => {
+  await start(page);
+  const n = () => page.evaluate(() => notes.map(x => x.title));
+  await page.evaluate(() => { switchTab('notes'); newNote(); newNote(); newNote(); }); expect(await n()).toEqual(['']);
+  await page.evaluate(() => switchTab('vault')); expect(await n()).toEqual([]);
+  await page.evaluate(() => { switchTab('notes'); newNote(); }); await page.locator('#ne-title').fill('Lista');
+  await page.evaluate(() => newNote()); await page.evaluate(() => selectNote(notes[0].id)); expect(await n()).toEqual(['Lista']);
+  await page.evaluate(() => { switchTab('vault'); switchTab('notes'); }); expect(await n()).toEqual(['Lista']);
+});
+
+test('«Apagar já» apaga o item que se viu, mesmo que a lista mude com a pergunta aberta', async ({ page }) => {
+  await start(page);
+  const r = await page.evaluate(async () => {
+    window.__avAskManual = true;
+    const it = (id, n) => ({ type: 'note', data: { id, title: n }, deletedAt: Date.now() - n.length });
+    trash = [it('a', 'A'), it('b', 'BB')];
+    const p = deleteTrashForever(1); await new Promise(r => setTimeout(r, 50));
+    trash = JSON.parse(JSON.stringify([it('c', 'CCC'), ...trash])); avAskClose(true); await p; const um = trash.map(x => x.data.id);
+    const e = emptyTrash(); await new Promise(r => setTimeout(r, 50)); trash.push(it('d', 'DDDD')); avAskClose(true); await e;
+    return [um, trash.map(x => x.data.id)];
+  });
+  expect(r).toEqual([['c', 'a'], ['d']]);
+});
+
+test('cartões com 19 números ficam inteiros e os American Express agrupam-se 4-6-5; pastas do Cofre falam em contas', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => openCardModal()); await page.locator('#card-number').click();
+  await page.keyboard.type('6304000000000000123'); await expect(page.locator('#card-number')).toHaveValue('6304 0000 0000 0000 123');
+  await page.locator('#card-number').fill(''); await page.keyboard.type('378282246310005'); await expect(page.locator('#card-number')).toHaveValue('3782 822463 10005');
+  const m = await page.evaluate(async () => { let m = ''; avConfirm = async t => { m = t; return false; }; vaultFolders.push({ id: 'A', name: 'A', parentId: null }, { id: 'B', name: 'B', parentId: 'A' }); vault.push({ id: '1', name: 'x', folderId: 'A', cat: 'outro' }); await deleteFolder('A', 'vault'); return m; });
+  expect(m).toBe('Apagar "A"? O que lá está passa para Cofre: 1 conta e 1 subpasta.');
+});
+
+test('todos os botões e campos da página chamam uma função que existe e está permitida', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => {
+    const A = ['act', 'input', 'change', 'keydown', 'enter', 'esc', 'hover', 'drop'], bad = new Set();
+    document.querySelectorAll(A.map(a => `[data-${a}]`).join(',')).forEach(e => A.forEach(a => { const n = e.dataset[a]; if (n && !avFn(n)) bad.add(`data-${a}="${n}"`); }));
+    // quem lê a tecla precisa de receber o evento
+    document.querySelectorAll('[data-keydown]:not([data-ev]):not([data-ev-last])').forEach(e => bad.add('sem evento: ' + e.dataset.keydown));
+    return [...bad];
+  });
+  expect(r).toEqual([]);
+});

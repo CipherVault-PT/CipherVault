@@ -178,15 +178,9 @@ function saveAsset(){
   toast(en?'Saved!':'Guardado!');
 }
 
-async function deleteAsset(id){
-  const en=currentLang==='en';
+function deleteAsset(id){
   const a=assets.find(x=>x.id===id);if(!a)return;
-  if(!await avConfirm(en?('Delete "'+a.name+'"?'):('Apagar "'+a.name+'"?')))return;
-  const kind=a.kind;
-  assets=assets.filter(x=>x.id!==id);
-  logActivity('delete',a.name,'🗑️');
-  renderAssets(kind);markUnsaved();
-  toast(en?'Deleted.':'Apagado.');
+  assets=assets.filter(x=>x.id!==id);trashPut('asset',a,a.name||'','🗑️',()=>renderAssets(a.kind));
 }
 
 // ══ ABASTECIMENTOS (por veículo) ══

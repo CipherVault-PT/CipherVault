@@ -716,14 +716,9 @@ function saveStoreCard(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeStoreModal(force){if(force!==true&&formHold('store-overlay',closeStoreModal))return false;document.getElementById('store-overlay').classList.remove('open');}
-async function deleteStoreCard(id){
-  const en=currentLang==='en';
+function deleteStoreCard(id){
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
-  if(!await avConfirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
-  storeCards=storeCards.filter(x=>x.id!==id);
-  logActivity('delete',sc.name,'🗑️');
-  renderStoreCards();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+  storeCards=storeCards.filter(x=>x.id!==id);trashPut('store',sc,sc.name||'','🗑️',()=>renderStoreCards());
 }
 function showBarcode(id){
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
@@ -955,14 +950,9 @@ function saveSub(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeSubModal(force){if(force!==true&&formHold('sub-overlay',closeSubModal))return false;document.getElementById('sub-overlay').classList.remove('open');}
-async function deleteSub(id){
-  const en=currentLang==='en';
+function deleteSub(id){
   const s=subscriptions.find(x=>x.id===id);if(!s)return;
-  if(!await avConfirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
-  subscriptions=subscriptions.filter(x=>x.id!==id);
-  logActivity('delete',s.name,'🗑️');
-  renderSubs();homeRender();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+  subscriptions=subscriptions.filter(x=>x.id!==id);trashPut('sub',s,s.name||'','🗑️',()=>{renderSubs();homeRender();});
 }
 
 // ══ INFORMAÇÃO PESSOAL RÁPIDA ══
@@ -1059,16 +1049,9 @@ function renamePerson(id){
   const nm=name.trim();if(!nm)return;
   p.name=nm;renderInfo();markUnsaved();
 }
-async function deletePerson(id){
-  const en=currentLang==='en';
+function deletePerson(id){
   const p=personalInfo.find(x=>x.id===id);if(!p)return;
-  const n=(p.fields||[]).length;
-  const msg=en?`Delete "${p.name}" and its ${n} detail(s)?`:`Apagar "${p.name}" e os seus ${n} dado(s)?`;
-  if(!await avConfirm(msg))return;
-  personalInfo=personalInfo.filter(x=>x.id!==id);
-  logActivity('delete',p.name,'🗑️');
-  renderInfo();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+  personalInfo=personalInfo.filter(x=>x.id!==id);trashPut('person',p,p.name||'','🗑️',()=>renderInfo());
 }
 // ── Campos de uma pessoa ──
 function openInfoModal(personId){
@@ -1122,14 +1105,8 @@ function saveInfo(){
   closeInfoModal(true);renderInfo();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
-async function deleteInfoField(personId,fieldId){
-  const en=currentLang==='en';
-  const p=personalInfo.find(x=>x.id===personId);if(!p)return;
-  const f=(p.fields||[]).find(x=>x.id===fieldId);if(!f)return;
-  if(!await avConfirm(en?`Delete "${f.label}"?`:`Apagar "${f.label}"?`))return;
-  p.fields=p.fields.filter(x=>x.id!==fieldId);
-  logActivity('delete',f.label,'🗑️');
-  renderInfo();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+function deleteInfoField(personId,fieldId){
+  const p=personalInfo.find(x=>x.id===personId),f=p&&(p.fields||[]).find(x=>x.id===fieldId);if(!f)return;
+  p.fields=p.fields.filter(x=>x.id!==fieldId);trashPut('field',f,f.label||'','🗑️',()=>renderInfo(),{person:p.id,personName:p.name||''});
 }
 

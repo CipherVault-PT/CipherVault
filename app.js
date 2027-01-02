@@ -3032,7 +3032,15 @@ function gsRun(){
   const docMatches=documents.filter(d=>N(d.title)||N(d.desc)||N(d.cat)||N(typeof getDocCatLabel==='function'?getDocCatLabel(d.cat):'')||N(d.text));
   // v13.11: os códigos 2FA também aparecem (com o cofre 2FA aberto)
   const totpMatches=(typeof totp!=='undefined'&&Array.isArray(totp)?totp:[]).filter(t2=>N(t2.name)||N(t2.account));
-  const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length;
+  // o resto do cofre: o valor de um dado pessoal escondido encontra-se, mas não se mostra
+  const en0=currentLang==='en',K={warranty:['🧾','Garantia','Warranty'],license:['🔑','Licença','Licence'],vehicle:['🚗','Veículo','Vehicle'],dates:['🎂','Data','Date']};
+  const more=[
+    ...subscriptions.filter(x=>N(x.name)).map(x=>['sub','',x.name,'🔁 '+(en0?'Subscription':'Subscrição')]),
+    ...storeCards.filter(x=>N(x.name)||N(x.number)||N(x.notes)).map(x=>['store','',x.name,'🎟️ '+(en0?'Store card':'Cartão de loja')]),
+    ...personalInfo.flatMap(p=>{const f=(p.fields||[]).filter(f=>N(f.label)||N(f.value));return f.length?f.map(f=>['info','',f.label,'🆔 '+p.name]):N(p.name)?[['info','',p.name,'🆔 '+(en0?'Personal info':'Dados pessoais')]]:[];}),
+    ...assets.filter(x=>['name','store','plate','brand','model','notes','key'].some(k=>N(x[k]))).map(x=>['asset',x.kind,x.name,(K[x.kind]||K.warranty)[0]+' '+(K[x.kind]||K.warranty)[en0?2:1]]),
+    ...wifiNets.filter(x=>N(x.name)||N(x.ssid)).map(x=>['wifi','',x.name||x.ssid,'📶 Wi-Fi'])];
+  const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length+more.length;
   resultsEl.style.display='block';
   if(!total){resultsEl.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>${t('globalSearchEmpty')} "<strong>${esc(q)}</strong>"</p></div>`;return;}
   let html=`<div style="font-size:0.744rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">${t('globalSearchResults')}: <strong style="color:var(--accent-ink)">${total}</strong></div>`;
@@ -3057,10 +3065,16 @@ function gsRun(){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
     html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
-  const cut=[vaultMatches,totpMatches,noteMatches,cardMatches,docMatches].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
+  if(more.length){
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin:${docMatches.length?'18px':'0'} 0 8px">${en0?'Everything else':'O resto do cofre'} (${more.length})</div>`;
+    html+=`<div class="cards-grid">${more.slice(0,GS_MAX).map(([k,a,n,l])=>`<div class="entry-card gs-more" role="button" tabindex="0" data-act="gsGo" data-enter="gsGo" data-arg="${k}" data-arg2="${esc(a)}" style="cursor:pointer"><div class="card-name">${esc(n||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(l)}</div></div>`).join('')}</div>`;
+  }
+  const cut=[vaultMatches,totpMatches,noteMatches,cardMatches,docMatches,more].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
   if(cut)html+=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin:6px 0 14px">${currentLang==='en'?`+${cut} more — keep typing to narrow it down`:`+${cut} — escreve mais para afinar`}</div>`;
   resultsEl.innerHTML=html;
 }
+function gsGo(k,a){closeGlobalSearch();if(k==='sub')openSubsScreen();else if(k==='wifi')openWifiManager();else switchTab(k==='asset'?a:k);}
+avAllow('gsGo');
 function closeGlobalSearch(){
   clearTimeout(_gsT);
   const si=document.getElementById('search-input');
@@ -3657,7 +3671,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-cat')entryC
 let entrySnap=null;
 function entrySnapshot(){
   const v=id=>{const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):'';};
-  return JSON.stringify([v('f-name'),v('f-user'),v('f-pw'),v('f-url'),v('f-notes'),v('f-cat'),v('entry-folder'),v('f-wifi'),entryTags,entryFields,(entryAttachments||[]).length,entryEmoji,selectedFlag]);
+  return JSON.stringify([v('f-name'),v('f-user'),v('f-pw'),v('f-url'),v('f-notes'),v('f-cat'),v('entry-folder'),v('f-wifi'),v('tag-input'),entryTags,entryFields,(entryAttachments||[]).length,entryEmoji,selectedFlag]);
 }
 function entryDirty(){const ov=document.getElementById('modal-overlay');return !!(entrySnap&&ov&&ov.classList.contains('open')&&entrySnapshot()!==entrySnap);}
 function closeModal(){return avHooked('closeModal',closeModalCore,this,arguments);}   // v13.15: extensível por avHook('closeModal',…)
@@ -3687,6 +3701,7 @@ function saveEntry(){if(attBusy('entry'))return attThen('entry','modal-save-btn'
 function saveEntryCore(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){avFieldErr('f-name',t('nameRequired'));return;}
+  tagCommit();
   const pw=document.getElementById('f-pw').value;
   const existing=editingId?vault.find(v=>v.id===editingId):null;
   const wasEditing=!!existing;
@@ -3745,14 +3760,16 @@ function renderTagPills(){
     `<span class="tag-pill">${esc(tag)}<button type="button" data-act="removeTag" data-arg="${esc(tag)}">✕</button></span>`
   ).join('');
 }
-function handleTagKey(e){
-  if(e.key==='Enter'||e.key===','){
-    e.preventDefault();
-    const val=e.target.value.trim().replace(/,/g,'');
-    if(val&&!entryTags.includes(val)){entryTags.push(val);renderTagPills();}
-    e.target.value='';
-  }
+// o que está escrito no campo passa a etiqueta: ao carregar em Enter, ao escrever uma vírgula e ao guardar a conta
+function tagCommit(){
+  const el=document.getElementById('tag-input');if(!el)return;
+  el.value.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!entryTags.includes(x))entryTags.push(x);});
+  if(el.value){el.value='';renderTagPills();}
 }
+function handleTagKey(e){if(e.key==='Enter'){e.preventDefault();tagCommit();}}
+// os teclados do Android não dizem que tecla foi: a vírgula só se vê no texto
+function tagInput(e){if(e.target.value.includes(','))tagCommit();}
+avAllow('tagInput');
 function removeTag(tag){entryTags=entryTags.filter(t2=>t2!==tag);renderTagPills();}
 
 // ══ ATTACHMENT ══
@@ -4011,7 +4028,7 @@ function findDuplicateEntries(){
     if(!key.trim()||key==='|')return;
     (groups[key]=groups[key]||[]).push(e);
   });
-  return Object.values(groups).filter(g=>g.length>1).map(g=>({name:g[0].name||'(sem nome)',user:g[0].user||'',entries:g}));
+  return Object.values(groups).filter(g=>g.length>1).map(g=>({name:g[0].name||'(sem nome)',user:g[0].user||'',entries:g.slice().sort((a,b)=>(b.pwUpdated||b.createdAt||0)-(a.pwUpdated||a.createdAt||0))}));   // a mais recente primeiro: é a que se aconselha a manter
 }
 function openDedupeModal(){
   const en=currentLang==='en';
@@ -4037,13 +4054,13 @@ function renderDedupeList(){
       const when=e.pwUpdated?new Date(e.pwUpdated).toLocaleDateString(en?'en-GB':'pt-PT'):'—';
       return `<div class="dedupe-entry">
         <div style="flex:1;min-width:0">
-          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'keep':'manter'}</span>`:''}</div>
+          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'newest, keep':'a mais recente, manter'}</span>`:''}</div>
           <div style="font-size:0.724rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
         </div>
-        ${i>0?`<button class="snap-restore" style="border-color:var(--red);color:var(--red)" data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>`:''}
+        <button class="snap-restore"${i?' style="border-color:var(--red);color:var(--red)"':''} data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>
       </div>`;
     }).join('');
-    return `<div class="dedupe-group"><div class="dedupe-group-head">${esc(g.name)} — ${g.entries.length}×</div>${rows}</div>`;
+    return `<div class="dedupe-group"><div class="dedupe-group-head">${esc(g.name)} — ${g.entries.length}×</div>${new Set(g.entries.map(e=>e.pw||'')).size>1?`<div style="font-size:0.736rem;color:var(--accent-ink);margin:2px 0 6px">${en?'The passwords are different: check which one works before removing.':'As palavras-passe são diferentes: vê qual é a certa antes de remover.'}</div>`:''}${rows}</div>`;
   }).join('');
 }
 function removeDuplicate(id){
@@ -4154,12 +4171,22 @@ function showNoteEditor(note){
   const arcBtn=document.getElementById('ne-archive-btn');
   if(arcBtn)arcBtn.textContent='📦 '+t('btnArchive');
 }
+// uma nota em que nada se escreveu não fica na lista (nem vai para a reciclagem)
+function notePrune(keep){
+  const n=notes.length;notes=notes.filter(x=>x.id===keep||x.archived||(x.title||'').trim()||(x.body||'').trim());
+  if(editingNoteId&&!notes.some(x=>x.id===editingNoteId))editingNoteId=null;
+  return notes.length!==n;
+}
+avHook('tab','before',()=>{if(avCurTab==='notes'&&notePrune()){hideNoteEditor();markUnsaved();}});
+avHook('lock','before',()=>{notePrune();});
 function newNote(){
+  notePrune();
   const note={id:Date.now().toString(36),title:'',body:'',createdAt:Date.now()};
   notes.push(note);editingNoteId=note.id;renderNotesList();showNoteEditor(note);
   document.getElementById('ne-title').focus();
 }
 function selectNote(id){
+  if(notePrune(id))markUnsaved();
   editingNoteId=id;
   const note=notes.find(n=>n.id===id);
   if(note){renderNotesList();showNoteEditor(note);}
@@ -4222,8 +4249,8 @@ function selectCardColor(color){
   document.querySelectorAll('.card-color-swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===color));
 }
 function formatCardNumber(el){
-  let v=el.value.replace(/\D/g,'').slice(0,16);
-  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+  const v=el.value.replace(/\D/g,'').slice(0,19);   // há cartões com 19 números; os American Express agrupam-se 4-6-5
+  el.value=/^3[47]/.test(v)&&v.length<=15?[v.slice(0,4),v.slice(4,10),v.slice(10)].filter(Boolean).join(' '):v.replace(/(.{4})/g,'$1 ').trim();
 }
 function formatExpiry(el){
   let v=el.value.replace(/\D/g,'').slice(0,4);
@@ -4475,15 +4502,9 @@ function saveAsset(){
   toast(en?'Saved!':'Guardado!');
 }
 
-async function deleteAsset(id){
-  const en=currentLang==='en';
+function deleteAsset(id){
   const a=assets.find(x=>x.id===id);if(!a)return;
-  if(!await avConfirm(en?('Delete "'+a.name+'"?'):('Apagar "'+a.name+'"?')))return;
-  const kind=a.kind;
-  assets=assets.filter(x=>x.id!==id);
-  logActivity('delete',a.name,'🗑️');
-  renderAssets(kind);markUnsaved();
-  toast(en?'Deleted.':'Apagado.');
+  assets=assets.filter(x=>x.id!==id);trashPut('asset',a,a.name||'','🗑️',()=>renderAssets(a.kind));
 }
 
 // ══ ABASTECIMENTOS (por veículo) ══
@@ -6315,14 +6336,9 @@ function saveStoreCard(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeStoreModal(force){if(force!==true&&formHold('store-overlay',closeStoreModal))return false;document.getElementById('store-overlay').classList.remove('open');}
-async function deleteStoreCard(id){
-  const en=currentLang==='en';
+function deleteStoreCard(id){
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
-  if(!await avConfirm(en?`Delete "${sc.name}"?`:`Apagar "${sc.name}"?`))return;
-  storeCards=storeCards.filter(x=>x.id!==id);
-  logActivity('delete',sc.name,'🗑️');
-  renderStoreCards();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+  storeCards=storeCards.filter(x=>x.id!==id);trashPut('store',sc,sc.name||'','🗑️',()=>renderStoreCards());
 }
 function showBarcode(id){
   const sc=storeCards.find(x=>x.id===id);if(!sc)return;
@@ -6554,14 +6570,9 @@ function saveSub(){
   toast(en?'Saved!':'Guardado!');
 }
 function closeSubModal(force){if(force!==true&&formHold('sub-overlay',closeSubModal))return false;document.getElementById('sub-overlay').classList.remove('open');}
-async function deleteSub(id){
-  const en=currentLang==='en';
+function deleteSub(id){
   const s=subscriptions.find(x=>x.id===id);if(!s)return;
-  if(!await avConfirm(en?`Delete "${s.name}"?`:`Apagar "${s.name}"?`))return;
-  subscriptions=subscriptions.filter(x=>x.id!==id);
-  logActivity('delete',s.name,'🗑️');
-  renderSubs();homeRender();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+  subscriptions=subscriptions.filter(x=>x.id!==id);trashPut('sub',s,s.name||'','🗑️',()=>{renderSubs();homeRender();});
 }
 
 // ══ INFORMAÇÃO PESSOAL RÁPIDA ══
@@ -6658,16 +6669,9 @@ function renamePerson(id){
   const nm=name.trim();if(!nm)return;
   p.name=nm;renderInfo();markUnsaved();
 }
-async function deletePerson(id){
-  const en=currentLang==='en';
+function deletePerson(id){
   const p=personalInfo.find(x=>x.id===id);if(!p)return;
-  const n=(p.fields||[]).length;
-  const msg=en?`Delete "${p.name}" and its ${n} detail(s)?`:`Apagar "${p.name}" e os seus ${n} dado(s)?`;
-  if(!await avConfirm(msg))return;
-  personalInfo=personalInfo.filter(x=>x.id!==id);
-  logActivity('delete',p.name,'🗑️');
-  renderInfo();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+  personalInfo=personalInfo.filter(x=>x.id!==id);trashPut('person',p,p.name||'','🗑️',()=>renderInfo());
 }
 // ── Campos de uma pessoa ──
 function openInfoModal(personId){
@@ -6721,15 +6725,9 @@ function saveInfo(){
   closeInfoModal(true);renderInfo();markUnsaved();
   toast(en?'Saved!':'Guardado!');
 }
-async function deleteInfoField(personId,fieldId){
-  const en=currentLang==='en';
-  const p=personalInfo.find(x=>x.id===personId);if(!p)return;
-  const f=(p.fields||[]).find(x=>x.id===fieldId);if(!f)return;
-  if(!await avConfirm(en?`Delete "${f.label}"?`:`Apagar "${f.label}"?`))return;
-  p.fields=p.fields.filter(x=>x.id!==fieldId);
-  logActivity('delete',f.label,'🗑️');
-  renderInfo();markUnsaved();
-  toast(en?'Deleted':'Apagado');
+function deleteInfoField(personId,fieldId){
+  const p=personalInfo.find(x=>x.id===personId),f=p&&(p.fields||[]).find(x=>x.id===fieldId);if(!f)return;
+  p.fields=p.fields.filter(x=>x.id!==fieldId);trashPut('field',f,f.label||'','🗑️',()=>renderInfo(),{person:p.id,personName:p.name||''});
 }
 
 // ══ 2FA / TOTP (RFC 6238 — validado contra vetores oficiais) ══
@@ -7872,14 +7870,26 @@ const TRASH_TYPE_META={
   card:{icon:'💳',label:{pt:'Cartão',en:'Card'}},
   doc:{icon:'📁',label:{pt:'Documento',en:'Document'}},
   totp:{icon:'🔢',label:{pt:'Código 2FA',en:'2FA Code'}},
+  sub:{icon:'🔁',label:{pt:'Subscrição',en:'Subscription'}},
+  store:{icon:'🎟️',label:{pt:'Cartão de loja',en:'Store card'}},
+  asset:{icon:'🏠',label:{pt:'Bem ou data',en:'Asset or date'}},
+  wifi:{icon:'📶',label:{pt:'Rede Wi-Fi',en:'Wi-Fi network'}},
+  person:{icon:'🆔',label:{pt:'Pessoa',en:'Person'}},
+  field:{icon:'🆔',label:{pt:'Dado pessoal',en:'Personal detail'}},
 };
+// apagar sem pergunta, com «Desfazer»: fica na reciclagem como tudo o resto
+function trashPut(type,data,name,icon,draw,extra){
+  const en=currentLang==='en',rec={type,data,deletedAt:Date.now(),...(extra||{})};
+  trash.unshift(rec);logActivity('delete',name,icon);draw();markUnsaved();
+  avUndoSnack(en?'«'+name+'» moved to the recycle bin':'«'+name+'» foi para a reciclagem',()=>{avTrashUndo(rec);draw();});
+}
 function trashItemName(it){
   if(it.type==='vault')return it.data.name||'...';
   if(it.type==='note')return it.data.title||'...';
   if(it.type==='card')return it.data.bank||'...';
   if(it.type==='doc')return it.data.title||'...';
-  if(it.type==='totp')return it.data.name||'...';
-  return '...';
+  if(it.type==='field')return it.data.label||'...';
+  return it.data.name||it.data.ssid||'...';
 }
 function cleanOldTrash(){
   trash=trash.filter(it=>Date.now()-it.deletedAt<TRASH_DAYS*86400000);
@@ -7956,6 +7966,16 @@ function restoreTrashItem(idx){
   else if(it.type==='card')bankCards.push(it.data);
   else if(it.type==='doc')documents.push(it.data);
   else if(it.type==='totp')totp.push(it.data);
+  else if(it.type==='sub')subscriptions.push(it.data);
+  else if(it.type==='store')storeCards.push(it.data);
+  else if(it.type==='asset')assets.push(it.data);
+  else if(it.type==='wifi')wifiNets.push(it.data);
+  else if(it.type==='person')personalInfo.push(it.data);
+  else if(it.type==='field'){
+    let p=personalInfo.find(x=>x.id===it.person);   // a pessoa também foi apagada: volta com este dado
+    if(!p)personalInfo.push(p={id:it.person||avUid(),name:it.personName||(en?'General':'Geral'),fields:[]});
+    (p.fields=Array.isArray(p.fields)?p.fields:[]).push(it.data);
+  }else{toast(en?'This item comes from a newer version of the app. Update it to restore.':'Este item vem de uma versão mais recente da app. Atualiza-a para o restaurar.');return false;}
   logActivity('restore',trashItemName(it),'♻️');
   trash.splice(idx,1);
   renderAll();
@@ -7968,17 +7988,21 @@ async function deleteTrashForever(idx){
   if(!await avConfirm(currentLang==='en'
     ?'Permanently delete? This CANNOT be undone!'
     :'Apagar permanentemente? Esta ação NÃO pode ser desfeita!'))return;
-  trash.splice(idx,1);
+  // a lista pode ter mudado com a pergunta aberta (sincronização): apaga-se o item que se viu, não o que está agora nessa posição
+  const sig=x=>x.type+'|'+x.deletedAt+'|'+(x.data&&x.data.id),at=trash.includes(it)?trash.indexOf(it):trash.findIndex(x=>sig(x)===sig(it));
+  if(at<0){renderTrash();return;}
+  trash.splice(at,1);
   renderTrash();
   toast(currentLang==='en'?'Permanently deleted.':'Apagado permanentemente.');
   markUnsaved();
 }
 async function emptyTrash(){
   if(!trash.length)return;
+  const sig=x=>x.type+'|'+x.deletedAt+'|'+(x.data&&x.data.id),shown=new Set(trash.map(sig));
   if(!await avConfirm(currentLang==='en'
     ?`Permanently delete all ${trash.length} items? This CANNOT be undone!`
     :`Apagar permanentemente os ${trash.length} itens? Esta ação NÃO pode ser desfeita!`))return;
-  trash=[];
+  trash=trash.filter(x=>!shown.has(sig(x)));   // só o que estava à vista quando se perguntou
   renderTrash();
   toast(currentLang==='en'?'Recycle bin emptied.':'Reciclagem esvaziada.');
   markUnsaved();
@@ -8070,10 +8094,10 @@ async function deleteFolder(id,scope='doc'){
   const f=folderById(id,arr);if(!f)return;
   const c2=folderDirectCounts(id,arr,items);
   const total=c2.docs+c2.folders+c2.arch,more=c2.arch?(en?` (+ ${c2.arch} archived)`:` (+ ${c2.arch} arquivado${c2.arch===1?'':'s'})`):'';
-  const parentLabel=scopePathLabel(f.parentId||null,scope);
+  const parentLabel=scopePathLabel(f.parentId||null,scope),n=(k,a,b)=>k+' '+(k===1?a:b);
+  const what=[c2.docs+c2.arch?(scope==='vault'?n(c2.docs,en?'account':'conta',en?'accounts':'contas'):n(c2.docs,en?'document':'documento',en?'documents':'documentos'))+more:'',c2.folders?n(c2.folders,en?'subfolder':'subpasta',en?'subfolders':'subpastas'):''].filter(Boolean).join(en?' and ':' e ');
   const msg=total
-    ?(en?`Delete "${f.name}"? Its ${c2.docs} document(s)${more} and ${c2.folders} subfolder(s) move up to ${parentLabel}.`
-        :`Apagar "${f.name}"? Os ${c2.docs} documento(s)${more} e ${c2.folders} subpasta(s) passam para ${parentLabel}.`)
+    ?(en?`Delete "${f.name}"? What is inside moves up to ${parentLabel}: ${what}.`:`Apagar "${f.name}"? O que lá está passa para ${parentLabel}: ${what}.`)
     :(en?`Delete folder "${f.name}"?`:`Apagar a pasta "${f.name}"?`);
   if(!await avConfirm(msg))return;
   items.forEach(d=>{if((d.folderId||null)===id)d.folderId=f.parentId||null;});
@@ -8785,13 +8809,9 @@ function saveWifiNet(){
 async function deleteWifiNet(id){
   const n=wifiNets.find(x=>x.id===id);if(!n)return;
   const en=currentLang==='en';
-  if(!await avConfirm(en?`Delete "${n.name||n.ssid}"?`:`Apagar "${n.name||n.ssid}"?`))return;
   wifiNets=wifiNets.filter(x=>x.id!==id);
-  logActivity('delete',n.name||n.ssid,'📶');
   if(editingWifiId===id)resetWifiForm();
-  renderWifiList();renderWifiBar();
-  toast(en?'Network deleted.':'Rede apagada.');
-  markUnsaved();
+  trashPut('wifi',n,n.name||n.ssid,'📶',()=>{renderWifiList();renderWifiBar();});
 }
 
 // ══ WIFI QR ══
@@ -10472,11 +10492,10 @@ function aurDeleteEnt(e){
     const still=aurA(aurGlobal(d[1])).some(x=>x&&x.id===id);
     if(still)return aurSay(aurL('Ficou tudo como estava.','Nothing was changed.'));
     if(AUR.last&&AUR.last.obj===e.obj)AUR.last=null;
-    const inTrash=['vault','doc','note','bank'].includes(e.type);
-    const canUndo=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
-    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),canUndo?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
+    const inTrash=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
+    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),inTrash?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
   };
-  // Wi-Fi, bens e subscrições perguntam antes de apagar: a Aurora responde depois da resposta (antes dizia logo «ficou tudo como estava»)
+  // o que pergunta antes de apagar: a Aurora responde depois da resposta
   return r&&typeof r.then==='function'?r.then(after,after):after();
 }
 // «Desfazer»: recupera o próprio item pela identificação — o nome nunca volta a ser lido como um pedido (v13.21)
@@ -12316,7 +12335,7 @@ function avPwGate(fn){
 // mostra o texto num elemento e regista como esconder (hide) — volta a esconder ao fim de 30 s
 function avPwReveal(el,pw,hide){
   if(!el)return;
-  el.textContent=pw;
+  el.textContent=pw;fxDecode(el,pw);
   const rec={el,hide,t:setTimeout(()=>avPwHideOne(rec),AV_PWV.secs*1000)};
   AV_PWV.list.add(rec);
 }
@@ -15093,7 +15112,7 @@ function skRenderSettings(){
   box.innerHTML=`<div class="sk-lbl">${en?'Style':'Estilo'}</div>
   <div class="sk-opts">${opt('onix','Ónix &amp; Ouro')}${opt('nordico',en?'Nordic':'Nórdico')}</div>
   <div class="sk-lbl">${en?'Mode':'Modo'}</div>
-  ${seg('setSkinMode',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}`;
+  ${seg('skModeTap',[['dark',en?'Dark':'Escuro'],['light',en?'Light':'Claro']],dark?'dark':'light')}`;
   box.querySelectorAll('.sk-seg').forEach(b=>fxPillKeep(b,b.firstElementChild.dataset.act));
 }
 avHook('openSettings','after',()=>skRenderSettings());
@@ -16767,7 +16786,8 @@ function homeTiles(){
   else{const l=avBkGet('av_off_copy');T.push(['copy',en?'Backup':'Cópia',l?cap(avRelDays(-Math.floor((Date.now()-l)/864e5),en)):en?'None':'Nenhuma',l?(en?'outside this device':'fora deste dispositivo'):en?'Make the first one':'Faz a primeira',!l]);}
   return T;
 }
-function homeRender(){
+function homeRender(){return avHooked('homeRender',homeRenderCore,this,arguments);}
+function homeRenderCore(){
   const box=document.getElementById('dash-home');if(!box)return;
   if(!masterKey&&!presentationMode){box.innerHTML='';return;}
   const en=currentLang==='en',favs=vault.filter(e=>e.fav&&!e.archived).sort((a,b)=>(a.order||0)-(b.order||0)),few=!HOME.all&&favs.length>8;
@@ -16776,6 +16796,8 @@ function homeRender(){
       return '<button type="button" class="hm-fav" data-act="'+(e.pw?'avCopyPw':'avnOpen')+'" data-arg="'+esc(e.id)+'" aria-label="'+(e.pw?(en?'Copy the password of ':'Copiar a palavra-passe de '):en?'Open ':'Abrir ')+esc(e.name)+'">'+i+'<span>'+esc(e.name)+'</span></button>';}).join('')+'</div>'+(favs.length>8?'<button type="button" class="hm-all" data-act="homeFavs" aria-expanded="'+!few+'">'+(few?(en?'Show all '+favs.length:'Ver as '+favs.length):en?'Show fewer':'Ver menos')+'</button>':'')
       :vault.length?'<p class="hm-e">'+(en?'Mark accounts with ☆ Favourite to have them here, one tap away.':'Marca contas com ☆ Favorito para as teres aqui, a um toque.')+'</p>':'');
 }
+// os números rolam quando mudam (e a primeira vez, ao abrir o cofre)
+avHook('homeRender','after',()=>document.querySelectorAll('#dash-home .hm-t').forEach(t=>{const b=t.querySelector('b');fxNum(b,t.dataset.arg,b.textContent);}));
 function homeGo(k){
   if(k==='sec'){if(avIsDesk())openHealthCheck();else cvOpen('sec');}
   else if(k==='next')openCalendar();else if(k==='subs')openSubsScreen();else if(k==='docs')switchTab('docs');else if(k==='copy')openSettingsTab('dados');
@@ -16914,7 +16936,7 @@ function avOkCopy(){
 const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k]';
 function avRows(){
   const m=new Map(),l=document.querySelectorAll(AVM_ROWS);if(l.length>400)return m;
-  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top});});
+  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height});});
   return m;
 }
 // apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
@@ -16923,7 +16945,9 @@ function avShift(draw){
   if(skStill()||avCut()||document.hidden)return draw();
   const was=avRows(),out=draw();if(!was.size)return out;
   const o={duration:220,easing:'cubic-bezier(.2,.8,.2,1)'};
-  avRows().forEach((n,k)=>{
+  const now=avRows();
+  fxGone([...was].filter(([k,w])=>!now.has(k)&&!w.e.isConnected).map(x=>x[1]),now.size);
+  now.forEach((n,k)=>{
     const w=was.get(k);if(w&&w.e===n.e&&w.x===n.x&&w.y===n.y)return;
     if(!w)n.e.animate([{opacity:0},{opacity:1}],o);
     else if(w.x!==n.x||w.y!==n.y)n.e.animate([{transform:'translate('+(w.x-n.x)+'px,'+(w.y-n.y)+'px)'},{transform:'none'}],o);
@@ -17071,8 +17095,12 @@ avHook('lock','before',holdStop);
    fxBub     o número por cima de uma barra de arrastar balança com a velocidade do dedo
    fxBar     o botão em que se tocou passa a barra de progresso e volta a botão no fim
    fxFind    a pesquisa do topo estica-se a partir da lupa e volta para ela
+   fxTheme   o modo claro ou escuro alastra a partir do botão
+   fxNum     os números do Início rolam quando mudam
+   fxDecode  a palavra-passe forma-se letra a letra quando se mostra
+   fxGone    a linha apagada fecha-se no sítio dela
    Interruptores, menus, estrela e linhas de espera são só CSS (fim do styles.css). Nada disto atrasa a ação. */
-const FX={mag:null,bub:new WeakMap(),findT:0,pos:{},ro:null};
+const FX={mag:null,bub:new WeakMap(),findT:0,pos:{},ro:null,num:{},vt:null};
 
 /* ── marca que desliza ── */
 function fxPill(box,jump){
@@ -17165,3 +17193,55 @@ function fxFind(tb,on){
   if(!on)FX.findT=setTimeout(()=>tb.classList.remove('m-out'),190);
 }
 avHook('lock','before',()=>{fxMagOff();clearTimeout(FX.findT);document.querySelectorAll('.topbar.m-out').forEach(t=>t.classList.remove('m-out'));document.querySelectorAll('.fx-bar').forEach(fxBarEnd);});
+
+/* ── modo que alastra ── */
+function fxTheme(run){
+  const b=AVM.tap;
+  if(skStill()||document.hidden||!document.startViewTransition||!b||!b.isConnected||performance.now()-AVM.tapT>1000)return run();
+  const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.documentElement;
+  h.style.setProperty('--vx',x+'px');h.style.setProperty('--vy',y+'px');h.style.setProperty('--vr',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+'px');
+  h.classList.add('fx-wipe');
+  const t=FX.vt=document.startViewTransition(run);t.ready.catch(()=>{});
+  t.finished.catch(()=>{}).then(()=>{if(FX.vt!==t)return;FX.vt=null;h.classList.remove('fx-wipe');['--vx','--vy','--vr'].forEach(k=>h.style.removeProperty(k));});
+}
+function skModeTap(mode){if((currentTheme==='light')===(mode==='light'))return;fxTheme(()=>setSkinMode(mode));}
+avAllow('skModeTap');
+
+/* ── números que rolam ── (o texto do elemento é sempre o valor certo; o antigo só se vê a sair) */
+const FX_NUM=700;
+function fxNum(el,key,v){
+  const now=performance.now(),p=FX.num[key];
+  if(!p||p.v!==v)FX.num[key]={v,old:p?p.v:'',t:now};
+  const n=FX.num[key],gone=now-n.t;if(gone>FX_NUM||skStill()||!/\d/.test(v))return;
+  const o=n.old.replace(/\D/g,''),d=v.replace(/\D/g,'');let i=0;
+  el.innerHTML=[...v].map(c=>{
+    if(!/\d/.test(c))return esc(c);
+    const q=o[o.length-d.length+i]||'0',k=i++;
+    return q===c?c:'<span class="fx-d" data-o="'+q+'" style="animation-delay:'+Math.round(k*45-gone)+'ms">'+c+'</span>';
+  }).join('');
+}
+
+/* ── palavra-passe que se forma ── para logo se o campo mudar (voltar a esconder, bloquear) */
+function fxDecode(el,txt){
+  if(skStill()||avCut()||document.hidden||!txt||txt.length>80)return;
+  const A='#%&*+=?@$<>/0123456789',t0=performance.now(),ms=Math.min(460,160+txt.length*16),c=[...txt];let last=txt;
+  const step=now=>{
+    if(!el.isConnected||el.textContent!==last)return;
+    const k=Math.floor((now-t0)/ms*c.length);
+    last=k>=c.length?txt:c.map((x,i)=>i<k||x===' '?x:A[Math.floor(Math.random()*A.length)]).join('');
+    el.textContent=last;if(k<c.length)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ── linha que se fecha ── */
+function fxGone(L,left){
+  if(!L.length||L.length>3)return;   // muitas de uma vez é outra lista, não um apagar
+  L.forEach(w=>{
+    const g=w.e.cloneNode(true);g.classList.add('fx-gone');g.inert=true;g.setAttribute('aria-hidden','true');
+    [g,...g.querySelectorAll('*')].forEach(e=>{e.removeAttribute('id');e.removeAttribute('data-act');e.removeAttribute('data-k');});
+    g.style.cssText='left:'+w.x+'px;top:'+w.y+'px;width:'+w.w+'px;height:'+w.h+'px';
+    document.body.appendChild(g);setTimeout(()=>g.remove(),240);
+  });
+}
+avHook('lock','before',()=>{FX.num={};if(FX.vt)try{FX.vt.skipTransition();}catch(e){}document.querySelectorAll('.fx-gone').forEach(g=>g.remove());});

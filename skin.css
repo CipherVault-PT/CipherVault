@@ -160,7 +160,7 @@ html[data-skin="onix"] .sk-joia{--g:201,150,60}
 html[data-skin="nordico"] .sk-joia{--g:60,200,150}
 .sk-joia::before{content:'';position:absolute;inset:-7%;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(var(--accent-rgb),.3) 0 .5deg,transparent .5deg 7.5deg);-webkit-mask:radial-gradient(circle,transparent 46.5%,#000 47%,transparent 70%);mask:radial-gradient(circle,transparent 46.5%,#000 47%,transparent 70%)}
 .sk-joia::after{content:'';position:absolute;inset:-4%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(var(--g),.34),rgba(var(--g),.1) 46%,transparent 66%)}
-.sk-gem-btn{position:absolute;inset:0;z-index:1;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent} /* arrastar o dedo na joia move a luz (não desliza o ecrã) */
+.sk-gem-btn{position:absolute;inset:0;z-index:1;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;touch-action:none} /* arrastar o dedo na joia move a luz (não desliza o ecrã) */
 .sk-gem-btn:active .sk-gem{transform:scale(.985)}
 .sk-gem-btn.bio::after{content:'';position:absolute;inset:6%;border-radius:50%;border:1px solid var(--accent);opacity:0;animation:skPing 2.4s ease-out infinite}
 .sk-gem{position:relative;display:block;width:100%;height:100%;transition:transform .2s ease}
@@ -266,7 +266,7 @@ html.sk-new .subtab-btn.active{background:transparent;border-color:var(--sk-line
   html.sk-new #app>.tabs{display:none}
   html.sk-new body.av-app-on #app{padding-bottom:calc(76px + var(--sa-bottom))}
   html.sk-new .sk-bnav{position:fixed;left:0;right:0;bottom:0;z-index:130;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;height:calc(70px + var(--sa-bottom));padding:0 4px var(--sa-bottom);background:var(--bg);border-top:1px solid var(--border)}
-  html.sk-new .sk-bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;border:0;background:none;color:var(--text-muted);font:500 0.716rem/1 var(--f-body);letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  html.sk-new .sk-bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;border:0;background:none;color:var(--text-muted);font:500 0.716rem/1 var(--f-body);letter-spacing:1.6px;text-transform:uppercase;cursor:pointer}
   html.sk-new .sk-bn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
   html.sk-new .sk-bn.on{color:var(--accent-ink)}
   html.sk-new .sk-bn-aur{justify-self:center;width:56px;height:56px;margin-top:-22px;padding:1.5px;border:0;border-radius:50%;background:var(--sk-rgb);box-shadow:0 10px 26px -8px rgba(var(--indigo-68-rgb),.55),0 0 18px -4px rgba(var(--teal-45-rgb),.45);cursor:pointer}
@@ -534,8 +534,15 @@ html.sk-new .av-nudge-b.go{color:var(--sk-on-gold)}
   html.sk-new body.av-clip-on #av-nudge{translate:0 -40px}   /* sobe com o ＋ enquanto a faixa «Copiado» está à vista */
 }
 @media(max-width:1023px){html.sk-new .topbar-logo{padding-block:12px!important;margin-block:-12px}}   /* telemóvel/tablet: zona de toque do logótipo ~43 px */
-#settings-overlay .f-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:3;padding:20px 0 12px;background:var(--panel)}
-#settings-overlay>.modal{padding-top:0}   /* a margem é do cabeçalho: ao descer, o título ficava cortado em cima */
+#settings-overlay .f-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:3;padding:20px 0 0;margin-bottom:20px;background:var(--panel)}
+/* a mesma altura em todas as abas: a janela não cresce nem encolhe ao trocar. A margem de cima é do cabeçalho */
+#settings-overlay>.modal{display:flex;flex-direction:column;height:min(720px,92vh);padding-top:0}
+#settings-overlay>.modal>*{flex:none}
+#settings-overlay .modal-actions{margin-top:auto}
+#settings-overlay .settings-nav{flex:1 0 100%;margin-bottom:0}
+#settings-overlay .settings-title{scroll-margin-top:150px}
+@media(max-width:768px){#settings-overlay>.modal{height:92vh}}
+@media(max-height:480px){#settings-overlay .f-head{position:static}#settings-overlay .settings-title{scroll-margin-top:12px}}   /* telemóvel deitado: o cabeçalho tapava meia página */
 #settings-overlay .f-head .modal-title{margin-bottom:0}
 .lp-dot{color:var(--accent)}
 

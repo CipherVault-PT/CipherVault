@@ -44,6 +44,8 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
   quis a app simples (jan. 2027). Não propor voltar a juntar temas, fundos ou cores personalizadas.
 - **Um toque tem de ter sempre o mesmo efeito:** se arrastar só funciona em cima da joia, tocar fora dela não pode mexer-lhe. Nada de reações a meias.
 - **Emojis:** fora das mensagens da app. Na conversa, um de vez em quando, a acompanhar o tom.
+- **Uma janela com abas não muda de tamanho** ao trocar de aba (o Aspeto ficava pequeno e a Segurança grande: «não faz sentido»).
+- **Nada do aspeto do browser a aparecer por cima do nosso:** o realce azul ao tocar num botão parecia texto selecionado.
 
 ## Funcionamento
 - **Impressão digital primeiro.** Com ela configurada, entrar é um toque; o resto fica atrás de uma ligação discreta, mas existe sempre

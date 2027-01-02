@@ -45,7 +45,7 @@ test('uma fatura arquivada já não aparece por pagar nem por ler', async ({ pag
 
 test('apagar a pasta diz que também há um arquivado, e a pesquisa marca-o', async ({ page }) => {
   await preparar(page); await page.evaluate(() => { archiveDoc('sv'); window.__avAskManual = true; void deleteFolder('pf'); });
-  await expect(page.locator('#av-ask')).toContainText('1 documento(s)'); await expect(page.locator('#av-ask')).toContainText('1 arquivado');
+  await expect(page.locator('#av-ask')).toContainText('1 documento ('); await expect(page.locator('#av-ask')).toContainText('1 arquivado');
   await page.evaluate(() => avAskClose(false));
   await page.evaluate(() => { document.getElementById('search-input').value = 'seguro'; gsRun(); });
   const c = page.locator('#global-search-results .entry-card');

@@ -133,7 +133,7 @@ function avPwGate(fn){
 // mostra o texto num elemento e regista como esconder (hide) — volta a esconder ao fim de 30 s
 function avPwReveal(el,pw,hide){
   if(!el)return;
-  el.textContent=pw;
+  el.textContent=pw;fxDecode(el,pw);
   const rec={el,hide,t:setTimeout(()=>avPwHideOne(rec),AV_PWV.secs*1000)};
   AV_PWV.list.add(rec);
 }

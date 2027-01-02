@@ -45,7 +45,7 @@ function avOkCopy(){
 const AVM_ROWS='#cards-grid .entry-card[id],.bank-card-wrap[id],.doc-card[data-k],.totp-card[data-k],.note-item[data-k]';
 function avRows(){
   const m=new Map(),l=document.querySelectorAll(AVM_ROWS);if(l.length>400)return m;
-  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top});});
+  l.forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.bottom>-200&&r.top<innerHeight+200)m.set(e.id||e.dataset.k,{e,x:r.left,y:r.top,w:r.width,h:r.height});});
   return m;
 }
 // apagou-se algo: redesenha a lista dele e, se estiver à vista outro separador (Início, Arquivo…), esse também
@@ -54,7 +54,9 @@ function avShift(draw){
   if(skStill()||avCut()||document.hidden)return draw();
   const was=avRows(),out=draw();if(!was.size)return out;
   const o={duration:220,easing:'cubic-bezier(.2,.8,.2,1)'};
-  avRows().forEach((n,k)=>{
+  const now=avRows();
+  fxGone([...was].filter(([k,w])=>!now.has(k)&&!w.e.isConnected).map(x=>x[1]),now.size);
+  now.forEach((n,k)=>{
     const w=was.get(k);if(w&&w.e===n.e&&w.x===n.x&&w.y===n.y)return;
     if(!w)n.e.animate([{opacity:0},{opacity:1}],o);
     else if(w.x!==n.x||w.y!==n.y)n.e.animate([{transform:'translate('+(w.x-n.x)+'px,'+(w.y-n.y)+'px)'},{transform:'none'}],o);

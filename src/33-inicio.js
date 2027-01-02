@@ -20,7 +20,8 @@ function homeTiles(){
   else{const l=avBkGet('av_off_copy');T.push(['copy',en?'Backup':'Cópia',l?cap(avRelDays(-Math.floor((Date.now()-l)/864e5),en)):en?'None':'Nenhuma',l?(en?'outside this device':'fora deste dispositivo'):en?'Make the first one':'Faz a primeira',!l]);}
   return T;
 }
-function homeRender(){
+function homeRender(){return avHooked('homeRender',homeRenderCore,this,arguments);}
+function homeRenderCore(){
   const box=document.getElementById('dash-home');if(!box)return;
   if(!masterKey&&!presentationMode){box.innerHTML='';return;}
   const en=currentLang==='en',favs=vault.filter(e=>e.fav&&!e.archived).sort((a,b)=>(a.order||0)-(b.order||0)),few=!HOME.all&&favs.length>8;
@@ -29,6 +30,8 @@ function homeRender(){
       return '<button type="button" class="hm-fav" data-act="'+(e.pw?'avCopyPw':'avnOpen')+'" data-arg="'+esc(e.id)+'" aria-label="'+(e.pw?(en?'Copy the password of ':'Copiar a palavra-passe de '):en?'Open ':'Abrir ')+esc(e.name)+'">'+i+'<span>'+esc(e.name)+'</span></button>';}).join('')+'</div>'+(favs.length>8?'<button type="button" class="hm-all" data-act="homeFavs" aria-expanded="'+!few+'">'+(few?(en?'Show all '+favs.length:'Ver as '+favs.length):en?'Show fewer':'Ver menos')+'</button>':'')
       :vault.length?'<p class="hm-e">'+(en?'Mark accounts with ☆ Favourite to have them here, one tap away.':'Marca contas com ☆ Favorito para as teres aqui, a um toque.')+'</p>':'');
 }
+// os números rolam quando mudam (e a primeira vez, ao abrir o cofre)
+avHook('homeRender','after',()=>document.querySelectorAll('#dash-home .hm-t').forEach(t=>{const b=t.querySelector('b');fxNum(b,t.dataset.arg,b.textContent);}));
 function homeGo(k){
   if(k==='sec'){if(avIsDesk())openHealthCheck();else cvOpen('sec');}
   else if(k==='next')openCalendar();else if(k==='subs')openSubsScreen();else if(k==='docs')switchTab('docs');else if(k==='copy')openSettingsTab('dados');
