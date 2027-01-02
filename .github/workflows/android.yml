@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-diagnostico-4
+  group: android-diagnostico-5
   cancel-in-progress: true
 
 jobs:
@@ -22,11 +22,22 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        v: [{ n: v31, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: v30, sha: 606e3276647994c4559fc053892eaa1d0b5109de }]
+        v: [{ n: nordico, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semraios, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semjoia, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semfolha, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: v30onix, sha: 606e3276647994c4559fc053892eaa1d0b5109de }]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ matrix.v.sha }}
+      - name: Variante
+        run: |
+          case "${{ matrix.v.n }}" in
+            nordico) sed -i "s/skin = 'onix'/skin = 'nordico'/; s/setItem('av_skin', 'onix')/setItem('av_skin', 'nordico')/" js/skin-boot.js ;;
+            semraios) echo '.sk-joia::before{display:none}' >> skin.css ;;
+            semjoia) echo 'html.sk-new .sk-art{display:none}' >> skin.css ;;
+            semfolha) echo 'html[data-skin="onix"]{--sk-gold:#c9a44c;--sk-foil:linear-gradient(#e6cb7e,#e6cb7e)} html.sk-new .sk-brand span{background:none;color:#e6cb7e}' >> skin.css ;;
+            v30onix) sed -i "s/get('av_skin', 'safira')/get('av_skin', 'onix')/; s/first = skin === 'safira' ? 'joia' : 'lanterna'/first = 'joia'/" js/skin-boot.js ;;
+          esac
+          git diff --stat
+          sed -i 's/TRIES = 5/TRIES = 2/' tests/android/run-smoke.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -72,17 +83,29 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [{ n: v31, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: v30, sha: 606e3276647994c4559fc053892eaa1d0b5109de }]
+        v: [{ n: nordico, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semraios, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semjoia, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: semfolha, sha: bb857c436f57410844917dea7d03efb2cbc6c815 }, { n: v30onix, sha: 606e3276647994c4559fc053892eaa1d0b5109de }]
         g: [{ n: atual, o: '' }]
-        r: [1, 2, 3, 4, 5, 6]
+        r: [1, 2, 3]
     env:
       # também usadas por run-smoke.mjs, quando o emulador morre e é preciso arrancar outro
       EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none ${{ matrix.g.o }}
       AV_APKS: out/AuroraVault-debug.apk out/LojaDeTeste.apk
+      AV_TESTS: ./smoke.mjs
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ matrix.v.sha }}
+      - name: Variante
+        run: |
+          case "${{ matrix.v.n }}" in
+            nordico) sed -i "s/skin = 'onix'/skin = 'nordico'/; s/setItem('av_skin', 'onix')/setItem('av_skin', 'nordico')/" js/skin-boot.js ;;
+            semraios) echo '.sk-joia::before{display:none}' >> skin.css ;;
+            semjoia) echo 'html.sk-new .sk-art{display:none}' >> skin.css ;;
+            semfolha) echo 'html[data-skin="onix"]{--sk-gold:#c9a44c;--sk-foil:linear-gradient(#e6cb7e,#e6cb7e)} html.sk-new .sk-brand span{background:none;color:#e6cb7e}' >> skin.css ;;
+            v30onix) sed -i "s/get('av_skin', 'safira')/get('av_skin', 'onix')/; s/first = skin === 'safira' ? 'joia' : 'lanterna'/first = 'joia'/" js/skin-boot.js ;;
+          esac
+          git diff --stat
+          sed -i 's/TRIES = 5/TRIES = 2/' tests/android/run-smoke.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
