@@ -93,3 +93,9 @@ document.addEventListener('touchend',()=>{
 },{passive:true});
 document.addEventListener('touchcancel',avSheetDrop,{passive:true});
 avHook('lock','before',avSheetDrop);
+
+/* fim da página no telemóvel: numa página que mal desliza (até 80 px) o «＋» fica à vista, e o rodapé tem de passar por cima dele;
+   nas outras o «＋» esconde-se ao descer e o rodapé encosta à barra (havia um vazio de ~180 px no fim) */
+function avFoot(){const b=document.body;b.classList.remove('av-short');if(document.documentElement.scrollHeight<=innerHeight+80)b.classList.add('av-short');}
+{let r=0;const q=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;if(masterKey)avFoot();});};
+  avHook('tab','after',q);avHook('renderAll','after',q);addEventListener('resize',q);avHook('unlock','after',()=>setTimeout(q,700));}

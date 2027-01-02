@@ -168,12 +168,14 @@ test.describe('App Android (ponte nativa simulada)', () => {
     await page.locator('#av-auth-go').click();
     await expect.poll(async () => (await calls(page, 'setSecure')).at(-1)).toEqual({ on: false });
     await expect(page.locator('#s-secure-off')).toHaveClass(/\bon\b/);
-    // ligar outra vez não pede nada; e ao bloquear o cofre volta a ligar-se sozinho
-    await page.locator('#s-secure-on').click();
+    // quem decide é o dono: bloquear o cofre não volta a ligar o bloqueio de capturas
+    const n = (await calls(page, 'setSecure')).length;
+    await page.evaluate(() => lockApp()); await page.waitForTimeout(400);
+    expect((await calls(page, 'setSecure')).length).toBe(n); expect(await page.evaluate(() => AV_APP.secure)).toBe(false);
+    // ligar outra vez não pede nada
+    await page.evaluate(() => avSetSecure(true));
     await expect.poll(async () => (await calls(page, 'setSecure')).at(-1)).toEqual({ on: true });
-    await page.evaluate(() => { AV_APP.secure = false; lockApp(); });
-    await expect.poll(async () => (await calls(page, 'setSecure')).at(-1)).toEqual({ on: true });
-    expect(await page.evaluate(() => AV_APP.secure)).toBe(true);
+    await expect(page.locator('#s-secure-on')).toHaveClass(/\bon\b/);
   });
 
   test('impressão digital: ativar, desbloquear, cancelar e impressões digitais mudadas', async ({ page }) => {
@@ -196,6 +198,22 @@ test.describe('App Android (ponte nativa simulada)', () => {
     expect(r).toEqual({ credLen: 16, ok: 'bio-pass-123', cancel: 'cancelled', gone: true, recAfter: false, keys: 0 });
     // o pedido mostra o texto certo
     expect((await calls(page, 'bioPrf'))[0]).toMatchObject({ title: 'Aurora Vault', cancel: 'Cancelar' });
+  });
+
+  test('confirmar quem és com impressão digital: só aparece o pedido do Android; a nossa janela só se falhar', async ({ page }) => {
+    await openApp(page);
+    await createVault(page, 'bio-pass-123');
+    await page.evaluate(async () => { await doBioSetup(); AV_CC.authAt = 0; window.__nat.calls.length = 0; window.__viu = 0; new MutationObserver(() => { if (document.querySelector('#av-auth.open')) window.__viu++; }).observe(document.body, { subtree: true, childList: true, attributes: true }); });
+    // dois toques seguidos: um só pedido, com o motivo escrito, e a nossa janela nunca aparece
+    expect(await page.evaluate(async () => Promise.all([avAuth('Para mostrar a palavra-passe'), avAuth('Para mostrar a palavra-passe')]))).toEqual([true, true]);
+    expect(await calls(page, 'bioPrf')).toHaveLength(1); expect((await calls(page, 'bioPrf'))[0].subtitle).toBe('Para mostrar a palavra-passe');
+    expect(await page.evaluate(() => window.__viu)).toBe(0);
+    // cancelar: aí sim, com as outras formas, e sem voltar a pedir sozinha
+    await page.evaluate(() => { AV_CC.authAt = 0; window.__nat.fail.bio = 'cancelled'; window.__r = null; avAuth('Outra').then(v => { window.__r = v; }); });
+    await expect(page.locator('#av-auth.open')).toContainText('Cancelado'); await page.waitForTimeout(300);
+    expect(await calls(page, 'bioPrf')).toHaveLength(2);
+    await page.evaluate(() => { window.__nat.fail.bio = null; }); await page.locator('#av-auth-fp').click();
+    await expect.poll(() => page.evaluate(() => window.__r)).toBe(true); await expect(page.locator('#av-auth')).toBeHidden();
   });
 
   test('PIN selado no chip: errado conta tentativas, certo abre, chave perdida não conta como PIN errado', async ({ page }) => {
