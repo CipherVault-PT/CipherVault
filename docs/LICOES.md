@@ -52,6 +52,8 @@
 - **Teclas perdidas no emulador** («Escrita-22» ficou «E»): a lista de sugestões fecha à primeira letra e engole as seguintes do `input text`.
   → Escrever letra a letra e confirmar o campo. Repetir a mesma escrita rápida não resolveu.
 - Repetir um job falhado no máximo **uma** vez; à segunda é um erro verdadeiro.
+- **A vigiar:** no motor do iPhone, `lock-ui` «o olho da palavra-passe» falhou uma vez na 13.28 (o toque no olho não mudou o campo) e passou na repetição,
+  sem causa provada. Se voltar a falhar, procurar a causa e não repetir.
 - Um push novo cancela o CI em curso do mesmo ramo: juntar as mudanças antes de enviar.
 - Nas sessões na nuvem não se consegue: descarregar artefactos do CI, o Android SDK (`dl.google.com`), nem ler segredos.
   Alternativas: capturas nos registos (skill `publicar-versao`) e `npm run java`.
