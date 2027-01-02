@@ -91,7 +91,7 @@ const CASES = [
   ['quem és tu', /Sou a Aurora/],
   ['não percebi', /Sem problema/],
   ['alguma coisa urgente?', /coisas para tratar/],
-  ['modo escuro', /Temas escuros/],
+  ['modo escuro', /Modo escuro ligado/],
   ['codigos de autenticacao', /códigos 2FA/],
   ['abre a aba das garantias', /Garantias/],
   ['lembra-me amanhã de ligar ao banco', /Vou agendar[\s\S]*Ligar ao banco/],

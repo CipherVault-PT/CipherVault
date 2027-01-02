@@ -1,6 +1,6 @@
 # Ponto de situação
 
-**Última versão publicada: 13.31** (2 de janeiro de 2027). 518 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.31** (2 de janeiro de 2027). 504 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com

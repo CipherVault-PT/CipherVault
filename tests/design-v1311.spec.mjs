@@ -147,7 +147,7 @@ test.describe('v13.11 — design', () => {
     await expect(page.locator('#lnav-offline')).toHaveText('Só neste dispositivo');
     await page.evaluate(() => { dCfg('cid', 'x.apps.googleusercontent.com'); dCfg('on', '1'); });
     await expect(page.locator('#lnav-offline')).toHaveText('Encriptado · cópia no Drive');
-    await expect(page.locator('#l-hero-desc')).toContainText('cópia encriptada');
+    await expect(page.locator('#lock-encrypt-txt')).toContainText('cópia encriptada');
     await page.evaluate(() => { dCfg('on', null); dCfg('cid', null); });
     await expect(page.locator('#lnav-offline')).toHaveText('Só neste dispositivo');
   });

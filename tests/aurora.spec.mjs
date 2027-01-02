@@ -90,7 +90,7 @@ const CASES = [
   ['obrigado', /De nada/],
   ['resume o meu cofre', /Ponto de situação/],
   ['tenho alguma coisa para tratar esta semana?', /esta semana/],
-  ['muda para o tema claro', /Temas claros/],
+  ['muda para o tema claro', /Modo claro ligado/],
 ];
 
 test.describe('Aurora AI percebe pedidos reais', () => {
