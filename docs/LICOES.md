@@ -97,3 +97,5 @@
 - **Medir linhas acabadas de desenhar com `content-visibility:auto` dá alturas provisórias:** as contas de «de onde vem, para onde vai» saíam erradas. `avShift` liga `av-meas` durante a medição.
 - **Resposta ao toque com `opacity` mostra o que estava escondido com `opacity:0`:** os botões transparentes dos interruptores apareciam com «Ligado/Desligado» (erro da 13.33, visto num vídeo do dono). Usar `filter:opacity()`, que se soma ao que lá está.
 - **A barra de deslizar ocupa espaço no Android quando tem estilo próprio**, e os testes escondem-na: para a ver, `ignoreDefaultArgs:['--hide-scrollbars']`. Entre abas compridas e curtas a janela andava uns pontos para o lado (vídeo do dono).
+- **Um ecrã que «cabe à justa» aqui não cabe noutro lado** (13.34): com 6 px de folga, uma letra um pouco mais larga no CI passou «Sobre» para a linha de baixo e a entrada deixou de caber em 320×568. Medir a **folga**, não só se cabe, e experimentar com a letra de reserva.
+- **Um teste que finge `document.hidden` tem de fingir só quando precisa** (13.34): fingido sempre, o Safari ao recarregar fazia a app pensar que tinha voltado e pedir uma coisa a meio da saída.

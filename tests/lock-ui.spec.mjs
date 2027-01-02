@@ -175,7 +175,7 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
 
   for (const modo of ['bio', 'pin', 'master']) test(`abrir a app pede logo (${modo}); cancelar ou bloquear à mão deixa o convite a deslizar; sair e voltar pede outra vez`, async ({ page }) => {
     await page.setViewportSize({ width: 384, height: 780 });
-    await page.addInitScript(() => { window.__auto = true; window.__esc = false; Object.defineProperty(document, 'hidden', { get: () => window.__esc }); });
+    await page.addInitScript(() => { window.__auto = true; const real = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden').get; Object.defineProperty(document, 'hidden', { get: () => window.__esc ?? real.call(document) }); });   // só se finge quando o teste manda: senão, ao recarregar, a app achava que tinha voltado
     await remembered(page, modo === 'master' ? '' : `await savePinUnlock('482915');`);
     const campo = page.locator(modo === 'pin' ? '#pin-input' : '#master-pw'), convite = page.locator('#lk-swipe-hint'), vai = h => page.evaluate(h => { window.__esc = h; document.dispatchEvent(new Event('visibilitychange')); }, h);
     if (modo === 'bio') {

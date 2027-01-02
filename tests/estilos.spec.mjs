@@ -227,6 +227,9 @@ test.describe('Joia', () => {
       await page.setViewportSize({ width: w, height: h });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), { message: `${w}×${h}` }).toBeLessThanOrEqual(0);
     }
+    // com a letra de reserva do sistema (mais larga, o que aconteceu no CI) tem de haver folga para uma linha a mais
+    await page.addStyleTag({ content: '#lock-screen *{font-family:"DejaVu Serif",serif!important}' });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), { message: 'letra de reserva' }).toBeLessThanOrEqual(0);
   });
 
   test('modo claro e escuro, e o estilo fica em todos os ecrãs sem transbordar', async ({ page }) => {
