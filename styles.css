@@ -2520,6 +2520,7 @@ html .av-ok.av-ok.av-ok{position:relative;color:transparent}
 html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;width:auto;height:auto;border:0;background:none;color:var(--av-c);font:700 1.1rem/1 system-ui;opacity:1;transform:none}
 @keyframes avIn{from{opacity:0;transform:translateY(6px)}}
 @keyframes avSheetIn{from{transform:translateY(100%)}}
+@keyframes avCardIn{from{transform:translateY(100vh)}}
 @keyframes avFloatIn{from{opacity:0;transform:translate(-50%,16px)}}
 @keyframes avPopIn{from{opacity:0;scale:.5}}
 @media(prefers-reduced-motion:no-preference){
@@ -2536,7 +2537,7 @@ html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:au
   /* janelas do ecrã de entrada e a lista «Outras formas de entrar» */
   html:not(.av-cut) .login-modal{opacity:0;pointer-events:none;transition:opacity .2s ease,display .2s allow-discrete}
   html:not(.av-cut) .login-modal.open{opacity:1;pointer-events:auto}
-  .login-modal-card{animation-fill-mode:backwards}   /* com «both» a entrada prendia a janela e ela não podia sair */
+  .login-modal.open,.login-modal-card{animation-fill-mode:backwards}   /* com «both» a entrada prendia a janela e ela não podia sair */
   html:not(.av-cut) .login-modal-card{transition:transform .2s cubic-bezier(.4,0,.8,.6)}
   html:not(.av-cut) .login-modal:not(.open)>.login-modal-card{transform:translateY(30px) scale(.96)}
   .lk-opts{animation:avIn .2s ease-out}
@@ -2563,6 +2564,13 @@ html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:au
   html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth){transition:background-color .24s ease,display .24s allow-discrete}
   html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth):not(.open){opacity:1;background-color:transparent}
   @starting-style{html:not(.av-cut) :is(.modal-overlay,#av-ask,#av-auth).open{opacity:1;background-color:transparent}}
+  .login-modal.open{animation:none}
+  .login-modal-card{animation:avCardIn .32s cubic-bezier(.2,.8,.2,1) backwards}
+  html:not(.av-cut) .login-modal{transition:background-color .24s ease,backdrop-filter .24s ease,display .24s allow-discrete}
+  html:not(.av-cut) .login-modal:not(.open){opacity:1;background-color:transparent;backdrop-filter:blur(0)}
+  @starting-style{html:not(.av-cut) .login-modal.open{opacity:1;background-color:transparent;backdrop-filter:blur(0)}}
+  html:not(.av-cut) .login-modal-card{transition-duration:.24s}
+  html:not(.av-cut) .login-modal:not(.open)>.login-modal-card{transform:translateY(100vh)}
   .modal-overlay>.avn-sheet.no-in{animation:none}
   html:not(.av-cut) .tb-more-menu{opacity:0;scale:.94;pointer-events:none;transition:opacity .15s ease,scale .15s ease,display .15s allow-discrete}
   html:not(.av-cut) .tb-more-menu.open{opacity:1;scale:1;pointer-events:auto}

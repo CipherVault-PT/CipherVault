@@ -108,13 +108,38 @@ test('janelas do ecrã de entrada: saem com efeito, não apanham toques enquanto
   const fecha = () => page.evaluate(() => { closeLoginModal(); const m = document.getElementById('lmodal-seg'), c = getComputedStyle(m); return [c.display, c.pointerEvents]; });
   await page.evaluate(() => openLoginModal('seg')); await page.waitForTimeout(500);
   expect(await fecha()).toEqual(['flex', 'none']);
-  await page.waitForTimeout(90);
-  const meio = await page.evaluate(() => { const m = document.getElementById('lmodal-seg'); return [+getComputedStyle(m).opacity, new DOMMatrix(getComputedStyle(m.firstElementChild).transform).m42]; });
-  if (await page.locator('#lmodal-seg').isVisible()) { expect(meio[0]).toBeLessThan(1); expect(meio[1]).toBeGreaterThan(0); }
+  await expect(page.locator('#lmodal-seg')).toBeHidden();
+  await page.evaluate(() => openLoginModal('seg')); await page.waitForTimeout(500);
+  // a meio da saída (parada aos 120 ms): já está a clarear e a descer
+  const meio = await page.evaluate(() => { closeLoginModal(); const m = document.getElementById('lmodal-seg'), c = m.firstElementChild; getComputedStyle(c).transform; m.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = 120; }); const r = [+getComputedStyle(m).opacity, new DOMMatrix(getComputedStyle(c).transform).m42]; m.getAnimations({ subtree: true }).forEach(a => a.finish()); return r; });
+  expect(meio[0]).toBeGreaterThan(0); expect(meio[0]).toBeLessThan(0.9); expect(meio[1]).toBeGreaterThan(3); expect(meio[1]).toBeLessThan(30);
   await expect(page.locator('#lmodal-seg')).toBeHidden();
   // trocar de uma para outra
   await page.evaluate(() => { openLoginModal('como'); openLoginModal('sobre'); }); await expect(page.locator('#lmodal-sobre')).toBeVisible(); await expect(page.locator('#lmodal-como')).toBeHidden();
   await page.evaluate(() => closeLoginModal()); await expect(page.locator('#lmodal-sobre')).toBeHidden();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => openLoginModal('seg')); expect((await fecha())[0]).toBe('none');
+});
+
+// O que se vê a meio da saída: sem isto, uma janela podia ficar 200 ms à espera já invisível e o teste passava na mesma
+for (const tel of [false, true]) test('a meio da saída vê-se mesmo o efeito em todas as janelas e menus (' + (tel ? 'telemóvel' : 'PC') + ')', async ({ page }) => {
+  if (tel) await page.setViewportSize({ width: 384, height: 780 });
+  const meio = async (abre, fecha, sel, dentro) => {
+    await page.evaluate(abre); await page.waitForTimeout(600);
+    const r = await page.evaluate(([fecha, sel, dentro]) => {
+      const m = document.querySelector(sel), c = dentro ? m.querySelector(dentro) : m, topo = () => c.getBoundingClientRect().top, antes = topo();
+      (0, eval)(fecha); getComputedStyle(c).transform; getComputedStyle(m).opacity;
+      const A = m.getAnimations({ subtree: true }); A.forEach(a => { a.pause(); a.currentTime = 100; });
+      const s = getComputedStyle(m), o = +s.opacity * (c === m ? 1 : +getComputedStyle(c).opacity), v = { mostra: s.display !== 'none' && o > 0.02, mudou: o < 0.98 || Math.abs(topo() - antes) > 2 };
+      A.forEach(a => a.finish()); return v;
+    }, [fecha, sel, dentro]);
+    expect(r, sel).toEqual({ mostra: true, mudou: true }); await expect(page.locator(sel)).toBeHidden();
+  };
+  await openApp(page);
+  for (const k of ['como', 'seg', 'sobre']) await meio(`openLoginModal('${k}')`, 'closeLoginModal()', '#lmodal-' + k, '.login-modal-card');
+  await comCofre(page); await page.evaluate(() => { window.__avAskManual = true; });
+  await meio('openModal()', 'closeModal(true)', '#modal-overlay', '.modal');
+  await meio('openSettings()', 'closeSettings()', '#settings-overlay', '.modal');
+  await meio("void avConfirm('Sim?')", 'avAskClose(false)', '#av-ask', '.av-auth-box');
+  await meio('avAddMenu()', 'avAddClose()', '#av-add-pop', '');
 });

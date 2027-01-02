@@ -64,4 +64,6 @@
 - **Animar o fecho com CSS não pode deixar segredos no ecrã:** a janela continua visível enquanto sai. Ao bloquear, a classe `av-cut` corta as saídas na hora
   (`transition:none`, senão uma saída já começada continuava) e quem esvazia uma janela usa `avEmpty`. Uma janela a sair é só imagem: sem foco, sem
   ids e sem o que se escreveu (um teste falhava 1 em 6 vezes por escrever no campo da janela que já estava a fechar).
+- **Um efeito prova-se a meio, não no fim:** parar a animação aos 100 ms e medir. Uma janela com animação de entrada `both` esperava 200 ms já invisível e
+  o teste passava. Entradas com `backwards`, nunca `both`/`forwards`, se houver saída por `transition`.
 - **Antes de dizer que algo está feito, ver a fotografia:** a descarga mostrava MB e barra, mas não o número da percentagem.
