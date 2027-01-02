@@ -16,7 +16,7 @@ function renderBankCards(){
   const en=avEn(),activeCards=bankCards.filter(cd=>!cd.archived);
   if(!activeCards.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><p>'+t('cardEmpty')+'</p></div>';try{avEnhanceEmpty();}catch(e){}return;}
   const TL=t('cardTypeLabels')||{};
-  const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
+  const ib=(fn,svg,lbl,cls)=>'<button class="av-cc-ib'+(cls?' '+cls:'')+'" '+(cls==='danger'?'data-hold ':'')+avActAttrs(fn)+' title="'+lbl+'" aria-label="'+lbl+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></button>';
   grid.innerHTML=activeCards.map(card=>{
     const d=String(card.number||'').replace(/\D/g,''),last4=d.slice(-4)||'••••',col=avSafeColor(card.color,'#1a3a6b');
     return '<div class="bank-card-wrap av-cc" id="cc-'+esc(card.id)+'">'
@@ -133,7 +133,7 @@ function avPwGate(fn){
 // mostra o texto num elemento e regista como esconder (hide) — volta a esconder ao fim de 30 s
 function avPwReveal(el,pw,hide){
   if(!el)return;
-  el.textContent=pw;
+  el.textContent=pw;fxDecode(el,pw);
   const rec={el,hide,t:setTimeout(()=>avPwHideOne(rec),AV_PWV.secs*1000)};
   AV_PWV.list.add(rec);
 }

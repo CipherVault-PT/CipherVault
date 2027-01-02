@@ -44,6 +44,9 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
   quis a app simples (jan. 2027). Não propor voltar a juntar temas, fundos ou cores personalizadas.
 - **Um toque tem de ter sempre o mesmo efeito:** se arrastar só funciona em cima da joia, tocar fora dela não pode mexer-lhe. Nada de reações a meias.
 - **Emojis:** fora das mensagens da app. Na conversa, um de vez em quando, a acompanhar o tom.
+- **Uma janela com abas não muda de tamanho** ao trocar de aba (o Aspeto ficava pequeno e a Segurança grande: «não faz sentido»).
+- **Nada do aspeto do browser a aparecer por cima do nosso:** o realce azul ao tocar num botão parecia texto selecionado.
+- **Apagar nunca é um só toque**, e é igual em toda a app: manter premido, ver a encher, «Desfazer» no fim. Uma regra nova aplica-se logo a tudo, não só às contas.
 
 ## Funcionamento
 - **Impressão digital primeiro.** Com ela configurada, entrar é um toque; o resto fica atrás de uma ligação discreta, mas existe sempre
@@ -57,6 +60,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Não andar a instalar versões.** As mudanças juntam-se numa só; o APK sai quando ele disser.
 - **Opções só quando fazem falta.** Escolhas que nenhuma app dá (efeito das transições, tema automático) não entram: escolhe-se bem uma vez.
 - **Bonito, simples e minimalista:** nada de imagens grandes a ilustrar uma opção, nem frases a explicar o que já se percebe. Uma cor e um nome chegam.
+- **Simples, mas sem esconder o que é dele:** uma área vazia não aparece; com alguma coisa lá dentro, aparece sozinha. Nunca é preciso uma opção para isso.
 - **Um sinal de estado diz a verdade toda:** verde é mesmo tudo feito, incluindo o envio; enquanto falta alguma coisa, amarelo.
 - **Discreto.** Ações de vez em quando são linhas de menu, não botões grandes a brilhar.
 - **A lista primeiro.** Filtros, estatísticas e botões não empurram o conteúdo para fora do ecrã: uma linha curta, e o resto numa folha que sobe de baixo.

@@ -326,7 +326,9 @@ function renderCardsCore(){
     </div>`;
   }).join('');
   if(!filtered.length&&!vSubFolders.length){
-    grid.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):t('emptyState')}</p></div>`;
+    // filtro ligado e o cofre com contas: di-lo, em vez de parecer vazio
+    const cf=currentCat==='all'?null:allEntryCats().find(c=>c.key===currentCat),only=!q&&activeAll.length?currentTag||(cf?cf.label:''):'';
+    grid.innerHTML=`<div class="empty-state"${only?' data-filter':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p>${currentVaultFolderId&&!vFilterActive?(enV?'This folder is empty.':'Esta pasta está vazia.'):only?(enV?'No accounts in':'Não há contas em')+' «'+esc(only)+'»':t('emptyState')}</p>${only?`<button type="button" class="btn btn-ghost" data-act="selectCat" data-arg="all">${enV?'Show all accounts':'Ver todas as contas'}</button>`:''}</div>`;
     return;
   }
   let __lastL='';
@@ -451,7 +453,15 @@ function gsRun(){
   const docMatches=documents.filter(d=>N(d.title)||N(d.desc)||N(d.cat)||N(typeof getDocCatLabel==='function'?getDocCatLabel(d.cat):'')||N(d.text));
   // v13.11: os códigos 2FA também aparecem (com o cofre 2FA aberto)
   const totpMatches=(typeof totp!=='undefined'&&Array.isArray(totp)?totp:[]).filter(t2=>N(t2.name)||N(t2.account));
-  const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length;
+  // o resto do cofre: o valor de um dado pessoal escondido encontra-se, mas não se mostra
+  const en0=currentLang==='en',K={warranty:['🧾','Garantia','Warranty'],license:['🔑','Licença','Licence'],vehicle:['🚗','Veículo','Vehicle'],dates:['🎂','Data','Date']};
+  const more=[
+    ...subscriptions.filter(x=>N(x.name)).map(x=>['sub','',x.name,'🔁 '+(en0?'Subscription':'Subscrição')]),
+    ...storeCards.filter(x=>N(x.name)||N(x.number)||N(x.notes)).map(x=>['store','',x.name,'🎟️ '+(en0?'Store card':'Cartão de loja')]),
+    ...personalInfo.flatMap(p=>{const f=(p.fields||[]).filter(f=>N(f.label)||N(f.value));return f.length?f.map(f=>['info','',f.label,'🆔 '+p.name]):N(p.name)?[['info','',p.name,'🆔 '+(en0?'Personal info':'Dados pessoais')]]:[];}),
+    ...assets.filter(x=>['name','store','plate','brand','model','notes','key'].some(k=>N(x[k]))).map(x=>['asset',x.kind,x.name,(K[x.kind]||K.warranty)[0]+' '+(K[x.kind]||K.warranty)[en0?2:1]]),
+    ...wifiNets.filter(x=>N(x.name)||N(x.ssid)).map(x=>['wifi','',x.name||x.ssid,'📶 Wi-Fi'])];
+  const total=vaultMatches.length+noteMatches.length+cardMatches.length+docMatches.length+totpMatches.length+more.length;
   resultsEl.style.display='block';
   if(!total){resultsEl.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>${t('globalSearchEmpty')} "<strong>${esc(q)}</strong>"</p></div>`;return;}
   let html=`<div style="font-size:0.744rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">${t('globalSearchResults')}: <strong style="color:var(--accent-ink)">${total}</strong></div>`;
@@ -476,10 +486,16 @@ function gsRun(){
     html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">📁 ${currentLang==='en'?'Documents':'Documentos'} (${docMatches.length})</div>`;
     html+=`<div class="cards-grid">${docMatches.slice(0,GS_MAX).map(d=>`<div class="entry-card" data-act="openDocPreview" data-arg="${esc(d.id)}" style="cursor:pointer"><div class="card-name">${esc(d.title)}</div><div style="font-size:.75rem;color:var(--text-muted)">${getDocCatLabel(d.cat)} ${d.expiry?'· '+esc(d.expiry):''}${d.archived?' · 📦 '+(currentLang==='en'?'Archived':'Arquivado'):''}</div><div class="doc-loc">📍 ${esc(folderPathLabel(d.folderId||null))}</div></div>`).join('')}</div>`;
   }
-  const cut=[vaultMatches,totpMatches,noteMatches,cardMatches,docMatches].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
+  if(more.length){
+    html+=`<div style="font-size:0.736rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin:${docMatches.length?'18px':'0'} 0 8px">${en0?'Everything else':'O resto do cofre'} (${more.length})</div>`;
+    html+=`<div class="cards-grid">${more.slice(0,GS_MAX).map(([k,a,n,l])=>`<div class="entry-card gs-more" role="button" tabindex="0" data-act="gsGo" data-enter="gsGo" data-arg="${k}" data-arg2="${esc(a)}" style="cursor:pointer"><div class="card-name">${esc(n||'...')}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(l)}</div></div>`).join('')}</div>`;
+  }
+  const cut=[vaultMatches,totpMatches,noteMatches,cardMatches,docMatches,more].reduce((n,a)=>n+Math.max(0,a.length-GS_MAX),0);
   if(cut)html+=`<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin:6px 0 14px">${currentLang==='en'?`+${cut} more — keep typing to narrow it down`:`+${cut} — escreve mais para afinar`}</div>`;
   resultsEl.innerHTML=html;
 }
+function gsGo(k,a){closeGlobalSearch();if(k==='sub')openSubsScreen();else if(k==='wifi')openWifiManager();else switchTab(k==='asset'?a:k);}
+avAllow('gsGo');
 function closeGlobalSearch(){
   clearTimeout(_gsT);
   const si=document.getElementById('search-input');

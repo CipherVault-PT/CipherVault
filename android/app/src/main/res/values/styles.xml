@@ -9,6 +9,9 @@
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <!-- cursor e pegas de selecionar texto: a cor da app, não o azul de origem do Android -->
+        <item name="colorAccent">@color/av_gold</item>
+        <item name="colorControlActivated">@color/av_gold</item>
         <item name="android:background">@null</item>
         <item name="android:windowBackground">@color/av_background</item>
     </style>

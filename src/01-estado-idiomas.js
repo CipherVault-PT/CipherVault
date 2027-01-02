@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.32';
+const APP_VERSION='13.33';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -48,6 +48,20 @@ function avHooked(name,core,self,args){
 /* «2027-07-10» é esse dia, aqui. new Date('2027-07-10') é meia-noite em Londres: no verão dava mais uma hora (e «amanhã» no
    próprio dia), nos Açores dava o dia anterior. */
 function avDay(v){const s=String(v||'');return new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T00:00:00':s);}
+// a data anual que vem a seguir: um 29 de fevereiro fica a 28 nos anos que não o têm, e volta a 29 nos que têm
+function avNextYearly(d){
+  const t=new Date();t.setHours(0,0,0,0);
+  const at=y=>new Date(y,d.getMonth(),Math.min(d.getDate(),new Date(y,d.getMonth()+1,0).getDate()));
+  const n=at(t.getFullYear());return n<t?at(t.getFullYear()+1):n;
+}
+// «12,99», «12.99» e «1.299,50» são números; o que não for devolve NaN. A vírgula não pode depender do idioma do telemóvel
+function avNum(v){
+  let s=String(v==null?'':v).replace(/[\s€]/g,'');
+  const c=s.lastIndexOf(','),p=s.lastIndexOf('.');
+  if(c>=0&&p>=0)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');
+  return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?parseFloat(s):NaN;
+}
+function avNumShow(v){const n=String(v==null?'':v);return currentLang==='en'?n:n.replace('.',',');}
 function avIsoDay(d){const x=d?new Date(d):new Date(),z=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
 let vault=[],notes=[],masterKey=null,masterPwRaw='',currentCat='all',currentTag='',editingId=null;
 let activityLog=[];
@@ -123,7 +137,7 @@ const T={
     cpErrWrong:'A palavra-passe atual está incorreta!',cpErrShort:'Mínimo 12 caracteres!',cpErrMatch:'As palavras-passe não coincidem!',cpErrSame:'A nova palavra-passe é igual à atual!',
     pwgenTitle:'⚙️ Gerador Avançado',pwgenLen:'Comprimento: ',pwgenResult:'Palavra-passe gerada',pwgenUse:'Usar esta palavra-passe',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
-    importTitle:'📥 Importar do Chrome',importConfirm:'Importar tudo',
+    importTitle:'📥 Importar contas',importConfirm:'Importar tudo',
     toastSaved:'Cofre guardado! ✓',toastLocked:'Bloqueado por inatividade.',toastPwChanged:'Palavra-passe alterada! ✓',
     toastAdded:'Entrada adicionada!',toastUpdated:'Entrada atualizada!',toastDeleted:'Entrada apagada.',
     toastArchived:'Entrada arquivada.',toastRestored:'Entrada restaurada.',
@@ -208,7 +222,7 @@ const T={
     cpErrWrong:'Current password is incorrect!',cpErrShort:'Minimum 12 characters!',cpErrMatch:'Passwords do not match!',cpErrSame:'New password is the same as current!',
     pwgenTitle:'⚙️ Advanced Generator',pwgenLen:'Length: ',pwgenResult:'Generated Password',pwgenUse:'Use this password',
     pgUpper:'A-Z',pgLower:'a-z',pgNumbers:'0-9',pgSymbols:'!@#$',
-    importTitle:'📥 Import from Chrome',importConfirm:'Import all',
+    importTitle:'📥 Import accounts',importConfirm:'Import all',
     toastSaved:'Vault saved! ✓',toastLocked:'Locked due to inactivity.',toastPwChanged:'Password changed! ✓',
     toastAdded:'Entry added!',toastUpdated:'Entry updated!',toastDeleted:'Entry deleted.',
     toastArchived:'Entry archived.',toastRestored:'Entry restored.',

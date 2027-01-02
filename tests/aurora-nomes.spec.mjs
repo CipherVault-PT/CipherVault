@@ -59,15 +59,14 @@ test.describe('Aurora: nomes vindos de fora não são ordens', () => {
     await expect(page.locator('#aurora-msgs .ai').last()).toContainText('Recuperei');
   });
 
-  test('apagar pela Aurora o que pede confirmação: responde depois da resposta, sem um «Desfazer» que não faz nada', async ({ page }) => {
+  test('apagar uma rede Wi-Fi pela Aurora: vai para a reciclagem e o «Desfazer» traz tudo de volta', async ({ page }) => {
     await setup(page);
     await page.evaluate(() => { wifiNets.push({ id: 'w1', name: 'Casa', ssid: 'Casa', pw: 'wifi-12345' }); auroraOpen(); aurDeleteEnt({ type: 'wifi', obj: wifiNets.find(w => w.id === 'w1'), name: 'Casa' }); });
-    await expect(page.locator('#av-ask.open')).toBeVisible();
-    await expect(page.locator('#aurora-msgs .ai').last()).not.toContainText('Ficou tudo como estava');
-    await page.locator('#av-ask.open #av-ask-ok').click();
-    await expect(page.locator('#aurora-msgs .ai').last()).toContainText('Casa apagado');
-    await expect(page.locator('#aurora-msgs .ai').last().locator('.a-btn', { hasText: 'Desfazer' })).toHaveCount(0);
+    const fala = page.locator('#aurora-msgs .ai').last();
+    await expect(fala).toContainText('Casa apagado'); await expect(fala).toContainText('reciclagem');
     expect(await page.evaluate(() => wifiNets.some(w => w.id === 'w1'))).toBe(false);
+    await fala.locator('.a-btn', { hasText: 'Desfazer' }).click();
+    expect(await page.evaluate(() => wifiNets.find(w => w.id === 'w1')?.pw)).toBe('wifi-12345');
   });
 
   test('correção «não, era o …» com um item armadilhado não apaga nada', async ({ page }) => {

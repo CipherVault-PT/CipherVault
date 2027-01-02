@@ -76,3 +76,39 @@ test.describe('Categorias no Cofre', () => {
     expect(await page.evaluate(() => !!document.getElementById('catmgr-list').closest('#settings-overlay'))).toBe(false);
   });
 });
+
+for (const [nome, width, height] of [['telemóvel', 384, 780], ['computador', 1280, 900]])
+  test(`Definições (${nome}): a janela tem a mesma altura em todas as abas, e as abas ficam à vista ao descer`, async ({ page }) => {
+    await page.setViewportSize({ width, height }); await openApp(page); await createVault(page);
+    await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+    await page.evaluate(() => openSettings());
+    const vistas = new Set();
+    for (const aba of ['geral', 'aspeto', 'seguranca', 'dados', 'sobre']) {
+      await page.locator(`.settings-nav-btn[data-stab="${aba}"]`).click();
+      vistas.add(await page.evaluate(() => {
+        const q = s => document.querySelector(s).getBoundingClientRect(), m = document.querySelector('#settings-overlay .modal');
+        const a = q('#settings-overlay .modal'), antes = q('#settings-nav').top; m.scrollTop = 9999;
+        const cortadas = [...document.querySelectorAll('.settings-nav-btn span')].filter(e => e.scrollWidth > e.clientWidth).length;
+        return JSON.stringify({ topo: Math.round(a.top), altura: Math.round(a.height), anda: Math.round(q('#settings-nav').top - antes), cortadas });
+      }));
+    }
+    expect([...vistas]).toHaveLength(1); expect(JSON.parse([...vistas][0])).toMatchObject({ anda: 0, cortadas: 0 });
+  });
+
+test('tocar num botão não pinta um quadrado azul por cima', async ({ page }) => {
+  await openApp(page); await createVault(page);
+  const cores = await page.evaluate(() => [...new Set([...document.querySelectorAll('button,a,[data-act],label,input,select,summary')].map(e => getComputedStyle(e).webkitTapHighlightColor).filter(Boolean))]);
+  expect(cores).toEqual(['rgba(0, 0, 0, 0)']);
+  // nem fica texto selecionado nos botões e linhas em que se toca; nas janelas e nos campos continua a dar para selecionar
+  const sel = await page.evaluate(() => { const u = q => [...new Set([...document.querySelectorAll(q)].map(e => getComputedStyle(e).userSelect))]; return [u('button,[data-act]:not([data-self],input,textarea)'), u('.modal'), u('input,textarea')]; });
+  expect(sel[0]).toEqual(['none']); expect(sel[1]).not.toContain('none'); expect(sel[2]).not.toContain('none');
+});
+
+test('no telemóvel nenhum botão fica com o destaque de «rato por cima» depois de tocado', async ({ page }) => {
+  await openApp(page);
+  const soltas = await page.evaluate(() => {
+    const L = []; const ver = (rs, ok) => { for (const r of rs) { const k = ok || (r.conditionText || '').includes('hover: hover') || (r.conditionText || '').includes('hover:hover'); if (r.selectorText && r.selectorText.includes(':hover') && !r.selectorText.includes('scrollbar') && !k) L.push(r.selectorText.slice(0, 80)); if (r.cssRules) ver(r.cssRules, k); } };
+    for (const f of document.styleSheets) ver(f.cssRules, false); return L;
+  });
+  expect(soltas).toEqual([]);
+});

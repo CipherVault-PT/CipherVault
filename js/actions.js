@@ -24,7 +24,7 @@
    a política de segurança (CSP) pode proibir código dentro do HTML. */
 const AV_ACTS=new Set(`
 addCustomCat avSetSecure avxMore openCatManager closeCatManager pickCatIcon avSetAutosave avPenDownload addFieldRow addFuel addPerson archiveCurrentNote archiveEntry avAddMain avAddMenu
-avCopyHistPw avCopyPw avGaFile avGaOpen avGoSite avOcrDoc avSaveClick avScanStore avSetBgLock avSetBkFreq avSetMode
+avCopyHistPw avCopyPw avGaFile avGaOpen avGoSite avOcrDoc avSaveClick avScanStore avSetBgLock avSetBkFreq
 avSetNudges avLeakAuto avTabsPanel avToggleAutosave backToFileStep backToInitial calShiftMonth
 changeMasterPw checkBreaches checkNewPwMatch clearDocFile clearSnapshotsConfirm close2faManager close2faSetup
 closeAssetModal closeBarcode closeCalendar closeCardModal closeChangePwModal closeDedupeModal closeDocModal

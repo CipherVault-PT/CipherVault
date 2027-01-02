@@ -10,7 +10,7 @@ function avWalRender(){
   if(open){const st=avWalBg(open),num=String(open.number||''),bars=num?barcodeSVG(num):'';
     o+='<div class="av-wc open" style="background:'+st.bg+';color:'+st.ink+'" data-act="avWalClose"><div class="av-wc-top"><b>'+esc(open.name||'')+'</b><span>'+(en?'STORE CARD':'CARTÃO DE LOJA')+'</span></div>'
       +'<div class="av-wc-code" data-act="" data-stop>'+(bars?'<div class="av-wc-bars">'+bars+'</div><div class="av-wc-num">'+esc(num)+'</div>':'<div class="av-wc-none">'+(en?'No number saved':'Sem número guardado')+'</div>')+'</div>'
-      +'<div class="av-wc-foot"><button data-act="showBarcode" data-arg="'+esc(open.id)+'" data-stop>⛶ '+(en?'Full screen':'Ecrã inteiro')+'</button><button data-act="avWalEdit" data-arg="'+esc(open.id)+'" data-stop>✎ '+(en?'Edit':'Editar')+'</button><button data-act="avWalDelete" data-arg="'+esc(open.id)+'" data-stop>🗑</button><span>'+(en?'Tap to close':'Toca para fechar')+'</span></div></div>';}
+      +'<div class="av-wc-foot"><button data-act="showBarcode" data-arg="'+esc(open.id)+'" data-stop>⛶ '+(en?'Full screen':'Ecrã inteiro')+'</button><button data-act="avWalEdit" data-arg="'+esc(open.id)+'" data-stop>✎ '+(en?'Edit':'Editar')+'</button><button data-hold data-act="avWalDelete" data-arg="'+esc(open.id)+'" data-stop>🗑</button><span>'+(en?'Tap to close':'Toca para fechar')+'</span></div></div>';}
   o+=rest.map((sc,i)=>{const st=avWalBg(sc),num=String(sc.number||'').replace(/\s/g,'');
     return '<div class="av-wc stk" style="background:'+st.bg+';color:'+st.ink+';z-index:'+(i+1)+'" data-act="avWalOpen" data-arg="'+esc(sc.id)+'"><div class="av-wc-top"><b>'+esc(sc.name||'')+'</b><span>'+(num?'•••• '+esc(num.slice(-4)):'')+'</span></div></div>';}).join('');
   box.innerHTML=o+'</div>';

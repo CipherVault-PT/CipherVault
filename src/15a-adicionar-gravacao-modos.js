@@ -1,4 +1,4 @@
-/* ══ v9.70 — ＋ ADICIONAR · GRAVAÇÃO AUTOMÁTICA · MODO SIMPLES/COMPLETO · PRIMEIROS PASSOS ══ */
+/* ══ v9.70 — ＋ ADICIONAR · GRAVAÇÃO AUTOMÁTICA · PRIMEIROS PASSOS ══ */
 const AV_ADD=[
  {k:'password',ic:'🔑',t:['Palavra-passe','Password'],d:['Login de um site ou app','Login for a site or app'],n:['Nova palavra-passe','New password'],tab:'vault',run:()=>openModal()},
  {k:'card',ic:'💳',t:['Cartão bancário','Bank card'],d:['Número, validade e banco','Number, expiry and bank'],n:['Novo cartão','New card'],tab:'cards',run:()=>openCardModal()},
@@ -13,8 +13,8 @@ const AV_ADD_MORE=[
  {k:'license',ic:'🪪',t:['Licença','Licence'],n:['Nova licença','New licence'],tab:'license',run:()=>openAssetModal('license')},
  {k:'date',ic:'📅',t:['Data importante','Important date'],n:['Nova data','New date'],tab:'dates',run:()=>openAssetModal('dates')},
  {k:'sub',ic:'🔁',t:['Subscrição','Subscription'],tab:null,run:()=>openSubModal()},
- {k:'wifi',ic:'WIFI_ICON',t:['Rede Wi-Fi','Wi-Fi network'],tab:null,simple:true,run:()=>openWifiManager()},
- {k:'person',ic:'🆔',t:['Pessoa (Info)','Person (Info)'],n:['Nova pessoa','New person'],tab:'info',simple:true,run:()=>addPerson()}
+ {k:'wifi',ic:'WIFI_ICON',t:['Rede Wi-Fi','Wi-Fi network'],tab:null,run:()=>openWifiManager()},
+ {k:'person',ic:'🆔',t:['Pessoa (Info)','Person (Info)'],n:['Nova pessoa','New person'],tab:'info',run:()=>addPerson()}
 ];
 const AV_TAB_ADD={info:'person',vault:'password',totp:'totp',cards:'card',store:'store',docs:'doc',notes:'note',warranty:'warranty',vehicle:'vehicle',license:'license',dates:'date'};
 let avCurTab='dashboard';
@@ -45,10 +45,10 @@ function avAddMenu(e){
   if(p&&p.classList.contains('open')){avAddClose();return;}
   if(!p){d=document.createElement('div');d.id='av-add-dim';d.className='av-dim';d.onclick=avAddCloseSafe;document.body.appendChild(d);
     p=document.createElement('div');p.id='av-add-pop';p.className='av-pop';document.body.appendChild(p);}
-  const en=avEn(),full=avMode()==='full';
+  const en=avEn();
   p.innerHTML='<div class="av-grab"></div><h4>'+(en?'What do you want to store?':'O que queres guardar?')+'</h4><div class="av-list">'
    +AV_ADD.filter(t=>!avTabHidden(t.tab)).map((t,i)=>'<button class="av-it'+(i===0?' hl':'')+'" role="menuitem" data-act="avAddType" data-arg="'+esc(t.k)+'"><span class="ic">'+t.ic+'</span><span><b>'+avT(t.t)+'</b><i>'+avT(t.d)+'</i></span></button>').join('')+'</div>'
-   +((full||AV_ADD_MORE.some(t=>t.simple))?'<h4>'+(en?'More':'Mais')+'</h4><div class="av-more">'+AV_ADD_MORE.filter(t=>(full||t.simple)&&!avTabHidden(t.tab)).map(t=>'<button data-act="avAddType" data-arg="'+esc(t.k)+'">'+t.ic+' '+avT(t.t)+'</button>').join('')+'</div>':'')
+   +'<h4>'+(en?'More':'Mais')+'</h4><div class="av-more">'+AV_ADD_MORE.filter(t=>!avTabHidden(t.tab)).map(t=>'<button data-act="avAddType" data-arg="'+esc(t.k)+'">'+t.ic+' '+avT(t.t)+'</button>').join('')+'</div>'
    +'<button class="av-aur" data-act="avAddAurora">✨ '+(en?'Or tell Aurora: <b>"add Netflix"</b>':'Ou escreve à Aurora: <b>"adiciona a Netflix"</b>')+'</button>';
   if(avIsDesk()){
     p.classList.remove('sheet');d.classList.remove('open');
@@ -102,13 +102,12 @@ function avSaveClick(){clearTimeout(_avAsT);saveFile();}
   avHook('markSaved','after',()=>{avRenderSaveState();setTimeout(()=>{try{avOnboardRender();}catch(e){}},50);});
 })();
 
-/* ── modo simples / completo ── */
-function avMode(){try{return localStorage.getItem('av_mode')==='simple'?'simple':'full';}catch(e){return 'full';}}
-function avApplyMode(){
-  const simple=avMode()==='simple';document.body.classList.toggle('av-simple',simple);
-  if(simple&&typeof groupOfTab==='function'&&['bens','archive'].includes(groupOfTab(avCurTab))&&typeof switchTab==='function')switchTab('dashboard');
-}
-function avSetMode(m){try{localStorage.setItem('av_mode',m==='simple'?'simple':'full');}catch(e){}avApplyMode();avRenderSettings();try{renderDashboard();}catch(e){}toast(m==='simple'?(avEn()?'Simple mode — only the essentials.':'Modo Simples — só o essencial.'):(avEn()?'Complete mode — every feature visible.':'Modo Completo — todas as funções à vista.'));}
+/* ── um só modo: «Bens e datas» aparece sozinha quando tem alguma coisa (cria-se pelo «+»). Assim fica simples e nada se perde de vista ── */
+const AV_BENS={warranty:'warranty',license:'license',vehicle:'vehicle',dates:'dates'};
+function avBensHas(tab){return tab?assets.some(a=>a.kind===AV_BENS[tab]):assets.length>0;}
+function avBensShow(){document.body.classList.toggle('av-nobens',!avBensHas()&&!AV_BENS[avCurTab]);}
+try{localStorage.removeItem('av_mode');}catch(e){}
+['renderAll','markUnsaved','tab','unlock'].forEach(h=>avHook(h,'after',avBensShow));
 function avRenderSettings(){return avHooked('avRenderSettings',avRenderSettingsCore,this,arguments);}   // v13.15: extensível por avHook('avRenderSettings',…)
 function avRenderSettingsCore(){
   const en=avEn(),s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
@@ -117,9 +116,6 @@ function avRenderSettingsCore(){
   s('s-autosave-desc',FSA_OK?(en?'Saves by itself after every change — to the file (once it has permission) and to Drive.':'Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.')
     :(en?'Saves by itself after every change: inside the app and, if connected, to Google Drive.':'Grava sozinha depois de cada alteração: dentro da app e, se estiver ligado, no Google Drive.'));
   s('s-autosave-btn',autoSaveOn()?(en?'On':'Ligada'):(en?'Off':'Desligada'));
-  s('s-mode-lbl',en?'App mode':'Modo da app');
-  s('s-mode-desc',en?'Simple: just the essentials. Complete: every feature (assets, archive, reports…).':'Simples: só o essencial. Completo: todas as funções (bens, arquivo, relatórios…).');
-  s('s-mode-simple',en?'Simple':'Simples');s('s-mode-full',en?'Complete':'Completo');
   s('s-lockhide-lbl',en?'When you leave the app (background), lock:':'Ao sair da app (segundo plano), bloquear:');s('bg-0',en?'Now':'Logo');s('bg--1',en?'∞ Never':'∞ Nunca');
   s('s-bglock-hint',en?'Gives you time to copy a password and paste it in another app. After that it asks for your fingerprint / PIN.':'Dá-te tempo para copiares uma palavra-passe e colares noutra app. Depois disso, pede a impressão digital / PIN.');
   s('s-idlelock-lbl',en?'Without using the app, lock after:':'Sem mexer na app, bloquear depois de:');
@@ -135,8 +131,6 @@ function avRenderSettingsCore(){
       :en?'This browser keeps the vault inside the app. For safety, an encrypted copy is saved to Downloads — only when something changed. You can delete older copies; the newest is enough.':'Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências — só quando há alterações. Podes apagar as cópias antigas; basta a mais recente.');
     s('s-bk-weekly',en?'Weekly':'Semanal');s('s-bk-daily',en?'Daily':'Diária');s('s-bk-off',en?'Off':'Desligada');
     ['weekly','daily','off'].forEach(k=>{const b=document.getElementById('s-bk-'+k);if(b)b.classList.toggle('on',avBackupFreq()===k);});}
-  const a=document.getElementById('s-mode-simple'),b=document.getElementById('s-mode-full');
-  if(a)a.classList.toggle('on',avMode()==='simple');if(b)b.classList.toggle('on',avMode()==='full');
 }
 function avMoreTop(item,I,en){
   if(!avIsDesk())return item('avAddMenu()',I('<path d="M12 5v14M5 12h14"/>'),en?'Add…':'Adicionar…',en?'Choose what to add':'Escolher o que adicionar');
@@ -148,7 +142,6 @@ function avBnavOn(){const n=document.getElementById('sk-bnav');return !!(n&&n.ge
 function avMoreMid(item,I,en){
   let h=item('saveFile()',I('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),FSA_OK?(en?'Save file now':'Guardar ficheiro agora'):(en?'Save now':'Guardar agora'),autoSaveOn()?(en?'Autosave is on':'Gravação automática ligada'):'');
   if(!FSA_OK)h+=item('avExportVault()',I('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'),en?'Export a copy (.vault)':'Exportar cópia do cofre (.vault)',en?'Keep it somewhere safe':'Guarda-a num sítio seguro');
-  if(avMode()==='simple'&&!avBnavOn())h+=item("switchGroup('archive')",I('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>'),en?'Archive & trash':'Arquivo e reciclagem','');
   return h;
 }
 
@@ -181,7 +174,7 @@ async function avOnboardRender(){
   if(!box){box=document.createElement('div');box.id='av-onboard';box.className='av-onb';}
   if(box.previousElementSibling!==host)host.insertAdjacentElement('afterend',box);
   const en=avEn(),nextK=(st.find(s=>!s.done&&!s.opt)||{}).k;let n=0;
-  if(avMode()==='simple')avTourOffer();
+  avTourOffer();
   box.innerHTML='<div class="av-onb-h"><h3>'+(en?'First steps':'Primeiros passos')+'</h3><span><button data-act="avTourStart" style="color:var(--accent-ink);margin-right:10px">🎓 '+(en?'Guided tour':'Visita guiada')+'</button><button data-act="avOnbHide">'+(en?'Hide':'Esconder')+'</button></span></div>'
    +'<p class="av-onb-lead">'+(en?'A few quick steps and your vault is ready to use.':'Uns passos rápidos e o teu cofre fica pronto a usar.')+'</p>'
    +'<div class="av-onb-bar"><i style="width:'+Math.round(done/req.length*100)+'%"></i></div><div class="av-onb-prog">'+done+(en?' of ':' de ')+req.length+(en?' done':' concluídos')+'</div>'
@@ -192,7 +185,7 @@ async function avOnboardRender(){
 /* ── ligações à app existente ── */
 (function(){
   avHook('tab','after',ctx=>{avCurTab=ctx.args[0];avAddLabel();try{avChunkResume();}catch(e){}});
-  avHook('renderGreeting','after',()=>{avApplyMode();avOnboardRender();});
+  avHook('renderGreeting','after',()=>{avOnboardRender();});
   avHook('setLang','after',()=>{avAddLabel();avRenderSaveState();avRenderSettings();avOnboardRender();avEnhanceEmpty();});
   avHook('openSettings','after',()=>avRenderSettings());
   avHook('switchSettingsTab','after',ctx=>{if(ctx.args[0]==='geral')avRenderSettings();});   // o Drive pode ter mudado em «Dados»
@@ -201,7 +194,7 @@ async function avOnboardRender(){
   // «app aberta» (mostra o botão +, ajusta margens): logo ao desbloquear/bloquear; a verificação periódica fica de reserva
   const appOnSync=()=>{const on=typeof masterKey!=='undefined'&&!!masterKey&&!presentationMode&&document.getElementById('app')&&document.getElementById('app').classList.contains('visible');document.body.classList.toggle('av-app-on',!!on);};
   setInterval(appOnSync,800);avHook('unlock','after',()=>{appOnSync();setTimeout(appOnSync,0);});avHook('lock','after',appOnSync);avHook('tab','after',appOnSync);
-  avAddLabel();avRenderSaveState();avApplyMode();avRenderSettings();
+  avAddLabel();avRenderSaveState();avRenderSettings();
 })();
 /* v13.11: no telemóvel o ＋ esconde-se ao deslizar para baixo (deixa ver e tocar no fim das linhas) e volta ao subir */
 (function(){

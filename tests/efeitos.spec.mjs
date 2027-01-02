@@ -52,7 +52,10 @@ test.describe('Efeitos', () => {
     await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
     const pos = () => { const s = document.querySelector('.sk-seg'), c = getComputedStyle(s.querySelector('.fx-pill')), a = s.querySelector('.on'); return { w: s.clientWidth - parseFloat(c.getPropertyValue('--a')) - parseFloat(c.getPropertyValue('--b')), aw: a.offsetWidth, dx: Math.abs(parseFloat(c.getPropertyValue('--a')) - a.offsetLeft) }; };
     await expect.poll(async () => (await page.evaluate(pos)).dx).toBeLessThan(1);
+    // o modo muda um instante depois do toque (alastra a partir do botão): mede-se no momento em que o painel é redesenhado, não logo a seguir ao clique
+    await page.evaluate(() => { window.__novo = new Promise(ok => new MutationObserver((_, o) => { o.disconnect(); document.getAnimations(); const L = document.querySelector('.sk-seg .fx-pill').getAnimations(); L.forEach(a => a.pause()); ok(L.length); }).observe(document.getElementById('sk-settings'), { childList: true })); });
     await page.locator('.sk-seg [data-arg="light"]').click();
+    expect(await page.evaluate(() => window.__novo)).toBeGreaterThan(0);
     const m = await half(page, 120, pos); expect(m.w).toBeGreaterThan(m.aw * 1.2);
     expect((await page.evaluate(pos)).dx).toBeLessThan(1);
   });
@@ -162,5 +165,65 @@ test.describe('Efeitos', () => {
     await page.evaluate(() => { tbToggleSearch(); tbToggleSearch(); lockApp(); });
     await expect(page.locator('#lock-screen')).toBeVisible();
     await expect(page.locator('.topbar')).not.toHaveClass(/m-(out|search)/);
+  });
+});
+
+test.describe('Efeitos do segundo vídeo', () => {
+  test('modo claro: alastra a partir do botão e fica tudo limpo no fim', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => { openSettings(); switchSettingsTab('aspeto'); });
+    await page.locator('.sk-seg [data-arg="light"]').click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
+    await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('fx-wipe'))).toBe(false);
+    await expect(page.locator('.sk-seg [data-arg="light"]')).toHaveAttribute('aria-pressed', 'true');
+    // só a página inteira entra no efeito: as barras não passam para a frente da janela
+    const layers = await page.evaluate(async () => {
+      if (!document.startViewTransition) return ['root'];
+      AVM.tap = document.querySelector('.sk-seg [data-arg="dark"]'); AVM.tapT = performance.now(); skModeTap('dark'); await FX.vt.ready;
+      const l = [...new Set(document.getAnimations().map(a => a.effect.pseudoElement || '').filter(x => x.includes('view-transition')).map(x => x.match(/\((.*)\)/)[1]))];
+      await FX.vt.finished; skModeTap('light'); return l;
+    });
+    expect(layers).toEqual(['root']);
+    await expect.poll(() => page.evaluate(() => [currentTheme, document.documentElement.classList.contains('fx-wipe')])).toEqual(['light', false]);
+    // tocar no que já está escolhido não faz nada
+    await page.locator('.sk-seg [data-arg="light"]').click();
+    expect(await page.evaluate(() => document.documentElement.classList.contains('fx-wipe'))).toBe(false);
+  });
+
+  test('números do Início: rolam ao mudar, o texto é sempre o certo, e sem mudança ficam quietos', async ({ page }) => {
+    await open(page);
+    await page.waitForTimeout(900);
+    const subs = page.locator('#dash-home [data-arg="subs"] b');
+    await page.evaluate(() => { subscriptions.push({ id: 's', name: 'X', amount: 12.5, cycle: 'monthly', renewDay: '1' }); homeRender(); });
+    expect(await subs.textContent()).toBe('€12,50'); expect(await subs.locator('.fx-d').count()).toBeGreaterThan(0);
+    await page.evaluate(() => homeRender()); expect(await subs.textContent()).toBe('€12,50');   // redesenhar a meio não estraga nada
+    await page.waitForTimeout(900); await page.evaluate(() => homeRender()); await expect(subs.locator('.fx-d')).toHaveCount(0);
+    await page.evaluate(() => lockApp()); expect(await page.evaluate(() => Object.keys(FX.num).length)).toBe(0);
+  });
+
+  test('mostrar a palavra-passe: forma-se e acaba certa; esconder a meio esconde mesmo', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => { avPwGate = f => f(); avnOpen('f1'); });
+    const pw = page.locator('#avn-pw'), eye = page.locator('#avn-sheet [data-act="avnPw"]');
+    await eye.click(); await expect(pw).toHaveText('Abc#12345xyz'); await page.waitForTimeout(500); await expect(pw).toHaveText('Abc#12345xyz');
+    await eye.click(); await expect(pw).toHaveText('••••••••••');
+    await page.evaluate(() => { avnPw('f1'); requestAnimationFrame(() => avnPw('f1')); }); await page.waitForTimeout(600); await expect(pw).toHaveText('••••••••••');
+  });
+
+  test('apagar uma conta: a linha fecha-se no sítio, sem ids nem botões, e desaparece', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => { vault.push({ id: 'f2', name: 'Outra', pw: 'x', cat: 'outro', created: 1 }); renderAll(); switchTab('vault'); });
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(() => { deleteEntry('f1'); const g = document.querySelector('.fx-gone'); return g && [g.id, g.querySelectorAll('[id],[data-act]').length, g.getAttribute('aria-hidden')]; });
+    expect(r).toEqual(['', 0, 'true']);
+    await expect(page.locator('.fx-gone')).toHaveCount(0); await expect(page.locator('#cards-grid .entry-card')).toHaveCount(1);
+    expect(await page.evaluate(() => { deleteEntry('f2'); lockApp(); return document.querySelectorAll('.fx-gone').length; })).toBe(0);
+  });
+
+  test('menos animações pedidas ao aparelho: nada disto se mexe', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const r = await page.evaluate(() => { avPwGate = f => f(); avnOpen('f1'); avnPw('f1'); const a = document.getElementById('avn-pw').textContent; skModeTap('light'); switchTab('vault'); deleteEntry('f1'); return [a, document.documentElement.dataset.theme, document.querySelectorAll('.fx-gone,.fx-d').length]; });
+    expect(r).toEqual(['Abc#12345xyz', 'light', 0]);
   });
 });

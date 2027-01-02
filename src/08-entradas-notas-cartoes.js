@@ -25,7 +25,7 @@ function renderArchive(){
         ${e.user?`<div class="card-field"><span class="card-field-label">${t('cardUser')}</span><div class="card-field-inner"><span class="card-field-value">${esc(e.user)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreEntry" data-arg="${esc(e.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteEntry" data-arg="${esc(e.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteEntry" data-arg="${esc(e.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('🔐',en?'Accounts / passwords':'Contas / palavras-passe',aVault.length,cards);
@@ -38,7 +38,7 @@ function renderArchive(){
         ${d.expiry?`<div class="card-field"><span class="card-field-label">${en?'Expiry':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(d.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreDoc" data-arg="${esc(d.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteDoc" data-arg="${esc(d.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('📁',en?'Documents':'Documentos',aDocs.length,cards);
@@ -51,7 +51,7 @@ function renderArchive(){
         ${cd.expiry?`<div class="card-field"><span class="card-field-label">${en?'Valid thru':'Validade'}</span><div class="card-field-inner"><span class="card-field-value">${esc(cd.expiry)}</span></div></div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreCard" data-arg="${esc(cd.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteCard" data-arg="${esc(cd.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteCard" data-arg="${esc(cd.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('💳',en?'Bank cards':'Cartões bancários',aCards.length,cards);
@@ -64,7 +64,7 @@ function renderArchive(){
         ${n.body?`<div style="font-size:0.724rem;color:var(--text-muted);padding:6px 2px;line-height:1.5">${esc(n.body.slice(0,60))}${n.body.length>60?'…':''}</div>`:''}
         <div class="card-actions">
           <button class="card-btn" data-act="restoreNote" data-arg="${esc(n.id)}">${restoreSvg} ${t('btnRestore')}</button>
-          <button class="card-btn danger" data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
+          <button class="card-btn danger" data-hold data-act="deleteNoteById" data-arg="${esc(n.id)}">${delSvg} ${t('btnDel')}</button>
         </div>
       </div>`).join('');
     html+=section('📝',en?'Notes':'Notas',aNotes.length,cards);
@@ -76,7 +76,7 @@ function deleteNoteById(id){
   const n=notes.find(x=>x.id===id);let rec=null;
   if(n){logActivity('delete',n.title||'Nota','🗑️');rec={type:'note',data:n,deletedAt:Date.now()};trash.unshift(rec);}
   notes=notes.filter(x=>x.id!==id);
-  renderAll();if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
+  avShift(renderAll);if(rec)avUndoSnack(en?'Note moved to the recycle bin':'Nota movida para a reciclagem',()=>avTrashUndo(rec));markUnsaved();
 }
 function restoreEntry(id){const e=vault.find(v=>v.id===id);if(e){logActivity('restore',e.name,'♻️');delete e.archived;renderAll();toast(t('toastRestored'));markUnsaved();}}
 function archiveDoc(id){const d=documents.find(x=>x.id===id);if(d){logActivity('archive',d.title,'📦');d.archived=true;avShift(renderAll);toast(t('toastArchived'));markUnsaved();}}
@@ -147,7 +147,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-cat')entryC
 let entrySnap=null;
 function entrySnapshot(){
   const v=id=>{const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):'';};
-  return JSON.stringify([v('f-name'),v('f-user'),v('f-pw'),v('f-url'),v('f-notes'),v('f-cat'),v('entry-folder'),v('f-wifi'),entryTags,entryFields,(entryAttachments||[]).length,entryEmoji,selectedFlag]);
+  return JSON.stringify([v('f-name'),v('f-user'),v('f-pw'),v('f-url'),v('f-notes'),v('f-cat'),v('entry-folder'),v('f-wifi'),v('tag-input'),entryTags,entryFields,(entryAttachments||[]).length,entryEmoji,selectedFlag]);
 }
 function entryDirty(){const ov=document.getElementById('modal-overlay');return !!(entrySnap&&ov&&ov.classList.contains('open')&&entrySnapshot()!==entrySnap);}
 function closeModal(){return avHooked('closeModal',closeModalCore,this,arguments);}   // v13.15: extensível por avHook('closeModal',…)
@@ -177,6 +177,7 @@ function saveEntry(){if(attBusy('entry'))return attThen('entry','modal-save-btn'
 function saveEntryCore(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){avFieldErr('f-name',t('nameRequired'));return;}
+  tagCommit();
   const pw=document.getElementById('f-pw').value;
   const existing=editingId?vault.find(v=>v.id===editingId):null;
   const wasEditing=!!existing;
@@ -235,14 +236,16 @@ function renderTagPills(){
     `<span class="tag-pill">${esc(tag)}<button type="button" data-act="removeTag" data-arg="${esc(tag)}">✕</button></span>`
   ).join('');
 }
-function handleTagKey(e){
-  if(e.key==='Enter'||e.key===','){
-    e.preventDefault();
-    const val=e.target.value.trim().replace(/,/g,'');
-    if(val&&!entryTags.includes(val)){entryTags.push(val);renderTagPills();}
-    e.target.value='';
-  }
+// o que está escrito no campo passa a etiqueta: ao carregar em Enter, ao escrever uma vírgula e ao guardar a conta
+function tagCommit(){
+  const el=document.getElementById('tag-input');if(!el)return;
+  el.value.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!entryTags.includes(x))entryTags.push(x);});
+  if(el.value){el.value='';renderTagPills();}
 }
+function handleTagKey(e){if(e.key==='Enter'){e.preventDefault();tagCommit();}}
+// os teclados do Android não dizem que tecla foi: a vírgula só se vê no texto
+function tagInput(e){if(e.target.value.includes(','))tagCommit();}
+avAllow('tagInput');
 function removeTag(tag){entryTags=entryTags.filter(t2=>t2!==tag);renderTagPills();}
 
 // ══ ATTACHMENT ══
@@ -501,7 +504,7 @@ function findDuplicateEntries(){
     if(!key.trim()||key==='|')return;
     (groups[key]=groups[key]||[]).push(e);
   });
-  return Object.values(groups).filter(g=>g.length>1).map(g=>({name:g[0].name||'(sem nome)',user:g[0].user||'',entries:g}));
+  return Object.values(groups).filter(g=>g.length>1).map(g=>({name:g[0].name||'(sem nome)',user:g[0].user||'',entries:g.slice().sort((a,b)=>(b.pwUpdated||b.createdAt||0)-(a.pwUpdated||a.createdAt||0))}));   // a mais recente primeiro: é a que se aconselha a manter
 }
 function openDedupeModal(){
   const en=currentLang==='en';
@@ -527,13 +530,13 @@ function renderDedupeList(){
       const when=e.pwUpdated?new Date(e.pwUpdated).toLocaleDateString(en?'en-GB':'pt-PT'):'—';
       return `<div class="dedupe-entry">
         <div style="flex:1;min-width:0">
-          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'keep':'manter'}</span>`:''}</div>
+          <div style="font-size:.78rem;color:var(--text)">${cat.icon} ${esc(e.name||'')} ${i===0?`<span style="color:var(--green);font-size:0.72rem">· ${en?'newest, keep':'a mais recente, manter'}</span>`:''}</div>
           <div style="font-size:0.724rem;color:var(--text-muted);margin-top:2px">${esc(e.user||'—')} · ${en?'updated':'atualizada'} ${when}</div>
         </div>
-        ${i>0?`<button class="snap-restore" style="border-color:var(--red);color:var(--red)" data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>`:''}
+        <button class="snap-restore"${i?' style="border-color:var(--red);color:var(--red)"':''} data-hold data-act="removeDuplicate" data-arg="${esc(e.id)}">${en?'Remove':'Remover'}</button>
       </div>`;
     }).join('');
-    return `<div class="dedupe-group"><div class="dedupe-group-head">${esc(g.name)} — ${g.entries.length}×</div>${rows}</div>`;
+    return `<div class="dedupe-group"><div class="dedupe-group-head">${esc(g.name)} — ${g.entries.length}×</div>${new Set(g.entries.map(e=>e.pw||'')).size>1?`<div style="font-size:0.736rem;color:var(--accent-ink);margin:2px 0 6px">${en?'The passwords are different: check which one works before removing.':'As palavras-passe são diferentes: vê qual é a certa antes de remover.'}</div>`:''}${rows}</div>`;
   }).join('');
 }
 function removeDuplicate(id){
@@ -644,12 +647,22 @@ function showNoteEditor(note){
   const arcBtn=document.getElementById('ne-archive-btn');
   if(arcBtn)arcBtn.textContent='📦 '+t('btnArchive');
 }
+// uma nota em que nada se escreveu não fica na lista (nem vai para a reciclagem)
+function notePrune(keep){
+  const n=notes.length;notes=notes.filter(x=>x.id===keep||x.archived||(x.title||'').trim()||(x.body||'').trim());
+  if(editingNoteId&&!notes.some(x=>x.id===editingNoteId))editingNoteId=null;
+  return notes.length!==n;
+}
+avHook('tab','before',()=>{if(avCurTab==='notes'&&notePrune()){hideNoteEditor();markUnsaved();}});
+avHook('lock','before',()=>{notePrune();});
 function newNote(){
+  notePrune();
   const note={id:Date.now().toString(36),title:'',body:'',createdAt:Date.now()};
   notes.push(note);editingNoteId=note.id;renderNotesList();showNoteEditor(note);
   document.getElementById('ne-title').focus();
 }
 function selectNote(id){
+  if(notePrune(id))markUnsaved();
   editingNoteId=id;
   const note=notes.find(n=>n.id===id);
   if(note){renderNotesList();showNoteEditor(note);}
@@ -712,8 +725,8 @@ function selectCardColor(color){
   document.querySelectorAll('.card-color-swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===color));
 }
 function formatCardNumber(el){
-  let v=el.value.replace(/\D/g,'').slice(0,16);
-  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+  const v=el.value.replace(/\D/g,'').slice(0,19);   // há cartões com 19 números; os American Express agrupam-se 4-6-5
+  el.value=/^3[47]/.test(v)&&v.length<=15?[v.slice(0,4),v.slice(4,10),v.slice(10)].filter(Boolean).join(' '):v.replace(/(.{4})/g,'$1 ').trim();
 }
 function formatExpiry(el){
   let v=el.value.replace(/\D/g,'').slice(0,4);

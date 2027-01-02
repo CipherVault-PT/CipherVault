@@ -988,11 +988,10 @@ function aurDeleteEnt(e){
     const still=aurA(aurGlobal(d[1])).some(x=>x&&x.id===id);
     if(still)return aurSay(aurL('Ficou tudo como estava.','Nothing was changed.'));
     if(AUR.last&&AUR.last.obj===e.obj)AUR.last=null;
-    const inTrash=['vault','doc','note','bank'].includes(e.type);
-    const canUndo=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
-    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),canUndo?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
+    const inTrash=aurA(aurGlobal('trash')).some(it=>it&&it.data&&it.data.id===id);
+    return aurSay('🗑️ <b>'+aurEsc(e.name)+aurL('</b> apagado','</b> deleted')+(inTrash?aurL(' — está na reciclagem se precisares.',' — it’s in the trash if you need it.'):'.'),inTrash?[{label:aurL('Desfazer','Undo'),fn:()=>aurUndoDel(id,e.name)}]:[]);
   };
-  // Wi-Fi, bens e subscrições perguntam antes de apagar: a Aurora responde depois da resposta (antes dizia logo «ficou tudo como estava»)
+  // o que pergunta antes de apagar: a Aurora responde depois da resposta
   return r&&typeof r.then==='function'?r.then(after,after):after();
 }
 // «Desfazer»: recupera o próprio item pela identificação — o nome nunca volta a ser lido como um pedido (v13.21)
@@ -1286,12 +1285,12 @@ function aurLaunchIdeas(){
      a fluir contínuo obrigava a redesenhar a página 60×/s; o brilho desfocado só respira (feito pela placa gráfica) */
   +'.aur-ring{position:relative;isolation:isolate;border-radius:16px;padding:1.6px;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurFlow 9s steps(180) infinite}'
   +'.aur-ring::before{content:"";position:absolute;inset:-7px 3px;border-radius:24px;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurBreath 5s ease-in-out infinite;filter:blur(18px);z-index:-1;pointer-events:none;will-change:opacity,transform}'
-  +'.aur-ring:hover::before,.aur-ring:focus-within::before{opacity:.9}'
+  +'.aur-ring:focus-within::before{opacity:.9}@media(hover:hover){.aur-ring:hover::before{opacity:.9}}'
   /* caixa do Dashboard */
   +'.dash-greeting{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px 30px}'
   +'.dash-greet-left{min-width:0;flex:0 1 auto}'
   +'.aur-launch{flex:1 1 360px;min-width:0;max-width:560px;box-sizing:border-box;cursor:pointer;outline:none;transition:transform .25s}'
-  +'.aur-launch:hover{transform:translateY(-1px)}'
+  +'@media(hover:hover){.aur-launch:hover{transform:translateY(-1px)}}'
   +'.aur-launch-in{position:relative;overflow:hidden;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14.5px;background:var(--panel)}'
   +'.aur-launch-in::before{content:"";position:absolute;inset:-60% -20%;background:radial-gradient(38% 55% at 18% 50%,rgba(0,230,168,.24),transparent 70%),radial-gradient(34% 55% at 52% 45%,rgba(123,92,255,.22),transparent 70%),radial-gradient(30% 50% at 84% 58%,rgba(31,182,255,.2),transparent 70%);animation:aurDrift 13s ease-in-out infinite;pointer-events:none}'
   +'.aur-launch-in>*{position:relative}'
@@ -1301,12 +1300,12 @@ function aurLaunchIdeas(){
   +'.aur-launch-txt b{color:var(--text);font-weight:600;letter-spacing:.3px}'
   +'.aur-caret{display:inline-block;width:1.5px;height:1.05em;background:var(--accent);margin-left:2px;vertical-align:-2px;animation:aurCaret 1s step-end infinite}'
   +'.aur-launch-go{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--accent);color:#0a0e1a;transition:transform .25s}'
-  +'.aur-launch-go svg{width:17px;height:17px}.aur-launch:hover .aur-launch-go{transform:translateX(3px)}'
+  +'.aur-launch-go svg{width:17px;height:17px}@media(hover:hover){.aur-launch:hover .aur-launch-go{transform:translateX(3px)}}'
   +'@media(max-width:760px){.aur-launch{flex-basis:100%;max-width:none}}'
   /* botão flutuante (fora do Dashboard) */
   +'#aurora-fab{position:fixed;right:18px;bottom:calc(20px + var(--sa-bottom));z-index:140;width:56px;height:56px;border-radius:50%;border:none;padding:0;cursor:pointer;display:none;align-items:center;justify-content:center;background:linear-gradient(110deg,'+G+');background-size:300% 100%;animation:aurFlow 9s steps(180) infinite;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px rgba(94,242,201,.35);transition:transform .2s}'
   +'#aurora-fab span{position:absolute;inset:2px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--accent-ink)}'
-  +'#aurora-fab svg{width:24px;height:24px;animation:aurSpark 3.4s ease-in-out infinite}#aurora-fab:hover{transform:scale(1.07)}'
+  +'#aurora-fab svg{width:24px;height:24px;animation:aurSpark 3.4s ease-in-out infinite}@media(hover:hover){#aurora-fab:hover{transform:scale(1.07)}}'
   /* painel lateral */
   +'#aurora-panel{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:var(--aur-w);max-width:100vw;z-index:150;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--border);box-shadow:-18px 0 50px rgba(0,0,0,.35);transform:translateX(105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s}'
   +'#aurora-panel.open{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s}'
@@ -1325,7 +1324,7 @@ function aurLaunchIdeas(){
   +'.a-ttl span{font-size:.58rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--text-muted);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}'
   +'.a-ttl span i{width:6px;height:6px;border-radius:50%;background:var(--green,#4caf82);box-shadow:0 0 8px rgba(76,175,130,.6)}'
   +'.a-hbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;transition:color .2s,border-color .2s}'
-  +'.a-hbtn:hover{color:var(--text);border-color:var(--accent)}.a-hbtn svg{width:16px;height:16px;transition:transform .3s}.a-hbtn.min-only{display:none}'
+  +'@media(hover:hover){.a-hbtn:hover{color:var(--text);border-color:var(--accent)}}.a-hbtn svg{width:16px;height:16px;transition:transform .3s}.a-hbtn.min-only{display:none}'
   +'.aurora-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}'
   +'.aurora-msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:.84rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;animation:appFadeIn .25s ease}'
   +'.aurora-msg.me{align-self:flex-end;background:var(--accent);color:#0a0e1a;border-bottom-right-radius:5px}'
@@ -1333,7 +1332,7 @@ function aurLaunchIdeas(){
   +'.aurora-msg.ai b{color:var(--accent-ink)}'
   +'.a-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;white-space:normal}'
   +'.a-btn{display:inline-block;padding:6px 12px;border:1px solid var(--accent);border-radius:20px;color:var(--accent-ink);cursor:pointer;font-size:.75rem;line-height:1.3;transition:background .2s}'
-  +'.a-btn:hover{background:rgba(201,168,76,.12)}.a-btn.danger{border-color:#e05270;color:#e05270}'
+  +'@media(hover:hover){.a-btn:hover{background:rgba(201,168,76,.12)}}.a-btn.danger{border-color:#e05270;color:#e05270}'
   +'.a-code{display:inline-block;font-family:var(--f-mono);font-size:1.05rem;letter-spacing:1.5px;color:var(--accent-ink);background:rgba(0,0,0,.25);padding:4px 10px;border-radius:8px;margin:3px 0;word-break:break-all}'
   +'.a-dim{color:var(--text-muted);font-size:.77rem}'
   +'.a-typing{display:inline-flex;gap:4px;padding:3px 2px}.a-typing i{width:6px;height:6px;border-radius:50%;background:var(--accent-ink);animation:aurDot 1.1s ease-in-out infinite}.a-typing i:nth-child(2){animation-delay:.15s;background:#1fb6ff}.a-typing i:nth-child(3){animation-delay:.3s;background:#7b5cff}'

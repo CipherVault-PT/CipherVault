@@ -47,8 +47,8 @@ test.describe('Janelas, definições e menus', () => {
     await expect(page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="seguranca"]')).toHaveClass(/active/);
     await page.locator('#settings-overlay [data-act="switchSettingsTab"][data-arg="aspeto"]').click();
     await page.locator('#settings-overlay [data-act="setSkin"][data-arg="nordico"]').click();
-    await page.locator('#settings-overlay [data-act="setSkinMode"][data-arg="light"]').click();
-    expect(await page.evaluate(() => [avSkin(), currentTheme])).toEqual(['nordico', 'light']);
+    await page.locator('#settings-overlay [data-act="skModeTap"][data-arg="light"]').click();
+    await expect.poll(() => page.evaluate(() => [avSkin(), currentTheme])).toEqual(['nordico', 'light']);   // o modo muda um instante depois do toque (alastra)
     await page.locator('#settings-overlay').click({ position: { x: 5, y: 5 } });
     await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
   });

@@ -63,7 +63,7 @@ test.describe('comportamento depois da troca para transform/clip-path', () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
     await createVault(page);
-    await page.evaluate(() => { avSetMode('full'); for (let i = 0; i < 3; i++) vault.push({ id: 'q' + i, name: 'Conta ' + i, pw: 'x' + i, cat: 'outro', fav: true, created: Date.now(), updated: Date.now() }); renderAll(); switchTab('dashboard'); });
+    await page.evaluate(() => { for (let i = 0; i < 3; i++) vault.push({ id: 'q' + i, name: 'Conta ' + i, pw: 'x' + i, cat: 'outro', fav: true, created: Date.now(), updated: Date.now() }); renderAll(); switchTab('dashboard'); });
   });
 
   test('barra de força: mostra a parte certa sem mexer na largura (clip-path)', async ({ page }) => {

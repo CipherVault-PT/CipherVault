@@ -143,13 +143,28 @@ test.describe('Ecrã de entrada com cofre memorizado', () => {
     for (const k of ['joia', 'nome', 'mais', 'pe']) expect(Math.abs(q[k].c - w / 2), k + ' ao centro').toBeLessThan(2);
     expect(q.joia.t).toBeGreaterThanOrEqual(q.nav.b); expect(q.nome.t).toBeGreaterThanOrEqual(q.joia.b); expect(q.mais.t).toBeGreaterThanOrEqual(q.nome.b); expect(q.pe.t).toBeGreaterThan(b.y + b.height);
     // na app não há «Instalar como app» (só no browser): aí a joia fica a meio do espaço livre
-    if (await page.locator('#pwa-install-btn').isVisible()) await page.evaluate(() => { document.getElementById('pwa-install-btn').style.display = 'none'; });
+    // (aparece sozinho 2,5 s depois de abrir: se não se travar, numa máquina lenta calha a meio das medidas)
+    await page.evaluate(() => { window.isStandaloneMode = () => true; document.getElementById('pwa-install-btn').style.display = 'none'; });
     Object.assign(q, await page.evaluate(() => { const r = s => { const x = document.querySelector(s).getBoundingClientRect(); return { t: x.top, b: x.bottom }; }; return { joia: r('.sk-joia'), nome: r('.sk-brand'), mais: r('#lk-more') }; }));
     const acima = q.joia.t - q.nav.b, abaixo = q.mais.t - q.nome.b; expect(Math.abs(acima - abaixo), 'joia a meio do espaço livre').toBeLessThan(12);
     // a lista aberta fica no lugar do círculo, sem nada por cima; ao fechar, ele volta
     await more.click(); await expect(c).toBeHidden();
     await expect(page.locator('#lk-opts')).toBeVisible();
     await more.click(); await expect(c).toBeVisible();
+    // abrir e fechar: a joia e o botão deslizam uma só vez, sem saltar para o lado contrário nem passar do sítio
+    const filme = () => page.evaluate(async () => {
+      const y = () => ['.sk-brand', '#lk-more', '#lk-swipe'].map(s => document.querySelector(s).getBoundingClientRect().top), L = [y()];
+      lockMore(); L.push(y()); if (document.querySelector('#lk-opts').hidden) setTimeout(showInstallBtn, 380); const t0 = performance.now(); while (performance.now() - t0 < 450) { await new Promise(requestAnimationFrame); L.push(y()); } return L;
+    });
+    for (const passo of ['abrir', 'fechar']) {
+      const L = await filme();
+      for (const i of [0, 1, 2]) {
+        const v = L.map(x => x[i]), a = v[0], z = v.at(-1), lo = Math.min(a, z) - 1.5, hi = Math.max(a, z) + 1.5;
+        expect(v.filter(x => x < lo || x > hi), passo + ' ' + i).toEqual([]);
+        if (i < 2) expect(Math.abs(v[1] - a), passo + ': não salta no primeiro instante').toBeLessThan(2);
+      }
+    }
+    await expect(page.locator('.lk-opts.out')).toHaveCount(0);
     await c.click(); await expect.poll(() => page.evaluate(() => window.__bio)).toBe(1);
     await expect(page.locator('#lk-swipe-txt')).toHaveText('Tentar outra vez');
     expect(await page.evaluate(() => getComputedStyle(document.getElementById('lk-swipe-txt')).opacity)).toBe('1');

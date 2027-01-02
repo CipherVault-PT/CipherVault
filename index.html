@@ -16,13 +16,13 @@
 <link rel="icon" href="img/av-icon-v1-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/av-icon-v1-apple-180.png">
 <link rel="manifest" id="pwa-manifest">
-<meta name="app-version" content="13.32">
-<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.32' -->
+<meta name="app-version" content="13.33">
+<!-- Compatibilidade: a app até à v9.96 procura este texto aqui para avisar que há versão nova — const APP_VERSION='13.33' -->
 <!-- Estilo escolhido (Ónix & Ouro ou Nórdico): aplicado antes de a página se desenhar; também pede já as fontes dele -->
-<script src="js/skin-boot.js?v=13.32"></script>
-<link rel="stylesheet" href="styles.css?v=13.32">
-<link rel="stylesheet" href="skin.css?v=13.32">
-<link rel="stylesheet" href="utilities.css?v=13.32">
+<script src="js/skin-boot.js?v=13.33"></script>
+<link rel="stylesheet" href="styles.css?v=13.33">
+<link rel="stylesheet" href="skin.css?v=13.33">
+<link rel="stylesheet" href="utilities.css?v=13.33">
 </head>
 <body>
 <div id="drop-overlay">
@@ -292,7 +292,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong>Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.32</span>
+      <span>Aurora Vault © 2026 · v13.33</span>
     </div>
   </div>
 </div>
@@ -443,7 +443,7 @@
         <div class="note-actions" id="ne-actions" style="display:none">
           <button class="btn btn-gold" id="ne-save-btn" data-act="saveNote">Guardar nota</button>
           <button class="btn btn-ghost" id="ne-archive-btn" data-act="archiveCurrentNote">📦 Arquivar</button>
-          <button class="btn btn-ghost" id="ne-del-btn" data-act="deleteCurrentNote">Apagar nota</button>
+          <button class="btn btn-ghost" id="ne-del-btn" data-hold data-act="deleteCurrentNote">Apagar nota</button>
         </div>
       </div>
     </div>
@@ -651,7 +651,7 @@
     <div class="u-ai-center u-gap-10px" style="display:flex">
       <span><span class="made-by-w">Feito por</span> <strong class="u-c-accent-ink">Carlos Silva</strong></span>
       <span class="u-c-text-muted" aria-hidden="true">·</span>
-      <span>Aurora Vault © 2026 · v13.32</span>
+      <span>Aurora Vault © 2026 · v13.33</span>
     </div>
   </div>
   </div>
@@ -730,7 +730,7 @@
       <label id="f-tags-lbl">Etiquetas <span class="f-hint">(Enter ou vírgula para adicionar)</span></label>
       <div class="tags-wrap" data-focus="tag-input">
         <div class="u-fwrap-wrap u-gap-5px" id="tag-pills" style="display:flex"></div>
-        <input type="text" id="tag-input" class="tags-input" placeholder="+ tag" data-keydown="handleTagKey">
+        <input type="text" id="tag-input" class="tags-input" placeholder="+ etiqueta" autocomplete="off" data-keydown="handleTagKey" data-input="tagInput" data-ev>
       </div>
       <div class="form-group u-mt-12px">
         <label id="f-fields-lbl">Campos extra <span class="u-fs-07rem u-c-text-muted">(opcional)</span></label>
@@ -829,8 +829,7 @@
 <!-- SETTINGS MODAL -->
 <div class="modal-overlay" id="settings-overlay" data-act="closeSettings" data-self>
   <div class="modal u-maxw-520px u-maxh-92vh u-oy-auto">
-    <div class="f-head"><div class="modal-title" id="settings-title">⚙️ Definições</div><button type="button" class="f-x" id="settings-x" data-act="closeSettings" aria-label="Fechar">✕</button></div>
-
+    <div class="f-head"><div class="modal-title" id="settings-title">⚙️ Definições</div><button type="button" class="f-x" id="settings-x" data-act="closeSettings" aria-label="Fechar">✕</button>
     <!-- NAV DAS ABAS -->
     <div class="settings-nav" id="settings-nav">
       <button class="settings-nav-btn active" data-stab="geral" data-act="switchSettingsTab" data-arg="geral"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="snav-geral">Geral</span></button>
@@ -838,6 +837,7 @@
       <button class="settings-nav-btn" data-stab="seguranca" data-act="switchSettingsTab" data-arg="seguranca"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="snav-seguranca">Segurança</span></button>
       <button class="settings-nav-btn" data-stab="dados" data-act="switchSettingsTab" data-arg="dados"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="snav-dados">Dados</span></button>
       <button class="settings-nav-btn" data-stab="sobre" data-act="switchSettingsTab" data-arg="sobre"><svg class="snav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span id="snav-sobre">Sobre</span></button>
+    </div>
     </div>
 
     <!-- ═══ ABA GERAL ═══ -->
@@ -859,7 +859,6 @@
       <div class="av-set-row"><div><b id="s-autosave-lbl">Gravação automática</b><small id="s-autosave-desc">Grava sozinha depois de cada alteração — no ficheiro (se já tiver autorização) e no Drive.</small></div><div class="av-seg sw" role="group" aria-labelledby="s-autosave-lbl"><button id="s-autosave-on" data-act="avSetAutosave" data-args='[true]'>Ligada</button><button id="s-autosave-off" data-act="avSetAutosave" data-args='[false]'>Desligada</button></div></div>
       <div class="av-set-row" id="s-bk-row" style="display:none"><div><b id="s-bk-lbl">Cópia automática para as Transferências</b><small id="s-bk-desc">Este browser guarda o cofre na app. Por segurança, é feita uma cópia encriptada nas Transferências, só quando há alterações.</small></div><div class="av-seg"><button id="s-bk-weekly" data-act="avSetBkFreq" data-arg="weekly">Semanal</button><button id="s-bk-daily" data-act="avSetBkFreq" data-arg="daily">Diária</button><button id="s-bk-off" data-act="avSetBkFreq" data-arg="off">Desligada</button></div></div>
       <div class="av-set-row"><div><b id="s-nudge-lbl">Sugestões da Aurora</b><small id="s-nudge-desc">Pequenas sugestões depois de gravares (ex.: guardar o código 2FA, ler a validade de uma foto).</small></div><div class="av-seg sw" role="group" aria-labelledby="s-nudge-lbl"><button id="s-nudge-on" data-act="avSetNudges" data-args='[true]'>Ligadas</button><button id="s-nudge-off" data-act="avSetNudges" data-args='[false]'>Desligadas</button></div></div>
-      <div class="av-set-row"><div><b id="s-mode-lbl">Modo da app</b><small id="s-mode-desc">Simples: só o essencial. Completo: todas as funções (bens, arquivo, relatórios…).</small></div><div class="av-seg"><button id="s-mode-simple" data-act="avSetMode" data-arg="simple">Simples</button><button id="s-mode-full" data-act="avSetMode" data-arg="full">Completo</button></div></div>
     </div>
 
     <div class="settings-section">
@@ -1216,8 +1215,8 @@
     <div id="fuel-stats"></div>
     <div class="fuel-form">
       <div class="form-group"><label id="fuel-lbl-date">Data</label><input type="date" id="fuel-date"></div>
-      <div class="form-group"><label id="fuel-lbl-liters">Litros</label><input type="number" step="any" id="fuel-liters" placeholder="45.2"></div>
-      <div class="form-group"><label id="fuel-lbl-euros">Valor (€)</label><input type="number" step="any" id="fuel-euros" placeholder="72.50"></div>
+      <div class="form-group"><label id="fuel-lbl-liters">Litros</label><input type="text" inputmode="decimal" autocomplete="off" id="fuel-liters" placeholder="45,2"></div>
+      <div class="form-group"><label id="fuel-lbl-euros">Valor (€)</label><input type="text" inputmode="decimal" autocomplete="off" id="fuel-euros" placeholder="72,50"></div>
       <div class="form-group"><label id="fuel-lbl-km">Quilómetros (conta-km)</label><input type="number" id="fuel-km" placeholder="145300"></div>
     </div>
     <button class="btn btn-gold u-w-100p u-mb-14px" id="fuel-add-btn" data-act="addFuel">Adicionar</button>
@@ -1327,7 +1326,7 @@
     <div class="u-gap-10px" style="display:flex">
       <div class="form-group u-flex-1">
         <label id="sub-amount-lbl">Valor (€)</label>
-        <input type="number" id="sub-amount" placeholder="9.99" step="0.01" min="0">
+        <input type="text" inputmode="decimal" autocomplete="off" id="sub-amount" placeholder="9,99">
       </div>
       <div class="form-group u-flex-1">
         <label id="sub-cycle-lbl">Periodicidade</label>
@@ -1719,7 +1718,7 @@
 <!-- CSV IMPORT MODAL -->
 <div class="modal-overlay" id="import-overlay" data-act="closeImport" data-self>
   <div class="modal mw440">
-    <div class="modal-title" id="import-title">📥 Importar do Chrome</div>
+    <div class="modal-title" id="import-title">📥 Importar contas</div>
     <div id="import-preview"></div>
     <div class="modal-actions u-mt-18px">
       <button class="btn btn-gold" id="import-confirm-btn" data-act="confirmImport">Importar tudo</button>
@@ -1742,7 +1741,7 @@
     </div>
     <div class="form-group">
       <label id="card-number-lbl">Número do cartão</label>
-      <input type="text" id="card-number" placeholder="**** **** **** 1234" maxlength="19" data-input="formatCardNumber" data-this>
+      <input type="text" id="card-number" placeholder="**** **** **** 1234" maxlength="23" data-input="formatCardNumber" data-this>
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -1802,8 +1801,8 @@
 <input type="file" id="av-ga-file" accept="image/*" style="display:none" data-change="avGaFile" data-ev>
 <input class="u-pos-fixed u-top-999px u-left-999px u-op-0 u-w-1px u-h-1px" type="file" id="csv-input-app" aria-label="Importar ficheiro CSV" tabindex="-1" accept=".csv">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/actions.js?v=13.32"></script>
-<script src="js/crypto.js?v=13.32"></script>
-<script src="app.min.js?v=13.32"></script>
+<script src="js/actions.js?v=13.33"></script>
+<script src="js/crypto.js?v=13.33"></script>
+<script src="app.min.js?v=13.33"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@ function selToggleModeCore(on){
   let bar=document.getElementById('av-selbar');
   if(AV_SEL.on&&!bar){
     bar=document.createElement('div');bar.id='av-selbar';bar.setAttribute('role','toolbar');
-    bar.innerHTML='<span class="selbar-n" aria-live="polite"></span><button type="button" data-act="selMove" data-need>'+(en?'Move':'Mover')+'</button><button type="button" data-act="selArchive" data-need>'+(en?'Archive':'Arquivar')+'</button><button type="button" class="selbar-del" data-act="selDelete" data-need>'+(en?'Delete':'Apagar')+'</button><button type="button" class="selbar-x" data-act="selToggleMode" aria-label="'+(en?'Done':'Concluir')+'">✕</button>';
+    bar.innerHTML='<span class="selbar-n" aria-live="polite"></span><button type="button" data-act="selMove" data-need>'+(en?'Move':'Mover')+'</button><button type="button" data-act="selArchive" data-need>'+(en?'Archive':'Arquivar')+'</button><button type="button" class="selbar-del" data-hold data-act="selDelete" data-need>'+(en?'Delete':'Apagar')+'</button><button type="button" class="selbar-x" data-act="selToggleMode" aria-label="'+(en?'Done':'Concluir')+'">✕</button>';
     document.body.appendChild(bar);
   }
   if(bar)bar.classList.toggle('show',AV_SEL.on);
