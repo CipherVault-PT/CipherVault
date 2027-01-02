@@ -102,3 +102,19 @@ for (const tel of [false, true]) test('o painel do «+» ' + (tel ? 'desce como 
   await page.evaluate(() => avAddMenu()); await page.waitForTimeout(400);
   expect(await page.evaluate(() => { avAddClose(); lockApp(); return getComputedStyle(document.getElementById('av-add-pop')).display; })).toBe('none');
 });
+
+test('janelas do ecrã de entrada: saem com efeito, não apanham toques enquanto saem, e com menos movimento fecham na hora', async ({ page }) => {
+  await openApp(page);
+  const fecha = () => page.evaluate(() => { closeLoginModal(); const m = document.getElementById('lmodal-seg'), c = getComputedStyle(m); return [c.display, c.pointerEvents]; });
+  await page.evaluate(() => openLoginModal('seg')); await page.waitForTimeout(500);
+  expect(await fecha()).toEqual(['flex', 'none']);
+  await page.waitForTimeout(90);
+  const meio = await page.evaluate(() => { const m = document.getElementById('lmodal-seg'); return [+getComputedStyle(m).opacity, new DOMMatrix(getComputedStyle(m.firstElementChild).transform).m42]; });
+  if (await page.locator('#lmodal-seg').isVisible()) { expect(meio[0]).toBeLessThan(1); expect(meio[1]).toBeGreaterThan(0); }
+  await expect(page.locator('#lmodal-seg')).toBeHidden();
+  // trocar de uma para outra
+  await page.evaluate(() => { openLoginModal('como'); openLoginModal('sobre'); }); await expect(page.locator('#lmodal-sobre')).toBeVisible(); await expect(page.locator('#lmodal-como')).toBeHidden();
+  await page.evaluate(() => closeLoginModal()); await expect(page.locator('#lmodal-sobre')).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => openLoginModal('seg')); expect((await fecha())[0]).toBe('none');
+});

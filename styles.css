@@ -2509,7 +2509,7 @@ html[data-motion="desligado"] .av-wait-tr>i{transition:none}
 .att-wait{display:flex;align-items:center;gap:10px;padding:9px 2px;color:var(--text-muted);font-size:.85rem}
 #aurora-msgs .av-wait{margin:0;padding:0;border:0;background:none}
 /* ══ Movimento (35): o que entra a deslizar sai a deslizar. «av-cut» (ao bloquear) corta tudo na hora ══ */
-html.av-cut :is(.modal-overlay,#av-ask,#av-auth,.modal-overlay>.modal,.av-auth-box,.tb-more-menu,.av-pop,.av-dim){transition:none}
+html.av-cut :is(.modal-overlay,#av-ask,#av-auth,.modal-overlay>.modal,.av-auth-box,.tb-more-menu,.av-pop,.av-dim,.login-modal,.login-modal-card,.lk-opts){transition:none}
 .cbx-menu.out{pointer-events:none;animation:avPopOut .15s ease forwards}
 @keyframes avPopOut{to{opacity:0;transform:scale(.94) translateY(-4px)}}
 .avn-sheet.no-in{animation:none}
@@ -2533,6 +2533,15 @@ html .av-ok.av-ok.av-ok::after{content:'✓';position:absolute;inset:0;margin:au
   html:not(.av-cut) .av-dim{opacity:0;pointer-events:none;transition:opacity .24s ease,display .24s allow-discrete}
   html:not(.av-cut) .av-dim.open{opacity:1;pointer-events:auto}
   @starting-style{html:not(.av-cut) .av-dim.open{opacity:0}}
+  /* janelas do ecrã de entrada e a lista «Outras formas de entrar» */
+  html:not(.av-cut) .login-modal{opacity:0;pointer-events:none;transition:opacity .2s ease,display .2s allow-discrete}
+  html:not(.av-cut) .login-modal.open{opacity:1;pointer-events:auto}
+  .login-modal-card{animation-fill-mode:backwards}   /* com «both» a entrada prendia a janela e ela não podia sair */
+  html:not(.av-cut) .login-modal-card{transition:transform .2s cubic-bezier(.4,0,.8,.6)}
+  html:not(.av-cut) .login-modal:not(.open)>.login-modal-card{transform:translateY(30px) scale(.96)}
+  .lk-opts{animation:avIn .2s ease-out}
+  html:not(.av-cut) .lk-opts{transition:opacity .15s ease,display .15s allow-discrete}
+  html:not(.av-cut) .lk-opts[hidden]{opacity:0;pointer-events:none}
   /* no telemóvel é uma folha: sobe de baixo e desce inteira */
   .av-pop.sheet.open{animation:avSheetIn .28s cubic-bezier(.2,.8,.2,1)}
   html:not(.av-cut) .av-pop.sheet{opacity:1;scale:1;transition:transform .2s cubic-bezier(.4,0,.8,.6),display .2s allow-discrete}
