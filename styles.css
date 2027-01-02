@@ -2466,4 +2466,42 @@ html[data-theme="light"] .vsb-facet{fill:rgba(var(--black-rgb),.04)}
 /* v13.13: «Apagar» distingue-se sempre de «Arquivar» (cor e lugar), não só ao passar o rato */
 .av-cc-ib.danger{color:var(--danger-ink);border-color:rgba(var(--red-500-rgb),.4);margin-left:10px}
 .doc-card .card-btn.danger,.entry-card .card-btn.danger{color:var(--danger-ink);border-color:rgba(var(--red-500-rgb),.4);margin-left:auto}
-
+/* ══ Esperas (15j): rodinha no botão, barra com progresso verdadeiro, linhas de uma lista a chegar ══ */
+.av-spin{display:inline-block;flex:none;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.12em;animation:spinCW .8s linear infinite}
+html .av-busy.av-busy.av-busy{position:relative;color:transparent;cursor:default}
+.av-busy>*{visibility:hidden}
+html .av-busy.av-busy.av-busy::after{content:'';position:absolute;inset:0;margin:auto;width:18px;height:18px;border:2px solid var(--av-c);border-right-color:transparent;border-radius:50%;background:none;opacity:1;transform:none;animation:spinCW .8s linear infinite}
+.av-wait{margin:0 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-size:.85rem;line-height:1.45;text-align:left}
+.av-wait-top{display:flex;align-items:center;gap:10px}
+.av-wait-tx{flex:1;min-width:0}
+.av-wait-n{flex:none;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.av-wait-tr{height:6px;margin-top:10px;border-radius:3px;overflow:hidden;background:var(--border)}
+.av-wait-tr>i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s linear}
+.av-wait.bar .av-spin,.av-wait.bad .av-spin{display:none}
+.av-wait-b{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.av-wait-b:empty{display:none}
+.av-wait-btn{min-height:40px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--sk-r,10px);background:none;color:var(--text);font:600 .8rem var(--f-body);cursor:pointer}
+.av-wait-btn.go{border-color:var(--accent);color:var(--accent-ink)}
+.av-wait.float{position:fixed;left:50%;bottom:24px;z-index:990;width:min(440px,calc(100vw - 24px));margin:0;transform:translateX(-50%);box-shadow:0 22px 50px -18px var(--black)}
+body.av-wait-on #av-nudge{bottom:150px}
+@media(max-width:768px){.av-wait.float{bottom:calc(var(--sa-bottom) + 156px)}body.av-wait-on #av-nudge{bottom:calc(var(--sa-bottom) + 286px)}}
+.av-skel-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.av-skel-r span{flex:1}
+.av-skel-r b,.av-skel-r em{display:block;border-radius:5px;background:var(--border);animation:avSkel 1.4s ease-in-out infinite}
+.av-skel-r b{height:12px;width:62%}
+.av-skel-r b+b{height:9px;width:30%;margin-top:8px}
+.av-skel-r em{width:84px;height:34px}
+@keyframes avSkel{50%{opacity:.45}}
+/* sem movimento: reticências paradas em vez da rodinha (um arco parado parecia um erro) */
+html[data-motion="desligado"] .av-spin{width:auto;height:auto;border:0;animation:none}
+html[data-motion="desligado"] .av-spin::before{content:'…';font-style:normal;font-weight:700}
+html[data-motion="desligado"] .av-busy.av-busy.av-busy::after{content:'…';width:auto;height:1.5em;border:0;border-radius:0;color:var(--av-c);font:700 1.1rem/1 system-ui;text-align:center;animation:none}
+html[data-motion="desligado"] :is(.av-skel-r b,.av-skel-r em){animation:none}
+html[data-motion="desligado"] .av-wait-tr>i{transition:none}
+@media(prefers-reduced-motion:reduce){
+  .av-spin{width:auto;height:auto;border:0;animation:none}
+  .av-spin::before{content:'…';font-style:normal;font-weight:700}
+  html .av-busy.av-busy.av-busy::after{content:'…';width:auto;height:1.5em;border:0;border-radius:0;color:var(--av-c);font:700 1.1rem/1 system-ui;text-align:center;animation:none}
+  .av-skel-r b,.av-skel-r em{animation:none}
+  .av-wait-tr>i{transition:none}
+}

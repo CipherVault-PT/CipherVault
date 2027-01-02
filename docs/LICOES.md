@@ -10,6 +10,10 @@
 - **«Não foi possível escrever no ficheiro .vault»:** o WebView recente tem `showOpenFilePicker`, mas a autorização perde-se ao fechar a app.
   → No APK, `FSA_OK` é falso. O emulador (WebView 113) nunca mostrou o problema.
 
+- **Pedidos sem limite de tempo:** com o Drive calado, a app ficava «A carregar…» para sempre e prendia a fila dos envios. → Tudo passa por
+  `dApi`, com prazo (`DRV.ms`; nos ficheiros, `DRV.stall` sem dados). Nunca um `fetch` ao Drive por fora.
+- **Uma função que engole os erros** (`driveCheckOnOpen`) fez dizer «Já estava atualizado ✓» sem ter chegado ao Drive. → Ver `DRV.state`.
+
 ## Android
 - **Copiar/colar desaparecia:** em segundo plano o Android 10+ responde «nulo» sobre a área de transferência; isso foi lido como «é nosso» e apagado.
   → «Não sei» não é «sim»: `Clip` espera que a app volte.
@@ -20,6 +24,8 @@
 - **ML Kit** traz envio de estatísticas para a Google. Está cortado no manifesto e o CI falha se voltar.
 
 ## Ecrã e toque
+- **Esperas:** usar `waitBtn`, `waitBar` e `waitSkel` (`15j-esperas`), nunca um «A carregar…» solto. Rodinha dentro do botão é CSS: várias
+  funções reescrevem o texto dos botões e apagavam-na.
 - **Toque fantasma:** agir em `pointerup` mudava o ecrã e o mesmo toque caía no botão que aparecia por baixo.
   → Agir em `click` e não mexer na disposição a meio. Só se reproduz com toque real (`hasTouch: true`), não com `click()`.
 - **Barra de baixo a mexer** durante as transições: o que é fixo fica fora do que desliza.

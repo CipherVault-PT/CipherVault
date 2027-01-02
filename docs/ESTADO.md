@@ -1,10 +1,15 @@
 # Ponto de situação
 
-**Última versão publicada: 13.26** (28 de dezembro de 2026). 472 testes automáticos a passar, mais os do emulador Android.
+**Última versão publicada: 13.27** (2 de janeiro de 2027). 483 testes automáticos a passar, mais os do emulador Android.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Novo na 13.27 (falta o dono confirmar no telemóvel)
+- Esperas com progresso verdadeiro: atualizar a app (MB e «Cancelar»), enviar/descarregar/restaurar no Google Drive, histórico com linhas de espera.
+- O Drive tem limite de tempo e «Tentar outra vez»; «Sincronizar agora» já não diz «atualizado» quando não chegou ao Drive.
+- Pedido do dono («vê todas as esperas da app»), feito em duas versões: 13.27 (Drive e atualização) e 13.28 (fotos, fugas, anexos, botões curtos).
 
 ## Novo na 13.26
 - Página de privacidade (Definições → Sobre, e «Sobre» na entrada) e aviso de direitos.

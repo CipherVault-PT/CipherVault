@@ -393,12 +393,64 @@ function driveAuth(interactive,stale){
 }
 
 // ── chamadas à API ──
-async function dApi(url,opts,interactive){
-  const tok=await driveAuth(interactive!==false);
+/* Todos os pedidos têm limite de tempo: sem ele, um Drive calado deixava a app «A carregar…» para sempre e prendia a fila
+   dos envios. Pedidos pequenos: um prazo para a resposta inteira. Ficheiros: só desiste se deixarem de chegar (ou sair)
+   dados, para uma ligação lenta poder acabar. */
+const DRV={ms:25000,stall:45000,auth:60000,hist:null,state:'',seen:0};
+async function dFetch(url,opts){
+  const c=new AbortController();let late=false;const t=setTimeout(()=>{late=true;c.abort();},DRV.ms);
+  try{
+    const r=await fetch(url,Object.assign({},opts,{signal:c.signal})),b=await r.arrayBuffer();
+    return new Response([204,205,304].includes(r.status)?null:b,{status:r.status,headers:r.headers});
+  }catch(e){if(late)throw new Error('tempo');throw e;}finally{clearTimeout(t);}
+}
+avHook('lock','before',()=>{DRV.hist=null;DRV.found=null;DRV.seen++;});
+// junta as duas razões para parar: deixou de haver dados, ou a pessoa cancelou
+function dStall(job,stop){
+  let t=0,why='';const go=w=>{if(why)return;why=w;stop();},tick=()=>{clearTimeout(t);t=setTimeout(()=>go('tempo'),DRV.stall);};
+  const onC=()=>go('cancelado');if(job){if(job.signal.aborted)go('cancelado');else job.signal.addEventListener('abort',onC,{once:true});}
+  tick();return {tick,done(){clearTimeout(t);if(job)job.signal.removeEventListener('abort',onC);},why:()=>why};
+}
+function dDown(job,size){return async(url,opts)=>{
+  const c=new AbortController(),w=dStall(job,()=>c.abort());
+  try{
+    const r=await fetch(url,Object.assign({},opts,{signal:c.signal}));if(!r.ok||!r.body)return r;
+    const rd=r.body.getReader(),parts=[];let n=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;w.tick();if(job)job.set(n,size);}
+    return new Response(new Blob(parts),{status:r.status});
+  }catch(e){if(w.why())throw new Error(w.why());throw e;}finally{w.done();}
+};}
+// fetch() não diz quanto já enviou: os envios vão por XMLHttpRequest
+function dUp(job){return (url,opts)=>new Promise((res,rej)=>{
+  const x=new XMLHttpRequest(),w=dStall(job,()=>{x.abort();rej(new Error(w.why()));}),end=f=>{w.done();f();};
+  if(w.why())return rej(new Error(w.why()));
+  x.open(opts.method,url);Object.entries(opts.headers).forEach(([k,v])=>x.setRequestHeader(k,v));
+  x.upload.onprogress=e=>{w.tick();if(job&&e.lengthComputable)job.set(e.loaded,e.total);};
+  x.upload.onload=()=>w.tick();
+  x.onload=()=>end(()=>res(new Response([204,205,304].includes(x.status)?null:x.responseText,{status:x.status})));
+  x.onerror=()=>end(()=>rej(new Error('rede')));
+  x.send(opts.body);
+});}
+async function dAuth(interactive,stale){
+  if(interactive)return driveAuth(true,stale);   // a pessoa pode estar a escolher a conta: sem pressa
+  let t;try{return await Promise.race([driveAuth(false,stale),new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('tempo')),DRV.auth);})]);}finally{clearTimeout(t);}
+}
+async function dApi(url,opts,interactive,send){
+  send=send||dFetch;
+  const tok=await dAuth(interactive!==false);
   opts=opts||{};opts.headers=Object.assign({},opts.headers,{Authorization:'Bearer '+tok});
-  const r=await fetch(url,opts);
-  if(r.status===401){driveToken=null;const t2=await driveAuth(true,tok);opts.headers.Authorization='Bearer '+t2;return fetch(url,opts);}
+  const r=await send(url,opts);
+  if(r.status===401){driveToken=null;const t2=await driveAuth(true,tok);opts.headers.Authorization='Bearer '+t2;return send(url,opts);}
   return r;
+}
+// o que dizer quando o Drive falha (os códigos internos não dizem nada a ninguém)
+function driveErrText(e){
+  const en=currentLang==='en',m=String(e&&e.message||'');
+  if(!navigator.onLine)return en?'No Internet connection.':'Sem ligação à Internet.';
+  if(m==='tempo')return en?'Google Drive is not answering.':'O Google Drive não está a responder.';
+  if(/ (401|403)$|sem-token|popup/.test(m))return en?'Google did not authorise the access.':'A Google não autorizou o acesso.';
+  if(/ 404$/.test(m))return en?'That file is no longer on Drive.':'Esse ficheiro já não está no Drive.';
+  return en?'Could not reach Google Drive.':'Não foi possível chegar ao Google Drive.';
 }
 async function driveCaptureHint(){
   if(dCfg('hint'))return; // já sabemos a conta
@@ -414,13 +466,13 @@ async function driveMeta(interactive){
   driveCaptureHint(); // guarda o email da conta (1x) para saltar o seletor de contas
   return r.json();
 }
-async function driveDownload(interactive){
+async function driveDownload(interactive,job,size){
   const fid=dCfg('fid');if(!fid)throw new Error('sem-ficheiro');
-  const r=await dApi('https://www.googleapis.com/drive/v3/files/'+fid+'?alt=media',{},interactive);
+  const r=await dApi('https://www.googleapis.com/drive/v3/files/'+fid+'?alt=media',{},interactive,dDown(job,size));
   if(!r.ok)throw new Error('download '+r.status);
   return r.text();
 }
-async function driveUpload(json,interactive){
+async function driveUpload(json,interactive,job){
   const fid=dCfg('fid');
   const meta={name:DRIVE_NAME,mimeType:'application/octet-stream'};
   const bnd='avb'+Math.random().toString(36).slice(2);
@@ -429,7 +481,7 @@ async function driveUpload(json,interactive){
   const url=fid
     ? 'https://www.googleapis.com/upload/drive/v3/files/'+fid+'?uploadType=multipart&fields=id,modifiedTime,version'
     : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime,version';
-  const r=await dApi(url,{method:fid?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bnd},body},interactive);
+  const r=await dApi(url,{method:fid?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bnd},body},interactive,dUp(job));
   if(!r.ok)throw new Error('upload '+r.status);
   const j=await r.json();
   if(j.id)dCfg('fid',j.id);
@@ -629,12 +681,12 @@ async function driveCheckOnOpen(){
         driveBusy=true;renderDriveChip();
         await driveSafeUpload(loc.json,true);
         driveBusy=false;renderDriveChip('ok');
-      }catch(e){driveBusy=false;renderDriveChip('pend');const msg=syncErrMsg(e);if(msg)toast(msg);}
+      }catch(e){DRV.err=e;driveBusy=false;renderDriveChip('pend');const msg=syncErrMsg(e);if(msg)toast(msg);}
       return false;
     }
     driveBusy=true;renderDriveChip();
     const m=await driveMeta(true); // interativo: garante o token do Drive logo ao entrar
-    if(!m){driveBusy=false;renderDriveChip('off');return false;}
+    if(!m){DRV.err=new Error('meta');driveBusy=false;renderDriveChip('off');return false;}
     if(driveRemoteNewer(m)){
       if(hasUnsaved){driveBusy=false;driveHoldForUnsaved();return false;}
       if(await driveApplyRemote(m,true)===false){driveBusy=false;renderDriveChip('pend');return false;}
@@ -642,7 +694,7 @@ async function driveCheckOnOpen(){
       toast(en?'Synced with Drive.':'Sincronizado com o Drive.');
       return true;
     }else{driveBusy=false;renderDriveChip('ok');if(m.version!=null&&!dCfg('ver'))dCfg('ver',String(m.version));return false;}
-  }catch(e){driveBusy=false;renderDriveChip('off');}
+  }catch(e){DRV.err=e;driveBusy=false;renderDriveChip('off');}
   return false;
 }
 let _driveFocusBusy=false,_driveFocusT=0;
@@ -781,6 +833,7 @@ function syncModal(title,html,extra){
   if(!ov){ov=document.createElement('div');ov.id='sync-modal';ov.className='modal-overlay';ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');});document.body.appendChild(ov);}
   const en=currentLang==='en';
   ov.innerHTML='<div class="modal" style="max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-family:var(--f-display);font-size:1.15rem;color:var(--text)">'+title+'</div><button class="btn btn-ghost" style="padding:6px 12px" data-act="closeSyncModal">'+(en?'Close':'Fechar')+'</button></div><div style="font-size:0.748rem;color:var(--text-muted);line-height:1.7">'+html+'</div>'+(extra||'')+'</div>';
+  const wb=document.createElement('div');wb.id='sync-wait';ov.firstElementChild.appendChild(wb);
   ov.classList.add('open');
   return ov;
 }
@@ -838,9 +891,11 @@ async function driveHistOfferPurge(){
   const en=currentLang==='en';
   if(!await avConfirm(en?`The ${files.length} older copies in the Drive version history still open with the OLD master password.\n\nMove them to the Drive trash now? (You lose those older versions; new copies are made with the new password.)`
     :`As ${files.length} cópias antigas no histórico de versões do Drive continuam a abrir com a palavra-passe ANTIGA.\n\nMandá-las já para o lixo do Drive? (Perdes essas versões antigas; as cópias novas ficam com a palavra-passe nova.)`))return;
-  let n=0;
-  for(const f of files){try{const r=await dApi('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})},false);if(r.ok)n++;}catch(e){}}
-  toast(en?`${n} old copies moved to the Drive trash.`:`${n} cópias antigas foram para o lixo do Drive.`);
+  let n=0,i=0;const k0=masterKey,w=waitBar(null,{text:en?'Moving old copies to the Drive trash…':'A mandar cópias antigas para o lixo do Drive…',cancel:true});
+  for(const f of files){if(w.cancelled||masterKey!==k0)break;w.set(i++,files.length,'n');try{const r=await dApi('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})},false);if(r.ok)n++;}catch(e){}}
+  w.end();DRV.hist=null;if(!masterKey)return;
+  if(n<files.length&&!w.cancelled)toast(en?`${n} of ${files.length} old copies moved to the Drive trash. The others could not be moved.`:`${n} de ${files.length} cópias antigas foram para o lixo do Drive. As outras não deu para mover.`);
+  else toast(en?`${n} old copies moved to the Drive trash.`:`${n} cópias antigas foram para o lixo do Drive.`);
 }
 async function driveHistPrune(interactive){
   const files=await driveHistList(interactive);
@@ -852,26 +907,37 @@ async function openSyncHistory(){
   const en=currentLang==='en';
   if(!driveOn()){toast(en?'Drive sync is off.':'A sincronização com o Drive está desligada.');return;}
   if(!navigator.onLine){toast(en?'No Internet connection.':'Sem ligação à Internet.');return;}
-  syncModal(en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive',en?'Loading…':'A carregar…');
+  const title=en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive',run=++DRV.seen;
+  const fmtD=s=>new Date(s).toLocaleString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const show=files=>{const rows=files.map(f=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text);font-size:.78rem">'+esc(fmtD(f.createdTime))+'</div><div style="font-size:0.724rem;opacity:.7">'+Math.max(1,Math.round((+f.size||0)/1024))+' KB</div></div><button class="btn btn-ghost" style="padding:7px 14px;font-size:0.74rem" data-act="syncRestoreFrom" data-arg="'+esc(f.id)+'" data-arg2="'+esc(fmtD(f.createdTime))+'">'+(en?'Restore':'Restaurar')+'</button></div>').join('');
+    syncModal(title,(en?'Encrypted copies kept automatically before Drive is overwritten (all from the last 48 h, one per day for 14 days, one per month for 6 months). Restoring loads that version here — then save to confirm.':'Cópias encriptadas guardadas automaticamente antes de o Drive ser substituído (todas das últimas 48 h, uma por dia durante 14 dias, uma por mês durante 6 meses). Restaurar carrega essa versão aqui — depois gravas para confirmar.')
+      +'<div style="margin-top:10px">'+(rows||'<div style="padding:14px 0">'+(en?'No copies yet — the first one is made on the next save.':'Ainda não há cópias — a primeira é feita na próxima gravação.')+'</div>')+'</div>');};
+  const key=files=>files.map(f=>f.id).join();
+  // já vista nesta sessão: mostra-se logo e confirma-se por trás
+  const had=DRV.hist;
+  if(had)show(had);
+  const ov=had?document.getElementById('sync-modal'):syncModal(title,'<div id="sync-list"></div>');
+  const stop=had?()=>{}:waitSkel('sync-list',4,en?'Loading the version history…':'A carregar o histórico de versões…');
+  const here=()=>run===DRV.seen&&masterKey&&ov.classList.contains('open');   // fechada entretanto: não volta a abrir sozinha
   try{
-    const files=await driveHistList(true);
-    const fmtD=s=>new Date(s).toLocaleString(en?'en-GB':'pt-PT',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    const rows=files.map(f=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text);font-size:.78rem">'+esc(fmtD(f.createdTime))+'</div><div style="font-size:0.724rem;opacity:.7">'+Math.max(1,Math.round((+f.size||0)/1024))+' KB</div></div><button class="btn btn-ghost" style="padding:7px 14px;font-size:0.74rem" data-act="syncRestoreFrom" data-arg="'+esc(f.id)+'" data-arg2="'+esc(fmtD(f.createdTime))+'">'+(en?'Restore':'Restaurar')+'</button></div>').join('');
-    syncModal(en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive',
-      (en?'Encrypted copies kept automatically before Drive is overwritten (all from the last 48 h, one per day for 14 days, one per month for 6 months). Restoring loads that version here — then save to confirm.':'Cópias encriptadas guardadas automaticamente antes de o Drive ser substituído (todas das últimas 48 h, uma por dia durante 14 dias, uma por mês durante 6 meses). Restaurar carrega essa versão aqui — depois gravas para confirmar.')
-      +'<div style="margin-top:10px">'+(rows||'<div style="padding:14px 0">'+(en?'No copies yet — the first one is made on the next save.':'Ainda não há cópias — a primeira é feita na próxima gravação.')+'</div>')+'</div>');
-  }catch(e){syncModal(en?'🕘 Version history on Drive':'🕘 Histórico de versões no Drive',(en?'Could not read the history: ':'Não consegui ler o histórico: ')+esc(e.message||''));}
+    const files=await driveHistList(true);stop();
+    if(masterKey)DRV.hist=files;
+    if(here()&&(!had||key(had)!==key(files)))show(files);
+  }catch(e){stop();if(here()&&!had)waitListFail('sync-list',driveErrText(e),()=>openSyncHistory());}
 }
 async function syncRestoreFrom(id,label){
   const en=currentLang==='en';
   if(!await avConfirm(en?`Replace the current vault with the version from ${label}?\n\nThe current version is kept in the local history.`:`Substituir o cofre atual pela versão de ${label}?\n\nA versão atual fica guardada no histórico local.`))return;
+  const k0=masterKey,f=(DRV.hist||[]).find(x=>x.id===id),w=waitBar('sync-wait',{text:en?'Downloading the version…':'A descarregar a versão…',cancel:true});
   try{
-    const r=await dApi('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{},true);
+    const r=await dApi('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{},true,dDown(w,f&&f.size));
     if(!r.ok)throw new Error('download '+r.status);
     const txt=await r.text();
+    avSameSession(k0);w.noCancel();
     let data;
     try{data=await syncDecrypt(txt,masterPwRaw);}
-    catch(e){const pw=prompt(en?'This copy uses a different master password. Enter the password used at that time:':'Esta cópia usa outra palavra-passe mestra. Escreve a palavra-passe usada nessa altura:');if(!pw)return;data=await syncDecrypt(txt,pw);}
+    catch(e){const pw=prompt(en?'This copy uses a different master password. Enter the password used at that time:':'Esta cópia usa outra palavra-passe mestra. Escreve a palavra-passe usada nessa altura:');if(!pw){w.end();return;}data=await syncDecrypt(txt,pw);}
+    avSameSession(k0);
     try{if(pendingVaultText)await pushSnapshot(JSON.parse(pendingVaultText));}catch(e){}
     const keep={w:totpRecWrap,e:totpEnc,t:totp,k:totpKey,u:totpUnlocked,s:totpSig};
     syncApplyData(data);
@@ -881,7 +947,12 @@ async function syncRestoreFrom(id,label){
     markUnsaved();renderAll();
     const ov=document.getElementById('sync-modal');if(ov)ov.classList.remove('open');
     toast((en?`Version from ${label} restored — save to confirm.`:`Versão de ${label} restaurada — grava para confirmar.`)+(t2==='kept'?t2KeptMsg():''));
-  }catch(e){toast((en?'Could not restore: ':'Não consegui restaurar: ')+(e.message||''));}
+    w.end();
+  }catch(e){
+    if(w.cancelled||(e&&e.message==='locked')){w.end();return;}
+    if(e&&e.name==='OperationError'){w.fail(en?'That password does not open this copy.':'Essa palavra-passe não abre esta cópia.');return;}
+    w.fail(driveErrText(e),()=>syncRestoreFrom(id,label));
+  }
 }
 window.addEventListener('online',()=>{setTimeout(()=>{try{driveFlushPending();}catch(e){}try{driveCheckOnFocus();}catch(e){}},1500);});
 
@@ -890,21 +961,26 @@ async function driveSyncNow(){
   const en=currentLang==='en';
   if(!driveOn()){toast(en?'Drive sync is off — turn it on in Settings.':'Sincronização desligada — liga nas Definições.');return;}
   if(!navigator.onLine){toast(en?'No Internet connection.':'Sem ligação à Internet.');return;}
-  toast(en?'Checking Drive…':'A verificar o Drive…');
-  try{
-    const loaded=await driveCheckOnOpen();
-    if(!loaded)toast(en?'Already up to date ✓':'Já estava atualizado ✓');
-  }catch(e){toast(en?'Sync failed.':'A sincronização falhou.');}
+  await waitBtn('drive-sync-btn',async()=>{
+    const w=waitBar(null,{text:en?'Checking Drive…':'A verificar o Drive…',delay:300});
+    DRV.state='';
+    let loaded=false,err=null;try{loaded=await driveCheckOnOpen();}catch(e){err=e;}
+    // driveCheckOnOpen não lança erros: o estado do indicador diz se correu bem (antes dizia «Já estava atualizado» mesmo sem chegar ao Drive)
+    if(err||DRV.state==='off'||DRV.state==='pend'){w.fail(driveErrText(err||DRV.err)+(DRV.state==='pend'?(en?' Your changes are kept here and will be sent later.':' As tuas alterações ficam guardadas aqui e seguem mais tarde.'):''),()=>driveSyncNow());return;}
+    w.end();
+    if(!loaded&&DRV.state==='ok')toast(en?'Already up to date ✓':'Já estava atualizado ✓');
+  });
 }
 
 // ── indicador na barra de topo ──
 function renderDriveChip(state){
+  if(state)DRV.state=state;
   const el=document.getElementById('drive-chip');if(!el)return;
   const sb=document.getElementById('drive-sync-btn');if(sb)sb.style.display=driveOn()?'inline-flex':'none';
   if(!driveOn()){el.style.display='none';return;}
   el.style.display='inline-flex';
   const en=currentLang==='en';
-  if(driveBusy){el.textContent='☁️ …';el.title=en?'Syncing':'A sincronizar';el.style.color='var(--text-muted)';return;}
+  if(driveBusy){el.innerHTML='☁️ <i class="av-spin" aria-hidden="true"></i>';el.title=en?'Syncing':'A sincronizar';el.style.color='var(--text-muted)';return;}
   const map={
     ok:['☁️ ✓',en?'Synced with Drive':'Sincronizado com o Drive','var(--green)'],
     pend:['☁️ !',en?'Changes pending upload':'Alterações por enviar','var(--accent)'],
@@ -970,10 +1046,12 @@ async function driveOpenLinkPicker(){
   if(!dCfg('cid')){toast(en?'Paste the credential first.':'Cola a credencial primeiro.');return;}
   const box=document.getElementById('drive-link-list');
   if(!box)return;
-  box.innerHTML='<div class="fuel-hint">'+(en?'Searching Drive…':'A procurar na Drive…')+'</div>';
+  box.innerHTML='';const run=++DRV.seen;
   document.getElementById('drive-link-overlay').classList.add('open');
+  const stop=waitSkel(box,2,en?'Searching Drive…':'A procurar na Drive…');
   try{
-    const files=await driveListMatches();
+    const files=await driveListMatches();stop();if(run!==DRV.seen||!masterKey)return;
+    DRV.found=files;
     if(!files.length){
       box.innerHTML='<div class="fuel-hint">'+(en?'No ciphervault.vault file found on Drive.':'Não foi encontrado nenhum ficheiro ciphervault.vault na Drive.')+'</div>';
       return;
@@ -991,29 +1069,33 @@ async function driveOpenLinkPicker(){
         '</div>'+
       '</div>';
     }).join('')+'<div class="fuel-hint" style="margin-top:8px">'+(en?'"Load this" replaces what is on screen with that version. "Use, keep my current data" points to that file but uploads what you have now on your next save.':'"Carregar este" substitui o que está no ecrã por essa versão. "Usar, manter os meus dados" aponta para esse ficheiro mas envia o que tens agora na próxima gravação.')+'</div>';
-  }catch(e){
-    box.innerHTML='<div class="fuel-hint">'+(en?'Search failed.':'A procura falhou.')+'</div>';
-  }
+  }catch(e){stop();if(run===DRV.seen)waitListFail(box,driveErrText(e),()=>driveOpenLinkPicker());}
 }
 function closeDriveLinkPicker(){document.getElementById('drive-link-overlay').classList.remove('open');}
 async function driveLinkExisting(fid){
   const en=currentLang==='en';
   closeDriveLinkPicker();
   if(!await avConfirm(en?'Load this version and use it from now on? Your current screen will be replaced.':'Carregar esta versão e passar a usá-la a partir de agora? O que tens no ecrã é substituído.'))return;
+  const before=dCfg('fid'),f=(DRV.found||[]).find(x=>x.id===fid);
+  const w=waitBar('drive-wait',{text:en?'Downloading the vault from Drive…':'A descarregar o cofre do Drive…',cancel:true});
   try{
     dCfg('fid',fid);
     driveBusy=true;renderDriveChip();
-    const txt=await driveDownload(true);
+    const txt=await driveDownload(true,w,f&&f.size);
+    w.noCancel();
     await applyContainerText(txt);
     const m=await driveMeta(false);
     if(m&&m.modifiedTime)dCfg('mtime',m.modifiedTime);
     dCfg('on','1');
-    driveBusy=false;renderDriveChip('ok');
+    driveBusy=false;renderDriveChip('ok');w.end();
     toast(en?'Linked. This is now the file in use.':'Ligado. Este passa a ser o ficheiro em uso.');
     renderDriveSettings();
   }catch(e){
-    driveBusy=false;renderDriveChip('off');
-    toast((en?'Failed: ':'Falhou: ')+e.message);
+    dCfg('fid',before||null);   // não chegou a ser carregado: continua ligado ao de antes
+    driveBusy=false;renderDriveChip(driveOn()?'off':'');
+    if(w.cancelled||(e&&e.message==='locked')){w.end();return;}
+    if(e&&e.name==='OperationError'){w.fail(en?'That vault uses a different master password. Nothing was changed here.':'Esse cofre usa outra palavra-passe mestra. Aqui não mudou nada.');return;}
+    w.fail(driveErrText(e),()=>driveLinkExisting(fid));
   }
 }
 async function driveLinkKeepLocal(fid){
@@ -1024,26 +1106,38 @@ async function driveLinkKeepLocal(fid){
   toast(en?'Linked. Save now to upload your current data.':'Ligado. Grava agora para enviar os teus dados atuais.');
   renderDriveSettings();renderDriveChip('pend');
 }
+let _drvFirst=null;
 async function driveFirstUpload(){
   const en=currentLang==='en';
   if(!masterKey){toast(en?'Open the vault first.':'Abre o cofre primeiro.');return;}
   if(!dCfg('cid')){toast(en?'Paste the credential first.':'Cola a credencial primeiro.');return;}
-  if(!await avConfirm(en?'Upload the current vault to Drive? A new file will be created there.':'Enviar o cofre atual para o Drive? Vai ser criado lá um ficheiro novo.'))return;
+  if(DRV.sending)return;   // um segundo toque criava outro ficheiro no Drive
+  DRV.sending=true;
+  let w=null;
   try{
+    if(!await avConfirm(en?'Upload the current vault to Drive? A new file will be created there.':'Enviar o cofre atual para o Drive? Vai ser criado lá um ficheiro novo.'))return;
+    w=waitBar('drive-wait',{text:en?'Sending the vault to Drive…':'A enviar o cofre para o Drive…',cancel:true});
     driveBusy=true;renderDriveChip();
+    const k0=masterKey;
     if(totpUnlocked)totpEnc=await encryptTotpArray();
     const ks=keySnap(),p=await encrypt(ks.key,vaultPayload());
     const json=JSON.stringify(mkContainer(ks,p));
-    await driveUpload(json,true);
+    // o envio anterior ficou sem resposta mas pode ter lá chegado: usa-se esse ficheiro em vez de criar outro
+    if(!dCfg('fid')&&_drvFirst){const a=_drvFirst,hit=(await driveListMatches()).find(f=>a.sizes.has(+f.size)&&new Date(f.modifiedTime).getTime()>a.at-5*60e3);if(hit)dCfg('fid',hit.id);}
+    if(w.cancelled)return;
+    if(!dCfg('fid')){_drvFirst=_drvFirst||{at:Date.now(),sizes:new Set()};_drvFirst.sizes.add(new TextEncoder().encode(json).length);}
+    await driveUpload(json,true,w);
+    _drvFirst=null;avSameSession(k0);
     await localVaultSave(json,false);
     dCfg('on','1');
-    driveBusy=false;
+    driveBusy=false;renderDriveChip('ok');w.end();
     toast(en?'Vault uploaded to Drive.':'Cofre enviado para o Drive.');
     renderDriveSettings();
   }catch(e){
-    driveBusy=false;renderDriveChip('off');
-    toast((en?'Failed: ':'Falhou: ')+e.message);
-  }
+    if(!w||w.cancelled||(e&&e.message==='locked')){if(w)w.end();return;}
+    renderDriveSettings();
+    w.fail(driveErrText(e),()=>driveFirstUpload());
+  }finally{DRV.sending=false;if(w&&driveBusy){driveBusy=false;renderDriveChip(driveOn()?'off':'');}}
 }
 function driveToggle(){
   const en=currentLang==='en';
