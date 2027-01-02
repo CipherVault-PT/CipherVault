@@ -7,7 +7,7 @@
     }
   }catch(e){}
 })();
-const APP_VERSION='13.33';
+const APP_VERSION='13.34';
 /* v13.21: caracteres invisíveis que invertem o texto (ex.: «‮gnp.exe» parece «exe.png») — tirados ao mostrar nomes */
 const AV_BIDI=/[\u202a-\u202e\u2066-\u2069]/g;
 function avBidiClean(s){return String(s).replace(AV_BIDI,'');}
@@ -3014,7 +3014,8 @@ function onSearchInput(){
   if(vault.length+notes.length+documents.length>300){_gsT=setTimeout(gsRun,150);const si=document.getElementById('search-input'),clr=document.getElementById('search-clear');if(clr&&si)clr.style.display=si.value?'block':'none';return;}
   gsRun();
 }
-function gsRun(){
+function gsRun(){gsDraw();findGrow();}
+function gsDraw(){
   const si=document.getElementById('search-input');
   // v13.11: sem acentos nem maiúsculas em tudo (antes só os documentos ignoravam acentos)
   const q=aurNorm(si.value),N=x=>x?aurNorm(x).includes(q):false;
@@ -3022,8 +3023,9 @@ function gsRun(){
   if(clr)clr.style.display=si.value?'block':'none';
   const resultsEl=document.getElementById('global-search-results');
   const mainEl=document.querySelector('.main');
-  if(!q){resultsEl.style.display='none';if(mainEl)mainEl.style.display='';return;}
-  if(mainEl)mainEl.style.display='none';
+  const bal=findOn();   // no balão a página fica à vista, por trás
+  if(!q){resultsEl.style.display='none';if(bal)resultsEl.innerHTML='';if(mainEl)mainEl.style.display='';return;}
+  if(mainEl)mainEl.style.display=bal?'':'none';
   const vaultMatches=vault.filter(e=>!e.archived&&(
     N(e.name)||N(e.user)||N(e.url)||N(e.notes)||(e.tags||[]).some(N)||(e.fields||[]).some(f=>N(f.k)||N(f.v))
   ));
@@ -3076,6 +3078,8 @@ function gsRun(){
 function gsGo(k,a){closeGlobalSearch();if(k==='sub')openSubsScreen();else if(k==='wifi')openWifiManager();else switchTab(k==='asset'?a:k);}
 avAllow('gsGo');
 function closeGlobalSearch(){
+  if(FIND.box)return findClose();
+  const was=document.getElementById('global-search-results').style.display!=='none';
   clearTimeout(_gsT);
   const si=document.getElementById('search-input');
   if(si){si.value='';si.blur();}
@@ -3085,14 +3089,13 @@ function closeGlobalSearch(){
   if(resEl){resEl.style.display='none';resEl.innerHTML='';}
   const mainEl=document.querySelector('.main');
   if(mainEl)mainEl.style.display='';
-  window.scrollTo({top:0,behavior:'instant'});
+  if(was&&!FIND.quiet)window.scrollTo({top:0,behavior:'instant'});
 }
 
 // mudar de separador com uma pesquisa aberta fecha-a: os resultados ficavam por cima da página nova
 avHook('tab','before',()=>{
-  const r=document.getElementById('global-search-results'),tb=document.querySelector('.topbar.m-search');
-  if(r&&r.style.display!=='none'&&r.innerHTML)closeGlobalSearch();else return;
-  if(tb)fxFind(tb,false);
+  const r=document.getElementById('global-search-results'),bal=findOn();
+  if(bal||(r&&r.style.display!=='none'&&r.innerHTML))closeGlobalSearch();
 });
 // ══ ACTIVITY LOG ══
 
@@ -6387,13 +6390,7 @@ function renderGreetingCore(){
     </div>`;
 }
 // ══ BARRA COMPACTA NO TELEMÓVEL (v9.62) ══
-function tbToggleSearch(){
-  const tb=document.querySelector('.topbar');if(!tb)return;
-  const on=!tb.classList.contains('m-search');
-  if(!on&&typeof closeGlobalSearch==='function')closeGlobalSearch();
-  fxFind(tb,on);
-  if(on){tbCloseMore();setTimeout(()=>{const i=document.getElementById('search-input');if(i)i.focus();},60);}
-}
+function tbToggleSearch(){tbCloseMore();if(findOn())findClose();else findOpen();}
 // Opção do menu «⋯»: fecha o menu e só depois faz a ação; o clique não segue (senão outro menu que a ação abra fechava logo)
 function tbMenuAttrs(call){
   const m=/^(\w+)\((.*)\)$/.exec(call),args=m[2]?[m[2].replace(/^'|'$/g,'')]:[];
@@ -6424,7 +6421,6 @@ function tbToggleMore(ev){
 document.addEventListener('click',e=>{const m=document.getElementById('tb-more-menu');if(m&&m.contains(e.target)&&!(e.target.closest&&e.target.closest('button')))return;tbCloseMore();});
 (function(){const m=document.getElementById('tb-more-menu'),tb=document.querySelector('.topbar');if(m&&tb&&m.parentElement!==tb)tb.appendChild(m);})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
-(function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim())fxFind(tb,false);},180));})();
 function openSubsScreen(){
   const en=currentLang==='en';
   document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
@@ -17127,13 +17123,13 @@ avHook('lock','before',holdStop);
    fxMag     o botão principal inclina-se para o dedo enquanto está premido (ou para o rato, por cima)
    fxBub     o número por cima de uma barra de arrastar balança com a velocidade do dedo
    fxBar     o botão em que se tocou passa a barra de progresso e volta a botão no fim
-   fxFind    a pesquisa do topo estica-se a partir da lupa e volta para ela
+   findOpen  no telemóvel a lupa estica-se e torna-se o balão da pesquisa
    fxTheme   o modo claro ou escuro alastra a partir do botão
    fxNum     os números do Início rolam quando mudam
    fxDecode  a palavra-passe forma-se letra a letra quando se mostra
    fxGone    a linha apagada fecha-se no sítio dela
    Interruptores, menus, estrela e linhas de espera são só CSS (fim do styles.css). Nada disto atrasa a ação. */
-const FX={mag:null,bub:new WeakMap(),findT:0,pos:{},ro:null,num:{},vt:null};
+const FX={mag:null,bub:new WeakMap(),pos:{},ro:null,num:{},vt:null};
 
 /* ── marca que desliza ── */
 function fxPill(box,jump){
@@ -17214,18 +17210,73 @@ function fxBarEnd(b){
   setTimeout(()=>{b.classList.remove('fx-unbar');if(!b.classList.contains('fx-bar'))b.style.removeProperty('--p');},320);
 }
 
-/* ── pesquisa a partir da lupa ── */
-function fxFind(tb,on){
-  clearTimeout(FX.findT);tb.classList.remove('m-out');
-  const b=document.getElementById('tb-search-btn'),w=tb.querySelector('.search-wrap'),was=tb.classList.contains('m-search');
-  tb.classList.toggle('m-search',on);if(b)b.classList.toggle('on',on);
-  if(on===was||!b||!w||skStill()||avCut())return;
-  if(!on)tb.classList.add('m-out');
-  const r=b.getBoundingClientRect(),q=w.getBoundingClientRect();if(!q.width){tb.classList.remove('m-out');return;}
-  w.style.setProperty('--fl',Math.max(0,r.left-q.left)+'px');w.style.setProperty('--fr',Math.max(0,q.right-r.right)+'px');
-  if(!on)FX.findT=setTimeout(()=>tb.classList.remove('m-out'),190);
+/* ── pesquisa em balão (telemóvel) ── a lupa estica-se e torna-se o balão, por cima da barra do topo: a página de trás não
+   se mexe. O campo e os resultados são os mesmos do computador: mudam-se para o balão ao abrir e voltam ao fechar. */
+const FIND={box:null,dim:null,home:null,an:[],t:0,h:0,out:false};
+const findOn=()=>!!FIND.box&&!FIND.out;
+function findSize(){
+  const b=FIND.box;if(!b)return;
+  const v=window.visualViewport,h=v?v.height+v.offsetTop:innerHeight;
+  b.style.setProperty('--fm',Math.max(120,h-b.getBoundingClientRect().top-12)+'px');   // acaba sempre acima do teclado
 }
-avHook('lock','before',()=>{fxMagOff();clearTimeout(FX.findT);document.querySelectorAll('.topbar.m-out').forEach(t=>t.classList.remove('m-out'));document.querySelectorAll('.fx-bar').forEach(fxBarEnd);});
+function findOpen(){
+  if(FIND.box){if(!FIND.out)return;findEnd();}
+  const btn=document.getElementById('tb-search-btn'),tb=document.querySelector('.topbar'),w=document.querySelector('.search-wrap'),res=document.getElementById('global-search-results');
+  if(!btn||!tb||!w||!res)return;
+  const r=btn.getBoundingClientRect(),b=document.createElement('div'),d=document.createElement('div'),en=currentLang==='en';
+  d.className='tb-find-dim';d.dataset.act='findClose';
+  b.className='tb-find';b.setAttribute('role','dialog');b.setAttribute('aria-label',en?'Search':'Pesquisar');
+  FIND.home=[w.nextSibling,res.nextSibling,w.parentNode,res.parentNode];
+  b.style.top=Math.max(6,r.top+r.height/2-27)+'px';b.append(w,res);document.body.append(d,b);
+  Object.assign(FIND,{box:b,dim:d,out:false});tb.classList.add('m-search');btn.classList.add('on');btn.setAttribute('aria-expanded','true');
+  findSize();FIND.h=b.offsetHeight;
+  const q=b.getBoundingClientRect(),still=skStill()||avCut();
+  FIND.from='inset('+(r.top-q.top)+'px '+(q.right-r.right)+'px '+(q.bottom-r.bottom)+'px '+(r.left-q.left)+'px round '+r.height/2+'px)';
+  if(!still){
+    const o={duration:340,easing:'cubic-bezier(.22,.9,.24,1)'},ic=w.querySelector('svg'),ir=ic.getBoundingClientRect();
+    FIND.dx=r.left+r.width/2-ir.left-ir.width/2;
+    FIND.an=[b.animate([{clipPath:FIND.from},{clipPath:'inset(0 round 27px)'}],o),d.animate([{opacity:0},{opacity:1}],{duration:260}),
+      ic.animate([{translate:FIND.dx+'px 0'},{translate:'0 0'}],o),w.querySelector('input').animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:340})];
+  }
+  // o teclado sobe só depois: ao mesmo tempo, a página a encolher engasgava a animação
+  clearTimeout(FIND.t);FIND.t=setTimeout(()=>{if(findOn())document.getElementById('search-input').focus({preventScroll:true});},still?0:300);
+}
+function findClose(){
+  if(!findOn())return;
+  const b=FIND.box,d=FIND.dim,si=document.getElementById('search-input'),btn=document.getElementById('tb-search-btn');
+  FIND.out=true;clearTimeout(FIND.t);clearTimeout(_gsT);b.inert=true;si.blur();
+  document.querySelector('.topbar').classList.remove('m-search');btn.classList.remove('on');btn.setAttribute('aria-expanded','false');
+  if(skStill()||avCut()||document.hidden)return findEnd();
+  const q=b.getBoundingClientRect(),r=btn.getBoundingClientRect(),o={duration:230,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'};
+  if(!r.width)return findEnd();
+  FIND.an.forEach(a=>a.cancel());
+  const to='inset('+(r.top-q.top)+'px '+(q.right-r.right)+'px '+(q.bottom-r.bottom)+'px '+(r.left-q.left)+'px round '+r.height/2+'px)';
+  FIND.an=[b.animate([{clipPath:'inset(0 round 27px)'},{clipPath:to}],o),d.animate([{opacity:1},{opacity:0}],o),b.querySelector('.search-wrap>svg').animate([{translate:'0 0'},{translate:(FIND.dx||0)+'px 0'}],o),
+    b.querySelector('input').animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'})];
+  FIND.t=setTimeout(findEnd,235);
+}
+// arruma tudo de uma vez (fim da animação, bloquear, ecrã que passou a largo): o que se escreveu e os resultados não ficam na página
+function findEnd(){
+  const b=FIND.box;if(!b)return;clearTimeout(FIND.t);
+  const [w0,r0,wp,rp]=FIND.home,w=b.querySelector('.search-wrap'),res=document.getElementById('global-search-results');
+  FIND.an.forEach(a=>a.cancel());wp.insertBefore(w,w0);rp.insertBefore(res,r0);b.remove();FIND.dim.remove();
+  document.querySelector('.topbar').classList.remove('m-search');document.getElementById('tb-search-btn').classList.remove('on');
+  Object.assign(FIND,{box:null,dim:null,home:null,an:[],out:false,quiet:true});closeGlobalSearch();FIND.quiet=false;
+}
+// os resultados mudaram: o balão cresce ou encolhe até ao tamanho novo (o tamanho muda logo; o que se anima é só o recorte)
+function findGrow(){
+  const b=FIND.box;if(!findOn())return;
+  const was=FIND.h;b.style.minHeight='';const now=FIND.h=b.offsetHeight;if(Math.abs(was-now)<2||skStill()||avCut())return;
+  if(FIND.gr)FIND.gr.cancel();if(now<was)b.style.minHeight=was+'px';
+  const k=h=>({clipPath:'inset(0 0 '+Math.max(0,h)+'px 0 round 27px)'});
+  const a=FIND.gr=b.animate([k(now-was),k(was-now)],{duration:240,easing:'cubic-bezier(.22,.9,.24,1)'});
+  a.onfinish=()=>{if(FIND.gr===a){FIND.gr=null;b.style.minHeight='';}};
+}
+avAllow('findClose');
+if(window.visualViewport)visualViewport.addEventListener('resize',findSize);
+window.addEventListener('resize',()=>{if(FIND.box&&!document.getElementById('tb-search-btn').getClientRects().length)findEnd();});
+avHook('lock','before',findEnd);
+avHook('lock','before',()=>{fxMagOff();document.querySelectorAll('.fx-bar').forEach(fxBarEnd);});
 
 /* ── modo que alastra ── */
 function fxTheme(run){

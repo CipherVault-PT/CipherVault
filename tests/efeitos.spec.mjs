@@ -135,18 +135,6 @@ test.describe('Efeitos', () => {
     await expect(star).not.toHaveClass(/\bgo\b/);
   });
 
-  test('pesquisa: estica-se a partir da lupa e volta para ela', async ({ page, isMobile }) => {
-    await open(page);
-    if (!await page.locator('#tb-search-btn').isVisible()) { await expect(page.locator('#search-input')).toBeVisible(); return; }   // no computador o campo está sempre à vista
-    await page.locator('#tb-search-btn').click();
-    const clip = () => getComputedStyle(document.querySelector('.topbar .search-wrap')).clipPath;
-    await expect(page.locator('#search-input')).toBeVisible();
-    await page.evaluate(() => tbToggleSearch());
-    expect(await half(page, 120, clip)).toMatch(/^inset\(0px \d/);
-    await expect(page.locator('.topbar')).not.toHaveClass(/m-(out|search)/);
-    await expect(page.locator('#search-input')).toBeHidden();
-  });
-
   test('menos animações pedidas ao aparelho: tudo funciona e nada se mexe', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
@@ -157,14 +145,14 @@ test.describe('Efeitos', () => {
     await page.evaluate(() => { document.getElementById('pwgen-overlay').classList.remove('open'); openSettings(); switchSettingsTab('dados'); });
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     await page.evaluate(() => { closeSettings(); tbToggleSearch(); tbToggleSearch(); });
-    await expect(page.locator('.topbar')).not.toHaveClass(/m-out/);
+    await expect(page.locator('.tb-find')).toHaveCount(0);
   });
 
   test('bloquear a meio de um efeito: nada fica pendurado', async ({ page }) => {
     await open(page);
     await page.evaluate(() => { tbToggleSearch(); tbToggleSearch(); lockApp(); });
     await expect(page.locator('#lock-screen')).toBeVisible();
-    await expect(page.locator('.topbar')).not.toHaveClass(/m-(out|search)/);
+    await expect(page.locator('.tb-find, .tb-find-dim')).toHaveCount(0);
   });
 });
 

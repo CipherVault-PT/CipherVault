@@ -47,6 +47,7 @@ Gosto novo ou correção de rumo? Acrescentar uma linha neste ficheiro, no mesmo
 - **Uma janela com abas não muda de tamanho** ao trocar de aba (o Aspeto ficava pequeno e a Segurança grande: «não faz sentido»).
 - **Nada do aspeto do browser a aparecer por cima do nosso:** o realce azul ao tocar num botão parecia texto selecionado.
 - **Apagar nunca é um só toque**, e é igual em toda a app: manter premido, ver a encher, «Desfazer» no fim. Uma regra nova aplica-se logo a tudo, não só às contas.
+- **Nada que abra pode empurrar a página:** uma linha nova a aparecer parece um soluço («forma bruta»). O que abre nasce do botão tocado e fica por cima, com movimento suave; o teclado só sobe depois.
 
 ## Funcionamento
 - **Impressão digital primeiro.** Com ela configurada, entrar é um toque; o resto fica atrás de uma ligação discreta, mas existe sempre

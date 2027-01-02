@@ -1444,8 +1444,6 @@ body::after{bottom:-32vmax;right:-24vmax;
   @media(max-width:352px){.topbar{padding-left:10px;padding-right:8px;gap:6px}.topbar-actions{gap:3px}.topbar-actions>button{width:31px;height:31px;min-width:31px;border-radius:9px}.topbar-actions>button svg{width:15px!important;height:15px!important}.topbar-logo{font-size:0.748rem;letter-spacing:.3px}}
   #tb-search-btn{order:1}#cal-topbar-btn{order:2}#privacy-btn{order:2}.topbar-actions .btn-save-file{order:3}.topbar-actions>button[data-act="lockApp"]:not([data-arg]):not([data-args]){order:4}#tb-more-btn{order:5}
   .topbar .search-wrap{display:none!important}
-  .topbar:is(.m-search,.m-out) .search-wrap{display:flex!important;flex:1 0 100%!important;order:99;max-width:none!important;animation:fxFind .26s cubic-bezier(.2,.8,.2,1)}
-  .topbar.m-out .search-wrap{pointer-events:none;animation:fxFindOut .19s ease-in forwards}
   #tb-search-btn.on,#tb-more-btn.on{border-color:var(--accent)!important;color:var(--accent-ink)!important}
   .tb-more-menu{position:absolute;top:calc(100% + 6px);right:10px;width:236px;background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 44px rgba(var(--black-rgb),.5);padding:7px;z-index:60;transform-origin:top right}
   .tb-more-menu.open{display:block;animation:tbPop .18s ease}
@@ -2434,9 +2432,24 @@ html.fx-wipe::view-transition-new(root){animation:fxWipe .52s cubic-bezier(.4,0,
 @keyframes fxDrain{from{transform:translate(0,-2px)}to{transform:translate(8px,22px)}}
 @keyframes fxShow{from{mask-position:100% 0}to{mask-position:0 0}}
 @keyframes fxMenu{from{opacity:0;transform:scale(.3)}}
-@keyframes fxFind{from{clip-path:inset(0 var(--fr,0) 0 var(--fl,0) round 22px)}to{clip-path:inset(0 round 22px)}}
-@keyframes fxFindOut{from{clip-path:inset(0 round 22px)}to{opacity:.4;clip-path:inset(0 var(--fr,0) 0 var(--fl,0) round 22px)}}
 @media(prefers-reduced-motion:reduce){
   .av-seg.sw,.av-seg.sw::after,.av-seg.sw:has(>.on)::after,.av-sw.av-sw::after,:is(.av-tg,.toggle-row input[type=checkbox]),:is(.av-tg,.toggle-row input[type=checkbox]):is(:checked,:not(:checked))::before,.fx-pill.fx-pill,.fx-bub.fx-bub{transition:none}
-  .topbar.m-search .search-wrap,.fx-star.go .fx-w,.fx-un,.fx.glide>.on,.fx-d,.fx-d::before{animation:none}
+  .fx-star.go .fx-w,.fx-un,.fx.glide>.on,.fx-d,.fx-d::before{animation:none}
 }
+
+/* ── pesquisa em balão (telemóvel): por cima da barra do topo, sem empurrar a página ── */
+.tb-find-dim{position:fixed;inset:0;z-index:158;background:rgba(var(--black-rgb),.5)}
+.tb-find{position:fixed;left:10px;right:10px;z-index:159;max-height:var(--fm,70vh);display:flex;flex-direction:column;overflow:hidden;border-radius:27px;background:var(--panel);border:1px solid rgba(var(--accent-rgb),.35);box-sizing:border-box;will-change:clip-path}
+.tb-find .search-wrap{order:0;flex:none;width:100%;display:flex;align-items:center;max-width:none;height:52px}
+.tb-find .search-wrap svg{left:18px;top:17px;width:18px;height:18px;transform:none;color:var(--accent-ink)}
+.tb-find.tb-find .search-wrap input{outline:none;box-shadow:none;height:52px;padding:0 54px 0 48px;border:0;border-radius:0;background:none;font-size:1rem}
+.tb-find #search-clear{display:flex!important;align-items:center;justify-content:center;right:4px;top:4px;width:44px;height:44px;transform:none;font-size:1rem}
+.tb-find #global-search-results{flex:0 1 auto;min-height:0;padding:12px 16px 18px;border-top:1px solid var(--border);overscroll-behavior:contain}
+/* resultados em linhas simples, como numa lista */
+.tb-find .cards-grid{gap:0}
+.tb-find.tb-find.tb-find .entry-card{min-height:0;content-visibility:visible;padding:11px 2px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;box-shadow:none;animation:none}
+.tb-find.tb-find.tb-find .entry-card:last-child{border-bottom:0}
+.tb-find .entry-card::before,.tb-find .entry-card::after,.tb-find .card-top{display:none}
+.tb-find .entry-card .card-name{margin:0;font:500 .98rem/1.35 var(--f-body)}
+.tb-find .entry-card:active{opacity:.6}
+.tb-find .empty-state{padding:26px 10px 20px}

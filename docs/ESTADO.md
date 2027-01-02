@@ -1,10 +1,13 @@
 # Ponto de situação
 
-**Última versão publicada: 13.33** (2 de janeiro de 2027).
+**Última versão publicada: 13.33** (2 de janeiro de 2027). **Em curso: 13.34** (ramo `claude/pesquisa-13-34`), só se publica quando o dono disser.
 
 ## Confirmado pelo dono no telemóvel (13.23)
 Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do ficheiro `.vault`, contas sem repetições, entrada com
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
+
+## Em curso: 13.34 (por publicar)
+- Pesquisa do topo em balão, no telemóvel: a lupa estica-se e torna-se o balão, com os resultados lá dentro; a página não se mexe (`findOpen`/`findClose`/`findEnd` em `38-efeitos`). No computador ficou igual.
 
 ## Novo na 13.33 (falta o dono confirmar no telemóvel)
 - **Um só modo:** saiu «Modo da app». «Bens e datas» (garantias, licenças, veículos, datas) aparece sozinho quando tem alguma coisa (`avBensHas`), e cria-se sempre pelo «+». Não esconder uma área com coisas lá dentro.
