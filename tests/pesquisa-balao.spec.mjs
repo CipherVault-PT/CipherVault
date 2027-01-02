@@ -47,3 +47,20 @@ test('bloquear com a pesquisa aberta não deixa nada do que se procurou; ecrã l
   const r = await page.evaluate(() => { lockApp(); return [document.querySelectorAll('.tb-find,.tb-find-dim').length, document.getElementById('search-input').value, document.getElementById('global-search-results').innerHTML]; });
   expect(r).toEqual([0, '', '']);
 });
+
+test('em dois tempos: a cápsula estende-se com a lupa parada; só depois a lupa desliza e o texto aparece atrás dela', async ({ page }) => {
+  await abrir(page);
+  const L = await page.evaluate(() => {
+    const l = document.getElementById('tb-search-btn').getBoundingClientRect(), c0 = l.left + l.width / 2; tbToggleSearch(); FIND.an.forEach(a => a.pause());
+    return [0, .18, .35, .5, .62, .8, 1].map(t => {
+      FIND.an.forEach(a => { a.currentTime = Math.min(FIND_MS * t, FIND_MS - .01); });
+      const b = FIND.box, q = b.getBoundingClientRect(), c = getComputedStyle(b).clipPath.match(/inset\(([^)]*?) round/)[1].split(' ').map(parseFloat), i = b.querySelector('svg').getBoundingClientRect();
+      return { larg: q.width - c[1] * (c.length > 1) - (c[3] ?? c[1] ?? 0), lupa: i.left + i.width / 2 - c0, texto: +getComputedStyle(b.querySelector('input')).opacity };
+    });
+  });
+  const [botao, bola, meio, quase, cheia, desliza, fim] = L;
+  expect(botao.larg).toBeLessThan(40); expect(Math.abs(bola.larg - 54)).toBeLessThan(2); expect(meio.larg).toBeGreaterThan(80); expect(cheia.larg).toBeGreaterThan(360);
+  for (const x of [botao, bola, meio, quase]) { expect(Math.abs(x.lupa)).toBeLessThan(1); expect(x.texto).toBe(0); }
+  expect(desliza.lupa).toBeLessThan(-60); expect(fim.lupa).toBeLessThan(desliza.lupa); expect(fim.texto).toBeGreaterThan(.95);
+});
+

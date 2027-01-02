@@ -7,7 +7,7 @@ Todas as correções que pediu estão bem: gravar no ponto verde sem o erro do f
 impressão digital mais simples, barra do Cofre com nomes, botão «+», mensagens sem emojis e copiar/colar.
 
 ## Em curso: 13.34 (por publicar)
-- Pesquisa do topo em balão, no telemóvel: a lupa estica-se e torna-se o balão, com os resultados lá dentro; a página não se mexe (`findOpen`/`findClose`/`findEnd` em `38-efeitos`). No computador ficou igual.
+- Pesquisa do topo em balão, no telemóvel: igual ao «Search expand» do vídeo do dono: a lupa vira bola, a cápsula estende-se com ela parada, e só depois ela desliza para a esquerda e o texto aparece. Os resultados ficam lá dentro e a página não se mexe (`findOpen`/`findClose`/`findEnd` em `38-efeitos`). No computador ficou igual.
 
 ## Novo na 13.33 (falta o dono confirmar no telemóvel)
 - **Um só modo:** saiu «Modo da app». «Bens e datas» (garantias, licenças, veículos, datas) aparece sozinho quando tem alguma coisa (`avBensHas`), e cria-se sempre pelo «+». Não esconder uma área com coisas lá dentro.

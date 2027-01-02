@@ -2439,12 +2439,13 @@ html.fx-wipe::view-transition-new(root){animation:fxWipe .52s cubic-bezier(.4,0,
 
 /* ── pesquisa em balão (telemóvel): por cima da barra do topo, sem empurrar a página ── */
 .tb-find-dim{position:fixed;inset:0;z-index:158;background:rgba(var(--black-rgb),.5)}
-.tb-find{position:fixed;left:10px;right:10px;z-index:159;max-height:var(--fm,70vh);display:flex;flex-direction:column;overflow:hidden;border-radius:27px;background:var(--panel);border:1px solid rgba(var(--accent-rgb),.35);box-sizing:border-box;will-change:clip-path}
-.tb-find .search-wrap{order:0;flex:none;width:100%;display:flex;align-items:center;max-width:none;height:52px}
-.tb-find .search-wrap svg{left:18px;top:17px;width:18px;height:18px;transform:none;color:var(--accent-ink)}
-.tb-find.tb-find .search-wrap input{outline:none;box-shadow:none;height:52px;padding:0 54px 0 48px;border:0;border-radius:0;background:none;font-size:1rem}
-.tb-find #search-clear{display:flex!important;align-items:center;justify-content:center;right:4px;top:4px;width:44px;height:44px;transform:none;font-size:1rem}
-.tb-find #global-search-results{flex:0 1 auto;min-height:0;padding:12px 16px 18px;border-top:1px solid var(--border);overscroll-behavior:contain}
+.tb-find{position:fixed;left:10px;right:10px;z-index:159;max-height:var(--fm,70vh);display:flex;flex-direction:column;overflow:hidden;isolation:isolate;border-radius:27px;background:linear-gradient(rgba(var(--accent-rgb),.5),rgba(var(--accent-rgb),.5)),var(--panel);will-change:clip-path}
+.tb-find::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--panel);clip-path:inset(1px round 26px)}
+.tb-find .search-wrap{order:0;flex:none;width:100%;display:flex;align-items:center;max-width:none;height:54px}
+.tb-find .search-wrap svg{left:18px;top:18px;width:18px;height:18px;transform:none;color:var(--accent-ink)}
+.tb-find.tb-find .search-wrap input{outline:none;box-shadow:none;height:54px;padding:0 54px 0 48px;border:0;border-radius:0;background:none;font-size:1rem}
+.tb-find #search-clear{display:flex!important;align-items:center;justify-content:center;right:5px;top:5px;width:44px;height:44px;transform:none;font-size:1rem}
+.tb-find #global-search-results{flex:0 1 auto;min-height:0;margin:0 1px 1px;padding:12px 16px 18px;border-top:1px solid var(--border);overscroll-behavior:contain}
 /* resultados em linhas simples, como numa lista */
 .tb-find .cards-grid{gap:0}
 .tb-find.tb-find.tb-find .entry-card{min-height:0;content-visibility:visible;padding:11px 2px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;box-shadow:none;animation:none}

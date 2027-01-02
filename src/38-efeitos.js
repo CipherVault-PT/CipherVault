@@ -92,8 +92,19 @@ function fxBarEnd(b){
 
 /* ── pesquisa em balão (telemóvel) ── a lupa estica-se e torna-se o balão, por cima da barra do topo: a página de trás não
    se mexe. O campo e os resultados são os mesmos do computador: mudam-se para o balão ao abrir e voltam ao fechar. */
-const FIND={box:null,dim:null,home:null,an:[],t:0,h:0,out:false};
-const findOn=()=>!!FIND.box&&!FIND.out;
+const FIND={box:null,dim:null,home:null,an:[],gr:null,t:0,h:0,out:false};
+const FIND_MS=820,FIND_H=54,findOn=()=>!!FIND.box&&!FIND.out;
+// as formas por que a cápsula passa, medidas a partir da lupa: botão → bola à volta dela → cápsula inteira → balão com resultados
+function findGeo(){
+  const b=FIND.box,w=b.querySelector('.search-wrap'),r=document.getElementById('tb-search-btn').getBoundingClientRect(),q=b.getBoundingClientRect(),ic=w.querySelector('svg'),c=r.left+r.width/2-q.left,R=FIND_H/2,low=Math.max(0,q.height-FIND_H);
+  return{ic,inp:w.querySelector('input'),x:w.querySelector('button'),dx:c-FIND_H/2,dy:r.top+r.height/2-q.top-FIND_H/2,cut:c,
+    btn:{c:[r.top-q.top,q.right-r.right,q.bottom-r.bottom,r.left-q.left],r:11},ball:{c:[0,Math.max(0,q.width-c-R),low,Math.max(0,c-R)],r:R},full:{c:[0,0,low,0],r:R},all:{c:[0,0,0,0],r:R}};
+}
+// o contorno acompanha a forma: o balão é da cor do contorno e o fundo, por dentro, é recortado um ponto mais apertado
+function findClip(K,o){
+  const k=n=>K.map(({c,r,...x})=>({...x,clipPath:'inset('+c.map(v=>v+n+'px').join(' ')+' round '+(r-n)+'px)'}));
+  return[FIND.box.animate(k(0),o),FIND.box.animate(k(1),{...o,pseudoElement:'::before'})];
+}
 function findSize(){
   const b=FIND.box;if(!b)return;
   const v=window.visualViewport,h=v?v.height+v.offsetTop:innerHeight;
@@ -110,16 +121,18 @@ function findOpen(){
   b.style.top=Math.max(6,r.top+r.height/2-27)+'px';b.append(w,res);document.body.append(d,b);
   Object.assign(FIND,{box:b,dim:d,out:false});tb.classList.add('m-search');btn.classList.add('on');btn.setAttribute('aria-expanded','true');
   findSize();FIND.h=b.offsetHeight;
-  const q=b.getBoundingClientRect(),still=skStill()||avCut();
-  FIND.from='inset('+(r.top-q.top)+'px '+(q.right-r.right)+'px '+(q.bottom-r.bottom)+'px '+(r.left-q.left)+'px round '+r.height/2+'px)';
+  const still=skStill()||avCut();
   if(!still){
-    const o={duration:340,easing:'cubic-bezier(.22,.9,.24,1)'},ic=w.querySelector('svg'),ir=ic.getBoundingClientRect();
-    FIND.dx=r.left+r.width/2-ir.left-ir.width/2;
-    FIND.an=[b.animate([{clipPath:FIND.from},{clipPath:'inset(0 round 27px)'}],o),d.animate([{opacity:0},{opacity:1}],{duration:260}),
-      ic.animate([{translate:FIND.dx+'px 0'},{translate:'0 0'}],o),w.querySelector('input').animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:340})];
+    // em dois tempos: a lupa vira bola e a cápsula estende-se com a lupa parada; só depois ela desliza para a esquerda e o texto aparece atrás dela
+    const g=findGeo(),o={duration:FIND_MS,fill:'backwards'},slide='cubic-bezier(.5,0,.15,1)',L=.5;
+    FIND.an=[...findClip([{...g.btn,offset:0,easing:'cubic-bezier(.3,0,.3,1)'},{...g.ball,offset:.18,easing:'cubic-bezier(.45,0,.15,1)'},{...g.full,offset:.62},{...g.full,offset:1}],o),
+      d.animate([{opacity:0},{opacity:1}],{duration:420}),
+      g.ic.animate([{translate:g.dx+'px '+g.dy+'px'},{translate:g.dx+'px 0',offset:.18},{translate:g.dx+'px 0',offset:L,easing:slide},{translate:'0 0'}],o),
+      g.inp.animate([{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0},{clipPath:'inset(0 0 0 '+g.cut+'px)',opacity:0,offset:L,easing:slide},{clipPath:'inset(0)',opacity:1}],o),
+      g.x.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],o)];
   }
   // o teclado sobe só depois: ao mesmo tempo, a página a encolher engasgava a animação
-  clearTimeout(FIND.t);FIND.t=setTimeout(()=>{if(findOn())document.getElementById('search-input').focus({preventScroll:true});},still?0:300);
+  clearTimeout(FIND.t);FIND.t=setTimeout(()=>{if(findOn())document.getElementById('search-input').focus({preventScroll:true});},still?0:FIND_MS+20);
 }
 function findClose(){
   if(!findOn())return;
@@ -127,13 +140,14 @@ function findClose(){
   FIND.out=true;clearTimeout(FIND.t);clearTimeout(_gsT);b.inert=true;si.blur();
   document.querySelector('.topbar').classList.remove('m-search');btn.classList.remove('on');btn.setAttribute('aria-expanded','false');
   if(skStill()||avCut()||document.hidden)return findEnd();
-  const q=b.getBoundingClientRect(),r=btn.getBoundingClientRect(),o={duration:230,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'};
-  if(!r.width)return findEnd();
-  FIND.an.forEach(a=>a.cancel());
-  const to='inset('+(r.top-q.top)+'px '+(q.right-r.right)+'px '+(q.bottom-r.bottom)+'px '+(r.left-q.left)+'px round '+r.height/2+'px)';
-  FIND.an=[b.animate([{clipPath:'inset(0 round 27px)'},{clipPath:to}],o),d.animate([{opacity:1},{opacity:0}],o),b.querySelector('.search-wrap>svg').animate([{translate:'0 0'},{translate:(FIND.dx||0)+'px 0'}],o),
-    b.querySelector('input').animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'})];
-  FIND.t=setTimeout(findEnd,235);
+  if(!btn.getClientRects().length)return findEnd();
+  // o caminho inverso, mais depressa: os resultados sobem, a lupa volta ao sítio e a cápsula fecha-se nela
+  const g=findGeo(),tall=b.offsetHeight>70,ms=tall?430:330,o={duration:ms,fill:'both'},e='cubic-bezier(.45,0,.2,1)';
+  FIND.an.forEach(a=>a.cancel());if(FIND.gr)FIND.gr.cancel();
+  FIND.an=[...findClip([{...g.all,offset:0,easing:e},...(tall?[{...g.full,offset:.3,easing:e}]:[]),{...g.ball,offset:.85,easing:'ease-out'},{...g.btn,offset:1}],o),d.animate([{opacity:1},{opacity:0}],o),
+    g.ic.animate([{translate:'0 0',easing:e},{translate:g.dx+'px 0',offset:.75},{translate:g.dx+'px 0',offset:.85},{translate:g.dx+'px '+g.dy+'px'}],o),
+    g.inp.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0}],o),g.x.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0}],o)];
+  FIND.t=setTimeout(findEnd,ms);
 }
 // arruma tudo de uma vez (fim da animação, bloquear, ecrã que passou a largo): o que se escreveu e os resultados não ficam na página
 function findEnd(){
@@ -148,9 +162,8 @@ function findGrow(){
   const b=FIND.box;if(!findOn())return;
   const was=FIND.h;b.style.minHeight='';const now=FIND.h=b.offsetHeight;if(Math.abs(was-now)<2||skStill()||avCut())return;
   if(FIND.gr)FIND.gr.cancel();if(now<was)b.style.minHeight=was+'px';
-  const k=h=>({clipPath:'inset(0 0 '+Math.max(0,h)+'px 0 round 27px)'});
-  const a=FIND.gr=b.animate([k(now-was),k(was-now)],{duration:240,easing:'cubic-bezier(.22,.9,.24,1)'});
-  a.onfinish=()=>{if(FIND.gr===a){FIND.gr=null;b.style.minHeight='';}};
+  const k=h=>({c:[0,0,Math.max(0,h),0],r:FIND_H/2}),[a,z]=findClip([k(now-was),k(was-now)],{duration:240,easing:'cubic-bezier(.22,.9,.24,1)'});FIND.gr={cancel(){a.cancel();z.cancel();}};const me=FIND.gr;
+  a.onfinish=()=>{if(FIND.gr===me){FIND.gr=null;b.style.minHeight='';}};
 }
 avAllow('findClose');
 if(window.visualViewport)visualViewport.addEventListener('resize',findSize);
