@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-diagnostico
+  group: android-diagnostico-2
   cancel-in-progress: true
 
 jobs:
@@ -73,8 +73,8 @@ jobs:
       fail-fast: false
       matrix:
         v: [{ n: v29, sha: af1a2a59e48093dac0a654fc0c5a4c3890956220 }, { n: v30, sha: 1e812dd2afbae7d7f2dec7b2cf108d8f6906e88c }]
-        g: [{ n: atual, o: '' }, { n: semvulkan, o: '-feature -Vulkan' }]
-        r: [1, 2, 3]
+        g: [{ n: atual, o: '' }]
+        r: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       # também usadas por run-smoke.mjs, quando o emulador morre e é preciso arrancar outro
       EMU_OPTS: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none ${{ matrix.g.o }}
