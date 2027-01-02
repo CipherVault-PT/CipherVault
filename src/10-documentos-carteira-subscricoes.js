@@ -749,7 +749,7 @@ function tbToggleSearch(){
   const tb=document.querySelector('.topbar');if(!tb)return;
   const on=!tb.classList.contains('m-search');
   if(!on&&typeof closeGlobalSearch==='function')closeGlobalSearch();
-  tb.classList.toggle('m-search',on);const b=document.getElementById('tb-search-btn');if(b)b.classList.toggle('on',on);
+  fxFind(tb,on);
   if(on){tbCloseMore();setTimeout(()=>{const i=document.getElementById('search-input');if(i)i.focus();},60);}
 }
 // Opção do menu «⋯»: fecha o menu e só depois faz a ação; o clique não segue (senão outro menu que a ação abra fechava logo)
@@ -782,7 +782,7 @@ function tbToggleMore(ev){
 document.addEventListener('click',e=>{const m=document.getElementById('tb-more-menu');if(m&&m.contains(e.target)&&!(e.target.closest&&e.target.closest('button')))return;tbCloseMore();});
 (function(){const m=document.getElementById('tb-more-menu'),tb=document.querySelector('.topbar');if(m&&tb&&m.parentElement!==tb)tb.appendChild(m);})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
-(function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim()){tb.classList.remove('m-search');const b=document.getElementById('tb-search-btn');if(b)b.classList.remove('on');}},180));})();
+(function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim())fxFind(tb,false);},180));})();
 function openSubsScreen(){
   const en=currentLang==='en';
   document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';

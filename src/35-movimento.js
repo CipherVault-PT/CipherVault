@@ -5,7 +5,7 @@
    avGhost   imagem de um menu a sair, quando o menu verdadeiro já voltou para o sítio dele
    avEmpty   esvazia uma janela só depois de ela sair
    Nada disto atrasa um toque: o trabalho já está feito quando o efeito começa. Ao bloquear, nada fica a desaparecer. */
-const AVM={tap:null,ok:new WeakMap(),cutT:0};
+const AVM={tap:null,tapT:0,ok:new WeakMap(),cutT:0};
 // fica em último para este gancho correr antes de todos os outros (os «before» correm do fim para o princípio)
 avHook('lock','before',()=>{const h=document.documentElement;h.classList.add('av-cut');clearTimeout(AVM.cutT);AVM.cutT=setTimeout(()=>h.classList.remove('av-cut'),400);});
 function avCut(){return document.documentElement.classList.contains('av-cut');}
@@ -22,7 +22,7 @@ function avEmpty(ov){
   setTimeout(()=>{if(box&&box.parentNode===ov&&!ov.classList.contains('open'))ov.innerHTML='';},240);
 }
 avHook('lock','before',()=>{['av-ask','av-auth','avn-sheet'].forEach(id=>{const o=document.getElementById(id);if(o&&!o.classList.contains('open'))o.innerHTML='';});});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="button"],[data-act]');if(b&&!b.closest('#av-auth,#av-ask'))AVM.tap=b;},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="button"],[data-act]');if(b&&!b.closest('#av-auth,#av-ask')){AVM.tap=b;AVM.tapT=performance.now();}},true);
 function avGhost(el){
   if(skStill()||avCut()||document.hidden||!el.isConnected)return;
   const g=el.cloneNode(true);g.classList.add('out');g.inert=true;g.setAttribute('aria-hidden','true');g.removeAttribute('role');

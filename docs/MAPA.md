@@ -34,6 +34,7 @@ Quase tudo é global; procurar pelo nome da função com `rg`. Testes: `npx play
 | `31-aurora-ia-telemovel` | Gemini Nano: só escolhe uma ação de uma lista, nunca vê segredos |
 | `32`–`34` | acessibilidade das janelas · Início (quadrados e favoritas) · selecionar várias contas |
 | `37-manter-premido` | botões `data-hold`: só agem depois de premidos (apagar uma conta) |
+| `38-efeitos` | resposta ao toque: marca das abas (`fxPill`), botão magnético, número do gerador, botão que vira barra (`fxBar`), pesquisa que sai da lupa (`fxFind`); interruptores (`.sw`, `.av-tg`), menus e estrela são CSS no fim do `styles.css` |
 | `36-cofre-barra` | barra do Cofre no telemóvel e as folhas dela (`cvOpen`, `cvDo`); o cartão de segurança muda de sítio (`cvPlace`) |
 | `35-movimento` | efeitos com ida e volta: `avOk` («✓» no botão), `avShift` (linhas que deslizam ao apagar/juntar), `avEmpty`; janelas no fim do `styles.css` |
 

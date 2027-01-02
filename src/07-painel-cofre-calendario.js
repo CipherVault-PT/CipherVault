@@ -497,7 +497,7 @@ function closeGlobalSearch(){
 avHook('tab','before',()=>{
   const r=document.getElementById('global-search-results'),tb=document.querySelector('.topbar.m-search');
   if(r&&r.style.display!=='none'&&r.innerHTML)closeGlobalSearch();else return;
-  if(tb){tb.classList.remove('m-search');const b=document.getElementById('tb-search-btn');if(b)b.classList.remove('on');}
+  if(tb)fxFind(tb,false);
 });
 // ══ ACTIVITY LOG ══
 
@@ -702,6 +702,8 @@ function renderNotifBtn(){
   const en=currentLang==='en';
   el.textContent=notifsOn?(en?'On':'Ligados'):(en?'Off':'Desligados');
   el.style.color=notifsOn?'var(--green)':'var(--text-muted)';
+  const a=document.getElementById('s-notif-on'),b=document.getElementById('s-notif-off');
+  a.textContent=en?'On':'Ligados';b.textContent=en?'Off':'Desligados';a.classList.toggle('on',notifsOn);b.classList.toggle('on',!notifsOn);
 }
 function checkNotifs(){
   if(avIsApp()){avAppRemind();return;}   // app Android: avisos marcados no telemóvel, também com a app fechada

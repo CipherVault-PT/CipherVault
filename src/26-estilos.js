@@ -50,6 +50,7 @@ function skRenderSettings(){
   ${seg('setMotion',[['completo',en?'Full':'Completo'],['suave',en?'Gentle':'Suave'],['desligado',en?'Off':'Desligado']],m)}
   <small class="sk-note">${m==='desligado'?(en?'No animations — the lightest on the battery.':'Sem animações — o mais leve para a bateria.')
     :m==='completo'?(en?'Gentle ambient movement, even when you are not touching.':'Movimento ambiente suave, mesmo sem tocares.'):(en?'Discreet: it reacts when you touch or type.':'Discreto: reage quando tocas ou escreves.')}</small>`;
+  box.querySelectorAll('.sk-seg').forEach(b=>fxPillKeep(b,b.firstElementChild.dataset.act));
 }
 avHook('openSettings','after',()=>skRenderSettings());
 

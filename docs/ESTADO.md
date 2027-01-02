@@ -19,6 +19,7 @@ Caça aos erros pedida pelo dono (relatório primeiro; aprovou os dez):
 - Definições: título inteiro ao descer; o fim das janelas fica acima dos botões do Android.
 - «Disposição» saiu (fica a lista); os cartões antigos e os botões escondidos deles também. O «Ver» passou a ter anexos, palavras-passe anteriores, copiar campos e «Marcar como revista».
 - «Apagar» na folha da conta: manter premido até a barra encher (`37-manter-premido`, atributo `data-hold`).
+- Dez efeitos de um vídeo que o dono mandou (`38-efeitos`): interruptores elásticos, marca que desliza, botão magnético, botão que vira barra, menu e pesquisa que nascem do botão, número que balança, estrela que enche. Um par novo Ligado/Desligado leva a classe `sw`.
 - Menu «⋯» dos documentos: fechava-se só ao tocar fora; agora fecha ao escolher.
 - Início novo (`33-inicio`): quatro quadrados (segurança, a seguir, subscrições, cópia) e as favoritas, que copiam num toque. Avisos só para o que já
   expirou, cópias e fugas. Subscrições em «Mais», datas no calendário (tocar num evento abre-o), atividade em Definições → Dados.

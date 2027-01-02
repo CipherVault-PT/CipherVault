@@ -3062,7 +3062,7 @@ function closeGlobalSearch(){
 avHook('tab','before',()=>{
   const r=document.getElementById('global-search-results'),tb=document.querySelector('.topbar.m-search');
   if(r&&r.style.display!=='none'&&r.innerHTML)closeGlobalSearch();else return;
-  if(tb){tb.classList.remove('m-search');const b=document.getElementById('tb-search-btn');if(b)b.classList.remove('on');}
+  if(tb)fxFind(tb,false);
 });
 // ══ ACTIVITY LOG ══
 
@@ -3267,6 +3267,8 @@ function renderNotifBtn(){
   const en=currentLang==='en';
   el.textContent=notifsOn?(en?'On':'Ligados'):(en?'Off':'Desligados');
   el.style.color=notifsOn?'var(--green)':'var(--text-muted)';
+  const a=document.getElementById('s-notif-on'),b=document.getElementById('s-notif-off');
+  a.textContent=en?'On':'Ligados';b.textContent=en?'Off':'Desligados';a.classList.toggle('on',notifsOn);b.classList.toggle('on',!notifsOn);
 }
 function checkNotifs(){
   if(avIsApp()){avAppRemind();return;}   // app Android: avisos marcados no telemóvel, também com a app fechada
@@ -6330,7 +6332,7 @@ function tbToggleSearch(){
   const tb=document.querySelector('.topbar');if(!tb)return;
   const on=!tb.classList.contains('m-search');
   if(!on&&typeof closeGlobalSearch==='function')closeGlobalSearch();
-  tb.classList.toggle('m-search',on);const b=document.getElementById('tb-search-btn');if(b)b.classList.toggle('on',on);
+  fxFind(tb,on);
   if(on){tbCloseMore();setTimeout(()=>{const i=document.getElementById('search-input');if(i)i.focus();},60);}
 }
 // Opção do menu «⋯»: fecha o menu e só depois faz a ação; o clique não segue (senão outro menu que a ação abra fechava logo)
@@ -6363,7 +6365,7 @@ function tbToggleMore(ev){
 document.addEventListener('click',e=>{const m=document.getElementById('tb-more-menu');if(m&&m.contains(e.target)&&!(e.target.closest&&e.target.closest('button')))return;tbCloseMore();});
 (function(){const m=document.getElementById('tb-more-menu'),tb=document.querySelector('.topbar');if(m&&tb&&m.parentElement!==tb)tb.appendChild(m);})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tbCloseMore();});
-(function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim()){tb.classList.remove('m-search');const b=document.getElementById('tb-search-btn');if(b)b.classList.remove('on');}},180));})();
+(function(){const si=document.getElementById('search-input');if(!si)return;si.addEventListener('blur',()=>setTimeout(()=>{const tb=document.querySelector('.topbar');if(tb&&tb.classList.contains('m-search')&&!si.value.trim())fxFind(tb,false);},180));})();
 function openSubsScreen(){
   const en=currentLang==='en';
   document.getElementById('subsscreen-title').textContent=en?'💸 Subscriptions':'💸 Subscrições';
@@ -12532,7 +12534,7 @@ function waitBar(host,o){
     +'<div class="av-wait-tr" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div><div class="av-wait-b"></div>';
   const q=s=>el.querySelector(s),tx=q('.av-wait-tx'),n=q('.av-wait-n'),tr=q('.av-wait-tr'),bx=q('.av-wait-b');
   const btn=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='av-wait-btn'+(cls||'');b.textContent=t;b.onclick=fn;bx.appendChild(b);return b;};
-  let over=false,gone=false,last='',timer=0;
+  let over=false,gone=false,last='',timer=0;const src=fxBarBtn();   // o botão em que se tocou também mostra o progresso
   const ctl={signal:ac.signal,cancelled:false,el,keep:!!o.keep,
     say(t){if(over||t===last)return;last=t;tx.textContent=t;tr.setAttribute('aria-label',t);if(el.isConnected)waitSay(t);},
     set(done,total,unit){
@@ -12540,17 +12542,17 @@ function waitBar(host,o){
       const f=unit==='n'?String:waitSize,ok=total>0&&done<=total;
       el.classList.toggle('bar',ok);tr.hidden=!ok;
       n.textContent=unit==='%'?(ok?Math.floor(done*100/total)+' %':''):ok?(unit==='n'?'':Math.floor(done*100/total)+' % · ')+f(done)+(en?' of ':' de ')+f(total):done?f(done):'';
-      if(ok){const p=Math.floor(done*100/total);tr.setAttribute('aria-valuenow',p);tr.setAttribute('aria-valuetext',n.textContent);tr.firstElementChild.style.transform='scaleX('+done/total+')';}
+      if(ok){const p=Math.floor(done*100/total);tr.setAttribute('aria-valuenow',p);tr.setAttribute('aria-valuetext',n.textContent);tr.firstElementChild.style.transform='scaleX('+done/total+')';el.classList.toggle('inbtn',fxBar(src,done/total));}
     },
     noCancel(){bx.innerHTML='';},
     abort(){if(!over&&!ctl.cancelled){ctl.cancelled=true;ac.abort();}ctl.end();},
-    end(){if(gone)return;gone=over=true;clearTimeout(timer);waitSay('');
+    end(){if(gone)return;gone=over=true;clearTimeout(timer);waitSay('');fxBarEnd(src);
       if(float&&el.isConnected&&!skStill()&&!avCut()){el.classList.add('out');el.inert=true;setTimeout(()=>el.remove(),200);}else el.remove();
       if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
     // correu bem e falta um passo fora da app: diz qual é durante uns segundos
-    done(t,ms){if(over)return;clearTimeout(timer);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
+    done(t,ms){if(over)return;clearTimeout(timer);fxBarEnd(src);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
     fail(t,retry){
-      if(over)return;clearTimeout(timer);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
+      if(over)return;clearTimeout(timer);fxBarEnd(src);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
       ctl.say(t);over=true;el.setAttribute('role','alert');
       const close=()=>ctl.end();
       if(retry)btn(avEn()?'Try again':'Tentar outra vez',()=>{close();retry();},' go');
@@ -12574,7 +12576,10 @@ function waitSkel(host,rows,label){
   const t=setTimeout(()=>{
     host.innerHTML='<div class="av-skel" aria-hidden="true">'+'<div class="av-skel-r"><span><b></b><b></b></span><em></em></div>'.repeat(rows||3)+'</div>';waitSay(label||(avEn()?'Loading…':'A carregar…'));
   },200);
-  return ()=>{clearTimeout(t);host.removeAttribute('aria-busy');waitSay('');};
+  return ()=>{
+    clearTimeout(t);host.removeAttribute('aria-busy');waitSay('');
+    if(host.querySelector('.av-skel')&&!skStill()){host.classList.add('fx-un');setTimeout(()=>host.classList.remove('fx-un'),480);}   // o brilho passa e deixa ficar o conteúdo
+  };
 }
 // mensagem de erro no lugar de uma lista, com o botão para repetir
 function waitListFail(host,text,retry){
@@ -14688,8 +14693,9 @@ function avxPlace(){
   const r=b.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
   if(r.bottom<0||r.top>vh){avxClose();return;}
   let top=r.bottom+6;const up=top+mh>vh-8;if(up)top=Math.max(8,r.top-mh-6);
-  m.style.transformOrigin=(up?'bottom':'top')+' right';   // abre e fecha a partir do botão
-  m.style.left=Math.max(8,Math.min(vw-mw-8,r.right-mw))+'px';m.style.top=top+'px';
+  const left=Math.max(8,Math.min(vw-mw-8,r.right-mw));
+  m.style.transformOrigin=(r.left+r.width/2-left)+'px '+(up?mh+6:-6)+'px';   // nasce do botão e volta para ele
+  m.style.left=left+'px';m.style.top=top+'px';
 }
 function avxClose(focus){
   const m=AVX.menu,b=AVX.btn;if(!m)return;
@@ -15068,6 +15074,7 @@ function skRenderSettings(){
   ${seg('setMotion',[['completo',en?'Full':'Completo'],['suave',en?'Gentle':'Suave'],['desligado',en?'Off':'Desligado']],m)}
   <small class="sk-note">${m==='desligado'?(en?'No animations — the lightest on the battery.':'Sem animações — o mais leve para a bateria.')
     :m==='completo'?(en?'Gentle ambient movement, even when you are not touching.':'Movimento ambiente suave, mesmo sem tocares.'):(en?'Discreet: it reacts when you touch or type.':'Discreto: reage quando tocas ou escreves.')}</small>`;
+  box.querySelectorAll('.sk-seg').forEach(b=>fxPillKeep(b,b.firstElementChild.dataset.act));
 }
 avHook('openSettings','after',()=>skRenderSettings());
 
@@ -15371,6 +15378,9 @@ function avnOpen(id){
   const fld=(k,v,btn)=>`<div class="avn-f"><div><div class="avn-k">${k}</div><div class="avn-v">${v}</div></div>${btn||''}</div>`;
   const act=(fn,label)=>`<button type="button" class="avn-a" data-act="avnDo" data-arg="${fn}" data-arg2="${esc(x.id)}">${label}</button>`;
   const weak=x.pw&&getPwScore(x.pw)<2;
+  // a estrela enche-se como um copo ao marcar, e esvazia ao tirar
+  const S='M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z',star=`<svg class="fx-star${x.fav?' on':''}${AVN.fav===id?' go':''}" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fx-st"><path d="${S}"/></clipPath><g clip-path="url(#fx-st)"><path class="fx-w" d="M-24 3q6-3.4 12 0t12 0 12 0 12 0 12 0V34H-24z"/></g><path class="fx-o" d="${S}"/></svg>`;
+  AVN.fav=null;
   ov.innerHTML=`<div class="modal avn-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.name)}">
     <div class="avn-grab" aria-hidden="true"></div>
     <div class="avn-sh-head">${avnIcon(x)}<div class="avn-sh-t"><b>${esc(x.name)}</b>${x.url?`<small>${esc(avnHost(x.url))}</small>`:''}</div>
@@ -15380,7 +15390,7 @@ function avnOpen(id){
     ${x.notes?fld(t('cardNotes'),`<span class="avn-notes">${esc(x.notes)}</span>`):''}
     ${x.pw?`<button type="button" class="btn btn-gold avn-main" data-act="avCopyPw" data-arg="${esc(x.id)}">${en?'Copy password':'Copiar palavra-passe'}</button>`:''}
     <div class="avn-acts">${x.url?act('avGoSite',en?'Open site':'Abrir site'):''}${act('openReadMode',en?'View':'Ver')}${act('editEntry',en?'Edit':'Editar')}</div>
-    <div class="avn-acts avn-acts2">${act('toggleFav',x.fav?(en?'★ Unfavourite':'★ Tirar favorito'):(en?'☆ Favourite':'☆ Favorito'))}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}</div>
+    <div class="avn-acts avn-acts2">${act('toggleFav',star+(en?'Favourite':'Favorito')).replace('<button ','<button aria-pressed="'+!!x.fav+'" ')}${act('openMoveModal',en?'Move':'Mover')}${act('archiveEntry',en?'Archive':'Arquivar')}</div>
     <button type="button" class="avn-a avn-del" data-hold data-act="avnDo" data-arg="deleteEntry" data-arg2="${esc(x.id)}"><span aria-live="polite">${en?'Delete':'Apagar'}</span></button>
   </div>`;
   if(ov.classList.contains('open'))ov.firstElementChild.classList.add('no-in');   // só mudou um dado (favorito): não volta a entrar
@@ -15411,7 +15421,7 @@ function avnPw(id){
 const AVN_ACTS=new Set(['avGoSite','openReadMode','editEntry','toggleFav','openMoveModal','archiveEntry','deleteEntry']);
 function avnDo(fn,id){
   if(!AVN_ACTS.has(fn))return;
-  if(fn==='toggleFav'){const f=avFn(fn);if(f)f(id);return avnOpen(id);}
+  if(fn==='toggleFav'){AVN.fav=id;const f=avFn(fn);if(f)f(id);return avnOpen(id);}
   avnClose();const f=avFn(fn);if(!f)return;
   setTimeout(()=>fn==='openMoveModal'?f(id,'vault'):f(id),30);
 }
@@ -16839,7 +16849,7 @@ window.AV_LOADED=true;
    avGhost   imagem de um menu a sair, quando o menu verdadeiro já voltou para o sítio dele
    avEmpty   esvazia uma janela só depois de ela sair
    Nada disto atrasa um toque: o trabalho já está feito quando o efeito começa. Ao bloquear, nada fica a desaparecer. */
-const AVM={tap:null,ok:new WeakMap(),cutT:0};
+const AVM={tap:null,tapT:0,ok:new WeakMap(),cutT:0};
 // fica em último para este gancho correr antes de todos os outros (os «before» correm do fim para o princípio)
 avHook('lock','before',()=>{const h=document.documentElement;h.classList.add('av-cut');clearTimeout(AVM.cutT);AVM.cutT=setTimeout(()=>h.classList.remove('av-cut'),400);});
 function avCut(){return document.documentElement.classList.contains('av-cut');}
@@ -16856,7 +16866,7 @@ function avEmpty(ov){
   setTimeout(()=>{if(box&&box.parentNode===ov&&!ov.classList.contains('open'))ov.innerHTML='';},240);
 }
 avHook('lock','before',()=>{['av-ask','av-auth','avn-sheet'].forEach(id=>{const o=document.getElementById(id);if(o&&!o.classList.contains('open'))o.innerHTML='';});});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="button"],[data-act]');if(b&&!b.closest('#av-auth,#av-ask'))AVM.tap=b;},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="button"],[data-act]');if(b&&!b.closest('#av-auth,#av-ask')){AVM.tap=b;AVM.tapT=performance.now();}},true);
 function avGhost(el){
   if(skStill()||avCut()||document.hidden||!el.isConnected)return;
   const g=el.cloneNode(true);g.classList.add('out');g.inert=true;g.setAttribute('aria-hidden','true');g.removeAttribute('role');
@@ -17027,3 +17037,103 @@ window.addEventListener('click',e=>{
   const en=currentLang==='en';avConfirm(en?'Delete this account? It goes to the recycle bin.':'Apagar esta conta? Vai para a reciclagem.',{ok:en?'Delete':'Apagar',danger:true}).then(ok=>{if(ok)holdRun(b);});
 },true);
 avHook('lock','before',holdStop);
+/* ══ EFEITOS — resposta ao toque ══
+   fxPill    a marca do escolhido estica-se até ao novo e só depois larga o antigo (abas e escolhas de duas ou três)
+   fxMag     o botão principal inclina-se para o dedo enquanto está premido (ou para o rato, por cima)
+   fxBub     o número por cima de uma barra de arrastar balança com a velocidade do dedo
+   fxBar     o botão em que se tocou passa a barra de progresso e volta a botão no fim
+   fxFind    a pesquisa do topo estica-se a partir da lupa e volta para ela
+   Interruptores, menus, estrela e linhas de espera são só CSS (fim do styles.css). Nada disto atrasa a ação. */
+const FX={mag:null,bub:new WeakMap(),findT:0,pos:{},ro:null};
+
+/* ── marca que desliza ── */
+function fxPill(box,jump){
+  const a=[...box.children].find(b=>b.classList.contains('on')||b.classList.contains('active'));
+  let i=box.querySelector(':scope>.fx-pill');
+  if(!i){i=document.createElement('i');i.className='fx-pill';i.setAttribute('aria-hidden','true');box.appendChild(i);box.classList.add('fx');}
+  i.hidden=!a;if(!a||!a.offsetWidth)return;
+  const l=a.offsetLeft,v={a:l,b:box.clientWidth-l-a.offsetWidth,t:a.offsetTop,h:a.offsetHeight},was=i._v;
+  if(was&&was.a===v.a&&was.b===v.b&&was.t===v.t&&was.h===v.h)return;
+  i._v=v;if(box._key)FX.pos[box._key]={...v,w:box.clientWidth};
+  i.classList.toggle('jump',jump||!was);box.classList.toggle('glide',!!was&&!jump);
+  clearTimeout(i._t);i._t=setTimeout(()=>box.classList.remove('glide'),380);i.classList.toggle('back',!!was&&l<was.a);
+  for(const k in v)i.style.setProperty('--'+k,v[k]+'px');
+}
+// escolhas que são redesenhadas a cada toque (Aspeto): a marca nova parte do sítio onde estava a antiga
+function fxPillKeep(box,key){
+  const old=FX.pos[key];box._key=key;fxPill(box,true);const i=box.querySelector(':scope>.fx-pill');
+  if(old&&i._v&&old.w===box.clientWidth){const now=i._v;i._v=old;for(const k of ['a','b'])i.style.setProperty('--'+k,old[k]+'px');void getComputedStyle(i).getPropertyValue('--a');if(now.a!==old.a)fxPill(box);}
+  if(FX.ro)FX.ro.observe(box);
+}
+{
+  const boxes=document.querySelectorAll('#settings-overlay .av-seg:not(.sw),.settings-nav,.pwgen-mode-tabs');
+  const mo=new MutationObserver(ms=>new Set(ms.map(m=>m.target.parentElement).filter(b=>b&&b.classList.contains('fx'))).forEach(b=>fxPill(b)));
+  const ro=FX.ro=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{if(e.target.isConnected)fxPill(e.target,true);else FX.ro.unobserve(e.target);})):null;
+  boxes.forEach(b=>{fxPill(b,true);[...b.children].forEach(c=>{if(c.tagName==='BUTTON')mo.observe(c,{attributes:true,attributeFilter:['class']});});if(ro){ro.observe(b);}});
+}
+// interruptores: quem usa leitor de ecrã ouve qual está escolhido
+document.querySelectorAll('.av-seg.sw').forEach(s=>{
+  const say=()=>[...s.children].forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));
+  say();new MutationObserver(say).observe(s,{attributes:true,subtree:true,attributeFilter:['class']});
+});
+
+/* ── botão magnético ── */
+function fxMagOff(){
+  const b=FX.mag;FX.mag=null;if(!b)return;
+  b.classList.add('off');b.style.translate=b.style.rotate='';
+  setTimeout(()=>{if(FX.mag!==b)b.classList.remove('fx-mag','off');},460);
+}
+function fxMag(e){
+  const touch=e.pointerType!=='mouse';
+  if(touch&&e.type==='pointermove'&&!FX.mag)return;
+  const b=e.target.closest&&e.target.closest('.btn-gold,.lk-enter');
+  if(FX.mag&&(b!==FX.mag||b.disabled))fxMagOff();
+  if(!b||b.disabled||b.matches('.av-busy,.fx-bar,[data-hold]')||skStill())return;
+  const r=b.getBoundingClientRect(),cl=v=>Math.max(-1,Math.min(1,v)),x=cl((e.clientX-r.left)/r.width*2-1),y=cl((e.clientY-r.top)/r.height*2-1);
+  FX.mag=b;b.classList.remove('off');b.classList.add('fx-mag');
+  b.style.translate=(x*4).toFixed(1)+'px '+(y*3).toFixed(1)+'px';b.style.rotate=(x*Math.min(3,420/r.width)).toFixed(2)+'deg';
+}
+document.addEventListener('pointerdown',fxMag,{passive:true});
+document.addEventListener('pointermove',fxMag,{passive:true});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,fxMagOff,{passive:true}));
+document.documentElement.addEventListener('pointerleave',fxMagOff);
+
+/* ── número que balança ── */
+document.addEventListener('input',e=>{
+  const s=e.target;if(!s||s.type!=='range')return;
+  let o=FX.bub.get(s);
+  if(!o){const el=document.createElement('span');el.className='fx-bub';el.setAttribute('aria-hidden','true');s.parentElement.classList.add('fx-rng');s.after(el);o={el,x:null,t:0};FX.bub.set(s,o);}
+  const f=(s.value-s.min)/((s.max-s.min)||1),x=s.offsetLeft+8+f*(s.offsetWidth-16),now=performance.now();
+  o.el.textContent=s.value;o.el.style.left=x+'px';o.el.style.top=s.offsetTop+'px';o.el.classList.add('on');
+  if(o.x!==null&&!skStill()){const v=(x-o.x)/Math.max(8,now-o.t);o.el.classList.remove('rest');o.el.style.rotate=Math.max(-28,Math.min(28,-v*26)).toFixed(1)+'deg';}
+  o.x=x;o.t=now;clearTimeout(o.r);clearTimeout(o.h);
+  o.r=setTimeout(()=>{o.el.classList.add('rest');o.el.style.rotate='0deg';},70);
+  o.h=setTimeout(()=>{o.el.classList.remove('on');o.x=null;},900);
+},true);
+
+/* ── botão que vira barra ── */
+function fxBarBtn(){const b=AVM.tap;return b&&performance.now()-AVM.tapT<1500&&b.matches('button.btn')&&b.isConnected&&!skStill()?b:null;}
+function fxBar(b,p){
+  if(!b||!b.isConnected)return false;
+  b.style.setProperty('--p',Math.round(p*1000)/10+'%');
+  if(!b.classList.contains('fx-bar')){if(FX.mag===b)fxMagOff();b.classList.remove('fx-unbar');b.classList.add('fx-bar');}
+  return true;
+}
+function fxBarEnd(b){
+  if(!b||!b.classList.contains('fx-bar'))return;
+  b.classList.remove('fx-bar');b.classList.add('fx-unbar');
+  setTimeout(()=>{b.classList.remove('fx-unbar');if(!b.classList.contains('fx-bar'))b.style.removeProperty('--p');},320);
+}
+
+/* ── pesquisa a partir da lupa ── */
+function fxFind(tb,on){
+  clearTimeout(FX.findT);tb.classList.remove('m-out');
+  const b=document.getElementById('tb-search-btn'),w=tb.querySelector('.search-wrap'),was=tb.classList.contains('m-search');
+  tb.classList.toggle('m-search',on);if(b)b.classList.toggle('on',on);
+  if(on===was||!b||!w||skStill()||avCut())return;
+  if(!on)tb.classList.add('m-out');
+  const r=b.getBoundingClientRect(),q=w.getBoundingClientRect();if(!q.width){tb.classList.remove('m-out');return;}
+  w.style.setProperty('--fl',Math.max(0,r.left-q.left)+'px');w.style.setProperty('--fr',Math.max(0,q.right-r.right)+'px');
+  if(!on)FX.findT=setTimeout(()=>tb.classList.remove('m-out'),190);
+}
+avHook('lock','before',()=>{fxMagOff();clearTimeout(FX.findT);document.querySelectorAll('.topbar.m-out').forEach(t=>t.classList.remove('m-out'));document.querySelectorAll('.fx-bar').forEach(fxBarEnd);});

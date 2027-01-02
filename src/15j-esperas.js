@@ -50,7 +50,7 @@ function waitBar(host,o){
     +'<div class="av-wait-tr" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div><div class="av-wait-b"></div>';
   const q=s=>el.querySelector(s),tx=q('.av-wait-tx'),n=q('.av-wait-n'),tr=q('.av-wait-tr'),bx=q('.av-wait-b');
   const btn=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='av-wait-btn'+(cls||'');b.textContent=t;b.onclick=fn;bx.appendChild(b);return b;};
-  let over=false,gone=false,last='',timer=0;
+  let over=false,gone=false,last='',timer=0;const src=fxBarBtn();   // o botão em que se tocou também mostra o progresso
   const ctl={signal:ac.signal,cancelled:false,el,keep:!!o.keep,
     say(t){if(over||t===last)return;last=t;tx.textContent=t;tr.setAttribute('aria-label',t);if(el.isConnected)waitSay(t);},
     set(done,total,unit){
@@ -58,17 +58,17 @@ function waitBar(host,o){
       const f=unit==='n'?String:waitSize,ok=total>0&&done<=total;
       el.classList.toggle('bar',ok);tr.hidden=!ok;
       n.textContent=unit==='%'?(ok?Math.floor(done*100/total)+' %':''):ok?(unit==='n'?'':Math.floor(done*100/total)+' % · ')+f(done)+(en?' of ':' de ')+f(total):done?f(done):'';
-      if(ok){const p=Math.floor(done*100/total);tr.setAttribute('aria-valuenow',p);tr.setAttribute('aria-valuetext',n.textContent);tr.firstElementChild.style.transform='scaleX('+done/total+')';}
+      if(ok){const p=Math.floor(done*100/total);tr.setAttribute('aria-valuenow',p);tr.setAttribute('aria-valuetext',n.textContent);tr.firstElementChild.style.transform='scaleX('+done/total+')';el.classList.toggle('inbtn',fxBar(src,done/total));}
     },
     noCancel(){bx.innerHTML='';},
     abort(){if(!over&&!ctl.cancelled){ctl.cancelled=true;ac.abort();}ctl.end();},
-    end(){if(gone)return;gone=over=true;clearTimeout(timer);waitSay('');
+    end(){if(gone)return;gone=over=true;clearTimeout(timer);waitSay('');fxBarEnd(src);
       if(float&&el.isConnected&&!skStill()&&!avCut()){el.classList.add('out');el.inert=true;setTimeout(()=>el.remove(),200);}else el.remove();
       if(WAIT.float===ctl){WAIT.float=null;document.body.classList.remove('av-wait-on');}},
     // correu bem e falta um passo fora da app: diz qual é durante uns segundos
-    done(t,ms){if(over)return;clearTimeout(timer);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
+    done(t,ms){if(over)return;clearTimeout(timer);fxBarEnd(src);show();bx.innerHTML='';n.textContent='';el.classList.remove('bar');el.classList.add('good');tr.hidden=true;ctl.say(t);over=true;setTimeout(()=>ctl.end(),ms||6000);},
     fail(t,retry){
-      if(over)return;clearTimeout(timer);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
+      if(over)return;clearTimeout(timer);fxBarEnd(src);show();el.classList.add('bad');el.classList.remove('bar');tr.hidden=true;n.textContent='';bx.innerHTML='';
       ctl.say(t);over=true;el.setAttribute('role','alert');
       const close=()=>ctl.end();
       if(retry)btn(avEn()?'Try again':'Tentar outra vez',()=>{close();retry();},' go');
@@ -92,7 +92,10 @@ function waitSkel(host,rows,label){
   const t=setTimeout(()=>{
     host.innerHTML='<div class="av-skel" aria-hidden="true">'+'<div class="av-skel-r"><span><b></b><b></b></span><em></em></div>'.repeat(rows||3)+'</div>';waitSay(label||(avEn()?'Loading…':'A carregar…'));
   },200);
-  return ()=>{clearTimeout(t);host.removeAttribute('aria-busy');waitSay('');};
+  return ()=>{
+    clearTimeout(t);host.removeAttribute('aria-busy');waitSay('');
+    if(host.querySelector('.av-skel')&&!skStill()){host.classList.add('fx-un');setTimeout(()=>host.classList.remove('fx-un'),480);}   // o brilho passa e deixa ficar o conteúdo
+  };
 }
 // mensagem de erro no lugar de uma lista, com o botão para repetir
 function waitListFail(host,text,retry){

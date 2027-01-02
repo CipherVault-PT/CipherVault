@@ -56,8 +56,9 @@ function avxPlace(){
   const r=b.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
   if(r.bottom<0||r.top>vh){avxClose();return;}
   let top=r.bottom+6;const up=top+mh>vh-8;if(up)top=Math.max(8,r.top-mh-6);
-  m.style.transformOrigin=(up?'bottom':'top')+' right';   // abre e fecha a partir do botão
-  m.style.left=Math.max(8,Math.min(vw-mw-8,r.right-mw))+'px';m.style.top=top+'px';
+  const left=Math.max(8,Math.min(vw-mw-8,r.right-mw));
+  m.style.transformOrigin=(r.left+r.width/2-left)+'px '+(up?mh+6:-6)+'px';   // nasce do botão e volta para ele
+  m.style.left=left+'px';m.style.top=top+'px';
 }
 function avxClose(focus){
   const m=AVX.menu,b=AVX.btn;if(!m)return;
